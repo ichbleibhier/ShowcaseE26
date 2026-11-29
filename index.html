@@ -2827,6 +2827,12 @@ button.side-chip.sc-set::after{
   background-size:5px 5px,5px 5px;background-repeat:no-repeat;
 }
 .field select:focus{border-color:var(--acc);outline:none}
+/* The first-launch screens in dark glass: lowercase labels, frosted fields. */
+[data-dg-first] .field label{font:500 13px var(--e26-font);text-transform:lowercase;letter-spacing:0;
+  color:var(--e26-ink-2)}
+[data-dg-first] .field input,[data-dg-first] .field textarea{font-family:var(--e26-font);
+  background:var(--e26-card);border-color:var(--e26-card-line);border-radius:16px;color:var(--e26-ink)}
+[data-dg-first] .field input:focus,[data-dg-first] .field textarea:focus{border-color:var(--e26-accent);outline:none}
 .field .duo{display:flex;gap:8px}
 .field .duo input{flex:1}
 /* H — THE ONE CONTROL THAT WAS NOT OURS.
@@ -2935,6 +2941,23 @@ body.onboarding{padding-bottom:24px}
 .ob-tips{display:flex;flex-direction:column;gap:10px;margin:0;text-align:left}
 .ob-tip{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:var(--fs-4);line-height:1.5;color:var(--dim)}
 .ob-tip b{color:var(--text)}
+/* The setup wizard in dark glass: a sentence-case heading in Instrument Sans, lowercase
+   labels, frosted cards. Scoped by data-dg-first, which only the first-launch columns set. */
+[data-dg-first] .ob-kick{font:500 13px var(--e26-font);text-transform:lowercase;letter-spacing:0;
+  color:var(--e26-ink-2)}
+[data-dg-first] .ob-h{font-family:var(--e26-font);font-weight:700;text-transform:none;
+  letter-spacing:-.03em;line-height:1.05;font-size:clamp(28px,8vw,36px);color:var(--e26-ink)}
+[data-dg-first] .ob-sub{color:var(--e26-ink-2)}
+[data-dg-first] .ob-badge{font-family:var(--e26-font);text-transform:lowercase;letter-spacing:0}
+[data-dg-first] .ob-day,[data-dg-first] .ob-tip{background:var(--e26-card);border-color:var(--e26-card-line);
+  border-radius:var(--e26-radius-card)}
+[data-dg-first] .ob-day{padding:16px 18px}
+[data-dg-first] .ob-day-h{font-family:var(--e26-font);text-transform:lowercase;letter-spacing:0;font-size:16px}
+[data-dg-first] .ob-day-h i{font-family:var(--e26-font);text-transform:lowercase;letter-spacing:0;color:var(--e26-ink-2)}
+[data-dg-first] .ob-ex{border-top-color:var(--e26-card-line)}
+[data-dg-first] .ob-ex i{color:var(--e26-ink-2);font-variant-numeric:tabular-nums}
+[data-dg-first] .ob-tip{color:var(--e26-ink-2)}
+[data-dg-first] .ob-tip b{color:var(--e26-ink)}
 
 /* ================= AI PLAN IMPORT =================
    The importer is one modal with three faces — key setup, the thing you're importing,
@@ -3123,6 +3146,8 @@ body.onboarding #app{padding:0}
   content:"";position:absolute;left:6px;top:4px;width:5px;height:9px;
   border:solid var(--acc);border-width:0 1.5px 1.5px 0;transform:rotate(42deg);
 }
+[data-dg-first] .ai-re-ic{border-color:rgba(181,140,255,.55)}
+[data-dg-first] .ai-re-ic::after{border-color:var(--e26-accent)}
 
 /* The importer's answer cards. Deliberately NOT the wizard's uppercase display face:
    these are sentences you read and compare, and small uppercase letterforms at low
@@ -3179,6 +3204,15 @@ body.onboarding #app{padding:0}
   animation:obGlow 9s ease-in-out infinite;
 }
 @keyframes obGlow{0%,100%{opacity:.85;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
+/* In dark glass the dot grid goes and the glow takes the design's colours: the same
+   violet and blue haze that sits behind Settings. */
+[data-dg-first] .ob-grid{display:none}
+[data-dg-first] .ob-glow{background:
+  radial-gradient(45% 40% at 30% 55%, rgba(80,110,255,.16), transparent 70%),
+  radial-gradient(45% 40% at 72% 45%, rgba(181,140,255,.16), transparent 70%)}
+[data-dg-first] .brk::before,[data-dg-first] .brk::after{display:none}
+[data-dg-first] .ai-err{font-family:var(--e26-font);border-radius:16px}
+[data-dg-first] .ai-busy{font-family:var(--e26-font);color:var(--e26-ink-2)}
 .ob-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 20px}
 .ob-chip{
   font:var(--fs-2) var(--mono);color:var(--dim);border:1px solid var(--line);background:var(--card2);
@@ -3250,6 +3284,19 @@ body.onboarding #app{padding:0}
 .unit-opt b{font-family:var(--disp);font-size:30px;font-weight:700;line-height:1}
 .unit-opt span{font-size:var(--fs-4)}
 .unit-opt i{font-style:normal;font:var(--fs-2) var(--mono);color:var(--faint);letter-spacing:.04em}
+/* Dark glass, on the first-launch screens. */
+[data-dg-first] .acct-ring{border-color:rgba(181,140,255,.55);
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.10), rgba(255,255,255,.02) 60%);
+  box-shadow:0 0 40px rgba(181,140,255,.18), inset 0 1px 0 rgba(255,255,255,.12)}
+[data-dg-first] .acct-ring::after{border-color:var(--e26-card-line)}
+[data-dg-first] .acct-key{font-family:var(--e26-font);letter-spacing:-.03em;color:var(--e26-ink)}
+[data-dg-first] .idcard-h{font:500 13px var(--e26-font);text-transform:lowercase;letter-spacing:0;
+  color:var(--e26-ink-2)}
+[data-dg-first] .unit-opt{border-radius:var(--e26-radius-card);border-color:var(--e26-card-line);
+  background:var(--e26-card);color:var(--e26-ink);font-family:var(--e26-font)}
+[data-dg-first] .unit-opt.on{border-color:var(--e26-accent);background:rgba(181,140,255,.10)}
+[data-dg-first] .unit-opt b{font-family:var(--e26-font);letter-spacing:-.03em}
+[data-dg-first] .unit-opt i{font:13px var(--e26-font);color:var(--e26-ink-2);letter-spacing:0}
 
 /* the first-run tour */
 .tour{text-align:center}
@@ -3960,6 +4007,20 @@ body.tour-live{overscroll-behavior:contain}
 .ai-paste summary{color:var(--faint);font-size:var(--fs-3);cursor:pointer;list-style:none;text-align:center}
 .ai-paste summary::-webkit-details-marker{display:none}
 .ai-paste summary:hover{color:var(--dim)}
+/* The importer in dark glass: frosted cards, the design's violet where copper was. */
+[data-dg-first] .ai-hero-p,[data-dg-first] .ai-sub-cta{color:var(--e26-ink-2)}
+[data-dg-first] .ai-doc,[data-dg-first] .ai-wcard{background:rgba(255,255,255,.06);
+  border-color:var(--e26-card-line);border-radius:16px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-dg-first] .ai-doc-tag{font-family:var(--e26-font);letter-spacing:.04em;
+  color:var(--e26-accent);border-color:rgba(181,140,255,.45)}
+[data-dg-first] .ai-wcard b{font-family:var(--e26-font);letter-spacing:0;text-transform:lowercase}
+[data-dg-first] .ai-wcard em{font-family:var(--e26-font)}
+[data-dg-first] .ai-week .ai-day{font-family:var(--e26-font);border-radius:var(--e26-radius-pill);
+  border-color:var(--e26-card-line);background:var(--e26-card)}
+[data-dg-first] .ai-week .d0,[data-dg-first] .ai-week .d2,[data-dg-first] .ai-week .d4{
+  border-color:transparent;background:var(--e26-accent);color:#160f22}
+[data-dg-first] .ai-restore,[data-dg-first] .ai-paste summary{font-family:var(--e26-font);color:var(--e26-ink-2)}
 
 /* Processing. The beam sweeping the page is the only thing on screen that moves fast —
    everything else ticks over at the pace of the work. */
@@ -7845,6 +7906,78 @@ body.news-open{overscroll-behavior:contain}
 .gl-table tr:last-child td{border-bottom:none}
 .gl-note{font-size:var(--fs-3);color:var(--faint);line-height:1.5;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
 
+/* ---- DARK GLASS: FIRST LAUNCH -------------------------------------------------------
+   The screens a person meets before the app proper: create an account, sign in, the
+   User ID, pounds or kilos, and "bring in your plan". They were still the original
+   design (mono capitals, copper buttons, a dot grid) while every screen behind them had
+   moved to dark glass, so the first impression was of a different app.
+
+   Scoped by an ATTRIBUTE, data-dg-first, set on the account column and on the importer's
+   full-screen layer, so nothing here reaches any other screen. Only classes the cssdupe
+   snapshot already lists as shared furniture are named in this section; the ones a single
+   feature owns are restyled inside that feature's own section, under the same attribute.
+
+   Font sizes are left to the rules they belong to, because the short-screen trims below
+   shrink them at fixed heights and a more specific rule here would quietly win over every
+   one of those. Only a tall window gets the larger heading. */
+[data-dg-first]{font-family:var(--e26-font);color:var(--e26-ink)}
+.ai-full[data-dg-first]{background:var(--e26-bg)}
+[data-dg-first] .ob-hero-h,
+[data-dg-first] .ai-hero-h{font-family:var(--e26-font);text-transform:none;
+  letter-spacing:-.035em;line-height:1;font-weight:700;color:var(--e26-ink)}
+@media (min-height:821px){
+  [data-dg-first] .ob-hero-h{font-size:clamp(34px,10vw,46px)}
+}
+[data-dg-first] .ob-hero-p{color:var(--e26-ink-2)}
+[data-dg-first] .e26-name{font-family:var(--e26-font);letter-spacing:.02em;text-transform:lowercase;
+  font-weight:600}
+[data-dg-first] .e26-name em{color:var(--e26-accent)}
+/* The design's action is the cream pill. The main action on each screen also carries the
+   dark disc with the arrow, exactly as Start workout does. */
+[data-dg-first] .btn{border-radius:var(--e26-radius-pill);font-family:var(--e26-font);
+  font-weight:600;font-size:16px;letter-spacing:0;text-transform:none;
+  background:var(--e26-ink);border-color:var(--e26-ink);color:var(--e26-bg)}
+[data-dg-first] .btn.ghost{background:var(--e26-card);color:var(--e26-ink);
+  border-color:var(--e26-card-line)}
+[data-dg-first] .btn.small{font-size:14px}
+[data-dg-first] .btn.dgf-go{display:flex;align-items:center;justify-content:space-between;
+  min-height:56px;padding:8px 8px 8px 24px;text-align:left;font-size:17px}
+[data-dg-first] .btn.dgf-go::after{content:"";width:40px;height:40px;border-radius:20px;flex:0 0 auto;
+  background:var(--e26-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23E9E6E1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/18px no-repeat}
+[data-dg-first] .linklike,
+[data-dg-first] .ob-skip{font-family:var(--e26-font);color:var(--e26-ink-2);
+  text-decoration-color:rgba(233,230,225,.3);text-underline-offset:3px}
+/* Cards: the frosted surface every other screen uses. */
+[data-dg-first] .acct-perks{border-color:var(--e26-card-line);border-radius:var(--e26-radius-card);
+  background:var(--e26-card-line)}
+[data-dg-first] .acct-perk{background:#121214;font-family:var(--e26-font)}
+[data-dg-first] .acct-perk span{font-family:var(--e26-font);font-weight:600;color:var(--e26-accent);letter-spacing:0}
+[data-dg-first] .acct-perk i{color:var(--e26-ink-2)}
+[data-dg-first] .idcard{border:1px solid var(--e26-card-line);border-radius:var(--e26-radius-card);
+  background:var(--e26-card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-dg-first] .idcard-id{font-family:var(--e26-font);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+[data-dg-first] .idcard-note,
+[data-dg-first] .acct-small{color:var(--e26-ink-2)}
+[data-dg-first] .acct-warn{border-color:rgba(181,140,255,.35);background:rgba(181,140,255,.08);
+  border-radius:16px;color:var(--e26-ink-2)}
+[data-dg-first] .acct-warn b{font-family:var(--e26-font);text-transform:none;letter-spacing:0;
+  font-size:inherit;color:var(--e26-ink)}
+[data-dg-first] .acct-check input{accent-color:var(--e26-accent)}
+[data-dg-first] .ai-reassure{border-color:var(--e26-card-line);background:var(--e26-card);
+  border-radius:16px;color:var(--e26-ink-2)}
+[data-dg-first] .ob-chip{font-family:var(--e26-font);border-color:var(--e26-card-line);background:var(--e26-card)}
+[data-dg-first] .ob-card{font-family:var(--e26-font)}
+[data-dg-first] .ob-opt{border-radius:var(--e26-radius-card);background:var(--e26-card);
+  border:1px solid var(--e26-card-line)}
+[data-dg-first] .ob-opt.on{border-color:var(--e26-accent);background:rgba(181,140,255,.10)}
+[data-dg-first] .ob-opt-t{font-family:var(--e26-font);text-transform:none;letter-spacing:-.01em;font-size:17px}
+[data-dg-first] .ob-opt-s{color:var(--e26-ink-2)}
+[data-dg-first] .ob-tick{background:var(--e26-accent);color:#160f22}
+@media (max-height:820px){
+  [data-dg-first] .acct-perks{background:none}
+  [data-dg-first] .acct-perk{background:var(--e26-card);border-color:var(--e26-card-line)}
+}
+
 /* ================= SHORT-SCREEN TRIMS =================
    Last in the file on purpose. These are display:none overrides for components defined
    further up, and CSS resolves a tie by document order — put them next to the layout
@@ -8823,7 +8956,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
      screens, not a dialog, and half of them are things you read rather than answer.
      Under the confirm/glossary modals (z-index 50) on purpose, so a term tapped inside
      the flow still opens over it. -->
-<div class="ai-full" id="aiFull" hidden><div class="ai-full-in" id="aiFullIn"></div></div>
+<div class="ai-full" id="aiFull" data-dg-first hidden><div class="ai-full-in" id="aiFullIn"></div></div>
 <!-- The priority block's own full page. Same shape as the importer's: a real page, not a
      sheet, because setting one up is six decisions with numbers to read at each. -->
 <div class="ai-full spec-full" id="specFull" hidden><div class="ai-full-in" id="specFullIn"></div></div>
@@ -8865,7 +8998,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.11.25.18";
+const APP_VERSION = "2026.11.29.1";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -28971,7 +29104,7 @@ function fallbackCopy(s){
 
 function viewAccount(){
   const a = ACCT_UI;
-  let h = `<div class="ob-wrap ob-first">`;
+  let h = `<div class="ob-wrap ob-first" data-dg-first>`;
   h += `<div class="ob-grid" aria-hidden="true"></div><div class="ob-glow" aria-hidden="true"></div>
     <div class="ob-brand">${brandMark()}</div>`;
 
@@ -28992,7 +29125,7 @@ function viewAccount(){
         <input type="checkbox" id="acctSaved" ${a.saved?"checked":""}>
         <span>I've saved my User ID somewhere safe.</span>
       </label>
-      <button class="btn${a.saved?"":" ai-wait"}" id="acctGo">I've saved it — continue</button>
+      <button class="btn dgf-go${a.saved?"":" ai-wait"}" id="acctGo">I've saved it — continue</button>
       <div class="acct-small">It's in <b>Settings → Account</b> whenever you need it again.</div>`;
     return h + `</div>`;
   }
@@ -29012,7 +29145,7 @@ function viewAccount(){
         <button class="unit-opt${u==="kg"?" on":""}" data-unitpick="kg">
           <b>kg</b><span>Kilos</span><i>20 kg bar, 2.5 kg jumps</i></button>
       </div>
-      <button class="btn" id="acctUnitsGo">Continue</button>
+      <button class="btn dgf-go" id="acctUnitsGo">Continue</button>
       <div class="acct-small">Change it any time in <b>Settings \u2192 How you train</b>.</div>`;
     return h + `</div>`;
   }
@@ -29030,7 +29163,7 @@ function viewAccount(){
     if(a.err) h += `<div class="ai-err">${esc(a.err)}</div>`;
     h += a.busy
       ? `<div class="ai-busy"><span class="ai-spin"></span><span>Signing you in…</span></div>`
-      : `<button class="btn" id="acctSignIn">Sign in</button>
+      : `<button class="btn dgf-go" id="acctSignIn">Sign in</button>
          <button class="linklike ob-skip" id="acctToSignup">I don't have an account yet — create one</button>`;
     return h + `</div>`;
   }
@@ -29050,7 +29183,7 @@ function viewAccount(){
   if(a.err) h += `<div class="ai-err">${esc(a.err)}</div>`;
   h += a.busy
     ? `<div class="ai-busy"><span class="ai-spin"></span><span>Creating your account…</span></div>`
-    : `<button class="btn" id="acctCreate">Create my account</button>
+    : `<button class="btn dgf-go" id="acctCreate">Create my account</button>
        <div class="acct-small">${accountCloudOn()
           ? "No email, no password, no GitHub. You'll get a User ID that identifies your account."
           : "No email, no password, no GitHub. Your account and everything in it stays on this device."}</div>
@@ -30966,7 +31099,7 @@ function viewOnboarding(){
      comfortably and does not fit a 320px one or a phone held sideways. Both get a real
      scroll container. The fixed-copy steps stay clipped, as designed. */
   const scrolls = step === "plan" || step === "remind";
-  let h = `<div class="ob-wrap ob-first${scrolls ? " ob-scroll" : ""}">`;
+  let h = `<div class="ob-wrap ob-first${scrolls ? " ob-scroll" : ""}" data-dg-first>`;
 
   if(step === "plan"){
     const imported = OB.imported;
@@ -30991,7 +31124,7 @@ function viewOnboarding(){
       });
       h += `</div>`;
     }
-    h += `<button class="btn" id="obAccept">Use this plan</button>`;
+    h += `<button class="btn dgf-go" id="obAccept">Use this plan</button>`;
     h += `<button class="btn ghost" id="obImport">Import a different plan</button>`;
   }
 
@@ -31010,7 +31143,7 @@ function viewOnboarding(){
     <div class="ob-note">${on
       ? "It is never required. A weigh-in every week or two is enough for the trend, and nothing nags you for one."
       : "Every weigh-in, the tape measurements and anything that reads them will be gone. You can turn it on in Settings if you change your mind."}</div>
-    <button class="btn ob-go" id="obWeightGo">Continue</button>`;
+    <button class="btn ob-go dgf-go" id="obWeightGo">Continue</button>`;
   }
 
   if(step === "where"){
@@ -31049,7 +31182,7 @@ function viewOnboarding(){
         <div class="ob-q-s">${esc(OB_AGES[OB.planAge|0].why)}</div>
       </div>`;
     }
-    h += `<button class="btn" id="obWhereGo">${OB.started ? "That's where I am" : "Start from day one"}</button>`;
+    h += `<button class="btn dgf-go" id="obWhereGo">${OB.started ? "That's where I am" : "Start from day one"}</button>`;
   }
 
   if(step === "remind"){
@@ -31073,7 +31206,7 @@ function viewOnboarding(){
       <div class="ob-tip"><b>Tap any underlined word</b> to get a plain-English explanation of it.</div>
       <div class="ob-tip"><b>Import again whenever your programme changes.</b> Program tab, top of the screen.</div>
     </div>`;
-    h += `<button class="btn" id="obFinish">Start training</button>`;
+    h += `<button class="btn dgf-go" id="obFinish">Start training</button>`;
   }
 
   h += `</div>`;
@@ -32947,7 +33080,7 @@ function aiHeroHTML(){
     ).join("") + `</div>`;
   }
   h += aiErrHTML(a);
-  h += `<div class="btn-row" style="margin-top:16px"><button class="btn" id="aiPick" style="flex:1">Upload training plan</button></div>
+  h += `<div class="btn-row" style="margin-top:16px"><button class="btn dgf-go" id="aiPick" style="flex:1">Upload training plan</button></div>
     <div class="ai-sub-cta">Choose a PDF, photo or file from your device</div>
     <div class="ai-reassure"><span class="ai-re-ic" aria-hidden="true"></span><span>We check the document first, and nothing is added to your workouts until you've seen it.</span></div>
     <details class="ai-paste"${(a.text || a.pasteOpen)?" open":""}>
@@ -66640,8 +66773,9 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.11.25.18";
+const NEWS_FOR = "2026.11.29.1";
 const NEWS = [
+  {k:"The first screens match the app", s:["Create account, sign in, your User ID, pounds or kilos, Bring in your plan and the setup steps now use the dark glass look of the rest of the app. Element 26 also has a new web address after a GitHub name change. If you used the old one, the app helps you move your workouts across."]},
   {k:"Faster first paint", s:["Tab switches put the page and poster on screen before starting a new hero or releasing the previous one. Research computes just the training signals it needs."]},
   {k:"Quicker, steadier tabs", s:["Tabs show content and artwork together. Research cards are ready to read immediately, and the glass keeps its still visible until the video and refraction can appear together."]},
   {k:"Smoother light through glass", s:["The History and Research counts and Workout clock bend through glass with smoother color, cleaner edges, and refraction that follows the video frame by frame."]},
