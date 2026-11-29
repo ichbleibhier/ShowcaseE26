@@ -12,12 +12,21 @@ screen, or **Settings → Your data → Import a file**.
 
 ## Publishing it
 
-1. Sign out of GitHub and create a new free account with the username **brother12334**.
-   A renamed username is released, so it should be free unless someone else took it.
-2. In that account create a public repository named **ShowcaseE26**.
-3. Upload `index.html` and `sw.js` from this folder to the root of that repository.
+GitHub retired the name `brother12334/ShowcaseE26` after the rename, so it cannot be
+created again. The same address is served instead from the account's own site repository,
+which publishes its folders at the matching paths.
+
+1. Sign in to a GitHub account with the username **brother12334** (a renamed username is
+   released, so a new free account can take it).
+2. Create a public repository named exactly **brother12334.github.io**, with a README so it
+   is not empty.
+3. **Add file → Create new file**, name it `ShowcaseE26/index.html`, paste this folder's
+   `index.html`, commit. Do the same for `ShowcaseE26/sw.js`.
 4. Repository **Settings → Pages**: deploy from branch `main`, folder `/ (root)`.
 5. Open `https://brother12334.github.io/ShowcaseE26/` and check the popup shows.
+
+The service worker has to be served from `/ShowcaseE26/sw.js`, the same path as the old
+one, or phones will not pick it up as an update.
 
 Testers then only need to open the old home-screen app once, or twice if the first launch
 still shows the old copy.
