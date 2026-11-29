@@ -30498,7 +30498,14 @@ async function accountPull(){
     /* Newer wins, and "newer" is the blob's own stamp rather than the clock on either
        machine. A fresh device has savedAt 0, so a real account always beats it. */
     const mine = (S && S.savedAt) || 0;
-    if((j.savedAt || 0) <= mine) return false;
+    /* AN EMPTY DEVICE ALWAYS TAKES THE ACCOUNT'S COPY. Signing in runs migrate() before
+       this, and migrate() stamps savedAt with the current time even on a brand-new,
+       empty state. So the account's real copy, saved earlier, lost the comparison
+       below, and signing in on a new phone showed "bring in your plan" over an account
+       full of workouts. Nothing on a device with no sessions and no setup can be lost by
+       taking the account's copy. */
+    const localEmpty = !(S && S.sessions && S.sessions.length) && !(S && S.setup);
+    if(!localEmpty && (j.savedAt || 0) <= mine) return false;
     /* The token was stripped on the way up, so the copy coming down has an empty one.
        Adopting the remote state wholesale would therefore delete a working GitHub token
        from a device that had one — the sanitising would have quietly broken the very
@@ -66775,7 +66782,7 @@ function shareViewHTML(r){
    page about the last big one. */
 const NEWS_FOR = "2026.11.29.1";
 const NEWS = [
-  {k:"The first screens match the app", s:["Create account, sign in, your User ID, pounds or kilos, Bring in your plan and the setup steps now use the dark glass look of the rest of the app. Element 26 also has a new web address after a GitHub name change. If you used the old one, the app helps you move your workouts across."]},
+  {k:"The first screens match the app", s:["Create account, sign in, your User ID, pounds or kilos, Bring in your plan and the setup steps now use the dark glass look of the rest of the app. Element 26 also has a new web address after a GitHub name change. If you used the old one, the app helps you move your workouts across. Signing in on a new phone now brings your workouts with it instead of asking for a plan."]},
   {k:"Faster first paint", s:["Tab switches put the page and poster on screen before starting a new hero or releasing the previous one. Research computes just the training signals it needs."]},
   {k:"Quicker, steadier tabs", s:["Tabs show content and artwork together. Research cards are ready to read immediately, and the glass keeps its still visible until the video and refraction can appear together."]},
   {k:"Smoother light through glass", s:["The History and Research counts and Workout clock bend through glass with smoother color, cleaner edges, and refraction that follows the video frame by frame."]},
