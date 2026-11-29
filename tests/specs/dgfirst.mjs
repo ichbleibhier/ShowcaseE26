@@ -80,11 +80,21 @@ const MOVE = JSON.stringify({kind: "e26-device-move", from: "https://brother1233
   items: {"ironlog.moved-test": "from-old", "e26.moved-test": "also", "someone.else": "nope"}});
 const restore = async (inputId)=>{
   await p.evaluate(()=>{ ["ironlog.moved-test", "e26.moved-test", "someone.else"].forEach(k=> localStorage.removeItem(k)); });
-  const nav = p.waitForEvent('load', {timeout: 15000}).catch(()=> null);
   await p.setInputFiles('#' + inputId, {name: "element26-move.json", mimeType: "application/json", buffer: Buffer.from(MOVE)});
-  await nav;
-  await p.waitForFunction(()=> typeof S !== 'undefined' && !!S, null, {timeout: 20000});
-  return p.evaluate(()=> [localStorage.getItem("ironlog.moved-test"), localStorage.getItem("e26.moved-test"), localStorage.getItem("someone.else")]);
+  /* The restore reloads the page, and a loaded suite can take a while to get there.
+     Waiting on a "load" event raced it; waiting for the reloaded app to read the
+     restored key back does not. An evaluate that lands mid-navigation throws, so it is
+     retried rather than trusted. */
+  const read = ()=> p.evaluate(()=> typeof S !== 'undefined' && !!S
+    ? [localStorage.getItem("ironlog.moved-test"), localStorage.getItem("e26.moved-test"), localStorage.getItem("someone.else")]
+    : null).catch(()=> null);
+  let got = null;
+  for(let t = 0; t < 120; t++){
+    got = await read();
+    if(got && got[0] !== null) break;
+    await p.waitForTimeout(250);
+  }
+  return got || [null, null, null];
 };
 await p.evaluate(()=>{ ACCT_UI = null; startOnboarding(); });
 let got = await restore("obBackupFile");
@@ -94,8 +104,18 @@ ck("CONTROL: a key that is not the app's is not written", got[2] === null, Strin
 /* Settings → Your data → Import a file is importJSON on #importFile. Reaching Settings
    means finishing first-run setup, which is not what this spec is about, so it wires
    importJSON to an input exactly as bind() does and hands it the same file. */
-await p.evaluate(()=>{ const i = document.createElement('input'); i.type = 'file'; i.id = 'specImport';
-  i.onchange = importJSON; document.body.appendChild(i); });
+/* The first restore's reload may still be settling; retry until the input is placed in
+   a page that has finished loading. */
+for(let t = 0; t < 40; t++){
+  await p.waitForLoadState('load').catch(()=>{});
+  const ok = await p.evaluate(()=>{
+    if(typeof importJSON !== 'function' || document.readyState !== 'complete') return false;
+    const i = document.createElement('input'); i.type = 'file'; i.id = 'specImport';
+    i.onchange = importJSON; document.body.appendChild(i); return true;
+  }).catch(()=> false);
+  if(ok) break;
+  await p.waitForTimeout(250);
+}
 got = await restore("specImport");
 ck("Settings → Your data → Import a file takes it too", got[0] === "from-old" && got[2] === null, got.join(","));
 
