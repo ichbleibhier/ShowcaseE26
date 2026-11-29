@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SRC = new URL("../proxy/accountworker.js", import.meta.url).pathname;
-const ORIGIN = "https://brother12334.github.io";
+const ORIGIN = "https://ichbleibhier.github.io";
 let bad = 0;
 const ck = (n, c, extra) => {
   console.log((c ? "  ok  " : "  BROKEN  ") + n + (c ? "" : " :: " + (extra == null ? "" : extra)));

@@ -33569,6 +33569,7 @@ function aiTryBackup(file, restoring){
   r.onload = ()=>{
     let d = null;
     try{ d = JSON.parse(String(r.result)); }catch(e){}
+    if(d && d.kind === MOVE_FILE_KIND){ adoptDeviceMove(d); return; }
     /* History present means this is somebody's account, not a document. Checked before
        the program is, because a backup has both and the account reading is the right
        one. */
@@ -75623,6 +75624,30 @@ function adoptBackup(d, mode){
         + " — " + after + " total" + (before ? " (was " + before + ")" : "");
 }
 
+/* A WHOLE DEVICE, MOVED FROM THE OLD ADDRESS. The GitHub account was renamed from
+   brother12334 to ichbleibhier, and a browser keeps each site's storage under its own
+   address, so a copy installed from brother12334.github.io keeps every workout where this
+   copy cannot see it. tools/moved-site/ is what now answers at the old address: it reads
+   that storage and saves it as one file of this kind. This restores those keys as they
+   were, accounts and profiles included, then reloads so everything reads them fresh. Only
+   the app's own keys are accepted, so a file cannot write anything else here. */
+const MOVE_FILE_KIND = "e26-device-move";
+function adoptDeviceMove(d){
+  const items = d && d.items && typeof d.items === "object" ? d.items : null;
+  const keys = items ? Object.keys(items).filter(k=>
+    (k.indexOf("ironlog.") === 0 || k.indexOf("e26.") === 0) && typeof items[k] === "string") : [];
+  if(!keys.length){ toast("That move file has nothing in it."); return; }
+  const here = Object.keys(localStorage).filter(k=> k.indexOf("ironlog.") === 0 || k.indexOf("e26.") === 0);
+  if(here.length && !confirm(
+    "This copies everything from your old Element 26 onto this one.\n\n" +
+    "Anything already set up here will be replaced. Continue?")) return;
+  try{
+    here.forEach(k=> localStorage.removeItem(k));
+    keys.forEach(k=> localStorage.setItem(k, items[k]));
+  }catch(err){ toast("Couldn't restore: " + err.message); return; }
+  alert("Your data is moved over. Element 26 will now reload.");
+  location.reload();
+}
 function importJSON(e){
   const file = e.target.files[0];
   e.target.value = "";
@@ -75632,6 +75657,7 @@ function importJSON(e){
     let d;
     try{ d = JSON.parse(r.result); }
     catch(err){ toast("That file isn't readable JSON."); return; }
+    if(d && d.kind === MOVE_FILE_KIND){ adoptDeviceMove(d); return; }
     if(!backupLooksReal(d)){ toast("That file isn't an Element 26 backup."); return; }
     const have = (S.sessions||[]).length;
     const incoming = (d.sessions||[]).length;

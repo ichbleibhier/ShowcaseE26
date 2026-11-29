@@ -43,7 +43,8 @@
  */
 
 const ALLOWED_ORIGINS = [
-  "https://brother12334.github.io",
+  "https://ichbleibhier.github.io",   // the GitHub account was renamed from brother12334
+  "https://brother12334.github.io",   // old address: keeps copies still installed from it syncing
 ];
 
 const MAX_BODY = 4 * 1024 * 1024;      // a very long training history is ~1 MB of JSON

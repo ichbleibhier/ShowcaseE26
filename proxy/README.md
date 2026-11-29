@@ -57,6 +57,7 @@ from to `ALLOWED_ORIGINS`:
 
 ```js
 const ALLOWED_ORIGINS = [
+  "https://ichbleibhier.github.io",   // the GitHub account was renamed from brother12334
   "https://brother12334.github.io",
 ];
 ```

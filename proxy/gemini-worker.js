@@ -39,7 +39,8 @@
    rate limit below exists. The origin check stops clones; the rate limit stops whoever
    read the URL out of the page and started a loop. */
 const ALLOWED_ORIGINS = [
-  "https://brother12334.github.io",
+  "https://ichbleibhier.github.io",   // the GitHub account was renamed from brother12334
+  "https://brother12334.github.io",   // old address: keeps copies still installed from it syncing
 ];
 
 /* Models this proxy will forward when the APP asks for one by name. The allowlist stops
