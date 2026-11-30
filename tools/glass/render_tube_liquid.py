@@ -111,14 +111,18 @@ def build(scene):
         inflow.location.x = -HALF + (2 * HALF - 0.4) * (fr - 1) / (stop - 1)
         inflow.keyframe_insert("location", index=0, frame=fr)
 
-    res = 96 if PREVIEW else 256
+    # 128, not finer: in Blender 5.3 this scene emits no liquid at a 160 grid or above
+    # (the surface mesh comes out empty), and 96 and 128 both work. LIQUID_RES overrides.
+    res = 96 if PREVIEW else int(os.environ.get("LIQUID_RES", "128"))
     m = dom.modifiers.new("Fluid", "FLUID")
     m.fluid_type = "DOMAIN"
     d = m.domain_settings
     d.domain_type = "LIQUID"
     d.resolution_max = res
     d.use_mesh = True
-    d.mesh_scale = 1 if PREVIEW else 2
+    # The surface at twice the grid's resolution, for a smoother liquid. LIQUID_MESH_SCALE
+    # overrides.
+    d.mesh_scale = int(os.environ.get("LIQUID_MESH_SCALE", "1" if PREVIEW else "2"))
     d.mesh_particle_radius = 2.0
     d.mesh_smoothen_pos = 2
     d.mesh_smoothen_neg = 2
@@ -253,6 +257,12 @@ def main():
         ob.select_set(ob == dom)
     print("baking", "preview" if PREVIEW else "full", flush=True)
     bpy.ops.fluid.bake_all()
+    # An empty surface renders as the bare domain box, which looks like a full tube and
+    # is easy to miss, so refuse to render it.
+    mesh_dir = os.path.join(OUT, "cache", "mesh")
+    sizes = [os.path.getsize(os.path.join(mesh_dir, f)) for f in os.listdir(mesh_dir)]
+    if not sizes or max(sizes) < 1000:
+        sys.exit("the liquid surface came out empty; not rendering")
     frames = [1, FRAMES // 3, 2 * FRAMES // 3, FRAMES] if PREVIEW else range(1, FRAMES + 1)
     os.makedirs(os.path.join(OUT, "frames"), exist_ok=True)
     for fr in frames:
