@@ -334,6 +334,59 @@
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
   }
+  /* KEEPING A SCREEN'S GLASS ALIVE BETWEEN VISITS (see scene.js). suspend() is unmount()
+     without the teardown: observers and timers stop and the turning clips pause, but each
+     clip stays loaded and decoded, and History's lens stays prepared, so coming back is a
+     re-attach rather than a reload. restore() picks the same items back up. discard()
+     is the teardown suspend() skipped, for a screen that has dropped out of the cache. */
+  function suspend() {
+    clearTimeout(turnTimer);
+    if (sample) cancelAnimationFrame(sample);
+    sample = 0; lastFrame = frameCount = slowFrames = 0;
+    const saved = { items, bakedHero, turnOffset };
+    for (const it of items) {
+      if (io) io.unobserve(it.el);
+      clearTimeout(it.turnTimeout);
+      const v = it.turn;
+      if (v && v.tagName === 'VIDEO') v.pause();
+      it.stopRefraction?.pause?.();
+    }
+    items = [];
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    turnOffset = 0;
+    qualityLimit = 3;
+    return saved;
+  }
+  function restore(saved) {
+    mountedAt = performance.now();
+    bakedHero = saved.bakedHero;
+    turnOffset = saved.turnOffset || 0;
+    items = saved.items;
+    if (!io) {
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) { const it = items.find((i) => i.el === e.target); if (it) it.visible = e.isIntersecting; }
+        syncPlayback();
+      });
+    }
+    for (const it of items) {
+      io.observe(it.el);
+      // a clip still loading when the screen was left lost its timers with it, so it
+      // starts over cleanly rather than waiting on a timer that no longer exists
+      if (it.turn && !it.turn.classList.contains('glass-turn')) stopTurn(it);
+      const v = it.turn;
+      // a clip that was showing carries on from where it paused
+      if (v && v.tagName === 'VIDEO' && v.classList.contains('glass-turn') && !document.hidden && !reduce.matches) {
+        v.play().catch(() => {});
+      }
+      // the screen re-rendered its number as plain text; put the lens back on it now
+      it.stopRefraction?.resume?.();
+    }
+    syncPlayback();
+  }
+  function discard(saved) {
+    for (const it of saved.items) stopTurn(it);
+  }
   /* A little reaction, e.g. when a set is logged: GlassMotion.pulse(element) */
   function pulse(el) {
     el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
@@ -364,5 +417,5 @@
     if (reduce.matches) items.forEach((it) => { setFrame(it, 0); it.el.style.transform = ''; });
     syncPlayback();
   });
-  window.GlassMotion = { mount, unmount, pulse, refresh: syncPlayback, afterPaint, releaseVideo };
+  window.GlassMotion = { mount, unmount, suspend, restore, discard, pulse, refresh: syncPlayback, afterPaint, releaseVideo };
 })();

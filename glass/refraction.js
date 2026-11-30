@@ -222,7 +222,7 @@
     canvas.setAttribute('aria-hidden', 'true');
     const bitmap = document.createElement('canvas');
     const soft = document.createElement('canvas');
-    let lens, observer, number, request = 0, seen = '', dirty = true, previous = -1;
+    let lens, observer, number, request = 0, seen = '', dirty = true, previous = -1, paintNow = null, requestNext = null;
     /* The number behind the glass is drawn at the screen's own resolution. It was held to
        1.25x, so on a 3x iPhone the lensed digits were stretched about 2.4 times and read
        soft and stepped beside the crisp text around them. */
@@ -247,6 +247,15 @@
       reveal?.();
     }
     canvas.addEventListener('webglcontextlost', fail, { once: true });
+    stop.repaint = () => { try { paintNow?.(); } catch (error) { fail(); } };
+    // GlassScene's keep: stop asking for frames while put away, and pick up again after
+    stop.pause = () => { video.cancelVideoFrameCallback(request); request = 0; };
+    stop.resume = () => {
+      if (stopped || !paintNow) return;
+      stop.repaint();
+      video.cancelVideoFrameCallback(request);
+      requestNext?.();
+    };
     Promise.all([prepared.rays, document.fonts.ready]).then(([rays]) => {
       if (stopped || !video.isConnected) return;
       if (!rays) { fail(); return; }
@@ -256,7 +265,7 @@
       if (!stage) { fail(); return; }
       observer = new ResizeObserver(() => { dirty = true; });
       observer.observe(anchor);
-      function tick(now, metadata) {
+      function tick(now, metadata, again = true) {
         if (stopped) return;
         if (density > 1 && quality && now - qualityAt > 1000) {
           const current = video.getVideoPlaybackQuality();
@@ -271,6 +280,14 @@
           qualityAt = now;
         }
         const next = stage.querySelector('.dg-num');
+        /* No number on the screen means the screen has changed, not that the lens has
+           failed: a frame callback can still arrive after GlassScene has put History away
+           and drawn Today. Treated as a failure, that shut the lens down for good and the
+           kept History came back without it. Wait for the number instead. */
+        if (!next) {
+          if (again) request = video.requestVideoFrameCallback(tick);
+          return;
+        }
         const value = next?.textContent;
         const needsGlyph = dirty || next !== number || value !== seen;
         if (needsGlyph) {
@@ -300,8 +317,13 @@
           ready = null;
           reveal?.();
         }
-        request = video.requestVideoFrameCallback(tick);
+        if (again) request = video.requestVideoFrameCallback(tick);
       }
+      /* Paint the current pose now, without waiting for the next video frame. A screen
+         coming back from GlassScene's keep re-renders its number as plain text, and
+         until the clip's next frame that plain text showed instead of the lensed one. */
+      paintNow = () => { dirty = true; tick(performance.now(), { mediaTime: video.currentTime }, false); };
+      requestNext = () => { request = video.requestVideoFrameCallback(tick); };
       // Paint the paused video pose before the caller reveals and plays it.
       tick(performance.now(), { mediaTime: video.currentTime });
     }).catch(fail);

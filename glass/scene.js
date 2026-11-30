@@ -10,6 +10,16 @@
  */
 (function () {
   let root = null;
+  /* THE LAST FEW SCREENS' GLASS, KEPT. Rebuilding a scene on every tab switch reloaded and
+     re-decoded its hero video, and on History re-unpacked a 3.7 MB light map before the
+     capsule could show, so a quick switch caught heroes half-arrived, some shapes and not
+     others, or the number changing face. The Body tab, whose art is all stills, was the
+     one screen that always opened clean. Now a screen's layer is detached and paused on the
+     way out and re-attached on the way back. Three are kept, least recently used dropped,
+     because each holds a decoded video. The intro's own scene is never kept. */
+  const KEEP = 3;
+  const kept = new Map();               // key -> { layer, saved }
+  let current = null;                   // key of the mounted scene, if it can be kept
 
   function el(tag, cls, style) {
     const e = document.createElement(tag);
@@ -63,6 +73,27 @@
   function mount(container, screen, opts) {
     unmount();
     const o = Object.assign({ base: '', layout: window.GLASS_LAYOUT }, opts);
+    /* The key holds everything that changes what gets built, including whether the
+       hero is a still rather than a video, so a changed setting builds afresh. */
+    const reduceNow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stillHero = reduceNow || ((window.GLASS_CONFIG || {}).stillHeroOnDenseTouch !== false
+      && matchMedia('(pointer: coarse) and (min-resolution: 2.5dppx)').matches);
+    const key = screen === 'intro' ? null
+      : [screen, o.day || '', o.hero === false ? 'nohero' : 'hero', o.base,
+         stillHero ? 'still' : 'video'].join('|');
+    const back = key && kept.get(key);
+    if (back) {
+      kept.delete(key);
+      root = container;
+      current = key;
+      // arrives exactly as a fresh layer would: instantly only when asked to
+      back.layer.toggleAttribute('data-glass-instant', !!o.instant);
+      back.layer.dataset.glassKept = '1';
+      container.append(back.layer);
+      GlassMotion.restore(back.saved);
+      return back.layer;
+    }
+    current = key;
     const L = o.layout, S = L.screens[screen];
     if (!S) throw new Error('GlassScene: no screen "' + screen + '" in layout');
     root = container;
@@ -90,8 +121,32 @@
     return layer;
   }
 
+  function release(layer) {
+    const video = layer.querySelector('video.hero-media');
+    layer.remove();
+    if (video) GlassMotion.releaseVideo(video);
+  }
   function unmount() {
     if (!root) return;
+    const layer = current && root.querySelector('.glass-layer');
+    if (layer) {
+      const saved = GlassMotion.suspend();
+      const video = layer.querySelector('video.hero-media');
+      if (video) video.pause();
+      layer.remove();
+      kept.set(current, { layer, saved });
+      while (kept.size > KEEP) {
+        const [oldest, entry] = kept.entries().next().value;
+        kept.delete(oldest);
+        GlassMotion.discard(entry.saved);
+        release(entry.layer);
+      }
+      root.querySelectorAll('.glass-layer').forEach(release);
+      root = null;
+      current = null;
+      return;
+    }
+    current = null;
     GlassMotion.unmount();
     root.querySelectorAll('.glass-layer').forEach(layer => {
       const video = layer.querySelector('video.hero-media');

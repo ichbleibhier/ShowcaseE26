@@ -9066,7 +9066,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.11.30.2";
+const APP_VERSION = "2026.11.30.3";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -36725,6 +36725,17 @@ function glassSync(instant, artWidth){
   const [scene, day] = scene0.split(":");
   const layer = GlassScene.mount(stage, scene, {base: "", day: day === "live" ? null : day,
     hero: day !== "live" && !bandOff, instant});
+  /* A LAYER KEPT FROM AN EARLIER VISIT (GlassScene keeps the last three) is already
+     scaled and placed: its shapes were wrapped and moved clear of the content the first
+     time. Doing either again would wrap nothing and move them twice, so only the stage's
+     own scale is put back. */
+  if(layer && layer.dataset.glassKept){
+    const shaped = !!layer.querySelector(".dg-shapes");
+    stage.classList.toggle("dg-clip", shaped);
+    if(shaped) stage.style.setProperty("--dg-k", (artWidth || document.getElementById("app").clientWidth) / 390);
+    glassHeroWatch(stage);
+    return;
+  }
   glassShapeScale(stage, artWidth);
   if(scene !== "workout"){
     const front = [...layer.querySelectorAll(".glass.front:not([data-glass-hero])")];
@@ -66849,8 +66860,9 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.11.30.2";
+const NEWS_FOR = "2026.11.30.3";
 const NEWS = [
+  {k:"Pages you have just visited open instantly", s:["The glass on the last three pages you opened stays loaded in the background, so going back to one shows its hero and shapes already moving instead of loading them again."]},
   {k:"Glass that is ready when you are", s:["The opening loads every screen's glass while it plays, shown by a glass tube filling with liquid, so pages no longer open with an empty hero or half their shapes. The number behind the glass on History, Workout and Research is drawn at your screen's full sharpness, and shapes keep turning instead of stopping after a couple of seconds."]},
   {k:"Glass that moves straight away", s:["The moving glass shapes are kept on your phone after the first time, so they start turning as soon as you open a page instead of waiting to download again. A shape that fails to load tries again, and in Low Power Mode a tap starts them moving."]},
   {k:"Glass on the first screens", s:["The opening screens now look like the rest of Element 26: a big word with a glass shape over it, the header along the top, and everything set to the left."]},
