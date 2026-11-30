@@ -32,7 +32,7 @@
    count and had reached 53.6 while the app was on 60.6, so neither number could be read
    against the other. See the note on APP_VERSION in index.html for the scheme. The cache
    names below are compared with !== and swept by prefix, so nothing here parses it. */
-const VERSION = "2026.11.30.1";
+const VERSION = "2026.11.30.2";
 const SHELL = "e26-shell-v" + VERSION;
 const RUNTIME = "e26-runtime-v" + VERSION;
 /* THE GLASS VIDEOS GET A CACHE OF THEIR OWN, AND IT OUTLIVES A RELEASE.
@@ -134,6 +134,17 @@ self.addEventListener("activate", event=>{
 self.addEventListener("message", event=>{
   if(!event.data) return;
   if(event.data.type === "e26-skip-waiting") self.skipWaiting();
+  /* THE SPLASH ASKS FOR THE GLASS VIDEOS. One at a time, so a phone on a weak signal is
+     not asked to open a dozen downloads at once, and only same-origin clips, so a message
+     cannot make this worker fetch anything else. Clips already cached cost one lookup. */
+  if(event.data.type === "e26-warm-media" && Array.isArray(event.data.urls)){
+    const urls = event.data.urls.filter(u=>{
+      try{ const x = new URL(u, self.location.href);
+        return x.origin === self.location.origin && /\.(mp4|webm)$/.test(x.pathname); }
+      catch(e){ return false; }
+    }).slice(0, 40).map(u=> new URL(u, self.location.href).href);
+    event.waitUntil((async ()=>{ for(const u of urls) await fillMedia(u); })());
+  }
   /* WHICH BUILD IS ACTUALLY SERVING. Not always the one the page thinks: a cached shell
      is one launch behind by design, so "the app says 8.9 and the worker says 7.2" is the
      explanation for a whole class of "I updated and nothing changed". A bug report is

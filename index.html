@@ -5934,8 +5934,24 @@ body.cele-open{overscroll-behavior:contain}
 /* ================= SPLASH ================= */
 #splash{
   position:fixed;inset:0;z-index:200;background:var(--bg);
-  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
 }
+/* What the splash is waiting for: the glass art every screen opens with, loaded and
+   decoded so no page shows an empty hero on its first visit.
+
+   THE BAR IS A GLASS TUBE, RENDERED BY THE SAME RENDERER AS EVERY OTHER SHAPE
+   (tools/glass, a long capsule in the shared glass style: assets/shapes/glass-tube.webp).
+   The liquid is simulated (splashLiquid) because it has to follow the real progress. It
+   sits between two copies of the render: the back copy is the glass body, and the front
+   copy is screened over the liquid so the rim and highlights read as being in front of
+   it, the way they would on a real tube. The render is 375 x 55 CSS px of art, scaled
+   down together on a narrow phone. Centred by margins, not a transform: the fade-in
+   animates transform and would undo it. */
+.splash-load{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(44px + env(safe-area-inset-bottom));
+  width:min(375px,96vw);aspect-ratio:375/55;opacity:0;animation:feUp .4s .6s ease both;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+.splash-load > *{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.splash-load .tube-front{mix-blend-mode:screen}
 #splash.bye{opacity:0;transition:opacity .45s ease}
 /* No scale on the way out either: the camera never moves in this sequence, it only
    cuts to black. */
@@ -8735,6 +8751,11 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
   </symbol>
 </svg>
 <div id="splash" aria-hidden="true">
+  <div class="splash-load">
+    <img class="tube-back" src="assets/shapes/glass-tube.webp" alt="">
+    <canvas class="splash-liquid"></canvas>
+    <img class="tube-front" src="assets/shapes/glass-tube.webp" alt="">
+  </div>
   <!-- Two stacked layers in ONE centred grid cell: the animation, then the quote. They
        occupy the same cell rather than sitting in a column, so neither reserves layout
        space from the other and nothing shifts position when the quote arrives — the
@@ -9045,7 +9066,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.11.30.1";
+const APP_VERSION = "2026.11.30.2";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -66828,8 +66849,9 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.11.30.1";
+const NEWS_FOR = "2026.11.30.2";
 const NEWS = [
+  {k:"Glass that is ready when you are", s:["The opening loads every screen's glass while it plays, shown by a glass tube filling with liquid, so pages no longer open with an empty hero or half their shapes. The number behind the glass on History, Workout and Research is drawn at your screen's full sharpness, and shapes keep turning instead of stopping after a couple of seconds."]},
   {k:"Glass that moves straight away", s:["The moving glass shapes are kept on your phone after the first time, so they start turning as soon as you open a page instead of waiting to download again. A shape that fails to load tries again, and in Low Power Mode a tap starts them moving."]},
   {k:"Glass on the first screens", s:["The opening screens now look like the rest of Element 26: a big word with a glass shape over it, the header along the top, and everything set to the left."]},
   {k:"The first screens match the app", s:["Create account, sign in, your User ID, pounds or kilos, Bring in your plan and the setup steps now use the dark glass look of the rest of the app. Element 26 also has a new web address after a GitHub name change. If you used the old one, the app helps you move your workouts across. Signing in on a new phone now brings your workouts with it instead of asking for a plan."]},
@@ -77991,6 +78013,174 @@ function selfTestOpen(){
   return r;
 }
 
+/* THE GLASS, LOADED BEFORE IT IS NEEDED.
+
+   Every screen opens on a hero poster and a few glass stills. Fetched and decoded only
+   when the screen first drew, they arrived a beat after it, so a quick tab switch could
+   show an empty hero, or some shapes and not others. The splash plays for several
+   seconds on every launch anyway; this spends them decoding all of it, and reports how
+   far it has got so the splash can show it.
+
+   The turning clips are bigger and are not waited for. The service worker is asked to
+   fetch the ones this browser can play into its media cache, one at a time, after which
+   every screen has them from the phone. */
+function glassWarm(onProgress){
+  const L = window.GLASS_LAYOUT;
+  if(!L) return Promise.resolve();
+  const images = new Set(), turns = new Set();
+  Object.values(L.shapes || {}).forEach(d=>{
+    if(d.still) images.add(d.still + ".webp");
+    if(d.turn) turns.add(d.turn.replace(/\.avif$/, ""));
+  });
+  Object.values(L.screens || {}).forEach(sc=>{
+    const h = sc && sc.hero;
+    if(!h) return;
+    if(h.poster){
+      if(h.poster.indexOf("{day}") > -1) Object.values(GLASS_DAY).forEach(d=> images.add(h.poster.replace("{day}", d)));
+      else images.add(h.poster);
+    }
+    if(h.still) images.add(h.still + ".webp");
+    if(h.turn) turns.add(h.turn.replace(/\.avif$/, ""));
+  });
+  try{
+    const probe = document.createElement("video");
+    const ext = probe.canPlayType('video/mp4; codecs="hvc1"') ? ".mp4"
+              : probe.canPlayType('video/webm; codecs="vp9"') ? ".webm" : "";
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if(ext && sw) sw.postMessage({type: "e26-warm-media", urls: [...turns].map(t=> t + ext)});
+  }catch(e){}
+  const list = [...images];
+  let done = 0;
+  const tick = ()=>{ done++; try{ onProgress && onProgress(done / list.length); }catch(e){} };
+  /* Three at a time: enough to keep the connection busy, few enough that the first
+     screen's own art is not queued behind everybody else's. */
+  let next = 0;
+  const lane = async ()=>{
+    while(next < list.length){
+      const src = list[next++];
+      const im = new Image();
+      im.decoding = "async";
+      im.src = src;
+      try{ await im.decode(); }catch(e){}
+      tick();
+    }
+  };
+  return Promise.all([lane(), lane(), lane()]);
+}
+
+/* THE LIQUID IN THE SPLASH TUBE, AS A SMALL SIMULATION.
+
+   The front of the liquid is a damped spring chasing the real progress, so a jump in
+   progress makes it surge, overshoot and slosh back. Its surface is a row of coupled
+   springs (a 1D wave): accelerating tips the surface back, stopping tips it forward, and
+   the disturbance runs along it as waves and dies away. The leading edge leans with the
+   flow. A few bubbles drift with it. Drawn on a canvas clipped to the tube; reduced
+   motion gets the same picture standing still. Stops itself once the splash is gone. */
+function splashLiquid(host){
+  const cv = host && host.querySelector(".splash-liquid");
+  const g = cv && cv.getContext && cv.getContext("2d");
+  if(!g) return;
+  const still = reducedMotion();
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  /* W x H is the tube's hollow, measured off the render's silhouette mask (in its
+     375 x 55 art box the glass runs from x 56 to 305 and y 9.5 to 47; inside the wall
+     that leaves x 62 to 299 and 26 px of height around y 28.25). OX/OY place it inside
+     the canvas, which covers the whole art box. */
+  let W = 0, H = 0, OX = 0, OY = 0;
+  const size = ()=>{
+    const r = cv.getBoundingClientRect();
+    if(!r.width) return false;
+    const k = r.width / 375;
+    OX = 62 * k; OY = (28.25 - 13) * k; W = (299 - 62) * k; H = 26 * k;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
+    return true;
+  };
+  const N = 40;                                    // surface springs along the tube
+  const h = new Float32Array(N), v = new Float32Array(N);
+  let front = 0, frontV = 0, prevV = 0, last = 0, t = 0;
+  const bubbles = Array.from({length: 7}, ()=> ({x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.3, s: .3 + Math.random() * .7}));
+  const target = ()=> Math.max(0, Math.min(1, parseFloat(host.style.getPropertyValue("--p")) || 0));
+  function step(dt){
+    const goal = target() * W;
+    // the front: an underdamped spring, so it overshoots and settles
+    const a = 70 * (goal - front) - 7.5 * frontV;
+    frontV += a * dt; front += frontV * dt;
+    front = Math.max(0, Math.min(W, front));
+    const accel = (frontV - prevV) / Math.max(dt, 1e-3);
+    prevV = frontV;
+    // the surface: neighbours pull on each other; acceleration tips the whole level
+    for(let i = 0; i < N; i++){
+      const x = i / (N - 1);
+      const left = h[Math.max(0, i - 1)], right = h[Math.min(N - 1, i + 1)];
+      let f = 420 * (left + right - 2 * h[i]) - 90 * h[i] - 3.2 * v[i];
+      f += accel * .045 * (x - .5);               // inertia: surge back, then forward
+      f += Math.sin(t * 2.3 + i * .55) * 6 + Math.sin(t * 3.7 - i * .9) * 4;   // a living surface
+      v[i] += f * dt;
+    }
+    for(let i = 0; i < N; i++){ h[i] += v[i] * dt; h[i] = Math.max(-H * .3, Math.min(H * .3, h[i])); }
+    bubbles.forEach(b=>{
+      b.y -= b.s * dt * .35; b.x += (frontV / Math.max(W, 1)) * dt * .6 + Math.sin(t * 2 + b.r * 9) * .0015;
+      if(b.y < .05 || b.x > 1){ b.y = .95; b.x = Math.random() * .9; }
+    });
+  }
+  function surfaceAt(x){                          // surface height (px from top) at x
+    const u = Math.max(0, Math.min(1, x / Math.max(front, 1))) * (N - 1);
+    const i = Math.floor(u), k = u - i;
+    const y = h[i] * (1 - k) + h[Math.min(N - 1, i + 1)] * k;
+    return H * .2 + y;
+  }
+  function draw(){
+    g.clearRect(-OX, -OY, cv.width / dpr, cv.height / dpr);
+    if(front < 1) return;
+    const r = H / 2;
+    g.save();
+    g.beginPath();                                 // the inside of the tube
+    g.moveTo(r, 0); g.arcTo(W, 0, W, H, r); g.arcTo(W, H, 0, H, r); g.arcTo(0, H, 0, 0, r); g.arcTo(0, 0, W, 0, r);
+    g.closePath(); g.clip();
+    // the liquid body: along the bottom, up the leaning front, back along the surface
+    const lean = Math.max(-H * .9, Math.min(H * .9, -frontV * .035));
+    const tip = Math.min(W, front);
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(Math.max(0, tip - r * .6), H);
+    g.bezierCurveTo(tip + r * .3, H, tip + lean * .5 + r * .25, H * .45, tip + lean - r * .2, surfaceAt(tip) + 1);
+    const steps = 30;
+    for(let s2 = steps; s2 >= 0; s2--){ const x = (tip - r * .25) * s2 / steps; g.lineTo(x, surfaceAt(x)); }
+    g.lineTo(0, H);
+    g.closePath();
+    const body = g.createLinearGradient(0, 0, 0, H);
+    body.addColorStop(0, "#efe5ff"); body.addColorStop(.3, "#b58cff"); body.addColorStop(.7, "#7f55e8"); body.addColorStop(1, "#4a2a9e");
+    g.fillStyle = body; g.globalAlpha = .92; g.fill(); g.globalAlpha = 1;
+    // depth: darker toward the back wall, lighter in the middle
+    g.save(); g.clip();
+    const depth = g.createLinearGradient(0, 0, 0, H);
+    depth.addColorStop(0, "rgba(255,255,255,0)"); depth.addColorStop(.55, "rgba(255,255,255,.18)"); depth.addColorStop(1, "rgba(20,0,60,.35)");
+    g.fillStyle = depth; g.fillRect(0, 0, W, H);
+    bubbles.forEach(b=>{
+      const bx = b.x * tip, by = surfaceAt(bx) + (H - surfaceAt(bx)) * b.y;
+      g.beginPath(); g.arc(bx, by, b.r, 0, Math.PI * 2);
+      g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+    });
+    g.restore();
+    // the meniscus: a bright line along the surface catching the light
+    g.beginPath();
+    for(let s2 = 0; s2 <= steps; s2++){ const x = (tip - r * .25) * s2 / steps; const y = surfaceAt(x) + .6; s2 ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1; g.stroke();
+    g.restore();
+  }
+  function frame(now){
+    if(!host.isConnected) return;
+    if(!W && !size()){ requestAnimationFrame(frame); return; }
+    const dt = Math.min(.033, last ? (now - last) / 1000 : .016);
+    last = now; t += dt;
+    if(still){ front = target() * W; } else { step(dt / 2); step(dt / 2); }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 /* ================= BOOT ================= */
 (function(){
   const sp = document.getElementById("splash");
@@ -78062,6 +78252,9 @@ function selfTestOpen(){
     return;
   }
   try{ if(soundOn()){ sndWarm(); introSeq(); } }catch(e){}
+  const bar = sp && sp.querySelector(".splash-load");
+  try{ splashLiquid(bar); }catch(e){}
+  const warming = glassWarm(p=>{ if(bar) bar.style.setProperty("--p", Math.min(1, p)); });
   if(!sp){ setTimeout(openingPrompts, 200); return; }
   if(reducedMotion()){ sp.remove(); setTimeout(openingPrompts, 200); return; }
   const bye = ()=>{
@@ -78075,12 +78268,22 @@ function selfTestOpen(){
     try{ replayViewIn(); }catch(e){}
     setTimeout(()=>{ sp.remove(); openingPrompts(); }, 480);
   };
-  sp.onclick = bye;
+  /* NO TAP TO SKIP ANY MORE. The splash is where the glass is loaded (glassWarm), and
+     skipping it was how a person arrived at screens whose art had not arrived yet. */
   /* The flight ends at 1.87s and the disc is gone by 2.4s; the screen then sits clean for
      a beat and the quote lands at 2.75s — so this has to leave the quote up long enough to
-     actually be read after all that, not cut it off. Tapping anywhere skips straight
-     ahead, and the home page is only ever revealed from an empty screen. */
-  setTimeout(bye, 5600);
+     actually be read after all that, not cut it off. It cannot be skipped, because it is
+     where the glass loads (see below), and the home page is only ever revealed from an
+     empty screen. */
+  /* The animation and the quote need 5.6 s. If the glass is not ready by then the splash
+     waits for it, but never past 8 s: a phone with no signal still gets into its log. */
+  let warmed = false;
+  warming.then(()=>{ warmed = true; });
+  setTimeout(()=>{
+    if(warmed){ bye(); return; }
+    warming.then(bye);
+    setTimeout(bye, 2400);
+  }, 5600);
 })();
 
 /* =====================================================================

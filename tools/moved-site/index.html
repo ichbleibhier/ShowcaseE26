@@ -40,11 +40,17 @@
   .hero{position:relative;height:200px;margin:10px 0 4px}
   .hero h1{position:absolute;left:-4px;bottom:0;margin:0;font-weight:700;
     font-size:clamp(96px,30vw,132px);line-height:.82;letter-spacing:-.07em;color:var(--ink)}
-  .hero img{position:absolute;right:-18px;top:-4px;width:min(220px,56vw);height:auto;
+  /* The torus turns in 3D the way it does in the app: the same rendered clip, over its
+     own still, which stays until the clip is actually playing so it never blinks. */
+  .torus{position:absolute;right:-18px;top:-4px;width:min(220px,56vw);aspect-ratio:1;
     pointer-events:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55));
     animation:float 7s ease-in-out infinite}
-  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(3deg)}}
-  @media (prefers-reduced-motion:reduce){.hero img{animation:none}}
+  .torus > *{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .torus .turn{opacity:0;transition:opacity .25s}
+  .torus.turning .turn{opacity:1}
+  .torus.turning .still{opacity:0;transition:opacity .25s .1s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @media (prefers-reduced-motion:reduce){.torus{animation:none}}
 
   .lede{margin:16px 0 20px;font-size:17px;line-height:1.4;color:var(--ink);letter-spacing:-.01em}
   .lede span{color:var(--ink-2)}
@@ -81,8 +87,10 @@
 
   <div class="hero">
     <h1>moved.</h1>
-    <img src="https://ichbleibhier.github.io/ShowcaseE26/assets/shapes/glass-torus-m.webp" alt=""
-         aria-hidden="true" onerror="this.remove()">
+    <div class="torus" id="torus" aria-hidden="true">
+      <img class="still" src="https://ichbleibhier.github.io/ShowcaseE26/assets/shapes/glass-torus-m.webp" alt=""
+           onerror="this.parentNode.remove()">
+    </div>
   </div>
 
   <p class="lede">Element 26 has a new home. <span>This copy won't get updates any more, so
@@ -105,6 +113,38 @@
 
 </main>
 <script>
+  /* THE TURN. iPhone plays the HEVC clip with transparency, other browsers the VP9 one,
+     and anything else gets the animated AVIF. Reduced motion keeps the still. */
+  (function(){
+    var box = document.getElementById("torus");
+    if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var base = "https://ichbleibhier.github.io/ShowcaseE26/assets/glass-turns/torus-m";
+    var probe = document.createElement("video");
+    var src = probe.canPlayType('video/mp4; codecs="hvc1"') ? base + ".mp4"
+            : probe.canPlayType('video/webm; codecs="vp9"') ? base + ".webm" : null;
+    function show(){ box.classList.add("turning"); }
+    function asImage(){
+      var im = new Image();
+      im.className = "turn"; im.alt = ""; im.decoding = "async";
+      im.onload = show;
+      im.src = base + ".avif";
+      box.appendChild(im);
+    }
+    if (!src){ asImage(); return; }
+    var v = document.createElement("video");
+    v.className = "turn"; v.muted = true; v.defaultMuted = true; v.loop = true;
+    v.playsInline = true; v.autoplay = true; v.setAttribute("playsinline", "");
+    v.onplaying = show;
+    v.onerror = function(){ v.remove(); asImage(); };
+    v.src = src;
+    box.appendChild(v);
+    var p = v.play();
+    // Low Power Mode refuses a video that starts itself; a touch starts it.
+    if (p && p.catch) p.catch(function(){
+      addEventListener("pointerdown", function(){ v.play().catch(function(){}); }, { once: true });
+    });
+  })();
+
   // Take over from the old service worker so the old cached app stops loading here.
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 

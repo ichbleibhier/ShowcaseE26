@@ -22,6 +22,29 @@
     uniform float phase;
     uniform vec3 ink;
 
+    /* THE RAY MAPS ARE SAMPLED SMOOTHLY, NOT LINEARLY. They are baked at half the
+       hero's CSS size (195 x 220 for a 390 x 440 hero), so on a 3x phone one texel
+       covers about six device pixels. Linear filtering stretched across six pixels
+       turns every curve in the map into visible steps, which is where the blocky edges
+       inside the History pill came from. A cubic B-spline built from four bilinear
+       taps gives a continuous surface instead. halfTexel is half a texel of the atlas. */
+    vec4 smoothRays(sampler2D map, vec2 p) {
+      vec2 texel = halfTexel * 2.;
+      vec2 x = p / texel - .5;
+      vec2 i = floor(x);
+      vec2 f = x - i;
+      vec2 f2 = f * f, f3 = f2 * f;
+      vec2 w0 = (1. - 3. * f + 3. * f2 - f3) / 6.;
+      vec2 w1 = (4. - 6. * f2 + 3. * f3) / 6.;
+      vec2 w2 = (1. + 3. * f + 3. * f2 - 3. * f3) / 6.;
+      vec2 w3 = f3 / 6.;
+      vec2 g0 = w0 + w1, g1 = w2 + w3;
+      vec2 h0 = (i - 1. + w1 / g0 + .5) * texel;
+      vec2 h1 = (i + 1. + w3 / g1 + .5) * texel;
+      return g0.y * (g0.x * texture(map, h0) + g1.x * texture(map, vec2(h1.x, h0.y)))
+           + g1.y * (g0.x * texture(map, vec2(h0.x, h1.y)) + g1.x * texture(map, h1));
+    }
+
     float transmitted(vec2 target) {
       // An outward ray can miss the number canvas. Fade at its edge instead
       // of repeating the last column of a glyph across the glass.
@@ -30,16 +53,18 @@
     }
 
     void main() {
-      vec2 pos = clamp(uv * extent, halfTexel, extent - halfTexel);
+      // Kept a texel and a half inside the pose, so the wider cubic footprint never
+      // reaches into the neighbouring frame of the atlas.
+      vec2 pos = clamp(uv * extent, halfTexel * 3., extent - halfTexel * 3.);
       vec2 a = offsets[0] + pos;
       vec2 b = offsets[1] + pos;
-      vec4 lightA = texture(blueLight, a);
-      vec4 lightB = texture(blueLight, b);
+      vec4 lightA = smoothRays(blueLight, a);
+      vec4 lightB = smoothRays(blueLight, b);
       vec4 light = mix(lightA, lightB, phase);
       // Interpolate coordinates only where both poses transmit light. A blank
       // texel from a moving edge must not steer a ray through the glyph.
       float weight = light.b > .001 ? phase * lightB.b / light.b : phase;
-      vec4 rg = mix(texture(redGreen, a), texture(redGreen, b), weight);
+      vec4 rg = mix(smoothRays(redGreen, a), smoothRays(redGreen, b), weight);
       vec2 blue = mix(lightA.rg, lightB.rg, weight);
       float original = texture(glyph, uv).a;
       vec3 rays = vec3(transmitted(rg.rg), transmitted(rg.ba), transmitted(blue)) * light.b;
@@ -198,7 +223,10 @@
     const bitmap = document.createElement('canvas');
     const soft = document.createElement('canvas');
     let lens, observer, number, request = 0, seen = '', dirty = true, previous = -1;
-    let density = Math.min(devicePixelRatio || 1, 1.25);
+    /* The number behind the glass is drawn at the screen's own resolution. It was held to
+       1.25x, so on a 3x iPhone the lensed digits were stretched about 2.4 times and read
+       soft and stepped beside the crisp text around them. */
+    let density = Math.min(devicePixelRatio || 1, 3);
     let quality = video.getVideoPlaybackQuality?.();
     let qualityAt = performance.now();
     function stop() {
@@ -235,7 +263,8 @@
           const shown = current.totalVideoFrames - quality.totalVideoFrames;
           const dropped = current.droppedVideoFrames - quality.droppedVideoFrames;
           if (shown > 20 && dropped / shown > .12) {
-            density = 1;
+            // Under strain, step down to 2x rather than all the way to 1x.
+            density = Math.min(density, 2) === density ? 1 : 2;
             dirty = true;
           }
           quality = current;

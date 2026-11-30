@@ -110,6 +110,19 @@
       if (screen.hero?.still) posters.add(screen.hero.still + '.webp');
       if (screen.hero?.poster && !screen.hero.poster.includes('{day}')) posters.add(screen.hero.poster);
     }
+    /* TODAY'S POSTER WAS NEVER WARMED, because its path names the day and the day is not
+       known here, so it was skipped. Today is the first screen and the one most often
+       returned to, and on iOS its hero showed nothing for up to a second while the poster
+       decoded. All six are small, so all six are warmed, first. */
+    const today = Object.values(layout.screens).map(screen => screen.hero?.poster)
+      .find(poster => poster && poster.includes('{day}'));
+    if (today) {
+      const days = ['push-a', 'push-b', 'pull-a', 'pull-b', 'legs-a', 'legs-b'];
+      const first = new Set(days.map(day => today.replace('{day}', day)));
+      for (const poster of posters) first.add(poster);
+      posters.clear();
+      for (const poster of first) posters.add(poster);
+    }
     const queue = posters.values();
     async function warmNext() {
       for (const src of queue) {

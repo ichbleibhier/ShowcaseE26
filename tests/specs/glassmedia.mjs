@@ -115,6 +115,29 @@ ck("a shape whose every format failed tries again", /turnFails <= TURN_RETRIES/.
 ck("each screen starts at full quality", /qualityLimit = 3;\s+\/\/ each screen/.test(gm));
 ck("a touch restarts refused clips", /addEventListener\('pointerdown', resumeOnTouch/.test(gm));
 
+ck("a few slow frames no longer stop a shape: 12 frames over 34 ms out of 48",
+   /SLOW_FRAME_MS = 34/.test(gm) && /SLOW_FRAMES_TO_DROP = 12/.test(gm));
+const sc = readFileSync(join(REPO, 'glass/scene.js'), 'utf8');
+ck("Today's day posters are warmed too, not skipped for naming the day",
+   /const days = \['push-a'/.test(sc));
+
+console.log("\n5. THE SPLASH LOADS THE GLASS AND CANNOT BE SKIPPED");
+const fresh = await (await b.newContext({viewport: {width: 390, height: 844}})).newPage();
+const t0 = Date.now();
+await fresh.goto(BASE + 'index.html');
+await fresh.waitForTimeout(1200);
+await fresh.mouse.click(195, 420);
+const held = await fresh.evaluate(()=>{ const sp = document.getElementById('splash'); return !!sp && !sp.classList.contains('bye'); });
+ck("CONTROL: a tap on the splash no longer skips it", held === true);
+await fresh.waitForFunction(()=>{ const b = document.querySelector('.splash-load');
+  return b && parseFloat(b.style.getPropertyValue('--p')) >= 1; }, null, {timeout: 9000}).catch(()=>{});
+const p100 = await fresh.evaluate(()=>{ const b = document.querySelector('.splash-load');
+  return b ? parseFloat(b.style.getPropertyValue('--p')) : -1; });
+ck("the loading bar fills as the glass decodes", p100 >= 1, p100);
+await fresh.waitForFunction(()=> !document.getElementById('splash'), null, {timeout: 15000}).catch(()=>{});
+const gone = Date.now() - t0;
+ck("the splash closes after its 5.6 s and never later than its cap", gone >= 5600 && gone < 9500, gone + " ms");
+
 await b.close(); srv.close();
 console.log(bad ? ("BROKEN: " + bad) : "all good");
 process.exit(bad ? 1 : 0);

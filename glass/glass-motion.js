@@ -28,6 +28,13 @@
      from nothing, so the shape could sit still for a long time. */
   const TURN_WAIT_MS = 8000;
   const TURN_RETRIES = 3;
+  /* WHEN TO STOP ONE OF THE TURNING SHAPES. Five frames over 27 ms in a window of 48 was
+     the old rule, and a phone decoding three transparent videos with the lens on top
+     meets it in ordinary use, so a shape turned back into a still a couple of seconds
+     after every screen opened. A quarter of the window running two frames late is a
+     phone actually struggling. */
+  const SLOW_FRAME_MS = 34;
+  const SLOW_FRAMES_TO_DROP = 12;
   const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
 
   function build(el) {
@@ -160,10 +167,10 @@
     }
     if (lastFrame) {
       frameCount++;
-      if (now - lastFrame > 27) slowFrames++;
+      if (now - lastFrame > SLOW_FRAME_MS) slowFrames++;
     }
     lastFrame = now;
-    if (slowFrames >= 5 && qualityLimit > 2) {
+    if (slowFrames >= SLOW_FRAMES_TO_DROP && qualityLimit > 2) {
       qualityLimit = 2;
       frameCount = slowFrames = 0;
       syncTurns();
