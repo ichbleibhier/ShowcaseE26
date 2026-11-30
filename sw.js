@@ -91,6 +91,14 @@ const SHELL_URLS = [
   "./glass/glass-motion.js",
   "./glass/scene.js",
   "./glass/intro.js",
+  /* The splash's liquid: it plays on every launch, so it is part of the shell. */
+  "./assets/shapes/glass-tube.webp",
+  "./assets/glass-tube-liquid/sheet-0.webp",
+  "./assets/glass-tube-liquid/sheet-1.webp",
+  "./assets/glass-tube-liquid/sheet-2.webp",
+  "./assets/glass-tube-liquid/sheet-3.webp",
+  "./assets/glass-tube-liquid/sheet-4.webp",
+  "./assets/glass-tube-liquid/sheet-5.webp",
   "./assets/fonts/InstrumentSans.ttf"
 ];
 

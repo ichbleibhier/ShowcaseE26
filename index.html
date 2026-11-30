@@ -78082,6 +78082,45 @@ function splashLiquid(host){
   if(!g) return;
   const still = reducedMotion();
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  /* THE RENDERED LIQUID, PREFERRED. tools/glass/render_tube_liquid.py simulates the
+     liquid in Blender (Mantaflow) and renders it in Cycles, lined up with the tube's art
+     box; pack_tube_liquid.py packs the frames into these sheets. The clip only ever plays
+     forward at its own speed, so what is on screen is always real fluid motion: when
+     loading is behind it slows almost to a stop rather than freezing, it never runs more
+     than a few frames past the real progress, and once everything has loaded it plays to
+     the end. The simulation below is the fallback for a launch that cannot load them. */
+  const LIQ = {sheets: 6, per: 22, cols: 2, w: 562, h: 83, frames: 132, fps: 24, pourEnd: 108};
+  const sheets = [];
+  let rendered = false, pos = 0, doneRendered = false;
+  let resolveDone;
+  const done = new Promise(ok=>{ resolveDone = ok; });
+  for(let i = 0; i < LIQ.sheets; i++){
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = ()=>{ sheets[i] = im; if(i === 0) rendered = true; };
+    im.src = "assets/glass-tube-liquid/sheet-" + i + ".webp";
+  }
+  function drawRendered(dt){
+    const p = target();
+    const last = LIQ.frames - 1;
+    const cap = p >= 1 ? last : Math.min(last, 6 + p * LIQ.pourEnd);
+    const rate = still ? 0 : p >= 1 ? 1.35 : pos < cap ? 1 : .15;
+    let next = still ? (p >= 1 ? last : cap) : Math.min(last, pos + dt * LIQ.fps * rate);
+    if(p < 1) next = Math.min(next, cap + 4);
+    // never past a sheet that has not arrived
+    const sheetOf = f=> Math.floor(f / LIQ.per);
+    while(next > pos && !sheets[sheetOf(Math.floor(next))]) next = Math.floor(next) - .001;
+    pos = Math.max(pos, next);
+    const f = Math.floor(pos), im = sheets[sheetOf(f)];
+    if(!im) return;
+    const k = f % LIQ.per;
+    const r = cv.getBoundingClientRect();
+    if(cv.width !== Math.round(r.width * dpr)){ cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, r.width, r.height);
+    g.drawImage(im, (k % LIQ.cols) * LIQ.w, Math.floor(k / LIQ.cols) * LIQ.h, LIQ.w, LIQ.h, 0, 0, r.width, r.height);
+    if(f >= last && !doneRendered){ doneRendered = true; resolveDone(); }
+  }
   /* W x H is the tube's hollow, measured off the render's silhouette mask (in its
      375 x 55 art box the glass runs from x 56 to 305 and y 9.5 to 47; inside the wall
      that leaves x 62 to 299 and 26 px of height around y 28.25). OX/OY place it inside
@@ -78169,16 +78208,24 @@ function splashLiquid(host){
     g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1; g.stroke();
     g.restore();
   }
+  let simStarted = false;
   function frame(now){
-    if(!host.isConnected) return;
-    if(!W && !size()){ requestAnimationFrame(frame); return; }
-    const dt = Math.min(.033, last ? (now - last) / 1000 : .016);
+    if(!host.isConnected){ resolveDone(); return; }
+    const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
     last = now; t += dt;
+    /* Rendered once its first sheet is in and the simulation has not already started:
+       swapping one liquid for the other mid-fill would be a visible jump. */
+    if(rendered && !simStarted){ drawRendered(dt); requestAnimationFrame(frame); return; }
+    if(t < .9 && !rendered){ requestAnimationFrame(frame); return; }   // give the sheets a moment
+    simStarted = true;
+    if(!W && !size()){ requestAnimationFrame(frame); return; }
     if(still){ front = target() * W; } else { step(dt / 2); step(dt / 2); }
     draw();
+    if(target() >= 1 && front >= W * .97) resolveDone();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  return done;
 }
 
 /* ================= BOOT ================= */
@@ -78253,7 +78300,8 @@ function splashLiquid(host){
   }
   try{ if(soundOn()){ sndWarm(); introSeq(); } }catch(e){}
   const bar = sp && sp.querySelector(".splash-load");
-  try{ splashLiquid(bar); }catch(e){}
+  let liquidDone = Promise.resolve();
+  try{ liquidDone = splashLiquid(bar) || liquidDone; }catch(e){}
   const warming = glassWarm(p=>{ if(bar) bar.style.setProperty("--p", Math.min(1, p)); });
   if(!sp){ setTimeout(openingPrompts, 200); return; }
   if(reducedMotion()){ sp.remove(); setTimeout(openingPrompts, 200); return; }
@@ -78277,11 +78325,14 @@ function splashLiquid(host){
      empty screen. */
   /* The animation and the quote need 5.6 s. If the glass is not ready by then the splash
      waits for it, but never past 8 s: a phone with no signal still gets into its log. */
+  /* Ready means the glass is loaded AND the tube has finished filling, so the splash
+     never cuts away from a half-full bar. */
+  const ready = warming.then(()=> liquidDone);
   let warmed = false;
-  warming.then(()=>{ warmed = true; });
+  ready.then(()=>{ warmed = true; });
   setTimeout(()=>{
     if(warmed){ bye(); return; }
-    warming.then(bye);
+    ready.then(bye);
     setTimeout(bye, 2400);
   }, 5600);
 })();
