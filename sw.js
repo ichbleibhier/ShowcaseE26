@@ -32,9 +32,18 @@
    count and had reached 53.6 while the app was on 60.6, so neither number could be read
    against the other. See the note on APP_VERSION in index.html for the scheme. The cache
    names below are compared with !== and swept by prefix, so nothing here parses it. */
-const VERSION = "2026.11.29.2";
+const VERSION = "2026.11.30.1";
 const SHELL = "e26-shell-v" + VERSION;
 const RUNTIME = "e26-runtime-v" + VERSION;
+/* THE GLASS VIDEOS GET A CACHE OF THEIR OWN, AND IT OUTLIVES A RELEASE.
+
+   They were left to the browser's HTTP cache, which on iOS does not reliably keep video.
+   Every tab switch tears the scene down, so every visit downloaded the clip again (half a
+   megabyte to three) and the shape sat still until it arrived: a second on wifi, much
+   longer on a weak signal, and sometimes never within the time the app waits. The files
+   do not change between releases, so the name carries no version and the sweep on
+   activate leaves it alone. A changed clip would need a new file name or a bump here. */
+const MEDIA = "e26-media-v1";
 
 /* Relative, deliberately: this app is served from a project subpath
    (…github.io/ShowcaseE26/) and these resolve against the worker's own scope, so the
@@ -110,7 +119,7 @@ self.addEventListener("install", event=>{
 self.addEventListener("activate", event=>{
   event.waitUntil((async ()=>{
     const names = await caches.keys();
-    const stale = names.filter(n=> n.startsWith("e26-") && n !== SHELL && n !== RUNTIME);
+    const stale = names.filter(n=> n.startsWith("e26-") && n !== SHELL && n !== RUNTIME && n !== MEDIA);
     await Promise.all(stale.map(n=> caches.delete(n)));
     await self.clients.claim();
     /* Tell any open page that this was an UPDATE rather than a first install — the
@@ -286,6 +295,60 @@ self.addEventListener("notificationclick", event=>{
    handed to event.waitUntil(): returning the cached hit ends the event, and without
    waitUntil the browser is entitled to kill the worker before the refresh lands, which
    would quietly turn stale-while-revalidate into stale-forever. */
+/* GLASS VIDEO, FROM THE CACHE, IN THE PIECES SAFARI ASKS FOR.
+
+   A <video> asks for byte ranges, and Safari will not play a clip whose range request
+   is answered with the whole file. So a cached clip is answered with exactly the bytes
+   asked for, as a 206. The first time a clip is seen it streams from the network as
+   before, untouched, while one whole copy is fetched alongside it for next time.
+   Cache Storage cannot hold a partial response, which is why the copy is fetched whole. */
+const MEDIA_FILLING = new Map();
+function fillMedia(url){
+  if(MEDIA_FILLING.has(url)) return MEDIA_FILLING.get(url);
+  const job = (async ()=>{
+    const cache = await caches.open(MEDIA);
+    if(await cache.match(url)) return;
+    const res = await fetch(url, {credentials: "same-origin"});
+    if(res && res.status === 200) await cache.put(url, res);
+  })().catch(()=>{}).finally(()=> MEDIA_FILLING.delete(url));
+  MEDIA_FILLING.set(url, job);
+  return job;
+}
+async function mediaResponse(event, req){
+  const cache = await caches.open(MEDIA);
+  const hit = await cache.match(req.url);
+  if(!hit){
+    event.waitUntil(fillMedia(req.url));
+    return fetch(req);
+  }
+  const range = req.headers.get("range");
+  if(!range) return hit;
+  const blob = await hit.blob();
+  const size = blob.size;
+  const m = /bytes=(\d*)-(\d*)/.exec(range);
+  if(!m) return hit;
+  let start, end;
+  if(m[1] === ""){                       // "bytes=-500": the last 500 bytes
+    start = Math.max(0, size - Number(m[2] || 0));
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
+  }
+  if(start >= size || start > end){
+    return new Response(null, {status: 416, headers: {"Content-Range": "bytes */" + size}});
+  }
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      "Content-Type": hit.headers.get("Content-Type") || "video/mp4",
+      "Content-Range": "bytes " + start + "-" + end + "/" + size,
+      "Content-Length": String(end - start + 1),
+      "Accept-Ranges": "bytes"
+    }
+  });
+}
+
 async function staleWhileRevalidate(event, request, cacheName){
   const cache = await caches.open(cacheName);
   const hit = await cache.match(request);
@@ -309,10 +372,12 @@ self.addEventListener("fetch", event=>{
 
   // the plan reader and the account service are never intercepted
   if(NEVER_CACHE.indexOf(url.hostname) > -1) return;
-  // Let the browser stream glass turns directly. Cache Storage cannot save a
-  // partial response, and waiting for cache.put on a whole clip delays playback.
+  // Glass video: served from the media cache, by range (see mediaResponse).
   const video = /\.(mp4|webm)$/.test(url.pathname);
-  if(video && (req.headers.has("range") || url.pathname.includes("/assets/glass-turns/"))) return;
+  if(video && url.origin === self.location.origin){
+    event.respondWith(mediaResponse(event, req).catch(()=> fetch(req)));
+    return;
+  }
 
   /* A navigation is the one request that MUST resolve to something, or the person gets
      the browser's offline page instead of their training log. Cache-first against the

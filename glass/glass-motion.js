@@ -17,7 +17,17 @@
   const rnd = (r) => r[0] + Math.random() * (r[1] - r[0]);
   let items = [], raf = 0, io = null, scrollY = 0;
   let turnTimer = 0, turnOffset = 0, bakedHero = false;
-  let qualityLimit = 3, sample = 0, lastFrame = 0, frameCount = 0, slowFrames = 0;
+  let qualityLimit = 3, sample = 0, lastFrame = 0, frameCount = 0, slowFrames = 0, mountedAt = 0;
+  /* The few hundred milliseconds after a tab switch are always slow: the old screen is
+     torn down and the new one drawn. Counting those frames dropped the quality limit on
+     the first switch of every session, after which only two shapes could turn at once and
+     the rest took turns being still. They are no longer counted. */
+  const SETTLE_MS = 1500;
+  /* How long a clip may take to start before the next format is tried. It was 2.5 s, which
+     on a weak signal abandoned a download that was nearly there and started another one
+     from nothing, so the shape could sit still for a long time. */
+  const TURN_WAIT_MS = 8000;
+  const TURN_RETRIES = 3;
   const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
 
   function build(el) {
@@ -143,6 +153,11 @@
     sample = 0;
     const active = items.filter(item => item.turn?.classList.contains('glass-turn')).length + Number(bakedHero);
     if (document.hidden || active < 3) { lastFrame = frameCount = slowFrames = 0; return; }
+    if (now - mountedAt < SETTLE_MS) {
+      lastFrame = 0;
+      if (!sample) sample = requestAnimationFrame(watchTurns);
+      return;
+    }
     if (lastFrame) {
       frameCount++;
       if (now - lastFrame > 27) slowFrames++;
@@ -196,7 +211,16 @@
         turn.decoding = 'async';
         item.turn = turn;
         turn.onload = () => reveal(turn);
-        turn.onerror = () => { if (item.turn === turn) stopTurn(item); };
+        /* Every format failed. Leaving it there meant a still shape until you left the
+           page, so it tries again, a few times, a few seconds apart. */
+        turn.onerror = () => {
+          if (item.turn !== turn) return;
+          stopTurn(item);
+          item.turnFails = (item.turnFails || 0) + 1;
+          if (item.turnFails <= TURN_RETRIES) {
+            setTimeout(() => { if (items.includes(item)) syncTurns(); }, 3000 * item.turnFails);
+          }
+        };
         turn.src = source;
         return;
       }
@@ -219,7 +243,7 @@
       video.setAttribute('aria-hidden', 'true');
       item.turn = video;
       video.onerror = next;
-      item.turnTimeout = setTimeout(next, 2500);
+      item.turnTimeout = setTimeout(next, TURN_WAIT_MS);
       item.el.append(video);
       video.src = base + format.extension;
       if (video.requestVideoFrameCallback && item.el.dataset.refraction) {
@@ -276,6 +300,7 @@
   }
 
   function mount(root) {
+    mountedAt = performance.now();
     bakedHero = !!(root || document).querySelector("video.hero-media");
     const fresh = [...(root || document).querySelectorAll('.glass')].map(build).filter(Boolean);
     if (!io) {
@@ -293,6 +318,7 @@
     if (sample) cancelAnimationFrame(sample);
     sample = 0; lastFrame = frameCount = slowFrames = 0;
     turnOffset = 0;
+    qualityLimit = 3;   // each screen gets its own chance at full quality
     for (const it of items) {
       if (io) io.unobserve(it.el);
       stopTurn(it);
@@ -313,6 +339,20 @@
     tilt.ty = (e.clientY / innerHeight - 0.5) * 2;
   }, { passive: true });
   document.addEventListener('visibilitychange', syncPlayback);
+  /* LOW POWER MODE STOPS VIDEO FROM STARTING ITSELF, and iOS lets it start again from a
+     touch. So a touch anywhere restarts any glass clip that was refused, and gives a shape
+     that had given up another go. Cheap when nothing is waiting: a short list, all
+     playing. */
+  function resumeOnTouch() {
+    if (document.hidden || reduce.matches) return;
+    for (const it of items) {
+      const v = it.turn;
+      if (v && v.tagName === 'VIDEO' && v.classList.contains('glass-turn') && v.paused && v.isConnected) v.play().catch(() => {});
+      it.turnFails = 0;
+    }
+    syncTurns();
+  }
+  addEventListener('pointerdown', resumeOnTouch, { passive: true });
   reduce.addEventListener('change', () => {
     if (reduce.matches) items.forEach((it) => { setFrame(it, 0); it.el.style.transform = ''; });
     syncPlayback();
