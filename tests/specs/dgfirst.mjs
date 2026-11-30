@@ -18,8 +18,14 @@ const p = await b.newPage({viewport:{width:390, height:844}});
 const errs = [];
 p.on('pageerror', e=> errs.push(e.message));
 p.on('dialog', d=> d.accept());
-await p.addInitScript(()=>{ if(!sessionStorage.getItem('seeded')){ localStorage.clear(); sessionStorage.setItem('seeded','1'); } });
+/* A CLEAN DEVICE, CLEARED ONCE, FROM HERE. This used to be an init script that cleared
+   storage unless a sessionStorage flag said it already had. On file:// Chromium
+   sometimes loses sessionStorage across a reload, so the script cleared again on the
+   restore's own reload and wiped what had just been restored: one run in five or so
+   failed under the suite, and the app had done nothing wrong. */
 await p.goto(APP_URL);
+await p.evaluate(()=> localStorage.clear());
+await p.reload();
 await p.waitForFunction(()=> typeof S !== 'undefined' && !!S && typeof render === 'function', null, {timeout:20000});
 await p.evaluate(()=>{ const sp = document.getElementById('splash'); if(sp) sp.remove(); });
 
@@ -79,13 +85,20 @@ console.log("\n2. A MOVE FILE FROM THE OLD ADDRESS RESTORES, AND ONLY THE APP'S 
 const MOVE = JSON.stringify({kind: "e26-device-move", from: "https://brother12334.github.io",
   items: {"ironlog.moved-test": "from-old", "e26.moved-test": "also", "someone.else": "nope"}});
 const restore = async (inputId)=>{
-  await p.evaluate(()=>{ ["ironlog.moved-test", "e26.moved-test", "someone.else"].forEach(k=> localStorage.removeItem(k)); });
+  /* A MARK ON THE PAGE, SO THE RELOAD CAN BE SEEN TO HAVE HAPPENED. The restore writes
+     the keys and THEN reloads, so the keys can be read back in the gap between the two.
+     Under a loaded suite that is what happened: this returned early, the next step set
+     up its input in the page that was about to go, and the reload wiped it mid-restore.
+     Waiting for the mark to be gone means waiting for the new page. */
+  await p.evaluate(()=>{ ["ironlog.moved-test", "e26.moved-test", "someone.else"].forEach(k=> localStorage.removeItem(k));
+    window.__specBeforeRestore = true; });
   await p.setInputFiles('#' + inputId, {name: "element26-move.json", mimeType: "application/json", buffer: Buffer.from(MOVE)});
   /* The restore reloads the page, and a loaded suite can take a while to get there.
      Waiting on a "load" event raced it; waiting for the reloaded app to read the
      restored key back does not. An evaluate that lands mid-navigation throws, so it is
      retried rather than trusted. */
-  const read = ()=> p.evaluate(()=> typeof S !== 'undefined' && !!S
+  const read = ()=> p.evaluate(()=> !window.__specBeforeRestore && document.readyState === 'complete'
+      && typeof S !== 'undefined' && !!S
     ? [localStorage.getItem("ironlog.moved-test"), localStorage.getItem("e26.moved-test"), localStorage.getItem("someone.else")]
     : null).catch(()=> null);
   let got = null;
