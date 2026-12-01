@@ -137,23 +137,26 @@ ck("the form created the sets it was asked for", d4.sets === 2, d4.sets);
 ck("and created them empty, so it has nothing to drop", d4.createdEmpty);
 ck("an RPE typed into a row on its own is stored", d4.rpeKept);
 
-const d4b = await p.evaluate(()=>{
+const d4b = await p.evaluate(async()=>{
   const sess = S.sessions[0];
   const en = sess.entries.find(x=> x.name === "Spider Curl");
   const ei = sess.entries.indexOf(en);
   const before = en.sets.length;
-  /* The set with the RPE in it is last, so this is the dangerous tap. The dialog is
-     auto-accepted by the harness, so what is asserted is that it ASKED. */
-  let asked = false;
-  const realConfirm = window.confirm;
-  window.confirm = (m)=>{ asked = /numbers in it/.test(String(m)); return false; };
+  /* The set with the RPE in it is last, so this is the dangerous tap. It asks in the
+     app's own sheet now, so the spec reads the question and answers Keep it. */
   document.querySelector(`#modal [data-sermset="${ei}"]`).click();
-  window.confirm = realConfirm;
+  await new Promise(r=>setTimeout(r,60));
+  const asked = !!document.getElementById("askNo") && /numbers in it/.test(document.getElementById("modal").textContent);
+  document.getElementById("askNo")?.click();
+  await new Promise(r=>setTimeout(r,60));
   const en2 = S.sessions[0].entries.find(x=> x.name === "Spider Curl");
-  return {asked, before, after: en2.sets.length};
+  /* And the editor it was asked from is still open behind it, not thrown away. */
+  const editorBack = !!document.querySelector(`#modal [data-sermset="${ei}"]`);
+  return {asked, before, after: en2.sets.length, editorBack};
 });
 ck("removing a set with something in it asks first", d4b.asked);
 ck("and says no means it stays", d4b.after === d4b.before, d4b.before + " -> " + d4b.after);
+ck("and the session editor is still open after answering", d4b.editorBack);
 
 /* ---------- 5. the static guard ---------- */
 /* Any NEW filter written the old way is the next instance of this bug, so the shape is

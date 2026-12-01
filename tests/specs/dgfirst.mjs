@@ -93,6 +93,9 @@ const restore = async (inputId)=>{
   await p.evaluate(()=>{ ["ironlog.moved-test", "e26.moved-test", "someone.else"].forEach(k=> localStorage.removeItem(k));
     window.__specBeforeRestore = true; });
   await p.setInputFiles('#' + inputId, {name: "element26-move.json", mimeType: "application/json", buffer: Buffer.from(MOVE)});
+  /* Taking a move over asks first, in the app's own sheet (it replaced the native
+     confirm), so the spec says yes the way a person would. */
+  await p.waitForSelector('#askYes', {timeout: 8000}).then(()=> p.click('#askYes')).catch(()=>{});
   /* The restore reloads the page, and a loaded suite can take a while to get there.
      Waiting on a "load" event raced it; waiting for the reloaded app to read the
      restored key back does not. An evaluate that lands mid-navigation throws, so it is

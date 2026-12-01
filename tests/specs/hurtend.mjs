@@ -63,9 +63,12 @@ console.log("2 - SETTLED KEEPS THE RECORD AND RELEASES THE LIFT");
 console.log("3 - REMOVE TAKES IT WITH IT");
 {
   await setup();
-  const r = await p.evaluate(()=>{
+  const r = await p.evaluate(async()=>{
     openHurt("Weighted Chest Dips");
-    document.getElementById("huDelete").click();     // the dialog is auto-accepted
+    document.getElementById("huDelete").click();     // asks in the app's own sheet
+    await new Promise(r=>setTimeout(r,60));
+    document.getElementById("askYes").click();
+    await new Promise(r=>setTimeout(r,60));
     return {left: hurtLog().length, forEx: !!hurtFor("Weighted Chest Dips"),
             onEntry: !!(S.active.entries[0] || {}).hurt};
   });
