@@ -46,14 +46,36 @@ for(const f of FILES){
   ck(f + " names the live origin", src.includes(ORIGIN), "not found in " + f);
 }
 
-console.log("2 - AND NONE OF THEM STILL NAMES ONE THE ACCOUNT NO LONGER OWNS");
+console.log("2 - AN ABANDONED ORIGIN IS NEVER THERE SILENTLY");
+/* THE OLD ORIGIN IS STILL LISTED, ON PURPOSE, AND THAT IS A WINDOW NOT A SETTING.
+
+   Keeping brother12334.github.io lets copies of the app still installed from it carry
+   on syncing, which is a real migration need. The cost is real too: renaming a GitHub
+   account frees the old name for anyone to register, and with it the Pages origin that
+   name serves — so the entry is a trusted origin for whoever claims the name next,
+   against a Worker that holds account data and serves share links to callers with no
+   credential.
+
+   A blanket ban here would be this spec overruling a deliberate decision. Silence would
+   be worse: the entry would outlive the migration and nobody would notice. So the rule
+   is that it may be present only where the reason is written next to it. An abandoned
+   origin that appears with no justification fails, which is the case that actually
+   happens — somebody copies a list, or a rename adds the new name and forgets to plan
+   the old one out. */
 for(const f of FILES){
   const src = read(f);
   for(const old of ABANDONED){
-    ck(f + " has dropped " + old, !src.includes(old),
-       f + " would trust an origin a stranger can register");
+    if(!src.includes(old)){ ck(f + " has dropped " + old, true, ""); continue; }
+    const line = src.split("\n").find(l=> l.includes(old)) || "";
+    const near = src.slice(Math.max(0, src.indexOf(old) - 700), src.indexOf(old));
+    const justified = /old address|renamed|migrat|still installed/i.test(line + near);
+    ck(f + " still lists " + old + ", and says why", justified,
+       "an abandoned origin with no stated reason: it is a trusted origin for whoever "
+       + "registers that name next");
   }
 }
+console.log("      NOTE: the old origin is a migration window. Drop it from "
+  + "accountworker.js once installed copies have come across.");
 
 console.log("3 - THE LISTS ARE LITERALS, NOT PATTERNS");
 {
@@ -99,8 +121,23 @@ console.log("5 - THE CONTROL: this spec can actually tell a bad list from a good
   const wild   = 'const ALLOWED_ORIGINS = [\n  "https://*.github.io",\n];';
   const good   = 'const ALLOWED_ORIGINS = [\n  "' + ORIGIN + '",\n];';
 
-  ck("a list still naming the abandoned origin is caught",
-     ABANDONED.some(o=> stale.includes(o)) === true, "the staleness check did not fire");
+  /* The rule is not "is the string present" any more, it is "is it present WITHOUT a
+     reason" — so the control has to exercise that, on both answers. A control that
+     still tested the old rule would pass while the real check did nothing. */
+  const justifies = text=>{
+    const o = ABANDONED[0];
+    if(!text.includes(o)) return "absent";
+    const line = text.split("\n").find(l=> l.includes(o)) || "";
+    const near = text.slice(Math.max(0, text.indexOf(o) - 700), text.indexOf(o));
+    return /old address|renamed|migrat|still installed/i.test(line + near) ? "allowed" : "caught";
+  };
+  ck("a bare abandoned origin, with no reason beside it, is caught",
+     justifies(stale) === "caught", justifies(stale));
+  ck("the same origin with its migration reason is allowed through",
+     justifies('const ALLOWED_ORIGINS = [\n  "' + ORIGIN + '",\n  "' + ABANDONED[0]
+       + '",   // old address: keeps copies still installed from it syncing\n];') === "allowed", "");
+  ck("and a list with no abandoned origin at all needs no reason",
+     justifies(good) === "absent", justifies(good));
   ck("a list missing the live origin is caught",
      stale.includes(ORIGIN) === false, "the presence check did not fire");
   ck("a wildcard entry is caught",

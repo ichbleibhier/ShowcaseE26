@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<title>Element 26 has moved</title>
+<!-- The font and the glass come from the app's new address, so this page looks like the
+     app it is sending people to. If either fails to load, the page still works: the text
+     falls back to the system font and the hero word stands on its own. -->
+<link rel="preload" as="image" href="https://ichbleibhier.github.io/ShowcaseE26/assets/shapes/glass-torus-m.webp">
+<style>
+  @font-face{font-family:'Instrument Sans';
+    src:url(https://ichbleibhier.github.io/ShowcaseE26/assets/fonts/InstrumentSans.ttf) format('truetype');
+    font-weight:400 700;font-display:swap}
+  :root{
+    color-scheme:dark;
+    --bg:#0A0A0A; --ink:#E9E6E1; --ink-2:#A9A9A9; --ink-3:#8E8E8E; --accent:#B58CFF;
+    --card:rgba(255,255,255,.05); --line:rgba(255,255,255,.10);
+    --font:'Instrument Sans', system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden}
+  html{overflow-x:clip}
+  body{font:16px/1.45 var(--font);min-height:100dvh;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased}
+  .glow{position:fixed;inset:-10vh -20vw auto;height:80vh;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(40% 45% at 28% 40%, rgba(80,110,255,.18), transparent 70%),
+      radial-gradient(40% 45% at 74% 32%, rgba(181,140,255,.20), transparent 70%)}
+  main{position:relative;z-index:1;max-width:440px;margin:0 auto;
+    padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+
+  .top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+  .top b{font-weight:600}
+  .top b em{font-style:normal;color:var(--accent)}
+  .top span{color:var(--ink-2)}
+
+  /* The hero: the word, with the glass in front of it, the way Today draws "push a." */
+  .hero{position:relative;height:200px;margin:10px 0 4px}
+  .hero h1{position:absolute;left:-4px;bottom:0;margin:0;font-weight:700;
+    font-size:clamp(96px,30vw,132px);line-height:.82;letter-spacing:-.07em;color:var(--ink)}
+  /* The torus turns in 3D the way it does in the app: the same rendered clip, over its
+     own still, which stays until the clip is actually playing so it never blinks. */
+  .torus{position:absolute;right:-18px;top:-4px;width:min(220px,56vw);aspect-ratio:1;
+    pointer-events:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55));
+    animation:float 7s ease-in-out infinite}
+  .torus > *{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .torus .turn{opacity:0;transition:opacity .25s}
+  .torus.turning .turn{opacity:1}
+  .torus.turning .still{opacity:0;transition:opacity .25s .1s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @media (prefers-reduced-motion:reduce){.torus{animation:none}}
+
+  .lede{margin:16px 0 20px;font-size:17px;line-height:1.4;color:var(--ink);letter-spacing:-.01em}
+  .lede span{color:var(--ink-2)}
+
+  .label{margin:0 4px 10px;font-size:13px;font-weight:500;color:var(--ink-2)}
+  ol{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px}
+  li{display:flex;gap:14px;align-items:flex-start;padding:13px 16px;border-radius:22px;
+    background:var(--card);border:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  li i{flex:0 0 auto;width:26px;height:26px;border-radius:13px;display:grid;place-items:center;
+    font-style:normal;font-size:13px;font-weight:700;background:var(--accent);color:#160f22}
+  li div{font-size:14px;line-height:1.4;color:var(--ink-2)}
+  li b{display:block;font-weight:600;color:var(--ink);margin-bottom:2px}
+
+  .btn{display:flex;align-items:center;justify-content:space-between;width:100%;
+    min-height:56px;border-radius:28px;font:600 17px/1 var(--font);text-decoration:none;
+    cursor:pointer;margin-bottom:10px;-webkit-tap-highlight-color:transparent}
+  .go{background:var(--ink);color:var(--bg);border:0;padding:8px 8px 8px 24px}
+  .go i{width:40px;height:40px;border-radius:20px;background:var(--bg);color:var(--ink);
+    display:grid;place-items:center}
+  .save{background:var(--card);color:var(--ink);border:1px solid var(--line);
+    padding:8px 8px 8px 24px}
+  .save i{width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.08);
+    display:grid;place-items:center}
+  .btn:active{transform:scale(.985)}
+  #status{min-height:1.3em;margin:2px 4px 12px;font-size:14px;color:var(--accent)}
+  .note{margin:8px 4px 0;font-size:13px;line-height:1.5;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<main>
+  <div class="top"><b>element <em>26</em></b><span>new address</span></div>
+
+  <div class="hero">
+    <h1>moved.</h1>
+    <div class="torus" id="torus" aria-hidden="true">
+      <img class="still" src="https://ichbleibhier.github.io/ShowcaseE26/assets/shapes/glass-torus-m.webp" alt=""
+           onerror="this.parentNode.remove()">
+    </div>
+  </div>
+
+  <p class="lede">Element 26 has a new home. <span>This copy won't get updates any more, so
+    bring your training across. It takes a minute.</span></p>
+
+  <p id="status" role="status"></p>
+  <button class="btn save" id="save" type="button">Save my workouts
+    <i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i></button>
+  <a class="btn go" id="go" href="https://ichbleibhier.github.io/ShowcaseE26/" target="_blank" rel="noopener">Open the new version
+    <i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+  <p class="note">Signed in to an account? Signing in on the new version brings your synced workouts back too.</p>
+
+  <p class="label" style="margin-top:26px">how to move</p>
+  <ol>
+    <li><i>1</i><div><b>Save your workouts</b><span id="count">One file, saved to your phone.</span></div></li>
+    <li><i>2</i><div><b>Open the new version</b>On iPhone, open it in Safari, tap Share, then Add to Home Screen.</div></li>
+    <li><i>3</i><div><b>Bring your workouts in</b>Tap "Already use Element 26? Restore a backup" and pick the file you saved.</div></li>
+    <li><i>4</i><div><b>Delete this icon</b>The old one on your home screen is no longer needed.</div></li>
+  </ol>
+
+</main>
+<script>
+  /* THE TURN. iPhone plays the HEVC clip with transparency, other browsers the VP9 one,
+     and anything else gets the animated AVIF. Reduced motion keeps the still. */
+  (function(){
+    var box = document.getElementById("torus");
+    if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var base = "https://ichbleibhier.github.io/ShowcaseE26/assets/glass-turns/torus-m";
+    var probe = document.createElement("video");
+    var src = probe.canPlayType('video/mp4; codecs="hvc1"') ? base + ".mp4"
+            : probe.canPlayType('video/webm; codecs="vp9"') ? base + ".webm" : null;
+    function show(){ box.classList.add("turning"); }
+    function asImage(){
+      var im = new Image();
+      im.className = "turn"; im.alt = ""; im.decoding = "async";
+      im.onload = show;
+      im.src = base + ".avif";
+      box.appendChild(im);
+    }
+    if (!src){ asImage(); return; }
+    var v = document.createElement("video");
+    v.className = "turn"; v.muted = true; v.defaultMuted = true; v.loop = true;
+    v.playsInline = true; v.autoplay = true; v.setAttribute("playsinline", "");
+    v.onplaying = show;
+    v.onerror = function(){ v.remove(); asImage(); };
+    v.src = src;
+    box.appendChild(v);
+    var p = v.play();
+    // Low Power Mode refuses a video that starts itself; a touch starts it.
+    if (p && p.catch) p.catch(function(){
+      addEventListener("pointerdown", function(){ v.play().catch(function(){}); }, { once: true });
+    });
+  })();
+
+  // Take over from the old service worker so the old cached app stops loading here.
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+
+  function appKeys(){
+    var out = {};
+    try{
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && (k.indexOf("ironlog.") === 0 || k.indexOf("e26.") === 0)) out[k] = localStorage.getItem(k);
+      }
+    }catch(e){}
+    return out;
+  }
+  var items = appKeys();
+  var n = Object.keys(items).length;
+  if (!n){
+    document.getElementById("count").textContent = "Nothing was saved on this phone, so you can skip this.";
+    document.getElementById("save").style.display = "none";
+  }
+
+  document.getElementById("save").addEventListener("click", async function(){
+    var status = document.getElementById("status");
+    var body = JSON.stringify({ kind: "e26-device-move", from: location.origin, at: new Date().toISOString(), items: items });
+    var name = "element26-move-" + new Date().toISOString().slice(0,10) + ".json";
+    var file = new File([body], name, { type: "application/json" });
+    try{
+      // The share sheet is the reliable way to save a file from a home-screen app on iPhone.
+      if (navigator.canShare && navigator.canShare({ files: [file] })){
+        await navigator.share({ files: [file], title: "Element 26 workouts" });
+        status.textContent = "Saved. Now open the new version.";
+        return;
+      }
+    }catch(e){
+      if (e && e.name === "AbortError") return;
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    status.textContent = "Saved to your downloads. Now open the new version.";
+  });
+</script>
+</body>
+</html>

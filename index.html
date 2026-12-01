@@ -1513,14 +1513,6 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   color:var(--e26-ink-2)}
 
 /* ---- motion ---- */
-/* CARDS ARRIVE, THEY DO NOT ANIMATE CONTINUOUSLY. One transform and one opacity, 180ms,
-   driven by a class an IntersectionObserver adds once and then stops watching. The
-   staggered delay is capped so the twelfth card is not a third of a second behind the
-   first. */
-.rs-card{opacity:0;transform:translateY(7px)}
-.rs-card.in{opacity:1;transform:none;
-  transition:opacity 180ms ease,transform 180ms ease;
-  transition-delay:calc(min(var(--i,0),6) * 22ms)}
 .rs-save.pop .ico{animation:rsPop 220ms ease}
 @keyframes rsPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .rs-card.is-new .rs-new{animation:rsPulse 2.4s ease-in-out 3}
@@ -1538,7 +1530,6 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
    The cards still appear — they just appear rather than arrive. */
 @media (prefers-reduced-motion:reduce){
   .rs-card{opacity:1;transform:none;transition:none}
-  .rs-card.in{transition:none;transition-delay:0s}
   .rs-save.pop .ico,.rs-card.is-new .rs-new,.sk{animation:none}
   .rs-chip,.rs-card,.rs-save{transition:none}
   .rs-chip:active,.rs-card:active{transform:none}
@@ -2870,6 +2861,12 @@ button.side-chip.sc-set::after{
   background-size:5px 5px,5px 5px;background-repeat:no-repeat;
 }
 .field select:focus{border-color:var(--acc);outline:none}
+/* The first-launch screens in dark glass: lowercase labels, frosted fields. */
+[data-dg-first] .field label{font:500 13px var(--e26-font);text-transform:lowercase;letter-spacing:0;
+  color:var(--e26-ink-2)}
+[data-dg-first] .field input,[data-dg-first] .field textarea{font-family:var(--e26-font);
+  background:var(--e26-card);border-color:var(--e26-card-line);border-radius:16px;color:var(--e26-ink)}
+[data-dg-first] .field input:focus,[data-dg-first] .field textarea:focus{border-color:var(--e26-accent);outline:none}
 .field .duo{display:flex;gap:8px}
 .field .duo input{flex:1}
 /* H — THE ONE CONTROL THAT WAS NOT OURS.
@@ -2978,6 +2975,23 @@ body.onboarding{padding-bottom:24px}
 .ob-tips{display:flex;flex-direction:column;gap:10px;margin:0;text-align:left}
 .ob-tip{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:var(--fs-4);line-height:1.5;color:var(--dim)}
 .ob-tip b{color:var(--text)}
+/* The setup wizard in dark glass: a sentence-case heading in Instrument Sans, lowercase
+   labels, frosted cards. Scoped by data-dg-first, which only the first-launch columns set. */
+[data-dg-first] .ob-kick{font:500 13px var(--e26-font);text-transform:lowercase;letter-spacing:0;
+  color:var(--e26-ink-2)}
+[data-dg-first] .ob-h{font-family:var(--e26-font);font-weight:700;text-transform:none;
+  letter-spacing:-.03em;line-height:1.05;font-size:clamp(28px,8vw,36px);color:var(--e26-ink)}
+[data-dg-first] .ob-sub{color:var(--e26-ink-2)}
+[data-dg-first] .ob-badge{font-family:var(--e26-font);text-transform:lowercase;letter-spacing:0}
+[data-dg-first] .ob-day,[data-dg-first] .ob-tip{background:var(--e26-card);border-color:var(--e26-card-line);
+  border-radius:var(--e26-radius-card)}
+[data-dg-first] .ob-day{padding:16px 18px}
+[data-dg-first] .ob-day-h{font-family:var(--e26-font);text-transform:lowercase;letter-spacing:0;font-size:16px}
+[data-dg-first] .ob-day-h i{font-family:var(--e26-font);text-transform:lowercase;letter-spacing:0;color:var(--e26-ink-2)}
+[data-dg-first] .ob-ex{border-top-color:var(--e26-card-line)}
+[data-dg-first] .ob-ex i{color:var(--e26-ink-2);font-variant-numeric:tabular-nums}
+[data-dg-first] .ob-tip{color:var(--e26-ink-2)}
+[data-dg-first] .ob-tip b{color:var(--e26-ink)}
 
 /* ================= AI PLAN IMPORT =================
    The importer is one modal with three faces — key setup, the thing you're importing,
@@ -3166,6 +3180,8 @@ body.onboarding #app{padding:0}
   content:"";position:absolute;left:6px;top:4px;width:5px;height:9px;
   border:solid var(--acc);border-width:0 1.5px 1.5px 0;transform:rotate(42deg);
 }
+[data-dg-first] .ai-re-ic{border-color:rgba(181,140,255,.55)}
+[data-dg-first] .ai-re-ic::after{border-color:var(--e26-accent)}
 
 /* The importer's answer cards. Deliberately NOT the wizard's uppercase display face:
    these are sentences you read and compare, and small uppercase letterforms at low
@@ -3222,6 +3238,15 @@ body.onboarding #app{padding:0}
   animation:obGlow 9s ease-in-out infinite;
 }
 @keyframes obGlow{0%,100%{opacity:.85;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
+/* In dark glass the dot grid goes and the glow takes the design's colours: the same
+   violet and blue haze that sits behind Settings. */
+[data-dg-first] .ob-grid{display:none}
+[data-dg-first] .ob-glow{background:
+  radial-gradient(45% 40% at 30% 55%, rgba(80,110,255,.16), transparent 70%),
+  radial-gradient(45% 40% at 72% 45%, rgba(181,140,255,.16), transparent 70%)}
+[data-dg-first] .brk::before,[data-dg-first] .brk::after{display:none}
+[data-dg-first] .ai-err{font-family:var(--e26-font);border-radius:16px}
+[data-dg-first] .ai-busy{font-family:var(--e26-font);color:var(--e26-ink-2)}
 .ob-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 20px}
 .ob-chip{
   font:var(--fs-2) var(--mono);color:var(--dim);border:1px solid var(--line);background:var(--card2);
@@ -3293,6 +3318,19 @@ body.onboarding #app{padding:0}
 .unit-opt b{font-family:var(--disp);font-size:30px;font-weight:700;line-height:1}
 .unit-opt span{font-size:var(--fs-4)}
 .unit-opt i{font-style:normal;font:var(--fs-2) var(--mono);color:var(--faint);letter-spacing:.04em}
+/* Dark glass, on the first-launch screens. */
+[data-dg-first] .acct-ring{border-color:rgba(181,140,255,.55);
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.10), rgba(255,255,255,.02) 60%);
+  box-shadow:0 0 40px rgba(181,140,255,.18), inset 0 1px 0 rgba(255,255,255,.12)}
+[data-dg-first] .acct-ring::after{border-color:var(--e26-card-line)}
+[data-dg-first] .acct-key{font-family:var(--e26-font);letter-spacing:-.03em;color:var(--e26-ink)}
+[data-dg-first] .idcard-h{font:500 13px var(--e26-font);text-transform:lowercase;letter-spacing:0;
+  color:var(--e26-ink-2)}
+[data-dg-first] .unit-opt{border-radius:var(--e26-radius-card);border-color:var(--e26-card-line);
+  background:var(--e26-card);color:var(--e26-ink);font-family:var(--e26-font)}
+[data-dg-first] .unit-opt.on{border-color:var(--e26-accent);background:rgba(181,140,255,.10)}
+[data-dg-first] .unit-opt b{font-family:var(--e26-font);letter-spacing:-.03em}
+[data-dg-first] .unit-opt i{font:13px var(--e26-font);color:var(--e26-ink-2);letter-spacing:0}
 
 /* the first-run tour */
 .tour{text-align:center}
@@ -4003,6 +4041,26 @@ body.tour-live{overscroll-behavior:contain}
 .ai-paste summary{color:var(--faint);font-size:var(--fs-3);cursor:pointer;list-style:none;text-align:center}
 .ai-paste summary::-webkit-details-marker{display:none}
 .ai-paste summary:hover{color:var(--dim)}
+/* The importer in dark glass: frosted cards, the design's violet where copper was. */
+[data-dg-first] .ai-hero-p,[data-dg-first] .ai-sub-cta{color:var(--e26-ink-2)}
+[data-dg-first] .ai-doc,[data-dg-first] .ai-wcard{background:rgba(255,255,255,.06);
+  border-color:var(--e26-card-line);border-radius:16px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-dg-first] .ai-doc-tag{font-family:var(--e26-font);letter-spacing:.04em;
+  color:var(--e26-accent);border-color:rgba(181,140,255,.45)}
+[data-dg-first] .ai-wcard b{font-family:var(--e26-font);letter-spacing:0;text-transform:lowercase}
+[data-dg-first] .ai-wcard em{font-family:var(--e26-font)}
+[data-dg-first] .ai-week .ai-day{font-family:var(--e26-font);border-radius:var(--e26-radius-pill);
+  border-color:var(--e26-card-line);background:var(--e26-card)}
+[data-dg-first] .ai-week .d0,[data-dg-first] .ai-week .d2,[data-dg-first] .ai-week .d4{
+  border-color:transparent;background:var(--e26-accent);color:#160f22}
+[data-dg-first] .ai-restore,[data-dg-first] .ai-paste summary{font-family:var(--e26-font);color:var(--e26-ink-2)}
+[data-dg-first] .ai-hero{text-align:left;margin:0 0 6px}
+[data-dg-first] .ai-hero .ai-hero-h{margin:16px 0 8px}
+[data-dg-first] .ai-hero-p{margin:0;max-width:none}
+[data-dg-first] .ai-sub-cta,[data-dg-first] .ai-restore,[data-dg-first] .ai-paste summary{text-align:left}
+[data-dg-first] .ai-sub-cta{margin-left:4px}
+[data-dg-first] .ai-restore{padding:8px 0}
 
 /* Processing. The beam sweeping the page is the only thing on screen that moves fast —
    everything else ticks over at the pace of the work. */
@@ -5910,8 +5968,24 @@ body.cele-open{overscroll-behavior:contain}
 /* ================= SPLASH ================= */
 #splash{
   position:fixed;inset:0;z-index:200;background:var(--bg);
-  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
 }
+/* What the splash is waiting for: the glass art every screen opens with, loaded and
+   decoded so no page shows an empty hero on its first visit.
+
+   THE BAR IS A GLASS TUBE, RENDERED BY THE SAME RENDERER AS EVERY OTHER SHAPE
+   (tools/glass, a long capsule in the shared glass style: assets/shapes/glass-tube.webp).
+   The liquid is simulated (splashLiquid) because it has to follow the real progress. It
+   sits between two copies of the render: the back copy is the glass body, and the front
+   copy is screened over the liquid so the rim and highlights read as being in front of
+   it, the way they would on a real tube. The render is 375 x 55 CSS px of art, scaled
+   down together on a narrow phone. Centred by margins, not a transform: the fade-in
+   animates transform and would undo it. */
+.splash-load{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(44px + env(safe-area-inset-bottom));
+  width:min(375px,96vw);aspect-ratio:375/55;opacity:0;animation:feUp .4s .6s ease both;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+.splash-load > *{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.splash-load .tube-front{mix-blend-mode:screen}
 #splash.bye{opacity:0;transition:opacity .45s ease}
 /* No scale on the way out either: the camera never moves in this sequence, it only
    cuts to black. */
@@ -7888,6 +7962,119 @@ body.news-open{overscroll-behavior:contain}
 .gl-table tr:last-child td{border-bottom:none}
 .gl-note{font-size:var(--fs-3);color:var(--faint);line-height:1.5;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
 
+/* ---- DARK GLASS: FIRST LAUNCH -------------------------------------------------------
+   The screens a person meets before the app proper: create an account, sign in, the
+   User ID, pounds or kilos, and "bring in your plan". They were still the original
+   design (mono capitals, copper buttons, a dot grid) while every screen behind them had
+   moved to dark glass, so the first impression was of a different app.
+
+   Scoped by an ATTRIBUTE, data-dg-first, set on the account column and on the importer's
+   full-screen layer, so nothing here reaches any other screen. Only classes the cssdupe
+   snapshot already lists as shared furniture are named in this section; the ones a single
+   feature owns are restyled inside that feature's own section, under the same attribute.
+
+   Font sizes are left to the rules they belong to, because the short-screen trims below
+   shrink them at fixed heights and a more specific rule here would quietly win over every
+   one of those. Only a tall window gets the larger heading. */
+[data-dg-first]{font-family:var(--e26-font);color:var(--e26-ink)}
+.ai-full[data-dg-first]{background:var(--e26-bg)}
+[data-dg-first] .ob-hero-h,
+[data-dg-first] .ai-hero-h{font-family:var(--e26-font);text-transform:none;
+  letter-spacing:-.035em;line-height:1;font-weight:700;color:var(--e26-ink)}
+/* THE LAYOUT IS THE APP'S, NOT A CENTRED FORM. Left-aligned under a header row, the
+   hero word filling the width, the heading and its sentence beneath, the way Today and
+   the moved page read. */
+[data-dg-first].ob-first{text-align:left;justify-content:flex-start;
+  padding-left:var(--e26-pad);padding-right:var(--e26-pad);
+  padding-top:calc(24px + env(safe-area-inset-top));gap:16px}
+[data-dg-first].ob-first > *{margin-left:0;margin-right:0}
+[data-dg-first] .ob-hero-h,[data-dg-first] .ai-hero-h{font-size:26px;line-height:1.1;letter-spacing:-.025em}
+[data-dg-first].ob-first > .ob-hero-p{margin-top:-8px;max-width:none}
+[data-dg-first].ob-first > .acct-small{margin-top:-6px;max-width:none}
+[data-dg-first] .ob-skip{text-align:left;padding:4px 0}
+.dgf-top{flex:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+.dgf-brand{font-weight:600;color:var(--e26-ink)}
+.dgf-brand em{font-style:normal;color:var(--e26-accent)}
+.dgf-tag{color:var(--e26-ink-2)}
+/* The word sizes itself to its own length against the column, so a long word shrinks
+   instead of running off the edge, and a short one stops at the design's size. */
+/* flex:none, because the scrolling steps are flex columns that would otherwise squeeze
+   the hero to nothing and let the word ride up over the header. */
+.dgf-hero{position:relative;flex:none;height:clamp(150px,24vh,210px);margin:0}
+.dgf-word{position:absolute;left:-.04em;bottom:0;font-weight:700;color:var(--e26-ink);
+  font-size:min(132px, calc((min(100vw, 560px) - 2 * var(--e26-pad)) / (var(--dgf-len) * .5)));
+  line-height:.82;letter-spacing:-.07em;white-space:nowrap}
+/* Above the word, touching only the tops of its last letters, so the word still reads. */
+.dgf-glass{position:absolute;right:-12px;top:-22px;width:min(165px,42vw);height:auto;
+  pointer-events:none;filter:drop-shadow(0 26px 36px rgba(0,0,0,.55));
+  animation:dgfFloat 7s ease-in-out infinite}
+@keyframes dgfFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.dgf-glass{animation:none}}
+/* The original art (the ringed element tile, the brand lockup) gives way to the head. */
+[data-dg-first] .ob-brand,[data-dg-first] .acct-art{display:none}
+/* The User ID screen carries the most, and its button must stay on screen. */
+.dgf-hero.dgf-compact{height:110px}
+.dgf-compact .dgf-word{font-size:min(88px, calc((min(100vw, 560px) - 2 * var(--e26-pad)) / (var(--dgf-len) * .5)))}
+.dgf-compact .dgf-glass{width:min(110px,30vw);top:-10px}
+@media (max-height:720px){
+  .dgf-hero{height:120px}
+  .dgf-glass{width:min(120px,32vw);top:-14px}
+}
+@media (max-height:700px){
+  .dgf-hero,.dgf-hero.dgf-compact{height:92px}
+  .dgf-word,.dgf-compact .dgf-word{font-size:min(84px, calc((min(100vw, 560px) - 2 * var(--e26-pad)) / (var(--dgf-len) * .5)))}
+  .dgf-glass,.dgf-compact .dgf-glass{width:min(100px,27vw);top:-10px}
+}
+[data-dg-first] .ob-hero-p{color:var(--e26-ink-2)}
+[data-dg-first] .e26-name{font-family:var(--e26-font);letter-spacing:.02em;text-transform:lowercase;
+  font-weight:600}
+[data-dg-first] .e26-name em{color:var(--e26-accent)}
+/* The design's action is the cream pill. The main action on each screen also carries the
+   dark disc with the arrow, exactly as Start workout does. */
+[data-dg-first] .btn{border-radius:var(--e26-radius-pill);font-family:var(--e26-font);
+  font-weight:600;font-size:16px;letter-spacing:0;text-transform:none;
+  background:var(--e26-ink);border-color:var(--e26-ink);color:var(--e26-bg)}
+[data-dg-first] .btn.ghost{background:var(--e26-card);color:var(--e26-ink);
+  border-color:var(--e26-card-line)}
+[data-dg-first] .btn.small{font-size:14px}
+[data-dg-first] .btn.dgf-go{display:flex;align-items:center;justify-content:space-between;
+  min-height:56px;padding:8px 8px 8px 24px;text-align:left;font-size:17px}
+[data-dg-first] .btn.dgf-go::after{content:"";width:40px;height:40px;border-radius:20px;flex:0 0 auto;
+  background:var(--e26-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23E9E6E1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/18px no-repeat}
+[data-dg-first] .linklike,
+[data-dg-first] .ob-skip{font-family:var(--e26-font);color:var(--e26-ink-2);
+  text-decoration-color:rgba(233,230,225,.3);text-underline-offset:3px}
+/* Cards: the frosted surface every other screen uses. */
+[data-dg-first] .acct-perks{border-color:var(--e26-card-line);border-radius:var(--e26-radius-card);
+  background:var(--e26-card-line)}
+[data-dg-first] .acct-perk{background:#121214;font-family:var(--e26-font)}
+[data-dg-first] .acct-perk span{font-family:var(--e26-font);font-weight:600;color:var(--e26-accent);letter-spacing:0}
+[data-dg-first] .acct-perk i{color:var(--e26-ink-2)}
+[data-dg-first] .idcard{border:1px solid var(--e26-card-line);border-radius:var(--e26-radius-card);
+  background:var(--e26-card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-dg-first] .idcard-id{font-family:var(--e26-font);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+[data-dg-first] .idcard-note,
+[data-dg-first] .acct-small{color:var(--e26-ink-2)}
+[data-dg-first] .acct-warn{border-color:rgba(181,140,255,.35);background:rgba(181,140,255,.08);
+  border-radius:16px;color:var(--e26-ink-2)}
+[data-dg-first] .acct-warn b{font-family:var(--e26-font);text-transform:none;letter-spacing:0;
+  font-size:inherit;color:var(--e26-ink)}
+[data-dg-first] .acct-check input{accent-color:var(--e26-accent)}
+[data-dg-first] .ai-reassure{border-color:var(--e26-card-line);background:var(--e26-card);
+  border-radius:16px;color:var(--e26-ink-2)}
+[data-dg-first] .ob-chip{font-family:var(--e26-font);border-color:var(--e26-card-line);background:var(--e26-card)}
+[data-dg-first] .ob-card{font-family:var(--e26-font)}
+[data-dg-first] .ob-opt{border-radius:var(--e26-radius-card);background:var(--e26-card);
+  border:1px solid var(--e26-card-line)}
+[data-dg-first] .ob-opt.on{border-color:var(--e26-accent);background:rgba(181,140,255,.10)}
+[data-dg-first] .ob-opt-t{font-family:var(--e26-font);text-transform:none;letter-spacing:-.01em;font-size:17px}
+[data-dg-first] .ob-opt-s{color:var(--e26-ink-2)}
+[data-dg-first] .ob-tick{background:var(--e26-accent);color:#160f22}
+@media (max-height:820px){
+  [data-dg-first] .acct-perks{background:none}
+  [data-dg-first] .acct-perk{background:var(--e26-card);border-color:var(--e26-card-line)}
+}
+
 /* ================= SHORT-SCREEN TRIMS =================
    Last in the file on purpose. These are display:none overrides for components defined
    further up, and CSS resolves a tie by document order — put them next to the layout
@@ -7962,17 +8149,8 @@ body.news-open{overscroll-behavior:contain}
    y coordinates mean ("from the top of the scrolling page"). */
 #stage{position:relative;z-index:0}
 #app{position:relative;z-index:1}
-/* THE LAYER IS DRAWN IN THE PACKAGE'S OWN COORDINATE SYSTEM AND SCALED TO FIT.
-
-   layout.js places every shape at an absolute x/y on a 390-wide canvas, and scene.js
-   writes those straight onto the elements. Overriding each one here would make this file
-   the authority on where the art sits, which is exactly the thing the brief says must
-   stay in layout.js. So nothing is overridden: the layer is 390 wide and the whole of it
-   is scaled by however much wider the content column is. Every coordinate in layout.js
-   then means what it says at any screen width, and changing one still moves the shape.
-
-   The column, not the viewport: #app is max-width 600 and centred, so the art has to be
-   centred on the same column or it drifts off the text on a tablet. */
+/* Each screen uses the design's 390-wide layout. Resolve it against the app
+   column, which is centered and limited to 600px on wider screens. */
 #stage{--dg-k:1}
 /* THE HERO IS SIZED, NOT SCALED. Everything in the layer used to sit under one
    transform, the video included — and a <video> inside a scaled, clipped ancestor is
@@ -7990,6 +8168,7 @@ body.news-open{overscroll-behavior:contain}
      which is exactly the kind of thing nobody ever reproduces — and it put a running
      transform on a <video> for the whole of that. A plain fade instead. */
   animation:dgHeroIn var(--t-nav) var(--ease-nav) both}
+#stage > .glass-layer[data-glass-instant] > .hero-media{animation:none}
 @keyframes dgHeroIn{from{opacity:0}to{opacity:1}}
 #stage > .glass-layer{position:absolute;left:0;top:0;right:0;height:0;
   overflow:visible;pointer-events:none}
@@ -7999,32 +8178,11 @@ body.nav-flush #stage{overflow:clip;touch-action:pan-x}
 body.nav-flush #stage > .glass-layer > .hero-media{
   max-height:clamp(220px,calc(100dvh - 200px),680px);object-fit:contain;object-position:center top
 }
-/* THE SHAPES ARE SCALED; THE HERO IS NOT.
-
-   layout.js writes every shape's x, y, width and height onto the element as inline px
-   on a 390-wide canvas, so a stylesheet cannot reposition them one by one — and should
-   not try, because those coordinates are the design and belong in that file. They are
-   moved into this wrapper instead, which is 390 wide and scaled as a whole: every
-   coordinate still means what it says, at any screen width.
-
-   The hero stays outside it. It is a video, and a video under a scale transform inside
-   a clipped ancestor is the compositor's slow path for no benefit — a single full-width
-   picture only needs a width. */
-#stage > .glass-layer > .dg-shapes{position:absolute;left:50%;top:0;width:390px;height:0;
-  transform:translateX(-50%) scale(var(--dg-k));transform-origin:top center;z-index:2;
-  overflow:visible;pointer-events:none;
-  /* THE BLEND BELONGS HERE, NOT ON THE FILM, and the owner's screen recording is why.
-     A shape's loop is an MP4 and MP4 has no alpha, so the black it is rendered on has
-     to be dropped by mix-blend-mode: screen, under which black contributes nothing.
-     Put on the <video>, that blend composites against the nearest ancestor that forms
-     a stacking context — and this wrapper is one, because it carries a transform and a
-     z-index. So the film was being blended against an empty box instead of the page,
-     and on the phone the torus arrived inside a solid black rectangle.
-     On the wrapper the blend reaches #stage, which is the page. The black areas of
-     every film screen to nothing, the transparent areas of every still contribute
-     nothing, and the result is what alpha would have given — measured at 0.6 of 255 on
-     the page background. */
-  mix-blend-mode:screen}
+/* Center the layers on the app column and size each shape from its original coordinates.
+   This avoids putting the transparent videos under a scale transform on Safari. */
+#stage > .glass-layer > .dg-shapes{position:absolute;left:0;right:0;top:0;
+  width:calc(390px * var(--dg-k));height:0;margin-inline:auto;
+  z-index:2;overflow:visible;pointer-events:none}
 
 /* ---- DARK GLASS: TODAY -------------------------------------------------------------
    Values come from tokens.css; nothing here invents a colour or a size the package did
@@ -8645,6 +8803,11 @@ select, textarea{ font-size:max(16px, 1em) }
   </symbol>
 </svg>
 <div id="splash" aria-hidden="true">
+  <div class="splash-load">
+    <img class="tube-back" src="assets/shapes/glass-tube.webp" alt="">
+    <canvas class="splash-liquid"></canvas>
+    <img class="tube-front" src="assets/shapes/glass-tube.webp" alt="">
+  </div>
   <!-- Two stacked layers in ONE centred grid cell: the animation, then the quote. They
        occupy the same cell rather than sitting in a column, so neither reserves layout
        space from the other and nothing shifts position when the quote arrives — the
@@ -8840,6 +9003,7 @@ select, textarea{ font-size:max(16px, 1em) }
      something calls them, so they cost a parse and nothing else on a screen with no art. -->
 <script src="glass/glass-config.js"></script>
 <script src="glass/layout.js"></script>
+<script src="glass/refraction.js"></script>
 <script src="glass/glass-motion.js"></script>
 <script src="glass/scene.js"></script>
 <script src="glass/intro.js"></script>
@@ -8912,7 +9076,7 @@ select, textarea{ font-size:max(16px, 1em) }
      screens, not a dialog, and half of them are things you read rather than answer.
      Under the confirm/glossary modals (z-index 50) on purpose, so a term tapped inside
      the flow still opens over it. -->
-<div class="ai-full" id="aiFull" hidden><div class="ai-full-in" id="aiFullIn"></div></div>
+<div class="ai-full" id="aiFull" data-dg-first hidden><div class="ai-full-in" id="aiFullIn"></div></div>
 <!-- The priority block's own full page. Same shape as the importer's: a real page, not a
      sheet, because setting one up is six decisions with numbers to read at each. -->
 <div class="ai-full spec-full" id="specFull" hidden><div class="ai-full-in" id="specFullIn"></div></div>
@@ -28040,6 +28204,11 @@ function dayList(names){
 }
 /* One call, everything the Body tab needs. */
 function bodyAnalysis(){
+  const draw = TAB_ANALYSIS;
+  if(!draw) return computeBodyAnalysis();
+  return draw.body ?? (draw.body = computeBodyAnalysis());
+}
+function computeBodyAnalysis(){
   const now = analysisTime();
   const win    = volWindowInfo(now);
   const wk     = windowStats(win.from, win.to);
@@ -28585,8 +28754,9 @@ function goTab(t){
   const changed = TAB !== t;
   TAB = t;
   render(changed);
-  window.scrollTo(0, 0);
-  showNav();
+  if(window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  if(changed && window.GlassMotion) GlassMotion.afterPaint(showNav);
+  else showNav();
 }
 document.querySelectorAll("nav button").forEach(button=>{
   button.onclick = ()=> goTab(button.dataset.tab);
@@ -29052,14 +29222,28 @@ function fallbackCopy(s){
   }catch(e){ return false; }
 }
 
+/* THE FIRST-LAUNCH HEAD, IN THE APP'S OWN SHAPE. The screen's header row (the name on
+   the left, a quiet tag on the right), then a hero word with one glass shape in front of
+   it, the way Today draws "push a.". The word is decoration and is hidden from screen
+   readers; every screen keeps its real heading underneath. Its size follows its length,
+   so "hello." and "sign in." both fill the width without running off it. */
+const DGF_GLASS = {signup:"glass-torus-m", signin:"glass-capsule-m", id:"glass-x-s",
+  units:"glass-jack", plan:"glass-star", check:"glass-blob", where:"glass-rbox-s",
+  weight:"glass-capsule-xs", remind:"glass-links", ready:"glass-torus-m"};
+function dgFirstHead(tag, word, shape, compact){
+  const art = DGF_GLASS[shape];
+  return `<div class="dgf-top"><span class="dgf-brand">element <em>26</em></span>${
+      tag ? `<span class="dgf-tag">${esc(tag)}</span>` : ""}</div>
+    <div class="dgf-hero${compact ? " dgf-compact" : ""}" aria-hidden="true"><span class="dgf-word" style="--dgf-len:${String(word).length}">${esc(word)}</span>${
+      art ? `<img class="dgf-glass" src="assets/shapes/${art}.webp" alt="" decoding="async">` : ""}</div>`;
+}
 function viewAccount(){
   const a = ACCT_UI;
-  let h = `<div class="ob-wrap ob-first">`;
-  h += `<div class="ob-grid" aria-hidden="true"></div><div class="ob-glow" aria-hidden="true"></div>
-    <div class="ob-brand">${brandMark()}</div>`;
+  let h = `<div class="ob-wrap ob-first" data-dg-first>`;
+  h += `<div class="ob-grid" aria-hidden="true"></div><div class="ob-glow" aria-hidden="true"></div>`;
 
   if(a.step === "id"){
-    h += `<div class="acct-art" aria-hidden="true"><span class="acct-ring"></span><span class="acct-key">ID</span></div>
+    h += dgFirstHead("account made", "your id.", "id", true) + `
       <h1 class="ob-hero-h">You're in,<br>${esc(ACCT ? ACCT.name : "")}</h1>
       <p class="ob-hero-p">Account created. This is its ID — the one thing worth
         keeping from this screen.</p>
@@ -29075,7 +29259,7 @@ function viewAccount(){
         <input type="checkbox" id="acctSaved" ${a.saved?"checked":""}>
         <span>I've saved my User ID somewhere safe.</span>
       </label>
-      <button class="btn${a.saved?"":" ai-wait"}" id="acctGo">I've saved it — continue</button>
+      <button class="btn dgf-go${a.saved?"":" ai-wait"}" id="acctGo">I've saved it — continue</button>
       <div class="acct-small">It's in <b>Settings → Account</b> whenever you need it again.</div>`;
     return h + `</div>`;
   }
@@ -29085,7 +29269,7 @@ function viewAccount(){
      and it is changeable in Settings, so nothing here is a commitment. */
   if(a.step === "units"){
     const u = trainPrefs().units === "kg" ? "kg" : "lb";
-    h += `<div class="acct-art" aria-hidden="true"><span class="acct-ring"></span><span class="acct-key">${u === "kg" ? "kg" : "lb"}</span></div>
+    h += dgFirstHead("one question", "units.", "units") + `
       <h1 class="ob-hero-h">Pounds<br>or kilos?</h1>
       <p class="ob-hero-p">Whatever your gym labels its plates in. This is what Element 26 will
         call every load it shows you, and it decides how big a sensible jump looks.</p>
@@ -29095,13 +29279,13 @@ function viewAccount(){
         <button class="unit-opt${u==="kg"?" on":""}" data-unitpick="kg">
           <b>kg</b><span>Kilos</span><i>20 kg bar, 2.5 kg jumps</i></button>
       </div>
-      <button class="btn" id="acctUnitsGo">Continue</button>
+      <button class="btn dgf-go" id="acctUnitsGo">Continue</button>
       <div class="acct-small">Change it any time in <b>Settings \u2192 How you train</b>.</div>`;
     return h + `</div>`;
   }
 
   if(a.step === "signin"){
-    h += `<h1 class="ob-hero-h">Sign in</h1>
+    h += dgFirstHead("welcome back", "sign in.", "signin") + `<h1 class="ob-hero-h">Sign in</h1>
       <p class="ob-hero-p">Enter the Element 26 ID you saved, and the recovery key from
         <b>Settings → Account</b> on the device you set it up on.</p>
       <div class="field" style="text-align:left"><label>Element 26 User ID</label>
@@ -29113,13 +29297,13 @@ function viewAccount(){
     if(a.err) h += `<div class="ai-err">${esc(a.err)}</div>`;
     h += a.busy
       ? `<div class="ai-busy"><span class="ai-spin"></span><span>Signing you in…</span></div>`
-      : `<button class="btn" id="acctSignIn">Sign in</button>
+      : `<button class="btn dgf-go" id="acctSignIn">Sign in</button>
          <button class="linklike ob-skip" id="acctToSignup">I don't have an account yet — create one</button>`;
     return h + `</div>`;
   }
 
   // signup
-  h += `<div class="acct-art" aria-hidden="true"><span class="acct-ring"></span><span class="acct-key">Fe</span></div>
+  h += dgFirstHead("new here", "hello.", "signup") + `
     <h1 class="ob-hero-h">Create your<br>account</h1>
     <p class="ob-hero-p">Your training plans, workouts, history and settings, saved under one account.
       One field, four seconds.</p>
@@ -29133,7 +29317,7 @@ function viewAccount(){
   if(a.err) h += `<div class="ai-err">${esc(a.err)}</div>`;
   h += a.busy
     ? `<div class="ai-busy"><span class="ai-spin"></span><span>Creating your account…</span></div>`
-    : `<button class="btn" id="acctCreate">Create my account</button>
+    : `<button class="btn dgf-go" id="acctCreate">Create my account</button>
        <div class="acct-small">${accountCloudOn()
           ? "No email, no password, no GitHub. You'll get a User ID that identifies your account."
           : "No email, no password, no GitHub. Your account and everything in it stays on this device."}</div>
@@ -30448,7 +30632,14 @@ async function accountPull(){
     /* Newer wins, and "newer" is the blob's own stamp rather than the clock on either
        machine. A fresh device has savedAt 0, so a real account always beats it. */
     const mine = (S && S.savedAt) || 0;
-    if((j.savedAt || 0) <= mine) return false;
+    /* AN EMPTY DEVICE ALWAYS TAKES THE ACCOUNT'S COPY. Signing in runs migrate() before
+       this, and migrate() stamps savedAt with the current time even on a brand-new,
+       empty state. So the account's real copy, saved earlier, lost the comparison
+       below, and signing in on a new phone showed "bring in your plan" over an account
+       full of workouts. Nothing on a device with no sessions and no setup can be lost by
+       taking the account's copy. */
+    const localEmpty = !(S && S.sessions && S.sessions.length) && !(S && S.setup);
+    if(!localEmpty && (j.savedAt || 0) <= mine) return false;
     /* The token was stripped on the way up, so the copy coming down has an empty one.
        Adopting the remote state wholesale would therefore delete a working GitHub token
        from a device that had one — the sanitising would have quietly broken the very
@@ -31049,7 +31240,10 @@ function viewOnboarding(){
      comfortably and does not fit a 320px one or a phone held sideways. Both get a real
      scroll container. The fixed-copy steps stay clipped, as designed. */
   const scrolls = step === "plan" || step === "remind";
-  let h = `<div class="ob-wrap ob-first${scrolls ? " ob-scroll" : ""}">`;
+  let h = `<div class="ob-wrap ob-first${scrolls ? " ob-scroll" : ""}" data-dg-first>`;
+  const HEAD = {plan:["your plan","check."], where:["your plan","where."], weight:["your body","weigh."],
+                remind:["reminders","nudge."], done:["all set","ready."]}[step];
+  if(HEAD) h += dgFirstHead(HEAD[0], HEAD[1], step === "plan" ? "check" : step === "done" ? "ready" : step);
 
   if(step === "plan"){
     const imported = OB.imported;
@@ -31074,7 +31268,7 @@ function viewOnboarding(){
       });
       h += `</div>`;
     }
-    h += `<button class="btn" id="obAccept">Use this plan</button>`;
+    h += `<button class="btn dgf-go" id="obAccept">Use this plan</button>`;
     h += `<button class="btn ghost" id="obImport">Import a different plan</button>`;
   }
 
@@ -31093,7 +31287,7 @@ function viewOnboarding(){
     <div class="ob-note">${on
       ? "It is never required. A weigh-in every week or two is enough for the trend, and nothing nags you for one."
       : "Every weigh-in, the tape measurements and anything that reads them will be gone. You can turn it on in Settings if you change your mind."}</div>
-    <button class="btn ob-go" id="obWeightGo">Continue</button>`;
+    <button class="btn ob-go dgf-go" id="obWeightGo">Continue</button>`;
   }
 
   if(step === "where"){
@@ -31132,7 +31326,7 @@ function viewOnboarding(){
         <div class="ob-q-s">${esc(OB_AGES[OB.planAge|0].why)}</div>
       </div>`;
     }
-    h += `<button class="btn" id="obWhereGo">${OB.started ? "That's where I am" : "Start from day one"}</button>`;
+    h += `<button class="btn dgf-go" id="obWhereGo">${OB.started ? "That's where I am" : "Start from day one"}</button>`;
   }
 
   if(step === "remind"){
@@ -31156,7 +31350,7 @@ function viewOnboarding(){
       <div class="ob-tip"><b>Tap any underlined word</b> to get a plain-English explanation of it.</div>
       <div class="ob-tip"><b>Import again whenever your programme changes.</b> Program tab, top of the screen.</div>
     </div>`;
-    h += `<button class="btn" id="obFinish">Start training</button>`;
+    h += `<button class="btn dgf-go" id="obFinish">Start training</button>`;
   }
 
   h += `</div>`;
@@ -32965,9 +33159,6 @@ function aiImportHTML(){
    A picture of what is about to happen — a document turning into a week of workouts —
    built out of the app's own cards and rules rather than an illustration. It animates
    once, it is CSS only, and it is disabled outright under prefers-reduced-motion. */
-/* The animated stage — a document becoming three workouts and a week — shared by the
-   importer's own first screen and the app's very first screen, which are the same
-   invitation and should look it. */
 /* THE ERROR, AND THE THING A MAINTAINER WOULD ASK FOR NEXT.
 
    Every message aiCall() raises is written for the person holding the phone, and none of
@@ -32991,26 +33182,9 @@ function aiErrHTML(a){
   }
   return out;
 }
-function aiHeroArtHTML(){
-  return `<div class="ai-stage" aria-hidden="true">
-      <div class="ai-doc">
-        <span class="ai-doc-tag">PDF</span>
-        <i style="width:70%"></i><i style="width:88%"></i><i style="width:52%"></i>
-        <i style="width:80%"></i><i style="width:64%"></i>
-      </div>
-      <div class="ai-cards">
-        <div class="ai-wcard c1"><b>Push</b><span>Bench Press</span><em>4 × 6-8</em></div>
-        <div class="ai-wcard c2"><b>Pull</b><span>Deadlift</span><em>3 × 5</em></div>
-        <div class="ai-wcard c3"><b>Legs</b><span>Back Squat</span><em>4 × 6</em></div>
-        <span class="ai-tick t1">✓</span><span class="ai-tick t2">✓</span><span class="ai-tick t3">✓</span>
-      </div>
-    <div class="ai-week">${["M","T","W","T","F","S","S"].map((d,i)=>
-      `<span class="ai-day d${i}">${d}</span>`).join("")}</div>
-  </div>`;
-}
 function aiHeroHTML(){
   const a = AI_IMP;
-  let h = `<div class="ai-hero">` + aiHeroArtHTML() + `
+  let h = `<div class="ai-hero">` + dgFirstHead(a.ob ? "getting started" : "new plan", "plan.", "plan") + `
     <h3 class="ai-hero-h">Bring in your plan</h3>
     <p class="ai-hero-p">Element 26 runs the plan you already have — a coach's PDF, a
       spreadsheet, a photo of the sheet in your gym bag. Hand it over and we'll take care
@@ -33030,7 +33204,7 @@ function aiHeroHTML(){
     ).join("") + `</div>`;
   }
   h += aiErrHTML(a);
-  h += `<div class="btn-row" style="margin-top:16px"><button class="btn" id="aiPick" style="flex:1">Upload training plan</button></div>
+  h += `<div class="btn-row" style="margin-top:16px"><button class="btn dgf-go" id="aiPick" style="flex:1">Upload training plan</button></div>
     <div class="ai-sub-cta">Choose a PDF, photo or file from your device</div>
     <div class="ai-reassure"><span class="ai-re-ic" aria-hidden="true"></span><span>We check the document first, and nothing is added to your workouts until you've seen it.</span></div>
     <details class="ai-paste"${(a.text || a.pasteOpen)?" open":""}>
@@ -33652,6 +33826,7 @@ function aiTryBackup(file, restoring){
   r.onload = ()=>{
     let d = null;
     try{ d = JSON.parse(String(r.result)); }catch(e){}
+    if(d && d.kind === MOVE_FILE_KIND){ adoptDeviceMove(d); return; }
     /* History present means this is somebody's account, not a document. Checked before
        the program is, because a backup has both and the account reading is the right
        one. */
@@ -36525,7 +36700,7 @@ let GLASS_AT = null;
             The hero is mounted and THE BODY SHAPES ARE NOT.
 
    The second is not laziness, it is the brief's own rule. layout.js places a shape at a
-   coordinate chosen against that screen's redesigned content — Program's small sphere
+   coordinate chosen against that screen's redesigned content — Program's small glass tile
    sits at x=235,y=565, which in the mockup is a gap and here is the middle of the
    sentence about what the plan document contains. "If a shape sits on text, move the
    shape", and there is nowhere to move it to until the content below is laid out to
@@ -36579,7 +36754,7 @@ function glassSceneFor(){
   }
   return "";
 }
-function glassSync(){
+function glassSync(instant, artWidth){
   const scene0 = glassSceneFor();
   const stage = document.getElementById("stage");
   /* A LIVE-NUMBER HERO THE SCREEN DECIDED NOT TO DRAW IS 440px OF GLASS ON THE CONTENT.
@@ -36600,21 +36775,38 @@ function glassSync(){
   GLASS_AT = key;
   if(!stage || !window.GlassScene) return;
   GlassScene.unmount();
-  if(!key) return;
+  if(!key){ stage.classList.remove("dg-clip"); glassHeroWatch(stage); return; }
   const [scene, day] = scene0.split(":");
   const layer = GlassScene.mount(stage, scene, {base: "", day: day === "live" ? null : day,
-    hero: day !== "live" && !bandOff});
-  glassShapeScale(stage);
+    hero: day !== "live" && !bandOff, instant});
+  /* A LAYER KEPT FROM AN EARLIER VISIT (GlassScene keeps the last three) is already
+     scaled and placed: its shapes were wrapped and moved clear of the content the first
+     time. Doing either again would wrap nothing and move them twice, so only the stage's
+     own scale is put back. */
+  if(layer && layer.dataset.glassKept){
+    const shaped = !!layer.querySelector(".dg-shapes");
+    stage.classList.toggle("dg-clip", shaped);
+    if(shaped) stage.style.setProperty("--dg-k", (artWidth || document.getElementById("app").clientWidth) / 390);
+    glassHeroWatch(stage);
+    return;
+  }
+  glassShapeScale(stage, artWidth);
   if(scene !== "workout"){
-    requestAnimationFrame(()=>{ if(layer.isConnected) glassAvoidContent(stage, layer); });
+    const front = [...layer.querySelectorAll(".glass.front:not([data-glass-hero])")];
+    front.forEach(shape=> shape.setAttribute("data-glass-positioning", ""));
+    requestAnimationFrame(()=>{
+      if(!layer.isConnected) return;
+      glassAvoidContent(stage, layer, front);
+      front.forEach(shape=> shape.removeAttribute("data-glass-positioning"));
+      if(front.length) GlassMotion.refresh();
+    });
   }
   glassHeroWatch(stage);
 }
 
 /* Place front ornaments clear of live controls and paragraphs. Keep the layout's
    original coordinates when they fit, and keep art out of the final nav clearance. */
-function glassAvoidContent(stage, layer){
-  const shapes = [...layer.querySelectorAll(".glass.front:not([data-glass-hero])")];
+function glassAvoidContent(stage, layer, shapes){
   if(!shapes.length) return;
   const stageBox = stage.getBoundingClientRect();
   const scale = document.getElementById("app").clientWidth / 390;
@@ -36622,8 +36814,11 @@ function glassAvoidContent(stage, layer){
   const content = [...stage.querySelectorAll("#app :is(button,input,select,textarea,a,summary,p,h1,h2,h3)")]
     .map(node=> ({rect:node.getBoundingClientRect(), weight:node.matches("button,input,select,textarea,a,summary") ? 8 : 1}))
     .filter(item=> item.rect.width && item.rect.height);
-  for(const shape of shapes){
-    const box = shape.getBoundingClientRect();
+  const artwork = shapes.map(shape=> ({shape, box:shape.getBoundingClientRect()}));
+  for(const {shape,box} of artwork){
+    const reach = 108 * scale;
+    const nearby = content.filter(({rect})=> rect.bottom > box.top-reach &&
+      rect.top < box.bottom+reach && rect.right > box.left-reach && rect.left < box.right+reach);
     const offsets = [0, -36, 36, -72, 72, -108, 108];
     let best = null;
     for(const dx of offsets) for(const dy of offsets){
@@ -36631,7 +36826,7 @@ function glassAvoidContent(stage, layer){
       const top = box.top + dy * scale, bottom = box.bottom + dy * scale;
       if(bottom > artBottom || top < stageBox.top || right < stageBox.left + 24 || left > stageBox.right - 24) continue;
       let cost = 0;
-      for(const {rect,weight} of content){
+      for(const {rect,weight} of nearby){
         const x = Math.max(0, Math.min(right, rect.right) - Math.max(left, rect.left));
         const y = Math.max(0, Math.min(bottom, rect.bottom) - Math.max(top, rect.top));
         cost += x * y * weight;
@@ -36651,22 +36846,20 @@ function glassAvoidContent(stage, layer){
       }
       back.append(shape);
     }
-    shape.style.left = parseFloat(shape.style.left) + best.dx + "px";
-    shape.style.top = parseFloat(shape.style.top) + best.dy + "px";
+    shape.style.setProperty("--glass-left", parseFloat(shape.style.getPropertyValue("--glass-left")) + best.dx + "px");
+    shape.style.setProperty("--glass-top", parseFloat(shape.style.getPropertyValue("--glass-top")) + best.dy + "px");
   }
 }
-/* Move the shapes into the scaled wrapper, leaving the hero where it is. Done here
-   rather than in scene.js because scene.js is the design package's own file and this is
-   this app's layout problem: the package's pages are a fixed 390 canvas and this one
-   has to be any width. */
-function glassShapeScale(stage){
+/* Preserve the fixed 390-wide design coordinates and resolve them to the app's
+   actual width without transforming the video layer. */
+function glassShapeScale(stage, artWidth){
   stage.classList.remove("dg-clip");
   const layer = stage.querySelector(".glass-layer");
   if(!layer) return;
   const shapes = [...layer.children].filter(n=> n.classList.contains("glass"));
   if(!shapes.length) return;
   stage.classList.add("dg-clip");
-  stage.style.setProperty("--dg-k", document.getElementById("app").clientWidth / 390);
+  stage.style.setProperty("--dg-k", (artWidth || document.getElementById("app").clientWidth) / 390);
   for(const back of [true,false]){
     const members = shapes.filter(n=> n.classList.contains("back") === back);
     if(!members.length) continue;
@@ -36675,7 +36868,13 @@ function glassShapeScale(stage){
     if(back) box.style.zIndex = "0";
     box.setAttribute("aria-hidden", "true");
     layer.append(box);
-    members.forEach(n=> box.append(n));
+    for(const shape of members){
+      for(const property of ["left","top","width","height"]){
+        shape.style.setProperty("--glass-" + property, shape.style[property]);
+        shape.style[property] = `calc(var(--dg-k) * var(--glass-${property}))`;
+      }
+      box.append(shape);
+    }
   }
 }
 
@@ -36706,7 +36905,7 @@ function glassCfg(k, dflt){
 function glassHeroPlay(){
   if(INTRO_RUNNING || !GLASS_HERO_SEEN || document.hidden) return;
   const v = document.querySelector("#stage .glass-layer video.hero-media");
-  if(!v) return;
+  if(!v || !v.hasAttribute("src")) return;
   const rate = Number(glassCfg("heroRate", 1)) || 1;
   if(v.playbackRate !== rate) v.playbackRate = rate;
   if(v.paused) v.play().catch(()=>{});
@@ -36734,6 +36933,10 @@ function glassHeroWatch(stage){
     document.addEventListener("visibilitychange", ()=>{
       if(document.hidden) glassHeroStill(); else glassHeroPlay();
     });
+    /* Low Power Mode refuses a video that starts itself and allows one started from a
+       touch, so a hero frozen on its poster starts on the next tap. glassHeroPlay does
+       nothing when the hero is already playing or off screen. */
+    addEventListener("pointerdown", ()=> glassHeroPlay(), {passive: true});
   }
 }
 /* =====================================================================
@@ -36889,12 +37092,10 @@ function replayIntro(){
                                 save(); return ok; });
 }
 
-let TAB_DRAW = 0;
-function syncTabGlass(){
-  try{ glassSync(); }catch(err){ console.error("Element 26: the glass layer threw", err); }
+function syncTabGlass(instant, artWidth){
+  try{ glassSync(instant, artWidth); }catch(err){ console.error("Element 26: the glass layer threw", err); }
 }
 function render(fastTab){
-  const draw = ++TAB_DRAW;
   const navigating = fastTab === true;
   /* D6b — A SHARE LINK IS NOT THE APP, AND NOTHING MAY REDRAW IT INTO ONE. The viewer
      replaces the page, but the app has timers, visibility handlers and a sync that all
@@ -36909,6 +37110,7 @@ function render(fastTab){
      now, and from the visibility handler, which is where a launch and a return belong.
      render() is a reader. renderpure.mjs holds it to that. */
   const app = $("#app");
+  const artWidth = navigating ? app.clientWidth : 0;
   /* No account, no app. Signing up comes before everything — the plan, the wizard, the
      tab bar — because every byte the app is about to write belongs to an account, and
      retro-fitting one over data that already exists is how people end up with two. */
@@ -36987,14 +37189,9 @@ function render(fastTab){
   renderTabInto(app, navigating);
   document.body.classList.toggle("nav-flush", TAB === "today" &&
     !!app.querySelector('[data-dg-screen="today"]') && !app.querySelector('[data-today-extra]'));
-  /* THE GLASS LAYER, mounted per SCREEN rather than per render. See glassSync(). */
-  if(navigating && !introDue() && !INTRO_RUNNING){
-    // Let the new controls paint before loading another scene's decorative media.
-    if(window.GlassScene){ GlassScene.unmount(); GLASS_AT = null; }
-    requestAnimationFrame(()=> requestAnimationFrame(()=>{
-      if(draw === TAB_DRAW) syncTabGlass();
-    }));
-  }else syncTabGlass();
+  /* Ship the destination art with its first paint. The media starts after its
+     still is in the document, and ornaments wait for their safe position. */
+  syncTabGlass(navigating && !INTRO_RUNNING, artWidth);
   /* AND THE INTRO, IF IT IS STILL OWED. Guarded entirely inside introDue(); see the
      note there for why one attempt at startup was not enough. */
   if(introDue()) queueMicrotask(introMaybe);
@@ -48636,8 +48833,8 @@ function viewResearch(){
   /* A paper and the saved list are their own screens; neither has art yet. */
   if(RESEARCH_PAPER) return researchDetailHTML(RESEARCH_PAPER);
   if(RESEARCH_VIEW === "saved") return researchSavedHTML();
-  const n = (()=>{ try{ const c = researchCacheRead();
-    return c && c.papers ? c.papers.length : 0; }catch(e){ return 0; } })();
+  const cache = researchCacheRead();
+  const n = cache ? cache.papers.length : 0;
   /* THE COUNT IS SAID TWICE, AND THE DESIGN MEANS IT TO BE. The hero is a sheet of
      glass with the number under it \u2014 a bubble sits over the digits, which is the whole
      composition \u2014 so the figure is half-read by design. The header states it in words
@@ -48647,11 +48844,9 @@ function viewResearch(){
     live: true,
     right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : "",
     heroWord: n ? String(n) : ""},
-    viewResearchBody());
+    viewResearchBody(cache));
 }
-function viewResearchBody(){
-
-  const cache = researchCacheRead();
+function viewResearchBody(cache = researchCacheRead()){
   const papers = cache ? cache.papers : [];
   const f = researchState().filters;
   /* THE SIGNALS ARE READ ONCE PER RENDER, not once per comparison. researchRank() is the
@@ -48718,11 +48913,12 @@ function viewResearchBody(){
   }
 
   const matched = researchSearch(researchFilterList(papers, f), RESEARCH_Q);
-  const sorted = matched.slice().sort((a, b)=> researchRank(b, ctx) - researchRank(a, ctx));
+  const sorted = matched.map(p=> ({p, rank: researchRank(p, ctx)}))
+    .sort((a, b)=> b.rank - a.rank).map(x=> x.p);
 
   /* RELEVANT TO YOUR TRAINING comes first and only when it has something to say. Computed
      on this device; see researchPicks(). */
-  const picks = researchPicks(sorted);
+  const picks = researchPicks(sorted, sig);
   if(picks.length && !RESEARCH_Q && !f.topics.length && !f.types.length){
     h += `<div class="rs-sec">Relevant to your training</div>`;
     picks.forEach((x, i)=>{
@@ -48733,7 +48929,8 @@ function viewResearchBody(){
   const week = Date.now() - 7 * 86400000;
   const fresh = sorted.filter(p=> (p.addedAt || p.publishedAt || 0) >= week
                                   && !picks.some(x=> x.p.id === p.id));
-  const rest = sorted.filter(p=> fresh.indexOf(p) < 0 && !picks.some(x=> x.p.id === p.id));
+  const newPapers = new Set(fresh);
+  const rest = sorted.filter(p=> !newPapers.has(p) && !picks.some(x=> x.p.id === p.id));
 
   if(RESEARCH_Q){
     h += `<div class="rs-sec">${matched.length} result${matched.length === 1 ? "" : "s"}</div>`;
@@ -48968,8 +49165,10 @@ function researchSignals(){
   }catch(e){}
   try{ if(S.meso && S.meso.spec && S.meso.spec.muscles) sig.spec = S.meso.spec.muscles.slice(); }catch(e){}
   try{
-    const A = bodyAnalysis();
-    const low = GKEYS.filter(g=> A.lm && A.lm[g] && A.wk[g] && A.wk[g].sets < A.lm[g].mev);
+    const win = volWindowInfo(analysisTime());
+    const wk = windowStats(win.from, win.to);
+    const A = {win, wk, modInfo: recoveryModifier()};
+    const low = GKEYS.filter(g=> wk[g] && wk[g].sets < adjustedLandmarks(A, g).mev);
     if(low.length) sig.under = low.slice(0, 2);
   }catch(e){}
   try{ if(S.eatPhase) sig.phase = S.eatPhase; }catch(e){}
@@ -48995,9 +49194,8 @@ function researchSignals(){
 /* Each rule names the topic it wants and the sentence it would say. Deliberately a small
    explicit table rather than a scorer: a reader should be able to read the reason and
    recognise it as true of their own training. */
-function researchPicks(sorted){
-  if(!researchPersonalOn()) return [];
-  const sig = researchSignals();
+function researchPicks(sorted, sig = researchPersonalOn() ? researchSignals() : null){
+  if(!sig) return [];
   const want = [];
   if(sig.nearFailure != null && sig.nearFailure >= 0.4)
     want.push({topic:"hypertrophy", need:"failure",
@@ -49282,20 +49480,8 @@ function bindResearch(){
   /* READ AT 70% OF THE WAY DOWN, which is the brief's rule and a better proxy for having
      read something than opening it was. */
   if(RESEARCH_PAPER && !researchRead(RESEARCH_PAPER)) researchArmReadWatch(RESEARCH_PAPER);
-  /* Cards fade and rise as they arrive. One observer, disconnected on the next render. */
-  researchObserve();
 }
 let RESEARCH_QT = null;
-let RESEARCH_IO = null;
-function researchObserve(){
-  if(RESEARCH_IO){ try{ RESEARCH_IO.disconnect(); }catch(e){} RESEARCH_IO = null; }
-  if(reducedMotion()) return;
-  if(typeof IntersectionObserver !== "function") return;
-  RESEARCH_IO = new IntersectionObserver(es=> es.forEach(e=>{
-    if(e.isIntersecting){ e.target.classList.add("in"); RESEARCH_IO.unobserve(e.target); }
-  }), {rootMargin: "0px 0px -8% 0px"});
-  document.querySelectorAll(".rs-card").forEach(c=> RESEARCH_IO.observe(c));
-}
 let RESEARCH_RW = null;
 function researchArmReadWatch(id){
   if(RESEARCH_RW){ window.removeEventListener("scroll", RESEARCH_RW); RESEARCH_RW = null; }
@@ -66765,6 +66951,20 @@ const NEWS = [
   {k: "History opens from the keyboard",
    s: ["A session in your history could only be opened by tapping it. There was no way in from a keyboard, and a screen reader did not announce the rows as something you could open at all \u2014 which made the main content of the tab unreachable for anyone not using a finger or a mouse.",
      "The rows are proper buttons now. They can be tabbed to, opened with Enter or Space, and they say whether they are open."]},
+  {k:"Pages you have just visited open instantly", s:["The glass on the last three pages you opened stays loaded in the background, so going back to one shows its hero and shapes already moving instead of loading them again."]},
+  {k:"Glass that is ready when you are", s:["The opening loads every screen's glass while it plays, shown by a glass tube filling with liquid, so pages no longer open with an empty hero or half their shapes. The number behind the glass on History, Workout and Research is drawn at your screen's full sharpness, and shapes keep turning instead of stopping after a couple of seconds."]},
+  {k:"Glass that moves straight away", s:["The moving glass shapes are kept on your phone after the first time, so they start turning as soon as you open a page instead of waiting to download again. A shape that fails to load tries again, and in Low Power Mode a tap starts them moving."]},
+  {k:"Glass on the first screens", s:["The opening screens now look like the rest of Element 26: a big word with a glass shape over it, the header along the top, and everything set to the left."]},
+  {k:"The first screens match the app", s:["Create account, sign in, your User ID, pounds or kilos, Bring in your plan and the setup steps now use the dark glass look of the rest of the app. Element 26 also has a new web address after a GitHub name change. If you used the old one, the app helps you move your workouts across. Signing in on a new phone now brings your workouts with it instead of asking for a plan."]},
+  {k:"Faster first paint", s:["Tab switches put the page and poster on screen before starting a new hero or releasing the previous one. Research computes just the training signals it needs."]},
+  {k:"Quicker, steadier tabs", s:["Tabs show content and artwork together. Research cards are ready to read immediately, and the glass keeps its still visible until the video and refraction can appear together."]},
+  {k:"Smoother light through glass", s:["The History and Research counts and Workout clock bend through glass with smoother color, cleaner edges, and refraction that follows the video frame by frame."]},
+  {k:"Live text bends through glass", s:["The History and Research counts and the Workout clock now bend and split into color through the moving glass, using the same light paths as the Today cross."]},
+  {k:"Matching glass reflections", s:["The transparent glass uses the same studio lighting and internal reflections as the Today and Program heroes. Still artwork and animation share the updated finish."]},
+  {k:"Less glass clutter", s:["Small glass accents are gone from the app. Body’s larger glass ring sits behind the anatomy and training stats."]},
+  {k:"Sharper glass in motion", s:["The glass turns use sharper renders and 60 fps transparent video where the browser supports it. The same artwork appears as a still first, and motion continues as you scroll while a shape is visible."]},
+  {k:"Lighter glass motion", s:["The History capsule keeps its 3D turn with less decoding work. Glass tiles, crosses and capsules replace the small spheres, and a turning glass ring replaces the large Research sphere."]},
+  {k:"Transparent 3D glass", s:["History, Research, Workout and the small glass shapes use rendered 3D frames with transparent backgrounds. Ornaments turn gently and share a small playback budget. Still artwork loads during startup so tabs can show it right away."]},
   {k: "No shape sits still any more",
    s: ["Several of them looked frozen and they were not quite: each one drifts out and back, and it was easing into both ends of that, so it spent a good part of every cycle parked at a turnaround. You would glance at a screen and half the shapes were doing nothing.",
      "They travel at a constant speed now, and the largest ones swing further than they did \u2014 those were turning about sixteen degrees over five seconds, which is true on paper and invisible in practice."]},
@@ -75738,6 +75938,30 @@ function adoptBackup(d, mode){
         + " — " + after + " total" + (before ? " (was " + before + ")" : "");
 }
 
+/* A WHOLE DEVICE, MOVED FROM THE OLD ADDRESS. The GitHub account was renamed from
+   brother12334 to ichbleibhier, and a browser keeps each site's storage under its own
+   address, so a copy installed from brother12334.github.io keeps every workout where this
+   copy cannot see it. tools/moved-site/ is what now answers at the old address: it reads
+   that storage and saves it as one file of this kind. This restores those keys as they
+   were, accounts and profiles included, then reloads so everything reads them fresh. Only
+   the app's own keys are accepted, so a file cannot write anything else here. */
+const MOVE_FILE_KIND = "e26-device-move";
+function adoptDeviceMove(d){
+  const items = d && d.items && typeof d.items === "object" ? d.items : null;
+  const keys = items ? Object.keys(items).filter(k=>
+    (k.indexOf("ironlog.") === 0 || k.indexOf("e26.") === 0) && typeof items[k] === "string") : [];
+  if(!keys.length){ toast("That move file has nothing in it."); return; }
+  const here = Object.keys(localStorage).filter(k=> k.indexOf("ironlog.") === 0 || k.indexOf("e26.") === 0);
+  if(here.length && !confirm(
+    "This copies everything from your old Element 26 onto this one.\n\n" +
+    "Anything already set up here will be replaced. Continue?")) return;
+  try{
+    here.forEach(k=> localStorage.removeItem(k));
+    keys.forEach(k=> localStorage.setItem(k, items[k]));
+  }catch(err){ toast("Couldn't restore: " + err.message); return; }
+  alert("Your data is moved over. Element 26 will now reload.");
+  location.reload();
+}
 function importJSON(e){
   const file = e.target.files[0];
   e.target.value = "";
@@ -75747,6 +75971,7 @@ function importJSON(e){
     let d;
     try{ d = JSON.parse(r.result); }
     catch(err){ toast("That file isn't readable JSON."); return; }
+    if(d && d.kind === MOVE_FILE_KIND){ adoptDeviceMove(d); return; }
     if(!backupLooksReal(d)){ toast("That file isn't an Element 26 backup."); return; }
     const have = (S.sessions||[]).length;
     const incoming = (d.sessions||[]).length;
@@ -77890,6 +78115,221 @@ function selfTestOpen(){
   return r;
 }
 
+/* THE GLASS, LOADED BEFORE IT IS NEEDED.
+
+   Every screen opens on a hero poster and a few glass stills. Fetched and decoded only
+   when the screen first drew, they arrived a beat after it, so a quick tab switch could
+   show an empty hero, or some shapes and not others. The splash plays for several
+   seconds on every launch anyway; this spends them decoding all of it, and reports how
+   far it has got so the splash can show it.
+
+   The turning clips are bigger and are not waited for. The service worker is asked to
+   fetch the ones this browser can play into its media cache, one at a time, after which
+   every screen has them from the phone. */
+function glassWarm(onProgress){
+  const L = window.GLASS_LAYOUT;
+  if(!L) return Promise.resolve();
+  const images = new Set(), turns = new Set();
+  Object.values(L.shapes || {}).forEach(d=>{
+    if(d.still) images.add(d.still + ".webp");
+    if(d.turn) turns.add(d.turn.replace(/\.avif$/, ""));
+  });
+  Object.values(L.screens || {}).forEach(sc=>{
+    const h = sc && sc.hero;
+    if(!h) return;
+    if(h.poster){
+      if(h.poster.indexOf("{day}") > -1) Object.values(GLASS_DAY).forEach(d=> images.add(h.poster.replace("{day}", d)));
+      else images.add(h.poster);
+    }
+    if(h.still) images.add(h.still + ".webp");
+    if(h.turn) turns.add(h.turn.replace(/\.avif$/, ""));
+  });
+  try{
+    const probe = document.createElement("video");
+    const ext = probe.canPlayType('video/mp4; codecs="hvc1"') ? ".mp4"
+              : probe.canPlayType('video/webm; codecs="vp9"') ? ".webm" : "";
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if(ext && sw) sw.postMessage({type: "e26-warm-media", urls: [...turns].map(t=> t + ext)});
+  }catch(e){}
+  const list = [...images];
+  let done = 0;
+  const tick = ()=>{ done++; try{ onProgress && onProgress(done / list.length); }catch(e){} };
+  /* Three at a time: enough to keep the connection busy, few enough that the first
+     screen's own art is not queued behind everybody else's. */
+  let next = 0;
+  const lane = async ()=>{
+    while(next < list.length){
+      const src = list[next++];
+      const im = new Image();
+      im.decoding = "async";
+      im.src = src;
+      try{ await im.decode(); }catch(e){}
+      tick();
+    }
+  };
+  return Promise.all([lane(), lane(), lane()]);
+}
+
+/* THE LIQUID IN THE SPLASH TUBE, AS A SMALL SIMULATION.
+
+   The front of the liquid is a damped spring chasing the real progress, so a jump in
+   progress makes it surge, overshoot and slosh back. Its surface is a row of coupled
+   springs (a 1D wave): accelerating tips the surface back, stopping tips it forward, and
+   the disturbance runs along it as waves and dies away. The leading edge leans with the
+   flow. A few bubbles drift with it. Drawn on a canvas clipped to the tube; reduced
+   motion gets the same picture standing still. Stops itself once the splash is gone. */
+function splashLiquid(host){
+  const cv = host && host.querySelector(".splash-liquid");
+  const g = cv && cv.getContext && cv.getContext("2d");
+  if(!g) return;
+  const still = reducedMotion();
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  /* THE RENDERED LIQUID, PREFERRED. tools/glass/render_tube_liquid.py simulates the
+     liquid in Blender (Mantaflow) and renders it in Cycles, lined up with the tube's art
+     box; pack_tube_liquid.py packs the frames into these sheets. The clip only ever plays
+     forward at its own speed, so what is on screen is always real fluid motion: when
+     loading is behind it slows almost to a stop rather than freezing, it never runs more
+     than a few frames past the real progress, and once everything has loaded it plays to
+     the end. The simulation below is the fallback for a launch that cannot load them. */
+  const LIQ = {sheets: 6, per: 22, cols: 2, w: 562, h: 83, frames: 132, fps: 24, pourEnd: 108};
+  const sheets = [];
+  let rendered = false, pos = 0, doneRendered = false;
+  let resolveDone;
+  const done = new Promise(ok=>{ resolveDone = ok; });
+  for(let i = 0; i < LIQ.sheets; i++){
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = ()=>{ sheets[i] = im; if(i === 0) rendered = true; };
+    im.src = "assets/glass-tube-liquid/sheet-" + i + ".webp";
+  }
+  function drawRendered(dt){
+    const p = target();
+    const last = LIQ.frames - 1;
+    const cap = p >= 1 ? last : Math.min(last, 6 + p * LIQ.pourEnd);
+    const rate = still ? 0 : p >= 1 ? 1.35 : pos < cap ? 1 : .15;
+    let next = still ? (p >= 1 ? last : cap) : Math.min(last, pos + dt * LIQ.fps * rate);
+    if(p < 1) next = Math.min(next, cap + 4);
+    // never past a sheet that has not arrived
+    const sheetOf = f=> Math.floor(f / LIQ.per);
+    while(next > pos && !sheets[sheetOf(Math.floor(next))]) next = Math.floor(next) - .001;
+    pos = Math.max(pos, next);
+    const f = Math.floor(pos), im = sheets[sheetOf(f)];
+    if(!im) return;
+    const k = f % LIQ.per;
+    const r = cv.getBoundingClientRect();
+    if(cv.width !== Math.round(r.width * dpr)){ cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, r.width, r.height);
+    g.drawImage(im, (k % LIQ.cols) * LIQ.w, Math.floor(k / LIQ.cols) * LIQ.h, LIQ.w, LIQ.h, 0, 0, r.width, r.height);
+    if(f >= last && !doneRendered){ doneRendered = true; resolveDone(); }
+  }
+  /* W x H is the tube's hollow, measured off the render's silhouette mask (in its
+     375 x 55 art box the glass runs from x 56 to 305 and y 9.5 to 47; inside the wall
+     that leaves x 62 to 299 and 26 px of height around y 28.25). OX/OY place it inside
+     the canvas, which covers the whole art box. */
+  let W = 0, H = 0, OX = 0, OY = 0;
+  const size = ()=>{
+    const r = cv.getBoundingClientRect();
+    if(!r.width) return false;
+    const k = r.width / 375;
+    OX = 62 * k; OY = (28.25 - 13) * k; W = (299 - 62) * k; H = 26 * k;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
+    return true;
+  };
+  const N = 40;                                    // surface springs along the tube
+  const h = new Float32Array(N), v = new Float32Array(N);
+  let front = 0, frontV = 0, prevV = 0, last = 0, t = 0;
+  const bubbles = Array.from({length: 7}, ()=> ({x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.3, s: .3 + Math.random() * .7}));
+  const target = ()=> Math.max(0, Math.min(1, parseFloat(host.style.getPropertyValue("--p")) || 0));
+  function step(dt){
+    const goal = target() * W;
+    // the front: an underdamped spring, so it overshoots and settles
+    const a = 70 * (goal - front) - 7.5 * frontV;
+    frontV += a * dt; front += frontV * dt;
+    front = Math.max(0, Math.min(W, front));
+    const accel = (frontV - prevV) / Math.max(dt, 1e-3);
+    prevV = frontV;
+    // the surface: neighbours pull on each other; acceleration tips the whole level
+    for(let i = 0; i < N; i++){
+      const x = i / (N - 1);
+      const left = h[Math.max(0, i - 1)], right = h[Math.min(N - 1, i + 1)];
+      let f = 420 * (left + right - 2 * h[i]) - 90 * h[i] - 3.2 * v[i];
+      f += accel * .045 * (x - .5);               // inertia: surge back, then forward
+      f += Math.sin(t * 2.3 + i * .55) * 6 + Math.sin(t * 3.7 - i * .9) * 4;   // a living surface
+      v[i] += f * dt;
+    }
+    for(let i = 0; i < N; i++){ h[i] += v[i] * dt; h[i] = Math.max(-H * .3, Math.min(H * .3, h[i])); }
+    bubbles.forEach(b=>{
+      b.y -= b.s * dt * .35; b.x += (frontV / Math.max(W, 1)) * dt * .6 + Math.sin(t * 2 + b.r * 9) * .0015;
+      if(b.y < .05 || b.x > 1){ b.y = .95; b.x = Math.random() * .9; }
+    });
+  }
+  function surfaceAt(x){                          // surface height (px from top) at x
+    const u = Math.max(0, Math.min(1, x / Math.max(front, 1))) * (N - 1);
+    const i = Math.floor(u), k = u - i;
+    const y = h[i] * (1 - k) + h[Math.min(N - 1, i + 1)] * k;
+    return H * .2 + y;
+  }
+  function draw(){
+    g.clearRect(-OX, -OY, cv.width / dpr, cv.height / dpr);
+    if(front < 1) return;
+    const r = H / 2;
+    g.save();
+    g.beginPath();                                 // the inside of the tube
+    g.moveTo(r, 0); g.arcTo(W, 0, W, H, r); g.arcTo(W, H, 0, H, r); g.arcTo(0, H, 0, 0, r); g.arcTo(0, 0, W, 0, r);
+    g.closePath(); g.clip();
+    // the liquid body: along the bottom, up the leaning front, back along the surface
+    const lean = Math.max(-H * .9, Math.min(H * .9, -frontV * .035));
+    const tip = Math.min(W, front);
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(Math.max(0, tip - r * .6), H);
+    g.bezierCurveTo(tip + r * .3, H, tip + lean * .5 + r * .25, H * .45, tip + lean - r * .2, surfaceAt(tip) + 1);
+    const steps = 30;
+    for(let s2 = steps; s2 >= 0; s2--){ const x = (tip - r * .25) * s2 / steps; g.lineTo(x, surfaceAt(x)); }
+    g.lineTo(0, H);
+    g.closePath();
+    const body = g.createLinearGradient(0, 0, 0, H);
+    body.addColorStop(0, "#efe5ff"); body.addColorStop(.3, "#b58cff"); body.addColorStop(.7, "#7f55e8"); body.addColorStop(1, "#4a2a9e");
+    g.fillStyle = body; g.globalAlpha = .92; g.fill(); g.globalAlpha = 1;
+    // depth: darker toward the back wall, lighter in the middle
+    g.save(); g.clip();
+    const depth = g.createLinearGradient(0, 0, 0, H);
+    depth.addColorStop(0, "rgba(255,255,255,0)"); depth.addColorStop(.55, "rgba(255,255,255,.18)"); depth.addColorStop(1, "rgba(20,0,60,.35)");
+    g.fillStyle = depth; g.fillRect(0, 0, W, H);
+    bubbles.forEach(b=>{
+      const bx = b.x * tip, by = surfaceAt(bx) + (H - surfaceAt(bx)) * b.y;
+      g.beginPath(); g.arc(bx, by, b.r, 0, Math.PI * 2);
+      g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+    });
+    g.restore();
+    // the meniscus: a bright line along the surface catching the light
+    g.beginPath();
+    for(let s2 = 0; s2 <= steps; s2++){ const x = (tip - r * .25) * s2 / steps; const y = surfaceAt(x) + .6; s2 ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1; g.stroke();
+    g.restore();
+  }
+  let simStarted = false;
+  function frame(now){
+    if(!host.isConnected){ resolveDone(); return; }
+    const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
+    last = now; t += dt;
+    /* Rendered once its first sheet is in and the simulation has not already started:
+       swapping one liquid for the other mid-fill would be a visible jump. */
+    if(rendered && !simStarted){ drawRendered(dt); requestAnimationFrame(frame); return; }
+    if(t < .9 && !rendered){ requestAnimationFrame(frame); return; }   // give the sheets a moment
+    simStarted = true;
+    if(!W && !size()){ requestAnimationFrame(frame); return; }
+    if(still){ front = target() * W; } else { step(dt / 2); step(dt / 2); }
+    draw();
+    if(target() >= 1 && front >= W * .97) resolveDone();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return done;
+}
+
 /* ================= BOOT ================= */
 (function(){
   const sp = document.getElementById("splash");
@@ -77961,6 +78401,10 @@ function selfTestOpen(){
     return;
   }
   try{ if(soundOn()){ sndWarm(); introSeq(); } }catch(e){}
+  const bar = sp && sp.querySelector(".splash-load");
+  let liquidDone = Promise.resolve();
+  try{ liquidDone = splashLiquid(bar) || liquidDone; }catch(e){}
+  const warming = glassWarm(p=>{ if(bar) bar.style.setProperty("--p", Math.min(1, p)); });
   if(!sp){ setTimeout(openingPrompts, 200); return; }
   if(reducedMotion()){ sp.remove(); setTimeout(openingPrompts, 200); return; }
   const bye = ()=>{
@@ -77974,12 +78418,25 @@ function selfTestOpen(){
     try{ replayViewIn(); }catch(e){}
     setTimeout(()=>{ sp.remove(); openingPrompts(); }, 480);
   };
-  sp.onclick = bye;
+  /* NO TAP TO SKIP ANY MORE. The splash is where the glass is loaded (glassWarm), and
+     skipping it was how a person arrived at screens whose art had not arrived yet. */
   /* The flight ends at 1.87s and the disc is gone by 2.4s; the screen then sits clean for
      a beat and the quote lands at 2.75s — so this has to leave the quote up long enough to
-     actually be read after all that, not cut it off. Tapping anywhere skips straight
-     ahead, and the home page is only ever revealed from an empty screen. */
-  setTimeout(bye, 5600);
+     actually be read after all that, not cut it off. It cannot be skipped, because it is
+     where the glass loads (see below), and the home page is only ever revealed from an
+     empty screen. */
+  /* The animation and the quote need 5.6 s. If the glass is not ready by then the splash
+     waits for it, but never past 8 s: a phone with no signal still gets into its log. */
+  /* Ready means the glass is loaded AND the tube has finished filling, so the splash
+     never cuts away from a half-full bar. */
+  const ready = warming.then(()=> liquidDone);
+  let warmed = false;
+  ready.then(()=>{ warmed = true; });
+  setTimeout(()=>{
+    if(warmed){ bye(); return; }
+    ready.then(bye);
+    setTimeout(bye, 2400);
+  }, 5600);
 })();
 
 /* =====================================================================

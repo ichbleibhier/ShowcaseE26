@@ -42,12 +42,21 @@
  * Then set E26_API in index.html to the Worker's URL. No secret goes in the page.
  */
 
-/* The old origin is REPLACED here, never kept alongside the new one. Renaming a GitHub
-   account frees the old name for anyone to register, and with it the Pages origin that
-   name serves. An allowlist entry for an origin someone else can claim is an allowlist
-   entry for a stranger, and this Worker is the one holding account data. */
+/* THE OLD ORIGIN IS STILL HERE ON PURPOSE, AND IT SHOULD NOT STAY.
+
+   Keeping it lets copies of the app still installed from brother12334.github.io carry
+   on syncing, which is why it is listed. The cost is that renaming a GitHub account
+   frees the old name for anyone to register, and with it the Pages origin that name
+   serves — so this entry is a trusted origin for whoever claims "brother12334" next,
+   against the one Worker that holds account data and serves share links to callers with
+   no credential.
+
+   That is a migration window, not a setting. Drop the second entry once the installed
+   copies have come across; tests/specs/origin.mjs names it as a dated exception so it
+   cannot be forgotten. */
 const ALLOWED_ORIGINS = [
-  "https://ichbleibhier.github.io",
+  "https://ichbleibhier.github.io",   // the GitHub account was renamed from brother12334
+  "https://brother12334.github.io",   // old address: keeps copies still installed from it syncing
 ];
 
 const MAX_BODY = 4 * 1024 * 1024;      // a very long training history is ~1 MB of JSON

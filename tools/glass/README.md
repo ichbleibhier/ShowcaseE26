@@ -3,7 +3,7 @@
 Everything in `assets/` was made by the scripts in this folder. You can change any of it and regenerate.
 
 ## Setup (once)
-    pip install numpy scipy pillow        # ffmpeg must be on PATH for assemble.py
+    pip install numpy scipy "pillow>=11.3"        # ffmpeg must be on PATH for assemble.py
 
 ## Regenerate
     python3 render_all.py /tmp/render stills       # every still, about 1 minute
@@ -12,6 +12,10 @@ Everything in `assets/` was made by the scripts in this folder. You can change a
     python3 render_all.py /tmp/render sp-star      # just one shape's spin sheet
     python3 render_all.py /tmp/render hero-today-push-b   # just one hero loop
     python3 assemble.py /tmp/render ../assets      # turn frames into MP4s and sheets, copy stills in
+
+For the native transparent clips, run `python3 render_turns.py --video /tmp/turns` with FFmpeg 8+ built with an alpha-capable libx265 and libvpx. The renderer produces both HEVC MP4 (for Safari) and VP9 WebM. Copy both formats to `assets/glass-turns/`. Use the optional model names to do one at a time. Add `--bundle` to render matching WebP stills and lightweight AVIF fallbacks from the same frames. The video files use native-size 3× frames at 60 fps. The app verifies transparency before displaying the video.
+
+To regenerate only the animated-image fallbacks, run `python3 render_turns.py /tmp/turns` and copy the AVIF files to `assets/glass-turns/`. Add a model name after the output directory to render just that asset. Workout turns at 60 fps. History and Research use 520-pixel-wide, 30 fps turns to cut decode work. Ornaments use a gentler 30 fps turn. The AVIF path retains real transparency and the live counts remain text.
 
 Re-running skips frames that already exist. Delete a frame folder to force a redo.
 
@@ -34,3 +38,13 @@ Keep these rules or the glass stops looking like glass: render small shapes larg
 # Changing the motion (no re-render needed)
 Open `demo/motion-lab.html` over http (`python3 -m http.server` in this folder, then visit /demo/motion-lab.html). Drag the sliders, copy the result box into `code/glass-config.js`.
 Placement lives in `code/layout.js`. The old to new transition lives in `code/intro.js` (`E26Intro.timing`).
+
+### Live-text transmission
+
+Run `python3 render_refraction.py ../../assets/glass-refraction` from this
+directory after changing an overlay hero's geometry, camera, or loop. The maps
+contain the renderer's separate red, green, and blue landing coordinates, plus
+transmission and silhouette coverage. The row-delta-coded half-float maps
+keep subpixel precision. The browser blends neighboring poses in sync with the
+transparent video, and grazing rays fade before they can leave hard contours. Keep the maps and the native videos
+on the same pose sequence.
