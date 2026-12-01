@@ -35,6 +35,12 @@ const REQUIRED = [
      measured at once, and so is exactly the kind a later change removes without
      noticing. */
   "a11yfloor",
+  /* The identity. It exists in four places that nothing links together — the symbol,
+     the favicon's data URI, the icon PNGs and the splash's clip silhouette — so the
+     way it breaks is one of them being updated and the rest quietly not. The icon
+     filenames are also a cache key on iOS, which makes a mismatch invisible rather
+     than merely wrong. */
+  "mark",
   /* The Worker origin allowlists. Listed because nothing else in the suite reads the
      proxy sources for this, and a rename quietly left three of them pointing at an
      origin the account no longer owned. */

@@ -32,7 +32,7 @@
    count and had reached 53.6 while the app was on 60.6, so neither number could be read
    against the other. See the note on APP_VERSION in index.html for the scheme. The cache
    names below are compared with !== and swept by prefix, so nothing here parses it. */
-const VERSION = "2026.12.01.1";
+const VERSION = "2026.12.01.2";
 const SHELL = "e26-shell-v" + VERSION;
 const RUNTIME = "e26-runtime-v" + VERSION;
 /* THE GLASS VIDEOS GET A CACHE OF THEIR OWN, AND IT OUTLIVES A RELEASE.
@@ -52,9 +52,9 @@ const SHELL_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon180v2.png",
-  "./icon192v2.png",
-  "./icon512v2.png",
+  "./icon180v3.png",
+  "./icon192v3.png",
+  "./icon512v3.png",
   /* The interface sounds. Small, four of them, and precached for the same reason the shell
      is: a click that arrives a beat late because it is being fetched is worse than silence,
      and a basement gym with no signal must not turn the app mute. */
@@ -277,8 +277,8 @@ self.addEventListener("push", event=>{
          still buzz rather than swapping itself in quietly. */
       renotify: true,
       vibrate: [120, 80, 120],
-      icon: "./icon192v2.png",
-      badge: "./icon192v2.png",
+      icon: "./icon192v3.png",
+      badge: "./icon192v3.png",
       data: {url: String(n.url || "./")}
     });
   })());

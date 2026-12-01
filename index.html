@@ -14,7 +14,7 @@
      to load. The real icons (below) win once they arrive; this is only what a tab shows
      in the gap. Same mark as everywhere else, redrawn as flat coordinates because a
      data: URI can't reference the page's own <symbol>. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%230e0e10'/%3E%3Cg transform='translate(50 50) scale(.6016) translate(-50 -52.249)'%3E%3Cellipse cx='50' cy='92' rx='34' ry='6' fill='%23B58CFF' opacity='.3'/%3E%3Cg transform='translate(0 -4) rotate(-25 50 50)' fill='%23B58CFF'%3E%3Crect x='26' y='44' width='48' height='12'/%3E%3Cpolygon points='26,26 44,38 44,62 26,74 8,62 8,38'/%3E%3Cpolygon points='74,26 92,38 92,62 74,74 56,62 56,38'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230A0A0A'/%3E%3Cg transform='translate(50 50) scale(.74) translate(-50 -50)'%3E%3Cg fill='%23E9E6E1'%3E%3Cpath d='M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z'/%3E%3Cpath d='M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <!-- HOME-SCREEN ICON.
 
      iOS does NOT accept an SVG data: URI here — Safari ignores it and puts a screenshot
@@ -26,7 +26,8 @@
      which is exactly the bug this was meant to fix. A filename that survives the trip is
      worth more than a tidy one.
 
-     THE "v2" IS A CACHE BUST, AND IT IS LOAD-BEARING. iOS caches the apple-touch-icon by
+     THE VERSION SUFFIX IS A CACHE BUST, AND IT IS LOAD-BEARING. iOS caches the
+     apple-touch-icon by
      URL and holds it for a long time — a home screen shortcut keeps the icon it was
      created with, so republishing different artwork at the SAME filename changes nothing
      on any device that has already seen it. Redrawing the icon therefore means renaming
@@ -34,12 +35,12 @@
      Bump the suffix whenever the artwork changes, and update the manifest with it.
 
      THE PATHS ARE RELATIVE, DELIBERATELY. This app is served from a project subpath
-     (…github.io/ShowcaseE26/), where a root-absolute "/icon180v2.png" resolves to
-     …github.io/icon180v2.png — the user-site root, a different site, a 404. Relative is
+     (…github.io/ShowcaseE26/), where a root-absolute "/icon180v3.png" resolves to
+     …github.io/icon180v3.png — the user-site root, a different site, a 404. Relative is
      correct for both a subpath and a domain root. Keep the files beside this one. -->
-<link rel="apple-touch-icon" sizes="180x180" href="icon180v2.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon192v2.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon512v2.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon180v3.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon192v3.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon512v3.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5995,7 +5996,7 @@ body.cele-open{overscroll-behavior:contain}
    rather than merely animated as though it were. */
 .splash-inner > *{grid-area:1/1}
 .splash-inner svg{overflow:visible}
-.mk-splash{color:var(--acc)}
+.mk-splash{color:var(--e26-ink)}
 @keyframes feUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 
 /* ---- The sequence ----------------------------------------------------------------
@@ -6181,16 +6182,28 @@ body.cele-open{overscroll-behavior:contain}
 /* THE ROTATION CENTRE IS PINNED IN USER UNITS, not derived from the group's bounding
    box. fill-box + center measured whatever .mk-spin happened to contain, so the centre
    moved the moment anything was added to the group — and the glint had to be added to
-   it. The number is not a tuned value: the mark has 180-degree rotational symmetry about
-   (50,46) — rotate(-25 50 50) then translate(0 -4) — so its bounding box is centred
-   there by construction, and the measured fill-box centre is exactly 50,46. This says
-   the same thing, and keeps saying it whatever the group holds. */
-.mk-spin{transform-origin:50px 46px;animation:mkSpin 2s linear both}
+   it.
+
+   50,47 is not tuned either, it is where the mark's centre lands: the glyph outlines are
+   fitted centred in the 100-unit box, so their ink centre is (50,50), and the group's
+   own transform rotates about (50,50) — which leaves that point alone — then translates
+   it up by 3. It was 50,46 for the dumbbell, which was centred there by its own
+   symmetry; the number moved because the shape did.
+
+   AND THE TUMBLE IS A FULL TURN NOW. The old spin ended at -65deg, which was right for
+   a dumbbell: -65 on top of its own -25 tilt stood the bar vertical, and a bar tipping
+   on end is a good read. Numerals are not a bar — stopping at an angle just leaves a
+   "26" lying on its side while it drops. A whole revolution keeps the mark the right way
+   up at the moments it is largest and most readable, and the angle it holds on the way
+   into the shadow is upright rather than toppled. It does not come to rest either way:
+   the mark sinks through the disc and the splash ends on the empty hole. The easing is
+   unchanged: slow to start, fastest through the middle, settling. */
+.mk-spin{transform-origin:50px 47px;animation:mkSpin 2s linear both}
 @keyframes mkSpin{
   0%    {transform:rotate(0)}
   58.5% {transform:rotate(0); animation-timing-function:cubic-bezier(.42,0,.45,1)}
-  74%   {transform:rotate(-65deg)}
-  100%  {transform:rotate(-65deg)}
+  74%   {transform:rotate(-300deg)}
+  100%  {transform:rotate(-360deg)}
 }
 /* The disc reads the mark's height the way a real shadow does: wider, fainter and
    softer-edged the higher the mark gets; tighter, darker and more defined as it comes back
@@ -8793,13 +8806,15 @@ select, textarea{ font-size:max(16px, 1em) }
      ground-contact ellipse — everything drawn in currentColor, so a single CSS color
      rule is the only thing that decides what shade it renders in. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- THE MARK: "26" in Instrument Sans Bold, as outlines.
+       Outlines rather than <text> because this symbol is also the shape the
+       favicon and the splash are cut from, and neither has a webfont to resolve
+       against — a <text> mark becomes whatever face the platform substitutes.
+       The glass sphere belongs to the large form (the app icons, rendered with
+       tools/glass); at the sizes this symbol is drawn it would be a grey smudge,
+       so the small form is the numerals alone. -->
   <symbol id="e26-mark" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="92" rx="34" ry="6" fill="currentColor" opacity="0.3"></ellipse>
-    <g transform="translate(0 -4) rotate(-25 50 50)">
-      <rect x="26" y="44" width="48" height="12" fill="currentColor"></rect>
-      <polygon points="26,26 44,38 44,62 26,74 8,62 8,38" fill="currentColor"></polygon>
-      <polygon points="74,26 92,38 92,62 74,74 56,62 56,38" fill="currentColor"></polygon>
-    </g>
+    <g fill="currentColor"><path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z"/><path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z"/></g>
   </symbol>
 </svg>
 <div id="splash" aria-hidden="true">
@@ -8823,9 +8838,8 @@ select, textarea{ font-size:max(16px, 1em) }
                metal. Each shape carries the tilt itself: <g> is not a permitted child of
                <clipPath> in SVG 1.1, and Safari enforces that. -->
           <clipPath id="mkShape">
-            <rect x="26" y="44" width="48" height="12" transform="translate(0 -4) rotate(-25 50 50)"></rect>
-            <polygon points="26,26 44,38 44,62 26,74 8,62 8,38" transform="translate(0 -4) rotate(-25 50 50)"></polygon>
-            <polygon points="74,26 92,38 92,62 74,74 56,62 56,38" transform="translate(0 -4) rotate(-25 50 50)"></polygon>
+            <path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z" transform="translate(0 -3) rotate(-8 50 50)"></path>
+            <path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z" transform="translate(0 -3) rotate(-8 50 50)"></path>
           </clipPath>
           <linearGradient id="mkGlintGrad" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0"   stop-color="#fff" stop-opacity="0"></stop>
@@ -8933,21 +8947,20 @@ select, textarea{ font-size:max(16px, 1em) }
                follows the path, not the object's own axis. Drawn before the mark so it
                always passes over its own tail. -->
           <g class="mk-trail mk-trail-jump">
-            <rect x="26.6" y="56" width="3.2" height="72" rx="1.6" fill="url(#mkTrailUp)"></rect>
-            <rect x="70.2" y="36" width="3.2" height="92" rx="1.6" fill="url(#mkTrailUp)"></rect>
+            <rect x="21.0" y="58" width="3.2" height="72" rx="1.6" fill="url(#mkTrailUp)"></rect>
+            <rect x="72.0" y="40" width="3.2" height="92" rx="1.6" fill="url(#mkTrailUp)"></rect>
           </g>
           <g class="mk-trail mk-trail-fall">
-            <rect x="36.4" y="-62" width="2.8" height="94"  rx="1.4" fill="url(#mkTrailDn)"></rect>
-            <rect x="60.8" y="-76" width="2.8" height="114" rx="1.4" fill="url(#mkTrailDn)"></rect>
+            <rect x="30.0" y="-62" width="2.8" height="94"  rx="1.4" fill="url(#mkTrailDn)"></rect>
+            <rect x="66.0" y="-76" width="2.8" height="114" rx="1.4" fill="url(#mkTrailDn)"></rect>
           </g>
           <!-- Three nested groups, one job each, for the same reason: a CSS transform on an
                SVG element REPLACES its transform attribute, so the vertical travel, the
                fall rotation and the logo's own -25° tilt cannot share an element. -->
           <g class="mk-spin">
-          <g class="mk-tilt" transform="translate(0 -4) rotate(-25 50 50)">
-            <rect x="26" y="44" width="48" height="12" fill="currentColor"></rect>
-            <polygon points="26,26 44,38 44,62 26,74 8,62 8,38" fill="currentColor"></polygon>
-            <polygon points="74,26 92,38 92,62 74,74 56,62 56,38" fill="currentColor"></polygon>
+          <g class="mk-tilt" transform="translate(0 -3) rotate(-8 50 50)">
+            <path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z" fill="currentColor"></path>
+            <path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z" fill="currentColor"></path>
           </g>
           <!-- One specular sweep along the bar's own axis, clipped to the silhouette.
                Same wrapper trick as everywhere else here: the tilt is on a static <g>,
@@ -8967,7 +8980,7 @@ select, textarea{ font-size:max(16px, 1em) }
                the glint in here would have dragged the centre from (50,46) to about
                (35,56) and sent the whole fall wheeling off-axis. -->
           <g class="mk-glint" clip-path="url(#mkShape)">
-            <g transform="translate(0 -4) rotate(-25 50 50)">
+            <g transform="translate(0 -3) rotate(-8 50 50)">
               <rect class="mk-glint-band" x="0" y="18" width="17" height="64" fill="url(#mkGlintGrad)"></rect>
             </g>
           </g>
@@ -9118,7 +9131,7 @@ select, textarea{ font-size:max(16px, 1em) }
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.01.1";
+const APP_VERSION = "2026.12.01.2";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -30313,7 +30326,7 @@ async function pushTestLocal(){
     const reg = await navigator.serviceWorker.ready;
     await reg.showNotification("Element 26 can reach you", {
       body: "This is the test from Settings. Reminders use this exact path.",
-      tag: "e26-test", icon: "./icon192v2.png", badge: "./icon192v2.png",
+      tag: "e26-test", icon: "./icon192v3.png", badge: "./icon192v3.png",
       data: {url: "./"}
     });
     toast("Sent. If nothing appeared, your phone is blocking it \u2014 see below", "warn");
@@ -66939,8 +66952,12 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.01.1";
+const NEWS_FOR = "2026.12.01.2";
 const NEWS = [
+  {k: "A new mark",
+   s: ["Element 26 has a new logo: the number, with a glass sphere resting in the gap the two figures leave. It is made with the same renderer that draws the shapes on Today and Program, so it is the same glass, lit the same way, rather than a drawing of it.",
+     "The home-screen and app icons are the glass version. Anywhere small \u2014 the browser tab, the favicon \u2014 is the plain number, because a photograph of glass turns to grey mush below about forty pixels and a logo has to survive sixteen.",
+     "The opening animation throws the new mark instead of the dumbbell, and it is white now rather than coloured."]},
   {k: "The copper is gone, and some text got easier to read",
    s: ["The app was wearing two accent colours at once. The redesigned screens used the purple; everything else still used the old copper, which reached 510 places through a single colour name. All of it is purple now, and it reads slightly better against the black than the copper did.",
      "The grey used for supporting copy \u2014 timestamps, legends, the line under a heading \u2014 was chosen against the page background and then used mostly on cards, which are lighter. On a card it was under the readable minimum, in 72 places across the app. It is a fraction lighter now and clears the minimum on every surface.",
