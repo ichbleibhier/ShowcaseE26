@@ -45,8 +45,25 @@ const d = await p.evaluate(()=>{
 ck("the erase button is there", !!d.reset);
 ck("the delete-account button is there", !!d.del);
 ck("CONTROL: an ordinary button is there to compare against", !!d.exp);
-/* #d1584f */
-const BAD = "rgb(209, 88, 79)";
+/* THE DANGER COLOUR IS WHATEVER --bad SAYS IT IS, read from the running app.
+
+   This was the literal "rgb(209, 88, 79)" with a comment naming the hex. That pinned a
+   VALUE when what the spec is actually about is a RELATIONSHIP: destructive buttons wear
+   the danger colour and ordinary ones do not. The literal made every assertion here fail
+   the moment --bad legitimately changed — which it did, because at #d1584f it was 4.08:1
+   on --card2 and under the AA floor while carrying "Delete account" and "There is no way
+   back from this". A spec that breaks when a colour is made more readable is testing the
+   wrong thing.
+
+   The page already hands back --bad as d.badVar; this just uses it. Every assertion
+   below is unchanged in meaning, and the controls still prove the comparison can fail. */
+const BAD = (()=>{
+  const hex = (d.badVar || "").trim().replace("#", "");
+  if(!/^[0-9a-f]{6}$/i.test(hex)) throw new Error("--bad did not read back as a hex colour: " + d.badVar);
+  const [r, g, b] = [0, 2, 4].map(i=> parseInt(hex.slice(i, i + 2), 16));
+  return `rgb(${r}, ${g}, ${b})`;
+})();
+console.log("    --bad reads " + d.badVar + " -> " + BAD);
 ck("erase is painted in the danger colour", d.reset && d.reset.color === BAD, d.reset && d.reset.color);
 ck("delete account is painted in the danger colour", d.del && d.del.color === BAD, d.del && d.del.color);
 ck("CONTROL: the ordinary button is NOT", d.exp && d.exp.color !== BAD, d.exp && d.exp.color);
