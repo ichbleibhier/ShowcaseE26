@@ -1656,7 +1656,7 @@ function summaryStale(p) {
    stops whoever read the URL out of the page. Unlike that Worker, these routes expose
    nothing secret and cost nothing per call, so the limit is generous. */
 const ORIGINS = [
-  "https://brother12334.github.io",
+  "https://ichbleibhier.github.io",
   "http://localhost:8080",
   "http://127.0.0.1:8080"
 ];

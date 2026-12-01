@@ -13,7 +13,22 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SRC = new URL("../proxy/accountworker.js", import.meta.url).pathname;
-const ORIGIN = "https://brother12334.github.io";
+/* THE ORIGIN IS READ OUT OF THE WORKER, not written down a second time.
+
+   This was the literal "https://brother12334.github.io". When the account was renamed
+   and the Worker's allowlist moved to the new origin, every request this file makes
+   started coming back 403 — the origin check doing exactly its job, against a test that
+   was still claiming to be the old site. Two copies of one fact, and the copy that is
+   not the code is the one that goes stale.
+
+   Parsed from the Worker's own ALLOWED_ORIGINS so a future rename cannot split them
+   again. tests/specs/origin.mjs is what guards the contents of that list. */
+const ORIGIN = (()=>{
+  const m = readFileSync(SRC, "utf8").match(/ALLOWED_ORIGINS\s*=\s*\[([\s\S]*?)\]/);
+  const first = m && m[1].match(/"(https?:\/\/[^"]+)"/);
+  if(!first) throw new Error("could not read ALLOWED_ORIGINS out of " + SRC);
+  return first[1];
+})();
 let bad = 0;
 const ck = (n, c, extra) => {
   console.log((c ? "  ok  " : "  BROKEN  ") + n + (c ? "" : " :: " + (extra == null ? "" : extra)));

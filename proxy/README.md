@@ -57,7 +57,7 @@ from to `ALLOWED_ORIGINS`:
 
 ```js
 const ALLOWED_ORIGINS = [
-  "https://brother12334.github.io",
+  "https://ichbleibhier.github.io",
 ];
 ```
 

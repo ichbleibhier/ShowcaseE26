@@ -42,8 +42,12 @@
  * Then set E26_API in index.html to the Worker's URL. No secret goes in the page.
  */
 
+/* The old origin is REPLACED here, never kept alongside the new one. Renaming a GitHub
+   account frees the old name for anyone to register, and with it the Pages origin that
+   name serves. An allowlist entry for an origin someone else can claim is an allowlist
+   entry for a stranger, and this Worker is the one holding account data. */
 const ALLOWED_ORIGINS = [
-  "https://brother12334.github.io",
+  "https://ichbleibhier.github.io",
 ];
 
 const MAX_BODY = 4 * 1024 * 1024;      // a very long training history is ~1 MB of JSON

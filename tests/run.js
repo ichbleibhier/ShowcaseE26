@@ -29,6 +29,10 @@ const REQUIRED = [
      a spec that silently vanishes from a clone is worse than one that fails, and these
      three are the ones a future change is most likely to want out of the way. */
   "dupedecl", "cssdupe", "autoload",
+  /* The Worker origin allowlists. Listed because nothing else in the suite reads the
+     proxy sources for this, and a rename quietly left three of them pointing at an
+     origin the account no longer owned. */
+  "origin",
   /* The dark glass redesign. Listed because its job is to catch features going missing
      from a screen that was rewritten, which is exactly the kind of spec somebody later
      deletes to make a change go green. */
