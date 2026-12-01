@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0e10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -273,17 +273,14 @@ body{
   /* The bar floats clear of the bottom now, so the content has to clear the bar AND
      the gap under it: 64 of pill, 22 of gap, and room to breathe. */
   padding-bottom:calc(104px + env(safe-area-inset-bottom));
-  /* NO ZOOM. Three separate mechanisms, because no single one covers them all.
+  /* PINCH ZOOM IS ALLOWED. It used to be blocked three ways (this property, the viewport
+     tag and a gesture handler for iOS), as a deliberate trade against layout jumps. That
+     trade failed WCAG 1.4.4: somebody who needs to enlarge small type could not. The
+     viewport tag and the gesture handler are gone.
 
-     `manipulation` is this one: it removes the ~300ms wait for a possible second tap,
-     which is what double-tap-to-zoom IS. Scrolling and panning are untouched. The
-     viewport tag handles the rest of the browsers, and a gesture handler in the script
-     covers iOS Safari, which has ignored maximum-scale and user-scalable since iOS 10.
-
-     This is deliberately an accessibility trade: somebody who zooms to read small type
-     can no longer do it here. The app answers that with its own type controls rather
-     than with the browser's, and every screen is already built to survive a large
-     accessibility text size. */
+     `manipulation` stays, and it does not stop pinching: it only removes double-tap-to-
+     zoom, the ~300ms a browser waits for a second tap, so every button answers at once.
+     Scrolling, panning and pinch zoom are untouched. */
   touch-action:manipulation;
 }
 /* THE STATUS BAR SITS ON TOP OF THIS WITHOUT THE TOP INSET.
@@ -1517,6 +1514,11 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .btn:active{filter:brightness(1.12)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 .btn.ghost:active{border-color:var(--acc-line)}
+/* A BUTTON THAT DESTROYS SOMETHING, inside a confirmation. Filled with the danger colour
+   at low strength and lettered in it, so it reads as "careful" and never as the copper
+   "go" that every ordinary confirm uses. askConfirm({danger:true}) puts it on Yes. */
+.btn.btn-destroy{background:rgba(255,122,110,.14);color:#FF7A6E;border-color:rgba(255,122,110,.5)}  /* #FF7A6E: 6.6 : 1 on the tint; --bad is 4.2 */
+.btn.btn-destroy:active{background:rgba(255,122,110,.24)}
 /* A DESTRUCTIVE BUTTON LOOKED EXACTLY LIKE A HARMLESS ONE, AND HAD DONE ALL ALONG.
 
    `.danger{color:var(--bad)}` is a single class, (0,1,0). `.btn.ghost` sets its own colour
@@ -6446,7 +6448,9 @@ body.cele-open{overscroll-behavior:contain}
   background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
 }
 [data-dg-screen="body"] .nb-metric{background:none;padding:0;gap:6px;margin:4px 0 12px}
-[data-dg-screen="body"] .nb-metric-b{height:36px;font:500 13px var(--e26-font);
+/* Sized to its word, not one fifth of the row: equal fifths cut "overdoing" to "overd…"
+   at phone width, while "sets" had room to spare. 44px tall, the minimum touch target. */
+[data-dg-screen="body"] .nb-metric-b{flex:1 1 auto;padding:0 8px;height:44px;font:500 13px var(--e26-font);
   letter-spacing:0;text-transform:lowercase;border-radius:var(--e26-radius-pill);
   background:var(--e26-card);border:1px solid var(--e26-card-line);color:var(--e26-ink-2)}
 [data-dg-screen="body"] .nb-metric-b.on{background:var(--e26-ink);color:var(--e26-bg);
@@ -8123,7 +8127,11 @@ body.news-open{overscroll-behavior:contain}
    the compositor's slow path. The hero does not need the transform: it is a single
    full-width picture, so it is simply given the width and left alone. Only the shapes,
    whose coordinates are written on a 390 canvas, are scaled. */
-#stage > .glass-layer > .hero-media{left:0;top:0;width:100%;height:auto;
+/* THE APP COLUMN'S WIDTH, NOT THE WINDOW'S. #app stops at 600px and centres, while the
+   layer spans the window, so on a 1440px desktop "width:100%" drew the Program hero
+   1440 wide: "ppl." filled the screen and buried the buttons under it. Capped and
+   centred on the column, the hero sits where its content does at every width. */
+#stage > .glass-layer > .hero-media{left:0;right:0;margin-inline:auto;top:0;width:min(100%,600px);height:auto;
   transform:none;
   /* THE ENTRANCE IS FOR SHAPES, NOT FOR THE BACKGROUND.
 
@@ -9066,7 +9074,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.11.30.3";
+const APP_VERSION = "2026.12.01.1";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -29237,10 +29245,10 @@ function viewAccount(){
       <p class="ob-hero-p">Enter the Element 26 ID you saved, and the recovery key from
         <b>Settings → Account</b> on the device you set it up on.</p>
       <div class="field" style="text-align:left"><label>Element 26 User ID</label>
-        <input id="inId" value="${esc(a.inId)}" placeholder="E26-XXXX-XXXX" autocomplete="off"
+        <input id="inId" aria-label="Your Element 26 ID" value="${esc(a.inId)}" placeholder="E26-XXXX-XXXX" autocomplete="off"
           autocapitalize="characters" spellcheck="false"></div>
       <div class="field" style="text-align:left"><label>Recovery key</label>
-        <input id="inKey" value="${esc(a.inKey)}" placeholder="32 letters and numbers" autocomplete="off"
+        <input id="inKey" aria-label="Your key" value="${esc(a.inKey)}" placeholder="32 letters and numbers" autocomplete="off"
           spellcheck="false"></div>`;
     if(a.err) h += `<div class="ai-err">${esc(a.err)}</div>`;
     h += a.busy
@@ -29256,7 +29264,7 @@ function viewAccount(){
     <p class="ob-hero-p">Your training plans, workouts, history and settings, saved under one account.
       One field, four seconds.</p>
     <div class="field" style="text-align:left"><label>What should we call you?</label>
-      <input id="acctName" value="${esc(a.name)}" placeholder="Your name" autocomplete="given-name"></div>`;
+      <input id="acctName" aria-label="Your name" value="${esc(a.name)}" placeholder="Your name" autocomplete="given-name"></div>`;
   h += `<div class="acct-perks">
       <div class="acct-perk"><span>01</span><b>Your plans</b><i>Imported from a PDF, kept exactly as written</i></div>
       <div class="acct-perk"><span>02</span><b>Your history</b><i>Every set, graded, with the loads that earned it</i></div>
@@ -33145,7 +33153,8 @@ function aiHeroHTML(){
   h += `<div class="btn-row" style="margin-top:2px">
       <button class="btn ghost" id="aiBuildBtn" style="flex:1">Build me a plan</button>
     </div>
-    <div class="ai-sub-cta">Seven questions. No document needed.</div>`;
+    <div class="ai-sub-cta">${/* Counted, not written: this said "Seven" while the builder
+      itself said "Question 1 of 8". */ ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][BUILD_QUESTIONS.length] || BUILD_QUESTIONS.length} short questions. No document needed.</div>`;
   if(a.files.length){
     h += `<div class="ai-files">` + a.files.map((f, i)=>
       `<span class="ai-file"><span>${esc(f.name)}</span><button data-airm="${i}" aria-label="Remove">✕</button></span>`
@@ -33157,7 +33166,7 @@ function aiHeroHTML(){
     <div class="ai-reassure"><span class="ai-re-ic" aria-hidden="true"></span><span>We check the document first, and nothing is added to your workouts until you've seen it.</span></div>
     <details class="ai-paste"${(a.text || a.pasteOpen)?" open":""}>
       <summary>Or paste it as text</summary>
-      <div class="field" style="margin:10px 0 0"><textarea id="aiText" rows="6" spellcheck="false" placeholder="e.g.&#10;Mon — Push: Bench 4x6-8, Incline DB 3x10, Lateral raise 4x15&#10;Wed — Pull: Deadlift 3x5, Pull-ups 4xAMRAP, Curls 3x12">${esc(a.text)}</textarea></div>
+      <div class="field" style="margin:10px 0 0"><textarea id="aiText" aria-label="Your plan, typed or pasted" rows="6" spellcheck="false" placeholder="e.g.&#10;Mon — Push: Bench 4x6-8, Incline DB 3x10, Lateral raise 4x15&#10;Wed — Pull: Deadlift 3x5, Pull-ups 4xAMRAP, Curls 3x12">${esc(a.text)}</textarea></div>
     </details>`;
   /* ALWAYS RENDERED, never conditionally. Rendering it only once there was something to
      read meant the first character typed changed the shape of the screen, and the only
@@ -33750,11 +33759,11 @@ function aiQNext(){
    point by definition — there is a plan and there is history — so it is ended directly
    rather than through finishOnboarding(), whose whole job is setting up someone who has
    neither, and which would wipe exactly what was just restored. */
-function aiRestoreWholeBackup(d){
+async function aiRestoreWholeBackup(d){
   const n = (d.sessions || []).length;
   const have = (S.sessions || []).length;
-  if(!confirm("Restore " + n + " workout" + (n===1?"":"s") + " from this file"
-      + (have ? ", merged into the " + have + " already here" : "") + "?")) return;
+  if(!(await askConfirm({title: "Restore " + n + " workout" + (n===1?"":"s") + "?",
+      body: have ? "They're merged into the " + have + " already here." : "From this file.", yes: "Restore", no: "Not now"}))) return;
   let msg;
   try{ msg = adoptBackup(d, "merge"); }
   catch(err){ AI_IMP.err = "Couldn't restore that file: " + err.message; renderAIImport(); return; }
@@ -36506,7 +36515,7 @@ function gymUsualKitHTML(p, kg, bare){
           : "Not set, so a cable can be suggested a weight no stack in the building can "
             + "be set to.")
     + sdItem("What the empty Smith machine carriage weighs", "",
-        `<div class="field" style="margin:0"><input id="prefSmithW" inputmode="decimal"
+        `<div class="field" style="margin:0"><input id="prefSmithW" aria-label="Smith machine bar weight" inputmode="decimal"
           value="${esc(p.smithWeight == null ? "" : p.smithWeight)}"
           placeholder="${smithBarDefault()} if you leave it blank"></div>`,
         "The bar and the carriage are also editable mid-session \u2014 tap the name of the "
@@ -36531,11 +36540,12 @@ function openSplitEditor(){
       Days that only exist in the new schedule start empty for you to fill in.</div>
     <button class="btn ghost" id="closeModal">Cancel</button>`;
   showModal(h, "mo-page");
-  document.querySelectorAll("[data-setsplit]").forEach(b=> b.onclick = ()=>{
+  document.querySelectorAll("[data-setsplit]").forEach(b=> b.onclick = async ()=>{
     const id = b.dataset.setsplit;
     if(id === cur){ hideModal(); return; }
     const sp = SPLITS[id];
-    if(!confirm("Switch to " + sp.name + " (" + sp.tag + ")?\n\nYour logged workouts are kept. Days the two schedules share keep their exercises.")) return;
+    if(!(await askConfirm({title: "Switch to " + sp.name + "?", body: esc(sp.tag) + ". Your logged workouts are kept, and days the two schedules share keep their exercises.",
+      yes: "Switch schedule", no: "Keep " + (SPLITS[cur] ? SPLITS[cur].name : "this one")}))) return;
     switchSplit(id);
     hideModal();
     toast("Schedule changed to " + sp.name);
@@ -36664,7 +36674,9 @@ const GLASS_READY = {today: 1, rest: 1, history: 1, body: 1, program: 1,
 function glassSceneFor(){
   if(OB || ACCT_UI || PF) return "";                 // onboarding and the account flow
   if(TAB === "workout") return GLASS_READY.workout ? "workout" : "";
-  if(TAB === "history") return GLASS_READY.history ? "history" : "";
+  /* The record book is a list to read, and the History shapes landed on its "in reach"
+     card. Glass belongs to the tab's own front page, not the pages under it. */
+  if(TAB === "history") return GLASS_READY.history && !RECORDS_OPEN ? "history" : "";
   if(TAB === "body")    return GLASS_READY.body && S.sessions.length ? "body" : "";
   /* THE PROGRAM HERO SAYS "ppl.", PAINTED IN. True of the six- and three-day
      push/pull/legs splits and of nothing else — an upper/lower lifter would be told
@@ -36677,9 +36689,9 @@ function glassSceneFor(){
   if(TAB === "research") return RESEARCH_PAPER
     ? (GLASS_READY["research-paper"] ? "research-paper" : "")
     : (GLASS_READY.research ? "research" : "");
-  /* A settings sub-page is its own screen and has no art of its own yet. */
+  /* A settings sub-page is its own screen and has no art. The rest-timer page used to
+     have two shapes, and the torus sat on the 1:30-3:00 values it is there to show. */
   if(TAB === "sync"){
-    if(SET_PAGE === "rest") return "settings-rest-timer";
     return !SET_PAGE && GLASS_READY.settings ? "settings" : "";
   }
   if(TAB === "today"){
@@ -37591,11 +37603,13 @@ function openProfileManage(){
   showModal(h);
   $("#profAdd2").onclick = ()=> openProfileEditor(null);
   document.querySelectorAll("[data-pedit]").forEach(b=> b.onclick=()=> openProfileEditor(b.dataset.pedit));
-  document.querySelectorAll("[data-pdel]").forEach(b=> b.onclick=()=>{
+  document.querySelectorAll("[data-pdel]").forEach(b=> b.onclick=async ()=>{
     const id = b.dataset.pdel;
     const p = PROF.list.find(x=>x.id===id);
     if(!p) return;
-    if(!confirm("Remove the profile \""+p.name+"\" from this device?\n\nTheir gist is NOT deleted, you can re-add them later with the same gist ID and everything comes back.")) return;
+    if(!(await askConfirm({title: "Remove " + p.name + " from this device?", danger: true,
+      body: "Their gist is not deleted: add them again later with the same gist ID and everything comes back.",
+      yes: "Remove profile", no: "Keep it"}))) return;
     if(id===PROF.activeId){
       // leaving the active profile → hop to another one first
       const other = PROF.list.find(x=>x.id!==id);
@@ -40153,7 +40167,7 @@ function viewActiveSession(){
 
   h += `<div class="card">
     <h3 style="font-size:var(--fs-6)">Session note</h3>
-    <div class="field" style="margin:8px 0 0"><input id="sessNote" placeholder="optional, how did it go? sleep, tweaks, pump..." value="${esc(a.note||"")}"></div>
+    <div class="field" style="margin:8px 0 0"><input id="sessNote" aria-label="Session note" placeholder="optional, how did it go? sleep, tweaks, pump..." value="${esc(a.note||"")}"></div>
     <div class="sub" style="margin-top:12px">How did it feel?</div>
     <div class="feel-row">${FEELS.map((f,i)=>`<button class="feel-btn f${i+1} ${a.feel===i+1?"on":""}" data-feel="${i+1}" aria-label="${esc(FEEL_WORDS[i])}" title="${esc(FEEL_WORDS[i])}">${faceIcon(i+1)}</button>`).join("")}</div>
   </div>`;
@@ -40677,9 +40691,60 @@ const RPE_MEANING = {
 };
 function rpeOptions(v){
   const opts = ["","6","6.5","7","7.5","8","8.5","9","9.5","10"];
-  return opts.map(o=>`<option value="${esc(o)}" ${String(v??"")===o?"selected":""}>${
-    o==="" ? "RPE" : esc(o + " \u00b7 " + RPE_MEANING[o])}</option>`).join("");
+  /* The selected option shows its bare number, because a closed select displays its
+     selected option's text and "7.5 · 2-3 left" was clipped to "7.5 · 2" in 86px, which
+     reads as a different number. The meaning goes back on while the picker is open
+     (rpeSelectFull below), which is where somebody learning the scale is looking. */
+  return opts.map(o=>`<option value="${esc(o)}" data-full="${o==="" ? "RPE" : esc(o + " \u00b7 " + RPE_MEANING[o])}" ${String(v??"")===o?"selected":""}>${
+    o==="" ? "RPE" : esc(String(v??"")===o ? o : o + " \u00b7 " + RPE_MEANING[o])}</option>`).join("");
 }
+/* Opening shows every option with its meaning; closing puts the bare number back on the
+   chosen one. Delegated, so it covers every RPE select however it was drawn. */
+function rpeSelectFull(sel, open){
+  if(!sel || !sel.closest || !sel.closest(".rpe-cell")) return;
+  for(const o of sel.options){
+    const full = o.getAttribute("data-full"); if(!full) continue;
+    const t = (!open && o.selected && o.value !== "") ? o.value : full;
+    if(o.textContent !== t) o.textContent = t;
+  }
+}
+/* EVERY FIELD HAS A NAME. The audit found 34 inputs, selects and text areas that a screen
+   reader announced only as "edit text": a heading printed above a box is not connected to
+   it unless something says so. Rather than rely on each of hundreds of templates
+   remembering, anything added to the page without a name is given one from what a
+   sighted person reads: its <label>, the label of the .field it sits in, its title, or
+   its placeholder. Names written in the markup always win; this only fills gaps. */
+function a11yNameField(el){
+  if(el.hasAttribute("aria-label") || el.hasAttribute("aria-labelledby")) return;
+  if(el.type === "hidden" || el.type === "checkbox" || el.type === "radio") return;
+  if(el.labels && el.labels.length && el.labels[0].textContent.trim()) return;
+  let name = "";
+  const field = el.closest(".field");
+  const lab = field && field.querySelector(":scope > label");
+  if(lab && !lab.contains(el)) name = lab.textContent.trim();
+  if(!name) name = (el.getAttribute("title") || "").trim();
+  if(!name){
+    const ph = (el.getAttribute("placeholder") || "").trim();
+    if(ph && !/^[\d.,\s\u2013-]+$/.test(ph)) name = ph;     // "optional" or "135" names nothing
+  }
+  if(name && name.toLowerCase() !== "optional") el.setAttribute("aria-label", name.replace(/\s+/g, " ").slice(0, 80));
+}
+let A11Y_PENDING = false;
+function a11yNameAll(){
+  A11Y_PENDING = false;
+  document.querySelectorAll("input:not([aria-label]),select:not([aria-label]),textarea:not([aria-label])").forEach(a11yNameField);
+}
+try{
+  new MutationObserver(()=>{
+    if(A11Y_PENDING) return;
+    A11Y_PENDING = true;
+    (window.queueMicrotask || setTimeout)(a11yNameAll);
+  }).observe(document.documentElement, {childList: true, subtree: true});
+}catch(e){}
+document.addEventListener("pointerdown", e=>{ if(e.target && e.target.tagName === "SELECT") rpeSelectFull(e.target, true); }, true);
+document.addEventListener("focusin",  e=>{ if(e.target && e.target.tagName === "SELECT") rpeSelectFull(e.target, true); });
+document.addEventListener("change",   e=>{ if(e.target && e.target.tagName === "SELECT") rpeSelectFull(e.target, false); });
+document.addEventListener("focusout", e=>{ if(e.target && e.target.tagName === "SELECT") rpeSelectFull(e.target, false); });
 
 /* ---------- focus mode ---------- */
 /* THE BAR YOU ARE ACTUALLY UNDER, changeable without leaving the session.
@@ -41390,7 +41455,7 @@ function viewFocusSession(){
   if(atEnd){
     h += `<div class="card">
       <h3 style="font-size:var(--fs-6)">Session note</h3>
-      <div class="field" style="margin:8px 0 0"><input id="sessNote" placeholder="optional, how did it go?" value="${esc(a.note||"")}"></div>
+      <div class="field" style="margin:8px 0 0"><input id="sessNote" aria-label="Session note" placeholder="optional, how did it go?" value="${esc(a.note||"")}"></div>
       <div class="sub" style="margin-top:12px">How did it feel?</div>
       <div class="feel-row">${FEELS.map((f,i)=>`<button class="feel-btn f${i+1} ${a.feel===i+1?"on":""}" data-feel="${i+1}" aria-label="${esc(FEEL_WORDS[i])}" title="${esc(FEEL_WORDS[i])}">${faceIcon(i+1)}</button>`).join("")}</div>
     </div>`;
@@ -41612,7 +41677,7 @@ function askSwapWhy(ei, name, cue, back){
 function focusNoteCardHTML(a){
   return `<div class="card">
       <h3 style="font-size:var(--fs-6)">Session note</h3>
-      <div class="field" style="margin:8px 0 0"><input id="sessNote" placeholder="optional, how did it go?" value="${esc(a.note||"")}"></div>
+      <div class="field" style="margin:8px 0 0"><input id="sessNote" aria-label="Session note" placeholder="optional, how did it go?" value="${esc(a.note||"")}"></div>
       <div class="sub" style="margin-top:12px">How did it feel?</div>
       <div class="feel-row">${FEELS.map((f,i)=>`<button class="feel-btn f${i+1} ${a.feel===i+1?"on":""}" data-feel="${i+1}" aria-label="${esc(FEEL_WORDS[i])}" title="${esc(FEEL_WORDS[i])}">${faceIcon(i+1)}</button>`).join("")}</div>
     </div>`;
@@ -46513,9 +46578,9 @@ function openHurt(exName, backTo){
       clearEntryHurt(exName);
     };
     const del = m.querySelector("#huDelete");
-    if(del) del.onclick = ()=>{
-      if(!confirm("Remove the " + HURT_AREA_BY[cur.where].t.toLowerCase() + " note on "
-                  + exName + "? The record goes with it."))
+    if(del) del.onclick = async ()=>{
+      if(!(await askConfirm({title: "Remove the " + HURT_AREA_BY[cur.where].t.toLowerCase() + " note?", danger: true,
+        body: "On " + esc(exName) + ". The record goes with it.", yes: "Remove note", no: "Keep it"})))
         return;
       hideModal();
       hurtRemove(cur.id);
@@ -47008,8 +47073,9 @@ function openBodyLog(dateStr){
     toast(out.w != null ? fmtLoad(out.w) + " logged" : "Measurements logged", "good");
   };
   const del = m.querySelector("#blDel");
-  if(del) del.onclick = ()=>{
-    if(!confirm("Delete the entry for " + fmtDate(d) + "?")) return;
+  if(del) del.onclick = async ()=>{
+    if(!(await askConfirm({title: "Delete the entry for " + fmtDate(d) + "?", danger: true,
+      body: "Your bodyweight trend is worked out again without it.", yes: "Delete entry", no: "Keep it"}))) return;
     delete bodyLog()[d];
     bwCachesClear();
     save(); queueSync(); hideModal(); render();
@@ -51926,8 +51992,9 @@ function bind(){
     };
   });
   const cyc = $("#cycleReset");
-  if(cyc) cyc.onclick = ()=>{
-    if(confirm("Start a fresh cycle? All checkmarks clear (your history is untouched).")){
+  if(cyc) cyc.onclick = async ()=>{
+    if(await askConfirm({title: "Start a fresh cycle?", body: "Every day in the rotation goes back to not done. Your history is untouched.",
+      yes: "Start fresh", no: "Keep this cycle"})){
       S.cycleStart = Date.now();
       S.cycleDone = [];
       S.restDays = [];
@@ -52013,7 +52080,7 @@ function bind(){
   };
   const lrev = $("#lastReviewBtn");
   if(lrev) lrev.onclick = ()=> openCycleReview(S.lastReview);
-  document.querySelectorAll("[data-rest]").forEach(rp=> rp.onclick = ()=>{
+  document.querySelectorAll("[data-rest]").forEach(rp=> rp.onclick = async ()=>{
     if(S.active){ toast("Finish or discard the current workout first"); return; }
     const slot = parseInt(rp.dataset.rest, 10);
     const taken = restDaysThisCycle();
@@ -52023,7 +52090,7 @@ function bind(){
        catches a keyboard press. */
     if(!restsFloat()) return;      // placed by the plan, so there is nothing to press
     if(date === today){
-      if(confirm("Cancel today's rest day? The credit goes back.")){
+      if(await askConfirm({title: "Cancel today's rest day?", body: "The rest credit goes back.", yes: "Cancel rest day", no: "Keep resting"})){
         releaseRestDay(today, true);
         save(); queueSync(); render();
       }
@@ -52032,8 +52099,8 @@ function bind(){
     if(date){ toast("That rest was "+fmtDate(date)+". Tap an empty plate to take another."); return; }
     if(isRestToday()){ toast("Today is already logged as a rest day"); return; }
     if(!restCreditsLeft()){ toast("Both rest days are used this cycle"); return; }
-    if(confirm("Take today as a rest day? You get "+REST_CREDITS+" per cycle, and this would be "
-               +(taken.length+1)+" of "+REST_CREDITS+".")){
+    if(await askConfirm({title: "Take today as a rest day?", body: "You get " + REST_CREDITS + " per cycle, and this would be "
+               + (taken.length+1) + " of " + REST_CREDITS + ".", yes: "Take a rest day", no: "Not today"})){
       takeRestDay(today);
       save(); queueSync(); render();
     }
@@ -52067,14 +52134,15 @@ function bind(){
     else openSleepSheet();
   };
   const crb = $("#clearRestBtn");
-  if(crb) crb.onclick = ()=>{
+  if(crb) crb.onclick = async ()=>{
     // frees a credit but keeps the day in the permanent rest log: you did rest that
     // day, you are only saying it should not count against this cycle's allowance
     const taken = restDaysThisCycle();
     if(!taken.length) return;
     const d = taken[taken.length-1];
-    if(confirm("Free up the rest credit from "+fmtDate(d)+" so you can take another? "
-               +"The day stays in your rest history; remove it in Settings if it was a mistake.")){
+    if(await askConfirm({title: "Free up the rest credit from " + fmtDate(d) + "?",
+      body: "So you can take another. The day stays in your rest history; remove it in Settings if it was a mistake.",
+      yes: "Free it up", no: "Leave it"})){
       releaseRestDay(d, false);
       save(); queueSync(); render();
     }
@@ -52940,9 +53008,9 @@ function bind(){
     openAddExercise(S.active.workoutId, S.active);
   };
   const fin = $("#finishBtn");
-  if(fin) fin.onclick = finishWorkout;
+  if(fin) fin.onclick = askFinish;
   const sbFin = $("#sessBarFinish");
-  if(sbFin) sbFin.onclick = finishWorkout;
+  if(sbFin) sbFin.onclick = askFinish;
   sessionBarTick();
   syncLiveJump();
   function harvestActive(){
@@ -53118,9 +53186,10 @@ function bind(){
     harvestActive();
     openSwapModal(parseInt(b.dataset.exswap, 10));
   });
-  document.querySelectorAll("[data-exskip]").forEach(b=> b.onclick=()=>{
+  document.querySelectorAll("[data-exskip]").forEach(b=> b.onclick=async ()=>{
     const i = parseInt(b.dataset.exskip,10);
-    if(confirm("Skip "+S.active.entries[i].name+" today? It won't appear in this session's log.")){
+    if(await askConfirm({title: "Skip " + S.active.entries[i].name + " today?", body: "It won't appear in this session's log.",
+      yes: "Skip it", no: "Keep it"})){
       harvestActive();
       // remembered, so no later reconciliation with the plan puts it back under you
       planDrop(S.active, i);
@@ -53823,8 +53892,9 @@ function bind(){
   /* Two buttons, one action: the one on the workout screen and the one on Today's
      in-progress card. The second exists because that card is where somebody meets a
      session they did not mean to have — a Start that was tapped and walked away from. */
-  const discard = ()=>{
-    if(!confirm("Discard this workout? Nothing will be saved.")) return;
+  const discard = async ()=>{
+    if(!(await askConfirm({title: "Discard this workout?", danger: true, body: "Nothing from it will be saved.",
+      yes: "Discard workout", no: "Keep going"}))) return;
     S.active = null; hideRestUI(); save(); render();
     toast("Workout discarded");
   };
@@ -53997,8 +54067,10 @@ function bind(){
     openScoreCard(s, ()=>render());
   });
   document.querySelectorAll("[data-resumesess]").forEach(b=> b.onclick=()=> resumeSession(b.dataset.resumesess));
-  document.querySelectorAll("[data-delsess]").forEach(b=> b.onclick=()=>{
-    if(confirm("Delete this session permanently?")){
+  document.querySelectorAll("[data-delsess]").forEach(b=> b.onclick=async ()=>{
+    if(await askConfirm({title: "Delete this session?", danger: true,
+      body: "It leaves your history, and your grades, records and Body map are worked out again without it. This can't be undone.",
+      yes: "Delete session", no: "Keep it"})){
       const id = b.dataset.delsess;
       S.sessions = S.sessions.filter(s=>s.id!==id);
       if(!S.deleted.includes(id)) S.deleted.push(id);
@@ -54533,9 +54605,11 @@ function bind(){
   const impF = $("#importFile");
   if(impF) impF.onchange = importJSON;
   const rst = $("#resetBtn");
-  if(rst) rst.onclick = ()=>{
+  if(rst) rst.onclick = async ()=>{
     // was hardcoded to LS_KEY, which wiped YOUR log no matter whose profile was open
-    if(confirm("Erase your plan and all logged workouts on this device?\n\nThis cannot be undone. Your account stays signed in.")){
+    if(await askConfirm({title: "Erase your plan and every logged workout?", danger: true,
+      body: "Everything on this device goes. Your account stays signed in. This can't be undone.",
+      yes: "Erase everything", no: "Keep my data"})){
       localStorage.removeItem(dataKey());
       S = load(); applySplit(); migrate(); saveQuiet(); render();
       toast("Training data erased");
@@ -56203,12 +56277,13 @@ function planEditsCardHTML(a){
     <div style="text-align:center;margin-top:10px"><button class="nb-link" id="planEditsOk">Got it</button></div>
   </div>`;
 }
-function resumeSession(id){
+async function resumeSession(id){
   const idx = S.sessions.findIndex(s=>s.id===id);
   if(idx<0) return;
   const s = S.sessions[idx];
   if(s.date !== todayStr()){ toast("You can only resume today's workout"); return; }
-  if(S.active && !confirm("You have a workout in progress, replace it with this one?")) return;
+  if(S.active && !(await askConfirm({title: "Replace the workout in progress?", danger: true,
+    body: "The one you're in now is discarded, and this one opens again to edit.", yes: "Replace it", no: "Keep the current one"}))) return;
   // pull the finished session back into an active, editable session
   S.active = {
     id: s.id,
@@ -56241,21 +56316,34 @@ function resumeSession(id){
   goTab("workout");
   toast("Workout resumed, finish again when you're done");
 }
+/* THE QUESTION IS ASKED BY THE BUTTON, NOT HERE. finishWorkout() used to open the
+   browser's own confirm() box, which is unstyled, can be suppressed after a few dialogs,
+   and blocked the thread, which was the only thing stopping a second tap. The Finish
+   buttons now ask in the app's own sheet first (askFinish), with a flag that refuses a
+   second ask while one is open, and call this once the answer is yes. Code that calls
+   finishWorkout() directly has already decided. */
+let FINISH_ASKING = false;
+async function askFinish(){
+  const a = S.active;
+  if(!a || FINISH_ASKING) return;
+  FINISH_ASKING = true;
+  try{
+    const logged = a.entries.some(entryHasAnything);
+    const ok = await askConfirm(logged
+      ? {title: "Finish this workout?", body: "It's saved to your history and graded.", yes: "Finish and save", no: "Keep going"}
+      : {title: "Finish with nothing logged?", body: "No sets have numbers yet, so there's nothing to save or grade.", yes: "Finish anyway", no: "Keep going"});
+    if(ok) finishWorkout();
+  } finally { FINISH_ASKING = false; }
+}
 function finishWorkout(){
   /* FINISHING TWICE. The first call ends by setting S.active to null, so a second one
      dereferenced null and threw an uncaught TypeError — which on a phone reads as the app
-     dying at the exact moment it was told to save. The confirm() dialog usually blocks
-     the second tap and the re-render usually removes the button, but "usually" is not a
+     dying at the exact moment it was told to save. askFinish's flag stops a second ask
+     and the re-render usually removes the button, but "usually" is not a
      guard: a slow frame, a double-tap delivered as two events, or any other caller is
      enough. There is nothing to finish twice, so the second call simply returns. */
   const a = S.active;
   if(!a) return;
-  const logged = a.entries.some(entryHasAnything);
-  if(!logged){
-    if(!confirm("No sets logged yet, finish anyway?")) return;
-  } else if(!confirm("Complete your workout? This saves the session to your history.")){
-    return;
-  }
   if(a.restTimer){ a.restTimer = null; hideRestUI(); }
   /* P1-7 FOLLOW-UP — THROUGH THE ADAPTER, OR THE EXERCISE IS DELETED. A paired set has
      nothing at the top level, so the old filter emptied every one of them and the entry
@@ -58432,8 +58520,9 @@ function openExEditor(wid, idx){
     save(); queueSync(); hideModal(); render();
   };
   const del = $("#delEx");
-  if(del) del.onclick = ()=>{
-    if(confirm("Remove this exercise from the program? Past logs keep it.")){
+  if(del) del.onclick = async ()=>{
+    if(await askConfirm({title: "Remove this exercise from your plan?", danger: true,
+      body: "Past workouts keep it in their history.", yes: "Remove from plan", no: "Keep it"})){
       const gone = S.program[wid][idx];
       const undo = gone ? [planSnapGone(wid, gone, idx)] : [];
       S.program[wid].splice(idx,1);
@@ -58982,10 +59071,10 @@ function renderSessEditor(s){
     const en = s.entries[parseInt(b.dataset.seconv, 10)];
     if(en) openPairsConvert(s, en);
   });
-  document.querySelectorAll("[data-seunconv]").forEach(b=> b.onclick = ()=>{
+  document.querySelectorAll("[data-seunconv]").forEach(b=> b.onclick = async ()=>{
     const en = s.entries[parseInt(b.dataset.seunconv, 10)];
     if(!en || !en.preConvert) return;
-    if(!confirm("Put these sets back exactly as they were before the conversion?")) return;
+    if(!(await askConfirm({title: "Undo the conversion?", body: "These sets go back exactly as they were before.", yes: "Put them back", no: "Leave as is"}))) return;
     undoPairsPlan(en);
     setEditSaved(s);
     toast("Back to how they were", "good");
@@ -59002,7 +59091,7 @@ function renderSessEditor(s){
     if((en.sets || []).length >= 20){ toast("That is as many sets as one movement holds here"); return; }
     openDropdown(b, setKindOptions(en), k=> addSetOfKind(ei, k, s), "Goes on the end, empty");
   });
-  document.querySelectorAll("[data-sermset]").forEach(b=> b.onclick = ()=>{
+  document.querySelectorAll("[data-sermset]").forEach(b=> b.onclick = async ()=>{
     const en = s.entries[parseInt(b.dataset.sermset, 10)];
     if(!en || !Array.isArray(en.sets) || !en.sets.length) return;
     const last = en.sets[en.sets.length - 1];
@@ -59010,7 +59099,7 @@ function renderSessEditor(s){
        here is to correct a log, and losing a row of real numbers to the button next to
        the one you meant is the opposite of that. */
     if(setPairHasAnything(en, en.sets.length - 1)
-       && !confirm("The last set has numbers in it. Remove it anyway?")) return;
+       && !(await askConfirm({title: "Remove the last set?", danger: true, body: "It has numbers in it.", yes: "Remove set", no: "Keep it"}))) return;
     void last;
     en.sets.pop();
     setEditSaved(s);
@@ -59145,8 +59234,9 @@ function renderSessEditor(s){
       toast(was + " \u2192 " + v + ", session re-graded");
     };
   });
-  document.querySelectorAll("[data-rmex]").forEach(b=> b.onclick=()=>{
-    if(confirm("Remove this exercise from the session?")){
+  document.querySelectorAll("[data-rmex]").forEach(b=> b.onclick=async ()=>{
+    if(await askConfirm({title: "Remove this exercise from the session?", danger: true,
+      body: "Its sets leave this session's log.", yes: "Remove exercise", no: "Keep it"})){
       s.entries.splice(parseInt(b.dataset.rmex,10),1);
       s.edited = Date.now();
       save(); queueSync();
@@ -63717,12 +63807,12 @@ function openMaxSheet(name){
       needs one number to take them from. A true one-rep max if you know it; otherwise the
       heaviest set you are sure of and how many reps it was.</div>
     <div class="field" style="margin:0 0 12px"><label>One-rep max</label>
-      <input id="mxW" inputmode="decimal" value="${cur && cur.w != null ? esc(String(cur.w)) : ""}"
+      <input id="mxW" aria-label="Weight lifted" inputmode="decimal" value="${cur && cur.w != null ? esc(String(cur.w)) : ""}"
         placeholder="${est != null ? esc(String(est)) : esc(unitWord())}"></div>
     <div class="sub" style="margin:10px 0 4px">Or work it out from a set you have done:</div>
     <div class="btn-row">
-      <div class="field" style="flex:1;margin:0"><label>weight</label><input id="mxSw" inputmode="decimal"></div>
-      <div class="field" style="flex:1;margin:0"><label>reps</label><input id="mxSr" inputmode="numeric"></div>
+      <div class="field" style="flex:1;margin:0"><label>weight</label><input id="mxSw" aria-label="Weight lifted" inputmode="decimal"></div>
+      <div class="field" style="flex:1;margin:0"><label>reps</label><input id="mxSr" aria-label="Reps done" inputmode="numeric"></div>
       <button class="btn ghost small" id="mxCalc" style="flex:0 0 auto">Work it out</button>
     </div>
     ${est != null ? `<div class="sub" style="margin:10px 0 0">Your log's best estimate is
@@ -66860,8 +66950,10 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.11.30.3";
+const NEWS_FOR = "2026.12.01.1";
 const NEWS = [
+  {k:"Easier to read, safer to tap", s:["You can pinch to zoom again anywhere in the app. Every \u201cAre you sure?\u201d now opens in the app\u2019s own sheet instead of a plain browser box, and the ones that delete something have a red button that says exactly what goes. Finishing a workout asks the same way.",
+    "Small fixes from a full design review: effort values in the session editor are no longer cut off, the Body view chips fit, the glass no longer sits on the record book or the rest timer\u2019s numbers, the Program screen fits a computer window, and screen readers can now name every box in a set."]},
   {k:"Pages you have just visited open instantly", s:["The glass on the last three pages you opened stays loaded in the background, so going back to one shows its hero and shapes already moving instead of loading them again."]},
   {k:"Glass that is ready when you are", s:["The opening loads every screen's glass while it plays, shown by a glass tube filling with liquid, so pages no longer open with an empty hero or half their shapes. The number behind the glass on History, Workout and Research is drawn at your screen's full sharpness, and shapes keep turning instead of stopping after a couple of seconds."]},
   {k:"Glass that moves straight away", s:["The moving glass shapes are kept on your phone after the first time, so they start turning as soon as you open a page instead of waiting to download again. A shape that fails to load tries again, and in Low Power Mode a tap starts them moving."]},
@@ -72639,7 +72731,7 @@ function setRowHTML(en, ei, si, last, idxLabel, side, ctx){
       const bwB = bwBoxOn(en);
       const ph = planLoadPh(en, last, si);
       const cls = (ph === planLoadFor(en, si) && planLoadFor(en, si) !== "") ? " ph-plan" : "";
-      const box = `<input inputmode="decimal" data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="weight"${
+      const box = `<input inputmode="decimal" aria-label="${esc(setAria(si + 1, side, "weight, " + unitWord()))}" data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="weight"${
         bwB ? ` data-bwadd="${esc(String(bwB))}"` : ""} value="${
         esc(bwB ? bwBoxText(bwB, st.weight ?? pairLoad)
                 : (st.weight ?? pairLoad ?? ""))}" placeholder="${
@@ -72650,15 +72742,22 @@ function setRowHTML(en, ei, si, last, idxLabel, side, ctx){
       /* THE TARGET, IN THE BOX THAT ASKS FOR IT. "10" alone never said what 10 was for.
          Absolutely positioned so the caption cannot change the row's height — a rep box
          that grows when a load goes up would push every set below it down the screen. */
-      ? `<span class="reps-cell"><input inputmode="numeric" data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="reps" class="has-aim${
+      ? `<span class="reps-cell"><input inputmode="numeric" aria-label="${esc(setAria(si + 1, side, "reps"))}" data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="reps" class="has-aim${
           lock ? " is-locked" : ""}" value="${esc(st.reps??"")}" placeholder="${esc(String(repsPh))}"${
           lock ? ` readonly title="${esc(LOCK_WHY)}"` : ""}><i class="reps-aim">of ${esc(String(rx.rebuild.top))}</i></span>`
-      : `<input inputmode="numeric" data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="reps" value="${esc(st.reps??"")}" placeholder="${esc(String(repsPh))}"${
+      : `<input inputmode="numeric" aria-label="${esc(setAria(si + 1, side, "reps"))}" data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="reps" value="${esc(st.reps??"")}" placeholder="${esc(String(repsPh))}"${
       lock ? ` readonly class="is-locked" title="${esc(LOCK_WHY)}"` : ""}>`}
-    ${rpeOn ? `<span class="rpe-cell${lock?" is-locked":""}"${lock?` title="${esc(LOCK_WHY)}"`:""}>${rpeTargetChipHTML(en, si, rx)}<select data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="rpe"${lock?" disabled":""}>${rpeOptions(st.rpe)}</select></span>` : ""}
+    ${rpeOn ? `<span class="rpe-cell${lock?" is-locked":""}"${lock?` title="${esc(LOCK_WHY)}"`:""}>${rpeTargetChipHTML(en, si, rx)}<select aria-label="${esc(setAria(si + 1, side, "RPE, how hard it was"))}" data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="rpe"${lock?" disabled":""}>${rpeOptions(st.rpe)}</select></span>` : ""}
     ${P ? "" : `<button class="chk ${st.done?"on":""}" data-e="${ei}" data-s="${si}" data-sd="${esc(side || "")}" data-f="done"
       aria-label="Mark set ${idx} done">${ICON.check}</button>`}
   </div>${setNoteHTML(st, en, si, rowSessN)}${prBadgeRow(st, ei, si, rowSessN)}${techRowHTML(en, ei, si)}`;
+}
+/* A NAME FOR EACH BOX IN A SET ROW. A screen reader used to announce every one of them
+   as "edit text", because the column headings are a separate row it cannot connect to
+   the boxes. "Set 2 left, weight, lb" says which set, which side and which number. */
+function setAria(idx, side, what){
+  const sd = side === "L" ? " left" : side === "R" ? " right" : "";
+  return "Set " + (idx || "") + sd + ", " + what;
 }
 /* WHAT THE APP CHANGED, SAID WHERE YOU WOULD ACT ON IT.
 
@@ -73169,10 +73268,10 @@ const TIP_RETIRE_AFTER = 3;    // finished sessions, after which the logger tip 
 let EX_CTX = {};
 /* Lifted out of the old icon-strip handler so the overflow sheet runs exactly the same
    code rather than a second copy of it. */
-function exSkipConfirm(i){
+async function exSkipConfirm(i){
   const en = (S.active && S.active.entries || [])[i];
   if(!en) return;
-  if(!confirm("Skip " + en.name + " today? It won't appear in this session's log.")) return;
+  if(!(await askConfirm({title: "Skip " + en.name + " today?", body: "It won't appear in this session's log.", yes: "Skip it", no: "Keep it"}))) return;
   harvestActive();
   // remembered, so no later reconciliation with the plan puts it back under you
   planDrop(S.active, i);
@@ -74053,28 +74152,16 @@ function hideModal(){
   MODAL_DISMISS = null;
   if(d) d();                // a pending askConfirm resolves false
 }
-/* =====================================================================
-   PINCH ZOOM, ON THE ONE BROWSER THAT IGNORES BEING ASKED
-
-   iOS Safari has ignored maximum-scale and user-scalable since iOS 10, deliberately, so
-   the viewport tag stops zoom everywhere except the phone most of this app runs on.
-   What it does still honour is a cancelled gesture event.
-
-   Three of them, not one: `gesturestart` alone stops the zoom from beginning, but a
-   gesture already in flight when a re-render lands can still finish, and `gestureend`
-   is what resets Safari's own scale bookkeeping. Passive is explicitly false because a
-   passive listener cannot call preventDefault, which is the entire point.
-
-   Nothing else is affected: these events only fire for multi-touch scale gestures. One
-   finger scrolls, drags and taps exactly as before. */
-["gesturestart","gesturechange","gestureend"].forEach(evt=>{
-  document.addEventListener(evt, e=> e.preventDefault(), {passive:false});
-});
+/* Pinch zoom used to be cancelled here on iOS Safari (gesturestart/change/end). It is
+   allowed now: see the note on touch-action in the stylesheet. */
 $("#modalBg").addEventListener("click", e=>{ if(e.target.id==="modalBg") hideModal(); });
 
 /* A real in-app confirmation instead of the OS `confirm()` box, it can carry the
    formatting and the "why" that a native dialog can't, and it doesn't get suppressed
    by "prevent this page from creating more dialogs" after a few taps. */
+/* opts.danger: the yes button destroys something (a session, a plan, a note), so it
+   is drawn in the danger colour and nothing like the app's ordinary "go" button. It used
+   to be the same copper as Let's Go and Save. */
 function askConfirm(opts){
   return new Promise(resolve=>{
     let settled = false;
@@ -74096,7 +74183,7 @@ function askConfirm(opts){
       <p style="color:var(--text);font-size:var(--fs-5);line-height:1.5">${opts.body||""}</p>
       ${opts.meta?`<div class="sub num" style="margin:10px 0 0;font-size:var(--fs-3);color:var(--faint)">${opts.meta}</div>`:""}
       <div class="btn-row" style="margin-top:18px">
-        <button class="btn small" id="askYes" style="flex:1">${esc(opts.yes||"Yes")}</button>
+        <button class="btn small${opts.danger ? " btn-destroy" : ""}" id="askYes" style="flex:1">${esc(opts.yes||"Yes")}</button>
       </div>
       <div class="btn-row"><button class="btn ghost small" id="askNo" style="flex:1">${esc(opts.no||"Cancel")}</button></div>`;
     /* H — a confirm is a prompt by definition: one question, two answers, nothing to
@@ -75596,18 +75683,21 @@ const TAB_TITLES = {today:"Today", workout:"Workout", history:"History", body:"B
 function viewTabCrashHTML(err, where){
   return `<div class="hdr"><h1>${esc(TAB_TITLES[TAB] || "Element 26")}</h1></div>
   <div class="card" style="border-color:var(--bad)">
-    <h3 style="margin:0 0 8px">This screen could not be drawn</h3>
-    <div class="sub" style="margin:0 0 10px"><b>Your data is still here.</b> Something in it
-      has a shape this screen does not expect, so drawing it threw instead of finishing.
-      Nothing has been changed or deleted, and the other tabs may still work.</div>
-    <div class="sub" style="margin:0 0 10px"><b>Export the raw data first.</b> That button
-      reads your storage directly as text rather than through the app, so it works even
-      when nothing else does. Keep the file somewhere safe before doing anything else.</div>
+    <h3 style="margin:0 0 8px">Your data is safe</h3>
+    <div class="sub" style="margin:0 0 10px">This screen could not be drawn. Nothing has
+      been changed or deleted, and the other tabs may still work.</div>
+    <div class="sub" style="margin:0 0 10px"><b>Save a copy first.</b> Export raw data reads
+      your storage directly, so it works even when nothing else does.</div>
     ${RESCUE_BTNS}
-    <div class="sub" style="margin:14px 0 4px;color:var(--faint)">What threw, while ${esc(where)}:</div>
-    <pre style="margin:0;padding:10px;overflow:auto;max-height:40vh;background:var(--bg);
-      border:1px solid var(--line);border-radius:10px;font-size:11px;white-space:pre-wrap;
-      word-break:break-word;-webkit-user-select:text;user-select:text">${esc(errText(err))}</pre>
+    ${/* The stack trace is for the developer, so it is folded away rather than greeting
+          somebody who just wanted to log a set. Copy error still copies it in full. */""}
+    <details class="crash-more" style="margin-top:14px">
+      <summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--dim)">Show technical details &#8250;</summary>
+      <div class="sub" style="margin:4px 0 4px;color:var(--faint)">What threw, while ${esc(where)}:</div>
+      <pre style="margin:0;padding:10px;overflow:auto;max-height:40vh;background:var(--bg);
+        border:1px solid var(--line);border-radius:10px;font-size:13px;white-space:pre-wrap;
+        word-break:break-word;-webkit-user-select:text;user-select:text">${esc(errText(err))}</pre>
+    </details>
   </div>`;
 }
 
@@ -75857,28 +75947,27 @@ function adoptBackup(d, mode){
    were, accounts and profiles included, then reloads so everything reads them fresh. Only
    the app's own keys are accepted, so a file cannot write anything else here. */
 const MOVE_FILE_KIND = "e26-device-move";
-function adoptDeviceMove(d){
+async function adoptDeviceMove(d){
   const items = d && d.items && typeof d.items === "object" ? d.items : null;
   const keys = items ? Object.keys(items).filter(k=>
     (k.indexOf("ironlog.") === 0 || k.indexOf("e26.") === 0) && typeof items[k] === "string") : [];
   if(!keys.length){ toast("That move file has nothing in it."); return; }
   const here = Object.keys(localStorage).filter(k=> k.indexOf("ironlog.") === 0 || k.indexOf("e26.") === 0);
-  if(here.length && !confirm(
-    "This copies everything from your old Element 26 onto this one.\n\n" +
-    "Anything already set up here will be replaced. Continue?")) return;
+  if(here.length && !(await askConfirm({title: "Bring everything over from your old copy?", danger: true,
+    body: "Anything already set up here is replaced by what's in the file.", yes: "Replace with my old data", no: "Not now"}))) return;
   try{
     here.forEach(k=> localStorage.removeItem(k));
     keys.forEach(k=> localStorage.setItem(k, items[k]));
   }catch(err){ toast("Couldn't restore: " + err.message); return; }
-  alert("Your data is moved over. Element 26 will now reload.");
-  location.reload();
+  toast("Your data is moved over. Reloading…", "good");
+  setTimeout(()=> location.reload(), 900);
 }
 function importJSON(e){
   const file = e.target.files[0];
   e.target.value = "";
   if(!file) return;
   const r = new FileReader();
-  r.onload = ()=>{
+  r.onload = async ()=>{
     let d;
     try{ d = JSON.parse(r.result); }
     catch(err){ toast("That file isn't readable JSON."); return; }
@@ -75889,16 +75978,21 @@ function importJSON(e){
     /* Merge is offered first and is the default, because "I want my old training in
        here" is what people are actually doing with this. Replace stays available for a
        genuine restore-this-device, and says plainly what it costs. */
+    /* TWO QUESTIONS, NOT ONE WITH OK AND CANCEL MEANING TWO ACTIONS. The browser box
+       read "OK to merge, Cancel to replace everything", so a reflexive Cancel replaced
+       the log. Merging is the first question; replacing is only reachable through its
+       own red button, and closing either sheet changes nothing. */
     let mode = "merge";
     if(have){
-      mode = confirm(
-        "This file has " + incoming + " workout" + (incoming===1?"":"s") + ".\n\n" +
-        "OK — merge it into the " + have + " already here, keeping both.\n" +
-        "Cancel — replace everything on this profile with the file.")
-        ? "merge" : "replace";
-      if(mode === "replace" && !confirm(
-        "Replace all " + have + " workouts on this profile with the file's " + incoming + "?\n\n" +
-        "This cannot be undone.")) return;
+      const merge = await askConfirm({title: "Merge " + incoming + " workout" + (incoming===1?"":"s") + " into yours?",
+        body: "Both are kept: the file's workouts join the " + have + " already here.", yes: "Merge, keep both", no: "Other options"});
+      if(!merge){
+        const replace = await askConfirm({title: "Replace all " + have + " workouts instead?", danger: true,
+          body: "Everything on this profile is replaced by the file's " + incoming + ". This can't be undone.",
+          yes: "Replace everything", no: "Cancel"});
+        if(!replace) return;
+        mode = "replace";
+      }
     }
     try{ toast(adoptBackup(d, mode) + " ✓"); }
     catch(err){ toast("Import failed: " + err.message); }
@@ -77168,7 +77262,7 @@ function patchCardHTML(){
       + "then apply it. Everything it does can be taken back.")
     + sdSec("Paste a patch")
     + sdGroup(`<div class="sd-item">
-        <textarea id="ptIn" class="sd-ta" rows="6" spellcheck="false"
+        <textarea id="ptIn" aria-label="Plan change to apply" class="sd-ta" rows="6" spellcheck="false"
           placeholder='{"e26patch": 1, "note": "why", "ops": [ ... ]}'>${esc(PATCH_TEXT)}</textarea>
         <div class="btn-row" style="margin:10px 0 0">
           <button class="btn small" id="ptCheck" style="flex:1">Preview</button>
