@@ -1,3 +1,5 @@
 tests/.out/
 tests/.old/
 tests/.walk*/
+__pycache__/
+*.pyc
