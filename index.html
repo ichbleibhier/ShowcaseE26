@@ -74165,9 +74165,28 @@ $("#modalBg").addEventListener("click", e=>{ if(e.target.id==="modalBg") hideMod
 function askConfirm(opts){
   return new Promise(resolve=>{
     let settled = false;
+    /* A QUESTION ASKED FROM INSIDE A SHEET COMES BACK TO THE SHEET. The native confirm()
+       this replaced floated above whatever was open; this draws into the same #modal, so
+       asking "Remove the last set?" from the session editor threw the editor away and
+       left you on the tab. The open sheet's own nodes are parked, listeners and all, and
+       put back exactly as they were when the question is answered. */
+    const host = $("#modal"), bgEl = $("#modalBg");
+    const parked = (bgEl.classList.contains("show") && host.childNodes.length)
+      ? {nodes: [...host.childNodes], cls: host.className, bgCls: bgEl.className,
+         scroll: host.scrollTop, dismiss: MODAL_DISMISS} : null;
+    if(parked) host.replaceChildren();
     const done = v=>{
       if(settled) return;
       settled = true;
+      if(parked){
+        host.replaceChildren(...parked.nodes);
+        host.className = parked.cls;
+        bgEl.className = parked.bgCls;
+        host.scrollTop = parked.scroll;
+        MODAL_DISMISS = parked.dismiss;
+        resolve(v);
+        return;
+      }
       MODAL_DISMISS = null;
       $("#modalBg").classList.remove("show");
       /* AND THE SHAPE COMES OFF WITH IT. This sheet is the only one that asks to be

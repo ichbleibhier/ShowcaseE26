@@ -185,7 +185,7 @@ const d7b = await build([
   ["A",100,8], ["B",60,8], ["A",100,8], ["B",60,9],
   ["A",100,8], ["B",60,10], ["A",100,8], ["B",60,11]
 ]);
-const del = await p.evaluate(()=>{
+const del = await p.evaluate(async()=>{
   const A = ROTATION[2];
   const before = JSON.stringify(S.stalls);
   /* The second session of the stalled slot, from the middle of its run. */
@@ -197,6 +197,10 @@ const del = await p.evaluate(()=>{
   const btn = document.querySelector(`[data-delsess="${mid.id}"]`);
   if(!btn) return {noButton: true};
   btn.click();
+  /* Deleting asks in the app's own sheet; answer it the way a person would. */
+  await new Promise(r=>setTimeout(r,60));
+  document.getElementById("askYes")?.click();
+  await new Promise(r=>setTimeout(r,60));
   const after = JSON.stringify(S.stalls);
   const gone = !S.sessions.some(s=> s.id === mid.id);
   /* And what a fresh rebuild of the remaining log says. */
