@@ -75,11 +75,13 @@ const ctl = await p.evaluate(()=>{
   btn.className = 'btn'; btn.textContent = 'control';
   document.body.appendChild(btn);
   const cs = getComputedStyle(btn);
-  const out = {bg: cs.backgroundColor, tt: cs.textTransform};
+  const out = {bg: cs.backgroundColor, tt: cs.textTransform, r: cs.borderTopLeftRadius};
   btn.remove();
   return out;
 });
-ck("CONTROL: a .btn outside the first-launch columns keeps the old copper capitals", ctl.bg !== CREAM && ctl.tt === "uppercase", ctl.bg + " / " + ctl.tt);
+/* Since the redesign's phase 2 every .btn is the cream fill in sentence case, so the
+   first-launch scope is told apart by its shape: a pill there, a 12px control elsewhere. */
+ck("CONTROL: a .btn outside the first-launch columns is the 12px control, not the pill", ctl.r === "12px" && ctl.tt === "none", ctl.bg + " / " + ctl.tt + " / " + ctl.r);
 
 console.log("\n2. A MOVE FILE FROM THE OLD ADDRESS RESTORES, AND ONLY THE APP'S KEYS");
 const MOVE = JSON.stringify({kind: "e26-device-move", from: "https://brother12334.github.io",
