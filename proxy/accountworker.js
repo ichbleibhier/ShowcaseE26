@@ -42,6 +42,18 @@
  * Then set E26_API in index.html to the Worker's URL. No secret goes in the page.
  */
 
+/* THE OLD ORIGIN IS STILL HERE ON PURPOSE, AND IT SHOULD NOT STAY.
+
+   Keeping it lets copies of the app still installed from brother12334.github.io carry
+   on syncing, which is why it is listed. The cost is that renaming a GitHub account
+   frees the old name for anyone to register, and with it the Pages origin that name
+   serves — so this entry is a trusted origin for whoever claims "brother12334" next,
+   against the one Worker that holds account data and serves share links to callers with
+   no credential.
+
+   That is a migration window, not a setting. Drop the second entry once the installed
+   copies have come across; tests/specs/origin.mjs names it as a dated exception so it
+   cannot be forgotten. */
 const ALLOWED_ORIGINS = [
   "https://ichbleibhier.github.io",   // the GitHub account was renamed from brother12334
   "https://brother12334.github.io",   // old address: keeps copies still installed from it syncing

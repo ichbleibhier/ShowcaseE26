@@ -37,7 +37,7 @@ ck("--bg is the glass background", t.bg === t.eBg.toLowerCase(), t.bg + " vs " +
 ck("--text is the glass ink", t.text === t.eInk.toLowerCase(), t.text);
 ck("headings and numbers are Instrument Sans", /Instrument Sans/i.test(t.mono) && /Instrument Sans/i.test(t.disp), t.mono);
 ck("so is body text", /Instrument Sans/.test(t.body), t.body);
-ck("CONTROL: copper still exists, for advice", t.acc === "#c98a4b", t.acc);
+ck("CONTROL: the accent is the dark glass purple", t.acc === "#b58cff", t.acc);
 
 console.log("\n2. A SHARED BUTTON, FIELD AND SHEET ON A SETTINGS PAGE THAT WAS STILL OLD THEME");
 const s = await p.evaluate(async()=>{

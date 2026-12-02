@@ -8,7 +8,7 @@ been done, what is left, and the specific traps that have already cost time.
 
 ## 1. The project
 
-- **Repo:** `brother12334/ShowcaseE26`. Work on branch
+- **Repo:** `ichbleibhier/ShowcaseE26`. Work on branch
   `claude/element26-pdf-importer-timl9t`, and push to **both** that branch and `main`.
 - **The app is one file:** `index.html`, ~76,000 lines, vanilla JS, `"use strict"`, no
   build step, no framework. One `<style>` block, one big `<script>`. State lives in a
@@ -16,7 +16,7 @@ been done, what is left, and the specific traps that have already cost time.
 - **Other files:** `sw.js` (service worker), `glass/` (the design package's code),
   `assets/` (the design package's art, 17 MB), `tests/` (329 specs), `docs/`, `tools/`,
   `proxy/`, `design/`.
-- **Hosted** at `https://brother12334.github.io`.
+- **Hosted** at `https://ichbleibhier.github.io`.
 
 ### Non-negotiable project rules (the owner's, not suggestions)
 

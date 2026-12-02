@@ -14,7 +14,7 @@
      to load. The real icons (below) win once they arrive; this is only what a tab shows
      in the gap. Same mark as everywhere else, redrawn as flat coordinates because a
      data: URI can't reference the page's own <symbol>. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%230e0e10'/%3E%3Cg transform='translate(50 50) scale(.6016) translate(-50 -52.249)'%3E%3Cellipse cx='50' cy='92' rx='34' ry='6' fill='%23c98a4b' opacity='.3'/%3E%3Cg transform='translate(0 -4) rotate(-25 50 50)' fill='%23c98a4b'%3E%3Crect x='26' y='44' width='48' height='12'/%3E%3Cpolygon points='26,26 44,38 44,62 26,74 8,62 8,38'/%3E%3Cpolygon points='74,26 92,38 92,62 74,74 56,62 56,38'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230A0A0A'/%3E%3Cg transform='translate(50 50) scale(.74) translate(-50 -50)'%3E%3Cg fill='%23E9E6E1'%3E%3Cpath d='M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z'/%3E%3Cpath d='M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <!-- HOME-SCREEN ICON.
 
      iOS does NOT accept an SVG data: URI here — Safari ignores it and puts a screenshot
@@ -26,7 +26,8 @@
      which is exactly the bug this was meant to fix. A filename that survives the trip is
      worth more than a tidy one.
 
-     THE "v2" IS A CACHE BUST, AND IT IS LOAD-BEARING. iOS caches the apple-touch-icon by
+     THE VERSION SUFFIX IS A CACHE BUST, AND IT IS LOAD-BEARING. iOS caches the
+     apple-touch-icon by
      URL and holds it for a long time — a home screen shortcut keeps the icon it was
      created with, so republishing different artwork at the SAME filename changes nothing
      on any device that has already seen it. Redrawing the icon therefore means renaming
@@ -34,12 +35,12 @@
      Bump the suffix whenever the artwork changes, and update the manifest with it.
 
      THE PATHS ARE RELATIVE, DELIBERATELY. This app is served from a project subpath
-     (…github.io/ShowcaseE26/), where a root-absolute "/icon180v2.png" resolves to
-     …github.io/icon180v2.png — the user-site root, a different site, a 404. Relative is
+     (…github.io/ShowcaseE26/), where a root-absolute "/icon180v3.png" resolves to
+     …github.io/icon180v3.png — the user-site root, a different site, a 404. Relative is
      correct for both a subpath and a domain root. Keep the files beside this one. -->
-<link rel="apple-touch-icon" sizes="180x180" href="icon180v2.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon192v2.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon512v2.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon180v3.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon192v3.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon512v3.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,18 +86,38 @@
   /* REDESIGN, PHASE 2: ONE TOKEN SOURCE. These names are used by hundreds of older rules,
      so rather than rewrite each rule they now resolve to the dark glass system in
      glass/tokens.css: background #0A0A0A, two surface steps, the same ink and greys.
-     Copper (--acc) stays, but only for advice: the plan-is-behind line, a hint, a
-     catch-up. It no longer fills buttons or outlines notices. */
+     The accent (--acc) is the purple, below; copper survives only as --advice, for the
+     app suggesting something about your training. */
   --bg:#0A0A0A; --card:#141416; --card2:#1C1C1F; --line:#2A2A2F;
   --text:#E9E6E1; --dim:#A9A9A9;
   /* H2: was #6f6d69, which is 3.74:1 against --bg and 3.18:1 against --card2 — under the
      4.5:1 WCAG AA needs for body text, and this is the colour every screen uses for its
-     supporting copy, timestamps, legends and scale labels. #83817c is 4.61:1 and is a
-     1.5% lightness lift: imperceptible side by side, correct everywhere at once. */
+     supporting copy, timestamps, legends and scale labels.
+
+     H3: #83817c fixed --bg (4.96:1) and --card (4.61:1) and was checked against neither
+     of the surfaces it actually fails on. On --card2 it is 4.22:1, and --card2 is where
+     most of this colour lives: a measurement across every screen found 72 failures and
+     every one of them was this pair. The fix is +5 on each channel, holding the warm
+     offsets: 4.51:1 on --card2, 4.84:1 on --card, 5.30:1 on --bg. It is a 2% lightness
+     lift, invisible side by side, and it clears AA on every surface at once rather than
+     on the two somebody happened to test.
+
+     REDESIGN PHASE 2: the surfaces moved to the dark glass greys, and #8E8E8E is the
+     tokens' own tertiary ink: 5.6:1 on --card2, 6.0:1 on --card. */
   --faint:#8E8E8E;                  /* 5.6:1 on --card2 */
-  --acc:#c98a4b;                    /* the 7d mark's copper */
-  --acc-soft:rgba(201,138,75,.14);
-  --acc-line:rgba(201,138,75,.42);
+  /* THE ACCENT IS THE DARK-GLASS PURPLE, not the copper the app was built around.
+     The copper was the old identity and is not part of this app any more, but it was
+     still reaching 510 call sites through these three tokens while the redesigned
+     screens used --e26-accent — so the app wore two accents at once, copper on
+     everything unconverted and purple on everything converted. Pointing the old names
+     at the new colour retires it everywhere in one move instead of hunting the call
+     sites, and it reads BETTER: 7.69:1 on the page against the copper's 6.81:1. */
+  --acc-rgb:181,140,255;            /* the same purple as channels, for the alpha variants below */
+  --acc:#B58CFF;
+  --acc-soft:rgba(181,140,255,.14);
+  --acc-line:rgba(181,140,255,.42);
+  /* Advice (the hint above a set) uses the accent too: the copper was retired app-wide
+     in 2026.12.01.2, and a11yfloor keeps it out. */
   --chest:#d1584f; --back:#4f7cc9; --arms:#c99a34; --shoulders:#4a9358; --legs:#ddd8cc;
   /* Six-day PPL A/B. The A days keep the old palette so the app still feels familiar;
      the B days are a shifted hue of the same family, so Push A / Push B read as
@@ -107,7 +128,23 @@
   /* The middle of the three verdict colours existed only in JS, as C_WARN, so any CSS
      reaching for var(--warn) got an invalid value and painted nothing at all — which is
      how a 7.4-out-of-10 bar came to render as an empty track. Same hex, both halves. */
-  --ok:#4a9358; --warn:#c99a34; --bad:#d1584f;
+  /* --bad was the same hex as --chest, a muscle-group FILL colour, and a colour chosen
+     to sit under a body map is not a colour chosen to be read as text. At #d1584f it is
+     4.08:1 on --card2 and 4.45:1 on --card: under AA, and it is carrying the most
+     consequential words in the app — "Delete account", "Erase my training data", and
+     the line "There is no way back from this", which renders at 9.5px. The warning you
+     least want misread was the hardest to read.
+     #db6259 is the same red opened up until it clears AA on every surface it lands on
+     (4.61:1 on --card2, 5.03:1 on --card, 5.42:1 on --bg). --chest keeps the original
+     value, because the body map is a fill and was never the problem. */
+  --ok:#4a9358; --warn:#c99a34; --bad:#db6259;
+  /* The channels, because fourteen washes and borders carried the danger red as a
+     hand-rolled rgba() rather than reading the token. Moving --bad alone left the
+     solid parts on the new red and every tint behind on the old one — the same
+     half-converted split the copper had. --ok and --warn have the same latent trap
+     (12 and 22 literals); they are untouched here only because their values did not
+     change, so nothing is currently wrong with them. */
+  --bad-rgb:219,98,89;
   /* One face. Numbers keep their columns through tabular figures (set on body), which is
      all the monospace was really doing. */
   --mono:'Instrument Sans',system-ui,-apple-system,sans-serif;
@@ -1042,13 +1079,13 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 
 /* IRREVERSIBLE WORK GETS ITS OWN EDGE, not just a red word. */
 .sd-sec-danger{color:var(--bad)}
-.sd-group.sd-danger{border-color:rgba(209,88,79,.42)}
+.sd-group.sd-danger{border-color:rgba(var(--bad-rgb),.42)}
 .sd-group.sd-danger .sd-label{color:var(--bad)}
 
 .sd-ta{width:100%;box-sizing:border-box;min-height:118px;resize:vertical;
   background:var(--bg);color:var(--text);border:1px solid var(--line);
   border-radius:var(--r-sm);padding:11px 12px;font-family:var(--mono);
-  font-size:var(--fs-3);line-height:1.5}
+  font-size:max(16px, var(--fs-3));line-height:1.5}
 .sd-ta::placeholder{color:var(--faint)}
 .sd-pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);
   font-size:var(--fs-2);line-height:1.6;color:var(--dim)}
@@ -1268,10 +1305,10 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .rb-teaser{
   display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
   text-align:left;cursor:pointer;min-height:62px;padding:12px 18px;margin:0 0 12px;
-  background:rgba(201,138,75,.09);border:1px solid var(--acc-line);
+  background:rgba(var(--acc-rgb),.09);border:1px solid var(--acc-line);
   border-radius:20px;color:var(--e26-ink);font-family:var(--e26-font);
 }
-.rb-teaser:active{background:rgba(201,138,75,.16)}
+.rb-teaser:active{background:rgba(var(--acc-rgb),.16)}
 .rb-t-top{display:flex;align-items:center;gap:6px;order:-1}
 .rb-t-k{
   display:flex;align-items:center;gap:6px;
@@ -1539,7 +1576,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
    Placed here, immediately after the rule it has to beat, rather than anywhere the next
    person would have to go looking for it. */
 .btn.danger{color:var(--bad)}
-.btn.ghost.danger{border-color:rgba(209,88,79,.34)}
+.btn.ghost.danger{border-color:rgba(var(--bad-rgb),.34)}
 .btn.ghost.danger:active{border-color:var(--bad)}
 .btn.small{width:auto;display:inline-block;min-height:44px;padding:10px 16px;font-size:15px;letter-spacing:0}
 .btn:disabled{opacity:.4}
@@ -2135,7 +2172,7 @@ button.warm-set{cursor:pointer;font:inherit;border:inherit}
 .plate-gap{border-style:solid;border-color:var(--line)}
 /* One pulse of the rest pill when the target is reached — the visible half of the alert,
    for a phone on silent. */
-@keyframes restDing{0%{box-shadow:0 0 0 0 var(--acc-line)}70%{box-shadow:0 0 0 14px rgba(201,138,75,0)}100%{box-shadow:0 0 0 0 rgba(201,138,75,0)}}
+@keyframes restDing{0%{box-shadow:0 0 0 0 var(--acc-line)}70%{box-shadow:0 0 0 14px rgba(var(--acc-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),0)}}
 .rest-ding{animation:restDing .9s ease-out 2}
 .pl-gap-s{color:var(--dim)}
 /* The question asked where it matters, answerable without leaving the session. The chips
@@ -2397,7 +2434,7 @@ button.side-chip.sc-set::after{
    reasoning underneath in grey. They sit above the exercise list because every one of
    them changes what you should do BEFORE the first set, not after. */
 .deload-card{border-left:4px solid var(--back);background:linear-gradient(180deg,rgba(79,124,201,.08),transparent)}
-.sleep-card{border-left:4px solid var(--bad);background:linear-gradient(180deg,rgba(209,88,79,.08),transparent)}
+.sleep-card{border-left:4px solid var(--bad);background:linear-gradient(180deg,rgba(var(--bad-rgb),.08),transparent)}
 .rule-card{border-left:3px solid var(--acc);background:linear-gradient(180deg,var(--acc-soft),transparent);padding:12px 14px}
 .rule-row{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-3);line-height:1.5;color:var(--dim);padding:4px 0}
 .rule-row + .rule-row{border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
@@ -2700,6 +2737,9 @@ button.side-chip.sc-set::after{
 .sess.open::after{transform:rotate(45deg)}
 .sess .detail{margin-top:12px;border-top:1px solid var(--e26-card-line);padding-top:12px;display:none}
 .sess.open .detail{display:block}
+/* The card is a tab stop now, so it has to show when it holds focus. :focus-visible, so
+   this appears for the keyboard and never after a tap. */
+.sess:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* ---------- history: the heat grid, week headers and notables ---------- */
 .hx-card{padding:12px 13px 11px}
 .hx-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 9px}
@@ -3003,7 +3043,7 @@ body.onboarding{padding-bottom:24px}
 @media (prefers-reduced-motion:reduce){.ai-spin{animation-duration:2.4s}}
 .ai-err{
   margin:10px 0 0;padding:11px 13px;border-radius:var(--r);font-size:var(--fs-4);line-height:1.5;
-  border:1px solid var(--bad);background:rgba(209,88,79,.09);color:var(--text);
+  border:1px solid var(--bad);background:rgba(var(--bad-rgb),.09);color:var(--text);
 }
 .ai-note{
   margin:0 0 12px;padding:11px 13px;border-radius:var(--r);font-size:var(--fs-4);line-height:1.5;
@@ -3211,7 +3251,7 @@ body.onboarding #app{padding:0}
 .ob-glow{
   position:fixed;top:-16vh;left:50%;width:min(760px,150vw);height:min(560px,86vh);
   transform:translateX(-50%);pointer-events:none;z-index:-1;
-  background:radial-gradient(50% 50% at 50% 50%, rgba(201,138,75,.16), rgba(201,138,75,.05) 45%, transparent 72%);
+  background:radial-gradient(50% 50% at 50% 50%, rgba(var(--acc-rgb),.16), rgba(var(--acc-rgb),.05) 45%, transparent 72%);
   animation:obGlow 9s ease-in-out infinite;
 }
 @keyframes obGlow{0%,100%{opacity:.85;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
@@ -3388,7 +3428,7 @@ body.onboarding #app{padding:0}
 .note-pop{animation:notePop .38s cubic-bezier(.34,1.4,.5,1) both}
 /* where the note landed, said once on the row it landed on */
 @keyframes noteSaved{
-  0%{background:rgba(201,138,75,.26)}
+  0%{background:rgba(var(--acc-rgb),.26)}
   100%{background:transparent}
 }
 .note-saved{animation:noteSaved 1.05s ease-out both;border-radius:var(--r)}
@@ -3400,7 +3440,7 @@ body.onboarding #app{padding:0}
 .set-note .ico{color:var(--faint)}
 /* Last time was somewhere else: the panel says so in its own line, and takes the accent
    so it is different at a glance from the ordinary "here is last time" box. */
-.ex-last.ll-away{background:rgba(201,138,75,.07)}
+.ex-last.ll-away{background:rgba(var(--acc-rgb),.07)}
 .ll-gym{
   flex:1 1 100%;display:flex;gap:7px;align-items:flex-start;margin-top:2px;
   font-size:var(--fs-3);line-height:1.45;color:var(--dim);
@@ -3510,7 +3550,7 @@ body.onboarding #app{padding:0}
   padding:2px 6px;border-radius:var(--r-pill);border:1px solid var(--line);
   color:var(--faint);vertical-align:.12em;margin-left:6px;font-weight:400;white-space:nowrap;
 }
-.conf-provisional{border-color:rgba(201,138,75,.4);color:var(--acc)}
+.conf-provisional{border-color:rgba(var(--acc-rgb),.4);color:var(--acc)}
 .conf-likely{color:var(--dim)}
 
 /* the grade card's own caveat, when it has one */
@@ -3556,7 +3596,7 @@ body.onboarding #app{padding:0}
 .sync-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;margin-top:6px;background:var(--faint)}
 .sync-ok{background:var(--ok);box-shadow:0 0 0 3px rgba(74,147,88,.16)}
 .sync-wait{background:var(--arms);box-shadow:0 0 0 3px rgba(201,154,52,.16)}
-.sync-bad{background:var(--bad);box-shadow:0 0 0 3px rgba(209,88,79,.16)}
+.sync-bad{background:var(--bad);box-shadow:0 0 0 3px rgba(var(--bad-rgb),.16)}
 /* What a bug report will carry, shown before it is sent. Quiet, but present: a list of
    what is about to leave the device is the difference between a report somebody sends
    and one they think twice about. */
@@ -3786,8 +3826,8 @@ body.tour-live{overscroll-behavior:contain}
   position:fixed;border-radius:var(--r-lg);pointer-events:none;
   box-shadow:
     0 0 26px 100vmax rgba(8,8,10,.80),
-    0 0 0 1.5px rgba(201,138,75,.50),
-    0 0 30px 6px rgba(201,138,75,.18);
+    0 0 0 1.5px rgba(var(--acc-rgb),.50),
+    0 0 30px 6px rgba(var(--acc-rgb),.18);
   transition:top var(--t-slow) var(--ease),left var(--t-slow) var(--ease),width var(--t-slow) var(--ease),
              height var(--t-slow) var(--ease),border-radius var(--t-slow) var(--ease);
 }
@@ -4078,9 +4118,9 @@ body.tour-live{overscroll-behavior:contain}
 }
 .ai-verdict.good .ai-vmark{background:rgba(74,147,88,.16);color:var(--ok);border:1.5px solid var(--ok)}
 .ai-verdict.warn .ai-vmark{background:rgba(201,154,52,.14);color:var(--arms);border:1.5px solid var(--arms)}
-.ai-verdict.bad  .ai-vmark{background:rgba(209,88,79,.13);color:var(--bad);border:1.5px solid var(--bad)}
+.ai-verdict.bad  .ai-vmark{background:rgba(var(--bad-rgb),.13);color:var(--bad);border:1.5px solid var(--bad)}
 .ai-flag.ok{border-color:rgba(74,147,88,.5)}
-.ai-flag.no{border-color:rgba(209,88,79,.45);color:var(--faint)}
+.ai-flag.no{border-color:rgba(var(--bad-rgb),.45);color:var(--faint)}
 
 /* "Found in your plan" — one tappable row per rule read out of the document. */
 .ai-sec-h{
@@ -4495,7 +4535,7 @@ body.pfl-open{overscroll-behavior:contain}
 .ex-more.has-note::before{content:"";position:absolute;top:-2px;right:-2px;width:5px;height:5px;
   border-radius:50%;background:var(--acc);box-shadow:0 0 0 1.5px var(--card)}
 .spec-opt.exact-dng b{color:var(--bad)}
-.spec-opt.exact-dng{border-color:rgba(209,88,79,.3)}
+.spec-opt.exact-dng{border-color:rgba(var(--bad-rgb),.3)}
 
 /* C2 — FORTY-FOUR PIXELS, WITHOUT ANYTHING LOOKING BIGGER.
 
@@ -5180,7 +5220,7 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
   justify-content:center;background:rgba(181,140,255,.14);color:var(--e26-accent);margin-top:1px;
 }
 .tst-good .tst-ico{background:rgba(74,147,88,.16);color:var(--ok)}
-.tst-warn .tst-ico{background:rgba(209,88,79,.16);color:var(--bad)}
+.tst-warn .tst-ico{background:rgba(var(--bad-rgb),.16);color:var(--bad)}
 .tst-ico svg{width:14px;height:14px}
 .tst-body{flex:1 1 auto;min-width:0}
 .tst-h{display:block;font:var(--fs-1) var(--mono);letter-spacing:0;text-transform:none;color:var(--acc);margin-bottom:3px}
@@ -5259,8 +5299,8 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
    mark itself stay a line drawing. */
 .sl-full .sl-sheet::before{
   content:"";position:absolute;left:0;right:0;top:0;height:56%;pointer-events:none;z-index:0;
-  background:radial-gradient(125% 62% at 50% -8%, var(--sl-wash, rgba(201,138,75,.26)),
-             rgba(201,138,75,.06) 44%, transparent 72%);
+  background:radial-gradient(125% 62% at 50% -8%, var(--sl-wash, rgba(var(--acc-rgb),.26)),
+             rgba(var(--acc-rgb),.06) 44%, transparent 72%);
 }
 .sl-sheet > *{animation:ciUp .34s var(--ease) both;animation-delay:var(--d,0ms)}
 .sl-full .sl-sheet > *{position:relative;z-index:1}
@@ -5826,7 +5866,7 @@ body.cele-open{overscroll-behavior:contain}
   font:var(--fs-2) var(--mono);color:var(--faint);line-height:1.6;text-align:right;
   margin-left:auto;
 }
-.ex-po .ins-tag{background:var(--acc-soft, rgba(201,138,75,.12));color:var(--acc)}
+.ex-po .ins-tag{background:var(--acc-soft, rgba(var(--acc-rgb),.12));color:var(--acc)}
 .po-sub{display:block;margin-top:3px;color:var(--faint);font-size:var(--fs-1)}
 /* "from your log" — a change read back from the sessions rather than recorded when it
    happened. Quiet, because it is a footnote about provenance and not a warning. */
@@ -5897,7 +5937,7 @@ body.cele-open{overscroll-behavior:contain}
    something being wrong. The pill borrows the accent edge too, because at a glance from
    across a rack the ring of colour is the only part of it you actually read. */
 .rest-over .rest-time{color:var(--acc)}
-.rest-mini.rest-over{border-color:var(--acc-line);box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 0 3px rgba(201,138,75,.10)}
+.rest-mini.rest-over{border-color:var(--acc-line);box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 0 3px rgba(var(--acc-rgb),.10)}
 .rest-over .pf-label{color:var(--acc)}
 .rest-dot{
   width:12px;height:12px;border-radius:50%;
@@ -5923,7 +5963,7 @@ body.cele-open{overscroll-behavior:contain}
 .e26{display:inline-flex;align-items:center;gap:9px}
 .e26-tile{
   width:26px;height:26px;flex-shrink:0;display:block;overflow:visible;
-  color:var(--acc);filter:drop-shadow(0 0 6px rgba(201,138,75,.32));
+  color:var(--acc);filter:drop-shadow(0 0 6px rgba(var(--acc-rgb),.32));
 }
 .e26-name{font-family:var(--disp);font-weight:600;letter-spacing:0;line-height:1;text-transform:none}
 .e26-name em{font-style:normal;color:var(--acc)}
@@ -5971,7 +6011,7 @@ body.cele-open{overscroll-behavior:contain}
    rather than merely animated as though it were. */
 .splash-inner > *{grid-area:1/1}
 .splash-inner svg{overflow:visible}
-.mk-splash{color:var(--acc)}
+.mk-splash{color:var(--e26-ink)}
 @keyframes feUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 
 /* ---- The sequence ----------------------------------------------------------------
@@ -6157,16 +6197,28 @@ body.cele-open{overscroll-behavior:contain}
 /* THE ROTATION CENTRE IS PINNED IN USER UNITS, not derived from the group's bounding
    box. fill-box + center measured whatever .mk-spin happened to contain, so the centre
    moved the moment anything was added to the group — and the glint had to be added to
-   it. The number is not a tuned value: the mark has 180-degree rotational symmetry about
-   (50,46) — rotate(-25 50 50) then translate(0 -4) — so its bounding box is centred
-   there by construction, and the measured fill-box centre is exactly 50,46. This says
-   the same thing, and keeps saying it whatever the group holds. */
-.mk-spin{transform-origin:50px 46px;animation:mkSpin 2s linear both}
+   it.
+
+   50,47 is not tuned either, it is where the mark's centre lands: the glyph outlines are
+   fitted centred in the 100-unit box, so their ink centre is (50,50), and the group's
+   own transform rotates about (50,50) — which leaves that point alone — then translates
+   it up by 3. It was 50,46 for the dumbbell, which was centred there by its own
+   symmetry; the number moved because the shape did.
+
+   AND THE TUMBLE IS A FULL TURN NOW. The old spin ended at -65deg, which was right for
+   a dumbbell: -65 on top of its own -25 tilt stood the bar vertical, and a bar tipping
+   on end is a good read. Numerals are not a bar — stopping at an angle just leaves a
+   "26" lying on its side while it drops. A whole revolution keeps the mark the right way
+   up at the moments it is largest and most readable, and the angle it holds on the way
+   into the shadow is upright rather than toppled. It does not come to rest either way:
+   the mark sinks through the disc and the splash ends on the empty hole. The easing is
+   unchanged: slow to start, fastest through the middle, settling. */
+.mk-spin{transform-origin:50px 47px;animation:mkSpin 2s linear both}
 @keyframes mkSpin{
   0%    {transform:rotate(0)}
   58.5% {transform:rotate(0); animation-timing-function:cubic-bezier(.42,0,.45,1)}
-  74%   {transform:rotate(-65deg)}
-  100%  {transform:rotate(-65deg)}
+  74%   {transform:rotate(-300deg)}
+  100%  {transform:rotate(-360deg)}
 }
 /* The disc reads the mark's height the way a real shadow does: wider, fainter and
    softer-edged the higher the mark gets; tighter, darker and more defined as it comes back
@@ -6377,7 +6429,7 @@ body.cele-open{overscroll-behavior:contain}
 .bw-chip{font:var(--fs-3) var(--mono);letter-spacing:0;padding:9px 13px;border-radius:var(--r-pill);
   border:1px solid var(--line);background:var(--card2);color:var(--dim);cursor:pointer}
 .bw-chip:hover,.bw-chip:focus-visible{border-color:var(--acc-line);color:var(--text)}
-.bw-chip.on{border-color:var(--acc);background:var(--acc-dim,rgba(201,138,75,.14));color:var(--text)}
+.bw-chip.on{border-color:var(--acc);background:var(--acc-dim,rgba(var(--acc-rgb),.14));color:var(--text)}
 .flag-held{display:flex;gap:9px;align-items:flex-start;margin-top:9px;padding:9px 11px;
   border:1px solid rgba(79,124,201,.32);border-radius:var(--r);
   background:linear-gradient(180deg,rgba(79,124,201,.10),transparent)}
@@ -6394,7 +6446,7 @@ body.cele-open{overscroll-behavior:contain}
 .fc-jump:hover,.fc-jump:focus-visible{text-decoration-color:var(--acc)}
 /* AND SOMETHING TO ARRIVE AT. Scrolling to a row in a page of near-identical rows drops
    you somewhere that looks like everywhere else, so the destination says "here". */
-@keyframes fcHit{from{background:rgba(201,138,75,.20)}to{background:transparent}}
+@keyframes fcHit{from{background:rgba(var(--acc-rgb),.20)}to{background:transparent}}
 .ex-head.fc-hit{animation:fcHit 1.6s ease both;border-radius:var(--r-sm)}
 .pr-note{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 .pr-row{margin:-3px 0 7px;padding-left:47px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
@@ -6412,7 +6464,7 @@ body.cele-open{overscroll-behavior:contain}
   max-width:100%;
 }
 .why-chip.why-ok{color:var(--ok);border-color:rgba(74,147,88,.4);background:rgba(74,147,88,.09)}
-.why-chip.why-pain{color:var(--bad);border-color:rgba(209,88,79,.45);background:rgba(209,88,79,.1)}
+.why-chip.why-pain{color:var(--bad);border-color:rgba(var(--bad-rgb),.45);background:rgba(var(--bad-rgb),.1)}
 .reason-btn{
   display:flex;align-items:center;gap:11px;width:100%;text-align:left;
   background:var(--card2);border:1px solid var(--line);border-radius:var(--r-lg);
@@ -6665,7 +6717,7 @@ body.news-open{overscroll-behavior:contain}
    It takes the row's state colour so what lands is what left. */
 .vf-h{display:flex;align-items:center;gap:10px}
 .vf-h .pv-sq{flex:0 0 auto}
-.vf-h.is-under .pv-sq{background:rgba(209,88,79,.12);border-color:rgba(209,88,79,.5);color:var(--bad)}
+.vf-h.is-under .pv-sq{background:rgba(var(--bad-rgb),.12);border-color:rgba(var(--bad-rgb),.5);color:var(--bad)}
 .vf-h.is-ok .pv-sq{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc)}
 .vf-h.is-over .pv-sq{background:rgba(201,154,52,.12);border-color:rgba(201,154,52,.5);color:var(--warn)}
 /* C — THE MUSCLE, IN THE HEADING OF ITS OWN SHEET. Cut from the figure you tapped, so
@@ -6690,8 +6742,8 @@ body.news-open{overscroll-behavior:contain}
 .pv-k.is-aim{background:var(--acc);opacity:.75}
 .pv-v{font:var(--fs-2) var(--mono);color:var(--faint);flex-shrink:0;text-align:right;white-space:nowrap}
 .pv-v b{color:var(--text);font-weight:600}
-.pv-r.is-under{border-color:rgba(209,88,79,.34)}
-.pv-r.is-under .pv-sq{background:rgba(209,88,79,.12);border-color:rgba(209,88,79,.5);color:var(--bad)}
+.pv-r.is-under{border-color:rgba(var(--bad-rgb),.34)}
+.pv-r.is-under .pv-sq{background:rgba(var(--bad-rgb),.12);border-color:rgba(var(--bad-rgb),.5);color:var(--bad)}
 .pv-r.is-under .pv-f{background:var(--bad)}
 .pv-r.is-ok .pv-sq{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc)}
 .pv-r.is-ok .pv-f{background:var(--acc)}
@@ -7437,7 +7489,7 @@ body.news-open{overscroll-behavior:contain}
   display:flex;align-items:center;justify-content:center;
   font-family:var(--disp);font-weight:700;font-size:var(--fs-5);
 }
-.wp.sev3 .wp-rank{background:rgba(209,88,79,.18);color:var(--bad)}
+.wp.sev3 .wp-rank{background:rgba(var(--bad-rgb),.18);color:var(--bad)}
 .wp.sev2 .wp-rank{background:rgba(201,154,52,.18);color:var(--arms)}
 .wp.sev1 .wp-rank{background:rgba(79,124,201,.18);color:var(--back)}
 .wp-body{flex:1;min-width:0}
@@ -8517,6 +8569,24 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    other part of the app changes. */
 .dg-screen,.dg-screen input,.dg-screen button,.dg-screen select,.dg-screen textarea{
   font-family:var(--e26-font)}
+
+/* SIXTEEN PIXELS IS NOT A TASTE, IT IS THE THRESHOLD iOS SAFARI ZOOMS AT.
+
+   Focus a field whose text is under 16px and mobile Safari scales the whole page up to
+   meet it, then leaves it there: the layout jumps, the field you were aiming at moves,
+   and the rest of the screen is off the edge until you pinch back. It is not a
+   preference and no amount of viewport metadata turns it off — the only fix is for the
+   field to be 16px.
+
+   Ten fields were under it: nine at --fs-5 (15px) and the patch textarea at --fs-3
+   (12.5px), spread over history search, research search, the gym numbers, the reminder
+   times and Settings. Half a pixel of apparent size was costing a page-wide zoom on
+   every tap into a field.
+
+   Typed input only. Buttons, checkboxes and radios are not focusable text entry and
+   Safari never zooms for them, so the app's smaller control labels are untouched. */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]),
+select, textarea{ font-size:max(16px, 1em) }
 .dg-screen h2,.dg-screen h3{letter-spacing:0;text-transform:none;font-weight:600}
 .dg-screen .sub{color:var(--e26-ink-2)}
 
@@ -8757,13 +8827,15 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
      ground-contact ellipse — everything drawn in currentColor, so a single CSS color
      rule is the only thing that decides what shade it renders in. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- THE MARK: "26" in Instrument Sans Bold, as outlines.
+       Outlines rather than <text> because this symbol is also the shape the
+       favicon and the splash are cut from, and neither has a webfont to resolve
+       against — a <text> mark becomes whatever face the platform substitutes.
+       The glass sphere belongs to the large form (the app icons, rendered with
+       tools/glass); at the sizes this symbol is drawn it would be a grey smudge,
+       so the small form is the numerals alone. -->
   <symbol id="e26-mark" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="92" rx="34" ry="6" fill="currentColor" opacity="0.3"></ellipse>
-    <g transform="translate(0 -4) rotate(-25 50 50)">
-      <rect x="26" y="44" width="48" height="12" fill="currentColor"></rect>
-      <polygon points="26,26 44,38 44,62 26,74 8,62 8,38" fill="currentColor"></polygon>
-      <polygon points="74,26 92,38 92,62 74,74 56,62 56,38" fill="currentColor"></polygon>
-    </g>
+    <g fill="currentColor"><path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z"/><path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z"/></g>
   </symbol>
 </svg>
 <div id="splash" aria-hidden="true">
@@ -8787,9 +8859,8 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
                metal. Each shape carries the tilt itself: <g> is not a permitted child of
                <clipPath> in SVG 1.1, and Safari enforces that. -->
           <clipPath id="mkShape">
-            <rect x="26" y="44" width="48" height="12" transform="translate(0 -4) rotate(-25 50 50)"></rect>
-            <polygon points="26,26 44,38 44,62 26,74 8,62 8,38" transform="translate(0 -4) rotate(-25 50 50)"></polygon>
-            <polygon points="74,26 92,38 92,62 74,74 56,62 56,38" transform="translate(0 -4) rotate(-25 50 50)"></polygon>
+            <path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z" transform="translate(0 -3) rotate(-8 50 50)"></path>
+            <path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z" transform="translate(0 -3) rotate(-8 50 50)"></path>
           </clipPath>
           <linearGradient id="mkGlintGrad" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0"   stop-color="#fff" stop-opacity="0"></stop>
@@ -8897,21 +8968,20 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
                follows the path, not the object's own axis. Drawn before the mark so it
                always passes over its own tail. -->
           <g class="mk-trail mk-trail-jump">
-            <rect x="26.6" y="56" width="3.2" height="72" rx="1.6" fill="url(#mkTrailUp)"></rect>
-            <rect x="70.2" y="36" width="3.2" height="92" rx="1.6" fill="url(#mkTrailUp)"></rect>
+            <rect x="21.0" y="58" width="3.2" height="72" rx="1.6" fill="url(#mkTrailUp)"></rect>
+            <rect x="72.0" y="40" width="3.2" height="92" rx="1.6" fill="url(#mkTrailUp)"></rect>
           </g>
           <g class="mk-trail mk-trail-fall">
-            <rect x="36.4" y="-62" width="2.8" height="94"  rx="1.4" fill="url(#mkTrailDn)"></rect>
-            <rect x="60.8" y="-76" width="2.8" height="114" rx="1.4" fill="url(#mkTrailDn)"></rect>
+            <rect x="30.0" y="-62" width="2.8" height="94"  rx="1.4" fill="url(#mkTrailDn)"></rect>
+            <rect x="66.0" y="-76" width="2.8" height="114" rx="1.4" fill="url(#mkTrailDn)"></rect>
           </g>
           <!-- Three nested groups, one job each, for the same reason: a CSS transform on an
                SVG element REPLACES its transform attribute, so the vertical travel, the
                fall rotation and the logo's own -25° tilt cannot share an element. -->
           <g class="mk-spin">
-          <g class="mk-tilt" transform="translate(0 -4) rotate(-25 50 50)">
-            <rect x="26" y="44" width="48" height="12" fill="currentColor"></rect>
-            <polygon points="26,26 44,38 44,62 26,74 8,62 8,38" fill="currentColor"></polygon>
-            <polygon points="74,26 92,38 92,62 74,74 56,62 56,38" fill="currentColor"></polygon>
+          <g class="mk-tilt" transform="translate(0 -3) rotate(-8 50 50)">
+            <path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z" fill="currentColor"></path>
+            <path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z" fill="currentColor"></path>
           </g>
           <!-- One specular sweep along the bar's own axis, clipped to the silhouette.
                Same wrapper trick as everywhere else here: the tilt is on a static <g>,
@@ -8931,7 +9001,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
                the glint in here would have dragged the centre from (50,46) to about
                (35,56) and sent the whole fall wheeling off-axis. -->
           <g class="mk-glint" clip-path="url(#mkShape)">
-            <g transform="translate(0 -4) rotate(-25 50 50)">
+            <g transform="translate(0 -3) rotate(-8 50 50)">
               <rect class="mk-glint-band" x="0" y="18" width="17" height="64" fill="url(#mkGlintGrad)"></rect>
             </g>
           </g>
@@ -9082,7 +9152,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.01.1";
+const APP_VERSION = "2026.12.02.1";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -30277,7 +30347,7 @@ async function pushTestLocal(){
     const reg = await navigator.serviceWorker.ready;
     await reg.showNotification("Element 26 can reach you", {
       body: "This is the test from Settings. Reminders use this exact path.",
-      tag: "e26-test", icon: "./icon192v2.png", badge: "./icon192v2.png",
+      tag: "e26-test", icon: "./icon192v3.png", badge: "./icon192v3.png",
       data: {url: "./"}
     });
     toast("Sent. If nothing appeared, your phone is blocking it \u2014 see below", "warn");
@@ -36479,6 +36549,7 @@ function gkFieldItem(label, g, key, usual, id, help){
   const ph = usual == null ? "not set" : String(usual);
   return sdItem(label, help,
     `<div class="field" style="margin:0"><input id="${id}" inputmode="decimal"
+      aria-label="${esc(label)}"
       value="${esc(own == null ? "" : own)}"
       placeholder="${esc(own == null && usual != null ? ph + " \u2014 your usual" : ph)}"></div>`,
     own != null
@@ -36523,7 +36594,8 @@ function gymUsualKitHTML(p, kg, bare){
           : "Not set, so a cable can be suggested a weight no stack in the building can "
             + "be set to.")
     + sdItem("What the empty Smith machine carriage weighs", "",
-        `<div class="field" style="margin:0"><input id="prefSmithW" aria-label="Smith machine bar weight" inputmode="decimal"
+        `<div class="field" style="margin:0"><input id="prefSmithW" inputmode="decimal"
+          aria-label="What the empty Smith carriage weighs"
           value="${esc(p.smithWeight == null ? "" : p.smithWeight)}"
           placeholder="${smithBarDefault()} if you leave it blank"></div>`,
         "The bar and the carriage are also editable mid-session \u2014 tap the name of the "
@@ -48187,6 +48259,7 @@ function viewHistoryBody(){
      to need it, because a search box over eight rows is furniture. */
   if(S.sessions.length >= 10){
     h += `<div class="field" style="margin:0 0 12px"><input id="histSearch" autocomplete="off"
+      type="search" enterkeyhint="search" aria-label="Find a session"
       placeholder="Find a session \u2014 day, date or exercise" value="${esc(HIST_Q)}"></div>`;
   }
   /* The exports moved to the foot of the screen. A screen called History should open with
@@ -48259,7 +48332,17 @@ function viewHistoryBody(){
         <span class="hw-n num">${t.n} session${t.n === 1 ? "" : "s"} \u00b7 ${
           Math.round(t.vol).toLocaleString()} ${esc(unitWord())} moved</span></div>`;
     }
-    h += `<div class="card sess" id="sess-${esc(s.id)}" data-sess="${s.id}">
+    /* A DISCLOSURE HAS TO BE A CONTROL. This card is the only way into a past session
+       and it was a bare <div> with cursor:pointer and a click handler: no role, no
+       tab stop, no pressed state. A pointer could open it and nothing else could —
+       keyboard users and screen-reader users had no route into the History tab's
+       primary content at all, and because it looked fine nothing ever reported it.
+       role=button plus a tab stop plus aria-expanded makes it the control it already
+       behaved as. The accessible name is the day and date rather than the card's whole
+       text, which would otherwise be read out as one long run of numbers. */
+    h += `<div class="card sess" id="sess-${esc(s.id)}" data-sess="${s.id}"
+      role="button" tabindex="0" aria-expanded="false"
+      aria-label="${esc(m.name)}, ${esc(fmtDate(s.date))}">
       <div class="row1">
         <div style="display:flex;align-items:center;gap:9px">
           <span class="dot" style="background:${m.color}"></span><b>${esc(m.name)}</b>
@@ -54052,12 +54135,26 @@ function bind(){
     setTimeout(()=> card.classList.remove("hx-hit"), 1400);
   });
   document.querySelectorAll(".sess").forEach(c=>{
+    const toggle = ()=>{
+      if(c.classList.contains("open")) c.classList.remove("open");
+      else showHistorySession(c);
+      /* State, not just appearance. The chevron rotates for anyone who can see it;
+         aria-expanded is the same fact for anyone who cannot. */
+      c.setAttribute("aria-expanded", c.classList.contains("open") ? "true" : "false");
+    };
     c.onclick = e=>{
       const d = e.target.dataset || {};
       // any control inside the expanded detail handles its own click
       if(d.delsess || d.editsess || d.resumesess || d.scoresess || d.hup || d.hdown) return;
-      if(c.classList.contains("open")) c.classList.remove("open");
-      else showHistorySession(c);
+      toggle();
+    };
+    /* Enter and Space are what a button answers to, and a div has to be told.
+       Space is also page-scroll, so it is prevented here and nowhere else. */
+    c.onkeydown = e=>{
+      if(e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+      if(e.target !== c) return;        // a control inside the open detail keeps its keys
+      e.preventDefault();
+      toggle();
     };
   });
   document.querySelectorAll("[data-editsess]").forEach(b=> b.onclick=()=> openSessionEditor(b.dataset.editsess));
@@ -66958,10 +67055,24 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.01.1";
+const NEWS_FOR = "2026.12.02.1";
 const NEWS = [
   {k:"Easier to read, safer to tap", s:["You can pinch to zoom again anywhere in the app. Every \u201cAre you sure?\u201d now opens in the app\u2019s own sheet instead of a plain browser box, and the ones that delete something have a red button that says exactly what goes. Finishing a workout asks the same way.",
     "Small fixes from a full design review: effort values in the session editor are no longer cut off, the Body view chips fit, the glass no longer sits on the record book or the rest timer\u2019s numbers, the Program screen fits a computer window, and screen readers can now name every box in a set."]},
+  {k: "A new mark",
+   s: ["Element 26 has a new logo: the number, with a glass sphere resting in the gap the two figures leave. It is made with the same renderer that draws the shapes on Today and Program, so it is the same glass, lit the same way, rather than a drawing of it.",
+     "The home-screen and app icons are the glass version. Anywhere small \u2014 the browser tab, the favicon \u2014 is the plain number, because a photograph of glass turns to grey mush below about forty pixels and a logo has to survive sixteen.",
+     "The opening animation throws the new mark instead of the dumbbell, and it is white now rather than coloured."]},
+  {k: "The copper is gone, and some text got easier to read",
+   s: ["The app was wearing two accent colours at once. The redesigned screens used the purple; everything else still used the old copper, which reached 510 places through a single colour name. All of it is purple now, and it reads slightly better against the black than the copper did.",
+     "The grey used for supporting copy \u2014 timestamps, legends, the line under a heading \u2014 was chosen against the page background and then used mostly on cards, which are lighter. On a card it was under the readable minimum, in 72 places across the app. It is a fraction lighter now and clears the minimum on every surface.",
+     "The red on \u201cDelete account\u201d and \u201cErase my training data\u201d was a colour borrowed from the body map, and it was the hardest text in the app to read. The warnings you least want misread are now the ones held to the standard."]},
+  {k: "Tapping a field no longer zooms the whole page",
+   s: ["On an iPhone, tapping into a text field smaller than a certain size makes Safari scale the entire page up and leave it there. Ten fields were under it, including both search boxes and the gym weights, so searching your history meant pinching back out afterwards.",
+     "Every field you type into is now large enough that it does not happen."]},
+  {k: "History opens from the keyboard",
+   s: ["A session in your history could only be opened by tapping it. There was no way in from a keyboard, and a screen reader did not announce the rows as something you could open at all \u2014 which made the main content of the tab unreachable for anyone not using a finger or a mouse.",
+     "The rows are proper buttons now. They can be tabbed to, opened with Enter or Space, and they say whether they are open."]},
   {k:"Pages you have just visited open instantly", s:["The glass on the last three pages you opened stays loaded in the background, so going back to one shows its hero and shapes already moving instead of loading them again."]},
   {k:"Glass that is ready when you are", s:["The opening loads every screen's glass while it plays, shown by a glass tube filling with liquid, so pages no longer open with an empty hero or half their shapes. The number behind the glass on History, Workout and Research is drawn at your screen's full sharpness, and shapes keep turning instead of stopping after a couple of seconds."]},
   {k:"Glass that moves straight away", s:["The moving glass shapes are kept on your phone after the first time, so they start turning as soon as you open a page instead of waiting to download again. A shape that fails to load tries again, and in Low Power Mode a tap starts them moving."]},
@@ -73780,7 +73891,7 @@ function openCycleReviewSimple(r){
 
    They share the app's ground now, with a single wash of the accent behind the figure.
    What distinguishes one slide from the next is the number on it. */
-const WR_BG = "radial-gradient(120% 62% at 50% -6%, rgba(201,138,75,.20), rgba(201,138,75,.05) 44%, transparent 72%), var(--bg)";
+const WR_BG = "radial-gradient(120% 62% at 50% -6%, rgba(var(--acc-rgb),.20), rgba(var(--acc-rgb),.05) 44%, transparent 72%), var(--bg)";
 
 function wrCountUp(el, target, dur){
   if(!el) return;
@@ -77289,7 +77400,8 @@ function patchCardHTML(){
       + "then apply it. Everything it does can be taken back.")
     + sdSec("Paste a patch")
     + sdGroup(`<div class="sd-item">
-        <textarea id="ptIn" aria-label="Plan change to apply" class="sd-ta" rows="6" spellcheck="false"
+        <textarea id="ptIn" class="sd-ta" rows="6" spellcheck="false"
+          aria-label="Patch to apply, as JSON"
           placeholder='{"e26patch": 1, "note": "why", "ops": [ ... ]}'>${esc(PATCH_TEXT)}</textarea>
         <div class="btn-row" style="margin:10px 0 0">
           <button class="btn small" id="ptCheck" style="flex:1">Preview</button>
