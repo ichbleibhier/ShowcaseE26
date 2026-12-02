@@ -123,6 +123,13 @@ console.log("4 - SETTINGS IS ONE TAP FROM TODAY, AND INTACT");
      gear && gear.hitW >= 44 && gear.hitH >= 44,
      gear && (gear.w + "x" + gear.h + " visual, " + gear.hitW + "x" + gear.hitH + " target"));
   await p.click('#todaySettings');
+  /* ONE TAP, NOT ONE TAP WITHIN ZERO MILLISECONDS. This read TAB straight after the
+     click and, in a loaded suite, read it before the handler had run: the spec reported
+     Settings had not opened when it was about to. The claim here is that the gear is one
+     tap from Today, so the tap is given a moment to land and the assertions below are
+     unchanged - an empty shell or a missing way back still fails. */
+  await p.waitForFunction(()=> typeof TAB !== 'undefined' && TAB === 'sync', null, {timeout: 5000})
+    .catch(()=>{});
   const after = await ev(()=> ({tab: TAB, h1: (document.querySelector('h1')||{}).textContent,
                                 cards: document.querySelectorAll('.card, .set-row').length,
                                 back: !!document.querySelector('#setToToday')}));
