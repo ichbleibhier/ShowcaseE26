@@ -106,7 +106,22 @@ console.log("3 - RESEARCH IS A REAL DESTINATION");
 
 console.log("4 - SETTINGS IS ONE TAP FROM TODAY, AND INTACT");
 {
-  await ev(()=> goTab("today"));
+  /* TODAY, WITH NOTHING OVER IT. This spec starts on a cleared device, so once the
+     opening finishes the app does what it should for a new account and puts the plan
+     importer up: body.ai-open, #app empty, no gear to tap. The section used to run in
+     the gap before any of that appeared and passed because it got there first; in a
+     loaded suite it did not, and the spec reported that Settings would not open from
+     Today when Today was not on screen at all. The importer is closed the way the app
+     closes it, and the gear is waited for rather than assumed. */
+  await ev(()=> {
+    try{ closeAIImport(); }catch(e){}
+    try{ OB = null; }catch(e){}
+    try{ PF = null; }catch(e){}
+    ['preflight','aiFull'].forEach(id=>{ const el = document.getElementById(id); if(el) el.remove(); });
+    document.body.classList.remove('ai-open','onboarding','pfl-open');
+    goTab("today");
+  });
+  await p.waitForSelector('#todaySettings', {timeout: 20000});
   const gear = await ev(()=> {
     const b = document.querySelector('#todaySettings');
     if(!b) return null;
