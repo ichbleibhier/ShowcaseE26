@@ -10,4 +10,5 @@ ad-kit/screens/
 ad-kit/.parity/
 ad-kit/ad-kit.zip
 /ad-kit.zip
-/zi[A-Za-z0-9]*        # zip's temp archive while it writes
+# zip writes its archive under a temporary name and renames it at the end
+/zi[A-Za-z0-9]*
