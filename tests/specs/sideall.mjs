@@ -169,8 +169,13 @@ console.log("\n3 - AND THE DECLARED EXCEPTIONS ARE WHAT THEY CLAIM TO BE");
      ratchet is here to prevent, so it is tested rather than trusted.
 
      The side-flip handler remains the only hand-written side in the LOGGER. */
-  ck("the hand-written sides are the flip handler and the patch op, and nothing else",
-     (kinds.write || []).length === 7, String((kinds.write || []).length));
+  /* RAISED FROM 7 TO 10 for Swap sides (data-pairswap): the one-tap fix for a pair
+     logged on the wrong side, live or in the session editor. It writes nothing new — it
+     exchanges the two side objects the adapter already reads, whole — and redesign6.mjs
+     swaps one and asserts the app reads the result back as a pair with the numbers on
+     the other side. */
+  ck("the hand-written sides are the flip handler, the patch op and Swap sides, and nothing else",
+     (kinds.write || []).length === 10, String((kinds.write || []).length));
   /* This was pinned at exactly one while the report and CSV still numbered rows by set.
      That table now reads through the adapter, so the allowance is gone: any new tracked
      gap has to be argued for by changing this line. */

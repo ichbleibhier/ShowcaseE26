@@ -2429,6 +2429,10 @@ button.side-chip.sc-set::after{
   border-radius:0 10px 10px 0;padding:3px 6px 5px;margin:2px 0}
 .pair-head{display:flex;align-items:center;gap:8px;min-height:46px}
 .pair-head .idx-btn{min-width:28px;min-height:44px;color:var(--acc)}
+.pr-order{font-size:14px;font-weight:600;color:var(--text)}
+.pair-swap{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card2);
+  color:var(--dim);font:500 13px var(--sans);cursor:pointer;white-space:nowrap}
+.pair-swap:active{color:var(--text)}
 .pair-load{display:inline-flex;align-items:center;gap:5px}
 .pair-load input{width:72px;min-height:44px;padding:11px 6px;border-radius:var(--r);
   border:1px solid var(--line);background:var(--card2);color:var(--text);
@@ -52624,6 +52628,18 @@ function bind(){
   /* TAP A PAIR TO OPEN IT, TAP IT AGAIN TO CLOSE. Exactly one is open, so opening one
      closes whatever was open before — the whole point is that the screen shows one set
      being worked on and a list of what is done. */
+  document.querySelectorAll("[data-pairswap]").forEach(b=> b.onclick = ()=>{
+    const [ei, si] = b.dataset.pairswap.split(":").map(x=> parseInt(x, 10));
+    const sess = rowSess(b);
+    const en = sess && (sess.entries || [])[ei];
+    const st = en && (en.sets || [])[si];
+    if(!st || !st.sides) return;                               // sides:shape
+    const l = st.sides.L, r = st.sides.R;                      // sides:write
+    if(r) st.sides.L = r; else delete st.sides.L;              // sides:write
+    if(l) st.sides.R = l; else delete st.sides.R;              // sides:write
+    if(sess !== S.active) setEditSaved(sess); else { save(); render(); }
+    toast("Set " + (si + 1) + ": left and right swapped", "good");
+  });
   document.querySelectorAll("[data-pairopen]").forEach(b=> b.onclick = ()=>{
     const [ei, si] = b.dataset.pairopen.split(":").map(x=> parseInt(x, 10));
     const sess = rowSess(b);
@@ -72861,12 +72877,15 @@ function pairIsOpen(en, ei, si, ctx){
   const sess = (ctx && ctx.sess) || S.active;
   const key = pairKey(sess, ei, si);
   if(PAIR_OPEN === key) return true;
-  if(PAIR_OPEN) return false;
-  /* Nothing explicitly open: the live session opens the set you are on, and a session
-     being edited opens nothing at all. */
-  if(sess !== S.active) return false;
-  const lv = sessionLiveSet();
-  return lv.ei === entryIndexOf(en, sess) && lv.si === si;
+  /* AN OPEN PAIR IS PER EXERCISE, NOT PER SESSION. Only the session's live set used to
+     open, so every one-limb movement below the first showed closed "L – R –" lines with
+     nowhere to type and nothing saying which side goes next. Now each one opens its own
+     next set, and tapping a pair overrides that for its exercise only. */
+  const mine = String((sess && sess.id) || "live") + ":" + ei + ":";
+  if(PAIR_OPEN && PAIR_OPEN.indexOf(mine) === 0) return false;
+  if(sess !== S.active) return false;           // a session being edited opens what you tap
+  const next = (en.sets || []).findIndex((st, i)=> !pairFacts(en, i).allDone);
+  return si === next;
 }
 function pairSummaryHTML(en, ei, si, ctx){
   const f = pairFacts(en, si);
@@ -72909,11 +72928,17 @@ function pairOpenHTML(en, ei, si, last, ctx){
             with it: there would be nowhere to type the day the right arm wants a heavier
             dumbbell, which is exactly what a per-side movement is for. The two boxes sit
             in the side lines and cost no extra height. */""}
-      <span class="pr-u" style="flex:1">${esc(u)} per side</span>
-      <button type="button" class="wu-btn${warmOn ? " on" : ""}${warmSaid ? " said" : ""}"
-        data-setwarm="${ei}:${si}" aria-pressed="${warmOn}"
-        aria-label="${warmOn ? "This set is a warm-up" : "Mark set " + (si + 1) + " as a warm-up"}"
-        title="Warm-ups do not count toward your volume">W</button>
+      <span class="pr-order" style="flex:1">${/* WHICH SIDE GOES, IN WORDS, in the order
+            they are done: the chip on each row is one letter, and "L" alone does not say
+            "start here". */ (()=>{
+            const say = sd=> sideFull(en.altStyle || "side", sd, en.name).toLowerCase();
+            if(sides.length < 2) return esc(say(sides[0] || "L").replace(/^./, c=> c.toUpperCase()));
+            return esc(say(sides[0]).replace(/^./, c=> c.toUpperCase()) + " first, then " + say(sides[1]).replace(/ (arm|leg|side)$/, ""));
+          })()}${warmOn ? ` <span class="pr-warm">\u00b7 warm-up</span>` : ""}</span>
+      ${/* SWAP SIDES: for the set logged on the wrong side. Moves the left numbers to the
+            right and back, live or afterwards in the session editor. */""}
+      <button type="button" class="pair-swap" data-pairswap="${ei}:${si}"
+        aria-label="Swap left and right for set ${si + 1}" title="Logged on the wrong side? Swap them">\u21c4 Swap sides</button>
       <button class="chk pair-chk${f.allDone ? " on" : ""}${f.ready ? "" : " not-ready"}"
         data-pairdone="${ei}:${si}" aria-label="Mark set ${si + 1} done, both sides"
         >${ICON.check}</button>
@@ -73020,25 +73045,10 @@ function setRowHTML(en, ei, si, last, idxLabel, side, ctx){
       const has = !!(st.noteCode || st.unote);
       return `<button type="button" class="idx-btn${has ? " has-note" : ""}" data-setnote="${ei2}:${si}"
         aria-label="Note on set ${idx}" title="${has ? "Edit this set's note" : "Add a note to this set"}">${idx}</button>`;
-    })()}${sideChip(en, si, side)}${P ? "" : (()=>{
-      /* A1: THE WARM-UP TOGGLE, where the set already says which set it is.
-
-         Detection gets the ordinary ramp right on its own, so this is for the cases
-         arithmetic cannot see: a light set that was real work, or a heavy single that
-         was not. One tap, and it lives in the index cell, which already stacks the
-         number over the side chip and had room for a third thing. */
-      const ei3 = entryIndexOf(en, rowSessN);
-      if(ei3 < 0) return "";
-      const on = setIsWarmup(en, si);
-      const said = typeof st.warmup === "boolean";
-      return `<button type="button" class="wu-btn${on ? " on" : ""}${said ? " said" : ""}"
-        data-setwarm="${ei3}:${si}" aria-pressed="${on}"
-        aria-label="${on ? "This set is a warm-up \u2014 tap to count it as working"
-                        : "Mark set " + idx + " as a warm-up"}"
-        title="${on ? (said ? "You marked this a warm-up" : "Detected as a warm-up")
-                    : "Mark as a warm-up"} \u2014 warm-ups do not count toward your volume"
-        >W</button>`;
-    })()}</span>
+    })()}${sideChip(en, si, side)}${/* The W warm-up toggle is gone (it read as a
+       mystery letter, and "tap W and this set stops counting" was not something anybody
+       expected a set number's neighbour to do). Warm-ups are still worked out from the
+       ramp and shown; a row that is one is marked by its own styling. */""}</span>
     ${P && P.sharedLoad ? "" : (()=>{
       const bwB = bwBoxOn(en);
       const ph = planLoadPh(en, last, si);

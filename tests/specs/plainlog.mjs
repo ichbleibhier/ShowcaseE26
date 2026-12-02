@@ -84,21 +84,17 @@ console.log("\n3 - THE REST SCREEN IS A PANEL, NOT A DIAL");
   ck("and so is I'm ready", r.ready, String(r.ready));
 }
 
-console.log("\n4 - THE WARM-UP LETTER SAYS WHAT IT MEANS WHEN YOU TAP IT");
+console.log("\n4 - THERE IS NO W WARM-UP TOGGLE ON A SET ROW ANY MORE");
 {
+  /* Removed on request: a lone "W" beside the set number, which made a set stop counting
+     when tapped, was not something anybody expected. Warm-ups are still detected. */
   const r = await p.evaluate(()=>{
     hideRestUI(); S.active.restTimer=null; render();
-    const w = document.querySelector("[data-setwarm]");
-    if(!w) return {none:true};
-    const label = w.getAttribute("aria-label") || "";
-    w.click();
-    const t = (document.querySelector("#toasts")||{}).innerText || "";
-    return {label, toast: t, on: setIsWarmup(S.active.entries[0], 0)};
+    return {btn: document.querySelectorAll("#app [data-setwarm], #app .wu-btn").length,
+            rows: document.querySelectorAll("#app .set").length};
   });
-  console.log("   ", JSON.stringify(r));
-  ck("the button says what it is to a screen reader", /warm-up/i.test(r.label), r.label);
-  ck("and tapping it says what it just did", /warm-up|working set/i.test(r.toast), r.toast);
-  ck("naming the consequence, not the jargon", /volume|grade|working set/i.test(r.toast), r.toast);
+  ck("CONTROL: set rows are on screen", r.rows > 0, r.rows);
+  ck("and none of them carries a W toggle", r.btn === 0, r.btn);
 }
 
 console.log(errs.length ? ("PAGE ERRORS: "+errs.join(" | ")) : "no page errors");

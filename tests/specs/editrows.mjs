@@ -98,7 +98,7 @@ ck("the per-side movement has TWO rows for its one set", d1.latRows === 2, d1.la
 ck("left first, then right", d1.sides.join(",") === "L,R", d1.sides.join(","));
 ck("each row carries its own side chip", /L/.test(d1.chips) && /R/.test(d1.chips), d1.chips);
 ck("the weight, reps, RPE and tick are all there", d1.hasWeight && d1.hasReps && d1.hasRpe && d1.hasCheck);
-ck("so is the warm-up mark, which the old editor had no idea about", d1.hasWarm);
+ck("and there is no W warm-up toggle (removed from set rows)", !d1.hasWarm);
 ck("and the column headings", d1.labels);
 
 console.log("\n2. typing into a side writes to that side, in this session");
