@@ -36326,7 +36326,11 @@ function prefsScreenHTML(){
 
   h += sdSec("Reading");
   h += sdGroup(sdItem("Text size", "",
-      sdSeg([{v:"auto", t:"Phone"}, {v:"1", t:"Aa"}, {v:"1.15", t:"Aa+"}, {v:"1.3", t:"Aa++"}, {v:"1.5", t:"Aa+++"}],
+      sdSeg([{v:"auto", t:"Phone", d:"Follows your phone\u2019s Text Size."},
+             {v:"1", t:"Default", d:"As designed."},
+             {v:"1.15", t:"Large", d:"About 15% bigger."},
+             {v:"1.3", t:"Larger", d:"About 30% bigger."},
+             {v:"1.5", t:"Largest", d:"About 50% bigger."}],
             "data-preftextsize", String(p.textSize || "auto")),
       String(p.textSize || "auto") === "auto"
         ? "Follows your phone\u2019s own text size (on an iPhone: Settings \u203a Display & Brightness \u203a Text Size). Pick a size here to set it outright."
