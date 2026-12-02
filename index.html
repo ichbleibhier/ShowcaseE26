@@ -1396,6 +1396,13 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   background var(--t-fast) ease}
 .rs-chip.on{color:var(--bg);background:var(--acc);border-color:var(--acc)}
 .rs-chip:active{transform:scale(.97)}
+.rs-more > summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;
+  color:var(--dim);font-size:15px}
+.rs-more > summary::-webkit-details-marker{display:none}
+.rs-more > summary::after{content:"\203a";transition:transform var(--t-fast)}
+.rs-more[open] > summary::after{transform:rotate(90deg)}
+.rs-more > summary b{color:var(--text);font-weight:600}
+.rs-more .rs-chips{flex-wrap:wrap;overflow:visible}
 .rs-clear{background:none;border:0;color:var(--dim);font-size:var(--fs-3);cursor:pointer;
   padding:6px 2px;min-height:36px;text-decoration:underline}
 [data-dg-screen="research"] .rs-frow{gap:10px;margin-bottom:8px}
@@ -1403,7 +1410,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   text-transform:lowercase;color:var(--e26-ink-2);width:46px}
 [data-dg-screen="research"] .rs-chip{font:500 14px var(--e26-font);letter-spacing:0;
   text-transform:lowercase;
-  border-radius:var(--e26-radius-pill);padding:8px 16px;min-height:38px;
+  border-radius:var(--e26-radius-pill);padding:8px 16px;min-height:44px;
   background:var(--e26-card);border:1px solid var(--e26-card-line);color:var(--e26-ink-2)}
 [data-dg-screen="research"] .rs-chip.on{background:var(--e26-ink);color:var(--e26-bg);
   border-color:transparent}
@@ -48953,6 +48960,7 @@ function researchBookmarkGlyph(){
 }
 
 /* ---------- filters ---------- */
+var RS_MORE_OPEN = false;
 function researchChipsHTML(){
   const f = researchState().filters;
   const row = (label, items, sel, attr, multi)=> `
@@ -48965,10 +48973,19 @@ function researchChipsHTML(){
       }).join("")}</div>
     </div>`;
   const any = f.topics.length || f.types.length || (f.recency && f.recency !== "latest");
+  /* ONE ROW SHOWING, TWO FOLDED (redesign phase 4). Three sideways-scrolling rows cut
+     "systematic review" and "past 3 months" off at the edge and put the first paper below
+     the fold. Topic is the filter people use; Type and When fold under "More filters",
+     where they wrap instead of scrolling, and the fold says how many are on. It stays
+     open while you are using it. */
+  const more = f.types.length + ((f.recency && f.recency !== "latest") ? 1 : 0);
   return `<div class="rs-filters">
     ${row("Topic", RESEARCH_TOPICS, f.topics, "data-rstopic", true)}
-    ${row("Type", RESEARCH_TYPES, f.types, "data-rstype", true)}
-    ${row("When", RESEARCH_RECENCY, f.recency, "data-rsrec", false)}
+    <details class="rs-more"${more || RS_MORE_OPEN ? " open" : ""} ontoggle="RS_MORE_OPEN=this.open">
+      <summary>More filters${more ? ` <b class="num">${more} on</b>` : ""}</summary>
+      ${row("Type", RESEARCH_TYPES, f.types, "data-rstype", true)}
+      ${row("When", RESEARCH_RECENCY, f.recency, "data-rsrec", false)}
+    </details>
     ${any ? `<button type="button" class="rs-clear" id="rsClear">Clear all</button>` : ""}
   </div>`;
 }
