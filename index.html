@@ -36324,6 +36324,13 @@ function prefsScreenHTML(){
         ], "data-prefrestalert", na),
         alertSay));
 
+  h += sdSec("Reading");
+  h += sdGroup(sdItem("Text size", "",
+      sdSeg([{v:"auto", t:"Phone"}, {v:"1", t:"Aa"}, {v:"1.15", t:"Aa+"}, {v:"1.3", t:"Aa++"}, {v:"1.5", t:"Aa+++"}],
+            "data-preftextsize", String(p.textSize || "auto")),
+      String(p.textSize || "auto") === "auto"
+        ? "Follows your phone\u2019s own text size (on an iPhone: Settings \u203a Display & Brightness \u203a Text Size). Pick a size here to set it outright."
+        : "Set here, whatever the phone says. <b>Phone</b> follows the phone\u2019s own text size instead."));
   h += sdSec("What you hear and feel");
   h += sdGroup(
       sdTog("Sound",
@@ -37252,7 +37259,60 @@ function replayIntro(){
 function syncTabGlass(instant, artWidth){
   try{ glassSync(instant, artWidth); }catch(err){ console.error("Element 26: the glass layer threw", err); }
 }
+/* =====================================================================
+   TEXT SIZE THAT FOLLOWS THE PHONE
+
+   Every size in this app is in CSS pixels, which iOS's Text Size setting does not
+   touch: only the system's own -apple-system-body font follows it (17pt at the default,
+   larger as the setting goes up). So the app reads that font's size and scales itself by
+   the ratio, using `zoom`, which re-lays the page out the way browser zoom does rather
+   than magnifying it: lines rewrap, nothing runs off the side.
+
+   Settings › The workout screen › Text size can follow the phone (the default) or set a
+   size outright, which is also how it works on Android and on a computer, where nothing
+   publishes a text-size setting to a web page. Capped at 1.6: past that a 390pt phone
+   is narrower than a 240pt one and controls stop fitting side by side. */
+const TEXT_SIZES = {auto: null, "1": 1, "1.15": 1.15, "1.3": 1.3, "1.5": 1.5};
+function textScaleNow(){
+  const pref = String((trainPrefs() || {}).textSize || "auto");
+  if(pref !== "auto" && TEXT_SIZES[pref]) return TEXT_SIZES[pref];
+  try{
+    if(!(window.CSS && CSS.supports && CSS.supports("font", "-apple-system-body"))) return 1;
+    const probe = document.createElement("span");
+    probe.style.cssText = "font:-apple-system-body;position:absolute;visibility:hidden";
+    probe.textContent = "x";
+    document.body.appendChild(probe);
+    const px = parseFloat(getComputedStyle(probe).fontSize) || 17;
+    probe.remove();
+    return Math.max(1, Math.min(1.6, px / 17));
+  }catch(e){ return 1; }
+}
+let TEXT_SCALE_AT = null;
+function applyTextScale(){
+  /* Today is one fixed screen composed around its art (the word, the glass, the brief and
+     the button placed on it), so it keeps its size; everywhere you read or type grows. */
+  const fixed = typeof TAB !== "undefined" && TAB === "today";
+  const k = fixed ? 1 : Math.round(textScaleNow() * 100) / 100;
+  if(k === TEXT_SCALE_AT) return;
+  TEXT_SCALE_AT = k;
+  const root = document.documentElement;
+  /* THE ART AND THE TAB BAR KEEP THEIR SIZE. The heroes are compositions laid out on a
+     390pt canvas, a live number under a sheet of glass, and scaled with the text they
+     cropped the number and slid the glass off it; the tab bar's six labels collided. So
+     those three are counter-zoomed back to 1, and only reading text and controls grow. */
+  let tag = document.getElementById("textScaleStyle");
+  if(!tag){ tag = document.createElement("style"); tag.id = "textScaleStyle"; document.head.appendChild(tag); }
+  if(k === 1){ root.style.removeProperty("zoom"); root.removeAttribute("data-text-scale"); tag.textContent = ""; }
+  else {
+    root.style.zoom = String(k); root.setAttribute("data-text-scale", String(k));
+    const inv = (1 / k).toFixed(4);
+    tag.textContent = "nav, #stage > .glass-layer, .dg-ghero, [data-dg-screen=\"today\"] .dg-hero, .dg-cycle{zoom:" + inv + "}";
+  }
+}
+/* iOS reports a changed Text Size the next time the page is shown. */
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ TEXT_SCALE_AT = null; try{ applyTextScale(); }catch(e){} } });
 function render(fastTab){
+  try{ applyTextScale(); }catch(e){}
   const navigating = fastTab === true;
   /* D6b — A SHARE LINK IS NOT THE APP, AND NOTHING MAY REDRAW IT INTO ONE. The viewer
      replaces the page, but the app has timers, visibility handlers and a sync that all
@@ -53564,6 +53624,11 @@ function bind(){
     render();
     if(err) toast("Reminders not turned on");
     else toast("Reminders on \u2014 the rest alert reaches a locked phone now", "good");
+  });
+  document.querySelectorAll("[data-preftextsize]").forEach(b=> b.onclick=()=>{
+    const v = b.dataset.preftextsize;
+    TEXT_SCALE_AT = null;
+    setPref("textSize", v, v === "auto" ? "Text follows your phone\u2019s size" : "Text size set");
   });
   document.querySelectorAll("[data-prefrestclock]").forEach(b=> b.onclick=()=>{
     setPref("restClock", b.dataset.prefrestclock,
