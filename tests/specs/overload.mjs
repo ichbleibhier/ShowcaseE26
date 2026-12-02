@@ -31,6 +31,9 @@ const boot = (reps, lastSets, prefs)=> p.evaluate(a=>{
   const el=document.getElementById('preflight'); if(el) el.remove(); try{PF=null}catch(e){}
   render();
   const n=document.querySelector('.ex-po');
+  /* The tip is folded under the hint line's Why? (redesign phase 3): open it, as a
+     person would, so innerText reads what is actually shown. */
+  const fold = n && n.closest('details'); if(fold) fold.open = true;
   return {tip: n ? n.innerText.replace(/\s+/g,' ').trim() : null};
 }, {reps, lastSets, prefs});
 

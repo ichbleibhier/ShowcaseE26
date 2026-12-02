@@ -587,7 +587,11 @@ console.log("\n17 - AND THE WHOLE THING THROUGH THE REAL SCREEN");
   }, FX);
   await p.waitForTimeout(150);
   const tile = await p.$('[data-setopen="patch"]');
-  ck("Plan patches is a tile in Settings", !!tile, tile ? "present" : "missing");
+  ck("Plan patches is a row in Settings", !!tile, tile ? "present" : "missing");
+  /* It lives under Advanced (redesign decision 5), which starts closed: open it the way
+     a person would, then tap the row. */
+  ck("and it is filed under Advanced", await p.evaluate(()=> !!document.querySelector('details.set-adv [data-setopen="patch"]')));
+  await p.click('details.set-adv > summary');
   await p.click('[data-setopen="patch"]');
   await p.waitForTimeout(150);
   ck("tapping it opens a box to paste into",
