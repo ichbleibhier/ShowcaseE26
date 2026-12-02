@@ -5559,6 +5559,11 @@ a{color:var(--text)}
 
    Disabled controls stay still — pressing one must not look like it worked. */
 button, summary{transition:transform var(--t-fast) var(--ease)}
+/* ONE FACE, FOR CONTROLS TOO. Browsers give buttons and fields their own system font, so
+   any control without an explicit font (the plan builder's answers, among others) was
+   set in Helvetica or Roboto beside Instrument Sans. Inheriting closes that gap; rules
+   that set a font still win. */
+button, input, select, textarea{font-family:inherit}
 button:active, summary:active{transform:scale(.99)}
 button:disabled:active, button[aria-disabled="true"]:active,
 [aria-disabled="true"] button:active{transform:none}
