@@ -98,7 +98,7 @@ export const SCREENS = [
   ], {tab: 'body', scroll: 300});` },
 
 /* -------------------------------------------------------------- 04 volume */
-/* NOT ON BODY. Weekly volume against MEV/MAV/MRV is Program's own list — .pv-r rows,
+/* NOT ON BODY. Weekly volume against MEV/MAV/MRV is the Plan tab's own list — .pv-r rows,
    each carrying the muscle, the week's sets and the floor it is measured against. */
 { id: '04-volume', title: 'Weekly volume', tab: 'program', duration: 8,
   plain: ['How much work each muscle got.', 'Too little does nothing; too much digs a hole.'],
@@ -226,10 +226,12 @@ export const SCREENS = [
      }}
   ], {tab: 'history', scroll: 0});` },
 
-/* ------------------------------------------------------------- 11 program */
+/* ------------------------------------------------------------- 11 plan */
+/* The tab is called Plan since the 2026.12.02 redesign; its key is still 'program',
+   which is why the folder and the tab value still say so. */
 /* EIGHT ANSWERS, NOT SEVEN: BUILD_QUESTIONS is goal, eat, age, days, minutes, gear,
    focus, you. buildPlan() is pure, so the preview is the real generated plan. */
-{ id: '11-program', title: 'Program', tab: 'program', duration: 9,
+{ id: '11-program', title: 'Plan', tab: 'program', duration: 9,
   plain: ['A plan built around your answers.', 'It fits your days, kit and goal.'],
   shows: 'A plan generated from the eight answers the builder asks for.',
   scenario: `
@@ -266,7 +268,7 @@ export const SCREENS = [
 
 /* Where each screen departs from the brief, surfaced in notes.md and reported back. */
 export const DEVIATIONS = {
-  '04-volume': 'The brief put weekly volume on Body. In the app it is Program\u2019s own list, each muscle against its floor, target and ceiling. The brief also expected a muscle under its floor; on this lifter none is, so the row opened is the one over its ceiling instead.',
+  '04-volume': 'The brief put weekly volume on Body. In the app it is the Plan tab\u2019s own list, each muscle against its floor, target and ceiling. The brief also expected a muscle under its floor; on this lifter none is, so the row opened is the one over its ceiling instead.',
   '06-injury': 'There is no dedicated ACWR screen. Acute-versus-chronic load is a fact row on Body, opened from "load".',
   '07-e1rm':   'There is no standalone estimated-max screen. est1RM() feeds the record book, which is where it is shown.',
   '09-glossary': 'The glossary is not a screen. term() wraps a word anywhere in the app and opens its explainer in place, so it is filmed on Body, where three terms sit in the text.',
