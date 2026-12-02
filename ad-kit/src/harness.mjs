@@ -73,13 +73,25 @@ function reseed(){ seed = 20261117; }
    and put back on every reset. Only primitives are taken: S, ACCT and the other objects
    are owned by loadFixture() and must not be restored from under it. */
 var GLOBALS = ${JSON.stringify(globals)};
+/* A GLOBAL THAT CACHES WHAT IS ALREADY ON SCREEN MUST NOT BE PUT BACK. GLASS_AT holds
+   the key of the mounted glass scene, and glassSync() returns immediately when the key
+   it is asked for matches it. Restoring it after the layer had been torn down told the
+   app the scene was still there, so nothing was mounted and Today came back with no
+   hero at all - two thirds of the screen missing, and the same t drawing two very
+   different pictures. Anything else of this kind belongs here too; the pixel check in
+   verify-steps.mjs is what finds them. */
+var NEVER_RESTORE = {GLASS_AT: 1};
 var G0 = {};
-GLOBALS.forEach(function(n){
-  try{
-    var v = eval(n);
-    if(v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') G0[n] = v;
-  }catch(e){}
-});
+function captureGlobals(){
+  G0 = {};
+  GLOBALS.forEach(function(n){
+    if(NEVER_RESTORE[n]) return;
+    try{
+      var v = eval(n);
+      if(v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') G0[n] = v;
+    }catch(e){}
+  });
+}
 function restoreGlobals(){
   Object.keys(G0).forEach(function(n){ try{ eval(n + ' = G0[n]'); }catch(e){} });
 }
@@ -91,11 +103,11 @@ function restoreGlobals(){
    eleven. Storage is photographed at install, before any step has run, and put back on
    every reset. The account and the research snapshot are in that photograph, so they
    survive it. */
-var STORE0 = (function(){
-  var o = {};
-  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); o[k] = localStorage.getItem(k); } }catch(e){}
-  return o;
-})();
+var STORE0 = {};
+function captureStorage(){
+  STORE0 = {};
+  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); STORE0[k] = localStorage.getItem(k); } }catch(e){}
+}
 function restoreStorage(){
   try{
     var keys = [];
@@ -118,12 +130,15 @@ function restoreStorage(){
    body's classes and the flags and inline styles of every identified top-level
    container. Putting that back is what lets the app's own transitions run again from
    the beginning on every seek. */
-var SHELL0 = { body: document.body.className, els: [] };
-[].slice.call(document.body.children).forEach(function(el, i){
-  if(!el.id) return;
-  SHELL0.els.push({ el: el, at: i, cls: el.className, hidden: el.hidden,
-                    style: el.getAttribute('style'), copy: el.cloneNode(true) });
-});
+var SHELL0 = { body: '', els: [] };
+function captureShell(){
+  SHELL0 = { body: document.body.className, els: [] };
+  [].slice.call(document.body.children).forEach(function(el, i){
+    if(!el.id) return;
+    SHELL0.els.push({ el: el, at: i, cls: el.className, hidden: el.hidden,
+                      style: el.getAttribute('style'), copy: el.cloneNode(true) });
+  });
+}
 function restoreShell(){
   document.body.className = SHELL0.body;
   SHELL0.els.forEach(function(r){
@@ -145,8 +160,7 @@ function restoreShell(){
 
 /* ---- the app, on the fixture ---------------------------------------------- */
 function clean(){
-  restoreStorage();
-  restoreShell();
+  if(CAPTURED){ restoreStorage(); restoreShell(); }
   var sp = document.getElementById('splash'); if(sp && SCREEN !== '12-intro') sp.remove();
   try{ OB = null; }catch(e){}
   try{ PF = null; }catch(e){}
@@ -251,10 +265,19 @@ function pinAll(t){
 var STEPS = (function(){ ${scenarioSrc} })();
 window.__adkitSteps = STEPS.map(function(s){ return {at: s.at, label: s.label}; });
 
+/* WHEN "PRISTINE" IS. All three snapshots used to be taken at install, which is after
+   the app has booted but BEFORE the fixture is loaded - so they held an empty log's
+   derived state, and restoring them put that back over the fixture every reset. In the
+   kit page the harness runs inline straight after the app's own script and little had
+   been derived yet, so it went unnoticed; driving the real app over HTTP gave boot
+   longer to finish and the screens came out with four workouts where the fixture has
+   six. Pristine means "the fixture loaded, nothing interacted with yet", so that is
+   when they are taken: at the end of the first reset. */
+var CAPTURED = false;
 function reset(){
   reseed();
   VT = 0;
-  restoreGlobals();
+  if(CAPTURED) restoreGlobals();
   clean();
   loadFixture();
   if(typeof STEPS.setup === 'function') STEPS.setup();
@@ -262,6 +285,7 @@ function reset(){
   SET_PAGE = STEPS.setPage || null;
   if(SCREEN !== '12-intro') render();
   window.scrollTo(0, STEPS.scroll || 0);
+  if(!CAPTURED){ captureGlobals(); captureStorage(); captureShell(); CAPTURED = true; }
   document.getAnimations().forEach(function(a){ a[TAG] = 0; });
   document.querySelectorAll('video').forEach(function(v){ v[TAG] = 0; });
 }
@@ -286,9 +310,15 @@ function videosSteady(){
       var vids = document.querySelectorAll('video');
       var ready = [].every.call(vids, function(v){ return v.readyState >= 1; });
       var n = vids.length;
-      same = (n === last && ready) ? same + 1 : 0;
+      /* A shape that declares a turn but has not been given its video yet is a scene
+         still settling. Counting videos alone said "steady" while a hero was still
+         loading, and on a busy machine that is how History came back on the wrong
+         frame - a fifth of the screen - in a run of twelve but never on its own. */
+      var waiting = [].slice.call(document.querySelectorAll('.glass[data-turn]'))
+        .filter(function(el){ return !el.querySelector('video'); }).length;
+      same = (n === last && ready && waiting === 0) ? same + 1 : 0;
       last = n;
-      if(same >= 3 || ++ticks > 90) return done();   // ~1.5s at worst, and only while loading
+      if(same >= 3 || ++ticks > 180) return done();  // ~3s at worst, and only while loading
       requestAnimationFrame(look);
     })();
   });
