@@ -62,21 +62,42 @@ const go = t=> p.evaluate(t=> go(t), t);
 console.log("\n1. THE FIRST VISIT BUILDS, THE SECOND RE-ATTACHES THE SAME LAYER");
 await go('history'); await p.waitForTimeout(4500);
 const first = await p.evaluate(()=>{ const L = layerNow(); window.__firstHistory = L;
-  return {kept: !!(L && L.dataset.glassKept), turning: !!(L && L.querySelector('[data-glass-hero] .glass-turn')),
-          lens: !!document.querySelector('canvas.glass-refraction')}; });
+  /* The nodes themselves, not just whether something of that shape is on screen. A
+     layer that was kept hands back THESE elements; a layer that was rebuilt hands back
+     new ones that look the same. */
+  window.__firstTurn = L && L.querySelector('[data-glass-hero] .glass-turn');
+  window.__firstLens = document.querySelector('canvas.glass-refraction');
+  return {kept: !!(L && L.dataset.glassKept), turning: !!window.__firstTurn,
+          lens: !!window.__firstLens}; });
 ck("CONTROL: the first visit is a fresh build", first.kept === false);
 ck("and its capsule is turning by the time it is left", first.turning === true);
 ck("CONTROL: with the lens on its number", first.lens === true);
 await go('today'); await p.waitForTimeout(600);
-await go('history'); await p.waitForTimeout(50);
+await go('history');
+/* WHY THIS NO LONGER SLEEPS FOR 50 ms. The claim being tested is that coming back
+   re-attaches the layer that was kept instead of building another one, and the old way
+   of putting that was "its parts are on screen 50 ms after the switch". On an idle
+   machine the lens is back in about 18 ms, so it passed; under a loaded suite it took
+   longer than the budget and the spec failed for a design that had done nothing wrong.
+   A stopwatch cannot tell a slow re-attach from a fast rebuild anyway.
+
+   Node identity can, and it does not care how loaded the machine is: the capsule and
+   the lens that come back have to be the SAME elements that were there before. A
+   rebuild would hand back new ones, and that fails however quickly it happens. The
+   wait is only to let the switch finish.
+
+   The bound below is only there so a hang cannot sit for ever; it is generous on
+   purpose, because the clock is no longer what is being measured. */
+await p.waitForFunction(()=> !!document.querySelector('canvas.glass-refraction'), null, {timeout: 5000})
+  .catch(()=>{});
 const back = await p.evaluate(()=>{ const L = layerNow();
-  const hero = L && L.querySelector('[data-glass-hero]'); window.__dbg = {hasStop: !!(window.GlassMotion), num: !!document.querySelector('#stage .dg-num'), canv: document.querySelectorAll('canvas.glass-refraction').length};
+  window.__dbg = {hasStop: !!(window.GlassMotion), num: !!document.querySelector('#stage .dg-num'), canv: document.querySelectorAll('canvas.glass-refraction').length};
   return {dbg: window.__dbg, same: L === window.__firstHistory, kept: !!(L && L.dataset.glassKept),
-          turning: !!(L && L.querySelector('[data-glass-hero] .glass-turn')),
-          lens: !!document.querySelector('canvas.glass-refraction')}; });
+          turning: L && L.querySelector('[data-glass-hero] .glass-turn') === window.__firstTurn,
+          lens: document.querySelector('canvas.glass-refraction') === window.__firstLens}; });
 ck("coming back gets the very same layer", back.same === true && back.kept === true);
-ck("with the capsule already turning, 50 ms after the switch", back.turning === true);
-ck("and the lens still on the number", back.lens === true, JSON.stringify(back.dbg));
+ck("with the very same capsule, not a rebuilt one", back.turning === true);
+ck("and the very same lens still on the number", back.lens === true, JSON.stringify(back.dbg));
 
 console.log("\n2. A CHANGED SETTING IS NOT SERVED A STALE LAYER");
 await go('today'); await p.waitForTimeout(600);
