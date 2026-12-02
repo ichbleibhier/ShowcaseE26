@@ -1714,7 +1714,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
    buildReportHTML(): what you review here is exactly what comes out of the printer, so
    any divergence between the two is a bug, not a style choice. Light ground, mono
    headings, rules instead of boxes. */
-#reportOverlay .rep-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#16161a;background:#fff;padding:26px 20px calc(40px + env(safe-area-inset-bottom));font-family:'IBM Plex Sans',Helvetica,Arial,sans-serif;line-height:1.55;font-size:var(--fs-5)}
+#reportOverlay .rep-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#16161a;background:#fff;padding:26px 20px calc(40px + env(safe-area-inset-bottom));font-family:'Instrument Sans',system-ui,-apple-system,Helvetica,Arial,sans-serif;line-height:1.55;font-size:var(--fs-5)}
 #reportOverlay .rep-scroll h1{font-family:var(--mono);font-size:var(--fs-6);font-weight:600;text-transform:none;letter-spacing:0;margin:0 0 4px;border-bottom:2.5px solid var(--acc);padding-bottom:10px;color:#16161a}
 #reportOverlay .rep-scroll h2{font-family:var(--mono);font-size:var(--fs-3);font-weight:600;text-transform:none;letter-spacing:0;margin:28px 0 7px;color:#16161a}
 #reportOverlay .rep-scroll p{margin:5px 0}
@@ -6748,7 +6748,7 @@ body.news-open{overscroll-behavior:contain}
 .bld-sum{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font-size:var(--fs-4)}
 .bld-sum span{color:var(--dim);font-size:var(--fs-3)}
 .bld-fails{margin:0 0 14px}
-.bld-day{border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;margin-bottom:9px}
+.bld-day{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:16px 18px;margin-bottom:12px}
 .bld-day-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
   margin-bottom:7px;font-size:var(--fs-5)}
 .bld-day-h .num{color:var(--dim);font-size:var(--fs-3)}
@@ -6759,13 +6759,13 @@ body.news-open{overscroll-behavior:contain}
   color:var(--acc)}
 .bld-vol-h{font-family:var(--disp);font-size:var(--fs-3);text-transform:none;letter-spacing:0;
   color:var(--dim);margin:18px 0 7px;border-bottom:1px solid var(--line);padding-bottom:5px}
-.bld-vols{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.bld-vols{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);overflow:hidden;padding:6px 6px}
 .bld-vol{display:flex;justify-content:space-between;gap:10px;padding:7px 11px;font-size:var(--fs-4);
   border-top:1px solid var(--line)}
 .bld-vol:first-child{border-top:0}
 .bld-vol .num i{font-style:normal;color:var(--faint);font-size:var(--fs-3)}
-.bld-under{background:rgba(200,80,70,.10)}
-.bld-over{background:rgba(var(--warn-rgb),.10)}
+.bld-under{background:rgba(var(--bad-rgb),.12);border-radius:12px}
+.bld-over{background:rgba(var(--warn-rgb),.10);border-radius:12px}
 .bld-notes .sub{margin:4px 0}
 .spec-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;min-height:34px}
 .spec-x{background:none;border:0;color:var(--faint);padding:6px;margin:-6px;cursor:pointer;
@@ -9256,7 +9256,7 @@ select, textarea{ font-size:max(16px, 1em) }
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.02.3";
+const APP_VERSION = "2026.12.02.4";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -50507,9 +50507,9 @@ function settingsLicensingHTML(){
           + "its copyright and permission notice travel with the work, carried rather "
           + "than linked.")
       + sdItem("Typefaces",
-          "<b>IBM Plex Sans</b> and <b>IBM Plex Mono</b> by IBM, used under the SIL Open "
-          + "Font License 1.1 and served from Google Fonts. "
-          + `<a href="https://github.com/IBM/plex" target="_blank" rel="noopener">github.com/IBM/plex</a>`)
+          "<b>Instrument Sans</b> by Rodrigo Fuenzalida and Jordan Egstad, used under the SIL "
+          + "Open Font License 1.1 and carried with the app. "
+          + `<a href="https://github.com/Instrument/instrument-sans" target="_blank" rel="noopener">github.com/Instrument/instrument-sans</a>`)
       + sdItem("Research papers",
           "The Research tab lists real papers from <b>PubMed</b>, a service of the US "
           + "National Library of Medicine, with each publisher\u2019s own title, journal, "
@@ -67340,8 +67340,13 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.02.3";
+const NEWS_FOR = "2026.12.02.4";
 const NEWS = [
+  {k:"A new finish", s:["Cards are made like the glass now: a dark pane with an edge that catches the light. Settings are a card each, two across. Muscles carry ring gauges, Plan\u2019s bars glow at the tip, and the last of the copper is gone."]},
+  {k:"Left and right, clearly", s:["Every one-limb exercise opens its next set on its own and says which side goes first. Logged a set on the wrong side? Swap sides puts the numbers right, during the workout or afterwards in History.",
+    "The W button beside a set is gone. Warm-ups are still worked out for you and labelled."]},
+  {k:"Fix anything in History", s:["Editing a session now covers when it was, how long it took and which day of your plan it was, as well as everything inside it."]},
+  {k:"Text that follows your phone", s:["On an iPhone, Element 26 now follows your Text Size setting. You can also set a size in Settings \u203a The workout screen \u203a Text size."]},
   {k:"Muscles in plain words", s:["Tap a muscle on Body and its four numbers (how tired, how recovered, injury risk, growth) are now tiles, each with a word that says whether the number is good: fresh, ready to train, low, strength rising."]},
   {k:"A shorter tour", s:["The tour is ten steps instead of thirteen. The ones that only described what the screen already says are gone."]},
   {k:"A calmer workout screen", s:["Start workout goes straight to the first question; the line of encouragement now arrives as a small note instead of a screen of its own.",
@@ -75322,20 +75327,25 @@ function buildPlanInner(){
 }
 function buildPlanHTML(){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Training Programme, ${esc(profileName())}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body{font-family:'IBM Plex Sans',Helvetica,Arial,sans-serif;color:#16161a;background:#fff;max-width:7.2in;margin:36px auto;padding:0 20px;line-height:1.55;font-size:11.5pt}
-    h1{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:16pt;font-weight:600;text-transform:uppercase;letter-spacing:.13em;margin:0 0 4px;border-bottom:2.5px solid var(--acc);padding-bottom:9px}
-    h2{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5pt;font-weight:600;text-transform:uppercase;letter-spacing:.13em;margin:26px 0 7px;color:#16161a}
+    /* THE PAPER VERSION OF THE APP'S LOOK: the same face, sentence-case headings, one
+       violet rule, and tables ruled with hairlines rather than boxed. The accent is
+       written out because a standalone document has none of the app's tokens (it used
+       var(--acc), which resolved to nothing, so the heading rule never drew). */
+    body{font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141416;background:#fff;max-width:7.2in;margin:36px auto;padding:0 20px;line-height:1.55;font-size:11pt;font-variant-numeric:tabular-nums}
+    h1{font-size:24pt;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;padding-bottom:10px;border-bottom:3px solid #B58CFF}
+    h2{font-size:13pt;font-weight:600;letter-spacing:-.01em;margin:28px 0 8px;color:#141416}
     p{margin:5px 0}
-    .meta{color:#555;font-size:10.5pt;font-style:italic}
-    .sm{color:#555;font-size:9.5pt}
-    table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:10.5pt}
-    th,td{border:1px solid #999;padding:5px 9px;text-align:left;vertical-align:top}
-    th{background:#eee;font-size:9pt;text-transform:uppercase;letter-spacing:.05em}
-    td.c{text-align:center;font-variant-numeric:tabular-nums}
+    .meta{color:#6b6b70;font-size:10.5pt}
+    table{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:10.5pt}
+    th,td{border:0;border-bottom:1px solid #e4e2ea;padding:7px 9px;text-align:left;vertical-align:top}
+    th{background:#f5f1fc;color:#4a4458;font-size:9pt;font-weight:600;border-bottom:1px solid #d9cff0}
+    td.c{text-align:center}
     tr{page-break-inside:avoid}
     h2{page-break-after:avoid}
-    hr{border:none;border-top:1px solid #bbb;margin:18px 0}
+    hr{border:none;border-top:1px solid #e4e2ea;margin:20px 0}
+    .sm{color:#6b6b70;font-size:9.5pt}
   </style></head><body>
   ${buildPlanInner()}</body></html>`;
 }
@@ -75609,30 +75619,32 @@ function buildReportInner(){
 }
 function buildReportHTML(){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Training History Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body{font-family:'IBM Plex Sans',Helvetica,Arial,sans-serif;color:#16161a;background:#fff;max-width:7.2in;margin:36px auto;padding:0 20px;line-height:1.55;font-size:11.5pt}
-    h1{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:16pt;font-weight:600;text-transform:uppercase;letter-spacing:.13em;margin:0 0 4px;border-bottom:2.5px solid var(--acc);padding-bottom:9px}
-    h2{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5pt;font-weight:600;text-transform:uppercase;letter-spacing:.13em;margin:26px 0 7px;color:#16161a}
+    /* THE PAPER VERSION OF THE APP'S LOOK: the same face, sentence-case headings, one
+       violet rule, and tables ruled with hairlines rather than boxed. The accent is
+       written out because a standalone document has none of the app's tokens (it used
+       var(--acc), which resolved to nothing, so the heading rule never drew). */
+    body{font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141416;background:#fff;max-width:7.2in;margin:36px auto;padding:0 20px;line-height:1.55;font-size:11pt;font-variant-numeric:tabular-nums}
+    h1{font-size:24pt;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;padding-bottom:10px;border-bottom:3px solid #B58CFF}
+    h2{font-size:13pt;font-weight:600;letter-spacing:-.01em;margin:28px 0 8px;color:#141416}
     p{margin:5px 0}
-    .meta{color:#555;font-size:10.5pt;font-style:italic}
-    table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:10.5pt}
-    th,td{border:1px solid #999;padding:5px 9px;text-align:left;vertical-align:top}
-    th{background:#eee;font-size:9pt;text-transform:uppercase;letter-spacing:.05em}
-    td.c{text-align:center;font-variant-numeric:tabular-nums}
-    .sstag{display:inline-block;background:var(--acc);color:#fff;border-radius:var(--r-xs);padding:0 5px;
-      font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9pt;font-weight:600;vertical-align:1px}
-    /* The Set column now carries words as well as a number — "drop set", "cluster 2" —
-       and left to size itself it broke every one of them across two lines. Targeted by
-       CLASS, not by nth-child: only the first row of each exercise carries the rowspanned
-       name cell, so the set cell is the second child on that row and the first on every
-       row after it. Counting positions styled half the column. */
-    .setcell,.restcell{white-space:nowrap}
-    tr.subrow td{background:#f6f6f4;color:#444;border-top:1px dotted #bbb}
-    .legend{border-left:3px solid var(--acc);background:#faf7f3;padding:7px 12px;margin:8px 0 4px}
-    .legend p{margin:3px 0;font-size:10pt;color:#333}
+    .meta{color:#6b6b70;font-size:10.5pt}
+    table{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:10.5pt}
+    th,td{border:0;border-bottom:1px solid #e4e2ea;padding:7px 9px;text-align:left;vertical-align:top}
+    th{background:#f5f1fc;color:#4a4458;font-size:9pt;font-weight:600;border-bottom:1px solid #d9cff0}
+    td.c{text-align:center}
     tr{page-break-inside:avoid}
-    hr{border:none;border-top:1px solid #bbb;margin:18px 0}
-    .planchg{border-left:3px solid #111;background:#f4f2ee;padding:9px 14px;margin:20px 0;font-size:11pt;page-break-inside:avoid}
+    h2{page-break-after:avoid}
+    hr{border:none;border-top:1px solid #e4e2ea;margin:20px 0}
+    .sstag{display:inline-block;background:#B58CFF;color:#fff;border-radius:999px;padding:0 7px;font-size:8.5pt;font-weight:600;vertical-align:1px}
+    /* The Set column carries words as well as a number ("drop set", "cluster 2"); kept
+       on one line. Targeted by class: only an exercise's first row has the name cell. */
+    .setcell,.restcell{white-space:nowrap}
+    tr.subrow td{background:#fbfaff;color:#4a4458;border-bottom:1px dotted #e4e2ea}
+    .legend{border-radius:10px;background:#f5f1fc;padding:9px 14px;margin:10px 0 6px}
+    .legend p{margin:3px 0;font-size:10pt;color:#333}
+    .planchg{border-radius:10px;background:#f5f1fc;padding:10px 14px;margin:20px 0;font-size:10.5pt;page-break-inside:avoid}
     .planchg ul{margin:5px 0 0;padding-left:18px}
     .planchg li{margin:2px 0}
   </style></head><body>

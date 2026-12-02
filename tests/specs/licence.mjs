@@ -79,12 +79,12 @@ console.log("\n4 - AND IT SAYS WHAT ELSE IS SOMEBODY ELSE'S");
   const r = await p.evaluate(()=>{
     TAB="sync"; SET_PAGE="legal"; render();
     const t = document.body.textContent || "";
-    return {fonts: /IBM Plex/.test(t), ofl: /Open Font License/.test(t),
+    return {fonts: /Instrument Sans/.test(t), ofl: /Open Font License/.test(t),
             pubmed: /PubMed/.test(t), noRepub: /No abstract is republished/.test(t),
             own: /Element 26's own work/.test(t)};
   });
   console.log("   ", JSON.stringify(r));
-  ck("the typefaces are credited", r.fonts && r.ofl, "plex:"+r.fonts+" ofl:"+r.ofl);
+  ck("the typefaces are credited", r.fonts && r.ofl, "instrument:"+r.fonts+" ofl:"+r.ofl);
   ck("the papers' source is named", r.pubmed, String(r.pubmed));
   ck("with what is NOT republished said plainly", r.noRepub, String(r.noRepub));
   ck("and what is the app's own is separated from it", r.own, String(r.own));
