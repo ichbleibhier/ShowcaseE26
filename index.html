@@ -4301,7 +4301,11 @@ nav{
      Changed here, in the tab bar's own section, rather than overridden from the
      redesign's: cssdupe will not allow a second section to redefine these and it is
      right — this is the bar changing, not something else reaching in to restyle it. */
-  position:fixed;left:16px;right:16px;height:64px;box-sizing:border-box;
+  /* AS WIDE AS THE APP, NOT THE WINDOW (redesign phase 5). The content is a 600px
+     column; on a desktop the bar ran 1,400px across under it, with five tabs spread so
+     far apart that they stopped reading as one control. max() keeps the 16px inset on a
+     phone and caps the bar at the column (minus that inset) everywhere wider. */
+  position:fixed;left:max(16px, calc(50% - 284px));right:max(16px, calc(50% - 284px));height:64px;box-sizing:border-box;
   border-radius:32px;background:rgba(255,255,255,.07);
   border:1px solid rgba(255,255,255,.16);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
