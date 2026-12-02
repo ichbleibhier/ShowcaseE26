@@ -40,14 +40,35 @@ const look = ()=> p.evaluate(()=>{
   return {col: !!col, head: h ? h.textContent.trim().slice(0, 30) : null,
     headFont: h ? cs(h).fontFamily : "", headCase: h ? cs(h).textTransform : "",
     go: go ? go.textContent.trim() : null, goBg: go ? cs(go).backgroundColor : "",
+    goImg: go ? cs(go).backgroundImage : "", goClip: go ? cs(go).backgroundClip : "",
+    goBorder: go ? cs(go).borderTopWidth : "",
     goCase: go ? cs(go).textTransform : "", goArrow: go ? cs(go, '::after') && getComputedStyle(go, '::after').width : ""};
 });
 const CREAM = "rgb(233, 230, 225)";
+/* WHY THIS NO LONGER READS backgroundColor. The pill is painted as two layers -
+   linear-gradient(ink,ink) clipped to padding-box for the cream fill, and var(--prism)
+   clipped to border-box for the light-split rim, behind a 2px transparent border. A
+   background built that way leaves backgroundColor at rgba(0,0,0,0), so the old
+   assertion "the fill is cream" read the one property that cannot see the fill, and
+   called the finished button broken. It is the paint that is checked now: a cream
+   gradient first, the prism second, and the two clips that put each where it belongs. */
+const prismStops = ["rgb(255, 79, 79)", "rgb(255, 177, 59)", "rgb(255, 232, 107)",
+                    "rgb(95, 224, 255)", "rgb(111, 125, 255)", "rgb(200, 107, 255)"];
+const isPill = r =>
+     r.goImg.startsWith("linear-gradient(" + CREAM + ", " + CREAM + ")")
+  && prismStops.every(c => r.goImg.includes(c))
+  && r.goClip === "padding-box, border-box"
+  && r.goBorder === "2px"
+  && r.goCase === "none"
+  && r.goArrow === "40px";
 const checkScreen = async name=>{
   const r = await look();
   ck(name + ": drawn inside a data-dg-first column", r.col);
   ck(name + ": heading in Instrument Sans, not capitals", /Instrument Sans/.test(r.headFont) && r.headCase === "none", r.head + " / " + r.headFont.split(",")[0] + " / " + r.headCase);
-  ck(name + ": main action is the cream pill with the arrow disc", r.goBg === CREAM && r.goCase === "none" && r.goArrow === "40px", r.go + " / " + r.goBg + " / " + r.goArrow);
+  ck(name + ": main action is the cream pill, prism rim, arrow disc", isPill(r),
+     r.go + " / fill " + (r.goImg.startsWith("linear-gradient(" + CREAM) ? "cream" : r.goImg.slice(0, 28)) +
+     " / rim " + (prismStops.every(c => r.goImg.includes(c)) ? "prism" : "MISSING") +
+     " / " + r.goArrow);
 };
 
 console.log("\n1. EVERY FIRST-LAUNCH SCREEN IS IN DARK GLASS");
@@ -69,6 +90,24 @@ for(const [i, st] of [[0, "plan"], [1, "where"], [2, "weight"]]){
   }, i);
   await checkScreen("setup " + st);
 }
+
+/* THE CHECK MUST BE ABLE TO FAIL. The pill is now judged on a painted background
+   rather than one property, so the control damages exactly that: the same button, with
+   its background taken away, must stop passing. Without this the assertion could be
+   satisfied by a string that is always there. */
+const damaged = await p.evaluate(()=>{
+  const go = document.querySelector('#app [data-dg-first] .btn.dgf-go, #aiFull:not([hidden]) .btn.dgf-go');
+  if(!go) return null;
+  const before = go.getAttribute('style');
+  go.style.background = 'none';
+  const cs = getComputedStyle(go);
+  const out = {goImg: cs.backgroundImage, goClip: cs.backgroundClip, goBorder: cs.borderTopWidth,
+    goCase: cs.textTransform, goArrow: getComputedStyle(go, '::after').width};
+  if(before === null) go.removeAttribute('style'); else go.setAttribute('style', before);
+  return out;
+});
+ck("CONTROL: the same pill with its background removed fails the check",
+   damaged !== null && !isPill(damaged), damaged && damaged.goImg);
 
 const ctl = await p.evaluate(()=>{
   const btn = document.createElement('button');

@@ -123,15 +123,56 @@ ck("Today, a fixed composition, keeps its size", tz.todayZ === "1", tz.todayZ);
 ck("Settings offers the five text sizes", tz.ctl === 5, tz.ctl);
 
 console.log("\n4. SETTINGS ARE CARDS; THE SUPERSET HAS THE SAME MENU; NO COPPER");
+/* WHAT THIS SECTION USED TO EXPECT, AND WHY IT WAS WRONG. It asked for the element
+   cells - 6px radius, three across, a periodic-table row. Those were shown to the owner
+   and rejected: the two-letter symbols ("Tr", "Ws") were not something anyone could
+   read, and the icon discs that replaced them were rejected too. What shipped is two
+   across, 12px, each card carrying a plain line icon, the full name and the current
+   value. The test was describing a design that was turned down.
+
+   The flatness check also has to be written differently. --slab paints its one colour
+   as linear-gradient(base, base) so it can clip the hairline to border-box, so "the
+   background mentions a gradient" is true of a deliberately flat cell and would stay
+   true of the glowing slab that was rejected. The two stops are compared instead: equal
+   means flat. */
 const ui = await p.evaluate(()=>{
   boot(); TAB = 'sync'; SET_PAGE = null; render();
   const rows = [...document.querySelectorAll('#app .set-row')];
   const r0 = rows[0] && getComputedStyle(rows[0]);
   const grid = getComputedStyle(document.querySelector('#app .set-list')).gridTemplateColumns.split(" ").length;
-  return {rows: rows.length, radius: r0 && r0.borderTopLeftRadius, bg: r0 && r0.backgroundImage.indexOf("gradient") > -1, grid};
+  const parts = r => !!(r.querySelector('.set-row-i') && r.querySelector('.set-row-n') && r.querySelector('.set-row-v'));
+  /* the first layer of the fill, as "linear-gradient(A, B)" */
+  const stops = (r0 ? r0.backgroundImage : "").match(/^linear-gradient\((rgba?\([^)]*\)), (rgba?\([^)]*\))\)/);
+  return {rows: rows.length, radius: r0 && r0.borderTopLeftRadius, grid,
+    allParts: rows.length > 0 && rows.every(parts),
+    withoutParts: rows.filter(r => !parts(r)).length,
+    flat: !!stops && stops[1] === stops[2], fill: stops ? stops[1] : (r0 && r0.backgroundImage.slice(0, 30)),
+    symbols: document.querySelectorAll('#app .set-row-sym').length};
 });
-ck("every setting is its own element cell", ui.rows >= 12 && ui.radius === "6px" && ui.bg, JSON.stringify(ui));
-ck("three across, like a row of the periodic table", ui.grid === 3, ui.grid);
+ck("every setting is a card with an icon, its name and its value", ui.rows >= 12 && ui.allParts,
+   ui.rows + " cards, " + ui.withoutParts + " missing a part");
+ck("the cards are 12px and flat, not the rejected glowing slab", ui.radius === "12px" && ui.flat,
+   ui.radius + " / " + ui.fill);
+ck("the rejected element symbols are gone", ui.symbols === 0, ui.symbols);
+ck("two across", ui.grid === 2, ui.grid);
+
+/* THE CHECK MUST BE ABLE TO FAIL. Take the value off one card and the parts check has
+   to notice; without this it would pass on any page that happened to have .set-row at
+   all, which is how the expectation above survived a design being rejected. */
+const dmg = await p.evaluate(()=>{
+  const row = document.querySelector('#app .set-row');
+  const v = row && row.querySelector('.set-row-v');
+  if(!v) return null;
+  const parent = v.parentNode, next = v.nextSibling;
+  v.remove();
+  const rows = [...document.querySelectorAll('#app .set-row')];
+  const parts = r => !!(r.querySelector('.set-row-i') && r.querySelector('.set-row-n') && r.querySelector('.set-row-v'));
+  const stillAll = rows.every(parts);
+  parent.insertBefore(v, next);
+  return {stillAll, restored: !!row.querySelector('.set-row-v')};
+});
+ck("CONTROL: a card missing its value fails the check", dmg !== null && dmg.stillAll === false && dmg.restored,
+   dmg && JSON.stringify(dmg));
 const sup = /<details class="ex-more ss-hdr-ctl">/.test(SRC) && !/<span class="icon-btns ex-ctl ss-hdr-ctl">/.test(SRC);
 ck("the superset header uses the ⋯ menu, not the glyph strip", sup);
 ck("no copper hex or channels anywhere", !/c98a4b|201,\s*138,\s*75|201,\s*154,\s*52|#d18049|var\(--copper\)/i.test(SRC));
