@@ -5932,6 +5932,9 @@ body.cele-open{overscroll-behavior:contain}
 /* BACK TO THE SET YOU ARE ON. Mirror of the rest clock — same height off the bottom,
    same anchor, the other side of the screen — so the two can never be in each other's
    way however the tab bar moves. */
+/* While the rest bar is docked across the bottom (body.rest-up), the arrow rides above
+   it instead of beside it: the bar is the full column wide now. */
+body.rest-up .live-jump{bottom:calc(152px + var(--navLift, 0px) + env(safe-area-inset-bottom) + var(--navGap, 0px))}
 .live-jump{
   position:fixed;left:12px;
   bottom:calc(86px + var(--navLift, 0px) + env(safe-area-inset-bottom) + var(--navGap, 0px));z-index:150;

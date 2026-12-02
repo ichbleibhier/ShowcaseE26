@@ -118,14 +118,16 @@ console.log("5 - IT KEEPS OUT OF THE REST CLOCK'S WAY");
     const j=document.getElementById('liveJump'), pill=document.getElementById('restUI');
     if(!j || !pill) return {none:true, j: !!j, pill: !!pill};
     const a=j.getBoundingClientRect(), b2=pill.getBoundingClientRect();
-    return {overlap: !(a.right < b2.left || b2.right < a.left),
-            jBottom: Math.round(a.bottom), pBottom: Math.round(b2.bottom)};
+    /* Both axes: the rest timer is a full-width bar now, so the arrow stacks above it
+       rather than sitting beside it. Touching neither horizontally nor vertically. */
+    return {overlap: !(a.right <= b2.left || b2.right <= a.left || a.bottom <= b2.top || b2.bottom <= a.top),
+            jBottom: Math.round(a.bottom), pBottom: Math.round(b2.bottom), pTop: Math.round(b2.top)};
   });
   console.log("   ", JSON.stringify(r));
   ck("both the clock and the arrow are on screen", !r.none, JSON.stringify(r));
   ck("they do not overlap", r.overlap === false, String(r.overlap));
-  ck("and they sit at the same height", Math.abs(r.jBottom - r.pBottom) <= 2,
-     r.jBottom + " vs " + r.pBottom);
+  ck("and the arrow sits just above the docked bar", r.pTop - r.jBottom >= 0 && r.pTop - r.jBottom <= 16,
+     r.jBottom + " vs bar top " + r.pTop);
 }
 
 console.log("6 - AND IT IS A SESSION CONTROL, NOT A PAGE CONTROL");
