@@ -9184,7 +9184,7 @@ select, textarea{ font-size:max(16px, 1em) }
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.02.1";
+const APP_VERSION = "2026.12.02.2";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -67086,8 +67086,13 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.02.1";
+const NEWS_FOR = "2026.12.02.2";
 const NEWS = [
+  {k:"A calmer workout screen", s:["Start workout goes straight to the first question; the line of encouragement now arrives as a small note instead of a screen of its own.",
+    "Each exercise has one menu, \u22ef, with every action in words: move, note, something hurt, switch, skip. If something hurt is flagged, the button shows it without opening anything. The plan-is-behind and last-time paragraphs are one line now, with the load to use and what you did last time, and the reasoning one tap away under Why?.",
+    "The set table names its columns, the boxes are bigger, and the rest timer is a bar along the bottom with +30s and Skip."]},
+  {k:"Plan, Settings and fewer things in the way", s:["The Program tab is called Plan. Settings is a list that shows what each setting is set to, with the rarely needed pages (plan patches, storage) folded under Advanced.",
+    "The glass now lives on Today and History. Plan, Body, Research and the workout have plain titles, so what you came for starts at the top of the screen, and the app loads less at startup."]},
   {k:"Easier to read, safer to tap", s:["You can pinch to zoom again anywhere in the app. Every \u201cAre you sure?\u201d now opens in the app\u2019s own sheet instead of a plain browser box, and the ones that delete something have a red button that says exactly what goes. Finishing a workout asks the same way.",
     "Small fixes from a full design review: effort values in the session editor are no longer cut off, the Body view chips fit, the glass no longer sits on the record book or the rest timer\u2019s numbers, the Program screen fits a computer window, and screen readers can now name every box in a set."]},
   {k: "A new mark",
