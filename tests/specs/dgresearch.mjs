@@ -162,11 +162,12 @@ r = await full.evaluate(()=>{
   const summary = screen?.querySelector('.rs-quick');
   const back = screen?.querySelector('#rsBack');
   return {title:title?.textContent, size:title && getComputedStyle(title).fontSize,
-    radius:summary && getComputedStyle(summary).borderRadius, save:!!screen?.querySelector('header [data-rssave]'),
+    radius:summary && getComputedStyle(summary).borderRadius, rule: summary && getComputedStyle(summary).borderTopWidth, save:!!screen?.querySelector('header [data-rssave]'),
     back:back?.getAttribute('aria-label'), source:!!screen?.querySelector('#rsOrig')};
 });
 ck("CONTROL: the opened paper has its real heading and takeaway", !!r.title && !!r.radius);
-ck("the heading and takeaway use the reference sizes", r.size === "30px" && r.radius === "22px");
+/* The takeaway sits on the page under a rule (the logbook layout), not in a box. */
+ck("the heading keeps its size and the takeaway sits under a rule, unboxed", r.size === "30px" && r.radius === "0px" && r.rule === "1px", r.size + " / " + r.radius + " / " + r.rule);
 ck("the back, save and original-paper controls are present", r.save && r.source && r.back === "Back to Research");
 
 console.log("\n6. NOTHING RUNS OFF THE SIDE, AND NOTHING THREW");
