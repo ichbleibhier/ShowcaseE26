@@ -8490,10 +8490,14 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    now, so the same shorthand set a 150px MINIMUM HEIGHT on a two-line paragraph and
    pushed the start button 86px down, under the nav. The widths come from the grid. */
 .dg-read{margin:0;font-size:14px;line-height:1.45;color:var(--e26-ink-2)}
-.dg-brief{margin:0;font-size:12px;line-height:1.5;font-weight:700;
-  text-transform:none;text-align:justify;text-align-last:left}
+/* Plain reading text: the 12px bold justified block opened gaps between words and read
+   as a caption. */
+.dg-brief{margin:0;font-size:14px;line-height:1.45;font-weight:500;color:var(--e26-ink);
+  text-transform:none;text-align:left}
 /* The door. */
 .dg-start{white-space:nowrap}
+.dg-top-day{color:var(--e26-ink-3);margin-left:6px}
+.dg-top-day::before{content:"\00b7";margin-right:6px}
 .dg-start{height:56px;padding:0 8px 0 24px;border-radius:var(--e26-radius-pill);
   background:var(--e26-ink);color:var(--e26-bg);border:0;display:inline-flex;
   align-items:center;gap:16px;font-family:var(--e26-font);font-size:17px;font-weight:600;
@@ -37667,9 +37671,10 @@ function moonGlyph(){
 function gearGlyph(){
   return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
     + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
-    + '<circle cx="12" cy="12" r="3.1"/>'
-    + '<path d="M12 2.8v2.4M12 18.8v2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7'
-    + 'M2.8 12h2.4M18.8 12h2.4M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>';
+    /* A COG, NOT RAYS. Eight strokes round a circle read as a sun at 20px, and the audit
+       found nobody guessed it was Settings. The toothed outline is the one people know. */
+    + '<circle cx="12" cy="12" r="3"/>'
+    + '<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 }
 function openProfilePicker(){
   const cur = PROF.activeId;
@@ -39301,8 +39306,19 @@ function dgDateText(d){
   return day + " " + t.getDate() + " " + mon;
 }
 function dgTopHTML(right){
-  return `<div class="dg-top"><h1>today</h1><span class="dg-top-r">${right || ""}<time
-    datetime="${esc(todayStr())}">${esc(dgDateText(todayStr()))}</time></span></div>`;
+  /* WHERE YOU ARE IN THE ROTATION, IN WORDS. The pills under the header are blank except
+     for today's, so "how far through am I" was a count somebody had to do. One phrase
+     beside the date answers it; the pills stay for tapping a day. */
+  let where = "";
+  try{
+    const C = cycleSlots();
+    const days = C.slots.filter(sl=> sl.kind !== "rest");
+    const at = days.findIndex(sl=> sl.isCur);
+    if(at > -1 && days.length > 1) where = "day " + (at + 1) + " of " + days.length;
+  }catch(e){ where = ""; }
+  return `<div class="dg-top"><h1>today</h1><span class="dg-top-r"><time
+    datetime="${esc(todayStr())}">${esc(dgDateText(todayStr()))}</time>${
+    where ? `<span class="dg-top-day">${esc(where)}</span>` : ""}${right || ""}</span></div>`;
 }
 
 /* THE CYCLE. One pill per slot in the layout, the current one purple, the ones the

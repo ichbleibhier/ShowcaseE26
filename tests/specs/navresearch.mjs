@@ -124,7 +124,7 @@ console.log("4 - SETTINGS IS ONE TAP FROM TODAY, AND INTACT");
      gear && (gear.w + "x" + gear.h + " visual, " + gear.hitW + "x" + gear.hitH + " target"));
   await p.click('#todaySettings');
   const after = await ev(()=> ({tab: TAB, h1: (document.querySelector('h1')||{}).textContent,
-                                cards: document.querySelectorAll('.card').length,
+                                cards: document.querySelectorAll('.card, .set-row').length,
                                 back: !!document.querySelector('#setToToday')}));
   ck("tapping it opens Settings",
      after.tab === "sync" && /^settings$/i.test((after.h1 || "").trim()),
