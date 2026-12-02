@@ -226,15 +226,34 @@ console.log("10 - THE SETTING IS WHERE THE OTHER WORKOUT-SCREEN ONES ARE");
   ck("and says it works offline", r.offline, String(r.offline));
 }
 
-console.log("11 - THE SPLASH CUES ARE READ OFF THE KEYFRAMES, NOT GUESSED");
+console.log("11 - THE OPENING IS SILENT, AND ITS CUES CANNOT BE RE-WIRED BY ACCIDENT");
 {
   const src = await (await import('node:fs/promises')).readFile(appFile('index.html'),'utf8');
-  ck("the shadow's two openings are cued", /\{snd:"tap",   at:0\.281\}/.test(src)
-     && /\{snd:"tap",   at:1\.272\}/.test(src), "missing");
-  ck("and the swoosh over the fall", /\{snd:"intro", at:1\.750\}/.test(src), "missing");
-  /* 11.7% and 53% of the 2.4s shadow animation are exactly 0.281s and 1.272s, and the
-     mark is through the floor at 93.5% of the 2s flight, or 1.87s */
-  ck("which is what the CSS says", /mkPlate 2\.4s/.test(src) && /mkFlight 2s/.test(src), "timings moved");
+  /* WHAT THIS SECTION USED TO CHECK, AND WHY IT COULD NOT ANY MORE. The opening was a
+     shadow springing open and a dumbbell thrown through it: mkPlate over 2.4s, mkFlight
+     over 2s, with a tap on each opening and a swoosh placed by its loudest moment. The
+     2026.12.02 redesign replaced all of it - the mark now draws its own outline, fills
+     with ink, takes the glass sphere into the gap and is crossed by one band of light -
+     and the thrown mark, the liquid tube, the quote and their sound cues went with it.
+     The old assertions were describing animations that no longer exist.
+
+     SPLASH_CUES and introSeq are still in the file and are never called; the opening is
+     silent. That is the state this pins. The cue times are still the old ones, so if
+     anyone wires introSeq up again they will be scheduling sound against keyframes that
+     were deleted - the last check here is what stops that passing quietly. */
+  ck("the mark draws, fills and takes its sphere, on the timings the CSS gives",
+     /mkDraw 1\.15s/.test(src) && /mkFill \.7s/.test(src)
+     && /mkSphere \.75s/.test(src) && /mkSheen 1\.1s/.test(src), "timings moved");
+  /* The keyframes, not any mention of them: the dead cue block's comment still
+     describes the thrown mark, which is a stale comment rather than an animation. */
+  ck("the thrown mark and its shadow are gone",
+     !/@keyframes mkPlate/.test(src) && !/@keyframes mkFlight/.test(src) && !/@keyframes mkHole/.test(src),
+     ["mkPlate", "mkFlight", "mkHole"].filter(k => src.includes("@keyframes " + k)).join(" ") || "none");
+  ck("the opening schedules no sound", !/\bintroSeq\(\)/.test(src), "introSeq is called again");
+  /* If it is ever called again, these cue times have to be re-read off the new
+     keyframes first: 1.750s was the dumbbell disappearing into a floor that is gone. */
+  ck("CONTROL: the cue list still holds the removed opening's times, so re-wiring it would be wrong",
+     /\{snd:"intro", at:1\.750\}/.test(src), "the cues were re-timed; update this check");
   ck("scheduled against elapsed time, not from zero", /c\.at > gone \+ 0\.04/.test(src), "missing");
 }
 

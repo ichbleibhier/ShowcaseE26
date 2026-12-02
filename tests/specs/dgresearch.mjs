@@ -166,8 +166,11 @@ r = await full.evaluate(()=>{
     back:back?.getAttribute('aria-label'), source:!!screen?.querySelector('#rsOrig')};
 });
 ck("CONTROL: the opened paper has its real heading and takeaway", !!r.title && !!r.radius);
-/* The takeaway is a slab: the shared card (24px corner, 1px lit edge). */
-ck("the heading keeps its size and the takeaway is a slab", r.size === "30px" && r.radius === "24px" && r.rule === "1px", r.size + " / " + r.radius + " / " + r.rule);
+/* The takeaway is a slab. It was the 24px frosted card; the 2026.12.02 redesign made
+   every container the flat cell - --slab-r is 12px, one surface, a 1px hairline, no
+   shadow and no gradient - after the glowing slab was rejected for looking generated.
+   The corner is the only number that moved. */
+ck("the heading keeps its size and the takeaway is a slab", r.size === "30px" && r.radius === "12px" && r.rule === "1px", r.size + " / " + r.radius + " / " + r.rule);
 ck("the back, save and original-paper controls are present", r.save && r.source && r.back === "Back to Research");
 
 console.log("\n6. NOTHING RUNS OFF THE SIDE, AND NOTHING THREW");

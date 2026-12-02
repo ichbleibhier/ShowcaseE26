@@ -112,22 +112,26 @@ console.log("\n3. THE ACCENT IS RARE AGAIN");
 r = await p.evaluate(()=>{
   const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   const norm = c=> c.replace(/\s/g, "").toLowerCase();
-  const icons = [...document.querySelectorAll('#app .set-row-sym')];
+  /* .set-row-sym was the two-letter element symbol ("Tr", "Ws"). The owner rejected it
+     as unreadable, and the icon discs that replaced it were rejected too. What each
+     card carries now is a plain line icon, .set-row-i, so that is what is counted. */
+  const icons = [...document.querySelectorAll('#app .set-row-i')];
   const colours = icons.map(n=> norm(getComputedStyle(n).color));
   /* The accent as the browser renders it, so hex and rgb() compare. */
   const probe = document.createElement('span');
   probe.style.color = acc; document.body.append(probe);
   const accRGB = norm(getComputedStyle(probe).color); probe.remove();
-  return {n: icons.length, accRGB,
+  return {n: icons.length, accRGB, symbols: document.querySelectorAll('#app .set-row-sym').length,
           orange: colours.filter(c=> c === accRGB).length,
           discs: icons.filter(n=> getComputedStyle(n).borderRadius.indexOf("50%") > -1
                                   || parseFloat(getComputedStyle(n).borderRadius) > 14).length};
 });
-ck("CONTROL: there are a dozen element symbols to look at", r.n >= 10, String(r.n));
+ck("CONTROL: there are a dozen setting icons to look at", r.n >= 10, String(r.n));
+ck("the rejected element symbols are gone", r.symbols === 0, String(r.symbols));
 /* The accent IS the ink since cream replaced the purple, so "rare accent" now means the
-   symbols are set in plain ink, with nothing coloured to compete with them. */
-ck("every symbol is set in the ink", r.orange === r.n, r.orange + " of " + r.n);
-ck("and none sits in an icon disc (they are element symbols now)", r.discs === 0, r.discs + " of " + r.n);
+   icons are set in a plain muted ink, with nothing coloured to compete with them. */
+ck("no icon is painted in the accent", r.orange === 0, r.orange + " of " + r.n);
+ck("and none sits in a disc", r.discs === 0, r.discs + " of " + r.n);
 
 console.log("\n4. NOTHING ON THE SCREEN IS STILL SPEAKING MONO");
 r = await p.evaluate(()=>{
