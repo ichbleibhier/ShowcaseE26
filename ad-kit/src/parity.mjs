@@ -99,7 +99,7 @@ for (const s of list) {
   await lp.addScriptTag({ content: tag.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, '') });
   await lp.waitForFunction(() => document.documentElement.getAttribute('data-adkit-ready') === '1',
     null, { timeout: 60000 });
-  await lp.evaluate(t => window.seek(t), stillAt);
+  await lp.evaluate(async t => { window.seek(t); await window.__adkitSettle(); }, stillAt);
   const liveNums = await lp.evaluate(NUMBERS);
   await lp.screenshot({ path: join(OUT, s.id + '-live.png') });
   await live.close();
@@ -111,7 +111,7 @@ for (const s of list) {
   await kp.goto('file://' + join(dir, 'index.html'), { waitUntil: 'load' });
   await kp.waitForFunction(() => document.documentElement.getAttribute('data-adkit-ready') === '1',
     null, { timeout: 60000 });
-  await kp.evaluate(t => window.seek(t), stillAt);
+  await kp.evaluate(async t => { window.seek(t); await window.__adkitSettle(); }, stillAt);
   const kitNums = await kp.evaluate(NUMBERS);
   await kp.screenshot({ path: join(OUT, s.id + '-kit.png') });
   await kit.close();

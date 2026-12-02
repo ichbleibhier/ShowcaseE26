@@ -18,6 +18,8 @@ import { SCREENS } from './scenarios.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', '.parity');
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const want = process.argv.slice(2);
@@ -66,15 +68,44 @@ for (const s of list) {
     if (before === after) dead.push(`${st.at}s "${st.label}"`);
   }
 
-  /* determinism: the same t twice, with other seeks in between and out of order */
-  const a1 = await shot(2.2); await shot(7.0); await shot(0.4);
-  const a2 = await shot(2.2);
+  /* Determinism, as the brief states it: the same t, twice, out of order, giving
+     pixel-identical frames. Pixels, not markup - two documents can serialise their
+     attributes in a different order and paint the same screen, and chasing that
+     difference says nothing about the film.
 
-  const ok = !dead.length && !leaked.length && !errs.length && a1 === a2;
+     The reference is a page that has never seeked forward. Comparing two warmed seeks
+     is not enough and quietly passed a real leak: once a later step had shown the
+     Workout tab, it stayed in the nav for every seek after it, so both samples at the
+     same t were equally wrong and matched each other. */
+  const shotPNG = async (page, t) => {
+    await page.evaluate(async tt => { window.seek(tt); await window.__adkitSettle(); }, t);
+    return page.screenshot();
+  };
+  const fresh = await browser.newContext({ viewport: { width: 393, height: 852 },
+    deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
+  const fp = await fresh.newPage();
+  await fp.goto('file://' + join(HERE, '..', 'screens', s.id, 'index.html'), { waitUntil: 'load' });
+  await fp.waitForFunction(() => document.documentElement.getAttribute('data-adkit-ready') === '1',
+    null, { timeout: 60000 });
+  const PROBE_T = Math.min(2.2, s.duration);
+  const coldPNG = await shotPNG(fp, PROBE_T);
+  await fresh.close();
+
+  await shot(s.duration); await shot(0.4);               // out of order, past every step
+  const warmPNG = await shotPNG(page, PROBE_T);
+  const pixelSame = coldPNG.equals(warmPNG);
+  if (!pixelSame) {
+    mkdirSync(OUT, { recursive: true });
+    writeFileSync(join(OUT, s.id + '-cold.png'), coldPNG);
+    writeFileSync(join(OUT, s.id + '-warm.png'), warmPNG);
+  }
+  const a1 = pixelSame, a2 = true;
+
+  const ok = !dead.length && !leaked.length && !errs.length && pixelSame;
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${s.id.padEnd(12)} steps ${steps.length}` +
     `  dead ${dead.length}  leaked ${leaked.length}  errors ${errs.length}` +
-    `  seek ${a1 === a2 ? 'stable' : 'DIFFERS'}`);
+    `  seek ${pixelSame ? 'pixel-identical' : 'DIFFERS'}`);
   for (const d of dead) console.log('       dead step:', d);
   for (const e of [...new Set(errs)].slice(0, 3)) console.log('       error:', e.slice(0, 120));
   for (const l of [...new Set(leaked)].slice(0, 3)) console.log('       leaked:', l.slice(0, 120));

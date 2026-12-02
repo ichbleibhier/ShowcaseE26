@@ -25,7 +25,7 @@
    out-of-order requirement can hold: there is no state left over from the previous
    seek to leak into this one.
 */
-export function harnessScript({ fixture, scenarioSrc, duration, screenId, epoch }) {
+export function harnessScript({ fixture, scenarioSrc, duration, screenId, epoch, globals = [] }) {
   return `<script id="adkit-harness">
 (function(){
 "use strict";
@@ -61,8 +61,68 @@ var seed = 1;
 Math.random = function(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 function reseed(){ seed = 20261117; }
 
+/* ---- the app's own UI state ------------------------------------------------ */
+/* Which body measure is shown, whether the record book is open, which paper is being
+   read: the app keeps these in module-level variables, not in S. loadFixture() replaces
+   S and changes none of them, so a step that switched the body map to "growth" left it
+   on growth for every later seek, including seeks to a moment before the switch. The
+   same t then drew two different screens depending on what had been drawn before.
+
+   Rather than hunt them one at a time, every top-level all-caps binding is snapshotted
+   here, at install, before the first seek - which is the app in its just-booted state -
+   and put back on every reset. Only primitives are taken: S, ACCT and the other objects
+   are owned by loadFixture() and must not be restored from under it. */
+var GLOBALS = ${JSON.stringify(globals)};
+var G0 = {};
+GLOBALS.forEach(function(n){
+  try{
+    var v = eval(n);
+    if(v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') G0[n] = v;
+  }catch(e){}
+});
+function restoreGlobals(){
+  Object.keys(G0).forEach(function(n){ try{ eval(n + ' = G0[n]'); }catch(e){} });
+}
+
+/* ---- the pristine shell ---------------------------------------------------- */
+/* The app's overlays - the plan builder, the preflight, the modal - are permanent
+   elements that it shows and hides, and their opening is a CSS transition fired by a
+   class change. Leave the class on and re-adding it fires nothing: the overlay is
+   simply, instantly, open. A seek to 0.2s after the builder opens then showed the
+   finished overlay where a fresh page showed it mid-fade - the same t, two pictures.
+
+   So the shell is photographed once, at install, before anything has been opened: the
+   body's classes and the flags and inline styles of every identified top-level
+   container. Putting that back is what lets the app's own transitions run again from
+   the beginning on every seek. */
+var SHELL0 = { body: document.body.className, els: [] };
+[].slice.call(document.body.children).forEach(function(el, i){
+  if(!el.id) return;
+  SHELL0.els.push({ el: el, at: i, cls: el.className, hidden: el.hidden,
+                    style: el.getAttribute('style'), copy: el.cloneNode(true) });
+});
+function restoreShell(){
+  document.body.className = SHELL0.body;
+  SHELL0.els.forEach(function(r){
+    /* The splash is not hidden when the intro ends, it is removed. Restoring its class
+       cannot bring back an element that is gone, so a copy taken at install is put back
+       in its place - which is the whole of screen 12. */
+    if(!r.el.isConnected){
+      var fresh = r.copy.cloneNode(true);
+      var after = document.body.children[r.at] || null;
+      document.body.insertBefore(fresh, after);
+      r.el = fresh;
+      return;
+    }
+    r.el.className = r.cls;
+    r.el.hidden = r.hidden;
+    if(r.style === null) r.el.removeAttribute('style'); else r.el.setAttribute('style', r.style);
+  });
+}
+
 /* ---- the app, on the fixture ---------------------------------------------- */
 function clean(){
+  restoreShell();
   var sp = document.getElementById('splash'); if(sp && SCREEN !== '12-intro') sp.remove();
   try{ OB = null; }catch(e){}
   try{ PF = null; }catch(e){}
@@ -82,6 +142,19 @@ function clean(){
      the app's own teardown, without stopRest()'s confirm and toast. */
   try{ if(typeof hideRestUI === 'function') hideRestUI(); }catch(e){}
   document.querySelectorAll('.rest-mini').forEach(function(e){ e.remove(); });
+  /* The Workout tab appears only while a session is live, and it leaves by an animated
+     tuck driven by a setInterval that polls for 600ms of WALL time. Under a frozen
+     clock, seeking back to a moment before the session started left the tab sitting in
+     the nav: a screen showing a tab the app would not show. syncWorkoutTab() puts it
+     back when a session IS live, so forcing the pristine hidden state here is safe. */
+  var nw = document.getElementById('navWorkout');
+  if(nw){
+    if(nw._tuck){ clearTimeout(nw._tuck); clearInterval(nw._tuck); nw._tuck = null; }
+    nw.classList.remove('tucking');
+    nw.hidden = true;
+    nw.style.display = 'none';
+  }
+  document.body.classList.remove('has-workout-tab');
 }
 function loadFixture(){
   Object.keys(S).forEach(function(k){ delete S[k]; });
@@ -142,6 +215,7 @@ window.__adkitSteps = STEPS.map(function(s){ return {at: s.at, label: s.label}; 
 function reset(){
   reseed();
   VT = 0;
+  restoreGlobals();
   clean();
   loadFixture();
   if(typeof STEPS.setup === 'function') STEPS.setup();
@@ -151,6 +225,73 @@ function reset(){
   window.scrollTo(0, STEPS.scroll || 0);
   document.getAnimations().forEach(function(a){ a[TAG] = 0; });
   document.querySelectorAll('video').forEach(function(v){ v[TAG] = 0; });
+}
+
+/* Setting video.currentTime does not paint the new frame; it starts a seek that
+   finishes later. seek() is synchronous, so a screenshot taken straight after it can
+   catch the video still showing where it was - which on a screen with a full-bleed
+   glass hero is most of the picture. This waits for every pinned video to arrive, then
+   for a paint, so what is captured is the frame that was asked for. */
+/* The glass layer swaps a still image for a turn video once that video has decoded,
+   which happens on its own schedule after the seek returns. On a cold page the still
+   is still showing; on a warm one the video is already in place and the same t is two
+   different pictures - the hero is most of the screen, so that is about a fifth of it.
+
+   Waiting for the set of videos to stop changing lets both arrive at the same place.
+   The wait is counted in animation frames, not milliseconds, because the clock is
+   frozen; it is only ever paid while the scene is still settling. */
+function videosSteady(){
+  return new Promise(function(done){
+    var last = -1, same = 0, ticks = 0;
+    (function look(){
+      var vids = document.querySelectorAll('video');
+      var ready = [].every.call(vids, function(v){ return v.readyState >= 1; });
+      var n = vids.length;
+      same = (n === last && ready) ? same + 1 : 0;
+      last = n;
+      if(same >= 3 || ++ticks > 90) return done();   // ~1.5s at worst, and only while loading
+      requestAnimationFrame(look);
+    })();
+  });
+}
+
+window.__adkitSettle = function(){
+  return videosSteady().then(__adkitPin);
+};
+function __adkitPin(){
+  var vids = [].slice.call(document.querySelectorAll('video'));
+  /* A video whose metadata has not arrived has no duration, and pinAll skips it rather
+     than set currentTime on a video that does not know how long it is. It then shows
+     whatever frame it reached on its own - which is a different frame depending on how
+     warm the decoder was. So: wait for metadata, pin again, then wait for the seeks. */
+  return Promise.all(vids.map(function(v){
+    if(v.readyState >= 1) return null;
+    return new Promise(function(done){
+      var fin = function(){ v.removeEventListener('loadedmetadata', fin); clearTimeout(bail); done(); };
+      var bail = setTimeout(fin, 3000);
+      v.addEventListener('loadedmetadata', fin);
+    });
+  })).then(function(){
+    pinAll(window.__adkitAt || 0);
+    return Promise.all(vids.map(function(v){
+    if(!v.seeking) return null;
+    return new Promise(function(done){
+      var fin = function(){ v.removeEventListener('seeked', fin); clearTimeout(bail); done(); };
+      var bail = setTimeout(fin, 2000);     // a video that cannot seek must not hang the build
+      v.addEventListener('seeked', fin);
+    });
+    }));
+  }).then(function(){
+    return new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(r); }); });
+  }).then(function(){
+    /* Pin once more, last. glass-motion calls video.play() when a turn is ready, and
+       that call can land after the first pin - the video then creeps forward while the
+       frames settle, and the capsule is caught at a different angle depending on how
+       warm the decoder was. Pausing and setting currentTime again, immediately before
+       the capture, is what makes the hero land on the same frame every time. */
+    pinAll(window.__adkitAt || 0);
+    return new Promise(function(r){ requestAnimationFrame(r); });
+  });
 }
 
 window.seek = function(t){
@@ -183,6 +324,7 @@ window.__adkitReady = (async function(){
      frame that differs from its own re-render is not deterministic */
   await new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(r); }); });
   window.seek(q.has('t') ? parseFloat(q.get('t')) : 0);
+  await window.__adkitSettle();
   document.documentElement.setAttribute('data-adkit-ready', '1');
   return true;
 })();

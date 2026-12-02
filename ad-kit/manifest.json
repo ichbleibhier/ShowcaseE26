@@ -1,0 +1,210 @@
+{
+ "name": "Element 26 ad kit",
+ "generated": "2026-12-02",
+ "app": {
+  "version": "2026.12.02.3"
+ },
+ "viewport": {
+  "css": [
+   393,
+   852
+  ],
+  "dpr": 3,
+  "output": [
+   1179,
+   2556
+  ]
+ },
+ "fps": 30,
+ "fixture": "fixture/state.json",
+ "screens": [
+  {
+   "id": "01-today",
+   "title": "Today",
+   "duration": 7,
+   "frames": 211,
+   "deviation": "The cycle strip is a display on this lifter, not a control: its pills are gated by slotIsPast/slotIsLocked and free day choice is off, so pressing one does nothing. The press that does something is Start workout, which is what the screen ends on.",
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (211 png)"
+   ]
+  },
+  {
+   "id": "02-workout",
+   "title": "Logging a set",
+   "duration": 10,
+   "frames": 301,
+   "deviation": null,
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (301 png)"
+   ]
+  },
+  {
+   "id": "03-body",
+   "title": "Body",
+   "duration": 9,
+   "frames": 271,
+   "deviation": null,
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (271 png)"
+   ]
+  },
+  {
+   "id": "04-volume",
+   "title": "Weekly volume",
+   "duration": 8,
+   "frames": 241,
+   "deviation": "The brief put weekly volume on Body. In the app it is Program’s own list, each muscle against its floor, target and ceiling. The brief also expected a muscle under its floor; on this lifter none is, so the row opened is the one over its ceiling instead.",
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (241 png)"
+   ]
+  },
+  {
+   "id": "05-grade",
+   "title": "Session grade",
+   "duration": 10,
+   "frames": 301,
+   "deviation": null,
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (301 png)"
+   ]
+  },
+  {
+   "id": "06-injury",
+   "title": "Injury load",
+   "duration": 8,
+   "frames": 241,
+   "deviation": "There is no dedicated ACWR screen. Acute-versus-chronic load is a fact row on Body, opened from \"load\".",
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (241 png)"
+   ]
+  },
+  {
+   "id": "07-e1rm",
+   "title": "Estimated max",
+   "duration": 8,
+   "frames": 241,
+   "deviation": "There is no standalone estimated-max screen. est1RM() feeds the record book, which is where it is shown.",
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (241 png)"
+   ]
+  },
+  {
+   "id": "08-research",
+   "title": "Research",
+   "duration": 9,
+   "frames": 271,
+   "deviation": null,
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (271 png)"
+   ]
+  },
+  {
+   "id": "09-glossary",
+   "title": "Glossary",
+   "duration": 8,
+   "frames": 241,
+   "deviation": "The glossary is not a screen. term() wraps a word anywhere in the app and opens its explainer in place, so it is filmed on Body, where three terms sit in the text.",
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (241 png)"
+   ]
+  },
+  {
+   "id": "10-history",
+   "title": "History",
+   "duration": 9,
+   "frames": 271,
+   "deviation": null,
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (271 png)"
+   ]
+  },
+  {
+   "id": "11-program",
+   "title": "Program",
+   "duration": 9,
+   "frames": 271,
+   "deviation": "The builder asks EIGHT questions, not seven: goal, eat, age, days, minutes, gear, focus, you.",
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (271 png)"
+   ]
+  },
+  {
+   "id": "12-intro",
+   "title": "Opening",
+   "duration": 9,
+   "frames": 271,
+   "deviation": null,
+   "files": [
+    "index.html",
+    "notes.md",
+    "record.json",
+    "screen.mp4",
+    "still.png",
+    "frames/ (271 png)"
+   ]
+  }
+ ],
+ "extras": [
+  "tokens.json",
+  "plain-english.md",
+  "logo/",
+  "fonts/",
+  "fixture/",
+  "build.mjs"
+ ]
+}
