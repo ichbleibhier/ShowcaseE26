@@ -55,6 +55,7 @@ const SHELL_URLS = [
   "./icon180v3.png",
   "./icon192v3.png",
   "./icon512v3.png",
+  "./assets/ui/mark-sphere.webp",
   /* The interface sounds. Small, four of them, and precached for the same reason the shell
      is: a click that arrives a beat late because it is being fetched is worse than silence,
      and a basement gym with no signal must not turn the app mute. */
