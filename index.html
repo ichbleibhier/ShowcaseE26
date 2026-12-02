@@ -9217,7 +9217,7 @@ select, textarea{ font-size:max(16px, 1em) }
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.02.2";
+const APP_VERSION = "2026.12.02.3";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -67172,8 +67172,10 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.02.2";
+const NEWS_FOR = "2026.12.02.3";
 const NEWS = [
+  {k:"Muscles in plain words", s:["Tap a muscle on Body and its four numbers (how tired, how recovered, injury risk, growth) are now tiles, each with a word that says whether the number is good: fresh, ready to train, low, strength rising."]},
+  {k:"A shorter tour", s:["The tour is ten steps instead of thirteen. The ones that only described what the screen already says are gone."]},
   {k:"A calmer workout screen", s:["Start workout goes straight to the first question; the line of encouragement now arrives as a small note instead of a screen of its own.",
     "Each exercise has one menu, \u22ef, with every action in words: move, note, something hurt, switch, skip. If something hurt is flagged, the button shows it without opening anything. The plan-is-behind and last-time paragraphs are one line now, with the load to use and what you did last time, and the reasoning one tap away under Why?.",
     "The set table names its columns, the boxes are bigger, and the rest timer is a bar along the bottom with +30s and Skip."]},
