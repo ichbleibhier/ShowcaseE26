@@ -30818,13 +30818,13 @@ async function accountPull(){
    pointing at the screen, so they are the only steps the redesign could not break, and
    they are the three that teach the thing people actually have to learn: a set is a
    row, the tick banks it, and finishing a round starts the clock. */
+/* TEN STEPS, NOT THIRTEEN (redesign phase 5). "Today, in one word" and "What it asks of
+   you" described what the screen already says in large type, and "That's the tour" was a
+   step whose only content was that the tour had ended. Every remaining step teaches an
+   action or a place. */
 const TOUR_STEPS = [
   {tab:"today", sel:".dg-cycle", title:"Your week is a cycle",
    text:"One pill per day of your rotation. It moves forward when you TRAIN, not when the date changes \u2014 miss a Tuesday and nothing is lost, the cycle just takes longer to come round. Rest days are in it too."},
-  {tab:"today", sel:".dg-hero, .dg-ghero", title:"Today, in one word",
-   text:"The day the rotation has reached. Everything you log happens behind this screen."},
-  {tab:"today", sel:".dg-brief", title:"What it asks of you",
-   text:"The session in a line: how many lifts, roughly how long, and what you open with. The line beside it is how recovered you are."},
   {tab:"today", demo:"row", sel:"#tourDemo .demo-live", title:"This is how you log",
    text:"During a session every set is a row like this one. Weight, reps, and how hard it felt \u2014 typed in as you finish the set, not remembered afterwards."},
   {tab:"today", demo:"tick", sel:"#tourDemo .demo-live .chk", title:"The tick banks it",
@@ -30847,9 +30847,6 @@ const TOUR_STEPS = [
    optional:true},
   {tab:"today", sel:"#todaySettings", title:"Account and settings",
    text:"The icon at the top right opens everything else: your plan's settings, your data, your account.",
-   optional:true},
-  {tab:"today", sel:".tabs, .tabbar, nav", title:"That's the tour",
-   text:"Five tabs, and you've seen all of them. Start your session on Today whenever you're ready.",
    optional:true}
 ];
 let TOUR = null;                     // {i, from, fromAdv} while it is open
@@ -50441,8 +50438,8 @@ function settingsHelpHTML(){
           + "grade \u2014 all of it, on one page.",
           `<div class="btn-row" style="margin:0"><button class="btn ghost small" id="newsOpen" style="flex:1">Read what changed</button></div>`)
       + sdItem("The tour",
-          "Twelve steps on how the app works \u2014 cycles, rep ranges, RPE, logging a set, "
-          + "grades. About a minute, and it changes nothing.",
+          TOUR_STEPS.length + " steps on how the app works \u2014 cycles, logging a set, "
+          + "resting, and where everything lives. About a minute, and it changes nothing.",
           `<div class="btn-row" style="margin:0"><button class="btn ghost small" id="replayTour" style="flex:1">${
             S.tourDone ? "Show the tour again" : "Take the tour"}</button></div>`))
     + sdSec("Something\u2019s wrong")
