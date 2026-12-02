@@ -1617,6 +1617,34 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   border-radius:var(--r);
 }
 .ex-insight{display:flex;gap:9px;align-items:baseline;font-size:var(--fs-4);color:var(--text);margin:-6px 0 12px;line-height:1.4}
+.ex-hint-body .ex-insight{margin:6px 0 0}   /* folded under a hint's Why? */
+/* The exercise card's one menu (exMoreHTML). It opens in place under its button. */
+.ex-more{position:relative;margin-left:auto;align-self:flex-start;flex:none}
+.ex-more-b{list-style:none;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;
+  background:var(--card2);border:1px solid var(--line);color:var(--dim);font-size:20px;cursor:pointer;position:relative}
+.ex-more-b::-webkit-details-marker{display:none}
+.ex-more[open] .ex-more-b{background:#26262b;color:var(--text)}
+.ex-more-b.is-hurt{border-color:rgba(255,122,110,.55)}
+.ex-more-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:4px;background:var(--e26-accent)}
+.ex-more-dot.hurt{background:#FF7A6E}
+.icon-btns.ex-more-menu{position:absolute;right:0;top:50px;z-index:20;display:flex;flex-direction:column;gap:2px;
+  min-width:220px;padding:6px;border-radius:16px;background:#232327;border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.icon-btns.ex-more-menu>button{width:100%;height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;
+  border:0;border-radius:10px;background:none;color:var(--text);font:500 15px var(--sans);text-align:left}
+.icon-btns.ex-more-menu>button:active{background:rgba(255,255,255,.06)}
+.icon-btns.ex-more-menu>button:disabled{color:var(--faint);opacity:.6}
+.icon-btns.ex-more-menu>button>span:first-child,.icon-btns.ex-more-menu>button>.ico{width:20px;text-align:center;color:var(--dim)}
+.icon-btns.ex-more-menu>button.hu-on{color:#FF7A6E}
+.icon-btns.ex-more-menu>button.ex-more-skip{color:#FF7A6E}
+.ex-hint{margin:2px 0 12px;border-radius:12px;background:rgba(var(--acc-rgb),.08);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.26)}
+.ex-hint>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;padding:8px 12px;cursor:pointer;font-size:15px;color:var(--dim)}
+.ex-hint>summary::-webkit-details-marker{display:none}
+.ex-hint-t b{color:var(--text);font-weight:600}
+.ex-hint-why{flex:none;color:var(--acc);font-weight:600}
+.ex-hint[open] .ex-hint-why::after{content:" \2191"}
+.ex-hint-body{padding:0 12px 10px}
 /* The correction, offered inline in the sentence that explains it rather than as a
    separate row: it is the answer to the line above it, not a second thing to consider. */
 .ex-catch{display:inline;margin-left:4px;font-size:var(--fs-3);white-space:nowrap}
@@ -2401,26 +2429,29 @@ button.side-chip.sc-set::after{
 .card.focus .set.no-rpe,.card.focus .set-labels.no-rpe{grid-template-columns:48px 1fr 1fr 56px}
 .set-labels span{text-align:center}
 [data-workout-lift] .set:not(.is-pairline),[data-workout-lift] .set-labels{
-  grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 62px 44px;gap:6px 8px;margin-bottom:6px
+  grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 72px 48px;gap:6px 6px;margin-bottom:6px
 }
 [data-workout-lift] .set.no-rpe:not(.is-pairline),[data-workout-lift] .set-labels.no-rpe{
-  grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 44px
+  grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 48px
 }
 [data-workout-lift] .set-labels,[data-workout-lift] .set .idx{
-  color:var(--e26-ink-2);font-family:var(--e26-font);letter-spacing:0;text-transform:lowercase
+  color:var(--e26-ink-2);font-family:var(--e26-font);letter-spacing:0;text-transform:none
 }
+[data-workout-lift] .set-labels{font-size:12px;font-weight:600;color:var(--faint)}
+[data-workout-lift] .set-labels span:last-child{text-align:center}
 [data-workout-lift] .set-labels span{text-align:left}
 [data-workout-lift] .set input,[data-workout-lift] .set select{
-  min-width:0;height:44px;border-radius:14px;background:rgba(255,255,255,.05);
+  min-width:0;height:48px;border-radius:12px;background:rgba(255,255,255,.05);
   border-color:rgba(255,255,255,.20);font-family:var(--e26-font)
 }
-[data-workout-lift] .set input{padding:0 10px;text-align:left;font-size:17px}
-[data-workout-lift] .set select{padding:0 3px;font-size:14px}
+[data-workout-lift] .set input{padding:0 10px;text-align:left;font-size:18px;font-weight:600}
+/* 16px: anything smaller and iOS Safari zooms the whole page when the picker is tapped. */
+[data-workout-lift] .set select{padding:0 3px;font-size:16px;text-align:center}
 [data-workout-lift] .set input:focus,[data-workout-lift] .set select:focus{
   border-color:rgba(233,230,225,.7);background:rgba(255,255,255,.10)
 }
 [data-workout-lift] .set .chk{
-  width:44px;height:44px;border-radius:50%;background:transparent;border-color:rgba(255,255,255,.30)
+  width:48px;height:48px;border-radius:50%;background:transparent;border-color:rgba(255,255,255,.30)
 }
 [data-workout-lift] .set .chk:not(.on) svg{visibility:hidden}
 [data-workout-lift] .set .chk.on{background:var(--e26-ink);color:#0a0a0a;border-color:var(--e26-ink)}
@@ -4523,17 +4554,6 @@ body.pfl-open{overscroll-behavior:contain}
 .exc-body{margin-top:10px;animation:excIn var(--t-mid) var(--ease) both}
 @keyframes excIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 /* C3 — the overflow that replaced six unlabelled glyphs. */
-/* Drawn at 34 so it sits quietly beside the target line rather than reading as a second
-   card; the 44px hit area comes from the shared ::after rule below. */
-.ex-more{width:34px;height:34px;background:none;border:1px solid var(--line);
-  border-radius:var(--r-sm);color:var(--dim);font-size:var(--fs-6);cursor:pointer;
-  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
-  transition:border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease)}
-.ex-more:active{border-color:var(--acc-line);color:var(--acc)}
-/* The two states the six glyphs used to carry, on the one button that replaced them. */
-.ex-more.hu-on{color:var(--bad);border-color:var(--bad)}
-.ex-more.has-note::before{content:"";position:absolute;top:-2px;right:-2px;width:5px;height:5px;
-  border-radius:50%;background:var(--acc);box-shadow:0 0 0 1.5px var(--card)}
 .spec-opt.exact-dng b{color:var(--bad)}
 .spec-opt.exact-dng{border-color:rgba(var(--bad-rgb),.3)}
 
@@ -4549,9 +4569,7 @@ body.pfl-open{overscroll-behavior:contain}
    Applied to the small controls specifically rather than to every button, because the
    large ones already pass and a blanket rule would overlap neighbours. */
 .icon-btns>button, .ws-tool, .warm-set, .sb-fin, .rl-b, .va-b, .linklike,
-.ex-ctl>button, .btn.small, .ex-bar-name, .ex-more{position:relative}
-.ex-more::after{content:"";position:absolute;left:50%;top:50%;
-  transform:translate(-50%,-50%);width:44px;height:44px;z-index:0}
+.ex-ctl>button, .btn.small, .ex-bar-name{position:relative}
 .icon-btns>button::after, .ws-tool::after, .warm-set::after, .sb-fin::after,
 .rl-b::after, .va-b::after, .ex-ctl>button::after, .btn.small::after,
 .ex-bar-name::after{
@@ -5912,8 +5930,10 @@ body.cele-open{overscroll-behavior:contain}
 }
 .live-jump .lj-arrow{color:var(--acc);font-size:var(--fs-6);line-height:1}
 .live-jump .lj-txt{font:var(--fs-2) var(--mono);letter-spacing:0;color:var(--dim)}
+/* A DOCKED BAR, NOT A CORNER PILL (redesign phase 3): the clock and what is next on the
+   left, then +30s and Skip as words, each 44px, the width of the column. */
 .rest-mini{
-  position:fixed;right:12px;
+  position:fixed;right:12px;left:12px;max-width:576px;margin-inline:auto;justify-content:space-between;
   bottom:calc(86px + var(--navLift, 0px) + env(safe-area-inset-bottom) + var(--navGap, 0px));z-index:150;
   transition:bottom var(--t-mid, .2s) var(--ease, ease);
   display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);
@@ -5944,10 +5964,11 @@ body.cele-open{overscroll-behavior:contain}
   box-shadow:inset 0 0 0 3px rgba(0,0,0,.3);
   animation:dotPulse 1s ease-in-out infinite;
 }
-.rest-stop-mini{
-  width:38px;height:38px;border-radius:50%;border:none;background:var(--bad);
-  color:#fff;font-size:var(--fs-4);cursor:pointer;
+.rest-stop-mini,.rest-mini-b{
+  height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card2);
+  color:var(--text);font:600 15px var(--sans);cursor:pointer;flex:none;
 }
+.rest-mini .rest-expand{flex:1;min-width:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
 /* ================= ELEMENT 26 BRAND =================
@@ -19311,12 +19332,21 @@ function showRestUI(min){
           ${(()=>{ const nx = restNextTargetText();
                    return nx ? `<span class="rest-next">${esc(nx)}</span>` : ""; })()}
         </span>
-      </button><button class="rest-stop-mini" aria-label="Stop rest">■</button>`;
+      </button><button class="rest-mini-b" data-restadj="30" aria-label="Thirty seconds more rest">+30s</button><button class="rest-stop-mini" aria-label="Skip the rest of this rest">Skip</button>`;
     el.querySelector(".rest-expand").onclick = ()=>{
       REST_FROM = el.getBoundingClientRect();        // the dial grows out of the pill
       showRestUI(false);
     };
     el.querySelector(".rest-stop-mini").onclick = stopRest;
+    /* +30s ON THE BAR, so the most common change to a rest does not need the full dial. */
+    el.querySelectorAll("[data-restadj]").forEach(bt=> bt.onclick = ()=>{
+      const rt = S.active && S.active.restTimer;
+      if(!rt) return;
+      rt.target = Math.max(15, restTargetSec() + (parseInt(bt.dataset.restadj, 10) || 0));
+      saveQuiet();
+      el.querySelectorAll(".rest-time").forEach(t=> t.textContent = restClockNow().text);
+      toast("Thirty seconds more");
+    });
     if(fresh && REST_FROM){ growFrom(el, REST_FROM, 300); REST_FROM = null; }
   } else {
     el.className = "rest-full" + (c0.over ? " rest-over" : "");
@@ -38265,7 +38295,7 @@ let PF = null;
    array that no longer contains where you are. The only thing allowed to change it later
    is the gym question, which is waiting on a location read — and it is inserted before
    the last step, never behind you. */
-function pfSteps(){ return (PF && PF.steps) || ["hero", "ready"]; }
+function pfSteps(){ return (PF && PF.steps) || ["ready"]; }
 /* WHICH MUSCLES THE PRE-WORKOUT FLOW ASKS ABOUT, and it is a shorter list than the Today
    prompt's. Four taps is a question; twelve is a form nobody answers twice. The ones
    today's session trains come first — those are the ones where the answer changes what
@@ -38422,7 +38452,14 @@ function openPreflight(wid){
   if(!S.active) return;
   const m = dayMeta(wid);
   const soreList = pfSoreMuscles(true);
-  PF = {i: 0, wid, step: "hero", energy: null, mins: null, gymAsk: null, gymSaid: "",
+  /* NO START SCREEN. The flow used to open on a coral disc, the day's name in capitals,
+     a line of encouragement and "Let's go": a screen in another app's style that asked
+     nothing and stood between Start workout and the first question. The line survives
+     as a toast when the workout opens; the flow starts on what today trains. */
+  const steps = ["map"].concat(energyDue() ? ["energy"] : [])
+                 .concat(soreList.length ? ["sore"] : [])
+                 .concat(["time", "ready"]);
+  PF = {i: 0, wid, step: steps[0], energy: null, mins: null, gymAsk: null, gymSaid: "",
         line: pick(PF_LINES), cut: null, done: false,
         /* B1 — SORENESS IS A QUESTION ABOUT ARRIVING, SO IT IS ASKED ON THE WAY IN.
 
@@ -38432,9 +38469,7 @@ function openPreflight(wid){
            reader it feeds is soreBefore(), how sore the muscle is as you walk in. The
            Today line stays for the days you do not train. */
         sore: {}, flags: Object.assign({}, (S.dayFlags || {})[todayStr()] || {}), soreList: soreList,
-        steps: ["hero", "map"].concat(energyDue() ? ["energy"] : [])
-                 .concat(soreList.length ? ["sore"] : [])
-                 .concat(["time", "ready"])};
+        steps};
   const el = document.createElement("div");
   el.id = "preflight";
   el.innerHTML = `<div class="pfl-glow" style="--day:${m.color}"></div><div class="pfl-in"></div>`;
@@ -38505,6 +38540,7 @@ function pfFinish(){
     }
     save();
     goTab("workout");
+    if(pf && pf.line) try{ toast(pf.line, "info"); }catch(e){}
     // the gym, when the background read never came back in time
     if(!pf || (!pf.near && !pf.gymAnswered)) checkGymAtStart();
   });
@@ -38520,18 +38556,7 @@ function pfDraw(){
   const dots = `<div class="pfl-dots">${steps.map((s, i)=>
     `<i class="${i === at ? "on" : i < at ? "past" : ""}"></i>`).join("")}</div>`;
   let body = "";
-  if(PF.step === "hero"){
-    body = `<div class="pfl-hero">
-      <div class="pfl-plate" style="--day:${m.color}"><span>${esc(m.short || m.name.slice(0,2))}</span></div>
-      <div class="pfl-day" style="--d:120ms">${esc(m.name)}</div>
-      <div class="pfl-line" style="--d:200ms">${esc(PF.line)}</div>
-      <div class="pfl-facts" style="--d:280ms">
-        <span><b class="num">${sum.ex}</b>exercises</span>
-        <span><b class="num">${sum.sets}</b>sets</span>
-        <span><b class="num">${esc(fmtMins(sum.sec))}</b>about</span>
-      </div>
-    </div>`;
-  } else if(PF.step === "map"){
+  if(PF.step === "map"){
     body = pfMapStepHTML();
   } else if(PF.step === "energy"){
     body = `<div class="pfl-q">
@@ -38632,7 +38657,7 @@ function pfDraw(){
     <div class="pfl-stage" key="${PF.step}">${body}</div>
     <div class="pfl-foot">
       <button class="btn pfl-go${needsAnswer ? " is-wait" : ""}" id="pfGo"${needsAnswer ? " disabled" : ""}>${
-        last ? "Start the workout" : PF.step === "hero" ? "Let's go" : "Next"}</button>
+        last ? "Start the workout" : "Next"}</button>
       ${needsAnswer ? `<div class="pfl-need">Pick one to carry on \u2014 it takes a tap and it is what your recovery number is adjusted by.</div>` : ""}
     </div>`;
   const go = document.getElementById("pfGo");
@@ -40132,43 +40157,7 @@ function viewActiveSession(){
       <div class="ex-head">
         <b>${exNameHTML(en, ei)}${supersetBadge(supersetInfo(a.entries, ei))}${techBadges(en, {skipLpAll:true})}</b>
         <span class="ex-target">${en.sets.length} × ${esc(en.reps||"")}${en.rpe?' · <span class="rpe-help" title="Tap for what RPE means">'+esc(rpeTxt(en.rpe))+'</span>':""}${easeTagHTML(en)}</span>
-      </div>
-      <div class="ex-bar">
-        <span class="icon-btns ex-ctl">
-          ${(()=>{
-            /* THE CONTROLS ARE ON THE CARD, NOT BEHIND A ⋯.
-
-               C3 folded these six into one overflow, on the argument that unlabelled
-               32px glyphs are not guessable on a phone. The argument is sound and the
-               trade was still wrong: these are the things you reach for mid-session with
-               a bar racked, and putting a tap and a sheet in front of "move this up" or
-               "that hurt" costs more, every session, than the one time somebody has to
-               work out what ⇄ means. They are also still drawn as a strip in gym mode
-               and on superset cards, so the overflow made the app disagree with itself
-               about its own session screen.
-
-               Nothing is lost by coming back: the sheet carried exactly these six
-               actions and no others, they run the same handlers, and the strip reports
-               its own state natively — a note fills the note mark in, a flagged
-               movement turns the pain icon red. */
-
-            /* AN EXERCISE YOU HAVE FINISHED DOES NOT MOVE. Reordering is for saying what
-               you are about to do next; once every set is logged the order it ran in is
-               a fact, not a plan. Leaving the arrows live meant a stray tap on a finished
-               card swapped it with its neighbour — and the rest clock is held by INDEX,
-               so the swap handed a running timer to the exercise you had not started,
-               which is the phantom rest timer. Both halves are fixed: these are disabled,
-               and the handler moves the timer with the entry. */
-            const doneEx = entryIsDone(en);
-            const off = doneEx ? ` disabled aria-disabled="true" title="Already done — the order it ran in is fixed"` : "";
-            return `<button data-exup="${ei}" aria-label="Move earlier"${off}>\u2191</button>
-          <button data-exdown="${ei}" aria-label="Move later"${off}>\u2193</button>`;
-          })()}
-          <button data-exnote="${ei}" aria-label="Add a note about ${esc(en.name)}">${exNoteMark(en)}</button>
-          <button data-exhurt="${ei}" class="${hurtFor(en.name)?"hu-on":""}" aria-label="Something hurt on ${esc(en.name)}">${ICON.pain}</button>
-          ${canSwapEntry(en)?`<button data-exswap="${ei}" aria-label="Switch ${esc(en.name)} for something else">\u21c4</button>`:""}
-          <button data-exskip="${ei}" aria-label="Skip today">\u2715</button>
-        </span>
+        ${exMoreHTML(en, ei)}
       </div>`;
     /* C1 — THE SETS COME FIRST.
 
@@ -40187,7 +40176,9 @@ function viewActiveSession(){
     h += lpLineHTML(en);
     h += pctLineHTML(en);
     h += planChangeLineHTML(en);
-    h += planBehindLineHTML(en);
+    /* The plan-is-behind paragraph and the "Beat" paragraph are folded into one hint
+       line below (exHintHTML); their text and buttons are unchanged, one tap away. */
+    const behindHTML = planBehindLineHTML(en);
     h += effortCeilingLineHTML(en);
     h += exContextHTML(en, ei, {
       cue:   exNoteLineHTML(en),
@@ -40221,7 +40212,7 @@ function viewActiveSession(){
     /* NOT IN THE CHIP STRIP. The strip folds away what you can look up; a number to beat
        is what you are about to act on, and the whole point of it is that it is read
        before the first set rather than looked up after it. */
-    h += overloadTipHTML(a.workoutId, en, anyDay, occ);
+    h += exHintHTML(en, last, behindHTML + overloadTipHTML(a.workoutId, en, anyDay, occ));
     /* The headings name the columns of a set ROW. A paired entry is a list of pair lines
        with one open block among them, and those are not its columns — a header reading
        LBS REPS RPE over a line of running text describes something else. */
@@ -65046,8 +65037,21 @@ function applyProgression(name, to, why, reason, opts){
   const from = e.weight;
   const v = parseFloat(to);
   if(isNaN(v)) return false;
-  const odd = loadSanityWhy(name, from, v);
-  if(odd && !confirm(odd + "\n\nWrite it into your programme anyway?")) return false;
+  /* A LOAD THAT LOOKS WRONG IS ASKED ABOUT IN THE APP'S OWN SHEET. This function is
+     synchronous and a dozen callers read its answer, so it does not wait: it declines
+     now, asks, and on yes makes the same call again with `force`, then redraws. */
+  const odd = (opts && opts.force) ? null : loadSanityWhy(name, from, v);
+  if(odd){
+    askConfirm({title: "Write " + v + " " + unitWord() + " into your plan?", body: esc(odd),
+                yes: "Write it anyway", no: "Leave the plan"}).then(ok=>{
+      if(!ok) return;
+      if(applyProgression(name, to, why, reason, Object.assign({}, opts || {}, {force: true}))){
+        try{ render(); }catch(e){}
+        toast(name + " is now " + v + " " + unitWord() + " in your plan", "good");
+      }
+    });
+    return false;
+  }
   /* Adding weight during the week you took off to shed fatigue defeats the deload. Taking
      it OFF does not: a load the prescription cannot reach is wrong in a deload week too,
      and refusing the correction leaves you deloading against a number you cannot lift. */
@@ -72234,6 +72238,65 @@ function pctWords(p){
    The day is derived from the entry rather than threaded through every caller, because
    the entry already knows: it is in the open session, or it is in one of the logged ones.
    The open-session check covers the hot path. */
+/* =====================================================================
+   ONE LABELLED MENU FOR AN EXERCISE'S ACTIONS
+
+   The card used to carry six unlabelled 32px glyphs (↑ ↓ ✎ ⊕ ⇄ ×), which the design
+   audit found nobody could name and which sat between the exercise and its sets. An
+   earlier overflow (C3) was reverted because it put a sheet between you and "that
+   hurt" mid-set, and because a flagged movement stopped saying so on the card. This
+   keeps both of those right: it is a <details> that opens in place, on the card, with
+   one 44pt tap, every action has a word as well as a glyph, and the closed button still
+   wears the state (a red dot and the word "hurt" when a flag is on, a dot when there
+   is a note). The buttons inside are the same buttons with the same data attributes,
+   so every handler, guard and disabled state is unchanged. */
+/* =====================================================================
+   ONE HINT LINE INSTEAD OF TWO PARAGRAPHS ABOVE THE SETS
+
+   "Plan is behind" and "Beat" were two copper-tagged paragraphs, five to seven lines
+   between the exercise and its first set, on the screen used mid-set. What somebody
+   needs at that moment is two numbers: what to load, and what they did last time. That
+   is the line. The reasoning is real and stays, word for word with its buttons, behind
+   "Why?". Copper is kept here, because this is advice. */
+function exHintHTML(en, last, why){
+  if(!why) return "";
+  let load = "";
+  try{ load = String(planLoadPh(en, last, 0) || ""); }catch(e){ load = ""; }
+  const u = unitWord();
+  const sets = (Array.isArray(last) ? last : []).filter(l=> l && parseFloat(l.reps) > 0);
+  let lt = "";
+  if(sets.length){
+    const ws = sets.map(l=> parseFloat(l.weight)).filter(w=> w > 0);
+    const same = ws.length === sets.length && ws.every(w=> w === ws[0]);
+    lt = same ? ws[0] + " \u00d7 " + sets.map(l=> l.reps).join(", ")
+              : sets.map(l=> (parseFloat(l.weight) > 0 ? l.weight + "\u00d7" : "") + l.reps).join(", ");
+  }
+  return `<details class="ex-hint">
+    <summary><span class="ex-hint-t">${load ? `<b class="num">${esc(load)} ${esc(u)}</b>` : `<b>Today</b>`}${
+      lt ? ` <span class="ex-hint-l num">\u00b7 last time ${esc(lt)}</span>` : ""}</span><span class="ex-hint-why">Why?</span></summary>
+    <div class="ex-hint-body">${why}</div>
+  </details>`;
+}
+function exMoreHTML(en, ei){
+  const doneEx = entryIsDone(en);
+  const off = doneEx ? ` disabled aria-disabled="true" title="Already done \u2014 the order it ran in is fixed"` : "";
+  const hurt = !!hurtFor(en.name);
+  const noted = hasAnyNote(en);
+  const say = "More for " + en.name + (hurt ? ", something hurt is flagged" : "") + (noted ? ", has a note" : "");
+  return `<details class="ex-more">
+    <summary class="ex-more-b${hurt ? " is-hurt" : ""}" aria-label="${esc(say)}">
+      <span aria-hidden="true">\u22ef</span>${hurt ? `<i class="ex-more-dot hurt" aria-hidden="true"></i>`
+        : noted ? `<i class="ex-more-dot" aria-hidden="true"></i>` : ""}</summary>
+    <div class="ex-more-menu icon-btns ex-ctl" role="group" aria-label="${esc(en.name)}">
+      <button data-exup="${ei}" aria-label="Move earlier"${off}><span aria-hidden="true">\u2191</span>Move earlier</button>
+      <button data-exdown="${ei}" aria-label="Move later"${off}><span aria-hidden="true">\u2193</span>Move later</button>
+      <button data-exnote="${ei}" aria-label="Add a note about ${esc(en.name)}">${exNoteMark(en)}${noted ? "Edit note" : "Add a note"}</button>
+      <button data-exhurt="${ei}" class="${hurt ? "hu-on" : ""}" aria-label="Something hurt on ${esc(en.name)}">${ICON.pain}${hurt ? "Something hurt (flagged)" : "Something hurt"}</button>
+      ${canSwapEntry(en) ? `<button data-exswap="${ei}" aria-label="Switch ${esc(en.name)} for something else"><span aria-hidden="true">\u21c4</span>Switch exercise</button>` : ""}
+      <button data-exskip="${ei}" aria-label="Skip today" class="ex-more-skip"><span aria-hidden="true">\u2715</span>Skip today</button>
+    </div>
+  </details>`;
+}
 function entryDayOf(en){
   if(!en) return null;
   if(S.active && (S.active.entries || []).indexOf(en) >= 0) return S.active.workoutId || null;
@@ -73433,8 +73496,10 @@ function exContextHTML(en, ei, parts){
 function setLabelsHTML(){
   const unit = unitWord();
   return rpeTracked()
-    ? `<div class="set-labels"><span>set</span><span>${unit}</span><span>reps</span><span class="rpe-help" title="Tap for what RPE means">target / RPE ⓘ</span><span>✓</span></div>`
-    : `<div class="set-labels no-rpe"><span>set</span><span>${unit}</span><span>reps</span><span>✓</span></div>`;
+    /* Named columns, in words a beginner reads: the old "target / RPE ⓘ" and "✓" were
+       shorthand for people who already knew. */
+    ? `<div class="set-labels"><span>Set</span><span>${unit === "lb" || unit === "kg" ? "Weight, " + unit : unit}</span><span>Reps</span><span class="rpe-help" title="Tap for what RPE means">RPE ⓘ</span><span>Done</span></div>`
+    : `<div class="set-labels no-rpe"><span>Set</span><span>${unit === "lb" || unit === "kg" ? "Weight, " + unit : unit}</span><span>Reps</span><span>Done</span></div>`;
 }
 
 /* THE SANITY CHECK ON A TYPED NUMBER.

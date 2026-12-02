@@ -125,9 +125,9 @@ try{
   const remaining = page.locator('details[data-workout-rounds]');
   assert.equal(await pecDeck.evaluate(details=> details.open), false);
   assert.equal(await remaining.evaluate(details=> details.open), false);
-  await pecDeck.locator('summary').click();
+  await pecDeck.locator(':scope > summary').click();
   assert.equal(await pecDeck.locator('input[data-f="weight"]').first().isVisible(), true);
-  await remaining.locator('summary').click();
+  await remaining.locator(':scope > summary').click();
   assert.equal(await remaining.locator('input[data-f="weight"]').first().isVisible(), true);
 
   const reps = page.locator('input[data-e="0"][data-s="2"][data-f="reps"]');

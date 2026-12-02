@@ -339,9 +339,10 @@ console.log("7 - WHAT THE CHIP STRIP IS ALLOWED TO HIDE");
     try{PF=null}catch(e){}
     S.active.entries[0].warm = "ramp";
     render();
-    /* THE CONTROLS ARE A STRIP ON THE CARD AGAIN, not an overflow. The rule this
-       section defends is unchanged and is the one that matters: a flagged movement says
-       so on the card, without anybody having to open anything to find out. */
+    /* THE CONTROLS ARE ONE LABELLED MENU ON THE CARD (redesign phase 3). It opens in
+       place rather than as a sheet, and the rule this section defends is unchanged and is
+       the one that matters: a flagged movement says so on the card, without anybody
+       having to open anything to find out. */
     const plain = {
       strip: !!document.querySelector(".ex-ctl [data-exup]"),
       /* one card's strip, not every card's */
@@ -349,25 +350,31 @@ console.log("7 - WHAT THE CHIP STRIP IS ALLOWED TO HIDE");
         return c ? c.querySelectorAll("[data-exup], [data-exdown]").length : 0; })(),
       note: !!document.querySelector(".ex-ctl [data-exnote]"),
       skip: !!document.querySelector(".ex-ctl [data-exskip]"),
-      overflow: !!document.querySelector(".ex-more"),
+      overflow: !!document.querySelector("details.ex-more > .ex-ctl"),
+      sheet: false,
       lit: !!document.querySelector(".ex-ctl [data-exhurt].hu-on"),
       warm: !!document.querySelector(".warm")};
     hurtAdd(S.active.entries[0].name, "shoulder", "sore", "");
     render();
     const flagged = {lit: !!document.querySelector(".ex-ctl [data-exhurt].hu-on"),
-                     label: (document.querySelector(".ex-ctl [data-exhurt]")||{}).ariaLabel || ""};
+                     label: (document.querySelector(".ex-ctl [data-exhurt]")||{}).ariaLabel || "",
+                     /* closed, the menu's own button carries it */
+                     closed: !!document.querySelector("details.ex-more:not([open]) > .ex-more-b.is-hurt"),
+                     say: (document.querySelector(".ex-more-b")||{}).ariaLabel || ""};
     S.hurts = []; save(); render();
     return {plain, flagged};
   });
   ck("the card carries the control strip", r.plain.strip === true, "");
   ck("both arrows are on it", r.plain.moves === 2, String(r.plain.moves));
   ck("so are the note and the skip", r.plain.note && r.plain.skip, JSON.stringify(r.plain));
-  ck("and nothing is hidden behind an overflow", r.plain.overflow === false, "");
+  ck("they live in the card's own in-place menu", r.plain.overflow === true, "");
   ck("the warm-up is on the card", r.plain.warm === true, "");
   ck("a clean movement's strip is quiet", r.plain.lit === false, JSON.stringify(r.plain));
   ck("A FLAGGED MOVEMENT SHOWS IT WITHOUT OPENING ANYTHING", r.flagged.lit === true,
      JSON.stringify(r.flagged));
   ck("and says so in words too", /hurt/i.test(r.flagged.label), r.flagged.label);
+  ck("the CLOSED menu button shows the flag", r.flagged.closed === true, JSON.stringify(r.flagged));
+  ck("and names it to a screen reader", /hurt/i.test(r.flagged.say), r.flagged.say);
 }
 
 console.log("8 - UNDER REDUCED MOTION, NONE OF IT MOVES");
