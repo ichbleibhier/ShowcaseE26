@@ -40,7 +40,14 @@ for (const s of list) {
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message)));
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  page.on('requestfailed', r => errs.push('failed: ' + r.url().split('/').pop()));
+  page.on('requestfailed', r => {
+    /* A media request cancelled because its element was removed reports as a failure.
+       That is the loader doing its job - it tries mp4, then webm - and is not a fault.
+       Anything else that fails is, so only the abort is forgiven. */
+    const why = (r.failure() && r.failure().errorText) || '';
+    if (why.includes('ERR_ABORTED')) return;
+    errs.push('failed: ' + r.url().split('/').pop() + ' (' + why + ')');
+  });
   await page.goto('file://' + join(HERE, '..', 'screens', s.id, 'index.html'), { waitUntil: 'load' });
   await page.waitForFunction(() => document.documentElement.getAttribute('data-adkit-ready') === '1',
     null, { timeout: 60000 });

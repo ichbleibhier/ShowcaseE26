@@ -259,6 +259,28 @@ export function buildScreenHTML({ assets, harness, tab, alsoArt }) {
     var j = k.indexOf('sound/');  if(j > 0 && i < 0) k = k.slice(j);
     return MAP[k] || null;
   }
+  /* Video must not be served as a data: URI. Chromium will not play a multi-megabyte
+     one in a <video>, so every turn quietly fell back to the animated AVIF still -
+     which looks right but cannot be seeked, so the hero sat at whatever point of its
+     loop it happened to reach and the same t drew two different pictures. A blob: URL
+     plays, and a playing video is one pinAll can pause and position. Converted lazily
+     and cached, because decoding every turn up front costs seconds per page. */
+  var BLOBS = {};
+  function asBlob(uri){
+    if(BLOBS[uri]) return BLOBS[uri];
+    var comma = uri.indexOf(',');
+    var type = uri.slice(5, uri.indexOf(';'));
+    var bin = atob(uri.slice(comma + 1));
+    var buf = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return (BLOBS[uri] = URL.createObjectURL(new Blob([buf], {type: type})));
+  }
+  var look0 = look;
+  look = function(u){
+    var hit = look0(u);
+    if(hit && hit.slice(0, 11) === 'data:video/') return asBlob(hit);
+    return hit;
+  };
   window.__adkitLook = look;
   /* Element sources are assigned at runtime from template strings, so the only place
      to intercept them is the property itself. */

@@ -175,6 +175,21 @@ function loadFixture(){
   try{ applySplit(); }catch(e){}
 }
 
+/* ---- playback, which the pin would otherwise abort ------------------------- */
+/* glass-motion reveals a turn only once video.play() has resolved, and pausing a video
+   while that promise is pending rejects it with AbortError. The pin pauses every video
+   on every seek, so the turn was being abandoned and the loader fell all the way back
+   to the animated AVIF still - which looks right and cannot be seeked at all, leaving
+   the hero wherever its own loop had got to.
+
+   play() still starts playback; it just no longer reports the abort the harness itself
+   caused. The pin then owns where every video sits. */
+var realPlay = HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play = function(){
+  try{ var r = realPlay.call(this); if(r && r.catch) r.catch(function(){}); }catch(e){}
+  return Promise.resolve();
+};
+
 /* ---- animation bookkeeping ------------------------------------------------ */
 /* An animation knows how long it has been running, not when it began. Tagging each
    one with the virtual time at which it first appeared is what lets seek() put it
@@ -256,42 +271,37 @@ function videosSteady(){
 }
 
 window.__adkitSettle = function(){
-  return videosSteady().then(__adkitPin);
+  return videosSteady()
+    .then(awaitMetadata)
+    .then(function(){ pinAll(window.__adkitAt || 0); return awaitSeeks(); })
+    .then(twoFrames)
+    /* Pin once more, and wait for THAT seek too. glass-motion calls video.play() when a
+       turn becomes ready, which can land after the first pin and let the hero creep
+       forward. The earlier version of this pinned last but waited only one frame - and
+       setting currentTime starts a seek that paints later, so the capture still caught
+       the previous frame of the turn. */
+    .then(function(){ pinAll(window.__adkitAt || 0); return awaitSeeks(); })
+    .then(twoFrames);
 };
-function __adkitPin(){
-  var vids = [].slice.call(document.querySelectorAll('video'));
-  /* A video whose metadata has not arrived has no duration, and pinAll skips it rather
-     than set currentTime on a video that does not know how long it is. It then shows
-     whatever frame it reached on its own - which is a different frame depending on how
-     warm the decoder was. So: wait for metadata, pin again, then wait for the seeks. */
-  return Promise.all(vids.map(function(v){
-    if(v.readyState >= 1) return null;
-    return new Promise(function(done){
-      var fin = function(){ v.removeEventListener('loadedmetadata', fin); clearTimeout(bail); done(); };
-      var bail = setTimeout(fin, 3000);
-      v.addEventListener('loadedmetadata', fin);
-    });
-  })).then(function(){
-    pinAll(window.__adkitAt || 0);
-    return Promise.all(vids.map(function(v){
-    if(!v.seeking) return null;
-    return new Promise(function(done){
-      var fin = function(){ v.removeEventListener('seeked', fin); clearTimeout(bail); done(); };
-      var bail = setTimeout(fin, 2000);     // a video that cannot seek must not hang the build
-      v.addEventListener('seeked', fin);
-    });
-    }));
-  }).then(function(){
-    return new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(r); }); });
-  }).then(function(){
-    /* Pin once more, last. glass-motion calls video.play() when a turn is ready, and
-       that call can land after the first pin - the video then creeps forward while the
-       frames settle, and the capsule is caught at a different angle depending on how
-       warm the decoder was. Pausing and setting currentTime again, immediately before
-       the capture, is what makes the hero land on the same frame every time. */
-    pinAll(window.__adkitAt || 0);
-    return new Promise(function(r){ requestAnimationFrame(r); });
+function vids(){ return [].slice.call(document.querySelectorAll('video')); }
+function twoFrames(){
+  return new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(r); }); });
+}
+function once(v, ev, ready){
+  if(ready(v)) return null;
+  return new Promise(function(done){
+    var fin = function(){ v.removeEventListener(ev, fin); clearTimeout(bail); done(); };
+    var bail = setTimeout(fin, 3000);     // a video that will not settle must not hang the build
+    v.addEventListener(ev, fin);
   });
+}
+function awaitMetadata(){
+  return Promise.all(vids().map(function(v){
+    return once(v, 'loadedmetadata', function(x){ return x.readyState >= 1; }); }));
+}
+function awaitSeeks(){
+  return Promise.all(vids().map(function(v){
+    return once(v, 'seeked', function(x){ return !x.seeking; }); }));
 }
 
 window.seek = function(t){
