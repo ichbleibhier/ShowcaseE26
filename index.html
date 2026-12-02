@@ -2993,6 +2993,9 @@ body.onboarding nav{display:none}
 /* Deep enough for the pill plus the gap it sits in, so the last control row in a
    session can always be scrolled clear of it. */
 body.rest-up{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+/* While the rest bar is docked across the bottom, anything floating above the tab bar
+   (the jump-to-live-set arrow) lifts by its height rather than sitting beside it. */
+body.rest-up{--restBarLift:66px}
 body.onboarding{padding-bottom:24px}
 .ob-wrap{max-width:560px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) var(--gut) 40px}
 .ob-card{margin:0}
@@ -5936,12 +5939,9 @@ body.cele-open{overscroll-behavior:contain}
 /* BACK TO THE SET YOU ARE ON. Mirror of the rest clock — same height off the bottom,
    same anchor, the other side of the screen — so the two can never be in each other's
    way however the tab bar moves. */
-/* While the rest bar is docked across the bottom (body.rest-up), the arrow rides above
-   it instead of beside it: the bar is the full column wide now. */
-body.rest-up .live-jump{bottom:calc(152px + var(--navLift, 0px) + env(safe-area-inset-bottom) + var(--navGap, 0px))}
 .live-jump{
   position:fixed;left:12px;
-  bottom:calc(86px + var(--navLift, 0px) + env(safe-area-inset-bottom) + var(--navGap, 0px));z-index:150;
+  bottom:calc(86px + var(--navLift, 0px) + env(safe-area-inset-bottom) + var(--navGap, 0px) + var(--restBarLift, 0px));z-index:150;
   transition:bottom var(--t-mid, .2s) var(--ease, ease);
   display:flex;align-items:center;gap:7px;background:var(--card);
   border:1px solid var(--acc-line);border-radius:var(--r-pill);
@@ -67142,7 +67142,8 @@ const NEWS = [
   {k:"Plan, Settings and fewer things in the way", s:["The Program tab is called Plan. Settings is a list that shows what each setting is set to, with the rarely needed pages (plan patches, storage) folded under Advanced.",
     "The glass now lives on Today and History. Plan, Body, Research and the workout have plain titles, so what you came for starts at the top of the screen, and the app loads less at startup."]},
   {k:"Smaller things", s:["Today shows which day of your rotation you are on, and Settings is a cog at the top right. History switches between Sessions and Records with one control at the top.",
-    "Naming a gym or a training day, and the last step of deleting an account, now ask in the app\u2019s own sheet instead of a browser box. Papers in Research carry their limitations even before the full paper has loaded."]},
+    "Naming a gym or a training day, and the last step of deleting an account, now ask in the app\u2019s own sheet instead of a browser box. Papers in Research carry their limitations even before the full paper has loaded.",
+    "On a computer or tablet, the tab bar now sits under the app instead of stretching across the whole window."]},
   {k:"Easier to read, safer to tap", s:["You can pinch to zoom again anywhere in the app. Every \u201cAre you sure?\u201d now opens in the app\u2019s own sheet instead of a plain browser box, and the ones that delete something have a red button that says exactly what goes. Finishing a workout asks the same way.",
     "Small fixes from a full design review: effort values in the session editor are no longer cut off, the Body view chips fit, the glass no longer sits on the record book or the rest timer\u2019s numbers, the Program screen fits a computer window, and screen readers can now name every box in a set."]},
   {k: "A new mark",
