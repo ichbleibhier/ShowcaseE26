@@ -106,12 +106,31 @@ function layoutArt() {
   return LAYOUT;
 }
 
+/* Which screens still draw glass. The 2026.12.02 redesign cut it back to these; every
+   other tab is a compact title with no hero and no shapes. layout.js still carries art
+   for all of them, so taking its word for it inlined tens of megabytes of hero video
+   into pages that never ask for a frame of it. Read from the app rather than listed,
+   so the kit follows the app if the set changes again. */
+let LIVE = null;
+function liveGlassScreens() {
+  if (LIVE) return LIVE;
+  const m = readFileSync(join(REPO, 'index.html'), 'utf8')
+    .match(/window\.GLASS_LIVE_SCREENS\s*=\s*\[([^\]]*)\]/);
+  if (!m) throw new Error('ad-kit: GLASS_LIVE_SCREENS has moved; the asset list depends on it');
+  LIVE = new Set(m[1].split(',').map(x => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean));
+  return LIVE;
+}
+
 export function expandAssets(assets, tab, alsoArt = []) {
   const out = new Set();
   const art = layoutArt();
+  const live = liveGlassScreens();
   /* A screen whose interaction leaves it needs the art of where it lands: Today ends by
      pressing Start workout, so the session's hero and turns are part of its page. */
-  for (const t of [tab, ...alsoArt]) for (const a of (art.screens[t] || art.shapes)) out.add(a);
+  for (const t of [tab, ...alsoArt]) {
+    if (!live.has(t)) continue;
+    for (const a of (art.screens[t] || art.shapes)) out.add(a);
+  }
   for (const rel of assets) {
     out.add(rel.replace(/^\//, '').split('?')[0]);
   }

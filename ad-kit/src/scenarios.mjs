@@ -132,9 +132,13 @@ export const SCREENS = [
     {at: 3.0, label: 'its grade is asked for', run: function(){
        var b = document.querySelector('[data-scoresess]'); if(b) b.click();
      }},
-    {at: 6.4, label: 'a section is expanded to show why', run: function(){
-       var d = document.querySelectorAll('#modal details, .sc-sec');
-       if(d[1]) { if('open' in d[1]) d[1].open = true; else d[1].click(); }
+    {at: 6.4, label: 'the breakdown is opened to show why', run: function(){
+       /* There is one fold in the grade card, "Where the points went", and it holds all
+          eight sections. This reached for the SECOND details in the modal, which does
+          not exist, so the step quietly did nothing. Opened through its own summary so
+          the app's disclosure runs rather than being forced with .open. */
+       var sum = document.querySelector('#modal details.sc-more > summary');
+       if(sum) sum.click();
      }}
   ], {tab: 'history', scroll: 0});` },
 
@@ -258,12 +262,25 @@ export const SCREENS = [
   shows: 'The splash and the glass hero art, played from the first frame.',
   scenario: `
   return Object.assign([
-    {at: 0.0, label: 'the splash from its first frame', run: function(){}},
-    {at: 4.0, label: 'the app behind it', run: function(){
+    {at: 0.0, label: 'the mark draws itself and takes the sphere', run: function(){}},
+    {at: 4.0, label: 'and the app is behind it', run: function(){
        var sp = document.getElementById('splash'); if(sp) sp.remove();
        TAB = 'today'; render();
      }}
-  ], {tab: 'today', scroll: 0});` },
+  ], {tab: 'today', scroll: 0,
+    /* THE LOADER IS REAL PROGRESS, SO IT HAS TO BE TOLD THE TIME. The hairline under
+       the name fills to --p as glassWarm decodes the art. On a page whose art is
+       already warm it is full at once, on a cold one it creeps, and the same t drew
+       two different bars. Here it is a function of t alone: filled by 3s, which is the
+       splash's own minimum. */
+    tick: function(t){
+      /* The width is set on the bar itself, not through --p. glassWarm owns --p and
+         keeps writing it as the art decodes, asynchronously and after this runs, so on
+         a cold page it overwrote the value and the bar differed by 360x3 pixels. An
+         inline width beats the stylesheet's calc(var(--p) * 100%) whatever --p becomes. */
+      var i = document.querySelector('#splash .splash-load > i');
+      if(i) i.style.width = (Math.max(0, Math.min(1, t / 3)) * 100) + '%';
+    }});` },
 ];
 
 /* Where each screen departs from the brief, surfaced in notes.md and reported back. */

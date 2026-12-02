@@ -15,5 +15,5 @@ look up. The first line is what the screen is; the second is why it matters.
 | 8 | Research | Real studies, explained in plain words. | Advice you can check, not gym folklore. |
 | 9 | Glossary | Tap any word you don’t know. | Nothing on screen stays unexplained. |
 | 10 | History | Every session you have ever done. | Proof the work is adding up. |
-| 11 | Program | A plan built around your answers. | It fits your days, kit and goal. |
+| 11 | Plan | A plan built around your answers. | It fits your days, kit and goal. |
 | 12 | Opening | The app opening up. | Sets the tone before a single number. |

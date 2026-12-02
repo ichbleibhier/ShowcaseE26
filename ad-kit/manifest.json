@@ -2,7 +2,7 @@
  "name": "Element 26 ad kit",
  "generated": "2026-12-02",
  "app": {
-  "version": "2026.12.02.3"
+  "version": "2026.12.02.4"
  },
  "viewport": {
   "css": [
@@ -71,7 +71,7 @@
    "title": "Weekly volume",
    "duration": 8,
    "frames": 241,
-   "deviation": "The brief put weekly volume on Body. In the app it is Program’s own list, each muscle against its floor, target and ceiling. The brief also expected a muscle under its floor; on this lifter none is, so the row opened is the one over its ceiling instead.",
+   "deviation": "The brief put weekly volume on Body. In the app it is the Plan tab’s own list, each muscle against its floor, target and ceiling. The brief also expected a muscle under its floor; on this lifter none is, so the row opened is the one over its ceiling instead.",
    "files": [
     "anims.json",
     "index.html",
@@ -180,7 +180,7 @@
   },
   {
    "id": "11-program",
-   "title": "Program",
+   "title": "Plan",
    "duration": 9,
    "frames": 271,
    "deviation": "The builder asks EIGHT questions, not seven: goal, eat, age, days, minutes, gear, focus, you.",

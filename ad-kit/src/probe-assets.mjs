@@ -12,7 +12,9 @@
    Run:  node ad-kit/src/probe-assets.mjs
    Writes ad-kit/src/assets-by-screen.json
 */
-import { chromium, REPO, appFile } from '../../tests/specs/_e26.mjs';
+import { chromium, REPO } from '../../tests/specs/_e26.mjs';
+import { SCREENS } from './scenarios.mjs';
+import { researchCache } from './inline.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -20,7 +22,11 @@ import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const FX = JSON.parse(readFileSync(appFile('tests/fixtures/state-2026-11-17.json'), 'utf8'));
+/* The sample lifter the kit actually runs on, not the repository's test fixture: a
+   different state reaches different screens and asks for different art. */
+const LIFTER = JSON.parse(readFileSync(join(HERE, '..', 'fixture', 'lifter.json'), 'utf8'));
+const FX = LIFTER.state;
+const RESEARCH = JSON.stringify(researchCache());
 
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   '.json':'application/json', '.webp':'image/webp', '.png':'image/png', '.mp4':'video/mp4',
@@ -40,26 +46,15 @@ const srv = createServer(async (q, r) => {
 await new Promise(ok => srv.listen(0, ok));
 const BASE = 'http://127.0.0.1:' + srv.address().port + '/';
 
-/* tab, settings page, and anything extra the screen needs opened */
-const SCREENS = [
-  ['01-today',     'today',   null,   null],
-  ['02-workout',   'workout', null,   'live'],
-  ['03-body',      'body',    null,   null],
-  ['04-volume',    'body',    null,   null],
-  ['05-grade',     'history', null,   null],
-  ['06-injury',    'body',    null,   null],
-  ['07-e1rm',      'history', null,   null],
-  ['08-research',  'research',null,   null],
-  ['09-glossary',  'research',null,   null],
-  ['10-history',   'history', null,   null],
-  ['11-program',   'program', null,   null],
-  ['12-intro',     'today',   null,   'intro'],
-];
-
+/* Taken from the scenarios rather than listed twice. A screen's tab is the one fact
+   that decides which art it asks for, and keeping a second copy of it here is how
+   09-glossary came to be probed on Research after it had moved to Body. */
 const out = {};
 const browser = await chromium.launch();
 
-for (const [id, tab, setPage, mode] of SCREENS) {
+for (const scr of SCREENS) {
+  const id = scr.id, tab = scr.tab, setPage = null;
+  const mode = id === '12-intro' ? 'intro' : (id === '02-workout' ? 'live' : null);
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 },
     deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
@@ -69,12 +64,14 @@ for (const [id, tab, setPage, mode] of SCREENS) {
     if (u.startsWith(BASE)) seen.add(decodeURIComponent(u.slice(BASE.length).split('?')[0]));
   });
   page.on('dialog', d => d.accept());
-  await page.addInitScript(() => {
+  await page.addInitScript(({ research }) => {
     localStorage.clear();
     localStorage.setItem('e26.account', JSON.stringify(
-      { id: 'E26-X', key: 'k'.repeat(32), name: 'Fer', createdAt: 1, cloud: false, ns: '' }));
-    localStorage.setItem('e26.ns0', 'E26-X');
-  });
+      { id: 'E26-7K4Q-2M18', key: 'k'.repeat(32), name: 'Fer', createdAt: 1, cloud: false, ns: '' }));
+    localStorage.setItem('e26.ns0', 'E26-7K4Q-2M18');
+    /* the snapshot, so Research draws its papers instead of its "try again" state */
+    localStorage.setItem('e26.research.v1', research);
+  }, { research: RESEARCH });
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof S !== 'undefined' && !!S, null, { timeout: 20000 });
 

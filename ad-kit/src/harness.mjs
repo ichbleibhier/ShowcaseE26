@@ -84,6 +84,29 @@ function restoreGlobals(){
   Object.keys(G0).forEach(function(n){ try{ eval(n + ' = G0[n]'); }catch(e){} });
 }
 
+/* ---- the pristine storage -------------------------------------------------- */
+/* Not everything the app remembers lives in S or in a variable. Reading a paper is
+   written to localStorage, so a seek that opened one left two more cards un-flagged as
+   new for every seek afterwards - the same t with thirteen pulsing badges instead of
+   eleven. Storage is photographed at install, before any step has run, and put back on
+   every reset. The account and the research snapshot are in that photograph, so they
+   survive it. */
+var STORE0 = (function(){
+  var o = {};
+  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); o[k] = localStorage.getItem(k); } }catch(e){}
+  return o;
+})();
+function restoreStorage(){
+  try{
+    var keys = [];
+    for(var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+    keys.forEach(function(k){ if(!(k in STORE0)) localStorage.removeItem(k); });
+    Object.keys(STORE0).forEach(function(k){
+      if(localStorage.getItem(k) !== STORE0[k]) localStorage.setItem(k, STORE0[k]);
+    });
+  }catch(e){}
+}
+
 /* ---- the pristine shell ---------------------------------------------------- */
 /* The app's overlays - the plan builder, the preflight, the modal - are permanent
    elements that it shows and hides, and their opening is a CSS transition fired by a
@@ -122,6 +145,7 @@ function restoreShell(){
 
 /* ---- the app, on the fixture ---------------------------------------------- */
 function clean(){
+  restoreStorage();
   restoreShell();
   var sp = document.getElementById('splash'); if(sp && SCREEN !== '12-intro') sp.remove();
   try{ OB = null; }catch(e){}
@@ -315,6 +339,12 @@ window.seek = function(t){
     tagNew(s.at);
   }
   VT = t;
+  /* A screen may have something that moves continuously rather than in beats - the
+     opening's loader fills as the glass decodes, which is real progress and not a
+     function of the timeline, so two seeks to the same t drew two different bars. A
+     tick lets the screen state that value from t and nothing else. It runs after the
+     steps, so it always has the last word. */
+  if(typeof STEPS.tick === 'function'){ try{ STEPS.tick(t); }catch(e){ console.error('tick threw:', e); } }
   if(STEPS.scroll) window.scrollTo(0, STEPS.scroll);
   pinAll(t);
   window.__adkitAt = t;
