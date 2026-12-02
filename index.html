@@ -8302,6 +8302,12 @@ body.nav-flush #stage{overflow:clip;touch-action:pan-x}
 body.nav-flush #stage > .glass-layer > .hero-media{
   max-height:clamp(220px,calc(100dvh - 200px),680px);object-fit:contain;object-position:center top
 }
+/* A SHORT PHONE (iPhone SE, 667pt) shrinks the art to fit, which lifted the day's word
+   into the row of day pills. Starting the art lower, and shrinking it by the same, keeps
+   the word clear of the pills without losing the button under it. */
+@media (max-height:700px){
+  body.nav-flush #stage > .glass-layer > .hero-media{top:62px;max-height:clamp(200px,calc(100dvh - 272px),680px)}
+}
 /* Center the layers on the app column and size each shape from its original coordinates.
    This avoids putting the transparent videos under a scale transform on Safari. */
 #stage > .glass-layer > .dg-shapes{position:absolute;left:0;right:0;top:0;
@@ -73875,10 +73881,14 @@ function supersetGroupHTML(a, i, tips, tipsSeen){
   let h = `<div class="card ex ss-group" data-glass-lift data-workout-lift="superset">
     <div class="ss-hdr">
       <span class="ss-hdr-t">superset · alternate, then rest</span>
-      <span class="icon-btns ex-ctl ss-hdr-ctl">
-        <button data-exup="${i}" aria-label="Move this superset earlier"${ssOff}>\u2191</button>
-        <button data-exdown="${i}" aria-label="Move this superset later"${ssOff}>\u2193</button>
-      </span>
+      ${/* The same labelled in-place menu as an ordinary exercise card. */""}
+      <details class="ex-more ss-hdr-ctl">
+        <summary class="ex-more-b" aria-label="More for this superset"><span aria-hidden="true">\u22ef</span></summary>
+        <div class="ex-more-menu icon-btns ex-ctl" role="group" aria-label="Superset">
+          <button data-exup="${i}" aria-label="Move this superset earlier"${ssOff}><span aria-hidden="true">\u2191</span>Move earlier</button>
+          <button data-exdown="${i}" aria-label="Move this superset later"${ssOff}><span aria-hidden="true">\u2193</span>Move later</button>
+        </div>
+      </details>
     </div>`;
 
   // What the two movements are, once, with their targets and last-time numbers.
@@ -73888,13 +73898,17 @@ function supersetGroupHTML(a, i, tips, tipsSeen){
         <b>${exNameHTML(p.en)}</b>
         <span class="ex-bar">
           <span class="ex-target">${p.en.sets.length}×${esc(p.en.reps||"")}</span>
-          <span class="icon-btns ex-ctl">
-            <button data-addset="${p.ei}" aria-label="Add a set to ${esc(p.en.name)}">+</button>
-            <button data-rmset="${p.ei}" aria-label="Remove a set from ${esc(p.en.name)}">−</button>
-            ${canSwapEntry(p.en)?`<button data-exswap="${p.ei}" aria-label="Switch ${esc(p.en.name)} for something else">⇄</button>`:""}
-            <button data-exnote="${p.ei}" aria-label="Add a note about ${esc(p.en.name)}">${exNoteMark(p.en)}</button>
-            <button data-exskip="${p.ei}" aria-label="Skip ${esc(p.en.name)} today">${ICON.close}</button>
-          </span>
+          <details class="ex-more">
+            <summary class="ex-more-b" aria-label="More for ${esc(p.en.name)}${hasAnyNote(p.en) ? ", has a note" : ""}"><span aria-hidden="true">\u22ef</span>${
+              hasAnyNote(p.en) ? `<i class="ex-more-dot" aria-hidden="true"></i>` : ""}</summary>
+            <div class="ex-more-menu icon-btns ex-ctl" role="group" aria-label="${esc(p.en.name)}">
+              <button data-addset="${p.ei}" aria-label="Add a set to ${esc(p.en.name)}"><span aria-hidden="true">+</span>Add a set</button>
+              <button data-rmset="${p.ei}" aria-label="Remove a set from ${esc(p.en.name)}"><span aria-hidden="true">\u2212</span>Remove a set</button>
+              ${canSwapEntry(p.en)?`<button data-exswap="${p.ei}" aria-label="Switch ${esc(p.en.name)} for something else"><span aria-hidden="true">\u21c4</span>Switch exercise</button>`:""}
+              <button data-exnote="${p.ei}" aria-label="Add a note about ${esc(p.en.name)}">${exNoteMark(p.en)}${hasAnyNote(p.en) ? "Edit note" : "Add a note"}</button>
+              <button data-exskip="${p.ei}" aria-label="Skip ${esc(p.en.name)} today" class="ex-more-skip"><span aria-hidden="true">\u2715</span>Skip today</button>
+            </div>
+          </details>
         </span>
       </div>
       ${/* THE LEG WAS MISSING HALF THE LINES A NORMAL CARD GETS. A superset renders as one
