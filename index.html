@@ -93,6 +93,18 @@
      section is a label over one fine rule across the column, the way a training log is
      ruled. Boxes are kept for things you touch (fields, buttons, chips, sheets). */
   --rule-line:rgba(233,230,225,.13);
+  /* THE SLAB. A section is a card again, made like a piece of the glass rather than a grey
+     box: an almost-opaque dark pane with a faint sheen from the top-left, an edge that
+     catches light at that corner and goes violet at the far one, a highlight along the top
+     and a long soft shadow under it. Three backgrounds, one token, so every card is the
+     same object: the sheen and the base fill the padding box, the lit edge fills the
+     border box and shows only through the 1px transparent border. */
+  --slab-base:#111113;
+  --slab:linear-gradient(160deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.018) 42%, rgba(181,140,255,.045) 100%) padding-box,
+         linear-gradient(var(--slab-base), var(--slab-base)) padding-box,
+         linear-gradient(160deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.07) 32%, rgba(255,255,255,.04) 62%, rgba(181,140,255,.42) 100%) border-box;
+  --slab-r:24px;
+  --slab-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 22px 44px -26px rgba(0,0,0,.95);
   --text:#E9E6E1; --dim:#A9A9A9;
   /* H2: was #6f6d69, which is 3.74:1 against --bg and 3.18:1 against --card2 — under the
      4.5:1 WCAG AA needs for body text, and this is the colour every screen uses for its
@@ -763,7 +775,9 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   color:var(--e26-ink-2);margin-top:4px;white-space:normal;overflow:visible;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .set-list{
-  border:0;border-top:1px solid var(--rule-line);border-bottom:1px solid var(--rule-line);border-radius:0;background:none;
+  /* EVERY SETTING IS ITS OWN CARD, two across: a slab each, the glyph in a disc at the
+     top, the name, and what it is set to now. */
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;background:none;
 }
 .set-adv{margin-top:6px}
 .set-adv > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
@@ -800,15 +814,15 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .g-split i{flex:1 1 0;height:7px;border-radius:var(--r-xs)}
 @media (prefers-reduced-motion:reduce){ .set-tile{transition:none} }
 .set-row{
-  display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
-  padding:10px 0;background:none;border:0;cursor:pointer;color:var(--text);
-  border-top:1px solid var(--rule-line);text-align:left;font:inherit;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;width:100%;min-height:124px;
+  padding:16px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);cursor:pointer;color:var(--text);text-align:left;font:inherit;position:relative;
+  transition:transform 160ms cubic-bezier(.2,.8,.2,1);
 }
+.set-row:active{transform:scale(.97)}
 .set-row-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.set-row:first-child{border-top:0}
-.set-row:active{background:var(--card2)}
-.set-row-i{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:34px;height:34px;
-  border-radius:50%;background:rgba(255,255,255,.07);color:var(--text)}
+.set-row-i{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:38px;height:38px;
+  border-radius:50%;background:radial-gradient(circle at 30% 25%, rgba(181,140,255,.35), rgba(181,140,255,.08) 70%);
+  box-shadow:inset 0 0 0 1px rgba(181,140,255,.35);color:var(--text)}
 .set-row-i .ico{width:17px;height:17px}
 .set-row-n{font-size:16px;font-weight:600;line-height:1.3}
 /* The value takes the slack and truncates, so a long one never pushes the chevron off
@@ -816,7 +830,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .set-row-v{
   font-size:14px;color:var(--dim);line-height:1.35;overflow-wrap:anywhere;
 }
-.set-row-c{flex:0 0 auto;color:var(--faint);font-size:var(--fs-6);line-height:1}
+.set-row-c{position:absolute;top:14px;right:16px;color:var(--faint);font-size:var(--fs-6);line-height:1}
 
 /* ONE SHAPE FOR EVERY SETTING: what it is, one line on what it does, the control. Read
    top to bottom it is a list of sentences rather than a wall of switches. */
@@ -1321,9 +1335,12 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
    colour: it is the one saturated thing in Element 26 and a record is what it is for. */
 .rb-teaser{
   display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
-  text-align:left;cursor:pointer;min-height:62px;padding:14px 0;margin:0 0 12px;
-  background:none;border:0;border-top:1px solid var(--rule-line);border-bottom:1px solid var(--rule-line);
-  border-radius:0;color:var(--e26-ink);font-family:var(--e26-font);
+  text-align:left;cursor:pointer;min-height:62px;padding:14px 18px;margin:0 0 12px;
+  background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);
+  background:linear-gradient(160deg, rgba(181,140,255,.16), rgba(181,140,255,.03) 60%) padding-box,
+    linear-gradient(var(--slab-base), var(--slab-base)) padding-box,
+    linear-gradient(160deg, rgba(181,140,255,.7), rgba(181,140,255,.12) 50%, rgba(255,255,255,.08)) border-box;
+  color:var(--e26-ink);font-family:var(--e26-font);
 }
 .rb-teaser:active{background:rgba(var(--acc-rgb),.16)}
 .rb-t-top{display:flex;align-items:center;gap:6px;order:-1}
@@ -1353,8 +1370,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .rb-teaser{position:relative;padding-right:40px}
 
 /* cards */
-[data-today-extra] > .card{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;padding:18px 0;margin:0;color:var(--e26-ink)}
-.card{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;padding:20px 0 22px;margin:0}
+[data-today-extra] > .card{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:18px 18px;margin:0 0 12px;color:var(--e26-ink)}
+.card{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:20px 18px 22px;margin:0 0 12px}
 /* =====================================================================
    RESEARCH LAB
 
@@ -1460,8 +1477,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .rs-save.on{color:var(--acc)}
 .rs-save.on .ico{fill:currentColor}
 .hdr-save{margin-left:2px}
-[data-dg-screen="research"] .rs-card{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;
-  padding:20px 0 18px;margin:0}
+[data-dg-screen="research"] .rs-card{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);
+  padding:20px 18px 18px;margin:0 0 12px}
 [data-dg-screen="research"] .rs-t{font:500 20px/1.28 var(--e26-font);
   color:var(--e26-ink);margin:0 0 8px;letter-spacing:-.01em}
 [data-dg-screen="research"] .rs-kick{display:block;font:400 13px/1.4 var(--e26-font);
@@ -1510,7 +1527,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 }
 .rs-paper-byline{margin-bottom:16px}
 [data-dg-screen="research-paper"] .rs-dsec,[data-dg-screen="research-paper"] .rs-quick{
-  margin:0;padding:18px 0;background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0
+  margin:0 0 12px;padding:18px 18px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow)
 }
 [data-dg-screen="research-paper"] .rs-quick{
   background:rgba(80,200,190,.10);border-color:rgba(120,220,210,.25)
@@ -2784,7 +2801,7 @@ button.side-chip.sc-set::after{
 
    Changed in History's own section, as an intentional edit to this feature, because
    cssdupe will not let the redesign reach in from elsewhere and should not. */
-.sess{cursor:pointer;position:relative;padding:16px 0;background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0}
+.sess{cursor:pointer;position:relative;padding:16px 18px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow)}
 .sess .row1{display:flex;justify-content:space-between;align-items:center;gap:12px;
   min-height:34px;padding-right:22px}
 .sess .row1 b{font-family:var(--e26-font);font-size:17px;font-weight:600;letter-spacing:0}
@@ -2976,11 +2993,10 @@ button.side-chip.sc-set::after{
 .since-note:active{background:var(--card)}
 /* A notice is a line on the page with a dot, not a tinted lozenge. */
 [data-glass-notice]{
-  border-radius:0;border:0;border-top:1px solid var(--rule-line);border-bottom:1px solid var(--rule-line);
-  background:none;color:var(--e26-ink);padding:12px 0 12px 18px;position:relative
+  background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);color:var(--e26-ink);padding:13px 18px 13px 36px;position:relative
 }
-[data-glass-notice]::before{content:"";position:absolute;left:2px;top:50%;width:7px;height:7px;margin-top:-3.5px;
-  border-radius:50%;background:var(--e26-accent)}
+[data-glass-notice]::before{content:"";position:absolute;left:18px;top:50%;width:8px;height:8px;margin-top:-4px;
+  border-radius:50%;background:var(--e26-accent);box-shadow:0 0 0 4px rgba(181,140,255,.16), 0 0 14px rgba(181,140,255,.6)}
 
 .togglerow{display:flex;align-items:center;gap:11px;margin:14px 0;font-size:var(--fs-5)}
 .togglerow input[type="checkbox"]{
@@ -6851,10 +6867,15 @@ body.news-open{overscroll-behavior:contain}
 [data-dg-screen="program"] .pv-v{grid-column:3;grid-row:1;
   font:400 15px var(--e26-font);color:var(--e26-ink-2)}
 [data-dg-screen="program"] .pv-v b{font-weight:400;color:var(--e26-ink-2)}
-[data-dg-screen="program"] .pv-t{grid-column:1 / -1;grid-row:2;height:5px;margin-top:2px;
-  border-radius:999px;background:rgba(255,255,255,.12)}
-[data-dg-screen="program"] .pv-r.is-under .pv-f,
-[data-dg-screen="program"] .pv-r.is-ok .pv-f{background:var(--e26-ink)}
+[data-dg-screen="program"] .pv-t{grid-column:1 / -1;grid-row:2;height:8px;margin-top:4px;
+  border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);overflow:visible}
+/* A bar that ends in light: the fill runs from the accent into ink and its tip glows,
+   so the eye lands on how far each muscle got rather than on the empty track. */
+[data-dg-screen="program"] .pv-f{border-radius:999px}
+[data-dg-screen="program"] .pv-r.is-ok .pv-f{background:linear-gradient(90deg, rgba(181,140,255,.45), #E9E6E1);
+  box-shadow:0 0 14px rgba(181,140,255,.45)}
+[data-dg-screen="program"] .pv-r.is-under .pv-f{background:linear-gradient(90deg, rgba(var(--bad-rgb),.35), var(--bad));
+  box-shadow:0 0 14px rgba(var(--bad-rgb),.5)}
 [data-dg-screen="program"] .pv-more{margin:6px 0 0}
 [data-dg-screen="program"] .pv-say{margin:14px 0 0;font-size:13px;color:var(--e26-ink-2)}
 [data-dg-screen="program"] .pv-how{margin:10px 0 2px;font-size:13px;color:var(--e26-ink-2)}
@@ -7126,7 +7147,7 @@ body.news-open{overscroll-behavior:contain}
 /* THE FOUR TILES, THE WAY THE DESIGN DRAWS A FIGURE: the number first and large, the
    caption under it in lower case, no mono label over the top. The underlined term stays
    a term \u2014 it opens the glossary and that is the only thing on the tile you can tap. */
-[data-dg-screen="body"] .nb-tile{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;padding:12px 0}
+[data-dg-screen="body"] .nb-tile{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:12px 18px}
 [data-dg-screen="body"] .nb-tile-v{font-family:var(--e26-font);font-weight:600;
   font-size:clamp(26px,7vw,32px);line-height:1.05;letter-spacing:-.02em;margin:0}
 [data-dg-screen="body"] .nb-tile-k{font:400 13px var(--e26-font);letter-spacing:0;
@@ -7152,7 +7173,7 @@ body.news-open{overscroll-behavior:contain}
 .nb-says-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 [data-dg-screen="body"] .nb-says-k{font:500 13px var(--e26-font);letter-spacing:0;
   text-transform:lowercase;color:var(--e26-ink-2)}
-[data-dg-screen="body"] .nb-says{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;padding-left:0;padding-right:0}
+[data-dg-screen="body"] .nb-says{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding-left:18px;padding-right:18px}
 [data-dg-screen="body"] .nb-says p{font-family:var(--e26-font);font-size:15px}
 .nb-says p{margin:7px 0 0;font-size:var(--fs-5);line-height:1.55;color:var(--text)}
 .nb-says .nb-says-2{color:var(--dim);font-size:var(--fs-3)}
@@ -7258,7 +7279,7 @@ body.news-open{overscroll-behavior:contain}
 .nb-w-b{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 0}
 .nb-w-t{font-size:var(--fs-4);line-height:1.4;overflow-wrap:anywhere}
 .nb-w-s{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
-[data-dg-screen="body"] .nb-w{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;padding-left:0;padding-right:0}
+[data-dg-screen="body"] .nb-w{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding-left:18px;padding-right:18px}
 [data-dg-screen="body"] .nb-w-t{font-family:var(--e26-font);font-size:15px}
 [data-dg-screen="body"] .nb-w-s{font:400 12px var(--e26-font);letter-spacing:0;
   text-transform:lowercase;color:var(--e26-ink-2)}
@@ -7322,8 +7343,7 @@ body.news-open{overscroll-behavior:contain}
 
 /* 7. the map */
 .nb-map-say{font-size:var(--fs-3);color:var(--dim);line-height:1.5;margin:2px 0 4px}
-[data-dg-screen="body"] .nb-map{padding:16px 0 12px;background:none;
-  border:0;border-top:1px solid var(--rule-line);border-radius:0}
+[data-dg-screen="body"] .nb-map{padding:16px 12px 12px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow)}
 [data-dg-screen="body"] .nb-map-say{font-family:var(--e26-font);font-size:13px;
   color:var(--e26-ink-2)}
 .nb-rpe{border:1px solid rgba(var(--warn-rgb),.32);border-radius:var(--r);padding:11px 13px;
@@ -7474,7 +7494,9 @@ body.news-open{overscroll-behavior:contain}
 .md-what{background:none;border-radius:0;padding:4px 0 8px;margin:2px 0 4px}
 .md-row{display:flex;gap:10px;font-size:var(--fs-5);line-height:1.5;padding:4px 0}
 .md-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px}
-.md-tile{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;padding:12px 0;display:flex;flex-direction:column;gap:2px}
+.md-tile{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:12px 18px;display:flex;flex-direction:column;gap:2px}
+.md-tile{position:relative}
+.md-ring{position:absolute;top:12px;right:12px;width:40px;height:40px}
 .md-tile-k{font-size:13px;color:var(--dim)}
 .md-tile-v{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
 .md-tile-w{font-size:13px;color:var(--dim)}
@@ -8546,7 +8568,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
 /* Rest day: the lines the app already had, in the package's row. */
 .dg-rows{display:flex;flex-direction:column;gap:10px;padding:22px var(--e26-pad) 0}
 .dg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:16px 0;background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;color:var(--e26-ink);font-family:var(--e26-font);
+  padding:16px 18px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);color:var(--e26-ink);font-family:var(--e26-font);
   font-size:16px;text-align:left;width:100%;cursor:pointer}
 .dg-row-k{font-size:13px;color:var(--e26-ink-2);display:block}
 .dg-row-v{font-size:17px;font-weight:600}
@@ -8626,7 +8648,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
 
 /* The package's surface, without the blur. */
 .dg-screen .card,
-.dg-screen .dg-surface{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0}
+.dg-screen .dg-surface{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow)}
 /* And with it, for the few that sit over the art or a tint. */
 .dg-fr{-webkit-backdrop-filter:blur(24px) saturate(160%);
   backdrop-filter:blur(24px) saturate(160%);
@@ -8722,7 +8744,7 @@ select, textarea{ font-size:max(16px, 1em) }
 .pg-lab{margin:20px 4px 8px;font:500 13px var(--e26-font);color:var(--e26-ink-2);
   text-transform:lowercase}
 /* The settings fold reads as a row: title, what it is holding, and a plus. */
-.pg-fold{background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;margin:12px 0}
+.pg-fold{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);margin:12px 0}
 .pg-fold>summary{list-style:none;cursor:pointer;padding:14px 18px;
   display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:3px}
 .pg-fold>summary::-webkit-details-marker{display:none}
@@ -8772,7 +8794,7 @@ select, textarea{ font-size:max(16px, 1em) }
     radial-gradient(ellipse 200px 190px at 43% 1160px,rgba(42,140,140,.22),transparent)
 }
 :is([data-dg-screen="workout"], [data-today-extra]) [data-glass-lift]{
-  padding:22px 0 18px;margin:0;background:none;border:0;border-top:1px solid var(--rule-line);border-radius:0;color:var(--e26-ink)
+  padding:22px 18px 18px;margin:0 0 12px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);color:var(--e26-ink)
 }
 /* EACH EXERCISE IS A CHAPTER OF THE SESSION, numbered in the order it is done. The
    order is real (it is the plan's, and you can change it), so the numeral is information,
@@ -45319,16 +45341,24 @@ function openGroupDetail(g){
        word under it answers that, in the same colour the number has always had. The
        label is still the glossary link. */
     const word = (v, cuts, words)=> v < cuts[0] ? words[0] : v < cuts[1] ? words[1] : words[2];
-    const tile = (k, v, say, c)=> `<div class="md-tile"><span class="md-tile-k">${k}</span>
+    /* A RING FOR EACH, filled to the value in the value's own colour: the number says how
+       much, the ring says how much of the way, and the four read as a set at a glance. */
+    const ring = (pct, c)=>{
+      const p = Math.max(0, Math.min(100, pct || 0)), r = 17, L = 2 * Math.PI * r;
+      return `<svg class="md-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/>
+        <circle cx="22" cy="22" r="${r}" fill="none" stroke="${c || "var(--dim)"}" stroke-width="5" stroke-linecap="round"
+          stroke-dasharray="${(L * p / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>`;
+    };
+    const tile = (k, v, say, c, pct)=> `<div class="md-tile">${ring(pct, c)}<span class="md-tile-k">${k}</span>
       <b class="md-tile-v num"${c ? ` style="color:${c}"` : ""}>${v}</b><span class="md-tile-w">${say}</span></div>`;
     const grTxt = gr.score==null ? "\u2013" : gr.isNew ? "new" : (gr.strP>=0?"+":"") + Math.round(gr.strP*100) + "%";
     const grSay = gr.score==null ? "no recent data" : gr.isNew ? "first block"
       : gr.strP > .02 ? "strength rising" : gr.strP < -.02 ? "strength dipping" : "holding steady";
     return `<div class="md-tiles">
-      ${tile(term("fatigue","How tired"), A.fat[g]+"%", word(A.fat[g], [35,65], ["fresh","getting tired","very tired"]), ramp([[0,C_OK],[.5,C_WARN],[1,C_BAD]], A.fat[g]/100))}
-      ${tile(term("recovery","Recovered"), A.rec[g]+"%", word(A.rec[g], [50,80], ["still recovering","partly recovered","ready to train"]), ramp([[0,C_BAD],[.5,C_WARN],[1,C_OK]], A.rec[g]/100))}
-      ${tile(term("injury","Injury risk"), inj.score+"%", word(inj.score, [35,65], ["low","worth watching","high"]), ramp([[0,C_OK],[.5,C_WARN],[1,C_BAD]], inj.score/100))}
-      ${tile(term("growth","Growth"), grTxt, grSay, gr.score==null?null:ramp([[0,C_BAD],[.5,C_FLAT],[1,C_OK]], gr.score/100))}
+      ${tile(term("fatigue","How tired"), A.fat[g]+"%", word(A.fat[g], [35,65], ["fresh","getting tired","very tired"]), ramp([[0,C_OK],[.5,C_WARN],[1,C_BAD]], A.fat[g]/100), A.fat[g])}
+      ${tile(term("recovery","Recovered"), A.rec[g]+"%", word(A.rec[g], [50,80], ["still recovering","partly recovered","ready to train"]), ramp([[0,C_BAD],[.5,C_WARN],[1,C_OK]], A.rec[g]/100), A.rec[g])}
+      ${tile(term("injury","Injury risk"), inj.score+"%", word(inj.score, [35,65], ["low","worth watching","high"]), ramp([[0,C_OK],[.5,C_WARN],[1,C_BAD]], inj.score/100), inj.score)}
+      ${tile(term("growth","Growth"), grTxt, grSay, gr.score==null?null:ramp([[0,C_BAD],[.5,C_FLAT],[1,C_OK]], gr.score/100), gr.score==null ? 0 : gr.score)}
     </div>`;
   })()}`;
 
@@ -59153,7 +59183,24 @@ function sessGymFieldHTML(s){
   </div>`;
 }
 function renderSessEditor(s){
+  /* WHEN, HOW LONG AND WHICH DAY are editable too. A session logged on the wrong day of
+     the plan, filed under the wrong date, or left running after you went home was stuck
+     that way: everything inside a session could be fixed except the three facts that put
+     it in its place. */
+  const st0 = new Date(s.startedAt || Date.now());
+  const hhmm = String(st0.getHours()).padStart(2, "0") + ":" + String(st0.getMinutes()).padStart(2, "0");
+  const mins = s.finishedAt && s.startedAt ? Math.max(1, Math.round((s.finishedAt - s.startedAt) / 60000)) : "";
+  const dayIds = [...new Set((ROTATION || []).filter(d=> d && d !== "rest"))];
+  if(s.workoutId && dayIds.indexOf(s.workoutId) < 0) dayIds.push(s.workoutId);
   let h = `<h3>Edit session, ${esc(dayName(s.workoutId))}, ${fmtDate(s.date)}</h3>
+  <div class="field"><label>When</label><div class="duo">
+    <input type="date" id="seDate" aria-label="Date" value="${esc(s.date || "")}" max="${esc(todayStr())}">
+    <input type="time" id="seTime" aria-label="Start time" value="${esc(hhmm)}"></div></div>
+  <div class="duo" style="gap:10px">
+    <div class="field" style="flex:1"><label>Minutes</label><input id="seMins" inputmode="numeric" aria-label="How long it took, in minutes" value="${esc(String(mins))}"></div>
+    <div class="field" style="flex:1.4"><label>Day of your plan</label><select id="seDay" aria-label="Which day of your plan">${
+      dayIds.map(d=> `<option value="${esc(d)}"${d === s.workoutId ? " selected" : ""}>${esc(dayName(d))}</option>`).join("")}</select></div>
+  </div>
   <div class="field"><label>Session note</label><input id="sessNoteEdit" value="${esc(s.note||"")}" placeholder="optional"></div>
   <div class="field"><label>How did it feel?</label>
     <div class="feel-row" style="margin-top:2px">${FEELS.map((f,i)=>`<button class="feel-btn f${i+1} ${s.feel===i+1?"on":""}" data-feele="${i+1}" aria-label="${esc(FEEL_WORDS[i])}" title="${esc(FEEL_WORDS[i])}">${faceIcon(i+1)}</button>`).join("")}</div>
@@ -59354,6 +59401,33 @@ function renderSessEditor(s){
 
   const ne = $("#sessNoteEdit");
   if(ne) ne.onchange = ()=>{ s.note = ne.value.trim(); s.edited = Date.now(); save(); queueSync(); };
+  /* When: date and start time move the session, keeping its length; the log is re-sorted
+     because everything downstream (records, stalls, "last time") reads it in order. */
+  const sd = $("#seDate"), stt = $("#seTime"), sm = $("#seMins"), sday = $("#seDay");
+  const moveTo = ()=>{
+    const d = sd && sd.value, t = (stt && stt.value) || "12:00";
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d || "")) return;
+    const ns = new Date(d + "T" + t).getTime();
+    if(!isFinite(ns)) return;
+    const dur = (s.finishedAt && s.startedAt) ? s.finishedAt - s.startedAt : 0;
+    s.startedAt = ns; s.finishedAt = ns + dur; s.date = d;
+    S.sessions.sort((x, y)=> (x.startedAt || 0) - (y.startedAt || 0));
+    setEditSaved(s);
+    toast("Moved to " + fmtDate(d) + ", " + t, "good");
+  };
+  if(sd) sd.onchange = moveTo;
+  if(stt) stt.onchange = moveTo;
+  if(sm) sm.onchange = ()=>{
+    const m = parseInt(sm.value, 10);
+    if(!(m > 0 && m < 600)){ toast("Minutes should be between 1 and 600", "warn"); return; }
+    s.finishedAt = (s.startedAt || Date.now()) + m * 60000;
+    setEditSaved(s);
+  };
+  if(sday) sday.onchange = ()=>{
+    s.workoutId = sday.value;
+    setEditSaved(s);
+    toast("Filed as " + dayName(s.workoutId), "good");
+  };
   const nr = $("#modal [data-sessnotrep]");
   if(nr) nr.onclick = ()=>{
     const marking = !s.notRepresentative;
