@@ -7466,6 +7466,11 @@ body.news-open{overscroll-behavior:contain}
 /* muscle detail modal */
 .md-what{background:var(--card2);border-radius:var(--r);padding:12px 13px;margin:2px 0 4px}
 .md-row{display:flex;gap:10px;font-size:var(--fs-5);line-height:1.5;padding:4px 0}
+.md-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px}
+.md-tile{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.md-tile-k{font-size:13px;color:var(--dim)}
+.md-tile-v{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+.md-tile-w{font-size:13px;color:var(--dim)}
 .md-k{flex:0 0 88px;color:var(--faint);font:var(--fs-2) var(--mono);text-transform:none;letter-spacing:0;padding-top:3px}
 .md-share{display:flex;flex-direction:column;gap:6px;margin-top:2px}
 .md-sh{display:flex;align-items:center;gap:9px;font-size:var(--fs-4);color:var(--dim)}
@@ -45300,10 +45305,24 @@ function openGroupDetail(g){
   ${line("Your range", term("mev","MEV")+" "+L.mev+" / "+term("mav","MAV")+" "+L.mav+" / "+term("mrv","MRV")+" "+L.mrv)}
   ${line("Trained", lastTxt+", "+(o.days||0)+" session"+((o.days||0)===1?"":"s"))}
   ${queued > 0 ? line("Still scheduled", r1(queued)+" sets on "+dayList(queuedDays)) : ""}
-  ${line(term("fatigue","How tired"), A.fat[g]+"%", ramp([[0,C_OK],[.5,C_WARN],[1,C_BAD]], A.fat[g]/100))}
-  ${line(term("recovery","How recovered"), A.rec[g]+"%", ramp([[0,C_BAD],[.5,C_WARN],[1,C_OK]], A.rec[g]/100))}
-  ${line(term("injury","Injury risk"), inj.score+"%", ramp([[0,C_OK],[.5,C_WARN],[1,C_BAD]], inj.score/100))}
-  ${line(term("growth","Growth"), gr.score==null?"no recent data":(gr.isNew?"first block":(gr.strP>=0?"+":"")+Math.round(gr.strP*100)+"% strength"), gr.score==null?null:ramp([[0,C_BAD],[.5,C_FLAT],[1,C_OK]], gr.score/100))}`;
+  ${(()=>{
+    /* FOUR NUMBERS, EACH WITH A WORD THAT SAYS WHETHER IT IS GOOD (redesign phase 4).
+       "12%" next to "How tired" leaves somebody new to ask whether twelve is a lot; the
+       word under it answers that, in the same colour the number has always had. The
+       label is still the glossary link. */
+    const word = (v, cuts, words)=> v < cuts[0] ? words[0] : v < cuts[1] ? words[1] : words[2];
+    const tile = (k, v, say, c)=> `<div class="md-tile"><span class="md-tile-k">${k}</span>
+      <b class="md-tile-v num"${c ? ` style="color:${c}"` : ""}>${v}</b><span class="md-tile-w">${say}</span></div>`;
+    const grTxt = gr.score==null ? "\u2013" : gr.isNew ? "new" : (gr.strP>=0?"+":"") + Math.round(gr.strP*100) + "%";
+    const grSay = gr.score==null ? "no recent data" : gr.isNew ? "first block"
+      : gr.strP > .02 ? "strength rising" : gr.strP < -.02 ? "strength dipping" : "holding steady";
+    return `<div class="md-tiles">
+      ${tile(term("fatigue","How tired"), A.fat[g]+"%", word(A.fat[g], [35,65], ["fresh","getting tired","very tired"]), ramp([[0,C_OK],[.5,C_WARN],[1,C_BAD]], A.fat[g]/100))}
+      ${tile(term("recovery","Recovered"), A.rec[g]+"%", word(A.rec[g], [50,80], ["still recovering","partly recovered","ready to train"]), ramp([[0,C_BAD],[.5,C_WARN],[1,C_OK]], A.rec[g]/100))}
+      ${tile(term("injury","Injury risk"), inj.score+"%", word(inj.score, [35,65], ["low","worth watching","high"]), ramp([[0,C_OK],[.5,C_WARN],[1,C_BAD]], inj.score/100))}
+      ${tile(term("growth","Growth"), grTxt, grSay, gr.score==null?null:ramp([[0,C_BAD],[.5,C_FLAT],[1,C_OK]], gr.score/100))}
+    </div>`;
+  })()}`;
 
   const exs = Object.keys(o.exs||{}).sort((a,b)=>o.exs[b]-o.exs[a]);
   h += `<div class="rev-head">What's feeding it</div>`;
