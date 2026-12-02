@@ -7071,7 +7071,9 @@ body.news-open{overscroll-behavior:contain}
 /* AND IN THE DARK GLASS SCREEN'S VOICE. The verdict is the first thing on the screen and
    the design sets it as a sentence, not as a mono headline over a mono label. Written
    here, beside the rules it overrides, because a class belongs to one feature. */
-[data-dg-screen="body"] .nb-hero{padding:78px min(40%, 174px) 12px 2px;min-height:178px}
+/* No glass ring beside it any more (redesign decision 1), so the room that was held for
+   it on the top and the right goes back to the verdict. */
+[data-dg-screen="body"] .nb-hero{padding:8px 2px 12px 2px;min-height:0}
 [data-dg-screen="body"] .nb-hero-k{font:500 13px var(--e26-font);letter-spacing:0;
   text-transform:lowercase;color:var(--e26-ink-2)}
 [data-dg-screen="body"] .nb-hero-t{font-family:var(--e26-font);font-weight:600;
