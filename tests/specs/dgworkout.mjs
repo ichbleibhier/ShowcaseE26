@@ -88,38 +88,14 @@ try{
   const elapsed = await clock.textContent();
   assert.match(elapsed, /^18:4[2-9]$/, 'CONTROL: the fixture seeded a clock with elapsed seconds');
 
-  const art = await page.locator('#stage .glass-layer').evaluate(layer=> ({
-    hidden:layer.getAttribute('aria-hidden'),
-    hit:getComputedStyle(layer).pointerEvents,
-    pieces:[...layer.querySelectorAll('.glass')].map(piece=> ({
-      still:piece.dataset.still,
-      animation:getComputedStyle(piece).animationName,
-      transform:getComputedStyle(piece).transform,
-      box:piece.getBoundingClientRect().toJSON()
-    }))
-  }));
-  assert.equal(art.hidden, 'true');
-  assert.equal(art.hit, 'none');
-  assert.equal(art.pieces.length, 1, 'CONTROL: the workout overlay mounts without small accents');
-  assert.match(art.pieces[0].still, /overlay-workout$/);
-  assert.equal(Math.round(art.pieces[0].box.x), 0, 'overlay aligns with the 390px canvas');
-  for(const piece of art.pieces){
-    assert.equal(piece.animation, 'none');
-    assert.equal(piece.transform, 'none');
-  }
+  /* REDESIGN DECISION 1: the workout screen has a compact title, not a glass hero. The
+     elapsed clock rides in the header beside the day and is still the live element. */
+  assert.equal(await page.locator('#stage .glass-layer').count(), 0, 'no glass layer on the workout screen');
+  assert.equal(await clock.evaluate(c=> !!c.closest('.dg-top')), true, 'the clock sits in the header');
+  assert.equal(await page.locator('[data-dg-screen="workout"] .dg-ghero.dg-noart').count(), 1, 'and no hero band is reserved');
   await page.evaluate(()=> document.fonts.ready);
   assert.equal(await page.locator('body').evaluate(body=> body.classList.contains('modal-live')), false);
   await page.screenshot({path:shot('dgworkout.png'),fullPage:true});
-
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.locator('.glass-refraction').waitFor();
-  const runningClock = await clock.textContent();
-  await page.waitForFunction(previous=>{
-    const clock = document.getElementById('workoutElapsed');
-    return clock.hasAttribute('data-glass-lensed') && clock.textContent !== previous;
-  }, runningClock);
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('.glass-refraction').waitFor({state:'detached'});
 
   const pecDeck = page.locator('details[data-workout-preview]').filter({hasText:'Pec Deck'});
   const remaining = page.locator('details[data-workout-rounds]');

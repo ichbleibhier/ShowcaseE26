@@ -67,20 +67,26 @@ await p.evaluate(fx=>{
 }, FX);
 await p.waitForTimeout(400);
 
-console.log("\n1. IT IS THE REDESIGNED SCREEN, WITH ITS GRID");
+console.log("\n1. IT IS THE REDESIGNED SCREEN: GROUPED ROWS, NO HERO, ADVANCED FOLDED");
 let r = await p.evaluate(()=> ({
   dg: !!document.querySelector('[data-dg-screen="settings"]'),
   title: ((document.querySelector('.dg-top h1') || {}).textContent || "").trim(),
-  tiles: document.querySelectorAll('#app .set-tile').length,
-  secs: [...document.querySelectorAll('#app .set-sec')].map(x=> x.textContent.trim()),
-  hero: !!document.querySelector('#stage .hero-media')
+  rows: document.querySelectorAll('#app .set-list .set-row').length,
+  valued: [...document.querySelectorAll('#app .set-row')].every(x=> x.querySelector('.set-row-n') && x.querySelector('.set-row-v')),
+  secs: [...document.querySelectorAll('#app .set-sec:not(summary)')].map(x=> x.textContent.trim()),
+  adv: (()=>{ const d = document.querySelector('#app details.set-adv');
+    return d ? {open: d.open, keys: [...d.querySelectorAll('[data-setopen]')].map(x=> x.dataset.setopen)} : null; })(),
+  hero: !!document.querySelector('#stage .hero-media'),
+  firstTop: Math.round((document.querySelector('#app .set-row') || {getBoundingClientRect:()=>({top:9999})}).getBoundingClientRect().top)
 }));
 ck("the tab is drawn as a dark glass screen", r.dg === true);
 ck("under its own lowercase title", r.title === "settings", r.title);
-ck("with its hero", r.hero === true);
-ck("CONTROL: the grid really is a grid of tiles", r.tiles >= 10, String(r.tiles));
-ck("in the three groups the screen is built from",
-   r.secs.join(" | ") === "Training | Day to day | The app", r.secs.join(" | "));
+ck("with no hero (redesign decision 1)", r.hero === false);
+ck("CONTROL: it really is a list of rows", r.rows >= 12, String(r.rows));
+ck("each row says its current value", r.valued === true);
+ck("in three groups", r.secs.join(" | ") === "Training | Day to day | You and the app", r.secs.join(" | "));
+ck("expert pages sit in Advanced, closed (decision 5)", !!r.adv && r.adv.open === false && r.adv.keys.join(",") === "patch,storage", JSON.stringify(r.adv));
+ck("the first setting is on the first screen", r.firstTop < 300, String(r.firstTop));
 
 console.log("\n2. THE WAY BACK IS IN FRONT OF THE NAME, AND IT STILL WORKS");
 r = await p.evaluate(async ()=>{
@@ -106,7 +112,7 @@ console.log("\n3. THE ACCENT IS RARE AGAIN");
 r = await p.evaluate(()=>{
   const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   const norm = c=> c.replace(/\s/g, "").toLowerCase();
-  const icons = [...document.querySelectorAll('#app .set-tile-i')];
+  const icons = [...document.querySelectorAll('#app .set-row-i')];
   const colours = icons.map(n=> norm(getComputedStyle(n).color));
   /* The accent as the browser renders it, so hex and rgb() compare. */
   const probe = document.createElement('span');
@@ -117,7 +123,7 @@ r = await p.evaluate(()=>{
           discs: icons.filter(n=> getComputedStyle(n).borderRadius.indexOf("50%") > -1
                                   || parseFloat(getComputedStyle(n).borderRadius) > 14).length};
 });
-ck("CONTROL: there are a dozen tile glyphs to look at", r.n >= 10, String(r.n));
+ck("CONTROL: there are a dozen row glyphs to look at", r.n >= 10, String(r.n));
 ck("none of them is wearing the accent", r.orange === 0, r.orange + " of " + r.n);
 ck("and each sits in a disc of its own", r.discs === r.n, r.discs + " of " + r.n);
 

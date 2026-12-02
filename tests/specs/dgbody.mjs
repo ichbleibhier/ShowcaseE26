@@ -88,39 +88,13 @@ ck("and the header states it", r.right === "week " + r.week + (r.of ? " of " + r
    to turn, and the owner's answer to both was that this screen should use the same clear
    glass as every other one. It does, so the subject is the same and only the source
    moved. The three real rules are asserted off whatever art the screen actually mounts. */
-console.log("\n1b. BODY'S DECORATION SITS BEHIND IT AND CANNOT BE TAPPED");
-r = await p.evaluate(async ()=>{
-  const wrapper = document.querySelector('#stage > .glass-layer > [aria-hidden="true"]');
-  const shapes = [...(wrapper?.querySelectorAll('.glass[data-still]') || [])];
-  const art = await Promise.all(shapes.map(async shape=>{
-    const image = new Image();
-    image.src = shape.dataset.still + '.webp';
-    await image.decode();
-    return {width: shape.getBoundingClientRect().width,
-            src: shape.dataset.still.split('/').pop(),
-            back: shape.classList.contains('back'),
-            quiet: getComputedStyle(shape).pointerEvents === 'none',
-            sharp: image.naturalWidth >= 3 * parseFloat(shape.style.getPropertyValue("--glass-width"))};
-  }));
-  return {art, behind: wrapper && getComputedStyle(wrapper).zIndex === '0',
-          map: !!document.querySelector('.nb-map .bm-fig')};
-});
+console.log("\n1b. BODY HAS A COMPACT TITLE AND NO GLASS (redesign decision 1)");
+r = await p.evaluate(()=> ({layer: !!document.querySelector('#stage .glass-layer .glass'),
+  band: !!document.querySelector('[data-dg-screen="body"] .dg-ghero.dg-noart'),
+  map: !!document.querySelector('.nb-map .bm-fig')}));
 ck("CONTROL: the seeded Body still renders its anatomy map", r.map);
-ck("CONTROL: Body mounts the ring and star", r.art.length === 2 && r.art.some(x=> x.src === "glass-star"),
-   r.art.map(x=> x.src).join(","));
-const ring = r.art.find(x=> x.src === "glass-torus-m");
-ck("Body's torus fills most of the 390px canvas", ring?.width >= 279 && ring.width <= 281, JSON.stringify(ring));
-const ringVideo = p.locator('[data-still$="glass-torus-m"] video.glass-turn');
-await ringVideo.waitFor();
-ck("the larger ring still plays at 3× resolution",
-   await ringVideo.evaluate(video=> video.videoWidth === 840 && !video.paused));
-ck("none of them can intercept a tap", r.art.every(x=> x.quiet),
-   JSON.stringify(r.art.filter(x=> !x.quiet)));
-ck("each one has the pixels for a 3\u00d7 phone", r.art.every(x=> x.sharp),
-   JSON.stringify(r.art.filter(x=> !x.sharp)));
-ck("every one of them is on the back layer", r.art.every(x=> x.back),
-   JSON.stringify(r.art.filter(x=> !x.back)));
-ck("and the art is behind the Body content", r.behind);
+ck("no glass shapes are mounted on Body", r.layer === false);
+ck("and no hero band is reserved above the content", r.band === true);
 
 console.log("\n2. THE ANATOMICAL FIGURE IS STILL THE ANATOMICAL FIGURE");
 r = await p.evaluate(()=>{

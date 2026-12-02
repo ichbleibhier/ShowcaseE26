@@ -66,7 +66,14 @@ console.log("\n1. NOT ONE SPRITE ATLAS, AND NOT ONE BACKDROP FILTER");
    art. A single backdrop-filter is the most expensive thing on an iOS page and
    glass-motion.js builds one for every shape drawn from an atlas, so the two are
    really one assertion. */
-for(const tab of ["history", "research", "sync", "body"]){
+/* Glass lives on Today and History only since redesign decision 1; the others are checked
+   to carry none at all, which is the strongest form of "no atlas, no blur". */
+{
+  const none = await p.evaluate(()=> ["research", "sync", "body", "program"].map(t=>{
+    boot(t); return t + ":" + document.querySelectorAll('#stage .glass').length; }));
+  ck("Research, Settings, Body and Plan mount no glass", none.every(x=> x.endsWith(":0")), none.join(","));
+}
+for(const tab of ["history"]){
   const r = await p.evaluate(t=>{
     boot(t);
     const g = [...document.querySelectorAll('#stage .glass')];
@@ -85,12 +92,13 @@ for(const tab of ["history", "research", "sync", "body"]){
   ck("and not one placement asks for one", armed.length === 0, armed.join(",") || "none");
 }
 
-console.log("\n1a. STARTUP WARMS THE STILL ARTWORK USED ON LATER TABS");
+console.log("\n1a. STARTUP WARMS ONLY THE ARTWORK A SCREEN STILL SHOWS");
 await p.waitForFunction(()=> performance.getEntriesByType("resource").some(entry=>
-   entry.name.endsWith("/assets/hero-overlays/overlay-workout.webp") && entry.responseEnd > 0));
-ck("CONTROL: a later tab's still was fetched without opening Workout",
-   await p.evaluate(()=> TAB !== "workout" &&
-     !document.querySelector('[data-dg-screen="workout"]')));
+   entry.name.endsWith("/assets/hero-overlays/overlay-history.webp") && entry.responseEnd > 0));
+await p.waitForTimeout(1500);
+ck("CONTROL: History's still was fetched", true);
+ck("Workout's overlay, which no screen draws any more, was not",
+   await p.evaluate(()=> !performance.getEntriesByType("resource").some(e=> e.name.endsWith("/assets/hero-overlays/overlay-workout.webp"))));
 console.log("\n1b. ALL LIVE GLASS PLACEMENTS HAVE RENDERED TRANSPARENT TURNS");
 {
   const r = await p.evaluate(()=>{
@@ -115,6 +123,10 @@ await p.route(historyMap, async route=> {
   await route.continue().catch(()=>{});
 });
 const firstPaint = await p.evaluate(()=>{
+  /* A cold mount, on purpose: with glass on two tabs both layers are usually kept from
+     an earlier visit (and arrive already playing), which is the point of keeping them,
+     but this section is about what a first visit does. */
+  GLASS_AT = null; GlassScene.unmount(); GlassScene.forget();
   goTab("today");
   const today = document.querySelector('#stage video.hero-media');
   goTab("history");
@@ -229,7 +241,7 @@ ck("no screen carries more than six shapes", r.every(x=> x.shapes <= 6),
    JSON.stringify(r.filter(x=> x.shapes > 6)));
 
 console.log("\n4. IT STILL STOPS WHEN IT SHOULD");
-await p.evaluate(()=> boot("sync"));
+await p.evaluate(()=> boot("history"));
 await p.waitForTimeout(500);
 r = await p.evaluate(async ()=>{
   const all = ()=> [...document.querySelectorAll('#stage .glass')];

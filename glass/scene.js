@@ -160,8 +160,15 @@
   addEventListener('load', () => {
     const layout = window.GLASS_LAYOUT;
     if (!layout) return;
-    const posters = new Set(Object.values(layout.shapes).map(shape => shape.still + '.webp'));
-    for (const screen of Object.values(layout.screens)) {
+    /* Only the screens that still show glass (window.GLASS_LIVE_SCREENS, set by the app).
+       Warming art for a screen that no longer draws any is bandwidth and decode time
+       spent at startup, on the phone, for nothing. */
+    const live = window.GLASS_LIVE_SCREENS;
+    const screens = Object.entries(layout.screens).filter(([key]) => !live || live.includes(key)).map(([, sc]) => sc);
+    const usedShapes = new Set(screens.flatMap(sc => (sc.shapes || []).map(it => it.shape)));
+    const posters = new Set(Object.entries(layout.shapes)
+      .filter(([key]) => !live || usedShapes.has(key)).map(([, shape]) => shape.still + '.webp'));
+    for (const screen of screens) {
       if (screen.hero?.still) posters.add(screen.hero.still + '.webp');
       if (screen.hero?.poster && !screen.hero.poster.includes('{day}')) posters.add(screen.hero.poster);
     }
@@ -169,7 +176,7 @@
        known here, so it was skipped. Today is the first screen and the one most often
        returned to, and on iOS its hero showed nothing for up to a second while the poster
        decoded. All six are small, so all six are warmed, first. */
-    const today = Object.values(layout.screens).map(screen => screen.hero?.poster)
+    const today = screens.map(screen => screen.hero?.poster)
       .find(poster => poster && poster.includes('{day}'));
     if (today) {
       const days = ['push-a', 'push-b', 'pull-a', 'pull-b', 'legs-a', 'legs-b'];
@@ -191,5 +198,10 @@
     warmNext();
   }, { once: true });
 
-  window.GlassScene = { mount, unmount };
+  /* Drop every kept layer, so the next visit to any screen is a first visit. */
+  function forget() {
+    for (const entry of kept.values()) { GlassMotion.discard(entry.saved); release(entry.layer); }
+    kept.clear();
+  }
+  window.GlassScene = { mount, unmount, forget };
 })();

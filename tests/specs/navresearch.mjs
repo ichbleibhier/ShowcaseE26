@@ -40,12 +40,12 @@ console.log("1 - EXACTLY FIVE TABS, IN EXACTLY THIS ORDER");
 {
   const t = await visibleTabs();
   ck("five tabs are showing", t.length === 5, t.join(","));
-  ck("TODAY · HISTORY · BODY · PROGRAM · RESEARCH",
+  ck("TODAY · HISTORY · BODY · PLAN · RESEARCH (the program tab key, labelled Plan)",
      t.join(",") === "today,history,body,program,research", t.join(","));
   const labels = await ev(()=> Array.from(document.querySelectorAll('nav button'))
     .filter(x=> !x.hasAttribute('hidden'))
     .map(x=> (x.querySelector('.nav-lbl')||{}).textContent));
-  ck("and the labels read the same way", labels.join(",") === "Today,History,Body,Program,Research",
+  ck("and the labels read the same way", labels.join(",") === "Today,History,Body,Plan,Research",
      labels.join(","));
   /* Settings is GONE FROM THE BAR but not from the app. */
   const inBar = await ev(()=> !!document.querySelector('nav [data-tab="sync"]'));

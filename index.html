@@ -735,8 +735,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
    bare icon could not: twelve tiles each with an orange mark on them made orange the
    most common colour on a screen where it is supposed to mean "this is the action". In
    a quiet disc it reads as a tile's own mark instead. */
-[data-dg-screen="settings"] .set-sec{font:500 13px var(--e26-font);letter-spacing:0;
-  text-transform:lowercase;color:var(--e26-ink-2);margin:22px 4px 10px}
+[data-dg-screen="settings"] .set-sec{font:600 14px var(--e26-font);letter-spacing:0;
+  text-transform:none;color:var(--e26-ink-2);margin:22px 4px 8px}
 [data-dg-screen="settings"] .set-sec:first-of-type{margin-top:0}
 [data-dg-screen="settings"] .set-tile{background:var(--e26-card);
   border:1px solid var(--e26-card-line);border-radius:var(--e26-radius-card);padding:15px 16px}
@@ -753,8 +753,14 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   color:var(--e26-ink-2);margin-top:4px;white-space:normal;overflow:visible;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .set-list{
-  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card);
+  border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);
 }
+.set-adv{margin-top:6px}
+.set-adv > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
+.set-adv > summary::-webkit-details-marker{display:none}
+.set-adv > summary::after{content:"\203a";margin-left:auto;transition:transform var(--t-fast)}
+.set-adv[open] > summary::after{transform:rotate(90deg)}
+.set-adv > summary span{color:var(--faint)}
 /* THE SETTINGS GRID. Two across, each a button rather than a div: it is the only thing
    on the screen you can press, and it should answer to a keyboard and a screen reader as
    one thing. 112px rather than the old 130 — most tiles no longer carry a graphic, and
@@ -784,20 +790,21 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .g-split i{flex:1 1 0;height:7px;border-radius:var(--r-xs)}
 @media (prefers-reduced-motion:reduce){ .set-tile{transition:none} }
 .set-row{
-  display:flex;align-items:center;gap:11px;width:100%;
-  padding:13px 12px;background:none;border:0;cursor:pointer;color:var(--text);
-  border-top:1px solid var(--line);text-align:left;
+  display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
+  padding:10px 14px;background:none;border:0;cursor:pointer;color:var(--text);
+  border-top:1px solid var(--line);text-align:left;font:inherit;
 }
+.set-row-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .set-row:first-child{border-top:0}
 .set-row:active{background:var(--card2)}
-.set-row-i{flex:0 0 auto;display:flex;color:var(--acc)}
-.set-row-i .ico{width:19px;height:19px}
-.set-row-n{flex:0 0 auto;font-size:var(--fs-4);font-weight:600}
+.set-row-i{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:34px;height:34px;
+  border-radius:50%;background:rgba(255,255,255,.07);color:var(--text)}
+.set-row-i .ico{width:17px;height:17px}
+.set-row-n{font-size:16px;font-weight:600;line-height:1.3}
 /* The value takes the slack and truncates, so a long one never pushes the chevron off
    the row or wraps it onto a second line. */
 .set-row-v{
-  flex:1 1 auto;min-width:0;text-align:right;font-size:var(--fs-2);color:var(--dim);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:14px;color:var(--dim);line-height:1.35;overflow-wrap:anywhere;
 }
 .set-row-c{flex:0 0 auto;color:var(--faint);font-size:var(--fs-6);line-height:1}
 
@@ -1620,6 +1627,10 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .ex-hint-body .ex-insight{margin:6px 0 0}   /* folded under a hint's Why? */
 /* The exercise card's one menu (exMoreHTML). It opens in place under its button. */
 .ex-more{position:relative;margin-left:auto;align-self:flex-start;flex:none}
+/* On the workout card the menu is pinned to the header's top-right corner, so a long
+   name and its target never push it onto a row of its own. */
+[data-workout-lift] > .ex-head{position:relative;padding-right:54px}
+[data-workout-lift] > .ex-head > .ex-more{position:absolute;right:0;top:-4px}
 .ex-more-b{list-style:none;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;
   background:var(--card2);border:1px solid var(--line);color:var(--dim);font-size:20px;cursor:pointer;position:relative}
 .ex-more-b::-webkit-details-marker{display:none}
@@ -9105,10 +9116,10 @@ select, textarea{ font-size:max(16px, 1em) }
       <path d="M3 12h3.4l1.8-5.2 3 10.4 2-8.6 1.3 3.4H21"/>
     </svg></span><span class="nav-lbl">Body</span>
   </button>
-  <button data-tab="program" aria-label="Program">
+  <button data-tab="program" aria-label="Plan">
     <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M8 7h12M4 7h.01M8 12h12M4 12h.01M8 17h9M4 17h.01"/>
-    </svg></span><span class="nav-lbl">Program</span>
+    </svg></span><span class="nav-lbl">Plan</span>
   </button>
   <!-- RESEARCH TAKES THE FIFTH SLOT, AND SETTINGS LEAVES THE BAR. A tab bar is five
        chances to say what an app is for, and one of them was spent on a destination
@@ -10391,7 +10402,7 @@ const GLOSSARY = {
     <div class="gl-def"><b>A deliberately cautious version of your best lift: 90% of it.</b></div>
     <p>When a plan says "lift 75% today", 75% of what? Using your true best-ever single is a bad idea — you can't hit it on a tired Tuesday, and the whole plan becomes too heavy. So the percentages are taken from a number slightly below your real max instead.</p>
     <p>That number is your training max. It goes up by a small, fixed amount each time you finish a cycle, whether or not you tested anything — which is what keeps the weights creeping up steadily rather than in jumps.</p>
-    <p>You can change it any time from the Program tab if it feels too heavy or too light.</p>`},
+    <p>You can change it any time from the Plan tab if it feels too heavy or too light.</p>`},
 
   superset:{title:"Superset", html:`
     <div class="gl-def"><b>Two exercises done back to back with no rest between them.</b></div>
@@ -31320,7 +31331,7 @@ function viewOnboarding(){
     };
     h += obCard("Your plan", "Here's your plan",
       `<p>Read off what you gave us. Check it over — every exercise, set count and rep
-       range below is editable in the Program tab once you're in.</p>`);
+       range below is editable in the Plan tab once you're in.</p>`);
     if(preview){
       h += `<div class="ob-plan">`;
       Object.keys(preview).filter(k=>k!=="finisher" && Array.isArray(preview[k]) && preview[k].length).forEach((day, i)=>{
@@ -31410,9 +31421,9 @@ function viewOnboarding(){
     h += obCard("", "You're set up",
       `<p>Your first session is waiting on the Today tab. Tap an exercise, log your sets, and the app takes it from there.</p>`);
     h += `<div class="ob-tips">
-      <div class="ob-tip"><b>Your plan is yours.</b> Everything the import read is editable in the Program tab, and nothing you log is ever changed by it.</div>
+      <div class="ob-tip"><b>Your plan is yours.</b> Everything the import read is editable in the Plan tab, and nothing you log is ever changed by it.</div>
       <div class="ob-tip"><b>Tap any underlined word</b> to get a plain-English explanation of it.</div>
-      <div class="ob-tip"><b>Import again whenever your programme changes.</b> Program tab, top of the screen.</div>
+      <div class="ob-tip"><b>Import again whenever your programme changes.</b> Plan tab, top of the screen.</div>
     </div>`;
     h += `<button class="btn dgf-go" id="obFinish">Start training</button>`;
   }
@@ -32204,7 +32215,7 @@ function aiExercise(x, ctx){
   let reps = aiTrim(x.reps, 14);
   if(!reps){
     reps = SLOT_REPS[kind] || "8-12";
-    ctx.attention.push(name + ": no rep target in your plan, set to " + reps + " — edit it in the Program tab.");
+    ctx.attention.push(name + ": no rep target in your plan, set to " + reps + " — edit it in the Plan tab.");
   }
 
   /* REST. Declared only when the document declares it. Left off otherwise, which routes
@@ -33204,7 +33215,7 @@ function aiImportHTML(){
     return `<h3>Not switched on yet</h3>
       <p>This copy of Element 26 was published without a plan-reader key, so importing is
       off. Everything else in the app works normally, and you can enter your programme by
-      hand in the Program tab.</p>
+      hand in the Plan tab.</p>
       <div class="ai-note">If this is your copy: deploy <b>proxy/gemini-worker.js</b> and put its
       URL in <b>AI_PROXY</b> at the top of index.html. That keeps the key server-side, which is the
       only way to publish this without publishing the key too. <b>proxy/README.md</b> is the
@@ -36778,32 +36789,21 @@ let GLASS_AT = null;
    out to its mockup and the shapes have been checked against its real content.
    "hero" = the hero only, because layout.js places that screen's shapes against content
    that is not there yet and they would land on text. */
+/* The screens that still draw glass (redesign decision 1). scene.js warms only their art. */
+window.GLASS_LIVE_SCREENS = ["today", "rest", "history", "intro"];
 const GLASS_READY = {today: 1, rest: 1, history: 1, body: 1, program: 1,
                      research: 1, "research-paper": 1, workout: 1,
                      settings: 1, "settings-rest-timer": 1};
 function glassSceneFor(){
   if(OB || ACCT_UI || PF) return "";                 // onboarding and the account flow
-  if(TAB === "workout") return GLASS_READY.workout ? "workout" : "";
+  /* GLASS ON TODAY AND HISTORY ONLY (redesign decision 1, "calm instrument"). Workout,
+     Body, Plan, Research and Settings have compact titles: the glass there sat on text
+     or pushed the content a screen down, and every scene the app does not build is one
+     that cannot arrive late or half-loaded. The splash keeps its own. */
   /* The record book is a list to read, and the History shapes landed on its "in reach"
      card. Glass belongs to the tab's own front page, not the pages under it. */
   if(TAB === "history") return GLASS_READY.history && !RECORDS_OPEN ? "history" : "";
-  if(TAB === "body")    return GLASS_READY.body && S.sessions.length ? "body" : "";
-  /* THE PROGRAM HERO SAYS "ppl.", PAINTED IN. True of the six- and three-day
-     push/pull/legs splits and of nothing else — an upper/lower lifter would be told
-     they are running a split they are not. Same rule as the day heroes: the art speaks
-     only for what it names. */
-  if(TAB === "program"){
-    if(!GLASS_READY.program || DAY_EDIT) return "";
-    return dgSplitIsPPL() ? "program" : "program:live";
-  }
-  if(TAB === "research") return RESEARCH_PAPER
-    ? (GLASS_READY["research-paper"] ? "research-paper" : "")
-    : (GLASS_READY.research ? "research" : "");
-  /* A settings sub-page is its own screen and has no art. The rest-timer page used to
-     have two shapes, and the torus sat on the 1:30-3:00 values it is there to show. */
-  if(TAB === "sync"){
-    return !SET_PAGE && GLASS_READY.settings ? "settings" : "";
-  }
+  if(TAB !== "today") return "";
   if(TAB === "today"){
     /* isRestToday(), NOT the workout id. todaysWorkoutId() names the day the rotation is
        on, which it goes on doing all through a rest day — so asking it whether today is
@@ -36856,6 +36856,21 @@ function glassSync(instant, artWidth){
     stage.classList.toggle("dg-clip", shaped);
     if(shaped) stage.style.setProperty("--dg-k", (artWidth || document.getElementById("app").clientWidth) / 390);
     glassHeroWatch(stage);
+    /* AND ITS SHAPES START TURNING AGAIN. With glass on two tabs instead of six, coming
+       back to a kept History is the common case, so this is the path most visits take. */
+    /* AND A LAYER LEFT BEFORE IT WAS PLACED IS PLACED NOW. Placement runs a frame after
+       mounting and skips a layer that is no longer on the page, so a screen left within
+       that frame was kept with its shapes still marked data-glass-positioning (hidden,
+       unplaced, and therefore never chosen to turn), and the kept path never looked. */
+    const pending = [...layer.querySelectorAll(".glass[data-glass-positioning]")];
+    try{ requestAnimationFrame(()=>{
+      if(!layer.isConnected) return;
+      if(pending.length){
+        glassAvoidContent(stage, layer, pending);
+        pending.forEach(shape=> shape.removeAttribute("data-glass-positioning"));
+      }
+      if(window.GlassMotion) GlassMotion.refresh();
+    }); }catch(e){}
     return;
   }
   glassShapeScale(stage, artWidth);
@@ -40018,11 +40033,12 @@ function viewWorkoutTab(){
      plan edits, and the right place for knowing there is one. It stays until seen. */
   const body = sessionBarHTML() + changesNoteHTML(a.workoutId)
     + (S.viewMode === "focus" ? "" : planEditsCardHTML(a)) + viewActiveSession();
+  /* A COMPACT TITLE, NOT A HERO (redesign decision 1). The elapsed clock moves into the
+     header beside the day, where it is still live (it keeps the id the ticker updates),
+     and the sets start a screen higher. */
+  void started;
   return dgScreenHTML({title: "workout", screen: "workout",
-    right: `<span>${esc(m.name.toLowerCase())}</span>`,
-    heroH: dgHeroH("workout"), live: true,
-    heroWord: clock,
-    heroSays: "since " + started}, body);
+    right: `<span>${esc(m.name.toLowerCase())} \u00b7 <b class="num" id="workoutElapsed">${esc(clock)}</b></span>`}, body);
 }
 /* THE ONE SET THE WHOLE SESSION IS ON: the first not-done set of the first movement
    with work left in it. Both things that mean "here" — the live row and the rest
@@ -42938,7 +42954,7 @@ function viewBody(){
      about a muscle is a reading taken inside a block, and which week it is changes what
      the reading means. */
   const w = (()=>{ try{ return planWeekNow(); }catch(e){ return null; } })();
-  return dgScreenHTML({title: "body", screen: "body", heroH: dgHeroH("body"),
+  return dgScreenHTML({title: "body", screen: "body",
       right: w && w.week ? `<span>week ${w.week}${w.of ? " of " + w.of : ""}</span>` : ""},
     viewBodyBody());
 }
@@ -45123,7 +45139,7 @@ function openWeakPoint(idx){
       <div class="wd-apply-k">Doing it</div>
       <p>This one isn't something the app can change for you \u2014 it's about which
         sessions you actually get to, or it needs a movement choosing. Open ${esc(gName(g))}
-        below, or edit the day in <b>Program</b>.</p>
+        below, or edit the day in <b>Plan</b>.</p>
     </div>`;
   }
   /* AND THE OTHER FOUR WAYS. The app's suggestion is a default, not the only answer, and
@@ -48923,10 +48939,7 @@ function viewResearch(){
      composition \u2014 so the figure is half-read by design. The header states it in words
      for anybody who wants to actually know. */
   return dgScreenHTML({title: "research", screen: "research",
-    heroH: dgHeroH("research"),
-    live: true,
-    right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : "",
-    heroWord: n ? String(n) : ""},
+    right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : ""},
     viewResearchBody(cache));
 }
 function viewResearchBody(cache = researchCacheRead()){
@@ -49583,9 +49596,10 @@ function viewProgram(){
   restoreSetCuts();
   /* Editing a day is its own screen and has no art of its own; it is left alone. */
   if(DAY_EDIT && (S.program[DAY_EDIT] || DAY_EDIT === "finisher")) return viewDayEdit(DAY_EDIT);
-  return dgScreenHTML({title: "program", screen: "program",
-    right: `<span>${esc(progTopRight())}</span>`,
-    heroH: dgHeroH("program")}, viewProgramBody());
+  /* "Plan", not "Program": the word a beginner uses (redesign decision 4). The tab key
+     stays `program`, so saved state and deep links are unaffected. */
+  return dgScreenHTML({title: "plan", screen: "program",
+    right: `<span>${esc(progTopRight())}</span>`}, viewProgramBody());
 }
 /* "6 days \u00b7 week 2 of 6". The rotation's length is the one fact this header always
    has. The week is the one somebody opening the tab in the middle of a block actually
@@ -50074,7 +50088,7 @@ function setGroups(){
      body: targetsScreenHTML},
     {k:"plan", icon:"book", title:"Your plan", sub:"Deloads, and how your volume targets are worked out.",
      val: deloadActive() ? "deload week"
-        : Math.floor(weeksSince(blockStartAt())) + "w into the block",
+        : Math.max(0, Math.floor(weeksSince(blockStartAt()))) + "w into the block",
      body: settingsPlanHTML},
     /* D6 — its own row, because handing somebody a link to your training is not a
        sub-setting of anything. Above "Your data" rather than inside it: an export is a
@@ -50113,11 +50127,13 @@ function setGroups(){
 /* setGroupRowHTML, not setRowHTML: that name already belongs to the WORKOUT's set row,
    and taking it shadowed the real one and took logging down with it. */
 function setGroupRowHTML(g){
+  /* REDESIGN PHASE 4: the name and, under it, what it is set to now. A row says the
+     current value without opening anything, which is what a settings list is for. */
   return `<button type="button" class="set-row" data-setopen="${esc(g.k)}"
     aria-label="${esc(g.title)}, ${esc(g.val)}">
     <span class="set-row-i">${ICON[g.icon] || ""}</span>
-    <span class="set-row-n">${esc(g.title)}</span>
-    <span class="set-row-v num">${esc(g.val)}</span>
+    <span class="set-row-t"><span class="set-row-n">${esc(g.title)}</span>
+      <span class="set-row-v num">${esc(g.val)}</span></span>
     <span class="set-row-c" aria-hidden="true">\u203a</span>
   </button>`;
 }
@@ -50125,10 +50141,14 @@ function setGroupRowHTML(g){
    as a wall and hunted. Three short sections give the hunt a first step: is this about
    training, about the day around it, or about the app itself. */
 const SET_SECTIONS = [
-  {t:"Training",   keys:["sess", "screen", "rest", "plan", "targets", "gym", "patch"]},
+  {t:"Training",   keys:["sess", "screen", "rest", "plan", "targets", "gym"]},
   {t:"Day to day", keys:["day", "remind", "where"]},
-  {t:"The app",    keys:["acct", "data", "storage", "help"]}
+  {t:"You and the app", keys:["acct", "share", "data", "help", "legal"]}
 ];
+/* ADVANCED (redesign decision 5): pages for somebody fixing or tuning the app rather than
+   training with it. Nothing is removed; they sit in a group that starts closed. Repairs
+   and landmark calibration already fold away inside their own pages. */
+const SET_ADVANCED = ["patch", "storage"];
 /* THE BOXES ARE BACK, WITHOUT THE THREE GAUGES THAT MEANT NOTHING.
 
    The list that replaced them was more compact and less pleasant, and compactness was
@@ -50233,23 +50253,29 @@ function viewSync(){
   let h = LIVE;
   const by = {};
   groups.forEach(g=>{ by[g.k] = g; });
+  /* GROUPED ROWS, NO HERO (redesign phase 4). The full-screen "settings" word with glass
+     on it pushed every setting below the fold; a settings screen opens on settings. */
   SET_SECTIONS.forEach(sec=>{
     const rows = sec.keys.map(k=> by[k]).filter(Boolean);
     if(!rows.length) return;
-    h += `<div class="set-sec">${esc(sec.t)}</div><div class="set-grid">${
-      rows.map((g, i)=> setTileHTML(g, rows.length % 2 === 1 && i === rows.length - 1)).join("")}</div>`;
+    h += `<div class="set-sec">${esc(sec.t)}</div><div class="set-list">${rows.map(setGroupRowHTML).join("")}</div>`;
   });
   /* Anything a future group forgets to file still has to appear. */
-  const filed = new Set(SET_SECTIONS.reduce((a,s2)=> a.concat(s2.keys), []));
+  const filed = new Set(SET_SECTIONS.reduce((a,s2)=> a.concat(s2.keys), []).concat(SET_ADVANCED));
   const rest = groups.filter(g=> !filed.has(g.k));
-  if(rest.length) h += `<div class="set-grid">${
-    rest.map((g, i)=> setTileHTML(g, rest.length % 2 === 1 && i === rest.length - 1)).join("")}</div>`;
+  if(rest.length) h += `<div class="set-sec">More</div><div class="set-list">${rest.map(setGroupRowHTML).join("")}</div>`;
+  const adv = SET_ADVANCED.map(k=> by[k]).filter(Boolean);
+  if(adv.length) h += `<details class="set-adv"${SET_PAGE_ADV_OPEN ? " open" : ""}>
+      <summary class="set-sec">Advanced <span>plan patches, storage</span></summary>
+      <div class="set-list">${adv.map(setGroupRowHTML).join("")}</div>
+    </details>`;
   return dgScreenHTML({title: "settings", screen: "settings",
     left: `<button type="button" class="fx-back hdr-back" id="setToToday"
       aria-label="Back to Today">\u2039</button>`,
-    right: `<span>v${esc(verLabel())}</span>`,
-    heroH: dgHeroH("settings")}, h);
+    right: `<span>v${esc(verLabel())}</span>`}, h);
 }
+/* Advanced stays open on the way back from one of its pages. */
+var SET_PAGE_ADV_OPEN = false;
 // The Help group's body, which is two buttons and the version rather than a set of controls.
 const MIT_MUSCLEMAP = "MIT License\n\nCopyright (c) 2026 Melih Colpan\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.";
 /* =====================================================================
@@ -50318,7 +50344,7 @@ function settingsHelpHTML(){
      or because something is wrong.
 
      EVERY BUTTON ID IS THE ONE THAT WAS HERE BEFORE: newsOpen, replayTour, repOpen. */
-  return sdHero("ELEMENT 26", "v" + verLabel(), null,
+  return sdHero("Element 26", "v" + verLabel(), null,
       "What changed, how the app works, and how to tell somebody when it misbehaves.")
     + sdSec("Reading")
     + sdGroup(
@@ -52462,6 +52488,7 @@ function bind(){
   });
   document.querySelectorAll("#app [data-setopen]").forEach(b=> b.onclick = ()=>{
     SET_PAGE = b.dataset.setopen;
+    SET_PAGE_ADV_OPEN = SET_ADVANCED.indexOf(SET_PAGE) > -1;
     render(); window.scrollTo(0, 0);
   });
   if(SET_PAGE === "rest"){
@@ -75881,7 +75908,7 @@ function bindRescue(){
 }
 
 const TAB_TITLES = {today:"Today", workout:"Workout", history:"History", body:"Body",
-  program:"Program", research:"Research Lab", sync:"Settings"};
+  program:"Plan", research:"Research Lab", sync:"Settings"};
 
 function viewTabCrashHTML(err, where){
   return `<div class="hdr"><h1>${esc(TAB_TITLES[TAB] || "Element 26")}</h1></div>
@@ -78338,11 +78365,19 @@ function glassWarm(onProgress){
   const L = window.GLASS_LAYOUT;
   if(!L) return Promise.resolve();
   const images = new Set(), turns = new Set();
-  Object.values(L.shapes || {}).forEach(d=>{
+  /* Only what a screen still draws (window.GLASS_LIVE_SCREENS): since redesign decision 1
+     the splash was decoding Program's, Body's, Research's and Workout's art, and asking
+     the service worker for their clips, for screens that show none of it. */
+  const live = window.GLASS_LIVE_SCREENS;
+  const screens = Object.entries(L.screens || {}).filter(([k])=> !live || live.indexOf(k) > -1).map(([, sc])=> sc);
+  const used = new Set();
+  screens.forEach(sc=> (sc.shapes || []).forEach(it=> used.add(it.shape)));
+  Object.entries(L.shapes || {}).forEach(([k, d])=>{
+    if(live && !used.has(k)) return;
     if(d.still) images.add(d.still + ".webp");
     if(d.turn) turns.add(d.turn.replace(/\.avif$/, ""));
   });
-  Object.values(L.screens || {}).forEach(sc=>{
+  screens.forEach(sc=>{
     const h = sc && sc.hero;
     if(!h) return;
     if(h.poster){

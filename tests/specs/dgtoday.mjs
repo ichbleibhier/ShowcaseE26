@@ -757,7 +757,19 @@ await phone.evaluate(()=>{
   GLASS_CONFIG.stillHeroOnDenseTouch = false;
   boot(window.REST);
 });
-for(const [screen, expectedHeight] of [["rest",1560], ["program",1320], ["settings",1260]]){
+/* Plan and Settings have no glass since redesign decision 1; rest keeps its video. */
+const noGlass = await phone.evaluate(()=>{
+  const out = {};
+  for(const key of ["program", "sync"]){
+    boot(S2=>{ S2.splitId = "ppl6"; S2.customSplit = null; });
+    TAB = key; SET_PAGE = null; render(); glassSync();
+    out[key] = {at: GLASS_AT, layer: !!document.querySelector('#stage .glass-layer .hero-media')};
+  }
+  boot(window.REST);
+  return out;
+});
+ck("Plan and Settings mount no glass", noGlass.program.at === "" && !noGlass.program.layer && noGlass.sync.at === "" && !noGlass.sync.layer, JSON.stringify(noGlass));
+for(const [screen, expectedHeight] of [["rest",1560]]){
   if(screen !== "rest") await phone.evaluate(key=>{
     boot(S2=>{ S2.splitId = "ppl6"; S2.customSplit = null; });
     TAB = key === "program" ? "program" : "sync";

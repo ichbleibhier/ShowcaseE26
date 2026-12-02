@@ -95,59 +95,22 @@ ck("paper cards paint without waiting for intersection or an entrance transition
    await full.locator('.rs-card').evaluateAll(cards=> cards.every(card=> Number(getComputedStyle(card).opacity) > 0)));
 ck("and the header states the count", r.right === r.n + " papers", r.right);
 
-console.log("\n2. NO HERO MEANS NO SHEET OF GLASS ON THE CONTENT");
+console.log("\n2. RESEARCH HAS A COMPACT TITLE AND NO GLASS (redesign decision 1)");
 {
-  const e = await empty.evaluate(()=>{
+  const look = pg=> pg.evaluate(()=>{
     const band = document.querySelector('.dg-ghero');
-    const first = document.querySelector('#app .rs-search input, #app .rs-chip');
-    const fb = first ? first.getBoundingClientRect() : null;
-    const over = [...document.querySelectorAll('#stage .glass-layer .glass, #stage .hero-media')]
-      .map(g=>{ const b = g.getBoundingClientRect();
-        return {cls: g.className, h: Math.round(b.height),
-                hits: g.classList.contains("front") && getComputedStyle(g).visibility !== "hidden" && !!fb && b.bottom > fb.top && b.top < fb.bottom && b.right > fb.left && b.left < fb.right}; });
     return {papers: (researchCacheRead() || {papers:[]}).papers.length,
             noart: !!band && band.classList.contains('dg-noart'),
-            hero: !!document.querySelector("[data-glass-hero]"), art: over.length, over: over.filter(x=> x.hits).length,
-            what: JSON.stringify(over)};
+            glass: document.querySelectorAll('#stage .glass-layer .glass, #stage .hero-media').length,
+            right: ((document.querySelector('.dg-top-r') || {}).textContent || "").trim()};
   });
+  const e = await look(empty), f = await look(full);
   ck("CONTROL: with no connection this screen really has no papers", e.papers === 0, String(e.papers));
-  ck("CONTROL: so it reserves no hero band", e.noart === true);
-  ck("decorations can mount, but there is no hero ring", e.art > 0 && !e.hero, e.what);
-  ck("so nothing is laid over the first thing you can tap", e.over === 0, e.what);
-
-  const f = await full.evaluate(()=>{
-    const band = document.querySelector('.dg-ghero');
-    const art = [...document.querySelectorAll('#stage .glass-layer .glass')];
-    return {noart: !!band && band.classList.contains('dg-noart'),
-            art: art.length,
-            num: (document.querySelector('.dg-num') || {}).textContent};
-  });
-  ck("CONTROL: with papers the screen does reserve its band", f.noart === false);
-  ck("and the ring comes back with it", f.art > 0, String(f.art));
-  ck("over the count it is drawn to sit on",
-     f.num === String(r.n), f.num + " vs " + r.n);
+  ck("CONTROL: with the feed it has papers", f.papers > 1, String(f.papers));
+  ck("neither state mounts glass", e.glass === 0 && f.glass === 0, e.glass + " / " + f.glass);
+  ck("neither reserves a hero band", e.noart === true && f.noart === true);
+  ck("the count is still stated, in the header", f.right === f.papers + " papers", f.right);
 }
-
-console.log("\n2b. THE RING PLAYS ITS RENDERED 3D FRAMES");
-const ring = full.locator('[data-glass-hero] video.glass-turn');
-await ring.waitFor();
-const source = await ring.evaluate(img=>({src:img.getAttribute('src'), width:img.videoWidth}));
-ck("CONTROL: the seeded feed mounts the rendered Research turn",
-   /^assets\/glass-turns\/research\.(mp4|webm)$/.test(source.src) && source.width === 1170, JSON.stringify(source));
-const firstFrame = await ring.screenshot({animations:"disabled"});
-await full.waitForTimeout(320);
-const nextFrame = await ring.screenshot({animations:"disabled"});
-ck("the baked frames change even with CSS animations disabled", !firstFrame.equals(nextFrame));
-await full.locator('.glass-refraction').waitFor();
-ck("CONTROL: the live paper count passes through the lens",
-   (await full.locator('.dg-num[data-glass-lensed]').textContent()) === String(r.n));
-await full.emulateMedia({reducedMotion:"reduce"});
-await ring.waitFor({state:"detached"});
-ck("Reduce Motion restores the still", await full.locator('[data-glass-hero] .glass-img').evaluate(
-   el=>getComputedStyle(el).visibility === "visible"));
-ck("Reduce Motion puts the live number back in its original layer",
-   await full.locator('.glass-refraction, .dg-num[data-glass-lensed]').count() === 0);
-await full.emulateMedia({reducedMotion:"no-preference"});
 
 console.log("\n3. ONE HEADING, AND THE NAME IS STILL ON IT");
 r = await full.evaluate(()=> ({
