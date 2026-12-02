@@ -112,7 +112,7 @@ console.log("\n3. THE ACCENT IS RARE AGAIN");
 r = await p.evaluate(()=>{
   const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   const norm = c=> c.replace(/\s/g, "").toLowerCase();
-  const icons = [...document.querySelectorAll('#app .set-row-i')];
+  const icons = [...document.querySelectorAll('#app .set-row-sym')];
   const colours = icons.map(n=> norm(getComputedStyle(n).color));
   /* The accent as the browser renders it, so hex and rgb() compare. */
   const probe = document.createElement('span');
@@ -123,9 +123,11 @@ r = await p.evaluate(()=>{
           discs: icons.filter(n=> getComputedStyle(n).borderRadius.indexOf("50%") > -1
                                   || parseFloat(getComputedStyle(n).borderRadius) > 14).length};
 });
-ck("CONTROL: there are a dozen row glyphs to look at", r.n >= 10, String(r.n));
-ck("none of them is wearing the accent", r.orange === 0, r.orange + " of " + r.n);
-ck("and each sits in a disc of its own", r.discs === r.n, r.discs + " of " + r.n);
+ck("CONTROL: there are a dozen element symbols to look at", r.n >= 10, String(r.n));
+/* The accent IS the ink since cream replaced the purple, so "rare accent" now means the
+   symbols are set in plain ink, with nothing coloured to compete with them. */
+ck("every symbol is set in the ink", r.orange === r.n, r.orange + " of " + r.n);
+ck("and none sits in an icon disc (they are element symbols now)", r.discs === 0, r.discs + " of " + r.n);
 
 console.log("\n4. NOTHING ON THE SCREEN IS STILL SPEAKING MONO");
 r = await p.evaluate(()=>{

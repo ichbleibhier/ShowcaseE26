@@ -6,7 +6,7 @@
   --e26-ink: #E9E6E1;            /* primary text, the big hero words */
   --e26-ink-2: #A9A9A9;          /* secondary text */
   --e26-ink-3: #8E8E8E;          /* tertiary / inactive nav */
-  --e26-accent: #B58CFF;         /* purple pill, current day */
+  --e26-accent: #E9E6E1;         /* cream: the current day, the live set (the accent is the ink) */
   --e26-card: rgba(255, 255, 255, 0.05);
   --e26-card-line: rgba(255, 255, 255, 0.10);
 

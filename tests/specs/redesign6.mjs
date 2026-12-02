@@ -130,8 +130,8 @@ const ui = await p.evaluate(()=>{
   const grid = getComputedStyle(document.querySelector('#app .set-list')).gridTemplateColumns.split(" ").length;
   return {rows: rows.length, radius: r0 && r0.borderTopLeftRadius, bg: r0 && r0.backgroundImage.indexOf("gradient") > -1, grid};
 });
-ck("every setting is its own card", ui.rows >= 12 && ui.radius === "24px" && ui.bg, JSON.stringify(ui));
-ck("two across", ui.grid === 2, ui.grid);
+ck("every setting is its own element cell", ui.rows >= 12 && ui.radius === "6px" && ui.bg, JSON.stringify(ui));
+ck("three across, like a row of the periodic table", ui.grid === 3, ui.grid);
 const sup = /<details class="ex-more ss-hdr-ctl">/.test(SRC) && !/<span class="icon-btns ex-ctl ss-hdr-ctl">/.test(SRC);
 ck("the superset header uses the ⋯ menu, not the glyph strip", sup);
 ck("no copper hex or channels anywhere", !/c98a4b|201,\s*138,\s*75|201,\s*154,\s*52|#d18049|var\(--copper\)/i.test(SRC));

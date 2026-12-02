@@ -128,54 +128,34 @@ console.log("\n4 - THE SPLASH STILL FLIES, AND LANDS THE RIGHT WAY UP");
   await p.goto(BASE, {waitUntil:'domcontentloaded'});
   await p.waitForTimeout(600);
 
+  /* THE SPLASH WRITES THE MARK (2026.12.02.4): the outline draws, the fill rises, a band of
+     light crosses it clipped to the letterforms. Checked in the live DOM. */
   const got = await p.evaluate(()=>{
     const svg = document.querySelector('#splash .mk-splash');
     if(!svg) return null;
-    const tilt = svg.querySelector('.mk-tilt');
-    const spin = svg.querySelector('.mk-spin');
-    const paths = tilt ? tilt.querySelectorAll('path').length : 0;
-    const anims = spin ? spin.getAnimations().length : 0;
-    const origin = spin ? getComputedStyle(spin).transformOrigin : '';
-    return {paths, anims, origin, ink: getComputedStyle(svg).color};
+    const line = [...svg.querySelectorAll('.mk-line path')];
+    const fill = svg.querySelectorAll('.mk-fill path').length;
+    const sheen = svg.querySelector('.mk-sheen');
+    return {line: line.length, fill, drawing: line.every(p=> p.getAttribute('pathLength') === '1' && p.getAnimations().length > 0),
+            sheenClipped: !!(sheen && sheen.closest('[clip-path="url(#mkShape)"]')),
+            ink: getComputedStyle(svg).color,
+            tube: !!document.querySelector('#splash .tube-back, #splash .splash-liquid'),
+            loader: !!document.querySelector('#splash .splash-load > i')};
   });
-  /* THE DOCUMENT STILL PARSES, checked in the DOM rather than in the file. Every
-     assertion above reads index.html as text, and text was perfectly happy while the
-     markup was broken: the app rendered, nothing threw, and the only symptom was that
-     <nav> was no longer a child of <body> because it had been swallowed by a <rect>
-     from the favicon. One structural check in the real DOM is what makes the rest of
-     this spec trustworthy. */
   const shape = await p.evaluate(()=>({
     navIsDirectChild: !!document.querySelector('body > nav'),
-    bodyKids: document.body.children.length,
     strayRect: !!document.querySelector('body > rect')
   }));
   ck("the tab bar is a direct child of body, so nothing swallowed the document",
      shape.navIsDirectChild, JSON.stringify(shape));
   ck("and no stray SVG element leaked out of an attribute", !shape.strayRect, "");
-
   ck("the splash mark is on the page", !!got, JSON.stringify(got));
-  ck("drawn as outlines", got && got.paths === 2, got && String(got.paths));
-  ck("the tumble is animating", got && got.anims > 0, got && String(got.anims));
-  /* 50,47 is where the mark's centre actually lands. If it drifts the fall wheels
-     off-axis, which is a thing that has happened here before. */
-  ck("and it turns about the mark's own centre",
-     got && /^50px 47px/.test(got.origin), got && got.origin);
-  /* It inherited var(--acc) from the dumbbell. The mark is white on black everywhere
-     else it appears, and the icon it has to match is white. */
-  ck("the mark is ink, not the accent",
-     got && /233,\s*230,\s*225/.test(got.ink), got && got.ink);
-
-  const land = await p.evaluate(()=>{
-    const spin = document.querySelector('#splash .mk-spin');
-    const a = spin.getAnimations()[0];
-    a.pause(); a.currentTime = 2000;
-    return getComputedStyle(spin).transform;
-  });
-  /* A full turn: the matrix at the end must be the identity rotation, not a tilt. A
-     "26" that stops at an angle is a mark lying on its side. */
-  const nums = (land.match(/-?\d+\.?\d*/g) || []).map(Number);
-  const upright = land === 'none' || (Math.abs(nums[0] - 1) < 0.02 && Math.abs(nums[1]) < 0.02);
-  ck("the tumble ends upright, not part-way over", upright, land);
+  ck("its outline and its fill are the two letterforms", got && got.line === 2 && got.fill === 2, got && (got.line + "/" + got.fill));
+  ck("the outline is drawing itself", got && got.drawing);
+  ck("the light is clipped to the mark", got && got.sheenClipped);
+  ck("the mark is ink, not an accent", got && /233,\s*230,\s*225/.test(got.ink), got && got.ink);
+  ck("the liquid tube is gone", got && got.tube === false);
+  ck("and the loader is a single hairline", got && got.loader === true);
 
   ck("nothing threw", errs.length === 0, errs.slice(0,2).join(' | ') || 'none');
   await b.close(); srv.close();

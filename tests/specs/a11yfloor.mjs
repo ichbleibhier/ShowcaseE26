@@ -127,9 +127,10 @@ console.log("1 - THE RETIRED COPPER IS GONE FROM THE SOURCE");
   ck("no #c98a4b anywhere", !/c98a4b/i.test(src), (src.match(/c98a4b/gi)||[]).length + " left");
   ck("no rgba(201,138,75) anywhere", !/201,\s*138,\s*75/.test(src),
      (src.match(/201,\s*138,\s*75/g)||[]).length + " left");
-  ck("--acc is the dark-glass purple", /--acc:\s*#B58CFF/i.test(src), "");
+  /* The accent is the ink (cream) since the purple was retired for reading as generated. */
+  ck("--acc is the cream ink", /--acc:\s*#E9E6E1/i.test(src), "");
   ck("and the alpha variants read a channel token rather than repeating a literal",
-     /--acc-rgb:\s*181,140,255/.test(src) && /rgba\(var\(--acc-rgb\)/.test(src), "");
+     /--acc-rgb:\s*233,230,225/.test(src) && /rgba\(var\(--acc-rgb\)/.test(src) && !/181,\s*140,\s*255|#B58CFF/i.test(src), "");
 }
 
 console.log("\n2 - EVERY SCREEN CLEARS WCAG AA, ON THE SURFACE THE TEXT ACTUALLY SITS ON");

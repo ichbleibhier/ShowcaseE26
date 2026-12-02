@@ -632,8 +632,10 @@ r = await newP.evaluate(()=>{
   return out;
 });
 ck("CONTROL: the Workout screen rendered lifts to measure", r.lifts > 1, String(r.lifts));
+/* A lift is a cell (12px), the shared surface since the glow cards were retired: rounded,
+   not a square-cornered box, and not the 26px lozenge it was before. */
 ck("a lift is the design's surface, not a square card",
-   parseFloat(r.radius) >= 16, r.radius);
+   parseFloat(r.radius) >= 10, r.radius);
 ck("and its heading is the design's face",
    /Instrument Sans/.test(r.face), r.face);
 ck("CONTROL: an action notice rendered beside them", !!r.noticeFace, r.noticeFace);

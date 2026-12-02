@@ -37,7 +37,7 @@ ck("--bg is the glass background", t.bg === t.eBg.toLowerCase(), t.bg + " vs " +
 ck("--text is the glass ink", t.text === t.eInk.toLowerCase(), t.text);
 ck("headings and numbers are Instrument Sans", /Instrument Sans/i.test(t.mono) && /Instrument Sans/i.test(t.disp), t.mono);
 ck("so is body text", /Instrument Sans/.test(t.body), t.body);
-ck("CONTROL: the accent is the dark glass purple", t.acc === "#b58cff", t.acc);
+ck("CONTROL: the accent is the cream ink", t.acc === "#e9e6e1", t.acc);
 
 console.log("\n2. A SHARED BUTTON, FIELD AND SHEET ON A SETTINGS PAGE THAT WAS STILL OLD THEME");
 const s = await p.evaluate(async()=>{
@@ -79,7 +79,7 @@ const toastBorder = await p.evaluate(async()=>{
   const el = document.querySelector('#toasts .tst');
   return el ? getComputedStyle(el).borderLeftColor : null;
 });
-ck("an ordinary toast's rail is the violet accent", toastBorder === "rgb(181, 140, 255)", toastBorder);
+ck("an ordinary toast's rail is the cream accent", toastBorder === "rgb(233, 230, 225)", toastBorder);
 
 ck("no page errors", errs.length === 0, errs.join(" | ") || "none");
 await b.close();

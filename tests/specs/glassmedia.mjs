@@ -136,7 +136,8 @@ const p100 = await fresh.evaluate(()=>{ const b = document.querySelector('.splas
 ck("the loading bar fills as the glass decodes", p100 >= 1, p100);
 await fresh.waitForFunction(()=> !document.getElementById('splash'), null, {timeout: 15000}).catch(()=>{});
 const gone = Date.now() - t0;
-ck("the splash closes after its 5.6 s and never later than its cap", gone >= 5600 && gone < 9500, gone + " ms");
+/* 2.6 s for the mark to write itself, then as soon as the glass is ready, capped at 6 s. */
+ck("the splash closes after its 2.6 s and never later than its cap", gone >= 2600 && gone < 7500, gone + " ms");
 
 await b.close(); srv.close();
 console.log(bad ? ("BROKEN: " + bad) : "all good");

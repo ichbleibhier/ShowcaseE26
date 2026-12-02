@@ -93,18 +93,16 @@
      section is a label over one fine rule across the column, the way a training log is
      ruled. Boxes are kept for things you touch (fields, buttons, chips, sheets). */
   --rule-line:rgba(233,230,225,.13);
-  /* THE SLAB. A section is a card again, made like a piece of the glass rather than a grey
-     box: an almost-opaque dark pane with a faint sheen from the top-left, an edge that
-     catches light at that corner and goes violet at the far one, a highlight along the top
-     and a long soft shadow under it. Three backgrounds, one token, so every card is the
-     same object: the sheen and the base fill the padding box, the lit edge fills the
-     border box and shows only through the 1px transparent border. */
-  --slab-base:#111113;
-  --slab:linear-gradient(160deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.018) 42%, rgba(181,140,255,.045) 100%) padding-box,
-         linear-gradient(var(--slab-base), var(--slab-base)) padding-box,
-         linear-gradient(160deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.07) 32%, rgba(255,255,255,.04) 62%, rgba(181,140,255,.42) 100%) border-box;
-  --slab-r:24px;
-  --slab-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 22px 44px -26px rgba(0,0,0,.95);
+  /* THE CELL (it replaced the glass slab, whose lit gradient edge and long shadow read as
+     generated). A section is a cell of the periodic table the app is named from: one flat
+     surface, one hairline frame, tight corners, no glow. The token keeps its name so every
+     rule that reads it changed at once; the frame shows through the 1px transparent
+     border those rules set. */
+  --slab-base:#101012;
+  --slab:linear-gradient(var(--slab-base), var(--slab-base)) padding-box,
+         linear-gradient(rgba(233,230,225,.13), rgba(233,230,225,.13)) border-box;
+  --slab-r:12px;
+  --slab-shadow:none;
   --text:#E9E6E1; --dim:#A9A9A9;
   /* H2: was #6f6d69, which is 3.74:1 against --bg and 3.18:1 against --card2 — under the
      4.5:1 WCAG AA needs for body text, and this is the colour every screen uses for its
@@ -128,10 +126,10 @@
      everything unconverted and purple on everything converted. Pointing the old names
      at the new colour retires it everywhere in one move instead of hunting the call
      sites, and it reads BETTER: 7.69:1 on the page against the copper's 6.81:1. */
-  --acc-rgb:181,140,255;            /* the same purple as channels, for the alpha variants below */
-  --acc:#B58CFF;
-  --acc-soft:rgba(181,140,255,.14);
-  --acc-line:rgba(181,140,255,.42);
+  --acc-rgb:233,230,225;            /* the same purple as channels, for the alpha variants below */
+  --acc:#E9E6E1;
+  --acc-soft:rgba(var(--acc-rgb),.14);
+  --acc-line:rgba(var(--acc-rgb),.42);
   /* Advice (the hint above a set) uses the accent too: the copper was retired app-wide
      in 2026.12.01.2, and a11yfloor keeps it out. */
   --chest:#d1584f; --back:#4f7cc9; --arms:#d47fa6; --shoulders:#4a9358; --legs:#ddd8cc;
@@ -777,7 +775,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .set-list{
   /* EVERY SETTING IS ITS OWN CARD, two across: a slab each, the glyph in a disc at the
      top, the name, and what it is set to now. */
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;background:none;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;background:none;
 }
 .set-adv{margin-top:6px}
 .set-adv > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
@@ -814,21 +812,21 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .g-split i{flex:1 1 0;height:7px;border-radius:var(--r-xs)}
 @media (prefers-reduced-motion:reduce){ .set-tile{transition:none} }
 .set-row{
-  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;width:100%;min-height:124px;
-  padding:16px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);cursor:pointer;color:var(--text);text-align:left;font:inherit;position:relative;
-  transition:transform 160ms cubic-bezier(.2,.8,.2,1);
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;min-height:112px;min-width:0;
+  padding:14px 14px 13px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:none;cursor:pointer;color:var(--text);text-align:left;font:inherit;position:relative;
+  transition:background 140ms ease;
 }
-.set-row:active{transform:scale(.97)}
+.set-row:active{background:linear-gradient(rgba(233,230,225,.08), rgba(233,230,225,.08)) padding-box, linear-gradient(rgba(233,230,225,.35), rgba(233,230,225,.35)) border-box}
+
 .set-row-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.set-row-i{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:38px;height:38px;
-  border-radius:50%;background:radial-gradient(circle at 30% 25%, rgba(181,140,255,.35), rgba(181,140,255,.08) 70%);
-  box-shadow:inset 0 0 0 1px rgba(181,140,255,.35);color:var(--text)}
-.set-row-i .ico{width:17px;height:17px}
-.set-row-n{font-size:16px;font-weight:600;line-height:1.3}
+.set-row-i{flex:0 0 auto;display:flex;color:var(--dim)}
+.set-row-i .ico{width:22px;height:22px}
+.set-row-n{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 /* The value takes the slack and truncates, so a long one never pushes the chevron off
    the row or wraps it onto a second line. */
 .set-row-v{
-  font-size:14px;color:var(--dim);line-height:1.35;overflow-wrap:anywhere;
+  font-size:13px;color:var(--dim);line-height:1.3;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .set-row-c{position:absolute;top:14px;right:16px;color:var(--faint);font-size:var(--fs-6);line-height:1}
 
@@ -1337,9 +1335,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
   text-align:left;cursor:pointer;min-height:62px;padding:14px 18px;margin:0 0 12px;
   background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);
-  background:linear-gradient(160deg, rgba(181,140,255,.16), rgba(181,140,255,.03) 60%) padding-box,
-    linear-gradient(var(--slab-base), var(--slab-base)) padding-box,
-    linear-gradient(160deg, rgba(181,140,255,.7), rgba(181,140,255,.12) 50%, rgba(255,255,255,.08)) border-box;
+
   color:var(--e26-ink);font-family:var(--e26-font);
 }
 .rb-teaser:active{background:rgba(var(--acc-rgb),.16)}
@@ -1723,7 +1719,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 #reportOverlay .rep-scroll th,#reportOverlay .rep-scroll td{border:1px solid #999;padding:5px 9px;text-align:left;vertical-align:top;color:#111}
 #reportOverlay .rep-scroll th{background:#eee;font-size:var(--fs-2);text-transform:none;letter-spacing:0}
 #reportOverlay .rep-scroll td.c{text-align:center;font-variant-numeric:tabular-nums}
-#reportOverlay .rep-scroll .sstag{display:inline-block;background:var(--acc);color:#fff;border-radius:var(--r-xs);padding:0 5px;font-family:var(--mono);font-size:var(--fs-2);font-weight:600}
+#reportOverlay .rep-scroll .sstag{display:inline-block;background:var(--acc);color:var(--bg);border-radius:var(--r-xs);padding:0 5px;font-family:var(--mono);font-size:var(--fs-2);font-weight:600}
 #reportOverlay .rep-scroll .setcell,#reportOverlay .rep-scroll .restcell{white-space:nowrap}
 #reportOverlay .rep-scroll tr.subrow td{background:#f6f6f4;color:#444;border-top:1px dotted #bbb}
 #reportOverlay .rep-scroll .legend{border-left:3px solid var(--acc);background:#faf7f3;padding:7px 12px;margin:8px 0 4px}
@@ -2996,7 +2992,7 @@ button.side-chip.sc-set::after{
   background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);color:var(--e26-ink);padding:13px 18px 13px 36px;position:relative
 }
 [data-glass-notice]::before{content:"";position:absolute;left:18px;top:50%;width:8px;height:8px;margin-top:-4px;
-  border-radius:50%;background:var(--e26-accent);box-shadow:0 0 0 4px rgba(181,140,255,.16), 0 0 14px rgba(181,140,255,.6)}
+  border-radius:50%;background:var(--e26-accent);}
 
 .togglerow{display:flex;align-items:center;gap:11px;margin:14px 0;font-size:var(--fs-5)}
 .togglerow input[type="checkbox"]{
@@ -3278,7 +3274,7 @@ body.onboarding #app{padding:0}
   content:"";position:absolute;left:6px;top:4px;width:5px;height:9px;
   border:solid var(--acc);border-width:0 1.5px 1.5px 0;transform:rotate(42deg);
 }
-[data-dg-first] .ai-re-ic{border-color:rgba(181,140,255,.55)}
+[data-dg-first] .ai-re-ic{border-color:rgba(var(--acc-rgb),.55)}
 [data-dg-first] .ai-re-ic::after{border-color:var(--e26-accent)}
 
 /* The importer's answer cards. Deliberately NOT the wizard's uppercase display face:
@@ -3341,7 +3337,7 @@ body.onboarding #app{padding:0}
 [data-dg-first] .ob-grid{display:none}
 [data-dg-first] .ob-glow{background:
   radial-gradient(45% 40% at 30% 55%, rgba(80,110,255,.16), transparent 70%),
-  radial-gradient(45% 40% at 72% 45%, rgba(181,140,255,.16), transparent 70%)}
+  radial-gradient(45% 40% at 72% 45%, rgba(var(--acc-rgb),.16), transparent 70%)}
 [data-dg-first] .brk::before,[data-dg-first] .brk::after{display:none}
 [data-dg-first] .ai-err{font-family:var(--e26-font);border-radius:16px}
 [data-dg-first] .ai-busy{font-family:var(--e26-font);color:var(--e26-ink-2)}
@@ -3417,16 +3413,16 @@ body.onboarding #app{padding:0}
 .unit-opt span{font-size:var(--fs-4)}
 .unit-opt i{font-style:normal;font:var(--fs-2) var(--mono);color:var(--faint);letter-spacing:0}
 /* Dark glass, on the first-launch screens. */
-[data-dg-first] .acct-ring{border-color:rgba(181,140,255,.55);
+[data-dg-first] .acct-ring{border-color:rgba(var(--acc-rgb),.55);
   background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.10), rgba(255,255,255,.02) 60%);
-  box-shadow:0 0 40px rgba(181,140,255,.18), inset 0 1px 0 rgba(255,255,255,.12)}
+  box-shadow:0 0 40px rgba(var(--acc-rgb),.18), inset 0 1px 0 rgba(255,255,255,.12)}
 [data-dg-first] .acct-ring::after{border-color:var(--e26-card-line)}
 [data-dg-first] .acct-key{font-family:var(--e26-font);letter-spacing:-.03em;color:var(--e26-ink)}
 [data-dg-first] .idcard-h{font:500 13px var(--e26-font);text-transform:lowercase;letter-spacing:0;
   color:var(--e26-ink-2)}
 [data-dg-first] .unit-opt{border-radius:var(--e26-radius-card);border-color:var(--e26-card-line);
   background:var(--e26-card);color:var(--e26-ink);font-family:var(--e26-font)}
-[data-dg-first] .unit-opt.on{border-color:var(--e26-accent);background:rgba(181,140,255,.10)}
+[data-dg-first] .unit-opt.on{border-color:var(--e26-accent);background:rgba(var(--acc-rgb),.10)}
 [data-dg-first] .unit-opt b{font-family:var(--e26-font);letter-spacing:-.03em}
 [data-dg-first] .unit-opt i{font:13px var(--e26-font);color:var(--e26-ink-2);letter-spacing:0}
 
@@ -4145,7 +4141,7 @@ body.tour-live{overscroll-behavior:contain}
   border-color:var(--e26-card-line);border-radius:16px;
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 [data-dg-first] .ai-doc-tag{font-family:var(--e26-font);letter-spacing:0;
-  color:var(--e26-accent);border-color:rgba(181,140,255,.45)}
+  color:var(--e26-accent);border-color:rgba(var(--acc-rgb),.45)}
 [data-dg-first] .ai-wcard b{font-family:var(--e26-font);letter-spacing:0;text-transform:lowercase}
 [data-dg-first] .ai-wcard em{font-family:var(--e26-font)}
 [data-dg-first] .ai-week .ai-day{font-family:var(--e26-font);border-radius:var(--e26-radius-pill);
@@ -5289,7 +5285,7 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
   background-image:linear-gradient(180deg,var(--acc-soft),rgba(0,0,0,0))}
 .tst-ico{
   flex:0 0 auto;width:22px;height:22px;border-radius:var(--r-sm);display:flex;align-items:center;
-  justify-content:center;background:rgba(181,140,255,.14);color:var(--e26-accent);margin-top:1px;
+  justify-content:center;background:rgba(var(--acc-rgb),.14);color:var(--e26-accent);margin-top:1px;
 }
 .tst-good .tst-ico{background:rgba(74,147,88,.16);color:var(--ok)}
 .tst-warn .tst-ico{background:rgba(var(--bad-rgb),.16);color:var(--bad)}
@@ -6066,301 +6062,31 @@ body.cele-open{overscroll-behavior:contain}
   position:fixed;inset:0;z-index:200;background:var(--bg);
   display:flex;align-items:center;justify-content:center;
 }
-/* What the splash is waiting for: the glass art every screen opens with, loaded and
-   decoded so no page shows an empty hero on its first visit.
-
-   THE BAR IS A GLASS TUBE, RENDERED BY THE SAME RENDERER AS EVERY OTHER SHAPE
-   (tools/glass, a long capsule in the shared glass style: assets/shapes/glass-tube.webp).
-   The liquid is simulated (splashLiquid) because it has to follow the real progress. It
-   sits between two copies of the render: the back copy is the glass body, and the front
-   copy is screened over the liquid so the rim and highlights read as being in front of
-   it, the way they would on a real tube. The render is 375 x 55 CSS px of art, scaled
-   down together on a narrow phone. Centred by margins, not a transform: the fade-in
-   animates transform and would undo it. */
-.splash-load{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(44px + env(safe-area-inset-bottom));
-  width:min(375px,96vw);aspect-ratio:375/55;opacity:0;animation:feUp .4s .6s ease both;
-  filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
-.splash-load > *{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.splash-load .tube-front{mix-blend-mode:screen}
-#splash.bye{opacity:0;transition:opacity .45s ease}
-/* No scale on the way out either: the camera never moves in this sequence, it only
-   cuts to black. */
-.splash-inner{display:grid;place-items:center}
-/* The stage and the quote share ONE grid cell, so neither reserves layout space from the
-   other. Nothing shifts position when the quote arrives — the frame is genuinely static
-   rather than merely animated as though it were. */
-.splash-inner > *{grid-area:1/1}
-.splash-inner svg{overflow:visible}
-.mk-splash{color:var(--e26-ink)}
-@keyframes feUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-
-/* ---- The sequence ----------------------------------------------------------------
-   disc alone  →  the mark is thrown OUT of it  →  gravity bleeds off the climb  →  a
-   natural peak  →  gravity takes it back down, accelerating  →  it rotates up on end as
-   it goes  →  it falls BEHIND the disc and is occluded from the bottom up  →  the disc
-   itself fades  →  clean dark screen  →  quote of the day.
-
-   The mark starts and ends at translateY(140px), far enough below that even the fully
-   OPEN hole cannot show any part of it — it is not hidden by an opacity trick at either
-   end, it is hidden because it is genuinely down inside the void. Coordinates that make
-   that work, in viewBox units (1 unit = 1.326 px at the rendered size):
-     the tilted mark spans y 6.5 → 85.5 and x 1.79 → 98.2, centred on (50, 46)
-     rotated up on end it spans y 4.2 → 87.9
-     the shadow is cy=92 ry=6.5 at rest; opened it is ry≈15.6 with a hole of ry≈12,
-     so the hole's lower lip sits at y≈104
-   Hence 140px (= 105.6 units) puts the mark's highest point at y≈110, below the lip, with
-   margin. Everything between those two extremes is real flight.
-
-   Rules this CSS is built to keep:
-   * Nothing translates horizontally and every rotation is about the mark's own centre.
-     Mark and disc are both centred on x=50 in one viewBox, so the centre line holds by
-     construction for the whole sequence rather than by tuning.
-   * The mark never scales, never blurs, never fades and never dissolves. It is the same
-     size, colour and crispness on the way in as on the way out. It vanishes ONLY by
-     going behind the disc — see #mkVoid in the markup.
-   * The disc ends at opacity 0 with nothing left behind: no particles, no residual glow.
-   * Every keyframe restates the properties it animates. A CSS keyframe does NOT hold the
-     last value it was given — an offset that omits a property animates it back toward the
-     element's pre-animation base value by 100%.                                       */
-/* THE SHADOW OPENS. At rest this is the logo's own ellipse, solid. To let the mark through
-   the WHOLE shadow spreads open and a hole irises out inside it, leaving a ring of orange
-   around the gap; then both shut again. Twice: once to let the mark out, once to take it
-   back.
-
-   THE HOLE IS SIZED SO THE MARK GOES THROUGH IT, NEVER BEHIND IT. The mark in its own
-   tilted orientation is 96.4 units across (x 1.79 to 98.2) — wider than the resting disc
-   is at 68. A hole that merely fit inside the disc would have sliced the ends off the mark
-   as it came up, which reads as the mark passing behind the shadow rather than through it.
-   So the open hole is rx 56 and the shadow around it rx 63: at the height the mark crosses,
-   the opening is still ~53 units of half-width against the mark's 48.2, so the whole mark
-   clears the rim with room to spare and the rim never touches it.
-
-   Both shapes exist twice and are driven by shared classes, so the pairs cannot drift:
-     .mk-plate — the visible shadow, and the black plate in the mark's mask that says
-                 "solid floor hides what is behind it"
-     .mk-hole  — the bite taken out of the visible shadow, and the white hole in the mark's
-                 mask that says "except here, where you can see through"
-   Same keyframes, same transform-box, same origin. The shadow you see and the shadow that
-   does the occluding are one shape at every frame by construction. */
-.mk-shadow,.mk-plate,.mk-hole{transform-box:fill-box;transform-origin:center}
-.mk-plate{animation:mkPlate 2.4s linear both}
-.mk-hole{animation:mkHole 2.4s linear both}
-/* The visible shadow needs BOTH tracks, and they have to be one declaration. `animation`
-   is a shorthand: a second `animation:` on a matching rule REPLACES the first rather than
-   adding to it. Written as two rules of equal specificity, .mk-plate's transform silently
-   dropped .mk-shadow's tone track, leaving the ellipse pinned at its opacity:0 base — an
-   invisible shadow, with the ripple rings the only thing left on screen. */
-.mk-shadow.mk-plate{opacity:0;animation:mkPlate 2.4s linear both, mkVoidTone 2.4s linear both}
-/* The shadow spreading open. Wider than it is tall, and taller in proportion than it is
-   wide, because an ellipse this flat only reads as OPENING if its minor axis grows fastest
-   — scaled evenly it just looks like it moved closer. */
-@keyframes mkPlate{
-  0%    {transform:scale(1)}
-  11.7% {transform:scale(1); animation-timing-function:cubic-bezier(.2,.8,.35,1)}
-  14.6% {transform:scale(1.85,2.4)}
-  21%   {transform:scale(1.85,2.4); animation-timing-function:cubic-bezier(.5,0,.5,1)}
-  31%   {transform:scale(1)}
-  53%   {transform:scale(1); animation-timing-function:cubic-bezier(.2,.8,.35,1)}
-  59%   {transform:scale(1.85,2.4)}
-  75%   {transform:scale(1.85,2.4); animation-timing-function:cubic-bezier(.5,0,.5,1)}
-  85%   {transform:scale(1)}
-  100%  {transform:scale(1)}
+#splash.bye{opacity:0;transition:opacity .45s cubic-bezier(.2,.8,.2,1)}
+.splash-inner{display:flex;flex-direction:column;align-items:center;gap:0;color:var(--e26-ink)}
+.mk-splash{width:min(30vw,128px);height:min(30vw,128px);overflow:visible;color:var(--e26-ink)}
+/* The outline draws itself (pathLength normalises both paths), the fill rises under it,
+   then the line fades into the fill so the mark ends as the solid icon. */
+.mk-line path{stroke-dasharray:1;stroke-dashoffset:1;animation:mkDraw 1.15s cubic-bezier(.65,0,.35,1) .15s forwards, mkLineOut .5s ease 1.35s forwards}
+.mk-fill{opacity:0;animation:mkFill .7s ease .95s forwards}
+.mk-sheen{animation:mkSheen 1.1s cubic-bezier(.4,0,.2,1) 1.55s forwards}
+@keyframes mkDraw{to{stroke-dashoffset:0}}
+@keyframes mkLineOut{to{opacity:0}}
+@keyframes mkFill{from{opacity:0}to{opacity:1}}
+@keyframes mkSheen{from{transform:translateX(0)}to{transform:translateX(140px)}}
+.splash-name{margin-top:22px;font:600 17px var(--e26-font);letter-spacing:.01em;color:var(--e26-ink);
+  opacity:0;transform:translateY(6px);animation:splashUp .6s cubic-bezier(.2,.8,.2,1) 1.2s forwards}
+/* THE LOADER IS ONE HAIRLINE. It fills to --p as the glass decodes (glassWarm). */
+.splash-load{position:relative;margin-top:18px;width:120px;height:1px;background:rgba(233,230,225,.16);overflow:hidden;
+  opacity:0;animation:splashUp .5s ease 1.4s forwards}
+.splash-load i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p, 0) * 100%);background:var(--e26-ink);
+  transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.splash-ver{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;
+  font:500 12px var(--e26-font);color:var(--e26-ink-3);opacity:0;animation:splashUp .5s ease 1.6s forwards}
+@keyframes splashUp{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .mk-line{display:none}.mk-fill,.splash-name,.splash-load,.splash-ver{opacity:1;animation:none;transform:none}
 }
-/* The hole inside it, on the same beats and always a little behind the shadow's own edge
-   so a ring of orange survives at full opening. It irises open faster than it closes: a
-   hole that shuts as briskly as it opens reads mechanical, and the slower close lets the
-   eye register that the mark is gone before the floor seals over it. Scale .02 rather
-   than 0 because a genuinely zero-scaled element has a degenerate bounding box. */
-@keyframes mkHole{
-  0%    {transform:scale(.02)}
-  /* opens just BEFORE the launch at 0.35s, so it is already open when the mark comes up
-     rather than tearing open around it */
-  11.7% {transform:scale(.02); animation-timing-function:cubic-bezier(.2,.8,.35,1)}
-  14.6% {transform:scale(1.65,1.85)}
-  21%   {transform:scale(1.65,1.85); animation-timing-function:cubic-bezier(.5,0,.5,1)}
-  /* sealed for the whole flight — from here the floor is just the logo's ellipse again */
-  31%   {transform:scale(.02)}
-  53%   {transform:scale(.02); animation-timing-function:cubic-bezier(.2,.8,.35,1)}
-  /* open again ahead of contact at ~1.44s, not in reaction to it */
-  59%   {transform:scale(1.65,1.85)}
-  /* held open the whole time the mark is dropping through */
-  75%   {transform:scale(1.65,1.85); animation-timing-function:cubic-bezier(.5,0,.5,1)}
-  85%   {transform:scale(.02)}
-  100%  {transform:scale(.02)}
-}
-/* BALLISTICS, NOT EASING. The keyframes below are a parabola sampled every 100ms and
-   played back linearly, which is the honest way to do gravity in CSS: each segment
-   carries its own constant velocity and every segment differs from the last by the same
-   amount (g × 100ms ≈ 64px/s), so the acceleration is genuinely uniform. A bezier can
-   only approximate that, and always ends up either hovering at the top or arriving soft.
-   Sampling at 100ms keeps the worst deviation from the true curve under 1px — invisible —
-   while the velocities it produces are anything but subtle: the climb starts at ~510px/s
-   and bleeds to zero, the fall ends at ~510px/s, and the last 100ms of the descent covers
-   48px against the first 100ms's 3.6px. That 13x speed ratio IS the read of gravity.
-   g ≈ 725px/s² in both directions, because it is the same fall either way up. */
-.mk-lift{animation:mkFlight 2s linear both}
-@keyframes mkFlight{
-  /* Waiting inside the void. Nothing is visible; the disc has the frame to itself. */
-  0%    {transform:translateY(140px)}
-  17.5% {transform:translateY(140px)}
-  /* THE LAUNCH — thrown out at ~450px/s, decelerating from the very first instant. It
-     clears the disc's mouth within ~15ms of leaving, so what you see is a mark rising out
-     of the opening, never one that appeared above it. */
-  22.5% {transform:translateY(92.8px)}
-  27.5% {transform:translateY(52.8px)}
-  32.5% {transform:translateY(20.1px)}
-  37.5% {transform:translateY(-5.3px)}
-  42.5% {transform:translateY(-23.5px)}
-  47.5% {transform:translateY(-34.4px)}
-  /* THE PEAK — vertical velocity passes through zero here. The apparent hang is the
-     parabola's own doing (100ms either side of the apex covers 3px, against 42px at the
-     extremes), not a hold: it is what a real thrown object looks like at the top. The one
-     concession is 120ms of near-stillness across the apex, 0.8px of drift, for the glint
-     to land in. */
-  52.5% {transform:translateY(-38px)}
-  58.5% {transform:translateY(-37.2px)}
-  /* THE FALL — gravity again, from rest, gaining 64px/s every 100ms. */
-  63.5% {transform:translateY(-33.6px)}
-  68.5% {transform:translateY(-22.7px)}
-  73.5% {transform:translateY(-4.7px)}
-  /* From about here the mark's lower end is below the hole's lip, and the opening takes it
-     a piece at a time — narrowing in from the sides as it goes, because the lip is an
-     ellipse. It is passing THROUGH the hole, never behind the shadow: the opening is wider
-     than the mark at every height it crosses, so the rim never touches it. */
-  78.5% {transform:translateY(20.7px)}
-  83.5% {transform:translateY(53.2px)}
-  88.5% {transform:translateY(92px)}
-  /* Fully behind the disc — its highest point is now below the void's cut. */
-  93.5% {transform:translateY(140px)}
-  100%  {transform:translateY(140px)}
-}
-/* Speed streaks, on only while the mark is genuinely moving fast: a hard burst as it
-   comes out, a longer smear on the way back down. Absent through the whole apex, which is
-   what keeps them reading as velocity rather than decoration. They sit inside the void's
-   clip with the mark, so they are occluded by the disc on exactly the same terms. */
-.mk-trail{opacity:0}
-.mk-trail-jump{animation:mkTrailJump 2s linear both}
-.mk-trail-fall{animation:mkTrailFall 2s linear both}
-@keyframes mkTrailJump{
-  0%,17.5%{opacity:0} 20%{opacity:.85} 25%{opacity:.45} 32%{opacity:0} 100%{opacity:0}
-}
-@keyframes mkTrailFall{
-  0%,76%{opacity:0} 82%{opacity:.35} 89%{opacity:.7} 93.5%{opacity:0} 100%{opacity:0}
-}
-/* The disturbance that runs outward across the floor as the shadow spreads open — one ring
-   each way, released from the opened shadow's own rim (hence the 1.85/2.4 starting scale,
-   matching mkPlate's open state) and travelling outward from there. Kept to a whisper
-   because the opening is the event; a strong ring on top of it just reads as two competing
-   circles. Rings only — no particles, no lingering haze, so the screen still empties. */
-.mk-ripple{transform-box:fill-box;transform-origin:center;opacity:0}
-.mk-ripple1{animation:mkRipple1 2.4s ease-out both}
-.mk-ripple2{animation:mkRipple2 2.4s ease-out both}
-@keyframes mkRipple1{
-  0%,14.6%{opacity:0;   transform:scale(1.85,2.4)}
-  20%     {opacity:.24; transform:scale(2.1,2.75)}
-  32%     {opacity:0;   transform:scale(2.4,3.1)}
-  100%    {opacity:0;   transform:scale(2.4,3.1)}
-}
-@keyframes mkRipple2{
-  0%,59%{opacity:0;   transform:scale(1.85,2.4)}
-  65%   {opacity:.24; transform:scale(2.1,2.75)}
-  77%   {opacity:0;   transform:scale(2.4,3.1)}
-  100%  {opacity:0;   transform:scale(2.4,3.1)}
-}
-/* The fall turns the mark up on end. Dead still through launch and apex, it picks up
-   angular momentum as gravity takes hold and eases into rest just as the mark reaches the
-   disc, so it enters the void vertically and stays that way all the way down. The single
-   S-curve is deliberate: an object tipping over starts slowly, turns fastest through the
-   middle, and settles — a linear rotation would read as a UI spin. -65deg on top of the
-   logo's own -25deg tilt is a true vertical bar. transform-box:fill-box pivots on the
-   mark's own bounding-box centre, which is what keeps this from reading as a swing. */
-/* THE ROTATION CENTRE IS PINNED IN USER UNITS, not derived from the group's bounding
-   box. fill-box + center measured whatever .mk-spin happened to contain, so the centre
-   moved the moment anything was added to the group — and the glint had to be added to
-   it.
-
-   50,47 is not tuned either, it is where the mark's centre lands: the glyph outlines are
-   fitted centred in the 100-unit box, so their ink centre is (50,50), and the group's
-   own transform rotates about (50,50) — which leaves that point alone — then translates
-   it up by 3. It was 50,46 for the dumbbell, which was centred there by its own
-   symmetry; the number moved because the shape did.
-
-   AND THE TUMBLE IS A FULL TURN NOW. The old spin ended at -65deg, which was right for
-   a dumbbell: -65 on top of its own -25 tilt stood the bar vertical, and a bar tipping
-   on end is a good read. Numerals are not a bar — stopping at an angle just leaves a
-   "26" lying on its side while it drops. A whole revolution keeps the mark the right way
-   up at the moments it is largest and most readable, and the angle it holds on the way
-   into the shadow is upright rather than toppled. It does not come to rest either way:
-   the mark sinks through the disc and the splash ends on the empty hole. The easing is
-   unchanged: slow to start, fastest through the middle, settling. */
-.mk-spin{transform-origin:50px 47px;animation:mkSpin 2s linear both}
-@keyframes mkSpin{
-  0%    {transform:rotate(0)}
-  58.5% {transform:rotate(0); animation-timing-function:cubic-bezier(.42,0,.45,1)}
-  74%   {transform:rotate(-300deg)}
-  100%  {transform:rotate(-360deg)}
-}
-/* The disc reads the mark's height the way a real shadow does: wider, fainter and
-   softer-edged the higher the mark gets; tighter, darker and more defined as it comes back
-   down. It compresses at the two moments something is physically passing through it — the
-   launch at 14.6% and the entry at 62.5% — and holds its densest state while the mark is
-   sinking behind it, which is what sells a hole with something falling into it rather than
-   a flat graphic. Restrained on purpose: a couple of percent of scale and a tenth of
-   opacity, never a liquid wobble. It outlives the mark by half a second and then goes too.
-   This runs 2.4s against the flight's 2s, so the percentages are NOT interchangeable
-   between the two: 62.5% here is 1.50s, which is 75% of the flight. */
-/* Opacity and blur only — no transform, see above.
-
-   GLASS, AND CRISP. Two properties of the logo's contact ellipse, and both matter:
-   it is opacity 0.3, and it has NO BLUR. The translucency is why it sits on the floor
-   rather than lying on it as a solid object; the hard edge is why it reads as a defined
-   shape at all. Blurring it is what costs it its highlight — the clean bright rim that
-   makes the logo's ground look deliberate instead of like a haze under the mark.
-
-   This used to run up to blur(3.2px) at the apex and drop to opacity .16, which dissolved
-   the ellipse into a smudge with no edge left. It now sits at the logo's exact .3 with
-   blur(0) for every grounded frame, so at rest it is pixel-for-pixel the logo's ground.
-   The height response the animation still needs is carried almost entirely by opacity
-   (.24 at the apex against .36 with the hole open) plus at most 1.1px of softening — a
-   real cue, but never enough to lose the edge. */
-@keyframes mkVoidTone{
-  0%    {opacity:0;   filter:blur(1.2px)}
-  10%   {opacity:.3;  filter:blur(0px)}
-  14.6% {opacity:.36; filter:blur(0px)}
-  21%   {opacity:.36; filter:blur(0px)}
-  31%   {opacity:.3;  filter:blur(.3px)}
-  43.75%{opacity:.24; filter:blur(1.1px)}
-  53%   {opacity:.26; filter:blur(.8px)}
-  59%   {opacity:.36; filter:blur(0px)}
-  75%   {opacity:.36; filter:blur(0px)}
-  85%   {opacity:.3;  filter:blur(.3px)}
-  100%  {opacity:0;   filter:blur(1.2px)}
-}
-/* One glint, once, across the apex: a narrow soft-edged band of white travelling the bar's
-   own axis, clipped to the silhouette so the light can only ever land on the metal. It is
-   a reflection crossing a machined edge, not a twinkle sitting on top of the logo — hence
-   no drop-shadow, no scaling star, and a single brief pass. */
-.mk-glint{opacity:0;animation:mkGlintFade .45s 1s linear both}
-.mk-glint-band{animation:mkGlintSweep .45s 1s cubic-bezier(.4,0,.6,1) both}
-@keyframes mkGlintFade{0%{opacity:0}22%{opacity:1}72%{opacity:1}100%{opacity:0}}
-@keyframes mkGlintSweep{from{transform:translateX(-22px)}to{transform:translateX(104px)}}
-/* One quote a day, the same one for everybody, and it turns over at midnight local.
-   Chosen by the day number rather than at random so two people who open the app on the
-   same morning see the same line — the app talking to its users, not to each of them
-   separately. */
-/* The quote waits out the whole sequence — the mark is fully behind the disc at 1.87s and
-   the disc itself is gone at 2.4s — plus a beat of clean dark screen, so the two never
-   share the frame. The animation finishes, the screen empties, and then the day's line
-   arrives on its own. Same type and layout it has always had. */
-.splash-quote-wrap{display:flex;flex-direction:column;align-items:center}
-.splash-quote{
-  max-width:min(78vw,420px);margin-top:18px;text-align:center;
-  font-size:var(--fs-4);line-height:1.55;color:var(--dim);
-  animation:feUp .6s 2.75s ease both;
-}
-.splash-quote b{display:block;margin-top:7px;font:var(--fs-2) var(--mono);letter-spacing:0;
-  text-transform:none;color:var(--faint);font-weight:500}
-.splash-ver{font-family:var(--mono);font-size:var(--fs-2);color:var(--faint);margin-top:7px;letter-spacing:0;animation:feUp .5s 3.1s ease both}
 
 /* single-arm "start side" hint */
 .arm-hint{
@@ -6872,10 +6598,8 @@ body.news-open{overscroll-behavior:contain}
 /* A bar that ends in light: the fill runs from the accent into ink and its tip glows,
    so the eye lands on how far each muscle got rather than on the empty track. */
 [data-dg-screen="program"] .pv-f{border-radius:999px}
-[data-dg-screen="program"] .pv-r.is-ok .pv-f{background:linear-gradient(90deg, rgba(181,140,255,.45), #E9E6E1);
-  box-shadow:0 0 14px rgba(181,140,255,.45)}
-[data-dg-screen="program"] .pv-r.is-under .pv-f{background:linear-gradient(90deg, rgba(var(--bad-rgb),.35), var(--bad));
-  box-shadow:0 0 14px rgba(var(--bad-rgb),.5)}
+[data-dg-screen="program"] .pv-r.is-ok .pv-f{background:var(--e26-ink)}
+[data-dg-screen="program"] .pv-r.is-under .pv-f{background:var(--bad)}
 [data-dg-screen="program"] .pv-more{margin:6px 0 0}
 [data-dg-screen="program"] .pv-say{margin:14px 0 0;font-size:13px;color:var(--e26-ink-2)}
 [data-dg-screen="program"] .pv-how{margin:10px 0 2px;font-size:13px;color:var(--e26-ink-2)}
@@ -8175,7 +7899,7 @@ body.news-open{overscroll-behavior:contain}
 [data-dg-first] .idcard-id{font-family:var(--e26-font);font-variant-numeric:tabular-nums;letter-spacing:0}
 [data-dg-first] .idcard-note,
 [data-dg-first] .acct-small{color:var(--e26-ink-2)}
-[data-dg-first] .acct-warn{border-color:rgba(181,140,255,.35);background:rgba(181,140,255,.08);
+[data-dg-first] .acct-warn{border-color:rgba(var(--acc-rgb),.35);background:rgba(var(--acc-rgb),.08);
   border-radius:16px;color:var(--e26-ink-2)}
 [data-dg-first] .acct-warn b{font-family:var(--e26-font);text-transform:none;letter-spacing:0;
   font-size:inherit;color:var(--e26-ink)}
@@ -8186,7 +7910,7 @@ body.news-open{overscroll-behavior:contain}
 [data-dg-first] .ob-card{font-family:var(--e26-font)}
 [data-dg-first] .ob-opt{border-radius:var(--e26-radius-card);background:var(--e26-card);
   border:1px solid var(--e26-card-line)}
-[data-dg-first] .ob-opt.on{border-color:var(--e26-accent);background:rgba(181,140,255,.10)}
+[data-dg-first] .ob-opt.on{border-color:var(--e26-accent);background:rgba(var(--acc-rgb),.10)}
 [data-dg-first] .ob-opt-t{font-family:var(--e26-font);text-transform:none;letter-spacing:-.01em;font-size:17px}
 [data-dg-first] .ob-opt-s{color:var(--e26-ink-2)}
 [data-dg-first] .ob-tick{background:var(--e26-accent);color:#160f22}
@@ -8472,7 +8196,7 @@ body[class~="nav-flush"] [data-dg-screen="today"]{
 /* PREFIXED, because a bare "is-now" is shared furniture and collides: cssdupe
    caught it against another section, exactly as it caught is-on and is-under. */
 .dg-cy.dg-at{color:var(--e26-ink);font-weight:600}
-.dg-cy.dg-at i{background-image:url(assets/ui/pill-purple.webp)}
+.dg-cy.dg-at i{background:var(--e26-accent);border-radius:999px;box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}   /* today: the accent, solid, among the glass pills */
 [data-dg-screen="today"] .dg-cy{min-height:44px;justify-content:center}
 [data-dg-screen="today"] .dg-cy i{max-width:32px;height:11px}
 [data-dg-screen="today"] .dg-cy:not(.dg-at):not(.dg-pickd) span{
@@ -8943,181 +8667,31 @@ select, textarea{ font-size:max(16px, 1em) }
   </symbol>
 </svg>
 <div id="splash" aria-hidden="true">
-  <div class="splash-load">
-    <img class="tube-back" src="assets/shapes/glass-tube.webp" alt="">
-    <canvas class="splash-liquid"></canvas>
-    <img class="tube-front" src="assets/shapes/glass-tube.webp" alt="">
-  </div>
-  <!-- Two stacked layers in ONE centred grid cell: the animation, then the quote. They
-       occupy the same cell rather than sitting in a column, so neither reserves layout
-       space from the other and nothing shifts position when the quote arrives — the
-       "camera" is genuinely static, not merely animated as if it were.
-
-       The mark is drawn here rather than <use>'d from #e26-mark because the shadow, the
-       dumbbell and the glint all move on separate timelines. -->
+  <!-- THE OPENING, REDONE AS A SIGNATURE. The mark writes its own outline, fills with ink,
+       and one band of light crosses it, clipped to the letterforms; the name follows; a
+       single hairline under it fills as the glass loads. The liquid tube, the thrown
+       mark and the quote are gone: three things moving at once is a show, and an opening
+       should be a breath. The outline is #e26-mark's own, so the splash and the icon can
+       never drift apart (mark.mjs holds them to it). -->
   <div class="splash-inner">
-    <div class="splash-stage">
-      <svg class="mk-splash" viewBox="0 0 100 100" width="min(34vw,150px)" height="min(34vw,150px)" aria-hidden="true">
-        <defs>
-          <!-- The dumbbell's own silhouette, so the glint can only ever appear ON the
-               metal. Each shape carries the tilt itself: <g> is not a permitted child of
-               <clipPath> in SVG 1.1, and Safari enforces that. -->
-          <clipPath id="mkShape">
-            <path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z" transform="translate(0 -3) rotate(-8 50 50)"></path>
-            <path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z" transform="translate(0 -3) rotate(-8 50 50)"></path>
-          </clipPath>
-          <linearGradient id="mkGlintGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0"   stop-color="#fff" stop-opacity="0"></stop>
-            <stop offset=".45" stop-color="#fff" stop-opacity=".6"></stop>
-            <stop offset=".55" stop-color="#fff" stop-opacity=".6"></stop>
-            <stop offset="1"   stop-color="#fff" stop-opacity="0"></stop>
-          </linearGradient>
-          <!-- Speed streaks. Solid where they meet the mark, gone by the far end, so the
-               tail always points back along the direction of travel: down out of the
-               shadow on the launch, down from above on the fall. -->
-          <linearGradient id="mkTrailUp" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0"   stop-color="currentColor" stop-opacity=".7"></stop>
-            <stop offset=".18" stop-color="currentColor" stop-opacity=".3"></stop>
-            <stop offset=".5"  stop-color="currentColor" stop-opacity=".1"></stop>
-            <stop offset="1"   stop-color="currentColor" stop-opacity="0"></stop>
-          </linearGradient>
-          <linearGradient id="mkTrailDn" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0"   stop-color="currentColor" stop-opacity="0"></stop>
-            <stop offset=".5"  stop-color="currentColor" stop-opacity=".1"></stop>
-            <stop offset=".82" stop-color="currentColor" stop-opacity=".3"></stop>
-            <stop offset="1"   stop-color="currentColor" stop-opacity=".7"></stop>
-          </linearGradient>
-          <!-- THE VOID'S MOUTH. This is what makes the disc an opening with depth instead
-               of a flat graphic: everything the mark draws is masked to "above the disc's
-               centre line, and outside the disc itself". The mark is never hidden by a
-               fade or a cut — it is hidden because the parts of it that have gone below
-               this boundary are BEHIND the opening, exactly as a real object passing into
-               a hole is. The portion still above stays fully opaque and full size.
-
-               A MASK RATHER THAN A CLIP PATH, because the mouth has to OPEN. A <clipPath>
-               unions its children and cannot subtract, so the hole had to be one even-odd
-               path — and scaling that path to dilate the hole would have dragged the flat
-               cut line along with it. A luminance mask separates the two cleanly: the
-               white plate below is fixed and ends at y=92, and the black ellipse punched
-               through it is a free element that can be animated on its own.
-
-               .mk-void-hole runs the EXACT SAME mkVoidOpen keyframes as the visible disc,
-               with the same transform-box and origin, so the aperture you can see and the
-               aperture that does the occluding are the same shape at every frame by
-               construction. They cannot drift apart.
-
-               The mask lives on a static wrapper, never on the moving group: an SVG mask
-               travels with its own element's transform, so putting it on the animated
-               group would drag the hole down with the falling mark and occlude nothing. -->
-          <!-- Mask for the MARK, and it is only two layers because of a point about how a
-               hole in a floor actually looks:
-                 white rect  — everything above the floor's own line is open sky
-                 white hole  — plus, below that line, whatever the opening frames
-               ONLY THE NEAR LIP OCCLUDES. The shadow is a flat ellipse seen at a shallow
-               angle, so its upper arc is the FAR rim — it lies behind anything coming
-               through, and must not hide it. An earlier version punched a black plate in
-               here, which had the far rim occluding the mark: as the mark rose it came out
-               in slices, its middle cut away by a ring that should have been behind it.
-               Removing the plate is what makes the mark pass THROUGH the opening. The
-               near lip still occludes, because the white rect stops at y=92 and everything
-               below it is hidden except where the hole frames it.
-
-               The mark is painted AFTER the shadow for the same reason: it is in front of
-               the far rim, so it covers it. Its straight cut at y=92 never shows, because
-               at that height the opening (rx 56) is wider than the mark is (48.2), so the
-               cut always falls inside the hole where it is revealed anyway. -->
-          <mask id="mkVoid" maskUnits="userSpaceOnUse" x="-400" y="-400" width="900" height="900">
-            <rect x="-400" y="-400" width="900" height="492" fill="#fff"></rect>
-            <ellipse class="mk-hole" cx="50" cy="92" rx="34" ry="6" fill="#fff"></ellipse>
-          </mask>
-          <!-- Mask for the DISC, punching the same hole out of it so you can actually see
-               the opening. The white field is a generous rect rather than a copy of the
-               disc, because filters are applied BEFORE masks: masking with a disc-shaped
-               white would shear off the blur halo and cost the disc its softness. Only the
-               hole is cut. -->
-          <mask id="mkDisc" maskUnits="userSpaceOnUse" x="-200" y="0" width="500" height="200">
-            <rect x="-200" y="0" width="500" height="200" fill="#fff"></rect>
-            <ellipse class="mk-hole" cx="50" cy="92" rx="34" ry="6" fill="#000"></ellipse>
-          </mask>
-        </defs>
-        <!-- THE VOID ITSELF. The same slender orange ellipse the static logo uses —
-             currentColor, the brand's own copper, never a separate hole colour. The mark
-             comes out of it and goes back into it, and it is drawn after the mark so it
-             occludes cleanly. cx=50 matches the dumbbell's own centre of symmetry and
-             nothing here ever translates horizontally, so one centre line holds for the
-             whole sequence by construction rather than by tuning. -->
-        <ellipse class="mk-ripple mk-ripple1" cx="50" cy="92" rx="34" ry="6" fill="none" stroke="currentColor" stroke-width="1.1"></ellipse>
-        <ellipse class="mk-ripple mk-ripple2" cx="50" cy="92" rx="34" ry="6" fill="none" stroke="currentColor" stroke-width="1.1"></ellipse>
-        <!-- THE MASK GOES ON A STATIC WRAPPER, NOT ON THE ELLIPSE. An SVG mask is resolved
-             in the user space in effect for the element that references it, which includes
-             that element's OWN transform — the same trap as clip-path. With the mask on the
-             scaling ellipse, the hole was getting the disc's 1.85x on top of its own 1.65x
-             and opening to ~3x, which ate the entire disc and left a bare ring. On an
-             untransformed wrapper the hole is only ever its own size. -->
-        <g mask="url(#mkDisc)">
-          <ellipse class="mk-shadow mk-plate" cx="50" cy="92" rx="34" ry="6" fill="currentColor"></ellipse>
-        </g>
-        <!-- PAINT ORDER IS PART OF THE PHYSICS. The shadow goes down first and the mark
-             on top of it, because the mark is in front of the shadow's far rim. Painting
-             the shadow last would have laid its upper arc over the mark, which is the same
-             "behind the shadow" mistake the mask above avoids. -->
-        <g class="mk-occlude" mask="url(#mkVoid)">
-        <!-- THE ANIMATED WRAPPER EXISTS BECAUSE OF A REAL TRAP: a CSS `transform` on an
-             SVG element REPLACES that element's `transform` attribute outright. Animating
-             the tilted group directly threw its rotate(-25) away, and the splash rendered
-             a flat, untilted dumbbell for weeks while the exported icons looked correct.
-             The wrapper carries the motion; the inner group keeps the tilt. -->
-        <g class="mk-lift">
-          <!-- The streaks ride with the mark and stay vertical while it rotates: a trail
-               follows the path, not the object's own axis. Drawn before the mark so it
-               always passes over its own tail. -->
-          <g class="mk-trail mk-trail-jump">
-            <rect x="21.0" y="58" width="3.2" height="72" rx="1.6" fill="url(#mkTrailUp)"></rect>
-            <rect x="72.0" y="40" width="3.2" height="92" rx="1.6" fill="url(#mkTrailUp)"></rect>
-          </g>
-          <g class="mk-trail mk-trail-fall">
-            <rect x="30.0" y="-62" width="2.8" height="94"  rx="1.4" fill="url(#mkTrailDn)"></rect>
-            <rect x="66.0" y="-76" width="2.8" height="114" rx="1.4" fill="url(#mkTrailDn)"></rect>
-          </g>
-          <!-- Three nested groups, one job each, for the same reason: a CSS transform on an
-               SVG element REPLACES its transform attribute, so the vertical travel, the
-               fall rotation and the logo's own -25° tilt cannot share an element. -->
-          <g class="mk-spin">
-          <g class="mk-tilt" transform="translate(0 -3) rotate(-8 50 50)">
-            <path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z" fill="currentColor"></path>
-            <path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z" fill="currentColor"></path>
-          </g>
-          <!-- One specular sweep along the bar's own axis, clipped to the silhouette.
-               Same wrapper trick as everywhere else here: the tilt is on a static <g>,
-               the travel is on the rect.
-
-               IT LIVES INSIDE .mk-spin, and that is the whole point. #mkShape is a fixed,
-               un-rotated silhouette, and a clip-path resolves in the user space of the
-               element referencing it — so with the glint OUTSIDE the spinning group the
-               clip stayed still while the dumbbell turned underneath it. The sweep runs
-               1.00s to 1.45s and the fall's rotation starts at 1.17s, so for most of its
-               life the highlight was being clipped to where the mark used to be: a white
-               wedge hanging in empty space off the top corner. Inside the group, the clip
-               and the metal turn together and the shine cannot leave the object.
-
-               This is only safe because .mk-spin's rotation centre is pinned in user
-               units above. While it was derived from the group's bounding box, putting
-               the glint in here would have dragged the centre from (50,46) to about
-               (35,56) and sent the whole fall wheeling off-axis. -->
-          <g class="mk-glint" clip-path="url(#mkShape)">
-            <g transform="translate(0 -3) rotate(-8 50 50)">
-              <rect class="mk-glint-band" x="0" y="18" width="17" height="64" fill="url(#mkGlintGrad)"></rect>
-            </g>
-          </g>
-          </g>
-        </g>
-        </g>
-      </svg>
-    </div>
-    <div class="splash-quote-wrap">
-      <div class="splash-quote" id="splashQuote"></div>
-      <div class="splash-ver"></div>
-    </div>
+    <svg class="mk-splash" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <clipPath id="mkShape"><path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z"></path><path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z"></path></clipPath>
+        <linearGradient id="mkSheen" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".85"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <g class="mk-tilt">
+        <g class="mk-fill" fill="currentColor"><path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z"></path><path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z"></path></g>
+        <g class="mk-line" fill="none" stroke="currentColor" stroke-width=".6" stroke-linejoin="round"><path d="M9.51 76.08V67.39Q16.68 61.52 21.5 57.28Q26.31 53.04 29.17 49.78Q32.04 46.52 33.27 43.84Q34.5 41.16 34.5 38.48Q34.5 35.3 32.8 33.52Q31.09 31.75 28.05 31.75Q24.86 31.75 22.76 33.7Q20.66 35.66 20.16 39.06H9Q9.8 31.67 15.01 27.44Q20.23 23.2 28.49 23.2Q36.89 23.2 41.6 27.51Q46.31 31.82 46.31 39.5Q46.31 43.12 45.11 46.45Q43.92 49.78 41.16 53.33Q38.41 56.88 33.67 61.12Q28.92 65.36 21.82 70.79L19.14 67.53H47.32V76.08Z"></path><path d="M71.3 76.8Q61.01 76.8 55.4 70.1Q49.78 63.4 49.78 51.16Q49.78 42.54 52.5 36.27Q55.22 30.01 60.21 26.6Q65.21 23.2 71.95 23.2Q79.55 23.2 84.37 27.22Q89.19 31.24 90.28 38.34H79.19Q78.83 35.15 76.84 33.45Q74.85 31.75 71.88 31.75Q66.59 31.75 63.98 36.31Q61.37 40.87 61.37 50.43V55.14L59.13 54.49Q59.92 51.01 61.95 48.48Q63.98 45.94 67.06 44.57Q70.14 43.19 73.98 43.19Q79.05 43.19 82.89 45.26Q86.73 47.32 88.86 51.05Q91 54.78 91 59.78Q91 64.92 88.57 68.76Q86.15 72.6 81.73 74.7Q77.31 76.8 71.3 76.8ZM70.5 68.25Q74.19 68.25 76.69 66.12Q79.19 63.98 79.19 59.85Q79.19 55.72 76.62 53.66Q74.05 51.59 70.36 51.59Q66.59 51.59 63.98 53.66Q61.37 55.72 61.37 59.71Q61.37 62.39 62.64 64.31Q63.91 66.23 65.97 67.24Q68.04 68.25 70.5 68.25Z"></path></g>
+      </g>
+      <g clip-path="url(#mkShape)"><rect class="mk-sheen" x="-30" y="0" width="22" height="100" fill="url(#mkSheen)"></rect></g>
+    </svg>
+    <div class="splash-name">Element 26</div>
+    <div class="splash-load" role="progressbar" aria-label="Loading"><i></i></div>
+    <div class="splash-ver"></div>
   </div>
 </div>
 <!-- THE STAGE, AND WHY THE GLASS LIVES OUTSIDE #app.
@@ -50321,15 +49895,15 @@ function setGroups(){
    A value in words, right-aligned, says more than any of them did. */
 /* setGroupRowHTML, not setRowHTML: that name already belongs to the WORKOUT's set row,
    and taking it shadowed the real one and took logging down with it. */
+/* A CARD PER SETTING, MADE TO BE READ, NOT DECODED: a plain line icon, the name in full,
+   and what it is set to now. (Element-style symbols were tried and read as a puzzle;
+   glowing icon discs read as generated.) Flat cell, hairline frame, no glow. */
 function setGroupRowHTML(g){
-  /* REDESIGN PHASE 4: the name and, under it, what it is set to now. A row says the
-     current value without opening anything, which is what a settings list is for. */
   return `<button type="button" class="set-row" data-setopen="${esc(g.k)}"
     aria-label="${esc(g.title)}, ${esc(g.val)}">
-    <span class="set-row-i">${ICON[g.icon] || ""}</span>
+    <span class="set-row-i" aria-hidden="true">${ICON[g.icon] || ""}</span>
     <span class="set-row-t"><span class="set-row-n">${esc(g.title)}</span>
       <span class="set-row-v num">${esc(g.val)}</span></span>
-    <span class="set-row-c" aria-hidden="true">\u203a</span>
   </button>`;
 }
 /* WHAT BELONGS WITH WHAT. Nine tiles in a 2-up grid had no order at all — you read them
@@ -75338,13 +74912,13 @@ function buildPlanHTML(){
        written out because a standalone document has none of the app's tokens (it used
        var(--acc), which resolved to nothing, so the heading rule never drew). */
     body{font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141416;background:#fff;max-width:7.2in;margin:36px auto;padding:0 20px;line-height:1.55;font-size:11pt;font-variant-numeric:tabular-nums}
-    h1{font-size:24pt;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;padding-bottom:10px;border-bottom:3px solid #B58CFF}
+    h1{font-size:24pt;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;padding-bottom:10px;border-bottom:3px solid #141416}
     h2{font-size:13pt;font-weight:600;letter-spacing:-.01em;margin:28px 0 8px;color:#141416}
     p{margin:5px 0}
     .meta{color:#6b6b70;font-size:10.5pt}
     table{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:10.5pt}
     th,td{border:0;border-bottom:1px solid #e4e2ea;padding:7px 9px;text-align:left;vertical-align:top}
-    th{background:#f5f1fc;color:#4a4458;font-size:9pt;font-weight:600;border-bottom:1px solid #d9cff0}
+    th{background:#f3f2ef;color:#4a4458;font-size:9pt;font-weight:600;border-bottom:1px solid #dcdad4}
     td.c{text-align:center}
     tr{page-break-inside:avoid}
     h2{page-break-after:avoid}
@@ -75630,25 +75204,25 @@ function buildReportHTML(){
        written out because a standalone document has none of the app's tokens (it used
        var(--acc), which resolved to nothing, so the heading rule never drew). */
     body{font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141416;background:#fff;max-width:7.2in;margin:36px auto;padding:0 20px;line-height:1.55;font-size:11pt;font-variant-numeric:tabular-nums}
-    h1{font-size:24pt;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;padding-bottom:10px;border-bottom:3px solid #B58CFF}
+    h1{font-size:24pt;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;padding-bottom:10px;border-bottom:3px solid #141416}
     h2{font-size:13pt;font-weight:600;letter-spacing:-.01em;margin:28px 0 8px;color:#141416}
     p{margin:5px 0}
     .meta{color:#6b6b70;font-size:10.5pt}
     table{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:10.5pt}
     th,td{border:0;border-bottom:1px solid #e4e2ea;padding:7px 9px;text-align:left;vertical-align:top}
-    th{background:#f5f1fc;color:#4a4458;font-size:9pt;font-weight:600;border-bottom:1px solid #d9cff0}
+    th{background:#f3f2ef;color:#4a4458;font-size:9pt;font-weight:600;border-bottom:1px solid #dcdad4}
     td.c{text-align:center}
     tr{page-break-inside:avoid}
     h2{page-break-after:avoid}
     hr{border:none;border-top:1px solid #e4e2ea;margin:20px 0}
-    .sstag{display:inline-block;background:#B58CFF;color:#fff;border-radius:999px;padding:0 7px;font-size:8.5pt;font-weight:600;vertical-align:1px}
+    .sstag{display:inline-block;background:#141416;color:#fff;border-radius:999px;padding:0 7px;font-size:8.5pt;font-weight:600;vertical-align:1px}
     /* The Set column carries words as well as a number ("drop set", "cluster 2"); kept
        on one line. Targeted by class: only an exercise's first row has the name cell. */
     .setcell,.restcell{white-space:nowrap}
-    tr.subrow td{background:#fbfaff;color:#4a4458;border-bottom:1px dotted #e4e2ea}
-    .legend{border-radius:10px;background:#f5f1fc;padding:9px 14px;margin:10px 0 6px}
+    tr.subrow td{background:#faf9f7;color:#4a4458;border-bottom:1px dotted #e4e2ea}
+    .legend{border-radius:10px;background:#f3f2ef;padding:9px 14px;margin:10px 0 6px}
     .legend p{margin:3px 0;font-size:10pt;color:#333}
-    .planchg{border-radius:10px;background:#f5f1fc;padding:10px 14px;margin:20px 0;font-size:10.5pt;page-break-inside:avoid}
+    .planchg{border-radius:10px;background:#f3f2ef;padding:10px 14px;margin:20px 0;font-size:10.5pt;page-break-inside:avoid}
     .planchg ul{margin:5px 0 0;padding-left:18px}
     .planchg li{margin:2px 0}
   </style></head><body>
@@ -78725,168 +78299,13 @@ function glassWarm(onProgress){
    the disturbance runs along it as waves and dies away. The leading edge leans with the
    flow. A few bubbles drift with it. Drawn on a canvas clipped to the tube; reduced
    motion gets the same picture standing still. Stops itself once the splash is gone. */
-function splashLiquid(host){
-  const cv = host && host.querySelector(".splash-liquid");
-  const g = cv && cv.getContext && cv.getContext("2d");
-  if(!g) return;
-  const still = reducedMotion();
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  /* THE RENDERED LIQUID, PREFERRED. tools/glass/render_tube_liquid.py simulates the
-     liquid in Blender (Mantaflow) and renders it in Cycles, lined up with the tube's art
-     box; pack_tube_liquid.py packs the frames into these sheets. The clip only ever plays
-     forward at its own speed, so what is on screen is always real fluid motion: when
-     loading is behind it slows almost to a stop rather than freezing, it never runs more
-     than a few frames past the real progress, and once everything has loaded it plays to
-     the end. The simulation below is the fallback for a launch that cannot load them. */
-  const LIQ = {sheets: 6, per: 22, cols: 2, w: 562, h: 83, frames: 132, fps: 24, pourEnd: 108};
-  const sheets = [];
-  let rendered = false, pos = 0, doneRendered = false;
-  let resolveDone;
-  const done = new Promise(ok=>{ resolveDone = ok; });
-  for(let i = 0; i < LIQ.sheets; i++){
-    const im = new Image();
-    im.decoding = "async";
-    im.onload = ()=>{ sheets[i] = im; if(i === 0) rendered = true; };
-    im.src = "assets/glass-tube-liquid/sheet-" + i + ".webp";
-  }
-  function drawRendered(dt){
-    const p = target();
-    const last = LIQ.frames - 1;
-    const cap = p >= 1 ? last : Math.min(last, 6 + p * LIQ.pourEnd);
-    const rate = still ? 0 : p >= 1 ? 1.35 : pos < cap ? 1 : .15;
-    let next = still ? (p >= 1 ? last : cap) : Math.min(last, pos + dt * LIQ.fps * rate);
-    if(p < 1) next = Math.min(next, cap + 4);
-    // never past a sheet that has not arrived
-    const sheetOf = f=> Math.floor(f / LIQ.per);
-    while(next > pos && !sheets[sheetOf(Math.floor(next))]) next = Math.floor(next) - .001;
-    pos = Math.max(pos, next);
-    const f = Math.floor(pos), im = sheets[sheetOf(f)];
-    if(!im) return;
-    const k = f % LIQ.per;
-    const r = cv.getBoundingClientRect();
-    if(cv.width !== Math.round(r.width * dpr)){ cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, r.width, r.height);
-    g.drawImage(im, (k % LIQ.cols) * LIQ.w, Math.floor(k / LIQ.cols) * LIQ.h, LIQ.w, LIQ.h, 0, 0, r.width, r.height);
-    if(f >= last && !doneRendered){ doneRendered = true; resolveDone(); }
-  }
-  /* W x H is the tube's hollow, measured off the render's silhouette mask (in its
-     375 x 55 art box the glass runs from x 56 to 305 and y 9.5 to 47; inside the wall
-     that leaves x 62 to 299 and 26 px of height around y 28.25). OX/OY place it inside
-     the canvas, which covers the whole art box. */
-  let W = 0, H = 0, OX = 0, OY = 0;
-  const size = ()=>{
-    const r = cv.getBoundingClientRect();
-    if(!r.width) return false;
-    const k = r.width / 375;
-    OX = 62 * k; OY = (28.25 - 13) * k; W = (299 - 62) * k; H = 26 * k;
-    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-    g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
-    return true;
-  };
-  const N = 40;                                    // surface springs along the tube
-  const h = new Float32Array(N), v = new Float32Array(N);
-  let front = 0, frontV = 0, prevV = 0, last = 0, t = 0;
-  const bubbles = Array.from({length: 7}, ()=> ({x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.3, s: .3 + Math.random() * .7}));
-  const target = ()=> Math.max(0, Math.min(1, parseFloat(host.style.getPropertyValue("--p")) || 0));
-  function step(dt){
-    const goal = target() * W;
-    // the front: an underdamped spring, so it overshoots and settles
-    const a = 70 * (goal - front) - 7.5 * frontV;
-    frontV += a * dt; front += frontV * dt;
-    front = Math.max(0, Math.min(W, front));
-    const accel = (frontV - prevV) / Math.max(dt, 1e-3);
-    prevV = frontV;
-    // the surface: neighbours pull on each other; acceleration tips the whole level
-    for(let i = 0; i < N; i++){
-      const x = i / (N - 1);
-      const left = h[Math.max(0, i - 1)], right = h[Math.min(N - 1, i + 1)];
-      let f = 420 * (left + right - 2 * h[i]) - 90 * h[i] - 3.2 * v[i];
-      f += accel * .045 * (x - .5);               // inertia: surge back, then forward
-      f += Math.sin(t * 2.3 + i * .55) * 6 + Math.sin(t * 3.7 - i * .9) * 4;   // a living surface
-      v[i] += f * dt;
-    }
-    for(let i = 0; i < N; i++){ h[i] += v[i] * dt; h[i] = Math.max(-H * .3, Math.min(H * .3, h[i])); }
-    bubbles.forEach(b=>{
-      b.y -= b.s * dt * .35; b.x += (frontV / Math.max(W, 1)) * dt * .6 + Math.sin(t * 2 + b.r * 9) * .0015;
-      if(b.y < .05 || b.x > 1){ b.y = .95; b.x = Math.random() * .9; }
-    });
-  }
-  function surfaceAt(x){                          // surface height (px from top) at x
-    const u = Math.max(0, Math.min(1, x / Math.max(front, 1))) * (N - 1);
-    const i = Math.floor(u), k = u - i;
-    const y = h[i] * (1 - k) + h[Math.min(N - 1, i + 1)] * k;
-    return H * .2 + y;
-  }
-  function draw(){
-    g.clearRect(-OX, -OY, cv.width / dpr, cv.height / dpr);
-    if(front < 1) return;
-    const r = H / 2;
-    g.save();
-    g.beginPath();                                 // the inside of the tube
-    g.moveTo(r, 0); g.arcTo(W, 0, W, H, r); g.arcTo(W, H, 0, H, r); g.arcTo(0, H, 0, 0, r); g.arcTo(0, 0, W, 0, r);
-    g.closePath(); g.clip();
-    // the liquid body: along the bottom, up the leaning front, back along the surface
-    const lean = Math.max(-H * .9, Math.min(H * .9, -frontV * .035));
-    const tip = Math.min(W, front);
-    g.beginPath();
-    g.moveTo(0, H);
-    g.lineTo(Math.max(0, tip - r * .6), H);
-    g.bezierCurveTo(tip + r * .3, H, tip + lean * .5 + r * .25, H * .45, tip + lean - r * .2, surfaceAt(tip) + 1);
-    const steps = 30;
-    for(let s2 = steps; s2 >= 0; s2--){ const x = (tip - r * .25) * s2 / steps; g.lineTo(x, surfaceAt(x)); }
-    g.lineTo(0, H);
-    g.closePath();
-    const body = g.createLinearGradient(0, 0, 0, H);
-    body.addColorStop(0, "#efe5ff"); body.addColorStop(.3, "#b58cff"); body.addColorStop(.7, "#7f55e8"); body.addColorStop(1, "#4a2a9e");
-    g.fillStyle = body; g.globalAlpha = .92; g.fill(); g.globalAlpha = 1;
-    // depth: darker toward the back wall, lighter in the middle
-    g.save(); g.clip();
-    const depth = g.createLinearGradient(0, 0, 0, H);
-    depth.addColorStop(0, "rgba(255,255,255,0)"); depth.addColorStop(.55, "rgba(255,255,255,.18)"); depth.addColorStop(1, "rgba(20,0,60,.35)");
-    g.fillStyle = depth; g.fillRect(0, 0, W, H);
-    bubbles.forEach(b=>{
-      const bx = b.x * tip, by = surfaceAt(bx) + (H - surfaceAt(bx)) * b.y;
-      g.beginPath(); g.arc(bx, by, b.r, 0, Math.PI * 2);
-      g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
-    });
-    g.restore();
-    // the meniscus: a bright line along the surface catching the light
-    g.beginPath();
-    for(let s2 = 0; s2 <= steps; s2++){ const x = (tip - r * .25) * s2 / steps; const y = surfaceAt(x) + .6; s2 ? g.lineTo(x, y) : g.moveTo(x, y); }
-    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1; g.stroke();
-    g.restore();
-  }
-  let simStarted = false;
-  function frame(now){
-    if(!host.isConnected){ resolveDone(); return; }
-    const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
-    last = now; t += dt;
-    /* Rendered once its first sheet is in and the simulation has not already started:
-       swapping one liquid for the other mid-fill would be a visible jump. */
-    if(rendered && !simStarted){ drawRendered(dt); requestAnimationFrame(frame); return; }
-    if(t < .9 && !rendered){ requestAnimationFrame(frame); return; }   // give the sheets a moment
-    simStarted = true;
-    if(!W && !size()){ requestAnimationFrame(frame); return; }
-    if(still){ front = target() * W; } else { step(dt / 2); step(dt / 2); }
-    draw();
-    if(target() >= 1 && front >= W * .97) resolveDone();
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  return done;
-}
-
 /* ================= BOOT ================= */
 (function(){
   const sp = document.getElementById("splash");
   const vEl = sp && sp.querySelector(".splash-ver");
   if(vEl) vEl.textContent = "v" + verLabel();
-  const qEl = sp && sp.querySelector("#splashQuote");
-  if(qEl){
-    const q = quoteOfTheDay();
-    qEl.innerHTML = "\u201c" + esc(q[0]) + "\u201d<b>" + esc(q[1]) + "</b>";
-  }
+  /* pathLength=1 on the outline, so one dash value draws both paths at the same pace. */
+  if(sp) sp.querySelectorAll(".mk-line path").forEach(p=> p.setAttribute("pathLength", "1"));
   /* The check-in waits for the splash either way. Asked over the top of the mark coming
      out of the disc it would be the first thing anybody saw of the app and the last
      thing they wanted; asked after, it is the first thing on a settled screen. */
@@ -78947,10 +78366,11 @@ function splashLiquid(host){
     setTimeout(()=>{ try{ selfTestOpen(); }catch(e){ console.log(e); } }, 0);
     return;
   }
-  try{ if(soundOn()){ sndWarm(); introSeq(); } }catch(e){}
+  /* No sound cues: they were timed to the thrown mark, which is gone. */
+  void introSeq; void SPLASH_CUES;
+  try{ if(soundOn()) sndWarm(); }catch(e){}
   const bar = sp && sp.querySelector(".splash-load");
-  let liquidDone = Promise.resolve();
-  try{ liquidDone = splashLiquid(bar) || liquidDone; }catch(e){}
+  const liquidDone = Promise.resolve();
   const warming = glassWarm(p=>{ if(bar) bar.style.setProperty("--p", Math.min(1, p)); });
   if(!sp){ setTimeout(openingPrompts, 200); return; }
   if(reducedMotion()){ sp.remove(); setTimeout(openingPrompts, 200); return; }
@@ -78979,11 +78399,13 @@ function splashLiquid(host){
   const ready = warming.then(()=> liquidDone);
   let warmed = false;
   ready.then(()=>{ warmed = true; });
+  /* 2.6 s for the mark to write itself and the name to arrive; then it leaves as soon as
+     the glass is ready, and never later than 6 s, so no signal still gets you in. */
   setTimeout(()=>{
     if(warmed){ bye(); return; }
     ready.then(bye);
-    setTimeout(bye, 2400);
-  }, 5600);
+    setTimeout(bye, 3400);
+  }, 2600);
 })();
 
 /* =====================================================================
