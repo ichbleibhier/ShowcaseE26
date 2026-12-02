@@ -1168,6 +1168,12 @@ function cardOf(p) {
     whatTheyStudied: p.summary ? p.summary.whatTheyStudied : null,
     whatTheyFound: p.summary ? p.summary.whatTheyFound : null,
     forLifters: p.summary ? p.summary.forLifters : null,
+    /* THE LIMITATIONS TRAVEL WITH THE CARD TOO. They were only on /research/paper/:id, so
+       a paper read from the feed (offline, or before the detail call returned) showed its
+       findings without the caveats that the rules above work hard to make specific. A
+       finding without its limits is the overclaim this whole pipeline exists to avoid. */
+    participants: p.summary ? p.summary.participants || null : null,
+    limitations: p.summary && Array.isArray(p.summary.limitations) ? p.summary.limitations : null,
     /* THE APPROVAL FLAG TRAVELS WITH THE CARD, AND IT IS A HARD TRUE.
 
        This was missing, and missing it was a gate that failed OPEN: the paper record

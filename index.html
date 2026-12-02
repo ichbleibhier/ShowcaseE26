@@ -14749,8 +14749,12 @@ function bindBuildPage(){
     catch(e){ toast("That did not work out, sorry — the plan is unchanged", "warn"); }
     renderBuildPage();
   });
-  host.querySelectorAll("[data-buildadopt]").forEach(b=> b.onclick = ()=>{
+  host.querySelectorAll("[data-buildadopt]").forEach(b=> b.onclick = async ()=>{
     if(!BUILD_UI.built) return;
+    /* Asked here, in the app's own sheet, rather than inside adoptBuiltPlan(). */
+    if(S.active && !(await askConfirm({title: "Replace your plan mid-workout?",
+        body: "You have a workout in progress. It keeps running against the old plan; the new one starts next session.",
+        yes: "Replace my plan", no: "Not now"}))) return;
     if(!adoptBuiltPlan(BUILD_UI.built)) return;
     closeBuildPage();
     goTab("program");
@@ -14762,8 +14766,7 @@ function bindBuildPage(){
    record of what it was built from so the Program tab can say. */
 function adoptBuiltPlan(r){
   if(!r || !r.program || !r.split) return false;
-  if(S.active && !confirm("You have a workout in progress. Replacing your plan now will "
-      + "leave it running against the old one. Carry on?")) return false;
+  /* The mid-workout question is asked by the caller, in the app's own sheet. */
   const before = JSON.parse(JSON.stringify({program: S.program, customSplit: S.customSplit,
                                             splitId: S.splitId}));
   S.customSplit = r.split;
@@ -29248,7 +29251,9 @@ async function deleteAccount(){
     yes:"Continue", no:"Cancel"
   });
   if(!first) return;
-  const typed = prompt("Type your User ID to confirm you want to delete it and everything in it:\n\n" + id);
+  const typed = await askText({title: "Type your User ID to delete it", danger: true,
+    body: "This is the last step. Type <b>" + esc(id) + "</b> to delete it and everything in it.",
+    label: "Your User ID", placeholder: id, caps: true, yes: "Delete everything", no: "Cancel"});
   if(!typed || typed.trim().toUpperCase() !== id){
     if(typed !== null) toast("That didn't match — nothing was deleted");
     return;
@@ -38746,12 +38751,13 @@ function pfDraw(){
     PF.mins = b.dataset.pftime ? parseInt(b.dataset.pftime, 10) : null;
     pfDraw();
   });
-  host.querySelectorAll("[data-pfgym]").forEach(b=> b.onclick = ()=>{
+  host.querySelectorAll("[data-pfgym]").forEach(b=> b.onclick = async ()=>{
     const v = b.dataset.pfgym;
     PF.gymAnswered = true;
     if(v === "skip"){ pfNext(); return; }
     if(v === "new"){
-      const nm = prompt("What's this gym called?", "New gym");
+      const nm = await askText({title: "What's this gym called?", label: "Gym name", value: "New gym", yes: "Save", no: "Skip"});
+      if(!PF) return;
       if(nm){ const g = addGym(nm, PF.pos); pfSettleGym(g); save(); queueSync(); }
       pfNext(); return;
     }
@@ -52079,11 +52085,11 @@ function bind(){
      Your plan, next to what you are training for and the rest of the frame around the
      programme, where a change of that size is a deliberate trip rather than a stray tap.
      The Program tab is what the plan says; the frame around it is set elsewhere. */
-  document.querySelectorAll("[data-renameday]").forEach(b=> b.onclick = (ev)=>{
+  document.querySelectorAll("[data-renameday]").forEach(b=> b.onclick = async (ev)=>{
     ev.stopPropagation();                 // the card behind it opens the day editor
     const wid = b.dataset.renameday;
     const cur = dayName(wid);
-    const v = prompt("Name this training day", cur);
+    const v = await askText({title: "Name this training day", label: "Day name", value: cur, yes: "Rename", no: "Cancel"});
     if(v == null) return;
     const nm = v.trim();
     if(!nm || nm === cur) return;
@@ -74468,6 +74474,28 @@ function askConfirm(opts){
   });
 }
 
+/* THE SAME SHEET, ASKING FOR A WORD. Replaces the browser's prompt(), which is unstyled,
+   cannot be labelled for a screen reader, and on iOS opens over the keyboard in a box
+   that looks like a system alert. Resolves with the trimmed text, or null for Cancel.
+   Built on askConfirm, so it inherits the parked-sheet behaviour: asked from inside a
+   sheet, you come back to that sheet. */
+function askText(opts){
+  opts = opts || {};
+  const id = "askTextIn";
+  const p = askConfirm(Object.assign({}, opts, {body: (opts.body || "")
+    /* a span, not a div: askConfirm puts the body inside a <p>, which a div would end */
+    + `<span class="field" style="display:block;margin:14px 0 0"><input id="${id}" aria-label="${esc(opts.label || opts.title || "Text")}"
+         value="${esc(opts.value || "")}" placeholder="${esc(opts.placeholder || "")}" autocomplete="off"
+         ${opts.caps ? 'autocapitalize="characters"' : ""}></span>`}));
+  const inp = document.getElementById(id);
+  let typed = opts.value || "";
+  if(inp){
+    inp.oninput = ()=>{ typed = inp.value; };
+    inp.onkeydown = e=>{ if(e.key === "Enter"){ e.preventDefault(); const y = document.getElementById("askYes"); if(y) y.click(); } };
+    setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} }, 60);
+  }
+  return p.then(ok=> ok ? String(typed).trim() : null);
+}
 /* ================= GIST SYNC ================= */
 async function gistFetch(path, opts={}){
   const res = await fetch("https://api.github.com/"+path, {
