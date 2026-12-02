@@ -3,3 +3,12 @@ tests/.old/
 tests/.walk*/
 __pycache__/
 *.pyc
+
+# ad kit: generated output. Every file under screens/ is rebuilt by ad-kit/build.sh,
+# and the pages alone are 35-60 MB each because the app and its art are inlined.
+ad-kit/screens/
+ad-kit/.parity/
+ad-kit/ad-kit.zip
+/ad-kit.zip
+# zip writes its archive under a temporary name and renames it at the end
+/zi[A-Za-z0-9]*
