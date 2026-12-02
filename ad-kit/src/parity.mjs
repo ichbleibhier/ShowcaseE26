@@ -48,9 +48,13 @@ const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
 
 const srv = createServer(async (q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
+  /* The type comes from the resolved file, not from the URL: "/" has no extension, so
+     reading it off the URL served the app as application/octet-stream and Chromium
+     offered to download it instead of rendering it. */
+  const file = join(REPO, normalize(u === '/' ? '/index.html' : u));
   try {
-    const bytes = await readFile(join(REPO, normalize(u === '/' ? '/index.html' : u)));
-    r.writeHead(200, { 'content-type': MIME[extname(u)] || 'application/octet-stream' });
+    const bytes = await readFile(file);
+    r.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
     r.end(bytes);
   } catch { r.writeHead(404); r.end('no'); }
 });
@@ -129,12 +133,21 @@ for (const s of list) {
     px = '0';
   } catch (e) { px = String(e.stderr || '').trim().split(/\s+/)[0] || '?'; }
   const total = 1179 * 2556;
-  const pct = /^\d+$/.test(px) ? (100 * +px / total).toFixed(2) + '%' : px;
+  /* ImageMagick reports a large count in scientific notation, which the old digits-only
+     test fell through, printing "1.59118e+06" where a percentage belongs. */
+  const n = Number(px);
+  const pct = Number.isFinite(n) ? (100 * n / total).toFixed(2) + '%' : px;
 
   const ok = same;
   if (!ok) bad++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${s.id.padEnd(12)} still@${stillAt}s` +
-    `  numbers ${kitNums.length}  ${same ? 'identical' : 'DIFFER'}  pixels ${pct}`);
+  /* The numbers are the check. The pixel figure is reported beside them because it
+     catches an asset that did not inline, but a difference there is not by itself a
+     fault: the glass heroes turn continuously, and the kit page and the live app can
+     hold the same screen with that turn at a different angle. Layout, type and colour
+     show up in the same measure, which is why it is printed rather than dropped. */
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${s.id.padEnd(12)} still@${(+stillAt).toFixed(1)}s` +
+    `  numbers ${String(kitNums.length).padStart(3)} ${same ? 'identical' : 'DIFFER'}` +
+    `  pixels ${pct}`);
   if (!same) {
     console.log('       only in the running app:', onlyLive.join(' ') || '(none)');
     console.log('       only in the kit page:   ', onlyKit.join(' ') || '(none)');

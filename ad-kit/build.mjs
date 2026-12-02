@@ -182,10 +182,80 @@ function encode() {
   if (failed.length) console.log(`  ${failed.length} encode(s) failed: ${failed.join(', ')}`);
 }
 
+/* ------------------------------------------------------- what actually animates */
+/* The brief asks notes.md for every animation with its duration and easing. Reading
+   them out of the stylesheet would mean listing what the app CAN do; this lists what
+   the screen DID, by asking the running page at each beat of its interaction which
+   animations exist and what timing they were given. Transitions are included - they
+   are animations too, and most of this app's motion is transitions. */
+async function collectAnimations() {
+  const { chromium } = await import('../tests/specs/_e26.mjs');
+  const browser = await chromium.launch();
+  for (const s of list) {
+    const dir = join(HERE, 'screens', s.id);
+    if (!existsSync(join(dir, 'index.html'))) continue;
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 },
+      deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
+    const page = await ctx.newPage();
+    await page.goto('file://' + join(dir, 'index.html'), { waitUntil: 'load' });
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-adkit-ready') === '1',
+      null, { timeout: 60000 });
+    const steps = JSON.parse(await page.evaluate(() => JSON.stringify(window.__adkitSteps)));
+    const seen = new Map();
+    for (const st of steps) {
+      for (const at of [st.at + 0.05, st.at + 0.4]) {
+        const rows = await page.evaluate(async t => {
+          window.seek(t);
+          await window.__adkitSettle();
+          return document.getAnimations().map(a => {
+            const tm = a.effect ? a.effect.getTiming() : {};
+            const el = a.effect && a.effect.target;
+            /* A CSS keyframe animation's timing function usually sits on the
+               keyframes, not on the effect, so getTiming().easing reads "linear" for
+               motion that is anything but. Where the keyframes carry their own, those
+               are what is reported. */
+            let easing = tm.easing || 'linear';
+            try {
+              const ks = [...new Set((a.effect.getKeyframes() || [])
+                .map(k => k.easing).filter(e => e && e !== 'linear'))];
+              if (ks.length) easing = ks.join(', ');
+            } catch (e) {}
+            return {
+              name: a.animationName || ('transition: ' + (a.transitionProperty || '?')),
+              dur: typeof tm.duration === 'number' ? Math.round(tm.duration) : String(tm.duration),
+              easing,
+              delay: Math.round(tm.delay || 0),
+              iterations: tm.iterations === Infinity ? 'infinite' : (tm.iterations || 1),
+              on: el ? (el.tagName.toLowerCase() +
+                   (typeof el.className === 'string' && el.className
+                     ? '.' + el.className.trim().split(/\s+/)[0] : '')) : '?',
+            };
+          });
+        }, at);
+        for (const r of rows) seen.set(`${r.name}|${r.on}|${r.dur}|${r.easing}|${r.delay}`, r);
+      }
+    }
+    writeFileSync(join(dir, 'anims.json'), JSON.stringify([...seen.values()], null, 1));
+    console.log(`  ${s.id.padEnd(12)} ${seen.size} animations`);
+    await ctx.close();
+  }
+  await browser.close();
+}
+
 /* -------------------------------------------------------------- the extras */
 async function writeExtras() {
   const { buildTokens } = await import('./src/tokens.mjs');
   await buildTokens(HERE, REPO);
+
+  const anims = s => {
+    const f = join(HERE, 'screens', s.id, 'anims.json');
+    if (!existsSync(f)) return '_(run the build without `--pages` to record this.)_';
+    const rows = JSON.parse(readFileSync(f, 'utf8'));
+    if (!rows.length) return '_Nothing on this screen animates during the interaction._';
+    return ['| animation | on | duration | easing | delay | repeats |', '|---|---|---|---|---|---|']
+      .concat(rows.map(r => `| ${r.name} | \`${r.on}\` | ${r.dur}ms | \`${r.easing}\` |` +
+        ` ${r.delay}ms | ${r.iterations} |`)).join('\n');
+  };
 
   const notesFor = s => {
     const dir = join(HERE, 'screens', s.id);
@@ -208,7 +278,7 @@ ${DEVIATIONS[s.id] ? `> **Not where the brief put it.** ${DEVIATIONS[s.id]}\n` :
 | glass art and motion | \`glass/scene.js\`, \`glass/glass-motion.js\`, \`glass/layout.js\` |
 | glass styles | \`glass/glass.css\`, \`glass/tokens.css\` |
 | refraction | \`glass/refraction.js\`, \`glass/refraction-data.js\` |
-| the numbers | the app's own functions, run on \`fixture/state.json\` at display time |
+| the numbers | the app's own functions, run on \`fixture/lifter.json\` at display time |
 
 ## The interaction
 
@@ -216,9 +286,14 @@ ${DEVIATIONS[s.id] ? `> **Not where the brief put it.** ${DEVIATIONS[s.id]}\n` :
 |---|---|
 ${steps}
 
-Driven through the app's own controls, so the transitions are the app's. Durations and
-easings are not restated here — they are in \`tokens.json\`, read out of the running
-page rather than copied from the source.
+Driven through the app's own controls, so the transitions are the app's.
+
+## What animates, and how
+
+Taken from the running page at each beat, not from the stylesheet: this is what the
+screen actually ran, not what it could run.
+
+${anims(s)}
 
 ## Playback
 
@@ -284,5 +359,6 @@ if (!has('--pages')) {
   if (!has('--no-record')) { console.log('\nrecording:'); await record(); }
   if (!has('--no-video')) { console.log('\nencoding:'); encode(); }
 }
+if (!has('--pages')) { console.log('\nanimations:'); await collectAnimations(); }
 console.log('\nextras:'); await writeExtras();
 console.log('\ndone.');

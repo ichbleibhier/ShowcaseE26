@@ -25,6 +25,7 @@
    "frames": 211,
    "deviation": "The cycle strip is a display on this lifter, not a control: its pills are gated by slotIsPast/slotIsLocked and free day choice is off, so pressing one does nothing. The press that does something is Start workout, which is what the screen ends on.",
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -40,6 +41,7 @@
    "frames": 301,
    "deviation": null,
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -55,6 +57,7 @@
    "frames": 271,
    "deviation": null,
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -70,6 +73,7 @@
    "frames": 241,
    "deviation": "The brief put weekly volume on Body. In the app it is Program’s own list, each muscle against its floor, target and ceiling. The brief also expected a muscle under its floor; on this lifter none is, so the row opened is the one over its ceiling instead.",
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -85,6 +89,7 @@
    "frames": 301,
    "deviation": null,
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -100,6 +105,7 @@
    "frames": 241,
    "deviation": "There is no dedicated ACWR screen. Acute-versus-chronic load is a fact row on Body, opened from \"load\".",
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -115,6 +121,7 @@
    "frames": 241,
    "deviation": "There is no standalone estimated-max screen. est1RM() feeds the record book, which is where it is shown.",
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -130,6 +137,7 @@
    "frames": 271,
    "deviation": null,
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -145,6 +153,7 @@
    "frames": 241,
    "deviation": "The glossary is not a screen. term() wraps a word anywhere in the app and opens its explainer in place, so it is filmed on Body, where three terms sit in the text.",
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -160,6 +169,7 @@
    "frames": 271,
    "deviation": null,
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -175,6 +185,7 @@
    "frames": 271,
    "deviation": "The builder asks EIGHT questions, not seven: goal, eat, age, days, minutes, gear, focus, you.",
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",
@@ -190,6 +201,7 @@
    "frames": 271,
    "deviation": null,
    "files": [
+    "anims.json",
     "index.html",
     "notes.md",
     "record.json",

@@ -17,6 +17,7 @@ unplugged and it still runs.
 | `screens/<nn>-<name>/still.png` | The one frame that says most about the screen |
 | `screens/<nn>-<name>/notes.md` | What it shows, which files it comes from, the beats |
 | `screens/<nn>-<name>/record.json` | Frame count, still time, requests leaked, errors |
+| `screens/<nn>-<name>/anims.json` | Every animation the screen ran, with duration and easing |
 | `fixture/` | The sample lifter and the research snapshot, and where they come from |
 | `tokens.json` | Colours, type, radii, glass, shadows, motion — read out of the running page |
 | `logo/` | The 26 as SVG, the orb, the app icon |

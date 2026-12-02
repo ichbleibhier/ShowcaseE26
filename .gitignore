@@ -9,3 +9,5 @@ __pycache__/
 ad-kit/screens/
 ad-kit/.parity/
 ad-kit/ad-kit.zip
+/ad-kit.zip
+/zi[A-Za-z0-9]*        # zip's temp archive while it writes
