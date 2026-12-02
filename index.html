@@ -559,6 +559,9 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:none;letter-spac
 [data-dg-screen] .seg button{font:500 14px var(--e26-font);text-transform:lowercase;
   letter-spacing:0;background:var(--e26-card);color:var(--e26-ink-2)}
 [data-dg-screen] .seg button.on{background:var(--e26-ink);color:var(--e26-bg)}
+/* History's two views (histSegHTML): a pill track with the selected half filled. */
+.seg.hist-seg{border-radius:24px;margin:0 0 14px;padding:3px;gap:3px;background:var(--card);border-color:var(--line)}
+.seg.hist-seg button{border-radius:20px;min-height:42px;padding:0 14px;font-size:15px;font-weight:600;text-transform:none}
 /* Five choices where the segmented control was built for two: the numbers are short,
    so they get less air and no letter-spacing rather than a scrollbar. */
 .step-seg button{padding:13px 4px;font-size:var(--fs-3);letter-spacing:.02em}
@@ -47952,6 +47955,17 @@ function recordTeaserHTML(){
       all.length === 1 ? "" : "s"}</span>` : ""}
   </button>`;
 }
+/* SESSIONS | RECORDS. The record book was a teaser card in the middle of History and a
+   "‹ History" button on the way back: two different controls for one switch, and the
+   second looked like a way out of the tab. One segmented control, at the top of both,
+   says there are two views of the same history and which one you are on. The Sessions
+   half keeps the id the old back button had, so its wiring is unchanged. */
+function histSegHTML(on){
+  return `<div class="seg hist-seg" role="tablist" aria-label="History">
+    <button type="button" role="tab" ${on === "sessions" ? 'class="on" aria-selected="true"' : 'id="rbBack" aria-selected="false"'}>Sessions</button>
+    <button type="button" role="tab" ${on === "records" ? 'class="on" aria-selected="true"' : 'data-histseg="records" aria-selected="false"'}>Records</button>
+  </div>`;
+}
 function viewRecords(){
   const all = buildRecordBook();
   if(RB_EX){
@@ -47962,7 +47976,7 @@ function viewRecords(){
   const n = all.reduce((t,r)=> t + r.records.length, 0);
   let h = `<div class="hdr"><h1>Record book</h1>${hdrRight(
       `<span class="date num">${n} record${n === 1 ? "" : "s"}</span>`)}</div>
-    <button class="btn ghost small" id="rbBack" style="margin-bottom:12px">‹ History</button>`;
+    ${histSegHTML("records")}`;
   if(!all.length){
     return h + `<div class="empty nb-empty"><div class="nb-empty-t">Nothing to record yet</div>
       <p>Finish a session and every lift in it starts a page here. A record is kept for each rep
@@ -48261,6 +48275,7 @@ function viewHistoryBody(){
       <p class="nb-empty-w">That history is what lets Element 26 tell you when to add weight.</p>
       <button class="btn" data-goto="today">Start your first workout</button>
     </div>`;
+  h += histSegHTML("sessions");
   h += recordTeaserHTML();
   /* THE WEEKS-ON-TARGET CARD IS NOT DRAWN HERE ANY MORE.
 
@@ -54093,6 +54108,8 @@ function bind(){
   const hm = $("#histMore");
   if(hm) hm.onclick = ()=>{ HIST_SHOW += 20; render(); };
   if(rbOpen) rbOpen.onclick = ()=>{ RECORDS_OPEN = true; RECORDS_Q = ""; RB_EX = null; render(); window.scrollTo(0,0); };
+  document.querySelectorAll('#app [data-histseg="records"]').forEach(b=> b.onclick = ()=>{
+    RECORDS_OPEN = true; RECORDS_Q = ""; RB_EX = null; render(); window.scrollTo(0,0); });
   const rbBack = $("#rbBack");
   if(rbBack) rbBack.onclick = ()=>{ RECORDS_OPEN = false; RECORDS_Q = ""; RB_EX = null; render(); window.scrollTo(0,0); };
   /* A movement's own page is a state of the record book, not a modal: the same tab, the
