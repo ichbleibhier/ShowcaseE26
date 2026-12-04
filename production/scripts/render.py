@@ -182,6 +182,23 @@ def render(o):
                 timings[str(n)]=round(perf_counter()-start,3)
                 times.write_text(json.dumps(timings,indent=2))
                 temporary.replace(folder/f'frame_{n:06d}.png')
+                print(f'Saved {fmt} frame {n:06d} in {timings[str(n)]:.2f}s',flush=True)
+            if o.mode=='benchmark':
+                measured={str(n):timings.get(str(n)) for n in frames}
+                proxies={'light':4,'orb':4,'volume-a':10,'volume-b':12,'sets-a':4,'sets-b':12,
+                         'max-a':4,'max-b':12,'load-a':4,'load-b':12,'grade-a':4,'grade-b':12,
+                         'research-a':34,'research-b':12,'hero':38,'end':38}
+                seconds=0
+                for i,(shot,_,cut,_) in enumerate(CFG['shots']):
+                    length=(frame(CFG['shots'][i+1][2]) if i+1<len(CFG['shots']) else frame(46))-frame(cut)
+                    sample=measured[str(frame(proxies[shot]))]
+                    if sample is None:
+                        seconds=None
+                        break
+                    seconds+=sample*length
+                (folder/'benchmark.json').write_text(json.dumps({'backend':backend,'frame_seconds':measured,
+                    'proxy_weighted_full_seconds':seconds,'conservative_png_bytes':dims[0]*dims[1]*6*1104},
+                    indent=2))
         finally:
             lock.unlink(missing_ok=True)
 

@@ -108,6 +108,16 @@ def review(o):
                 caption=f'{sec:02d}s · {title}'+(f' · {alt}' if alt else '')
                 url='../'+p.relative_to(ROOT).as_posix()
                 cards.append(f'<figure><a href="{url}"><img src="{url}"></a><figcaption>{html.escape(caption)}</figcaption></figure>')
+        native=ROOT/'previews/stills'/fmt/'critical'
+        native_image=native/f'frame_{frame(32):06d}.png'
+        native_settings=native/'settings.json'
+        if native_image.is_file() and base!=native:
+            dimensions=json.loads(native_settings.read_text())['dimensions']
+            if not valid(native_image,dimensions):
+                raise RuntimeError('Invalid native Grade B still')
+            files.update((native_image,native_settings))
+            url='../'+native_image.relative_to(ROOT).as_posix()
+            cards.append(f'<figure><a href="{url}"><img src="{url}"></a><figcaption>32s · Grade B · native beauty</figcaption></figure>')
         sheet=exports/f'contact-{fmt}.html'
         sheet.write_text('<!doctype html><meta charset="utf-8"><style>body{background:#111;color:#eee;font:16px system-ui}'
                          'main{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}figure{margin:0}img{width:100%}</style>'
