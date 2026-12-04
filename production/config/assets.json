@@ -1,0 +1,24 @@
+{
+  "source": "2b00f65bbe77646f1f7e4a56bcf8c40a5ba53866",
+  "sha256": {
+    "assets/branding/InstrumentSans.ttf": "b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1",
+    "assets/branding/OFL-InstrumentSans.txt": "9e27a72ed30eb49a08678f6a5d6ed98ec7ba5368f541637ee0683ec9134ef966",
+    "assets/branding/app-icon-512.png": "09581ba85bbfc0069738ade04139cbebbd3f5f13e41cbb49a8bab854d2613245",
+    "assets/branding/e26-26-ink.svg": "1c70815dae7691687f94471afb45d84a8b30b994317c7fcb1516d637d83f517c",
+    "assets/branding/e26-orb.png": "729e18b5806aee0ef9b7e936a86412047a6ef336e90dcf1601e85e8b880b5b7c",
+    "assets/screens/grade-b.png": "39f17680093727c9afefc89e1b41c025246a55297e9bcedd548f4013e387ede9",
+    "assets/screens/hero.png": "02834ee0995c2d433fcc02e705c7c818ac44243cf39925ccf42906cb0c70f345",
+    "assets/screens/load-b.png": "57b5256d145e9e048859f12c5b78f28c6cabb380ce564d92ea1faa73743475a8",
+    "assets/screens/max-b.png": "7281ae6132e76b043677a1216f8b85a3d15e285ad5b6f982f0d518be440df87e",
+    "assets/screens/research-b.png": "b8143dacc412521302593a63ab7ac6c8199aa2a786b5c4399bd83002a3509a34",
+    "assets/screens/sets-0.png": "4c2f30cdbd09a5dd904396221ff298f4f726a2faf89dfec9f6be7b729d7827e0",
+    "assets/screens/sets-1.png": "2251525329a62d5ea06ea41e0840eb8f5ca29f830c90f4b9aa81de2cda91ab4a",
+    "assets/screens/sets-2.png": "ae9a7ffa8a82ca8829df24f15b10605e5dcabd0556eb31450182e6ee10cfcb7e",
+    "assets/screens/sets-3.png": "cf3047626b1be6fe296917ac114e8897766aca4df4d052b4fbb3776a8af1d07e",
+    "assets/screens/volume-b.png": "30e9d1833130ad45f9e4acd15c8e9675c334ea128b6cefcec3173e8e05e34624",
+    "assets/screens/wall-0.png": "d7c5041543dc84a102a0a4d77b7a42cdc79a19903b7bdf5054275a6487dc3bbe",
+    "assets/screens/wall-1.png": "4ea8bf36b478a479de41dfef89f56ff53843b79c765444f2f2a32430925e0dee",
+    "assets/screens/wall-2.png": "80b29176657f4ba7d0271e8a6ea29497da5cecf2ce25208a3d14def4ea896620",
+    "assets/branding/end-mark.png": "bf9ebda71ee08fb9f48fe88e823a826e0a27d83b2acf54e873e64eacb229b421"
+  }
+}

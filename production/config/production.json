@@ -1,0 +1,16 @@
+{
+ "fps":24,"seconds":46,
+ "formats":{"horizontal":[1920,1080],"vertical":[1080,1920]},
+ "presets":{"draft":[34,12],"review":[60,48],"critical":[100,80],"final":[100,224]},
+ "shots":[
+ ["light","Line of light",0,0],["orb","Orb arrives",2,4],
+ ["volume-a","Volume A",7.6,10],["volume-b","Volume B",10.9,12],
+ ["sets-a","Hard sets A",13.6,15],["sets-b","Hard sets B",15.8,17],
+ ["max-a","Estimated max A",18.6,20],["max-b","Estimated max B",21,22],
+ ["load-a","Load spike A",23.6,25],["load-b","Load spike B",26,27],
+ ["grade-a","Grade A",28.6,30],["grade-b","Grade B",31,32],
+ ["research-a","Research A",33,34],["research-b","Research B",35.15,36],
+ ["hero","Hero",37.4,38],["end","End card",41.5,43]],
+ "changed":[10,12,17,20,22,25,27,32,34,36,43],
+ "grade_selection":{"horizontal":"C","vertical":"A"}
+}

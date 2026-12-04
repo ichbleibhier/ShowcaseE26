@@ -1,0 +1,8 @@
+/blender/
+/renders/
+/previews/
+/exports/
+/logs/
+/local.json
+__pycache__/
+/assets/audio/
