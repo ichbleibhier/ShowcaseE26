@@ -69,7 +69,7 @@ into lanes A-K. That is the master backlog. Our lane ids for them, in start orde
 | 4 RUNNING `session_01XoKAneew72fmD6HpSw529N` (base staging, Opus session on the lead's behalf) | E0 shared engine extraction (gaps doc "E0"): rest/check-in, session edit/side pairs/swaps, plan edit, Body analysis, share snapshot, each with a web-vs-engine parity spec | Opus | `claude/native-engine` | index.html (pure refactors), extract-engine, packages/**, lib/* existing files, state/* | after L5 merges (it holds those files). Codex K1 writes the API spec first (below) |
 | 3b RUNNING `session_01XoKAngX7rpE7YX92EGfG25` (base staging) | L13 review previews R21 of the new screens | Sonnet | `claude/native-previews2` | review/*, tools/native/preview.mjs | started |
 | 5 | B Today: rest-day choice, check-ins, advice stack | Sonnet | `claude/native-today2` | `(tabs)/index.tsx`, `ui/today/**` | after E0 (rest rules) and L4a |
-| 5 | C Plan: split picker, exercise editor, plan quality/history | Sonnet | `claude/native-plan` | `(tabs)/plan.tsx`, new `ui/plan/**` | after E0 (plan edits) and L4a |
+| 5 | C `session_014aeDUuPXeQ66y6Tr2NBcE7` Plan: split picker, exercise editor, plan quality/history | Sonnet | `claude/native-plan` | `(tabs)/plan.tsx`, new `ui/plan/**` | after E0 (plan edits) and L4a |
 | 5 | E Body tab | Sonnet | `claude/native-body` | new `app/body*.tsx`, new `ui/body/**` | after E0 (Body analysis) |
 | 6 | A Workout depth: side pairs, supersets, wave targets, swaps, notes, plates, rest alarm | Opus (session semantics) | `claude/native-workout2` | workout.tsx, new `ui/workout/**` (lib/workout.ts changes go through the lead) | after L5, L4b, E0 |
 | 6 | H Settings: gyms/equipment, training prefs, haptics/text prefs | Sonnet | `claude/native-settings2` | settings.tsx, ui/settings/**, new `app/data*.tsx` | after L6, L4b, E0 |
@@ -138,9 +138,9 @@ file and `Stack.Screen`/`Tabs.Screen` the lead must add (as L12 did). State writ
 
 | Lane | Who | Branch | Owns these files (nothing else) |
 |---|---|---|---|
-| E0b engine families 4-5: Body analysis (computeBodyAnalysisAt split, landmarkCalibration), share snapshot (buildShareSnapshot) | Opus session | `claude/native-engine2` | `index.html` (pure refactors), `tools/native/extract-engine.mjs`, `packages/**`, new `tests/specs/bodyparity.mjs`, `tests/specs/shareparity.mjs`, `tests/specs/_e0parity.mjs` |
-| A workout depth: side pairs, supersets, wave/percentage targets, swaps, notes, plate line, rest alarm | Opus session | `claude/native-workout2` | `mobile/src/app/workout.tsx`, new `mobile/src/ui/workout/**`, `mobile/src/lib/workout.ts`, `mobile/src/lib/coach.ts`, `mobile/src/state/AppState.tsx` (granted to this lane only), new `mobile/__tests__/workout2*.test.tsx` |
-| B Today: rest day take/release, skip day, sleep/energy check-ins, advice stack | Sonnet session | `claude/native-today2` | `mobile/src/app/(tabs)/index.tsx`, `mobile/src/ui/today/**`, new `mobile/__tests__/today2*.test.tsx` |
+| E0b `session_014aeDUvU4nENATM8Z3ug3ig` engine families 4-5: Body analysis (computeBodyAnalysisAt split, landmarkCalibration), share snapshot (buildShareSnapshot) | Opus session | `claude/native-engine2` | `index.html` (pure refactors), `tools/native/extract-engine.mjs`, `packages/**`, new `tests/specs/bodyparity.mjs`, `tests/specs/shareparity.mjs`, `tests/specs/_e0parity.mjs` |
+| A `session_014aeDUxMEpTcaefUzbTQDTy` workout depth: side pairs, supersets, wave/percentage targets, swaps, notes, plate line, rest alarm | Opus session | `claude/native-workout2` | `mobile/src/app/workout.tsx`, new `mobile/src/ui/workout/**`, `mobile/src/lib/workout.ts`, `mobile/src/lib/coach.ts`, `mobile/src/state/AppState.tsx` (granted to this lane only), new `mobile/__tests__/workout2*.test.tsx` |
+| B `session_014aeDUve43xhXfxvWRBWBiq` Today: rest day take/release, skip day, sleep/energy check-ins, advice stack | Sonnet session | `claude/native-today2` | `mobile/src/app/(tabs)/index.tsx`, `mobile/src/ui/today/**`, new `mobile/__tests__/today2*.test.tsx` |
 | C Plan: split picker/custom split/layout, exercise editor, plan history + revert | Sonnet session | `claude/native-plan` | `mobile/src/app/(tabs)/plan.tsx`, new `mobile/src/ui/plan/**`, new `mobile/__tests__/plan2*.test.tsx` |
 
 Next when one finishes: E Body (Sonnet, after E0b; new `ui/body/**`, lead adds the tab between

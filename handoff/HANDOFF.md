@@ -12,23 +12,35 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
-## >>> LEAD STATUS (6 Dec 2026, ~19:35 UTC, lead session `session_014aeDUxBkp3gsryYU5nhi82`, Opus) — READ FIRST <<<
+## >>> LEAD STATUS (6 Dec 2026, ~20:15 UTC, lead session `session_014aeDUxBkp3gsryYU5nhi82`, Opus) — READ FIRST <<<
 A new Claude lead took over from Codex's handover below (same rules, same plan).
-* **Merged into staging by this lead:** L5 note (native-finish2), L4b accessibility part 2
-  (native-a11y-2), L12 History detail + filter (native-history). Lead wiring for L12: History
-  mounts `HistoryFilter`, each row opens `/session?id=` (new `app/session.tsx` re-export +
-  `Stack.Screen name="session"`); test `mobile/__tests__/historywire.test.tsx`. DEVICE-CHECKS:
-  L5 section added (L5-a..d), items 13 and 16 updated.
-* **Not taken from L4b:** making warm-up rungs un-tickable. The web cannot un-tick a rung
-  either (index.html ~54753), so the phone matches the web.
-* **Verified on the merged tree:** mobile jest 27 suites, 242/242; tsc clean. Full suite: see
-  below (rerun after these merges).
-* **Lanes:** E0 (`claude/native-engine`) has families 1-3 pushed (session rules, rest/check-ins,
-  plan editing), no E0.md yet: merge when it appears. L13 (`claude/native-previews2`) WIP.
-  Both sessions were started by an earlier lead and do not answer get_session from this one;
-  judge them by their branches.
-* **Next:** after E0 merges: B Today, C Plan, E Body (Sonnet) and A Workout depth (Opus); then H
-  Settings, G onboarding; L8 design last; R22 previews after each wave.
+* **TESTED (`claude/native-mobile` = cdff1ff, fast-forwarded 20:08 UTC):** full suite 365/365,
+  mobile jest 242/242, tsc clean, on cdff1ff. It holds everything in the Codex handover below plus
+  L4b accessibility part 2, L12 History detail + filter (wired: History rows open `/session?id=`,
+  `app/session.tsx`, `Stack.Screen "session"`, test `historywire`), L5's note, DEVICE-CHECKS L5
+  section. OWNER: update the iPhone with launcher option 2.
+* **STAGING (`claude/native-staging` = e30be06, suite RUNNING in the lead container):** + E0
+  families 1-3 (session rules, rest/check-ins, plan editing) merged from `claude/native-engine`; the
+  E0 session had stopped without a note, so the lead wrote `handoff/lanes/E0.md`; sessionparity,
+  restparity, planparity added to REQUIRED; `createEngine` casts to `Engine` (tsc). Checked: the
+  three parity specs + engineparity/finishparity/finish2parity pass, core 15/15, jest 242/242, tsc.
+* **Not taken from L4b:** un-ticking warm-up rungs (the web cannot either, index.html ~54753).
+* **Stopped sessions (earlier lead, unreachable):** E0 `session_01XoKAneew72fmD6HpSw529N` (merged
+  what it pushed; rest is lane E0b), L13 `session_01XoKAngX7rpE7YX92EGfG25` (WIP R21 shots on
+  `claude/native-previews2`, not merged; fold into a later previews lane L13b).
+* **RUNNING (started 20:10 UTC from staging e30be06; files in PARALLEL "Wave 3, batch 1"):**
+  | Lane | Session | Model | Branch |
+  |---|---|---|---|
+  | E0b engine Body + share | `session_014aeDUvU4nENATM8Z3ug3ig` | Opus | `claude/native-engine2` |
+  | A workout depth | `session_014aeDUxMEpTcaefUzbTQDTy` | Opus | `claude/native-workout2` |
+  | B Today rest + check-ins | `session_014aeDUve43xhXfxvWRBWBiq` | Sonnet | `claude/native-today2` |
+  | C Plan editing | `session_014aeDUuPXeQ66y6Tr2NBcE7` | Sonnet | `claude/native-plan` |
+* **Next, in order:** suite on e30be06 passes -> fast-forward native-mobile. Merge lanes as their
+  notes land (wire routes they name in `_layout.tsx`). Then E Body (Sonnet, after E0b; Body tab
+  between History and Plan), H Settings (Sonnet), G onboarding (Opus, after A releases
+  AppState.tsx), L13b previews R21+R22 (Sonnet), L8 design last.
+* **Waiting on the owner:** iPhone update (option 2) and DEVICE-CHECKS.md; reviews R16-R20; the
+  decisions in docs/native/OWNER-DECISIONS.md (asked one at a time when a lane needs one).
 
 ## >>> OLDER — LEAD STATUS (6 Dec 2026, 18:52 UTC, lead session `session_01XoKAndXmDx8r6hwurnuGDD`) <<<
 Read this first, then "LATEST (~19:30 UTC)" below (an older section; its clock label is off by an
