@@ -188,6 +188,32 @@ export interface Engine {
   trimForSleep(workoutId: string, win: Any): { keep: Any[]; drop: Any[] };
   /* No energy check-in for today yet. */
   energyDue(): boolean;
+
+  /* ---- E0 family 3: plan editing (tests/specs/planparity.mjs) ----
+     Each writes S as the web does; the host saves (the save/queueSync/render cuts). */
+  /* The plan builder (writes nothing): answers {goal, days 2-6, minutes, gear, level,
+     eat, trainingWeeks, priority[], protect[], sex, bodyweight} -> {program, split,
+     meso (start = the clock), report}. */
+  buildPlan(answers: Any): { program: Any; split: Any; meso: Any; report: Any };
+  /* Put a built plan in force: program, custom split, meso, cycle restarted, setup from
+     the answers, a "built" row in S.planLog. false when it is not a built plan. */
+  adoptBuiltPlan(built: Any): boolean;
+  /* A split of nDays training days and nRests rests spread through the rotation. */
+  buildCustomSplit(nDays: number, nRests: number, names?: string[] | null): Any;
+  /* the split in force ({id?, name, days:[{id,name}], layout?, ...}) and its name */
+  currentSplit(): Any;
+  splitName(): string;
+  /* Switch to a built-in split (SPLITS id, e.g. "ppl6", "ul4"): days present in both
+     keep their exercises, the cycle restarts, the change is logged. */
+  switchSplit(id: string): void;
+  /* Reorder the rotation: every training day once plus at most 5 "rest". false (state
+     untouched) when a day is missing or too many rests. clearSplitLayout: back to the
+     split's own order. */
+  setSplitLayout(layout: string[]): boolean;
+  clearSplitLayout(): void;
+  /* Put back the S.planLog change stamped `at` (its .at): {ok, done, missing} or
+     {ok:false, why:"gone"|"missing"}. Logs the revert. */
+  planRevert(at: number): { ok: boolean; done?: number; missing?: number; why?: string };
 }
 export const ENGINE_ROOTS: readonly string[] = ROOTS;
 export function createEngine(host: EngineHost = {}, clock: EngineClock = {}): Engine { return create(host, clock); }

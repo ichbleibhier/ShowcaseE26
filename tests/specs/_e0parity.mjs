@@ -8,8 +8,15 @@
        with the global Date POISONED (Date.now() and new Date() throw), so a read of the
        wall clock that the injected clock does not cover fails the run.
    Both start from the same migrated state of tests/fixtures/state-2026-11-17.json, carry
-   their state from step to step, and record every answer in `out`. Toasts are recorded on
-   both sides. Math.random is seeded the same way on both. Not a spec (leading "_"). */
+   their state from step to step, and record every answer in `out`. Math.random is seeded
+   the same way on both.
+
+   THE HOST'S SIDE EFFECTS ARE RECORDED, NOT RUN, ON BOTH SIDES. The engine cuts save,
+   saveQuiet, persist, queueSync, render and toast (the phone saves and shows its own).
+   On the web the same six are replaced by recorders for the scenario, so its save() does
+   not stamp S.savedAt (persistence, not a rule) and the two states can be compared whole;
+   which effects were asked for, in order, is part of `out` and compared too.
+   Not a spec (leading "_"). */
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { APP_URL, appFile, chromium } from "./_e26.mjs";
@@ -58,8 +65,11 @@ export async function runWeb(names, steps, prep){
     }, [FX, prep ? String(prep) : null]);
     await page.evaluate(([state, names])=>{
       Object.keys(S).forEach(k=> delete S[k]); Object.assign(S, JSON.parse(state)); applySplit();
-      window.__toasts = [];
-      toast = (m)=>{ window.__toasts.push(String(m)); };
+      window.__toasts = []; window.__fx = [];
+      toast = (m)=>{ window.__toasts.push(String(m)); window.__fx.push("toast"); };
+      save = ()=>{ window.__fx.push("save"); }; saveQuiet = ()=>{ window.__fx.push("saveQuiet"); };
+      persist = ()=>{ window.__fx.push("persist"); }; queueSync = ()=>{ window.__fx.push("queueSync"); };
+      render = ()=>{ window.__fx.push("render"); };
       window.__E = {}; names.forEach((n)=>{ window.__E[n] = window[n]; });
       seed();
     }, [migrated, names]);
@@ -68,9 +78,9 @@ export async function runWeb(names, steps, prep){
       await page.clock.setFixedTime(st.at);
       res.push(await page.evaluate(([src, at])=>{
         const out = {};
-        window.__toasts.length = 0;
+        window.__toasts.length = 0; window.__fx.length = 0;
         (0, eval)("(" + src + ")")(window.__E, S, out, at);
-        out.toasts = window.__toasts.slice();
+        out.toasts = window.__toasts.slice(); out.effects = window.__fx.slice();
         return JSON.stringify({out, S});
       }, [String(st.src), st.at]));
     }
@@ -87,10 +97,11 @@ class Poisoned extends RealDate {
 /* The engine side, from the web's migrated state. shift moves every step's clock (the
    control). Returns per step JSON of {out, S}, or {error}. */
 export function runEngine(migrated, steps, shift = 0){
-  const toasts = [], called = [];
+  const toasts = [], called = [], fx = [];
   let at = steps[0].at + shift;
-  const E = createEngine({toast: (m)=>{ toasts.push(String(m)); }, save: ()=> called.push("save"),
-    saveQuiet: ()=> called.push("saveQuiet"), render: ()=> called.push("render"), queueSync: ()=> called.push("queueSync")},
+  const rec = (n)=> ()=>{ called.push(n); fx.push(n); };
+  const E = createEngine({toast: (m)=>{ toasts.push(String(m)); fx.push("toast"); }, save: rec("save"),
+    saveQuiet: rec("saveQuiet"), persist: rec("persist"), render: rec("render"), queueSync: rec("queueSync")},
     {nowMs: ()=> at});
   const st = JSON.parse(migrated);
   const res = [];
@@ -101,9 +112,9 @@ export function runEngine(migrated, steps, shift = 0){
     for(const step of steps){
       at = step.at + shift;
       const out = {};
-      toasts.length = 0;
+      toasts.length = 0; fx.length = 0;
       (0, eval)("(" + String(step.src) + ")")(E, st, out, at);
-      out.toasts = toasts.slice();
+      out.toasts = toasts.slice(); out.effects = fx.slice();
       res.push(JSON.stringify({out, S: st}));
     }
     return {res, called};
@@ -121,6 +132,6 @@ export function compareAll(web, eng, ctl, labels){
     ck(tag + ": every answer identical", JSON.stringify(A.out) === JSON.stringify(B.out), "\n    " + diffs(A.out, B.out).join("\n    "));
     ck(tag + ": the whole state identical", JSON.stringify(A.S) === JSON.stringify(B.S), "\n    " + diffs(A.S, B.S).join("\n    "));
   });
-  console.log(`  (the host was asked to save, render or sync: ${[...new Set(eng.called)].join(", ") || "never"})`);
+  console.log(`  (the host was asked to: ${[...new Set(eng.called)].join(", ") || "nothing"}; the same as the web, step by step, in "effects")`);
   return web.res.map((w)=> JSON.parse(w).out);
 }

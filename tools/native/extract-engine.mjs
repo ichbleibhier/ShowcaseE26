@@ -6,6 +6,9 @@
    so a rule changed in index.html is changed in the app the next time this runs, and
    packages/core/test/engine.test.ts fails until it has been run.
 
+   Load-time statements that finish building a table the engine uses (the catalogue
+   merges into EX_LIBRARY) are copied too, in their place: see generate().
+
    Three things are not copied:
    * CUTS: side effects the web does while it computes (save to localStorage, a toast, a
      re-render, a sync). Each becomes a call to the host's function of the same name if
@@ -74,6 +77,10 @@ export const ROOTS = [
   "scheduledRestToday", "isRestToday", "restDueNotToday", "restCreditsLeft",
   "restDaysThisCycle", "restsFloat", "sleepWindow", "sleepWindowNow", "sleepProjection",
   "trimForSleep", "energyDue",
+  // E0 family 3, plan editing: the plan builder and adopting what it built, a custom
+  // split, switching split, the rotation's layout, putting back a change from the log
+  "buildPlan", "adoptBuiltPlan", "buildCustomSplit", "currentSplit", "splitName",
+  "switchSplit", "setSplitLayout", "clearSplitLayout", "planRevert",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
@@ -173,25 +180,61 @@ export function generate(html){
     for(const n of stmtNames.get(d.stmt)) Object.assign(top.get(n), {refs, browser});
   }
   /* The closure, breadth first, remembering who pulled each name in. */
+  /* LOAD-TIME STATEMENTS THAT BUILD A TABLE. A few top-level statements are not
+     declarations but finish one at load: the catalogue merges into EX_LIBRARY
+     ("EX_CATALOG.forEach(row=> ...)"). Copying only the declaration would give the engine
+     a different catalogue from the web's (found by planparity: the plan builder picked
+     other exercises). So a top-level expression statement that assigns into a name the
+     engine uses is copied too, in its place, with whatever it needs. A statement that
+     only calls something (migrate(), a listener) assigns nothing at its top and is not. */
+  const loadStmts = [];
+  for(const stmt of ast.body){
+    if(stmt.type !== "ExpressionStatement" || stmt.directive) continue;
+    const used = new Set(), writes = new Set();
+    each(stmt, (x, parent, key)=>{ if(x.type === "Identifier" && isReference(x, parent, key)) used.add(x.name); });
+    const local = declaredInside(stmt);
+    const rootOf = (n)=>{ while(n && n.type === "MemberExpression") n = n.object; return n && n.type === "Identifier" ? n.name : null; };
+    each(stmt, (x)=>{
+      const t = x.type === "AssignmentExpression" ? rootOf(x.left) : x.type === "UpdateExpression" ? rootOf(x.argument) : null;
+      if(t && top.has(t) && !local.has(t)) writes.add(t);
+    });
+    if(!writes.size) continue;
+    const refs = new Set(), browser = new Set();
+    for(const u of used){
+      if(top.has(u)) refs.add(u);
+      else if(BROWSER.has(u)) browser.add(u);
+      else if(!local.has(u) && !LANGUAGE.has(u)) browser.add(u + " (not defined in this script)");
+    }
+    const line = src.slice(0, stmt.start).split("\n").length;
+    loadStmts.push({stmt, writes, refs, browser, label: "the load-time statement at script line " + line + " (writes " + [...writes].join(", ") + ")"});
+  }
   const via = new Map(); const queue = [...ROOTS, ...SET_STATE_USES].map((r)=> [r, null]);
-  while(queue.length){
-    const [x, from] = queue.shift();
-    if(via.has(x)) continue;
-    if(!top.has(x)) throw new Error("index.html has no top-level " + x + (from ? " (needed by " + from + ")" : ""));
-    if(x === "Date") throw new Error("index.html declares a top-level Date; the engine's clock port would shadow it");
-    via.set(x, from);
-    if(x in CUTS || x === "S") continue;
-    for(const r of top.get(x).refs) queue.push([r, x]);
+  const taken = new Set();
+  for(;;){
+    while(queue.length){
+      const [x, from] = queue.shift();
+      if(via.has(x)) continue;
+      if(!top.has(x)) throw new Error("index.html has no top-level " + x + (from ? " (needed by " + from + ")" : ""));
+      if(x === "Date") throw new Error("index.html declares a top-level Date; the engine's clock port would shadow it");
+      via.set(x, from);
+      if(x in CUTS || x === "S") continue;
+      for(const r of top.get(x).refs) queue.push([r, x]);
+    }
+    const more = loadStmts.filter((l)=> !taken.has(l) && [...l.writes].some((w)=> via.has(w) && !(w in CUTS) && w !== "S"));
+    if(!more.length) break;
+    for(const l of more){ taken.add(l); for(const r of l.refs) queue.push([r, [...l.writes].find((w)=> via.has(w))]); }
   }
   const path = (x)=>{ const a = []; while(x){ a.unshift(x); x = via.get(x); } return a.join(" > "); };
   const problems = [...via.keys()].filter((x)=> !(x in CUTS) && x !== "S" && top.get(x).browser.size)
-    .map((x)=> path(x) + "  uses  " + [...top.get(x).browser].join(", "));
+    .map((x)=> path(x) + "  uses  " + [...top.get(x).browser].join(", "))
+    .concat([...taken].filter((l)=> l.browser.size).map((l)=> l.label + "  uses  " + [...l.browser].join(", ")));
   if(problems.length) throw new Error("the engine would reach the browser:\n  " + problems.join("\n  "));
 
   /* Source order, whole statements, each once. */
   const parts = [];
   for(const stmt of ast.body){
     const names = stmtNames.get(stmt);
+    if(loadStmts.some((l)=> l.stmt === stmt && taken.has(l))){ parts.push(src.slice(stmt.start, stmt.end)); continue; }
     if(!names.some((n)=> via.has(n) && !(n in CUTS))) continue;
     if(names.includes("S")){
       if(names.length !== 1) throw new Error("S is declared together with other names; update the generator");
