@@ -66,6 +66,18 @@ const MAX_BODY = 4 * 1024 * 1024;      // a very long training history is ~1 MB 
    and this is a damper, not a quota — and deliberately not applied to the authenticated
    routes, where the credential is already the limit. */
 const NEW_ACCOUNTS_PER_HOUR = 20;
+/* AND OVERALL. The per-address cap does nothing against a caller with many addresses, and
+   account creation needs no credential by definition. This bounds the worst hour of abuse
+   at a fixed, small cost. A real person never meets it: the busiest real hour so far is a
+   handful of sign-ups. */
+const NEW_ACCOUNTS_ALL_PER_HOUR = 300;
+/* FAILED SIGN-IN CHECKS, per address. A key is 128 bits, so guessing one is not the risk;
+   this stops a loop from spending the namespace's read budget on attempts. Only failures
+   count, so a person signing in on a new phone never gets near it. */
+const SESSION_FAILS_PER_HOUR = 30;
+/* The largest report body accepted. Text is capped at 2,000 characters and the
+   diagnostics at a few kilobytes; anything far past that is not a report. */
+const REPORT_MAX_BODY = 64 * 1024;
 const ID_RE = /^E26-[0-9A-Z]{4}-[0-9A-Z]{4}$/;
 const KEY_RE = /^[a-f0-9]{32,64}$/;
 const ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -341,6 +353,23 @@ async function sendPush(env, endpoint) {
   });
   return { gone: res.status === 404 || res.status === 410, status: res.status };
 }
+/* Every problem report filed by one account. Reports from before the account was put in
+   their metadata are read to check; there are few of them, and deletion is rare. */
+async function reportKeysOf(env, id) {
+  const out = [];
+  let cursor;
+  for (let page = 0; page < 50; page++) {
+    const res = await env.E26_ACCOUNTS.list({ prefix: "report:", cursor, limit: 1000 });
+    for (const k of res.keys) {
+      const acct = k.metadata && k.metadata.acct;
+      if (acct) { if (acct === id) out.push(k.name); continue; }
+      try { const r = JSON.parse(await env.E26_ACCOUNTS.get(k.name) || "{}"); if (r.accountId === id) out.push(k.name); } catch (e) {}
+    }
+    if (res.list_complete) break;
+    cursor = res.cursor;
+  }
+  return out;
+}
 async function forgetPush(env, id) {
   const raw = await env.E26_ACCOUNTS.get("push:" + id);
   if (raw) {
@@ -439,7 +468,20 @@ export default {
        an open account factory. Now the header is required, like the plan-reader proxy
        next door has always required it. Testing by hand means passing -H 'Origin: ...',
        which is what proxy/README.md already tells you to do. */
-    if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, origin);
+    /* ORIGIN IS NOT AUTHENTICATION (native brief, part 5). Any script can send any
+       Origin, so the header never proved who was calling; the credential does. What the
+       header is good for is the one case it really covers: a page on another website,
+       running in somebody's browser, which the browser itself labels honestly. That is
+       still refused.
+
+       A request with NO Origin is not a browser page at all. It is the native app (iOS
+       and Android send none), or a script. The authenticated routes accept it, because
+       the account credential is checked on every one of them. The two routes that need
+       no credential stay bounded by their own limits: account creation (per address
+       and overall) and the public share read (per address). The native app used to
+       send a copy of the website's Origin to get past this check; it no longer needs
+       to, and should not. */
+    if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, origin);
     if (!env || !env.E26_ACCOUNTS) return json({ error: "storage not bound" }, 500, origin);
 
     const url = new URL(request.url);
@@ -458,7 +500,13 @@ export default {
         return json({ error: "too many accounts created, try again later" }, 429, origin);
       }
       // expirationTtl so the counters clean themselves up rather than accumulating
+      const allBucket = "rate:new:all:" + Math.floor(Date.now() / 3600000);
+      const all = Number(await env.E26_ACCOUNTS.get(allBucket)) || 0;
+      if (all >= NEW_ACCOUNTS_ALL_PER_HOUR) {
+        return json({ error: "too many accounts created, try again later" }, 429, origin);
+      }
       await env.E26_ACCOUNTS.put(bucket, String(seen + 1), { expirationTtl: 7200 });
+      await env.E26_ACCOUNTS.put(allBucket, String(all + 1), { expirationTtl: 7200 });
       let body = {};
       try { body = await request.json(); } catch (e) {}
       const name = String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 32);
@@ -475,16 +523,24 @@ export default {
        says nothing about which half was wrong — "no such id" and "wrong key" are the
        same answer, so this cannot be used to test whether an id exists. */
     if (path === "/session" && request.method === "POST") {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const failBucket = "rate:ses:" + ip + ":" + Math.floor(Date.now() / 3600000);
+      const fails = Number(await env.E26_ACCOUNTS.get(failBucket)) || 0;
+      if (fails >= SESSION_FAILS_PER_HOUR) return json({ error: "too many attempts, try again later" }, 429, origin);
+      const refuse = async () => {
+        await env.E26_ACCOUNTS.put(failBucket, String(fails + 1), { expirationTtl: 7200 });
+        return json({ error: "unauthorized" }, 401, origin);
+      };
       let body = {};
       try { body = await request.json(); } catch (e) {}
       const id = String(body.id || "").trim().toUpperCase();
       const key = String(body.key || "").trim().toLowerCase();
-      if (!ID_RE.test(id) || !KEY_RE.test(key)) return json({ error: "unauthorized" }, 401, origin);
+      if (!ID_RE.test(id) || !KEY_RE.test(key)) return refuse();
       const raw = await env.E26_ACCOUNTS.get("acct:" + id);
-      if (!raw) return json({ error: "unauthorized" }, 401, origin);
+      if (!raw) return refuse();
       let rec;
-      try { rec = JSON.parse(raw); } catch (e) { return json({ error: "unauthorized" }, 401, origin); }
-      if (!sameSecret(await sha256(key), rec.keyHash || "")) return json({ error: "unauthorized" }, 401, origin);
+      try { rec = JSON.parse(raw); } catch (e) { return refuse(); }
+      if (!sameSecret(await sha256(key), rec.keyHash || "")) return refuse();
       return json({ ok: true, name: rec.name || "" }, 200, origin);
     }
 
@@ -503,8 +559,23 @@ export default {
       const shares = await shareIndex(env, who.id);
       for (const x of shares) await env.E26_ACCOUNTS.delete("share:" + x.token);
       await env.E26_ACCOUNTS.delete("shares:" + who.id);
+      /* AND EVERYTHING ELSE THAT NAMES IT. Deleting an account has to delete the account,
+         not most of it (App Store guideline 5.1.1(v); Google Play's account deletion
+         policy). This used to stop at the data and the shares, and left behind:
+         the phone's push address and its token, every scheduled reminder (with its
+         words, which can name a workout), the queue of messages waiting for the phone,
+         the last send status, and every problem report, which carries the account ID
+         and name. A deleted account's reminders kept firing until they expired. */
+      await forgetPush(env, who.id);              // push:, ptok:, sched:*, pend:
+      await env.E26_ACCOUNTS.delete("psend:" + who.id);
+      const reports = await reportKeysOf(env, who.id);
+      for (const k of reports) await env.E26_ACCOUNTS.delete(k);
+      const hour = Math.floor(Date.now() / 3600000);
+      for (const h of [hour, hour - 1]) {
+        for (const p of ["rate:shr:", "rate:rep:"]) await env.E26_ACCOUNTS.delete(p + who.id + ":" + h);
+      }
       await env.E26_ACCOUNTS.delete("acct:" + who.id);
-      return json({ ok: true, shares: shares.length }, 200, origin);
+      return json({ ok: true, shares: shares.length, reports: reports.length }, 200, origin);
     }
 
     /* THE DATA. One blob per account, addressed by the credential and nothing else. */
@@ -774,8 +845,12 @@ export default {
       }
       await env.E26_ACCOUNTS.put(bucket, String(seen + 1), { expirationTtl: 7200 });
 
+      const len = Number(request.headers.get("Content-Length") || 0);
+      if (len > REPORT_MAX_BODY) return json({ error: "too large" }, 413, origin);
+      const raw = await request.text();
+      if (raw.length > REPORT_MAX_BODY) return json({ error: "too large" }, 413, origin);
       let body = {};
-      try { body = await request.json(); } catch (e) {}
+      try { body = JSON.parse(raw); } catch (e) {}
       const text = String(body.text || "").trim().slice(0, REPORT_MAX_TEXT);
       if (!text) return json({ error: "say what happened" }, 400, origin);
 
@@ -814,7 +889,9 @@ export default {
         }));
       }
       const key = "report:" + String(at).padStart(15, "0") + ":" + randomFrom("abcdef0123456789", 8);
-      await env.E26_ACCOUNTS.put(key, JSON.stringify(rec), { metadata: { at, kind: rec.kind } });
+      /* The account is in the metadata as well, so deleting the account can find its
+         reports from a key listing without reading every report. */
+      await env.E26_ACCOUNTS.put(key, JSON.stringify(rec), { metadata: { at, kind: rec.kind, acct: who.id } });
       return json({ ok: true, id: key }, 201, origin);
     }
 

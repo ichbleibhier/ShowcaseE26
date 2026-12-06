@@ -48,9 +48,16 @@ function makeKV() {
       return v.val;
     },
     async put(k, val, opts) {
-      m.set(k, { val, exp: opts && opts.expirationTtl ? Date.now() + opts.expirationTtl * 1000 : 0 });
+      m.set(k, { val, meta: (opts && opts.metadata) || null,
+                 exp: opts && opts.expirationTtl ? Date.now() + opts.expirationTtl * 1000 : 0 });
     },
     async delete(k) { m.delete(k); },
+    /* Real KV has list(); deleting an account uses it to find that account's reports. */
+    async list({ prefix = "" } = {}) {
+      const keys = [...m.keys()].filter(k => k.startsWith(prefix)).sort()
+        .map(name => ({ name, metadata: m.get(name).meta }));
+      return { keys, list_complete: true };
+    },
   };
 }
 
@@ -191,8 +198,13 @@ console.log("8 - THE ORIGIN CHECK STILL GOVERNS EVERY ROUTE");
 {
   const r = await call("GET", "/share/" + "b".repeat(32), { origin: "https://evil.example" });
   ck("a foreign origin is forbidden", r.status === 403, String(r.status));
+  /* NO ORIGIN IS NOT A BROWSER PAGE (native brief, part 5: Origin is not
+     authentication). It is the native app or a script, and it gets exactly what anyone
+     gets from this public route: nothing for a token that is not real, and the same
+     per-address limit as above. tests/specs/accountworker.mjs covers the authenticated
+     routes, where a missing Origin still needs the credential. */
   const none = await worker.fetch(new Request("https://acct.example/share/" + "b".repeat(32)), env);
-  ck("and no origin at all is too", none.status === 403, String(none.status));
+  ck("and no origin gets nothing for a token that is not real", none.status === 404, String(none.status));
 }
 
 console.log("9 - DELETING THE ACCOUNT TAKES EVERY LINK WITH IT");
