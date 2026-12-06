@@ -387,6 +387,9 @@ export interface Engine {
   asymNote(): TodayNote | null;
   focusNote(workoutId: string): TodayNote | null;
   ruleNotes(): TodayNote[];
+  /* The whole stack in the web's order: deloadNote, sleepNote, asymNote, focusNote, then
+     ruleNotes, empty ones left out. */
+  todayNotes(workoutId: string): TodayNote[];
 }
 export interface PairFacts {
   per: Array<{ sd: "L" | "R"; reps: string; rpe: string; weight: string; done: boolean }>;

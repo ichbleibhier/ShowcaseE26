@@ -111,7 +111,7 @@ export const ROOTS = [
   "logPlanChange", "planChangeIsNoOp", "planDiff", "planSnapOne", "planSnapAdd", "planSnapPos", "planSnapGone",
   "commitExEdit", "removePlanEx", "moveEx",
   // lane B's advice stack on Today (each {k, act, label, line, body}; body is HTML)
-  "deloadNote", "sleepNote", "asymNote", "focusNote", "ruleNotes",
+  "deloadNote", "sleepNote", "asymNote", "focusNote", "ruleNotes", "todayNotes",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {

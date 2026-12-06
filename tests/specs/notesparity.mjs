@@ -13,12 +13,12 @@
    3. CONTROL: the same engine with every step's clock 2 days later answers differently. */
 import { ck, finish, diffs, runWeb, runEngine, compareAll } from "./_e0parity.mjs";
 
-const NAMES = ["deloadNote", "sleepNote", "asymNote", "focusNote", "ruleNotes", "computeBodyAnalysisAt", "readinessToday"];
+const NAMES = ["deloadNote", "sleepNote", "asymNote", "focusNote", "ruleNotes", "todayNotes", "computeBodyAnalysisAt", "readinessToday"];
 const T = (iso)=> Date.parse(iso);
 const J = "const J = (x)=> JSON.parse(JSON.stringify(x === undefined ? null : x));";
 const DAYS = `const DAYS = ["pushA", "pullA", "legsA", "pushB", "pullB", "legsB"];`;
 const ALL = `const all = ()=> ({deload: J(E.deloadNote()), asym: J(E.asymNote()), rules: J(E.ruleNotes()),
-    sleep: DAYS.map((w)=> J(E.sleepNote(w))), focus: DAYS.map((w)=> J(E.focusNote(w)))});`;
+    sleep: DAYS.map((w)=> J(E.sleepNote(w))), focus: DAYS.map((w)=> J(E.focusNote(w))), stack: DAYS.map((w)=> J(E.todayNotes(w)))});`;
 const STEPS = [
   /* 1. the fixture as it is, the morning after its last session */
   {at: T("2026-11-18T08:00:00Z"), src: `(E, S, out, at)=>{ ${J} ${DAYS} ${ALL}
@@ -64,6 +64,9 @@ ck(`the rules in force (${c.running.rules.map((n)=> n.label).join(", ") || "none
 ck(`just finished (${show(d.ended.deload)})`, !!d.ended.deload && /finished/.test(d.ended.deload.label));
 ck("every label is plain words; a line is plain unless the note says raw (the grade row's tap)", [a.now, b.late, c.running, d.ended].flatMap((o)=> [o.deload, o.asym, ...o.rules, ...o.sleep, ...o.focus]).filter(Boolean)
   .every((n)=> typeof n.label === "string" && typeof n.line === "string" && !/</.test(n.label) && (n.raw || !/</.test(n.line))));
+
+ck("todayNotes is the stack in the web's order", [a.now, b.late, c.running, d.ended].every((o)=> o.stack.every((st, i)=>
+  JSON.stringify(st) === JSON.stringify([o.deload, o.sleep[i], o.asym, o.focus[i]].concat(o.rules).filter(Boolean)))));
 
 console.log("\n3 - CONTROL");
 const later = runEngine(web.migrated, STEPS, 2 * 86400e3);
