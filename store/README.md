@@ -24,4 +24,4 @@ Drafts for the iPhone app on `claude/native-mobile`, reviewed against source on 
 12. `[OWNER TO FILL: final App Store Connect privacy answers after release-build audit]`
 13. `[OWNER TO FILL: final PrivacyInfo.xcprivacy after required-reason API and SDK audit]`
 
-The account record and data blob have no TTL in `proxy/accountworker.js`. The current phone screens in `mobile/src/app/` do not include the web app's report, research, AI import or share-link screens (`index.html`); the release feature inventory needs checking before publication.
+The account record and data blob have no TTL in `proxy/accountworker.js`. The current phone screens in `mobile/src/app/` do not include the web app's research, AI import or share-link screens (`index.html`); the release feature inventory needs checking before publication.

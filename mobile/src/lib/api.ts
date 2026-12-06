@@ -62,3 +62,30 @@ export function syncSafeState(s: State): State {
   if (out.sync && typeof out.sync === "object") out.sync = Object.assign({}, out.sync as object, { token: "" });
   return out;
 }
+
+/* REPORT A PROBLEM: index.html sendReport(), the same POST /report with the account's
+   Authorization header. The Worker keeps only the fields it names (proxy/accountworker.js)
+   and allows a few an hour. Unlike the web there is no retry queue yet: a report that fails
+   stays in the box for the person to send again. */
+export type ReportWhy = "account" | "offline" | "missing" | "auth" | "rate" | "server";
+export const REPORT_WHY: Record<ReportWhy, string> = {
+  account: "reports are sent from your account, so we can reply. Sign in to an account to send one",
+  offline: "no connection",
+  missing: "the report service did not recognise that address",
+  auth: "your account was not accepted. Check you are signed in",
+  rate: "that is a few reports in an hour. Try again a bit later",
+  server: "the report service is having trouble. Try again later",
+};
+export async function sendReport(c: AccountCredential | null, rec: Record<string, unknown>): Promise<{ ok: boolean; why?: ReportWhy }> {
+  if (!c) return { ok: false, why: "account" };
+  let res: Response;
+  try {
+    res = await call("/report", { method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: authHeader(c) }, body: JSON.stringify(rec) });
+  } catch { return { ok: false, why: "offline" }; }
+  if (res.ok) return { ok: true };
+  if (res.status === 404) return { ok: false, why: "missing" };
+  if (res.status === 401 || res.status === 403) return { ok: false, why: "auth" };
+  if (res.status === 429) return { ok: false, why: "rate" };
+  return { ok: false, why: "server" };
+}

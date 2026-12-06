@@ -12,6 +12,32 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
+## >>> LATEST (6 Dec 2026, ~19:30 UTC) — READ THIS FIRST, then the START HERE section below <<<
+The previous lead ran out of usage mid-task. State of `claude/native-mobile` at this commit:
+* MERGED: L1 Record Book, L2 Today cycle strip / Settings units line / Report a problem, L3 Codex
+  store documents, and L0 finish + grade (finishparity spec). All lanes in the table below are DONE.
+* Lead wiring added after the merges (in this commit): `mobile/src/app/records.tsx` + Stack.Screen
+  "records"; History has a "Records" button and shows "Graded X" per session; Report a problem now
+  sends (lib/api.ts `sendReport`, Settings builds the web's buildReport() fields, max 5 masked
+  errors, phone-only users told they need an account); store/ privacy docs updated for reports;
+  START_HERE.bat checks Expo sign-in before preview and has option 6 "Sign in to Expo" (Expo Go now
+  refuses to open a project unless PC and phone are signed in to a free Expo account; the owner hit
+  this); docs/native/IPHONE-PREVIEW.md step 3 explains it. New tests: `mobile/__tests__/wiring.test.tsx`.
+* VERIFIED: mobile jest 139/139 pass (after the wiring). tsc clean.
+* NOT YET VERIFIED: the full suite `node tests/run.js` on the MERGED tree has not been run. Run it
+  first (background, ~10 min). Known flaky: `redesign5` (History animation timing) fails now and
+  then under load and passes alone; anything else failing is real.
+* NOT YET DONE: START_HERE.bat change was not run on Windows (cannot be from here); browser previews
+  of the new screens (finished, records, cycle strip) for the review center (add R20 in
+  review/data/reviews.js via tools/native/preview.mjs, labelled BROWSER PREVIEW).
+* The OWNER is trying the app on their iPhone (Expo Go) now. Tell them to use launcher option 2 to
+  get this version, then option 6 to sign in to Expo, then 1.
+* NEXT LANES (owner was asked, not yet answered; propose again): L4 accessibility (Sonnet), L5 rest of
+  finish: celebration, end-of-cycle review, askConfirm sheet, plan fields in native sessions (Opus),
+  L6 units switching with backup/undo (Opus), L7 Apple privacy manifest from store/ docs (Sonnet),
+  then L8 design pass (Sonnet). See section 1b for how to run lanes.
+* Codex lanes are run by the owner; write the prompt for them to paste.
+
 ## >>> START HERE: WHAT IS HAPPENING RIGHT NOW (6 Dec 2026, 18:00 UTC) <<<
 
 If the previous agent ran out of usage, you continue as the LEAD (lane L0). Do these in order.

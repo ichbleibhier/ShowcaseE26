@@ -24,7 +24,18 @@ notifications from a server are not available (reminders set on the phone itself
    `START_HERE.bat`, `mobile`, `docs` and more.
    - *Tip:* move this folder somewhere easy, like **Documents**, and keep using it.
 
-### 3. Start the launcher
+### 3. Make a free Expo account and sign in on the iPhone
+Expo Go only opens a project when you are signed in, on the phone and on the PC.
+1. Make a free account at **https://expo.dev/signup** (skip if you have one). It is free;
+   signing up means accepting Expo's terms, which is your decision.
+2. On the iPhone, open **Expo Go** and tap **Sign in**, with that account.
+3. The PC side is done by the launcher: the first time you choose **1**, it offers to sign
+   you in (type **Y**, then your Expo username and password). Option **6** does it any time.
+
+If the iPhone ever shows **"You need to be signed in to Expo Go and Expo CLI"**, run option
+**6**, sign in, then option **1** again.
+
+### 4. Start the launcher
 - Double-click **`START_HERE.bat`**.
   - If Windows shows a blue box saying "Windows protected your PC", click **More info**,
     then **Run anyway**. (This happens because the file was downloaded; it is a plain

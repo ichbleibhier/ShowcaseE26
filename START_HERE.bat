@@ -39,6 +39,7 @@ echo    2   Update to the newest version
 echo    3   Run all the checks
 echo    4   Make a problem report  (saves a file on your Desktop)
 echo    5   Advanced
+echo    6   Sign in to Expo  (once; Expo Go needs a free Expo account)
 echo    0   Quit
 echo   ---------------------------------------------------------------
 set "CHOICE="
@@ -48,6 +49,7 @@ if "%CHOICE%"=="2" goto update
 if "%CHOICE%"=="3" goto checks
 if "%CHOICE%"=="4" goto report
 if "%CHOICE%"=="5" goto advanced
+if "%CHOICE%"=="6" goto expologin
 if "%CHOICE%"=="0" exit /b 0
 goto menu
 
@@ -69,6 +71,19 @@ exit /b 0
 
 :preview
 call :ensure
+REM Expo Go refuses to open a project unless this PC is signed in to an Expo account.
+pushd mobile
+call npx expo whoami >nul 2>nul
+set "WHO=%ERRORLEVEL%"
+popd
+if "%WHO%"=="0" goto previewgo
+echo.
+echo   Expo Go needs this PC signed in to a free Expo account (expo.dev/signup).
+echo   Sign in with the SAME account in the Expo Go app on your iPhone.
+set "OK="
+set /p OK=   Sign in now? Type Y and press Enter (N to try anyway): 
+if /i "%OK%"=="Y" call :dologin
+:previewgo
 echo.
 echo   Is your iPhone on the SAME Wi-Fi as this PC?
 echo     Y = yes (fastest)      N = no, or it did not connect last time
@@ -91,6 +106,21 @@ call npx expo start --go --tunnel
 popd
 pause
 goto menu
+
+:expologin
+call :ensure
+call :dologin
+pause
+goto menu
+
+:dologin
+echo.
+echo   Type your Expo username (or email) and password when asked.
+echo   No account yet? Make a free one at https://expo.dev/signup first.
+pushd mobile
+call npx expo login
+popd
+exit /b 0
 
 :update
 echo.

@@ -2,12 +2,13 @@
    (core.sessVolume / sessSets, parity-tested). No art: History has no pre-rendered clip,
    and its live glass (the X-match look, D-020) is not ported yet. */
 import { FlatList, Text, View } from "react-native";
+import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName, sessSets, sessVolume, type Session } from "@element26/core";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
 import { GlassHero } from "../../ui/glass/GlassHero";
-import { Card, Label } from "../../ui/kit";
+import { Button, Card, Label } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
 
 export default function History() {
@@ -26,12 +27,17 @@ export default function History() {
         {list.length
           ? <GlassHero scene="history" text={String(list.length)} label={`${list.length} ${list.length === 1 ? "session" : "sessions"} logged`}
               top={{ title: "history", right: `${list.length} ${list.length === 1 ? "session" : "sessions"}` }} />
-          : <Text style={[T.hero, { margin: 20 }]} accessibilityRole="header">history.</Text>}</View>}
+          : <Text style={[T.hero, { margin: 20 }]} accessibilityRole="header">history.</Text>}
+        {/* the web's Sessions | Records switch: the Record Book is its own screen here */}
+        <View style={{ paddingHorizontal: 16, marginBottom: 4 }}>
+          <Button testID="open-records" kind="quiet" title="Records" onPress={() => router.push("/records")} />
+        </View></View>}
       ListEmptyComponent={<Card><Text style={T.body}>Nothing logged yet.</Text></Card>}
       renderItem={({ item: s }) => (
         <Card>
           <Label>{s.date}{s.by === "native" ? "  ·  logged on this phone" : ""}</Label>
           <Text style={T.h2}>{s.workoutId ? dayName(state as any, s.workoutId as string) : "Workout"}</Text>
+          {(s as any).quality?.grade ? <Text testID="history-grade" style={T.small}>Graded {(s as any).quality.grade}</Text> : null}
           <Text style={T.small} testID="history-figures">{sessSets(s)} sets · {fmt(sessVolume(s))} {unit} moved</Text>
         </Card>
       )}

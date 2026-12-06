@@ -26,6 +26,7 @@ function Gate() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
         <Stack.Screen name="finished" options={{ presentation: "fullScreenModal" }} />
+        <Stack.Screen name="records" />
       </Stack.Protected>
     </Stack>
   );

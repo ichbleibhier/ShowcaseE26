@@ -2,13 +2,15 @@
    ways out: sign out of this phone, and delete the account itself, inside the app, as
    Apple guideline 5.1.1(v) and Google Play's account-deletion policy require. */
 import { useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, ScrollView, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
 import { GlassHero } from "../../ui/glass/GlassHero";
-import { ReportProblem } from "../../ui/settings/ReportProblem";
+import { ReportProblem, type Sender } from "../../ui/settings/ReportProblem";
+import { REPORT_WHY, sendReport } from "../../lib/api";
+import { clearProblems, problems } from "../../lib/diagnostics";
 import { unitsLine } from "../../ui/settings/units";
 import { Button, Card, Label, Row } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
@@ -23,6 +25,21 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const m = app.meta;
   const ul = unitsLine(app.state, unitsOf(app.state));
+  /* the web's buildReport(): version, system, a few settings, the recent (masked) errors.
+     The web's "I need help" is the service's "other". */
+  const report: Sender = async ({ kind, text }) => {
+    const st: any = app.state;
+    const r = await sendReport(app.cred, {
+      kind: kind === "help" ? "other" : kind, text,
+      app: String(Constants.expoConfig?.version || ""), sw: "native",
+      ua: (Platform.OS + " " + String(Platform.Version)).slice(0, 300), installed: true, tab: "settings",
+      diag: { sessions: (st.sessions || []).length, split: String(st.splitId || ""), units: unitsOf(st),
+        progression: String(st.prefs?.progression || ""), cloud: !!app.cred, platform: Platform.OS },
+      errors: problems().slice(-5).map((p) => ({ msg: p.msg, src: p.where || "", line: 0, stack: "", at: p.at })),
+    });
+    if (r.ok) clearProblems();
+    return { ok: r.ok, why: r.why ? REPORT_WHY[r.why] : undefined };
+  };
   const status = !app.cred ? "Stored on this phone only. Nothing is backed up."
     : m.dirtyAt > m.lastOkAt ? (m.lastError ? "Not synced yet: " + m.lastError : "Changes waiting to sync.")
     : m.lastOkAt ? "Synced " + ago(m.lastOkAt) + "." : "Not synced yet.";
@@ -65,7 +82,7 @@ export default function Settings() {
         <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Change units in the web app for now; it converts every load and keeps an undo." />
         <Text style={[T.small, { marginTop: 6 }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
       </Card>
-      <ReportProblem />
+      <ReportProblem onSend={report} />
       <Card>
         <Label>Leave</Label>
         <Button kind="quiet" title={app.cred ? "Sign out of this phone" : "Erase this phone's data"} onPress={confirmSignOut} />

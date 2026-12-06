@@ -1,7 +1,6 @@
 /* "Report a problem", as the web's Contact support sheet: three kinds, a text box, what goes
-   with it, and a Send button. INERT: the native app has no /report client yet (src/lib/api.ts
-   has none and is not this lane's to change), so Send checks the text and says so, and
-   nothing leaves the phone. Wire `onSend` to the client when it exists. */
+   with it, and a Send button. Settings passes `onSend` (lib/api.ts sendReport, the web's
+   POST /report); without it Send checks the text and nothing leaves the phone. */
 import { useState } from "react";
 import { Text, TextInput } from "react-native";
 import { Button, Card, Label } from "../kit";
@@ -38,7 +37,7 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
         <TextInput testID="report-text" accessibilityLabel={ko.q} placeholder={ko.ph} placeholderTextColor={C.faint}
           multiline value={text} onChangeText={setText}
           style={{ minHeight: 110, marginTop: 6, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card2, color: C.text, fontFamily: FONT, fontSize: 16, textAlignVertical: "top" }} />
-        <Text style={[T.small, { marginTop: 8 }]}>Sent with it: the app version and your Element 26 ID, so a reply can reach you. No workouts, loads or notes are sent.</Text>
+        <Text style={[T.small, { marginTop: 8 }]}>Sent with it: the app version, your phone's system, your units, how many sessions you have logged, your split, any recent error messages, and your Element 26 ID, so a reply can reach you. No workouts, loads or notes are sent.</Text>
         <Button testID="report-send" title="Send to support" onPress={send} />
         <Button kind="quiet" title="Cancel" onPress={() => { setOpen(false); setMsg(""); }} />
         {msg ? <Text style={[T.small, { marginTop: 6 }]} testID="report-msg" accessibilityLiveRegion="polite">{msg}</Text> : null}
