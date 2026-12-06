@@ -129,8 +129,8 @@ const pressFinish = async p=>{ await logSet(p); await p.getByTestId('finish').sc
 /* one workout left in the cycle (Push A is today), so finishing it completes the cycle */
 const FX_CYCLE = (()=>{ const f = clone(FX), last = clone(f.sessions[f.sessions.length - 1]);   // the app works the cycle out from the sessions
   Object.assign(last, {id: 'preview-legsb', workoutId: 'legsB', date: '2026-11-17', startedAt: last.startedAt + 864e5, finishedAt: last.finishedAt ? last.finishedAt + 864e5 : last.finishedAt});
-  f.sessions.push(last); f.cycleDone = [0, 1, 2, 3, 5]; f.pointer = 4; return f; })();
-await shot('r21-cele-workout', {...MOTION, before: async p=>{ await pressFinish(p); await p.waitForTimeout(1500); }});
+  f.sessions.push(last); f.cycleDone = [0, 1, 2, 3, 5]; f.pointer = 4; f.prefs.restMode = 'floating'; return f; })();
+await shot('r21-cele-workout', {...MOTION, before: async p=>{ await pressFinish(p); await p.waitForTimeout(2000); }});
 await shot('r21-cele-cycle', {...MOTION, fx: FX_CYCLE, before: async p=>{ await pressFinish(p); await p.waitForTimeout(2600); }});
 await shot('r21-cycle-finished-card', {...MOTION, fx: FX_CYCLE, before: async p=>{ await pressFinish(p); await p.waitForTimeout(800); await p.getByTestId('celebrate-tap').click(); await p.waitForTimeout(1500); }});
 const toReview = async p=>{ await pressFinish(p); await p.waitForTimeout(800); await p.getByTestId('celebrate-tap').click(); await p.waitForTimeout(1200);
@@ -144,11 +144,6 @@ await shot('r21-review-last', {...MOTION, fx: FX_CYCLE, before: async p=>{ await
 /* Reduce Motion: the web's plain review, no celebration */
 await shot('r21-review-plain', {fx: FX_CYCLE, before: async p=>{ await pressFinish(p); await p.waitForTimeout(1500);
   await p.getByTestId('finished-done').scrollIntoViewIfNeeded(); await p.getByTestId('finished-done').click(); await p.waitForTimeout(1500); }});
-/* the yes/no sheet: asked after the celebration when a load looks far too high */
-await shot('r21-ask', {before: async p=>{ await p.getByTestId('start').click(); await p.waitForTimeout(1200);
-  for(let e = 0; e < 3; e++){ const w = p.getByTestId(`w-${e}-0`); if(!(await w.count())) break;
-    await w.fill('2000'); await p.getByTestId(`r-${e}-0`).fill('8'); await p.getByTestId(`p-${e}-0`).fill('8'); await p.getByTestId(`d-${e}-0`).click(); await p.waitForTimeout(300); }
-  await p.getByTestId('finish').scrollIntoViewIfNeeded(); await p.getByTestId('finish').click(); await p.waitForTimeout(1800); }});
 /* Research: papers made up here, served in place of the live service */
 const PAPERS = [
   ['p1', 'meta', ['hypertrophy', 'programming'], 'Training close to failure builds about as much muscle as stopping a few reps short', 'Example Journal of Strength Science', 3],
@@ -180,8 +175,9 @@ await shot('r21-settings-units', {fx: sw.state, local: {'e26.preview.e26.unitBac
 await shot('r21-settings-units-before', {before: async p=>{ await tab('Settings')(p); await scrollTo('units-line')(p); }});
 /* Welcome: Create, with the account service answered here. The ID and key are made up. */
 await shot('r21-welcome-made', {state: false, setup: async p=>{
-  await p.route(/element26-accounts/, r=> r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'},
-    body: JSON.stringify({id: 'E26-TEST-0000', key: 'made-up-key-for-preview-only', name: ''})}));
+  await p.route(/element26-accounts.*\/data/, r=> r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}, body: JSON.stringify({savedAt: 0, data: null})}));
+  await p.route(/element26-accounts.*\/account$/, r=> r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'},
+    body: JSON.stringify({id: 'E26-TEST-0000', key: '0123456789abcdef0123456789abcdef', name: ''})}));
 }, before: async p=>{ await p.getByText('Create an account', {exact: true}).first().click(); await p.waitForTimeout(500);
   await p.getByText('Create', {exact: true}).first().click(); await p.waitForTimeout(1500); }});
 await shot('r21-history-set', {before: async p=>{ await finish(p); await p.getByText('Done', {exact: true}).first().click().catch(()=>{}); await p.waitForTimeout(800); await tab('History')(p); }});
