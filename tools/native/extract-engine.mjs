@@ -17,6 +17,16 @@
      stops with the call path that got there, instead of writing an engine that breaks on
      the phone. The fix is a new CUT or a smaller ROOT, chosen by a person.
 
+   One more thing the host supplies: THE CLOCK. Every Date.now() and new Date() in the
+   copied code (weeks since the plan started, today's day key, a stamp on an undo) asks
+   the host's clock, createEngine(host, {nowMs}) or engine.setClock(nowMs), so the phone
+   and the parity specs decide what "now" is and the answer is repeatable. It is not one
+   of the host's cut functions: hosts that answer every name (the parity specs' proxies)
+   must not become clocks by accident. Without a clock the engine reads the device clock,
+   which is what the web app does on the same device. new Date(x) with an argument and the
+   rest of Date are untouched. The local day follows the runtime's own time zone, as the
+   web's todayStr() does.
+
    Run: node tools/native/extract-engine.mjs        (writes the file)
         node tools/native/extract-engine.mjs --check (exit 1 if the file is stale) */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -52,6 +62,12 @@ export const ROOTS = [
   "applyProgression",
   // the end-of-cycle review's words: loads, dates, hours, niggles, as the web writes them
   "fmtLoad", "fmtDateShort", "fmtHours", "hurtDays", "hurtAreaName", "aiTrim", "tracksWeight",
+  // E0 family 1, session rules: a row's plan and each set's target, left/right pairs (and
+  // turning plain sets into pairs afterwards), swaps, supersets, the plan's order, the
+  // session the editor opens
+  "planEntry", "setPrescription", "entryPerSide", "pairSidesOf", "pairsConvertDue",
+  "convertPairsPlan", "applyPairsPlan", "undoPairsPlan", "applySwap", "supersetInfo",
+  "supersetPair", "supersetRounds", "planSnapOf", "planOrderFix", "sessionForEditor",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
@@ -156,6 +172,7 @@ export function generate(html){
     const [x, from] = queue.shift();
     if(via.has(x)) continue;
     if(!top.has(x)) throw new Error("index.html has no top-level " + x + (from ? " (needed by " + from + ")" : ""));
+    if(x === "Date") throw new Error("index.html declares a top-level Date; the engine's clock port would shadow it");
     via.set(x, from);
     if(x in CUTS || x === "S") continue;
     for(const r of top.get(x).refs) queue.push([r, x]);
@@ -183,7 +200,18 @@ export function generate(html){
     "   index.html and run the generator. " + via.size + " names, " + lines + " lines of the web app's code. */",
     "/* eslint-disable */",
     "export const ENGINE_ROOTS = " + JSON.stringify(ROOTS) + ";",
-    "export function createEngine(host = {}){",
+    "/* The engine's Date: the real one, except that \"now\" is the host's clock when it gave one. */",
+    "function hostClock(clock){",
+    "  const now = ()=> (typeof clock.nowMs === \"function\" ? clock.nowMs() : globalThis.Date.now());",
+    "  return new Proxy(globalThis.Date, {",
+    "    construct(_, args){ const D = globalThis.Date; return args.length ? new D(...args) : new D(now()); },",
+    "    apply(){ return new globalThis.Date(now()).toString(); },",
+    "    get(t, k){ const D = globalThis.Date; if(k === \"now\") return now; if(k === \"prototype\") return t.prototype; const v = Reflect.get(D, k); return typeof v === \"function\" ? v.bind(D) : v; },",
+    "  });",
+    "}",
+    "export function createEngine(host = {}, clock = {}){",
+    "  clock = {nowMs: clock && clock.nowMs};",
+    "  const Date = hostClock(clock);   // the host's clock, see the generator",
     "  const cut = (name)=> (...args)=> (typeof host[name] === \"function\" ? host[name](...args) : undefined);",
     ...cuts.map((c)=> "  const " + c + " = " + (CUT_DEFAULTS[c]
       ? "(...args)=> (typeof host." + c + " === \"function\" ? host." + c + "(...args) : " + CUT_DEFAULTS[c] + ");"
@@ -192,6 +220,7 @@ export function generate(html){
     "  return {",
     "    setState(state){ S = state; USER_ALIASES = S.exAliases; invalidateTableOrigin(); applySplit(); },",
     "    getState(){ return S; },",
+    "    setClock(nowMs){ clock.nowMs = typeof nowMs === \"function\" ? nowMs : null; },",
     "    " + ROOTS.join(", "),
     "  };",
     "}",

@@ -30,12 +30,32 @@ export interface EngineHost {
   /* the web shows a held end-of-cycle review here; without it the review stays pending */
   flushHeldCycleReview?: () => boolean;
 }
+type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+/* THE ENGINE'S CLOCK. Every "now" the copied code reads (Date.now(), new Date()) comes from
+   nowMs when it is given: weeks into the plan, today's day key, the stamp on an undo. Pass
+   it at creation or change it with engine.setClock(); without one the engine reads the
+   device clock, as the web app does. The local day is the runtime's own time zone. */
+export interface EngineClock {
+  nowMs?: (() => number) | null;
+}
+/* index.html convertPairsPlan(): plain sets read as left/right pairs, "alt" (each row was
+   one side, taken in turn) or "both" (each row was both sides). */
+export interface PairsPlan {
+  mode: "alt" | "both";
+  startSide: "L" | "R";
+  wasSets: number;
+  nowSets: number;
+  pairs: Any[];
+  notes: Any[];
+  [k: string]: Any;
+}
 /* Return shapes are the web app's own; they are documented where each function lives in
    index.html, and kept loose here so a change there is not a compile error here first. */
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export interface Engine {
   setState(state: State): void;
   getState(): State;
+  /* the clock for every later call (null: the device clock) */
+  setClock(nowMs: (() => number) | null): void;
   todaysWorkoutId(): string | undefined;
   cycleSlots(): Any;
   cycleProgress(): Any;
@@ -94,6 +114,44 @@ export interface Engine {
   hurtAreaName(where: string): string;
   aiTrim(s: string, n?: number): string;
   tracksWeight(): boolean;
+
+  /* ---- E0 family 1: session rules (tests/specs/sessionparity.mjs) ---- */
+  /* One row of a session built from a plan slot, every prescription frozen (index.html
+     planEntry; activeEntriesFor calls it per slot). side: the session's opening side. */
+  planEntry(slot: Any, isFinisher: boolean, wi: number, chosenList: Any[], side: string): Any;
+  /* What set si of a row asks for: {reps, rpe, match, why, tech, ...} (the set's own
+     target, a wave's week, a percentage, a rebuild's restart). Reads the plan and history. */
+  setPrescription(entry: Entry, setIndex: number): Any;
+  /* Is this row logged left and right (a one-limb movement)? */
+  entryPerSide(entry: Entry): boolean;
+  /* The sides set si holds, in the order they are done: [], ["L"], ["R"], ["L","R"], ["R","L"]. */
+  pairSidesOf(entry: Entry, setIndex: number): ("L" | "R")[];
+  /* Should the session editor offer to turn this row's plain sets into pairs? */
+  pairsConvertDue(entry: Entry, session: Session): boolean;
+  /* Both readings of plain sets as pairs, before either is chosen (nothing is written). */
+  convertPairsPlan(entry: Entry, mode: "alt" | "both", startSide: "L" | "R"): PairsPlan;
+  /* Write a reading into the row (mutates entry; keeps the old sets in entry.preConvert,
+     stamped with the clock, for undoPairsPlan). */
+  applyPairsPlan(entry: Entry, plan: PairsPlan): boolean;
+  undoPairsPlan(entry: Entry): boolean;
+  /* Swap row ei of S.active for another movement. Logged sets stay with the old movement
+     and the rest move to a new row after it (then S.active.focusIdx points at it); a half
+     of a superset with logged sets, or a row with every set logged, is refused (false,
+     with the web's words through the toast cut). Mutates S.active. */
+  applySwap(entryIndex: number, newName: string, cue?: string | null, why?: string | null): boolean;
+  supersetInfo(entries: Entry[], index: number): { role: "first" | "second"; partner: string | null } | null;
+  /* the two rows of a superset as indices, or null */
+  supersetPair(entries: Entry[], index: number): { a: number; b: number } | null;
+  /* rounds of the superset starting at row i (the longer of the two) */
+  supersetRounds(session: { entries: Entry[] }, index: number): number;
+  /* The plan's rows for comparing a session against: planSnapOf(planSlotList(workoutId)). */
+  planSnapOf(slots: Any[]): Any[];
+  /* Put a live session's rows in the plan's order and repair superset pairs (mutates the
+     session, its focusIdx and restTimer.e; appends {k:"edit"|"order",...} to news).
+     true when anything moved. */
+  planOrderFix(session: Any, planRows: Any[], news: Any[], catchUp?: boolean): boolean;
+  /* The stored session the web's editor opens (the same object, edited in place), or null. */
+  sessionForEditor(id: string): Session | null;
 }
 export const ENGINE_ROOTS: readonly string[] = ROOTS;
-export function createEngine(host: EngineHost = {}): Engine { return create(host); }
+export function createEngine(host: EngineHost = {}, clock: EngineClock = {}): Engine { return create(host, clock); }
