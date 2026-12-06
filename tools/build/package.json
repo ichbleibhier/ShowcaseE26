@@ -1,0 +1,8 @@
+{
+  "name": "e26-build",
+  "private": true,
+  "description": "Builds the compact published copy of Element 26 into dist/ (review R07). Source files are never changed.",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.24.2" }
+}

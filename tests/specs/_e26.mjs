@@ -18,7 +18,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(here, "..", "..");
 
 /* The app under test, as a file:// URL. Specs pass this straight to page.goto(). */
-export const APP_URL = "file://" + path.join(REPO, "index.html");
+/* E26_APP_ROOT=dist drives the published copy built by tools/build (review R07) instead of
+   the source; specs that read the source still read the source. */
+export const APP_URL = "file://" + path.join(process.env.E26_APP_ROOT ? path.resolve(REPO, process.env.E26_APP_ROOT) : REPO, "index.html");
 export const fileUrl = rel=> "file://" + path.join(REPO, rel);
 /* And as a path, for the specs that read the source rather than drive it. */
 export const appFile = rel=> path.join(REPO, rel);

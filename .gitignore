@@ -15,3 +15,7 @@ ad-kit/ad-kit.zip
 design/directions/shots/[abc]-*.png
 review/feedback/
 .review-latest/
+
+# the publish step (tools/build) writes here; never committed
+dist/
+tools/build/node_modules/
