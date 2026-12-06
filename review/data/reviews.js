@@ -193,5 +193,22 @@ window.E26_REVIEWS = [
   ],
   recommend:"A",
   recommendation:"<b>A</b>, if the second picture now looks good enough to you. The live shapes are the part people play with. If only film quality will do, B is the honest way to get it."
+},
+{
+  id:"R13", num:"13", area:"Body", kind:"layout", beginner:"high",
+  title:"Body, summary first (your choice in review 8)",
+  what:"You chose <b>A — Summary first</b> for the Body tab. It's built: the page now opens on <b>the verdict, the muscle map and at most three 'things to know'</b>, then one <b>See all details</b> button with everything else, in the same order as before. Nothing is removed.",
+  problem:"• The page is about <b>2,500px tall instead of 8,500px</b> (first picture: before on the left, after on the right, same scale).<br>• <b>Things to know</b> picks, in this order: an open niggle (it changes today's training), reminders waiting (weigh-in due, sore muscles, today's notes), this cycle's working sets, your trend, where you are in the cycle. At most three.<br>• Tapping one opens the details and jumps to that part.<br>• The old full page stays one switch away until you approve this one.",
+  shots:[
+    {label:"Length", src:"shots/R13-length.webp", caption:"Before (left) · after (right), the whole page at the same scale", wide:true},
+    {label:"After", src:"shots/R13-after.webp", caption:"The new Body tab"}
+  ],
+  options:[
+    {key:"A", title:"Approve", desc:"Keep summary first; the old full page is removed later.", pros:["Clear in one screen for beginners", "Everything is one tap away"], cons:[]},
+    {key:"B", title:"Change the three things to know", desc:"Say in the box which three you'd rather see first.", pros:[], cons:[]},
+    {key:"C", title:"Go back to the full page", desc:"", pros:["Everything visible without a tap"], cons:["Long for a beginner"]}
+  ],
+  recommend:"A",
+  recommendation:"<b>A</b>. It's what you asked for in review 8, and nothing is lost behind the button."
 }
 ];

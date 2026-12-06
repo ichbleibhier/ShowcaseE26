@@ -30,12 +30,19 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
     `E26_APP_ROOT=dist node tests/run.js` drives the built copy. NOT wired to deployment — that
     is a production change needing owner approval. See `docs/PUBLISHING.md`.
     (A full-suite run against dist was started; check/redo it.)
-* Next, in order: **R08 Body summary-first** (verdict, muscle map, at most three "things to know"
-  cards, everything else behind "See all details"; build as before/after for review, don't delete
-  the old layout until approved) → **R05 unit conversion** (each session stores the unit it was
-  logged in; display converts to the current unit; automatic backup + undo before any data change;
-  never rewrite stored numbers silently; must not change what existing metrics mean) → wait for R12
-  answer → Task #12 A+C screens (5 tabs, prism rim).
+* **R05 unit conversion: BUILT** — `convertLoads`/`switchUnitsConverting`/`undoUnitSwitch` in
+  index.html (after `inKg()`); spec `unitconvert`; `gympref` updated to assert "convert".
+  Follow-ups: offer the standard equipment set after a switch; a sync/merge guard using
+  `session.unit`. See `docs/UNIT-CONVERSION.md`.
+* **R08 Body summary-first: BUILT** — `bodySectionOrder()` cuts the page after the map, adds
+  "Things to know" (max 3, `bodyKnowRows`) and a `<details data-body-all>` "See all details".
+  New section slot "notices". `window.E26_BODY_FULL = true` draws the old page. Spec
+  `bodysummary`. **Test harness change:** `tests/specs/_e26.mjs` wraps `chromium.launch` so every
+  page starts with `window.E26_BODY_OPEN = true` (details open) — the many Body content specs
+  read text that would otherwise be hidden. Owner review: **R13**.
+* Waiting on the owner: R12 (glass quality) and R13 (Body summary).
+* Next: Task #12 A+C screens (5 tabs, prism rim), starting with Today — but Today's hero stays
+  the original X (D-017). Then the follow-ups above. Run the FULL suite before any merge request.
 
 ## 0. Rules from the owner (non-negotiable)
 

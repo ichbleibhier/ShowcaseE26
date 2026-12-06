@@ -101,5 +101,21 @@ async function loadPlaywright(){
     + "E26_PLAYWRIGHT to its entry point. Tried: " + tries.join(", "));
 }
 const pw = await loadPlaywright();
-export const chromium = pw.chromium;
+/* BODY'S "SEE ALL DETAILS" STARTS OPEN UNDER TEST (R08, summary first). Dozens of specs
+   check what the Body tab SAYS (a deload card, a flag, a parked fix) by reading its text, and
+   a closed <details> has no visible text. Those checks are still the point, so every page
+   starts with the details open, as somebody who tapped "See all details" sees them. The
+   summary itself, with the details closed, is held by bodysummary.mjs, which sets
+   window.E26_BODY_OPEN = false in its own init script (that runs after this one). */
+const BODY_OPEN = ()=>{ if(window.E26_BODY_OPEN === undefined) window.E26_BODY_OPEN = true; };
+function withBodyOpen(b){
+  const np = b.newPage.bind(b), nc = b.newContext.bind(b);
+  b.newContext = async (...a)=>{ const c = await nc(...a); await c.addInitScript(BODY_OPEN); return c; };
+  b.newPage = async (...a)=>{ const p = await np(...a); await p.addInitScript(BODY_OPEN); return p; };
+  return b;
+}
+export const chromium = new Proxy(pw.chromium, {get(t, k){
+  if(k === 'launch') return async (...a)=> withBodyOpen(await t.launch(...a));
+  const v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
+}});
 export default pw;

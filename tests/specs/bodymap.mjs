@@ -81,11 +81,13 @@ console.log("2 - THE FIGURE IS ABOVE THE NUMBERS, NOT UNDER THEM");
     const top = el=> el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : -1;
     return {fig: top(svg), tiles: top(tiles), total: Math.round(app.scrollHeight),
       w: svg ? Math.round(svg.getBoundingClientRect().width) : 0,
-      order: BODY_SECTIONS.slice(0, 3)};
+      order: BODY_SECTIONS.slice(0, 2), mapBeforeTiles: BODY_SECTIONS.indexOf("map") < BODY_SECTIONS.indexOf("tiles")};
   });
   ck("the map comes before the tiles", r.fig < r.tiles, r.fig + " vs " + r.tiles);
   ck("and it is in the first screen", r.fig < 844, String(r.fig));
-  ck("the order says so too", r.order.join(",") === "verdict,map,tiles", r.order.join(","));
+  /* "notices" now has its own slot after the map (R08 summary-first puts it behind "See all
+     details"); what this asserts is unchanged: the verdict, then the figure, before the numbers. */
+  ck("the order says so too", r.order.join(",") === "verdict,map" && r.mapBeforeTiles, r.order.join(","));
   ck("the figure is wider than half a phone", r.w >= 150, String(r.w));
 }
 

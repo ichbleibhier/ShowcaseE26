@@ -7099,6 +7099,16 @@ body.move-open nav{display:none}
 .nb-fact i{font-style:normal}
 .nb-fact:focus-visible{outline-offset:-3px}
 [data-body-target]{scroll-margin-top:16px}
+/* SUMMARY FIRST (owner, review R08 A): the verdict, the figure, at most three things to know,
+   then one door to everything else. */
+.nb-know-k{margin:18px 4px 8px;font:600 13px var(--e26-font);letter-spacing:.02em;color:var(--e26-ink-2)}
+.nb-all{margin-top:14px}
+.nb-all > summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  border:1px solid var(--e26-card-line);border-radius:24px;font:600 15px var(--e26-font);color:var(--e26-ink);cursor:pointer}
+.nb-all > summary::-webkit-details-marker{display:none}
+.nb-all[open] > summary{margin-bottom:14px}
+.nb-all > summary i{font-style:normal;transition:transform var(--t-fast) ease}
+.nb-all[open] > summary i{transform:rotate(90deg)}
 
 /* PUT DOWN FOR NOW. The same row, deliberately quieter than the live ones: no severity
    dot, dimmed text and a dashed edge, so the list of things you have set aside cannot be
@@ -43089,9 +43099,29 @@ function SECM(k){ return "<!--SEC:" + k + "-->"; }
    under the picture rather than as the picture. Nothing is removed and nothing is
    hidden — the page is in the order somebody actually reads it. */
 const BODY_SECTIONS = [
-  "verdict", "map", "tiles", "weak", "cycle", "trend", "load", "priority",
+  "verdict", "map", "notices", "tiles", "weak", "cycle", "trend", "load", "priority",
   "niggles", "you", "flags", "sides", "notes", "patterns"
 ];
+/* SUMMARY FIRST (owner, review R08 A). The page opens on the verdict, the figure and at most
+   three things to know; everything else, in the order above, sits behind "See all details".
+   Nothing is removed. window.E26_BODY_FULL = true draws the whole page as before (kept for the
+   before/after review until the owner approves the new one). */
+const BODY_SUMMARY_KEEP = ["verdict", "map"];
+let BODY_ALL_OPEN = window.E26_BODY_OPEN === true;     // the test harness opens it (tests/specs/_e26.mjs)
+function bodySummaryOn(){ return window.E26_BODY_FULL !== true; }
+/* The three things to know: an open niggle first (it changes what you should do today), then
+   this week's load, the bodyweight or effort trend, and where you are in the cycle. */
+function bodyKnowRows(rows, notices){
+  const pick = [];
+  const by = s=> rows.find(r=> r.section === s || r.label === s);
+  const nig = by("niggles");
+  if(nig && !/^None/.test(nig.value)) pick.push(nig);
+  /* the prompts that came off Today (a weigh-in due, a sore muscle, the notes for today) */
+  const n = notices ? parseInt((notices.match(/data-n="(\d+)"/) || [])[1], 10) || 0 : 0;
+  if(n) pick.push({label: "reminders", section: "notices", value: n + " waiting"});
+  ["load", "trend", "cycle"].forEach(k=>{ const r = by(k); if(r && pick.length < 3 && pick.indexOf(r) < 0) pick.push(r); });
+  return pick.slice(0, 3);
+}
 function bodySectionOrder(h, facts){
   const at = h.indexOf("<!--SEC:");
   if(at < 0) return h;
@@ -43111,7 +43141,8 @@ function bodySectionOrder(h, facts){
   BODY_SECTIONS.forEach(k=>{
     if(parts[k] != null){
       const fact = rows.find(row=> row.section === k);
-      out += fact ? `<div data-body-target="${k}">${parts[k]}</div>` : parts[k];
+      out += fact || (k === "notices" && bodySummaryOn() && parts[k].trim())
+        ? `<div data-body-target="${k}">${parts[k]}</div>` : parts[k];
       used[k] = 1;
     }
     if(k === "weak" && rows.length){
@@ -43122,7 +43153,18 @@ function bodySectionOrder(h, facts){
     }
   });
   order.forEach(k=>{ if(!used[k]) out += parts[k]; });
-  return head + out;
+  if(!bodySummaryOn()) return head + out;
+  /* Summary first: cut the assembled page after the map and put the rest behind one door. */
+  const mapAt = out.indexOf(parts.map != null ? parts.map : "\u0000");
+  const cut = parts.map != null && mapAt > -1 ? mapAt + parts.map.length : -1;
+  if(cut < 0) return head + out;
+  const know = bodyKnowRows(rows, parts.notices);
+  const knowHTML = know.length ? `<div class="nb-know-k">Things to know</div><div class="nb-facts" aria-label="Things to know">${
+    know.map(row=> `<button type="button" class="nb-fact" data-body-fact="${row.section}">
+      <b>${esc(row.label)}</b><span>${esc(row.value)}</span><i aria-hidden="true">›</i></button>`).join("")}</div>` : "";
+  return head + out.slice(0, cut) + knowHTML
+    + `<details class="nb-all" data-body-all${BODY_ALL_OPEN ? " open" : ""}><summary>See all details <i aria-hidden="true">›</i></summary>`
+    + out.slice(cut) + `</details>`;
 }
 function viewBody(){
   /* The same week the Program header states, for the same reason: what this screen says
@@ -43159,7 +43201,7 @@ function bodyNoticesHTML(){
   try{ notes = wid ? todayNotes(wid) : []; }catch(e){}
   const stack = notes.length ? noteStackHTML(notes) : "";
   if(!parts.length && !stack) return "";
-  return `<div class="dg-extra" data-body-notices>${parts.join("")}${stack}</div>`;
+  return `<div class="dg-extra" data-body-notices data-n="${parts.length + (stack ? notes.length : 0)}">${parts.join("")}${stack}</div>`;
 }
 function viewBodyBody(){
   const LIVE = liveStripHTML();
@@ -43262,6 +43304,7 @@ function viewBodyBody(){
      caught: this tab's whole argument is that you see the body first and read the
      numbers after. A prompt is worth reaching; it is not worth the thing people open
      the tab for. */
+  h += SECM("notices");
   h += bodyNoticesHTML();
   h += SECM("tiles");
   h += `<div class="nb-tiles" aria-label="Training numbers">${bodyTiles(A).map(x=>`
@@ -54783,7 +54826,11 @@ function bind(){
     BODY_FOCUS = g; BODY_EXPAND = (GROUP_REGIONS[g]||[]).length > 1;
     openMuscleDetail(r.dataset.mrow);
   });
+  document.querySelectorAll("[data-body-all]").forEach(d=> d.ontoggle=()=>{ BODY_ALL_OPEN = d.open; });
   document.querySelectorAll("[data-body-fact]").forEach(button=> button.onclick=()=>{
+    /* a thing to know lives behind "See all details": open it before jumping there */
+    const all = document.querySelector("[data-body-all]");
+    if(all && !all.open){ all.open = true; BODY_ALL_OPEN = true; }
     const target = [...document.querySelectorAll("[data-body-target]")]
       .find(row=> row.dataset.bodyTarget === button.dataset.bodyFact);
     if(target){
