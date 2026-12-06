@@ -1,8 +1,8 @@
 /* SETTINGS. The account (ID shown, key behind a tap), sync status and Sync now, and the two
    ways out: sign out of this phone, and delete the account itself, inside the app, as
    Apple guideline 5.1.1(v) and Google Play's account-deletion policy require. */
-import { useState } from "react";
-import { Alert, Platform, ScrollView, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
@@ -14,7 +14,8 @@ import { clearProblems, problems } from "../../lib/diagnostics";
 import { unitsLine } from "../../ui/settings/units";
 import { UnitSwitch } from "../../ui/settings/UnitSwitch";
 import { Button, Card, Label, Row } from "../../ui/kit";
-import { C, T } from "../../ui/theme";
+import { C, FONT, T } from "../../ui/theme";
+import { announce, useFocusNow } from "../../ui/a11y";
 
 const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just now" : d < 3600e3 ? Math.round(d / 60e3) + " min ago" : d < 864e5 ? Math.round(d / 3600e3) + "h ago" : Math.round(d / 864e5) + " days ago"; };
 
@@ -25,6 +26,15 @@ export default function Settings() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const m = app.meta;
+  const { ref: msgRef, focus: focusMsg } = useFocusNow();
+  /* a result is said once, when it appears: "Synced." / a failure (focused) / a deletion error */
+  const said = useRef("");
+  useEffect(() => {
+    if (!msg || msg === said.current) return;
+    said.current = msg;
+    announce(msg, { queue: true, priority: "high" });
+    if (msg !== "Synced.") focusMsg();
+  }, [msg]); // eslint-disable-line react-hooks/exhaustive-deps
   const ul = unitsLine(app.state, unitsOf(app.state));
   /* the web's buildReport(): version, system, a few settings, the recent (masked) errors.
      The web's "I need help" is the service's "other". */
@@ -65,18 +75,25 @@ export default function Settings() {
         <Label>Account</Label>
         {app.cred ? (<>
           <Row left="ID" right={app.cred.id} />
-          <Row left="Recovery key" right={showKey ? app.cred.key : "••••••••"} />
-          <Button kind="quiet" title={showKey ? "Hide key" : "Show key"} onPress={() => setShowKey(!showKey)} />
+          <Row left="Recovery key" right={showKey ? app.cred.key : "••••••••"}
+            label={showKey ? `Recovery key, shown: ${app.cred.key.split("").join(" ")}` : "Recovery key, hidden"} />
+          <Pressable testID="key-toggle" accessibilityRole="button" accessibilityLabel={showKey ? "Hide key" : "Show key"}
+            accessibilityHint="Showing the key puts it on screen where others could see it." accessibilityState={{ expanded: showKey }}
+            onPress={() => { const v = !showKey; setShowKey(v); announce(v ? "Recovery key shown on screen" : "Recovery key hidden", { queue: true }); }}
+            style={{ minHeight: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", paddingHorizontal: 22, marginVertical: 6,
+              backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line }}>
+            <Text style={{ fontFamily: FONT, fontSize: 17, fontWeight: "700", color: C.text }}>{showKey ? "Hide key" : "Show key"}</Text>
+          </Pressable>
           <Text style={T.small}>Your ID and key are the only way into your account. There is no email reset: keep them somewhere safe.</Text>
         </>) : <Text style={T.body}>No account. This phone's data is not backed up.</Text>}
       </Card>
       <Card>
         <Label>Sync</Label>
-        <Text style={T.body} testID="sync-status">{status}</Text>
+        <Text style={T.body} testID="sync-status" accessibilityLabel={"Sync status. " + status}>{status}</Text>
         {app.cred ? <Button kind="quiet" title={busy ? "Syncing…" : "Sync now"} disabled={busy} onPress={async () => {
           setBusy(true); const r = await app.syncNow(); setMsg(r.ok ? "Synced." : r.why); setBusy(false);
         }} /> : null}
-        {msg ? <Text style={[T.small, { marginTop: 6 }]}>{msg}</Text> : null}
+        {msg ? <Text ref={msgRef} accessible accessibilityRole={msg === "Synced." ? undefined : "alert"} style={[T.small, { marginTop: 6 }]}>{msg}</Text> : null}
       </Card>
       <Card>
         <Label>Training</Label>

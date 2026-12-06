@@ -13,7 +13,7 @@
    (askConfirm, lib/workout.ts settle). After it, when the workout closed the cycle (or a
    held review was released), the end-of-cycle review (app/cycle-review.tsx), as the web
    opens it after its score card. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,6 +24,7 @@ import { celeContent, type CeleContent } from "../ui/finish/celebration";
 import { useApp } from "../state/AppState";
 import { Button, Card, Label } from "../ui/kit";
 import { C, FONT, T } from "../ui/theme";
+import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -59,13 +60,16 @@ export function celebrationFor(state: Any, s: Any, cycle: boolean): CeleContent 
 /* THE WEB'S YES/NO SHEET (index.html askConfirm): a title, the reason, two answers.
    Tapping outside it is "no", as on the web. */
 export function AskSheet({ title, body, yes, no, onAnswer }: { title: string; body: string; yes: string; no: string; onAnswer: (ok: boolean) => void }) {
+  /* the question is read first when the sheet opens */
+  const head = useRef<any>(null);
+  useEffect(() => focusElement(head.current, 250), []);
   return (
     <Modal transparent animationType="slide" visible onRequestClose={() => onAnswer(false)}>
       <Pressable testID="ask-bg" style={{ flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" }} onPress={() => onAnswer(false)}
-        accessibilityLabel={no}>
+        accessible={false} importantForAccessibility="no">
         <Pressable testID="ask-sheet" onPress={() => {}} style={{ backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 36 }}
           accessibilityViewIsModal>
-          <Text testID="ask-title" style={[T.h2, { marginBottom: 8 }]} accessibilityRole="header">{title}</Text>
+          <Text testID="ask-title" ref={head} style={[T.h2, { marginBottom: 8 }]} accessibilityRole="header">{title}</Text>
           {body ? <Text testID="ask-body" style={[T.body, { marginBottom: 18 }]}>{body}</Text> : null}
           <Button testID="ask-yes" title={yes} onPress={() => onAnswer(true)} />
           <Button testID="ask-no" kind="quiet" title={no} onPress={() => onAnswer(false)} />
@@ -80,6 +84,7 @@ export default function Finished() {
   const app = useApp();
   const { state } = app;
   const insets = useSafeAreaInsets();
+  const large = useLargeText();
   const s = (state.sessions || []).find((x) => x.id === id) as Any;
   /* only straight after Finish, once */
   const fresh = !!(app.news && app.news.id === id);
@@ -119,8 +124,8 @@ export default function Finished() {
         accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}>
         <Text style={T.label}>workout done</Text>
         {q ? <>
-          <Text testID="grade" style={{ fontFamily: FONT, fontSize: 120, fontWeight: "700", letterSpacing: -6, color: C.text, lineHeight: 118 }}>{q.grade}</Text>
-          <Text testID="score" style={T.small}>{q.total} of {q.max} points</Text>
+          <Text testID="grade" maxFontSizeMultiplier={1.3} style={{ fontFamily: FONT, fontSize: 120, fontWeight: "700", letterSpacing: large ? 0 : -6, color: C.text, lineHeight: large ? 150 : 118 }}>{q.grade}</Text>
+          <Text testID="score" style={[T.small, { marginTop: large ? 6 : 0 }]}>{q.total} of {q.max} points</Text>
         </> : <Text style={T.h2}>Saved.</Text>}
       </View>
 
@@ -155,7 +160,8 @@ export default function Finished() {
         <Card>
           <Label>next time</Label>
           {prog.map((p, i) => (
-            <View key={i} testID={`next-${i}`} style={{ paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+            <View key={i} testID={`next-${i}`} style={{ paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}
+              accessible accessibilityLabel={joinLabel([p.name, p.msg, p.auto && "Written into your plan"], ". ")}>
               <Text style={T.body}>{p.name}</Text>
               <Text style={[T.small, p.kind === "up" ? { color: C.ok } : null]}>{p.msg}</Text>
               {p.auto ? <Text testID={`next-auto-${i}`} style={[T.small, { color: C.ok }]}>Written into your plan.</Text> : null}
@@ -167,7 +173,7 @@ export default function Finished() {
       {cuts.length ? (
         <Card>
           <Label>loads taken down</Label>
-          {cuts.map((c, i) => <Text key={i} style={[T.body, { paddingVertical: 4 }]}>{c.name}: {c.from} → {c.to}{c.say ? `. ${c.say}` : ""}</Text>)}
+          {cuts.map((c, i) => <Text key={i} accessible style={[T.body, { paddingVertical: 4 }]}>{c.name}: {c.from} → {c.to}{c.say ? `. ${c.say}` : ""}</Text>)}
         </Card>
       ) : null}
       {sync.length ? (
@@ -185,7 +191,7 @@ export default function Finished() {
     </ScrollView>
     {ask ? <AskSheet title={ask.title} body={ask.body} yes={ask.yes} no={ask.no} onAnswer={async (ok) => {
       const line = await app.answerAsk(0, ok);
-      if (line) setSaid((x) => [...x, line]);
+      if (line) { setSaid((x) => [...x, line]); announce(line, { queue: true }); }
     }} /> : null}
     {celeUp ? <Celebration content={cele!} onDone={() => setCeleDone(true)} /> : null}
     </View>
