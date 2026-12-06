@@ -10,7 +10,8 @@ import { harvest, SCREENS } from '../../tools/copy/harvest.mjs';
 import { lint, around } from '../../tools/copy/tells.mjs';
 
 const CLEAN = ['today', 'workout', 'move', 'onboarding:import', 'onboarding:plan',
-  'onboarding:where', 'onboarding:weight', 'onboarding:done'];
+  'onboarding:where', 'onboarding:weight', 'onboarding:done',          // pass 1, R15 (approved)
+  'history', 'program', 'body', 'research', 'settings'];               // pass 2, R16
 let fails = 0;
 const ok = (c, m)=>{ if(c) console.log('ok  ', m); else { fails++; console.log('BROKEN', m); } };
 

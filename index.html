@@ -14956,7 +14956,7 @@ function planQuality(program, split, opts){
            "past 10" has no way to know 10 is about what one session can use well. */
         add(fail, "session", (GROUPS[g] || {}).name + " gets " + r1(n) + " sets in one session on "
           + dayNameOf(split, wid) + ". Past about " + SESSION_SETS_MAX
-          + " in one go, extra sets add little — spread them over another day.", {muscle: g, wid, fix: "cut"});
+          + " in one go, extra sets add little. Spread them over another day.", {muscle: g, wid, fix: "cut"});
     });
   });
 
@@ -25267,7 +25267,7 @@ function trendCardHTML(){
       ${phaseRow}
       <div class="tr-wait">${n < 2
         ? "Weigh in a few more times and this will show the trend against the rate worth aiming at."
-        : "Not enough weigh-ins yet to average a week against the week before \u2014 two or three a week is plenty."}</div>
+        : "Not enough weigh-ins yet to compare this week with last. Two or three a week is plenty."}</div>
       ${lo > 0 ? `<div class="tr-pro">Protein <b>${lo}\u2013${hi} g</b> a day while you are ${
         esc(EAT_PHASES[phase].t.toLowerCase())}.</div>` : ""}
     </div>`;
@@ -39199,7 +39199,7 @@ function focusNote(wid){
         ? (a.ex
             ? (inPlan
                 ? `<button type="button" class="fc-jump" data-exjump="${esc(a.ex)}">${esc(a.ex)}</button>`
-                : "<b>" + esc(a.ex) + "</b>") + " \u2014 " + esc(a.text)
+                : "<b>" + esc(a.ex) + "</b>") + ": " + esc(a.text)
             : esc(a.text))
         : "Nothing needs fixing. Repeat it, one small step heavier.",
     raw:true,
@@ -43878,7 +43878,7 @@ function viewBodyBody(){
     if(recent.length > 5){
       h += `<button class="nb-link" data-sec="nbnotes">${BODY_OPEN.nbnotes?"Show fewer":"Show "+(recent.length-5)+" more"}</button>`;
     }
-    h += `<div class="nb-lfoot">Read as context, never as an instruction. A note explains a number \u2014 it does not change your loads on its own.</div>`;
+    h += `<div class="nb-lfoot">Notes are read as context, not instructions. A note can explain a number, but it never changes your loads on its own.</div>`;
   }
   h += `</div>`;
 
@@ -45754,15 +45754,15 @@ function trainingPatterns(){
     if(t.short || t.uneven){
       out.quiet.push({name: t.words.name, n: t.n, uneven: !!t.uneven,
         line: t.uneven
-          ? "Every session you have logged sits on the same side of this one, so there is nothing to compare it with yet."
-          : "Not enough yet — " + t.n + " session" + (t.n === 1 ? "" : "s") + " with this recorded, "
+          ? "every session you have logged sits on the same side of this one, so there is nothing to compare it with yet."
+          : "not enough yet: " + t.n + " session" + (t.n === 1 ? "" : "s") + " with this recorded, "
             + PAT_MIN_SESSIONS + " needed.",
         unlock: t.words.unlock});
       return;
     }
     if(Math.abs(t.gap) < PAT_MIN_GAP){
       out.quiet.push({name: t.words.name, n: t.n,
-        line: "No difference worth reporting across " + t.n + " sessions — your scores are much the same either way."});
+        line: "no real difference across " + t.n + " sessions. Your scores are about the same either way."});
       return;
     }
     const better = t.gap > 0;
@@ -45801,8 +45801,8 @@ function patternsCardHTML(){
   let h = `<div class="card pat-card">
     <div class="ex-head" style="margin-bottom:6px"><b class="pat-h">What moves your numbers</b>
       <span class="sub num">${p.n} scored session${p.n === 1 ? "" : "s"}</span></div>
-    <div class="sub" style="margin:0 0 12px">Associations in your own log, not causes — you are one
-      person, not a study. Anything with too little behind it says so rather than guessing.</div>`;
+    <div class="sub" style="margin:0 0 12px">Patterns in your own log. They show what goes together for
+      you, not what causes what. Where there isn't enough data, it says so instead of guessing.</div>`;
   if(!p.enough){
     h += `<div class="pat-quiet">Nothing to say yet. It takes ${PAT_MIN_SESSIONS} scored sessions
       before a comparison means anything, and you have ${p.n}.</div></div>`;
@@ -45821,7 +45821,7 @@ function patternsCardHTML(){
   if(p.quiet.length){
     h += `<div class="k-lab" style="margin-top:14px">Can't say yet</div>
       <div class="pat-quiets">${p.quiet.map(q=> `<div class="pat-quiet">
-        <b>${esc(q.name)}</b> — ${esc(q.line)}${q.unlock && q.n < PAT_MIN_SESSIONS
+        <b>${esc(q.name)}</b>: ${esc(q.line)}${q.unlock && q.n < PAT_MIN_SESSIONS
           ? " " + esc(q.unlock) + "." : ""}</div>`).join("")}</div>`;
   }
   return h + `</div>`;
@@ -48557,7 +48557,7 @@ function viewHistoryBody(){
   if(sk.length){
     tail += `<div class="card">
       <div class="ex-head" style="margin-bottom:8px"><b style="font-family:var(--disp);font-size:var(--fs-5);text-transform:none;letter-spacing:0">Skipped days</b><span class="sub num">${sk.length} total</span></div>
-      <div class="sub" style="margin:-2px 0 10px">Days the rotation had a session on that went unlogged. They cost you no rest day and hold no place in the cycle \u2014 the workout is still waiting.</div>
+      <div class="sub" style="margin:-2px 0 10px">Days the rotation had a session on that went unlogged. They don't use up a rest day or a place in the cycle. The workout is still waiting.</div>
       <div class="rl-list">${sk.map(d=>`<span class="rl-chip skip-chip" style="padding:5px 12px">${fmtDate(d)}</span>`).join("")}</div>
     </div>`;
   }
@@ -49279,12 +49279,11 @@ function viewResearchBody(cache = researchCacheRead()){
         researchTryRead().until || Date.now())) + ". Nothing is wrong with your data, and "
       + "anything you've already opened or saved is still readable.", true);
     if(RESEARCH_ERROR_KIND === "server") return h + researchNoteHTML("The research service had a problem",
-      esc(RESEARCH_ERROR) + ". That's at its end, not yours — your training data isn't "
-      + "involved. It'll be tried again " + esc(researchWaitWords(researchTryRead().until
+      esc(RESEARCH_ERROR) + ". The problem is on the service's side, and your training data "
+      + "isn't involved. It'll be tried again " + esc(researchWaitWords(researchTryRead().until
         || Date.now())) + ".", true);
     if(RESEARCH_ERROR) return h + researchNoteHTML("Couldn't reach the research service",
-      esc(RESEARCH_ERROR) + ". Nothing is wrong with your data — this screen is the only "
-      + "thing affected.", true);
+      esc(RESEARCH_ERROR) + ". Your data is fine. Only this screen is affected.", true);
     /* HELD BACK FROM AN EARLIER FAILURE, after a reload cleared the message that explained
        it. Without this the screen read "No papers yet — tap below to look now" while the
        tap was the one thing being declined, which is the kind of lie that makes somebody
@@ -50096,7 +50095,7 @@ function viewProgramBody(){
     <span class="pg-n">finisher</span>
     <span class="pg-s">${fin.length
       ? esc(finNames.slice(0, 4).join(", ") + (finNames.length > 4 ? "\u2026" : "")) + " \u00b7 after every session"
-      : "nothing \u2014 tap to add one"}</span>
+      : "none yet. Tap to add one"}</span>
     <span class="pg-go" aria-hidden="true">\u203a</span>
   </div></div>`;
   /* THE CYCLE FOOTER, which came off Today with everything else below its button. How
@@ -62220,8 +62219,8 @@ function effortBlockHTML(){
       <div class="nb-sec-k">The weight, not the reps</div>
       <div class="nb-none nb-ok">Nothing to change. Across the ${n} movement${n===1?"":"s"}
         with enough rated sessions to read, your effort is landing where the plan asks for
-        it. If a load were wrong for the effort it wants — your reps inside the range but
-        the RPE well outside it — it would say so here, with the change in a tap.</div>
+        it. If a load were wrong for its target effort (reps inside the range but RPE well
+        outside it), this would say so and offer the change in one tap.</div>
       </div>`;
   }
   return `<div class="nb-fix nb-in" style="--d:340ms">
@@ -73090,8 +73089,8 @@ function autoProgCardHTML(){
     <div class="lc-k"><i></i>New</div>
     <div class="lc-h">Weights can go up on their own</div>
     <div class="sub" style="margin-top:8px">When a last set clears the top of its rep
-      range at the prescribed effort, Element 26 already works out the next load \u2014 and
-      then waits for you to press Apply on the grade card. It can write it into your plan
+      range at the prescribed effort, Element 26 already works out the next load, then
+      waits for you to press Apply on the grade card. It can write it into your plan
       instead, the moment you earn it, and tell you what it did.</div>
     <div class="sub" style="margin-top:8px">Every change is listed on the grade card and
       in your plan history, with an undo. Nothing moves during a deload, and a movement
