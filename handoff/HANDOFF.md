@@ -24,6 +24,11 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 * Full suite on the merged tree: RUNNING (results added here when done).
 * Wave 2 lanes L5, L6, L7, L9 started as parallel Claude sessions: see handoff/PARALLEL.md
   (files each owns, models chosen). Wave 3 (L4 accessibility, then L8 design) waits for L5+L6.
+  Started 18:32 UTC: L5 `session_01XoKAngaZyZxrwoBdGFqyih` (Opus, claude/native-finish2),
+  L6 `session_01XoKAngoGDfndR7T1qnvW33` (Opus, claude/native-units),
+  L7 `session_01XoKAneMFydxMVJyBaiy7gC` (Sonnet, claude/native-privacy),
+  L9 `session_01XoKAnde8xhbB2cjN473Eqp` (Sonnet, claude/native-previews).
+  Lead session: `session_01XoKAndXmDx8r6hwurnuGDD`.
 
 ## >>> LATEST (6 Dec 2026, ~19:30 UTC) — READ THIS FIRST, then the START HERE section below <<<
 The previous lead ran out of usage mid-task. State of `claude/native-mobile` at this commit:
