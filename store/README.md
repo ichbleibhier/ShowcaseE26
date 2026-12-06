@@ -6,7 +6,7 @@ Drafts for the iPhone app on `claude/native-mobile`, reviewed against source on 
 - [Terms](terms.md)
 - [Account deletion](account-deletion.md)
 - [Apple App Privacy answers](app-privacy-answers.md)
-- [Privacy manifest notes](privacy-manifest-notes.md)
+- [Privacy manifest notes](privacy-manifest-notes.md): the manifest itself is `ios.privacyManifests` in `mobile/app.json`, tested by `mobile/__tests__/privacy.test.ts`
 
 ## Every owner placeholder
 
@@ -22,6 +22,8 @@ Drafts for the iPhone app on `claude/native-mobile`, reviewed against source on 
 10. `[OWNER TO FILL: Cloudflare operational log and IP-address retention]`
 11. `[OWNER TO FILL: final iPhone feature and SDK inventory before submission]`
 12. `[OWNER TO FILL: final App Store Connect privacy answers after release-build audit]`
-13. `[OWNER TO FILL: final PrivacyInfo.xcprivacy after required-reason API and SDK audit]`
+13. `[OWNER TO FILL: final PrivacyInfo.xcprivacy after required-reason API and SDK audit]` (manifest drafted in `mobile/app.json`; no iOS build checked yet)
+14. `[OWNER TO FILL: decide whether to declare Health and Crash Data in the manifest]` (see `privacy-manifest-notes.md`)
+15. `[OWNER TO FILL: confirm the release build excludes dev-client code]`
 
 The account record and data blob have no TTL in `proxy/accountworker.js`. The current phone screens in `mobile/src/app/` do not include the web app's research, AI import or share-link screens (`index.html`); the release feature inventory needs checking before publication.
