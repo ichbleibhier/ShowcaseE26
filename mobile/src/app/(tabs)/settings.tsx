@@ -12,6 +12,7 @@ import { ReportProblem, type Sender } from "../../ui/settings/ReportProblem";
 import { REPORT_WHY, sendReport } from "../../lib/api";
 import { clearProblems, problems } from "../../lib/diagnostics";
 import { unitsLine } from "../../ui/settings/units";
+import { UnitSwitch } from "../../ui/settings/UnitSwitch";
 import { Button, Card, Label, Row } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
 
@@ -79,8 +80,9 @@ export default function Settings() {
       </Card>
       <Card>
         <Label>Training</Label>
-        <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Change units in the web app for now; it converts every load and keeps an undo." />
+        <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Switching converts everything you have logged." />
         <Text style={[T.small, { marginTop: 6 }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
+        <UnitSwitch />
       </Card>
       <ReportProblem onSend={report} />
       <Card>
