@@ -260,8 +260,8 @@ window.GLASS_LAYOUT = {
   "move": {
    "height": 1500,
    "shapes": [
-    {"shape": "torus-m", "x": 222, "y": 192, "w": 150, "h": 150, "layer": "front", "depth": 0.4, "bob": 4, "spin": false},
-    {"shape": "blob", "x": 52, "y": 216, "w": 104, "h": 104, "layer": "front", "depth": 0.4, "bob": 4, "spin": false}
+    {"shape": "torus-m", "x": 214, "y": 176, "w": 190, "h": 190, "layer": "front", "depth": 0.4, "bob": 4, "spin": false},
+    {"shape": "blob", "x": 30, "y": 200, "w": 150, "h": 150, "layer": "front", "depth": 0.4, "bob": 4, "spin": false}
    ]
   },
   "research-paper": {
