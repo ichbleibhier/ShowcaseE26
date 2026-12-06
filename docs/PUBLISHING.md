@@ -12,6 +12,15 @@ E26_APP_ROOT=dist node tests/run.js        # the suite, driving the built copy
 
 Measured on 6 Dec 2026: `index.html` 4.37 MB (1.43 MB gzipped) → 2.16 MB (0.67 MB gzipped).
 
+**Full suite against the built copy (6 Dec 2026): 349 of 352 passed.**
+* `polish` and `runorder` fail on `dist` only, by construction: those checks read a function's
+  own source text through the page (`quietFinish.toString()`, `String(downContext)`) and look
+  for exact code, which minifying rewrites. Both pass against the source. They are source
+  checks, not behaviour checks.
+* `specui` failed on the source as well in the same check (a modal where the spec expects an
+  inline page) and passed on `dist` in a re-run: an intermittent, existing failure, not caused
+  by the build. Worth its own look.
+
 ## Not switched on yet
 
 The live site is served straight from `main`. Serving `dist/` instead means changing how the
