@@ -64,6 +64,7 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `mobile/app.json:11–16` sets the current ID. `docs/native/ASSESSMENT.md:284–292` calls this N-04 and notes the first-upload boundary. **Web today:** the website has a web origin rather than an iOS bundle ID (`handoff/HANDOFF.md:271–279`). **SUGGESTED, owner decides:** keep the current ID if the owner is content with it; decide before the first store upload.
 
 ## 5. Tab order and Settings location
+**DECIDED (owner, 6 Dec 2026): match the web.** Today, History, Body, Plan, Research, then Settings. Applied on staging (History before Plan); Body goes between History and Plan when the Body lane lands; check six-tab targets on the iPhone.
 
 **Question:** Should the phone's tabs follow the web order when Body is added, or keep the current phone order?
 

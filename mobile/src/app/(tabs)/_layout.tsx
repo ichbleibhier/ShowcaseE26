@@ -15,8 +15,10 @@ export default function TabsLayout() {
       tabBarIcon: () => null, tabBarIconStyle: { display: "none" },
     }}>
       <Tabs.Screen name="index" options={{ title: "Today" }} />
-      <Tabs.Screen name="plan" options={{ title: "Plan" }} />
+      {/* The web's order (index.html nav): Today, History, Body, Plan, Research; Settings last.
+          Owner decision 5, 6 Dec 2026. Body goes between History and Plan when it lands. */}
       <Tabs.Screen name="history" options={{ title: "History" }} />
+      <Tabs.Screen name="plan" options={{ title: "Plan" }} />
       <Tabs.Screen name="research" options={{ title: "Research" }} />
       <Tabs.Screen name="settings" options={{ title: "Settings" }} />
     </Tabs>
