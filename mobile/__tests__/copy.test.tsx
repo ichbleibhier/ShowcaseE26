@@ -86,3 +86,24 @@ test("signed in: every tab, the workout, and the delete-account warning", async 
   clean("workout");
   spy.mockRestore();
 });
+
+/* And every string in the source, for the words no test above gets to see: error
+   messages, sync status, the problem report. Comments are stripped first. */
+test("no string anywhere in the native source carries a tell", () => {
+  const { readdirSync, statSync } = require("fs");
+  const files: string[] = [];
+  const walk = (d: string) => readdirSync(d).forEach((f: string) => {
+    const p = d + "/" + f; statSync(p).isDirectory() ? walk(p) : /\.(tsx?|js)$/.test(f) && files.push(p);
+  });
+  walk(__dirname + "/../src");
+  expect(files.length).toBeGreaterThan(10);
+  const found: string[] = [];
+  for (const f of files) {
+    const code = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+    for (const m of code.matchAll(/"([^"\n]{8,})"|'([^'\n]{8,})'|`([^`]{8,})`|>([^<>{}\n]{8,})</g)) {
+      const t = (m[1] || m[2] || m[3] || m[4]).replace(/\$\{[^}]*\}/g, " ");
+      lint(t).forEach((x: any) => found.push(f.split("/src/")[1] + ": " + around(t, x.at, 40)));
+    }
+  }
+  expect(found).toEqual([]);
+});
