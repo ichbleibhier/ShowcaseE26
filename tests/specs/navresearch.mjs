@@ -118,10 +118,21 @@ console.log("4 - SETTINGS IS ONE TAP FROM TODAY, AND INTACT");
     try{ OB = null; }catch(e){}
     try{ PF = null; }catch(e){}
     ['preflight','aiFull'].forEach(id=>{ const el = document.getElementById(id); if(el) el.remove(); });
+    /* AND THE OPENING. A first launch plays the intro over the whole screen, and the tap
+       below is a real pointer tap: it landed on #splash, which sits above the gear, and
+       the spec reported that the gear does not open Settings. Measured with
+       elementFromPoint at the gear's centre. The intro is its own subject (dgfirst). */
+    const sp = document.getElementById('splash'); if(sp) sp.remove();
+    try{ S.introSeen = (typeof INTRO_GEN === 'number') ? INTRO_GEN : 1; }catch(e){}
     document.body.classList.remove('ai-open','onboarding','pfl-open');
     goTab("today");
   });
   await p.waitForSelector('#todaySettings', {timeout: 20000});
+  /* AND AN INTRO ALREADY UNDER WAY IS LET FINISH. Removing the splash does not stop an
+     intro that started over it, and its stage covers the gear until it ends. Whether it
+     had ended by now depended on how long the sections above took, which is timing, not
+     the gear. The intro itself is dgfirst's subject; here it is only waited out. */
+  await p.waitForFunction(()=> !INTRO_RUNNING, null, {timeout: 20000});
   const gear = await ev(()=> {
     const b = document.querySelector('#todaySettings');
     if(!b) return null;
