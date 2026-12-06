@@ -106,7 +106,7 @@ test("delete account: DELETE goes to the Worker with the credential, this phone 
   await act(async () => { await fireEvent.press(screen.getByText("Settings")); });
   await waitFor(() => screen.getByTestId("delete-account"));
   // D-020: Settings wears the live glass (the rounded box), not the old clip
-  expect(screen.getByTestId("glass-settings").props.accessibilityLabel).toBe("settings.");
+  expect(screen.getByTestId("glass-settings").props.accessibilityLabel).toBe("settings");
   expect(screen.queryByTestId("hero-video")).toBeNull();
   await act(async () => { await fireEvent.press(screen.getByTestId("delete-account")); });
   await waitFor(() => expect(calls.some((c) => c.url.endsWith("/account") && c.init.method === "DELETE")).toBe(true));
@@ -124,6 +124,10 @@ test("the workout cards carry the web's advice: the Beat line, a warm-up to tick
   await waitFor(() => screen.getByTestId("start"));
   await act(async () => { await fireEvent.press(screen.getByTestId("start")); });
   await waitFor(() => expect(r.getPathname()).toBe("/workout"));
+  // the hero is the session's clock under the live ring, as on the web
+  expect(screen.getByTestId("glass-figure-workout")).toHaveTextContent(/^0:0\d$/);
+  expect(screen.getByTestId("glass-workout").props.accessibilityLabel).toMatch(/^0:0\d elapsed, since /);
+  expect(screen.getByTestId("hero-top-right")).toHaveTextContent("0 sets done");
   // the Beat line, in the web's words, with no markup showing
   const tips = screen.getAllByTestId("tip");
   expect(tips.length).toBeGreaterThan(3);

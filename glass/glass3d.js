@@ -34,6 +34,7 @@ uniform vec4 uA;      // studio brightness, key-light gain, glazing bars (0..1),
 uniform vec4 uB;      // rainbow-rim gain, fresnel base, reflection gain, studio seen through the glass
 uniform vec4 uD;      // hot-spot gain, top-band gain, tint by thickness, frost
 uniform vec3 uK;      // the tint colour
+uniform float uO;     // 1: THE ORIGINAL X's shading (tools/glass/clear.py), below; the knobs above are then unused
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}
 float tor(vec3 p,float R,float r){return length(vec2(length(p.xy)-R,p.z))-r;}
@@ -88,6 +89,30 @@ vec3 env(vec3 d){
   c+=vec3(.35,.4,.5)*smoothstep(.75,1.,-d.y)*.3;                                                     // floor bounce
   return c;}
 vec3 film(float t){return .5+.5*cos(6.2832*(vec3(0.,.33,.67)+t));}
+/* THE ORIGINAL X, PORTED. The pre-rendered heroes (Today's X and the rest) were drawn by
+   tools/glass/clear.py: render_clear_hero() and clear_shade(), style A-bubble. These are
+   those formulas, line for line and with the same numbers, so a live shape is shaded the
+   way the X is: a dark studio seen in a Fresnel reflection (a smoky grey body), a pale
+   rim light, a thin rainbow fringe at the very edge that turns with the angle, the bright
+   crescent where light focuses through the glass, the window seen again off the inside of
+   the back wall, tight glints, and a filmic roll-off. The Python works with y pointing
+   down the page; fl() turns a direction into its axes, so every constant is copied as is. */
+vec3 fl(vec3 v){return vec3(v.x,-v.y,v.z);}
+float sgO(float x){return 1./(1.+exp(clamp(x,-60.,60.)));}
+float lobeO(vec3 R,vec3 v,float w){return exp(-(1.-clamp(dot(R,normalize(v)),-1.,1.))/w);}
+float rectO(vec3 R,vec3 c,vec3 e1,float a,float b,float soft,float bars){
+  c=normalize(c); e1=normalize(e1-dot(e1,c)*c); vec3 e2=cross(c,e1);
+  float u=dot(R,e1), v=dot(R,e2);
+  float m=sgO((abs(u)-a)/soft)*sgO((abs(v)-b)/soft);
+  if(bars>0.) m*=1.-.92*clamp(exp(-(u/bars)*(u/bars))+exp(-(v/bars)*(v/bars)),0.,1.);
+  return dot(R,c)>0.?m:0.;}
+vec3 envO(vec3 R){   // clear.py _env(): the paned window, the strips, a sky lobe, the bounce, a horizon
+  float box=12.*rectO(R,vec3(-.5,-.68,.53),vec3(1.,0.,.4),.3,.18,.03,.022)+5.*lobeO(R,vec3(-.5,-.7,.5),.02);
+  float strip=8.*rectO(R,vec3(.88,-.05,.47),vec3(0.,1.,0.),.32,.05,.02,0.)+3.*rectO(R,vec3(-.1,.8,.6),vec3(1.,0.,0.),.25,.04,.02,0.);
+  float top=3.*lobeO(R,vec3(.05,-.98,.2),.05);
+  float bounce=1.8*lobeO(R,vec3(.25,.88,.42),.14);
+  float hz=exp(-(R.y/.35)*(R.y/.35));
+  return box*vec3(1.,.98,.95)+strip*vec3(.85,.93,1.)+top*vec3(.8,.9,1.)+bounce*vec3(.92,.94,1.)+(.05+.08*hz)*vec3(.85,.9,1.);}
 vec3 bg(vec2 frag){vec2 uv=frag/uRes;return texture2D(uBg,clamp(uv,0.,1.)).rgb;}
 void main(){
   vec2 frag=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y);  // top-left origin, device px
@@ -100,9 +125,12 @@ void main(){
     if(r2>1.7)continue;
     TY=int(C.w+.5); WA=uW[i].x; WP=uW[i].y;
     mat3 M=uM[i];
-    vec3 ro=M*vec3(0.,0.,4.), rd=M*normalize(vec3(uv,-4.));
-    float t=2.4, md=1e5, mt=0.; bool hit=false;
-    for(int k=0;k<72;k++){float d=shape(ro+rd*t); if(d<md){md=d;mt=t;} if(d<.0012){hit=true;break;} t+=d*.9; if(t>5.6)break;}
+    /* the camera: 4 shape-radii away, or for the original X 1500 px away as clear.py's
+       eye is (nearly straight on, so faces meet the studio at the angles they did there) */
+    float cz=uO>.5?clamp(1500./C.z*2.,4.,24.):4.;
+    vec3 ro=M*vec3(0.,0.,cz), rd=M*normalize(vec3(uv,-cz));
+    float t=cz-1.6, md=1e5, mt=0.; bool hit=false;
+    for(int k=0;k<72;k++){float d=shape(ro+rd*t); if(d<md){md=d;mt=t;} if(d<.0012){hit=true;break;} t+=d*.9; if(t>cz+1.6)break;}
     float pxw=2./S*1.2;                       // one device pixel in object units, for edge smoothing
     float a=hit?1.:1.-smoothstep(0.,pxw,md);
     if(a<=0.)continue;
@@ -112,31 +140,71 @@ void main(){
     float fr=uB.y+(1.-uB.y)*pow(1.-cosi,4.);
     vec3 rfl=env(reflect(rd,n)*M)*uB.z;            // reflections in world (studio) space
     // into the glass, through it, out again
-    vec3 ri=refract(rd,n,1./1.5);
+    vec3 ri=refract(rd,n,uO>.5?1./1.4:1./1.5);   // clear.py traces the inside at 1.4
     vec3 q=p-n*.004; float th=0.;
     for(int k=0;k<48;k++){float d=-shape(q+ri*th); if(d<.002)break; th+=max(d,.015); if(th>2.4)break;}
     vec3 pe=q+ri*th, ne=-nrm(pe);
     vec3 trans=vec3(0.);
     // dispersion: each colour leaves at its own angle
     for(int ch=0;ch<3;ch++){
-      float ior=1.5-uA.w+uA.w*float(ch);     // red bends least, blue most
+      float ior=uO>.5?1.325+.025*float(ch):1.5-uA.w+uA.w*float(ch);     // red bends least, blue most (clear.py: 1.325, 1.35, 1.375)
       vec3 ro2=refract(ri,ne,ior);
+      if(uO>.5&&dot(ro2,ro2)<.01) ro2=reflect(ri,ne);   // glass3d.py refract(): trapped light turns back off the wall and goes on
       vec3 b;
-      if(dot(ro2,ro2)<.01){ b=env(reflect(ri,ne)*M)*.85; }   // trapped inside: only the studio, never a far-off scrap of page
+      if(dot(ro2,ro2)<.01&&uO<.5){ b=env(reflect(ri,ne)*M)*.85; }   // trapped inside: only the studio, never a far-off scrap of page (clear.py instead shows the page under where the ray meets the far wall: below)
       else{
         vec3 w=ro2*M; // to world
         vec2 off=clamp(w.xy*vec2(1.,-1.)*S*(.5+th*.45),-S*.8,S*.8);
+        if(uO>.5){
+          /* clear.py: each colour leaves the back wall and lands on the page, which lies
+             2.2 tube-radii behind the shape's centre (glass3d.py Obj: z = 2.2 r; a box
+             0.77 of its size). What it shows is measured from where the same ray would
+             land with no glass in the way, so where the glass bends nothing, nothing
+             moves: flat faces show the page straight through, as the X's render does. */
+          float zP=TY==3?-1.02:TY==4?-.79:TY==1?-.37:TY==5?-.29:TY==6?-.9:-.59;
+          vec3 pw=pe*M, rw=rd*M;
+          vec3 ls=vec3(0.,0.,cz)+rw*((zP-cz)/rw.z);
+          vec3 lr=w.z<-1e-3?pw+w*((zP-pw.z)/w.z):pw;   // trapped (or leaving upward): the page under the far wall, as transmission_points() does
+          off=clamp((lr.xy-ls.xy)*vec2(1.,-1.)*S,-S*1.5,S*1.5);
+        }
         vec3 seen=bg(frag+off);
         if(uD.w>0.){ seen=mix(seen,(bg(frag+off+vec2(S*.06,0.))+bg(frag+off-vec2(S*.06,0.))+bg(frag+off+vec2(0.,S*.06))+bg(frag+off-vec2(0.,S*.06)))*.25,uD.w)+vec3(.12)*uD.w; } // frosted
-        b=seen*.92+env(w)*uB.w;
+        if(uO>.5){ // clear.py blurs the page it refracts (gaussian, 1.4 px): the words through the glass are soft
+          float bl=1.7*uPx;
+          seen=seen*.4+(bg(frag+off+vec2(bl,0.))+bg(frag+off-vec2(bl,0.))+bg(frag+off+vec2(0.,bl))+bg(frag+off-vec2(0.,bl)))*.15;
+        }
+        b=uO>.5?seen:seen*.92+env(w)*uB.w;
       }
       trans[ch]=b[ch];
     }
+    vec3 g;
+    if(uO>.5){
+      // clear_shade(d, n1, tint, 1, back_reflection(...)), A-bubble: sheen .15, rim .85 ^3, film 2.2, body film .1, crescent .7
+      vec3 d=fl(rd*M), n1=fl(n*M), tint=vec3(.94,.97,1.);
+      float ci=clamp(-dot(d,n1),0.,1.), fo=.04+.96*pow(1.-ci,5.);
+      vec3 R=d+2.*ci*n1, T=refract(d,n1,1./1.45);
+      float cau=.7*(4.2*lobeO(T,vec3(.45,.72,-.5),.035)+.9*lobeO(T,vec3(-.7,-.2,-.68),.025));
+      vec3 fm=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+2.2*(1.-ci)+.1));
+      vec3 c=envO(R)*fo*3.4*(.85+.15*fm)+cau*(1.-fo)*tint*.55;
+      float rl=pow(1.-ci,3.)*(.5+1.2*lobeO(R,vec3(-.5,-.68,.53),.5))*.85;
+      float lam=clamp(dot(n1,normalize(vec3(-.45,-.65,.62))),0.,1.);
+      c+=.15*(.2*lobeO(R,vec3(-.45,-.6,.65),.38)+.07*lam)*tint+rl*(.75+.25*fm)+pow(1.-ci,3.)*fm*.3*2.2+fm*.1*pow(1.-ci,1.3);
+      vec3 hv=normalize(normalize(vec3(-.5,-.7,.5))-d);
+      c+=vec3(pow(clamp(dot(n1,hv),0.,1.),500.)*2.2);
+      vec3 di=fl(ri*M), n2=fl(ne*M);                          // the inside of the back wall (ne points in)
+      float c2=clamp(-dot(di,n2),0.,1.);
+      c+=envO(di+2.*c2*n2)*(.04+.96*pow(1.-c2,5.))*3.6;
+      c=1.-exp(-c*1.1);                                        // the filmic roll-off
+      float bx=((1.-ci)-.62)/.13, band=exp(-bx*bx);            // the darker band inside the rim
+      // render_clear_hero(): what is seen through it, thinly tinted, under the reflections
+      g=trans*exp(-.03*th*.5)*tint*(1.-.05*band)*(1.-fo)+c;
+    } else {
     trans*=mix(vec3(1.),uK,clamp(th*uD.z,0.,1.));   // a tint where it's thick
-    vec3 g=mix(trans,rfl,fr);
+    g=mix(trans,rfl,fr);
     g+=film(fr*1.6+p.y*.25+uT*.03)*pow(1.-cosi,2.)*uB.x;          // the rainbow rim
     g+=vec3(1.)*pow(max(dot(reflect(rd,n)*M,normalize(vec3(-.4,.7,.6))),0.),120.)*uD.x; // hot spot
     g+=vec3(.9,.93,1.)*smoothstep(.55,.95,dot(reflect(rd,n)*M,normalize(vec3(-.3,.9,.3))))*uD.y; // broad top band
+    }
     col=mix(col,g,a); al=max(al,a);
   }
   gl_FragColor=vec4(col,al);   // premultiplied: in transparent mode col already carries a
@@ -154,7 +222,8 @@ const LOOKS = {
   frost:     {name:'Frosted glass',           a:[1.2, 2.4, 0, .04], b:[.5, .08, 1, 1.1],    d:[.8, .3, .4, .85],   k:[.95, .97, 1]},
   amber:     {name:'Warm amber',              a:[1, 3, 1, .07],     b:[.7, .07, 1.3, .8],   d:[1.6, .35, 1.1, 0],  k:[1, .78, .5]},
   ice:       {name:'Ice blue',                a:[1.1, 3, 1, .09],   b:[.9, .07, 1.3, .85],  d:[1.8, .4, 1.1, 0],   k:[.62, .82, 1]},
-  xmatch:    {name:'Black glass (X match)',   a:[.45, 4.6, 1, .1],  b:[1.0, .12, 1.9, .12], d:[2.6, .65, 2.6, 0],  k:[.14, .14, .17]},
+  /* xmatch IS the original X: o:1 switches to the ported clear.py shading (owner, 6 Dec: "the shading is off, the original X should be the shading for all shapes"). The other numbers are kept for the looks lab's sliders. */
+  xmatch:    {name:'The original X',   a:[.45, 4.6, 1, .1],  b:[1.0, .12, 1.9, .12], d:[2.6, .65, 2.6, 0],  k:[.14, .14, .17], o:1},
   smoke:     {name:'Grey smoke (between 1 and 11)', a:[.7, 4, 1, .09], b:[.9, .1, 1.6, .4], d:[2, .5, 1.8, 0], k:[.4, .41, .45]},
   noir:      {name:'Noir, neon rim',          a:[.35, 2.2, 0, .12], b:[2.6, .05, 1.1, .2],  d:[1.2, .15, 1.8, 0],  k:[.3, .3, .36]}
 };
@@ -182,7 +251,7 @@ function create(canvas, opts){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n=> gl.getUniformLocation(pr, n);
-  const u = {res:U('uRes'), t:U('uT'), bg:U('uBg'), n:U('uN'), c:U('uC'), m:U('uM'), w:U('uW'), px:U('uPx'), tr:U('uTr'), a:U('uA'), b:U('uB'), d:U('uD'), k:U('uK')};
+  const u = {res:U('uRes'), t:U('uT'), bg:U('uBg'), n:U('uN'), c:U('uC'), m:U('uM'), w:U('uW'), px:U('uPx'), tr:U('uTr'), a:U('uA'), b:U('uB'), d:U('uD'), k:U('uK'), o:U('uO')};
   let look = LOOKS[opts.look] || (typeof opts.look === 'object' && opts.look) || LOOKS.studio;
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -285,7 +354,7 @@ function create(canvas, opts){
     if(draw){
       gl.uniform1f(u.tr, tr ? 1 : 0); gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.t, (now - t0) / 1000); gl.uniform1f(u.px, px);
       gl.uniform1i(u.n, shapes.length);
-      gl.uniform4fv(u.a, look.a); gl.uniform4fv(u.b, look.b); gl.uniform4fv(u.d, look.d); gl.uniform3fv(u.k, look.k);
+      gl.uniform4fv(u.a, look.a); gl.uniform4fv(u.b, look.b); gl.uniform4fv(u.d, look.d); gl.uniform3fv(u.k, look.k); gl.uniform1f(u.o, look.o || 0);
       const C = new Float32Array(12), M = new Float32Array(27), W = new Float32Array(12);
       shapes.forEach((s, i)=>{ C.set([s.x, s.y, s.size, s.type], i*4); M.set(qmat(s.q), i*9); W.set([s.wob * .045, s.wph, 0, 0], i*4); });
       gl.uniform4fv(u.c, C); gl.uniformMatrix3fv(u.m, false, M); gl.uniform4fv(u.w, W);

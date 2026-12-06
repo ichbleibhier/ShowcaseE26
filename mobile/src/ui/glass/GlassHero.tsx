@@ -1,19 +1,34 @@
 /* A screen's hero with the LIVE glass shape (D-020: History, Settings, Workout, the move
-   notice), drawn on the phone's GPU. Where the shader cannot run (no Skia: the web preview,
-   tests, a build without it) it is the plain word, exactly as before. */
+   notice), drawn on the phone's GPU over the screen's figure (figure.ts). Where the shader
+   cannot run (no Skia: the web preview without CanvasKit, tests, a build without it) the
+   figure is set in plain text in the same place. */
 import { useState } from "react";
-import { useWindowDimensions, View } from "react-native";
-import { Hero } from "../Hero";
+import { Text, useWindowDimensions, View } from "react-native";
 import { BELOW, GlassCanvas, glassAvailable } from "./GlassCanvas";
+import { figureFor, heroBand } from "./figure";
+import { C, FONT } from "../theme";
 
-export function GlassHero({ scene, word, height }: { scene: string; word: string; height: number }) {
+/* `top`: the web's row over the hero (.dg-top): the screen's name, and a detail on the right. */
+export function GlassHero({ scene, text, label, top }: { scene: string; text: string; label: string; top?: { title: string; right?: string } }) {
   /* heroes run edge to edge: the window's width is right from the first frame */
   const win = useWindowDimensions().width;
-  const [w, setW] = useState(0);
-  if (!glassAvailable) return <Hero word={word} height={height} />;
+  const [lw, setW] = useState(0);
+  const w = lw || win;
+  const h = heroBand(scene, w);
+  const f = figureFor(scene, text, w, h);
   return (
-    <View onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))} style={{ height: height + BELOW }}>
-      <GlassCanvas scene={scene} word={word} width={w || win} height={height} />
+    <View onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))} style={{ height: h + BELOW, overflow: "hidden" }}>
+      {glassAvailable
+        ? <GlassCanvas scene={scene} figure={f} label={label} width={w} height={h} />
+        : <View accessible accessibilityRole="header" accessibilityLabel={label} style={{ height: h }}>
+            <Text numberOfLines={1} style={{ position: "absolute", left: f.x, top: f.y, fontFamily: FONT, fontWeight: "700", color: C.text,
+              fontSize: f.size, lineHeight: f.size * f.lh, letterSpacing: f.track, fontVariant: ["tabular-nums"] }}>{f.text}</Text>
+          </View>}
+      {top ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 12, paddingHorizontal: 20, zIndex: 2,
+          flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
+          <Text accessibilityRole="header" style={{ fontFamily: FONT, fontSize: 17, fontWeight: "600", color: C.text }}>{top.title}</Text>
+          {top.right ? <Text testID="hero-top-right" style={{ fontFamily: FONT, fontSize: 14, color: C.dim }}>{top.right}</Text> : null}
+        </View> : null}
     </View>
   );
 }

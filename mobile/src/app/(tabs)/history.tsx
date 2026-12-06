@@ -20,8 +20,13 @@ export default function History() {
     <FlatList<Session>
       style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}
       data={list} keyExtractor={(s) => s.id}
-      ListHeaderComponent={<View style={{ paddingTop: insets.top }}><GlassHero scene="history" word="history." height={220} />
-        <Text style={[T.small, { marginHorizontal: 20, marginBottom: 12 }]}>{list.length} sessions</Text></View>}
+      /* As the web: the count is the hero, the glass crossing only the corner of its last
+         digit; the row above names the screen. With nothing logged, no hero. */
+      ListHeaderComponent={<View style={{ paddingTop: insets.top }}>
+        {list.length
+          ? <GlassHero scene="history" text={String(list.length)} label={`${list.length} ${list.length === 1 ? "session" : "sessions"} logged`}
+              top={{ title: "history", right: `${list.length} ${list.length === 1 ? "session" : "sessions"}` }} />
+          : <Text style={[T.hero, { margin: 20 }]} accessibilityRole="header">history.</Text>}</View>}
       ListEmptyComponent={<Card><Text style={T.body}>Nothing logged yet.</Text></Card>}
       renderItem={({ item: s }) => (
         <Card>

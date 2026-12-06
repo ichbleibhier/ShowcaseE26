@@ -39,7 +39,7 @@ export default function Settings() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
-      <View style={{ paddingTop: insets.top }}><GlassHero scene="settings" word="settings." height={340} /></View>
+      <View style={{ paddingTop: insets.top }}><GlassHero scene="settings" text="settings." label="settings" /></View>
       <Card>
         <Label>Account</Label>
         {app.cred ? (<>

@@ -3,7 +3,8 @@
    The web app's glass shader (glass/glass3d.js, made SkSL by tools/native/extract-glass.mjs)
    drawn by Skia, with the web's own motion (motion.ts): drag it to turn it, flick it, tap it
    and it wobbles, otherwise it turns slowly. It bends the screen's word, which is drawn into
-   a texture from the same paragraph that draws the visible word, so the two line up exactly.
+   a texture from the same paragraph that draws the visible figure, so the two line up
+   exactly. What the figure is and where it goes is figure.ts.
 
    WHY IT DOES NOT LAG
    * Every frame is worked out on the UI thread (a Reanimated frame callback) and handed to
@@ -30,6 +31,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useFocusEffect } from "expo-router";
 import { LOOKS, POSE, SCENE_SHAPE, SKSL, TYPES, live3dPlace } from "./glass.generated";
 import * as M from "./motion";
+import type { Figure } from "./figure";
 import { C } from "../theme";
 
 const EFFECT = (() => { try { return Skia.RuntimeEffect.Make(SKSL); } catch { return null; } })();
@@ -38,36 +40,39 @@ export const glassAvailable = !!EFFECT;
 const LOOK = LOOKS.xmatch;
 export const BELOW = 24; // the web lets the glass hang 24 px under the band; here that room is part of the hero
 
-export interface GlassProps { scene: string; word: string; width: number; height: number }
+export interface GlassProps { scene: string; figure: Figure; label: string; width: number; height: number }
 
-export function GlassCanvas({ scene, word, width: w, height: h }: GlassProps) {
+export function GlassCanvas({ scene, figure: f, label, width: w, height: h }: GlassProps) {
   const H = h + BELOW;
   const pd = PixelRatio.get();
   const reduce = useReducedMotion();
   const fonts = useFonts({ InstrumentSans: [require("../../../assets/fonts/InstrumentSans.ttf")] });
-  /* the word, as the plain hero sets it: Instrument Sans 64 bold, tracked in */
+  /* the figure, set as the web sets it (figure.ts): Instrument Sans bold, tracked in, with
+     the line box the CSS gives it (line-height as a fixed strut, leading split evenly) */
   const para = useMemo(() => {
     if (!fonts) return null;
-    const p = Skia.ParagraphBuilder.Make({}, fonts)
-      .pushStyle({ color: Skia.Color(C.text), fontFamilies: ["InstrumentSans"], fontSize: 64, fontStyle: { weight: FontWeight.Bold }, letterSpacing: -4 })
-      .addText(word).build();
-    p.layout(w - 40);
+    const p = Skia.ParagraphBuilder.Make({
+      strutStyle: { strutEnabled: true, forceStrutHeight: true, fontFamilies: ["InstrumentSans"], fontSize: f.size, heightMultiplier: f.lh, halfLeading: true },
+    }, fonts)
+      .pushStyle({ color: Skia.Color(C.text), fontFamilies: ["InstrumentSans"], fontSize: f.size, fontStyle: { weight: FontWeight.Bold },
+        letterSpacing: f.track, fontFeatures: [{ name: "tnum", value: 1 }] })
+      .addText(f.text).build();
+    p.layout(4096);                                // one line, never wrapped (nowrap on the web)
     return p;
-  }, [fonts, word, w]);
-  /* set where the plain hero sets it: bottom left, 18 above the band's foot */
-  const WORD_X = 20, WORD_Y = para ? h - 18 - para.getHeight() : 0;
-  /* what the glass bends: the ground and the word, at the screen's full density */
+  }, [fonts, f.text, f.size, f.lh, f.track]);
+  /* what the glass bends: the ground and the figure, at the screen's full density. A
+     clock redraws this once a second; it is one small picture. */
   const bg = useMemo<SkImage | null>(() => {
     if (!para) return null;
     const W = Math.ceil(w * pd), HH = Math.ceil(H * pd);
     const surf = Skia.Surface.MakeOffscreen(W, HH) || Skia.Surface.Make(W, HH);
     if (!surf) return null;
     const c = surf.getCanvas();
-    c.scale(pd, pd); c.drawColor(Skia.Color(C.bg)); para.paint(c, WORD_X, WORD_Y);
+    c.scale(pd, pd); c.drawColor(Skia.Color(C.bg)); para.paint(c, f.x, f.y);
     surf.flush();
     const img = surf.makeImageSnapshot();
     return img.makeNonTextureImage() || img;
-  }, [para, w, H, pd, WORD_Y]);
+  }, [para, w, H, pd, f.x, f.y]);
 
   /* the shape and its place: the web's table for this screen */
   const type = SCENE_SHAPE[scene] || "blob";
@@ -123,10 +128,10 @@ export function GlassCanvas({ scene, word, width: w, height: h }: GlassProps) {
   return (
     <GestureDetector gesture={pan}>
       <View style={{ width: w, height: H }} collapsable={false}
-        accessible accessibilityRole="header" accessibilityLabel={word}>
-        {/* the word, sharp, drawn once */}
+        accessible accessibilityRole="header" accessibilityLabel={label}>
+        {/* the figure, sharp, on its own layer */}
         <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Paragraph paragraph={para} x={WORD_X} y={WORD_Y} width={w - 40} />
+          <Paragraph paragraph={para} x={f.x} y={f.y} width={4096} />
         </Canvas>
         {/* the glass, at the governor's scale, scaled back up by the compositor */}
         <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: w * s, height: H * s,

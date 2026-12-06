@@ -102,7 +102,7 @@ export function step(shapes: ShapeState[], dt: number, held: number, still: bool
 }
 
 /* The shader's uniforms for these shapes, in the shader's own units (device pixels). */
-export function uniformsFor(shapes: ShapeState[], look: { a: number[]; b: number[]; d: number[]; k: number[] },
+export function uniformsFor(shapes: ShapeState[], look: { a: number[]; b: number[]; d: number[]; k: number[]; o?: number },
   w: number, h: number, px: number, t: number, transparent: boolean) {
   "worklet";
   const uC: number[][] = [], uM: number[][] = [], uW: number[][] = [];
@@ -114,7 +114,7 @@ export function uniformsFor(shapes: ShapeState[], look: { a: number[]; b: number
     uW.push(s ? [s.wob * .045, s.wph, 0, 0] : [0, 0, 0, 0]);
   }
   return { uRes: [w * px, h * px], uT: t, uN: Math.min(3, shapes.length), uC, uM, uW, uPx: px, uTr: transparent ? 1 : 0,
-    uA: look.a, uB: look.b, uD: look.d, uK: look.k };
+    uA: look.a, uB: look.b, uD: look.d, uK: look.k, uO: look.o || 0 };
 }
 
 /* THE GOVERNOR. Frame times are averaged; past the budget it steps down. Levels:

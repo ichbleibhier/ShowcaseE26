@@ -62,7 +62,7 @@ export function generate(){
 /* The web's fragment shader, as SkSL. */
 export const SKSL = ${JSON.stringify(sk)};
 /* The looks (uA, uB, uD, uK) and the shape type numbers the shader switches on. */
-export const LOOKS: Record<string, {name: string; a: number[]; b: number[]; d: number[]; k: number[]}> = ${JSON.stringify(LOOKS, null, 1)};
+export const LOOKS: Record<string, {name: string; a: number[]; b: number[]; d: number[]; k: number[]; o?: number}> = ${JSON.stringify(LOOKS, null, 1)};
 export const TYPES: string[] = ${JSON.stringify(TYPES)};
 /* Each shape's resting tilt and idle turn (index.html LIVE3D_POSE). */
 export const POSE: Record<string, {tiltX?: number; tiltY?: number; tiltZ?: number; idle?: number[]}> = ${JSON.stringify(POSE)};

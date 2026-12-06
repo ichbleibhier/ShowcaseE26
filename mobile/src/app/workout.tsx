@@ -17,6 +17,8 @@ import { Coach, clock, type CardView, type RestWindow } from "../lib/coach";
 import type { Run } from "../lib/richtext";
 import { Button, Card, Label } from "../ui/kit";
 import { C, FONT, T } from "../ui/theme";
+import { GlassHero } from "../ui/glass/GlassHero";
+import { elapsed } from "../ui/glass/figure";
 
 const cell = { fontFamily: FONT, fontSize: 17, color: C.text, backgroundColor: C.card2, borderRadius: 10, paddingVertical: 10,
   paddingHorizontal: 8, textAlign: "center", minWidth: 64, minHeight: 44 } as const;
@@ -59,6 +61,17 @@ function Warm({ v, done, onTick, name, ei }: { v: CardView; done: boolean[]; onT
   );
 }
 /* After a tick: how long you have rested, against the window the web sets for the movement. */
+/* THE WORKOUT HERO IS THE CLOCK (as on the web): this session's elapsed time, with the
+   glass ring low and right over its last digit. Its own component, so the once-a-second
+   tick redraws the clock and not the cards. */
+function WorkoutHero({ startedAt, day, done }: { startedAt: number; day: string; done: number }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const t = elapsed(startedAt, now);
+  const since = new Date(startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return <GlassHero scene="workout" text={t} label={`${t} elapsed, since ${since}`}
+    top={{ title: day, right: `${done} ${done === 1 ? "set" : "sets"} done` }} />;
+}
 function RestBar({ since, w, name }: { since: number; w: RestWindow; name: string }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -99,11 +112,8 @@ export default function Workout() {
   const restFor = lastTick && views[(lastTick as { ei: number }).ei]?.rest ? lastTick as { ei: number; at: number } : null;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-        <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
-          <Text style={T.hero} accessibilityRole="header">{dayName(app.state as any, a.workoutId).toLowerCase()}.</Text>
-          <Text style={T.small}>{doneCount} {doneCount === 1 ? "set" : "sets"} done</Text>
-        </View>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+        <WorkoutHero startedAt={a.startedAt} day={dayName(app.state as any, a.workoutId).toLowerCase()} done={doneCount} />
         {a.entries.map((e, ei) => (
           <Card key={ei}>
             <Label>{[e.plan.reps && e.plan.reps + " reps", e.plan.rpe && "RPE " + e.plan.rpe].filter(Boolean).join(" · ")}</Label>

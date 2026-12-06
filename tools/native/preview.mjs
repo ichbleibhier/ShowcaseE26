@@ -82,7 +82,12 @@ await shot('history-dragged', {before: async p=>{
   await p.waitForTimeout(500);
   const control = await p.screenshot({clip: box});
   console.log('    glass still when untouched: ' + before.equals(control));
-  const x = box.x + box.width * .84, y = box.y + 161;          // live3dPlace('history') on a 393-wide band
+  /* where the ring is: the app's own placement for this band */
+  const {live3dPlace} = await import(path.join(ROOT, 'mobile/src/ui/glass/glass.generated.ts'));
+  const {heroBand} = await import(path.join(ROOT, 'mobile/src/ui/glass/figure.ts'));
+  const hb = heroBand('history', box.width);
+  const pl = live3dPlace('history', {left: 0, top: 0, width: box.width, height: hb, bottom: hb});
+  const x = box.x + pl.x, y = box.y + pl.y;
   await p.mouse.move(x - 40, y); await p.mouse.down();
   for(let i = 1; i <= 12; i++){ await p.mouse.move(x - 40 + i * 8, y + i * 3); await p.waitForTimeout(16); }
   await p.waitForTimeout(200); await p.mouse.up(); await p.waitForTimeout(400);

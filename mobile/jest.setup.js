@@ -48,6 +48,6 @@ jest.mock('./src/ui/glass/GlassCanvas', () => {
   const React = require('react');
   const { View, Text } = require('react-native');
   return { BELOW: 24, glassAvailable: true,
-    GlassCanvas: (p) => React.createElement(View, { testID: 'glass-' + p.scene, accessible: true, accessibilityRole: 'header', accessibilityLabel: p.word },
-      React.createElement(Text, null, p.word)) };
+    GlassCanvas: (p) => React.createElement(View, { testID: 'glass-' + p.scene, accessible: true, accessibilityRole: 'header', accessibilityLabel: p.label },
+      React.createElement(Text, { testID: 'glass-figure-' + p.scene }, p.figure.text)) };
 });
