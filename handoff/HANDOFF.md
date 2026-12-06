@@ -104,7 +104,7 @@ that they may be asked to merge a fix from it):**
 | L13 review previews R21 (celebration, ask sheet, cycle review, Research, units, welcome panel, "1 set") | `session_01XoKAngX7rpE7YX92EGfG25` | Sonnet | `claude/native-previews2` | review/*, tools/native/preview.mjs |
 | E0 shared engine extraction (session rules, rest/check-ins, plan editing, Body; parity spec each) | `session_01XoKAneew72fmD6HpSw529N` | Opus | `claude/native-engine` | index.html (pure refactors), extract-engine, packages/**, lib/* existing files, state/*, new *parity specs, new engine2 tests |
 L5 `session_01XoKAngaZyZxrwoBdGFqyih` and L11 `session_01XoKAnfnVoWnVXCsqyyADmd` are finished
-and merged (archive after they append their own suite result). Codex: K4 owner-decisions list
+and merged (archive after they append their own suite result). Codex: idle; K4 merged (docs/native/OWNER-DECISIONS.md, 15 owner decisions, asked one at a time; answers recorded there)
 (see PARALLEL Codex queue).
 
 **Next, in order:**

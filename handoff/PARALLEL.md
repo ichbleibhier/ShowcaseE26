@@ -80,7 +80,7 @@ into lanes A-K. That is the master backlog. Our lane ids for them, in start orde
 1. K1 E0 engine API spec — DONE, merged.
 2. K2 iPhone check list — DONE, merged: `docs/native/DEVICE-CHECKS.md` (31 items; lead adds L5 items and ticks off item 16 "1 sets" / item 1 account bug once fixes are pushed).
 3. K3 App Store listing draft — DONE, merged.
-4. K4 owner decisions list — `codex/owner-decisions`, new `docs/native/OWNER-DECISIONS.md` (+ handoff/lanes/K4.md). Prompt given ~19:05 UTC.
+4. K4 owner decisions — DONE, merged: `docs/native/OWNER-DECISIONS.md` (15 decisions; the lead asks them one at a time and records answers there).
 
 ### Shared files (owner's rule, 6 Dec evening)
 index.html, packages/core, the generator, mobile/src/state, mobile/src/lib and
