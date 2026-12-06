@@ -1,6 +1,7 @@
 /* TODAY. The day's workout from the shared schedule (core.todaysWorkoutId, the web's own
    rule), under the original pre-rendered glass for that day (D-017). */
-import { ScrollView, Text, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName, todayStr, todaysWorkoutId } from "@element26/core";
@@ -11,16 +12,52 @@ import { GLASS_DAY } from "../../ui/heroes";
 import { CycleStrip } from "../../ui/today/CycleStrip";
 import { Button, Card, Label, Row } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
-import { joinLabel, repsSpoken, useAnnounceOnReturn } from "../../ui/a11y";
+import { RestDay, TakeRest } from "../../ui/today/RestDay";
+import { EnergyCard, MorningSheet, SleepRunningSheet, SleepSheet, type Commit } from "../../ui/today/CheckIns";
+import { energyDue, morningDue, restToday, sleepAskedToday, sleepNow, sleepRunning, markAsked, dropSleep } from "../../ui/today/rest";
+import { announce, joinLabel, repsSpoken, useAnnounceOnReturn } from "../../ui/a11y";
 
 export default function Today() {
-  const { state, active, begin } = useApp();
+  const { state, active, begin, replaceState } = useApp();
+  const [tick, setTick] = useState(0);            // the minute: moves the night window and the morning
+  const [keepRest, setKeepRest] = useState(false);
+  const [sheet, setSheet] = useState<"" | "sleep" | "running" | "morning">("");
+  const auto = useRef(false);
+  const now = new Date();
+  useEffect(() => { const t = setInterval(() => setTick((x) => x + 1), 60000); return () => clearInterval(t); }, []);
+  const commit: Commit = (fn, message) => { void replaceState(fn); if (message) announce(message, { queue: true }); };
   const insets = useSafeAreaInsets();
   const hasPlan = !!state.program && Object.keys(state.program as object).length > 0;
   const wid = hasPlan ? todaysWorkoutId(state as any) : undefined;
   const done = (state.sessions || []).find((s) => s.date === todayStr() && (!wid || s.workoutId === wid));
   const plan = wid ? planFor(state, wid) : [];
   const name = wid ? dayName(state as any, wid) : "";
+  /* the engine runs once per state and minute, not once per render */
+  const facts = useMemo(() => hasPlan
+    ? { view: restToday(state, now), night: sleepNow(state, now), energy: energyDue(state, now) }
+    : { view: null, night: false, energy: false },
+  [state, hasPlan, tick]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const view = facts.view;
+  const resting = !!view && view.restToday && !active;
+  const night = facts.night;
+  const running = sleepRunning(state);
+  const pendAt: number | null = running ? (state as any).sleepPend.startedAt : null;
+  /* On open, once: the morning sheet when the clock ran a night (or a first open before noon),
+     else "turning in?" in the night window. The web's openingPrompts(). */
+  useEffect(() => {
+    if (!hasPlan || auto.current || active) return;
+    auto.current = true;
+    if (state.prefs && (state.prefs as any).sleepPrompt === false) return;
+    const m = morningDue(state, now);
+    if (m.kind === "drop") { void replaceState((s) => dropSleep(s)); return; }
+    if (m.kind === "clock") { void replaceState((s) => markAsked(s, now)); setSheet("morning"); return; }
+    if (night && !sleepAskedToday(state, now)) { void replaceState((s) => ({ ...(s as any), sleepAsked: todayStr(now) })); setSheet("sleep"); return; }
+    if (m.kind === "open") { void replaceState((s) => markAsked(s, now)); setSheet("morning"); }
+  }, [hasPlan]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const go = async () => { if (!active && wid) await begin(wid); router.push("/workout"); };
+  /* the web asks energy as the session opens; on the phone it sits on the card, one tap, never in the way of Start */
+  const askEnergy = hasPlan && !resting && !done && facts.energy;
+  void tick;
   const status = done ? "Done today" : active ? "In progress" : "Today";
   /* back from Workout the card's state may have changed: say it once (not the exercise list) */
   useAnnounceOnReturn(hasPlan ? status : "", joinLabel([status, name]));
@@ -30,7 +67,17 @@ export default function Today() {
       <View style={{ paddingTop: insets.top }}>
         <Hero art={wid ? GLASS_DAY[wid] : null} word={word} height={wid && GLASS_DAY[wid] ? 520 : 220} />
       </View>
-      {!hasPlan ? (
+      {night || running ? (
+        <Pressable testID="today-moon" accessibilityRole="button" onPress={() => setSheet(running ? "running" : "sleep")}
+          accessibilityLabel={running ? "Sleep clock running, tap to check" : "Going to sleep"}
+          style={{ alignSelf: "flex-end", minWidth: 44, minHeight: 44, marginRight: 16, alignItems: "center", justifyContent: "center" }}>
+          <Text style={[T.body, { color: running ? C.text : C.dim }]}>{running ? "Asleep ●" : "Sleep ○"}</Text>
+        </Pressable>
+      ) : null}
+      {resting && view ? (
+        <RestDay state={state} view={view} commit={commit} now={now} dismissed={keepRest} onKeep={() => setKeepRest(true)}
+          onTrain={() => { /* the tombstone is written; the card swaps to the day */ }} />
+      ) : !hasPlan ? (
         <Card>
           <Text style={T.h2}>No plan on this phone yet</Text>
           <Text style={[T.body, { color: C.dim, marginTop: 6 }]}>
@@ -47,10 +94,16 @@ export default function Today() {
               label={joinLabel([e.name, e.sets && `${e.sets} sets`, repsSpoken(e.reps)])} />
           ))}
           <Button testID="start" title={active ? "Carry on" : done ? "Train again" : "Start workout"}
-            onPress={async () => { if (!active && wid) await begin(wid); router.push("/workout"); }} />
+            onPress={go} />
         </Card>
       )}
+      {askEnergy ? <EnergyCard commit={commit} now={now} /> : null}
+      {hasPlan && view && !resting ? <TakeRest view={view} commit={commit} now={now} blocked={!!active || !!done} /> : null}
       {hasPlan ? <CycleStrip state={state} /> : null}
+      <SleepSheet open={sheet === "sleep"} onClose={() => setSheet("")} commit={commit} now={now} />
+      <SleepRunningSheet open={sheet === "running"} onClose={() => setSheet("")} commit={commit} startedAt={pendAt || now.getTime()} now={now} />
+      <MorningSheet key={String(pendAt)} open={sheet === "morning"} onClose={() => setSheet("")} commit={commit} pend={pendAt} now={now} />
+
     </ScrollView>
   );
 }
