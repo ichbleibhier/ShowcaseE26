@@ -38,7 +38,7 @@ const srv = createServer((q, r)=>{
 }).listen(0);
 const URL0 = 'http://127.0.0.1:' + srv.address().port;
 
-const BANNER = `(()=>{const b=document.createElement('div');b.textContent='BROWSER PREVIEW of the native code \\u2014 not an iPhone screenshot';
+const BANNER = `(()=>{const b=document.createElement('div');b.textContent='BROWSER PREVIEW, not an iPhone screenshot';
 Object.assign(b.style,{position:'fixed',left:0,right:0,bottom:0,zIndex:99999,font:'600 11px system-ui',color:'#0a0a0a',background:'#E8C547',
 textAlign:'center',padding:'3px 0',pointerEvents:'none'});document.body.appendChild(b);})()`;
 
@@ -102,5 +102,21 @@ await shot('workout-logged', {before: async p=>{
   await p.getByTestId('w-0-0').fill('200'); await p.getByTestId('r-0-0').fill('8'); await p.getByTestId('p-0-0').fill('8');
   await p.getByTestId('d-0-0').click(); await p.waitForTimeout(4200);
 }});
+
+/* Screens added since R19 (review entry R20). Same fixture, same banner. */
+const logSet = async p=>{
+  await p.getByTestId('start').click(); await p.waitForTimeout(1200);
+  await p.getByTestId('w-0-0').fill('200'); await p.getByTestId('r-0-0').fill('8'); await p.getByTestId('p-0-0').fill('8');
+  await p.getByTestId('d-0-0').click(); await p.waitForTimeout(800);
+};
+const finish = async p=>{ await logSet(p); await p.getByTestId('finish').scrollIntoViewIfNeeded(); await p.getByTestId('finish').click(); await p.waitForTimeout(1800); };
+const scrollTo = (id)=> async p=>{ await p.getByTestId(id).first().scrollIntoViewIfNeeded(); await p.waitForTimeout(500); };
+await shot('finished', {before: finish});
+await shot('finished-more', {before: async p=>{ await finish(p); await p.mouse.move(200, 400); await p.mouse.wheel(0, 700); await p.waitForTimeout(500); }});
+await shot('records', {before: async p=>{ await tab('History')(p); await p.getByTestId('open-records').click(); await p.waitForTimeout(1500); }});
+await shot('today-cycle', {before: scrollTo('cycle-strip')});
+await shot('settings-units', {before: async p=>{ await tab('Settings')(p); await scrollTo('units-line')(p); }});
+await shot('settings-report', {before: async p=>{ await tab('Settings')(p); await p.getByText('Report a problem').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(500); }});
+await shot('history-graded', {before: async p=>{ await finish(p); await p.getByText('Done', {exact: true}).first().click().catch(()=>{}); await p.waitForTimeout(800); await tab('History')(p); }});
 for(const extra of (process.env.EXTRA || '').split(',').filter(Boolean)) await shot(extra.replace(/\W+/g, '-'), {path: '/' + extra});
 await b.close(); srv.close();
