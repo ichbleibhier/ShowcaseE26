@@ -19,3 +19,16 @@ test("Research is a tab and shows the feed", async () => {
   await waitFor(() => screen.getByTestId("research-screen"));
   await waitFor(() => screen.getByTestId("research-paper-p1"));
 });
+
+/* Owner decision 5 (docs/native/OWNER-DECISIONS.md): the tabs follow the web's order. */
+test("tabs are in the web's order", async () => {
+  kv.clear();
+  kv.set("e26.state", JSON.stringify({ prefs: { units: "lb" }, sessions: [] }));
+  kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
+  (global as any).fetch = jest.fn(async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ papers: [] }) }));
+  await renderRouter("./src/app");
+  await waitFor(() => screen.getByText("Research"));
+  /* each tab button is labelled "<name>, tab, <n> of <total>" by the navigator */
+  const pos = (name: string) => screen.getByLabelText(new RegExp("^" + name + ", tab, \\d+ of 5$")).props.accessibilityLabel.match(/(\d+) of 5$/)[1];
+  expect(["Today", "History", "Plan", "Research", "Settings"].map(pos)).toEqual(["1", "2", "3", "4", "5"]);
+});
