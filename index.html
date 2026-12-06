@@ -36889,7 +36889,8 @@ function live3dSync(stage, key){
   }
   if(!LIVE3D.g){
     try{
-      LIVE3D.g = Glass3D.create(cv, {transparent: true, pointerTarget: stage,
+      /* look: the owner's pick from the look picker (review R14, D-019): grey smoke */
+      LIVE3D.g = Glass3D.create(cv, {transparent: true, pointerTarget: stage, look: "smoke",
         ground: getComputedStyle(stage).backgroundColor || "#0A0A0A",
         bg: ctx=> live3dDrawWord(ctx), shapes: [],
         /* The splash and the intro are animations over the whole screen: the glass waits

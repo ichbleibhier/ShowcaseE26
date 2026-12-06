@@ -59,7 +59,9 @@ window.E26_DECISIONS = {
     {"id": "D-017", "topic": "Today gets the ORIGINAL pre-rendered X back. Every other glass shape must reach that X's quality ('very high quality and satisfying looking like the original X')", "by": "owner", "status": "in progress",
      "why": "Owner, review R11 (revise), 2026-12-06 06:27Z: 'its good but first of all the shapes have to be very high quality and satisfying looking like the original x in the today tab, also bring back the original x in the today tab'."},
     {"id": "D-018", "topic": "Review answers 2026-12-06: R01 one back control, R02 named tools, R04 14px text, R09 'Packed day' approved as built; R03 'Train as normal' (A, as built); R06 keep the day artwork as it is (A); R07 yes, add a publish step for faster opening (A); R08 Body: summary first (A); R05 convert units properly (B)", "by": "owner", "status": "R03/R06 done; R05 built (tests/specs/unitconvert.mjs, docs/UNIT-CONVERSION.md); R07 built, not wired to deployment (docs/PUBLISHING.md); R08 built, owner review R13",
-     "why": "Owner's review-center answers, feedback.json saved 2026-12-06T06:27Z."}
+     "why": "Owner's review-center answers, feedback.json saved 2026-12-06T06:27Z."},
+    {"id": "D-019", "topic": "Glass look: GREY SMOKE (look 11 in design/shapes/looks.html) on every live shape; Today keeps the original pre-rendered X", "by": "owner", "status": "done",
+     "why": "Owner, 2026-12-06, after the 12-look picker (R14): 'i like the gray smoke and original'."}
   ],
   "rejected": ["R03 B/C", "R05 A (relabel only)", "R06 B/C", "R08 B/C"],
   "requested_changes": ["R11: original X back on Today; all shapes to the X's quality"],
