@@ -43,6 +43,15 @@ export const ROOTS = [
   // finishing a workout: everything index.html finishWorkout() does once the session is
   // in the log (records, stalls, next loads, auto raises and cuts, grade, cycle)
   "settleSession", "sessVolume",
+  // starting a workout: the rows the web builds at Start (index.html startWorkout), so a
+  // native session carries every frozen plan field (setReps, setLoads, setPcts, warmups...)
+  "planSlotList", "activeEntriesFor", "applyRememberedBodyweight", "startSideFor",
+  // the finish on the phone: the celebration's headline, a held end-of-cycle review
+  "sessionHeadline", "gradeColor", "releaseHeldCycleReview",
+  // writing a raise into the plan (asks with askConfirm when the load looks wrong)
+  "applyProgression",
+  // the end-of-cycle review's words: loads, dates, hours, niggles, as the web writes them
+  "fmtLoad", "fmtDateShort", "fmtHours", "hurtDays", "hurtAreaName", "aiTrim", "tracksWeight",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {

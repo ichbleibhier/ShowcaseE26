@@ -46946,6 +46946,8 @@ function hurtAgain(id){
   save(); queueSync(); render();
   toast("Still noted");
 }
+// The name of the body area a niggle is in (the review's list, and the native app's).
+function hurtAreaName(where){ return (HURT_AREA_BY[where]||{t:"Somewhere"}).t; }
 function hurtDays(h){
   const d = Math.max(0, Math.floor((Date.now() - new Date(h.first || h.date)) / DAY_MS));
   return d < 1 ? "today" : d === 1 ? "since yesterday" : "for " + rbDays(d);
@@ -55975,24 +55977,13 @@ function startWorkout(wid){
     date: todayStr(),
     startedAt: Date.now(),
     unit: unitWord(),          // the unit these numbers were logged in (R05)
-    entries: (()=>{
-      const chosen = slots.map(x=> x.src);
-      return slots.map(sl=>{
-        const en = planEntry(sl.src, sl.fin, sl.wi, chosen, side);
-        // which slot of the plan this row came from, so a change to the plan can find
-        // its own row again even after the session has been reordered or swapped
-        en.planKey = sl.id;
-        return en;
-      });
-    })()
+    entries: activeEntriesFor(slots, side)
   };
   /* A switch thrown once stays thrown. Somebody who has told the app to count them on
      dips should not have to say it again every Tuesday — and the figure is taken fresh
      each session, so it tracks what you actually weigh rather than what you weighed the
      day you turned it on. */
-  (S.active.entries || []).forEach(en=>{
-    if(bwRemembered(en.name) && isBodyweightMove(en.name)) bwApply(en, true, 0, {seedBlank: false});
-  });
+  applyRememberedBodyweight(S.active.entries);
   S.active.planSnap = planSnapOf(slots);
   S.active.planSig  = JSON.stringify(S.active.planSnap);
   save();
@@ -56001,6 +55992,25 @@ function startWorkout(wid){
      the first set — rather than as a sheet, a toast and two buttons parked at the top of
      the logging screen. openPreflight() finishes by landing on the workout tab. */
   openPreflight(wid);
+}
+/* The remembered "count my bodyweight" switch, put on the rows at Start. Lifted out of
+   startWorkout() unchanged so the native app runs it on its rows too. */
+function applyRememberedBodyweight(entries){
+  (entries || []).forEach(en=>{
+    if(bwRemembered(en.name) && isBodyweightMove(en.name)) bwApply(en, true, 0, {seedBlank: false});
+  });
+}
+/* THE SESSION'S ROWS, ONE PER PLAN SLOT. Lifted out of startWorkout() unchanged so the
+   native app builds its rows with this same code (tools/native/extract-engine.mjs). */
+function activeEntriesFor(slots, side){
+  const chosen = slots.map(x=> x.src);
+  return slots.map(sl=>{
+    const en = planEntry(sl.src, sl.fin, sl.wi, chosen, side);
+    // which slot of the plan this row came from, so a change to the plan can find
+    // its own row again even after the session has been reordered or swapped
+    en.planKey = sl.id;
+    return en;
+  });
 }
 /* ONE SLOT OF THE PLAN, TURNED INTO A ROW YOU CAN LOG INTO.
 
@@ -57024,10 +57034,16 @@ function wrappedRestOwed(){
 }
 /* The held announcement, fired the moment that rest lands. Called from recomputeCycle(),
    which every boot and every finished session already runs. */
-function flushHeldCycleReview(){
+/* The state half of it, lifted out unchanged so the native app releases a held review
+   with this same code and shows it its own way. */
+function releaseHeldCycleReview(){
   if(!S.reviewPending) return false;
   if(wrappedRestOwed()) return false;
   delete S.reviewPending;
+  return true;
+}
+function flushHeldCycleReview(){
+  if(!releaseHeldCycleReview()) return false;
   save();
   setTimeout(()=>{
     toast("Cycle complete \u2014 rest day done, the next one starts now");
@@ -74765,7 +74781,7 @@ function buildWrappedSlides(r){
         <div class="wr-big">${hu.open.length}</div>
         <div class="wr-unit">still open</div>
         <div class="wr-list">${hu.open.slice(0,4).map(x=>
-          `<div class="wr-row"><span>${esc((HURT_AREA_BY[x.where]||{t:"Somewhere"}).t)} \u00b7 ${
+          `<div class="wr-row"><span>${esc(hurtAreaName(x.where))} \u00b7 ${
             esc(aiTrim(x.ex, 20))}</span><span class="num">${esc(hurtDays(x))}</span></div>`).join("")}
           ${hu.settled.length ? `<div class="wr-row"><span>Settled this cycle</span><span class="num">${hu.settled.length}</span></div>` : ""}</div>
         <div class="wr-sub">${hu.open.length

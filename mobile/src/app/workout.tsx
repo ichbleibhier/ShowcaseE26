@@ -20,6 +20,14 @@ import { C, FONT, T } from "../ui/theme";
 import { GlassHero } from "../ui/glass/GlassHero";
 import { elapsed } from "../ui/glass/figure";
 
+/* On a waved plan each set asks for its own reps (the web's frozen setReps, with "+" on
+   the last set when it is as many as you can); shown as the hint in the reps box. */
+function setRepsHint(e: { frozen?: Record<string, unknown> }, si: number): string | undefined {
+  const r = e.frozen && Array.isArray(e.frozen.setReps) ? (e.frozen.setReps as unknown[])[si] : undefined;
+  if (r == null || r === "") return undefined;
+  const last = Array.isArray(e.frozen!.setReps) && si === (e.frozen!.setReps as unknown[]).length - 1;
+  return String(r) + (last && e.frozen!.amrapLast ? "+" : "");
+}
 const cell = { fontFamily: FONT, fontSize: 17, color: C.text, backgroundColor: C.card2, borderRadius: 10, paddingVertical: 10,
   paddingHorizontal: 8, textAlign: "center", minWidth: 64, minHeight: 44 } as const;
 
@@ -133,6 +141,7 @@ export default function Workout() {
                 <TextInput testID={`w-${ei}-${si}`} style={cell} keyboardType="decimal-pad" value={s.weight} accessibilityLabel={`${e.name} set ${si + 1} load`}
                   onChangeText={(v) => app.setSet(ei, si, { weight: v.replace(",", ".") })} />
                 <TextInput testID={`r-${ei}-${si}`} style={cell} keyboardType="number-pad" value={s.reps} accessibilityLabel={`${e.name} set ${si + 1} reps`}
+                  placeholder={setRepsHint(e, si)} placeholderTextColor={C.faint}
                   onChangeText={(v) => app.setSet(ei, si, { reps: v.replace(/[^0-9]/g, "") })} />
                 <TextInput testID={`p-${ei}-${si}`} style={cell} keyboardType="decimal-pad" value={s.rpe} accessibilityLabel={`${e.name} set ${si + 1} RPE`}
                   onChangeText={(v) => app.setSet(ei, si, { rpe: v.replace(",", ".") })} />
