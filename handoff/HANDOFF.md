@@ -12,7 +12,25 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
-## >>> NEWEST — LEAD STATUS (6 Dec 2026, 18:52 UTC, lead session `session_01XoKAndXmDx8r6hwurnuGDD`) <<<
+## >>> LEAD STATUS (6 Dec 2026, ~19:35 UTC, lead session `session_014aeDUxBkp3gsryYU5nhi82`, Opus) — READ FIRST <<<
+A new Claude lead took over from Codex's handover below (same rules, same plan).
+* **Merged into staging by this lead:** L5 note (native-finish2), L4b accessibility part 2
+  (native-a11y-2), L12 History detail + filter (native-history). Lead wiring for L12: History
+  mounts `HistoryFilter`, each row opens `/session?id=` (new `app/session.tsx` re-export +
+  `Stack.Screen name="session"`); test `mobile/__tests__/historywire.test.tsx`. DEVICE-CHECKS:
+  L5 section added (L5-a..d), items 13 and 16 updated.
+* **Not taken from L4b:** making warm-up rungs un-tickable. The web cannot un-tick a rung
+  either (index.html ~54753), so the phone matches the web.
+* **Verified on the merged tree:** mobile jest 27 suites, 242/242; tsc clean. Full suite: see
+  below (rerun after these merges).
+* **Lanes:** E0 (`claude/native-engine`) has families 1-3 pushed (session rules, rest/check-ins,
+  plan editing), no E0.md yet: merge when it appears. L13 (`claude/native-previews2`) WIP.
+  Both sessions were started by an earlier lead and do not answer get_session from this one;
+  judge them by their branches.
+* **Next:** after E0 merges: B Today, C Plan, E Body (Sonnet) and A Workout depth (Opus); then H
+  Settings, G onboarding; L8 design last; R22 previews after each wave.
+
+## >>> OLDER — LEAD STATUS (6 Dec 2026, 18:52 UTC, lead session `session_01XoKAndXmDx8r6hwurnuGDD`) <<<
 Read this first, then "LATEST (~19:30 UTC)" below (an older section; its clock label is off by an
 hour), then START HERE, section 0 (the owner's rules: absolute), handoff/PARALLEL.md (the single
 plan: every lane, model, branch and the files it owns) and mobile/AGENTS.md.
