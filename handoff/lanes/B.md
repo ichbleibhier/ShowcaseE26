@@ -19,7 +19,7 @@ The web's Today no longer draws `todayNotes` (owner stripped it: see viewToday c
 Also not done: bodyweight in the morning sheet, push reminder sheet (`pushAskDue`), the plate/data-issue/weigh-in notices (Body lane).
 
 ## Checks
-mobile jest 28 suites, 260/260; tsc clean. Full suite: see bottom.
+mobile jest 28 suites, 260/260; tsc clean. Full suite (node tests/run.js): 368 specs passed, 0 failed.
 
 ## Lead wiring
 None: no route files. Nothing outside my files changed.
