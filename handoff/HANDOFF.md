@@ -57,9 +57,11 @@ Full suite `node tests/run.js` on the merged tree: RUNNING since 18:28 UTC in th
 That is 5 at once (one over the owner's 2-4; all were already started when the rule arrived; no new
 lane starts until at most 3 remain). Each writes `handoff/lanes/L<n>.md` when done.
 
-**Codex:** L10 feature-gap inventory, branch `codex/feature-gaps` (`docs/native/FEATURE-GAPS.md`),
-run by the owner. Not on GitHub yet at 18:45. When it lands: check it adds only new files, merge,
-and plan the remaining lanes from it.
+**Codex:** L10 feature-gap inventory MERGED (e179fd5): `docs/native/FEATURE-GAPS.md` is the master
+backlog (lanes A-K + E0); PARALLEL.md "Wave 3 plan" maps it to our lane ids and start order.
+Codex job now: K1 engine API spec, branch `codex/engine-api`, new `docs/native/ENGINE-API.md` only
+(prompt given to the owner ~18:55 UTC; the text is in this file's git history and below in PARALLEL's
+Codex queue). It feeds E0, which the lead (Opus) does after L5 merges.
 
 **Next, in order:**
 1. When the full suite finishes: rerun its failures by name (`node tests/run.js actionpref ...`);
@@ -69,8 +71,10 @@ and plan the remaining lanes from it.
    full suite, push, do their follow-ups (L6: wipe the unit backup on sign-out, in AppState).
 3. After L5 and L6 merge: start L4b (Sonnet, `claude/native-a11y-2`: Workout incl. the set-row
    blocker, Finished, Settings, Report a problem; reuses ui/a11y.ts from L4a).
-4. Merge `codex/feature-gaps`; turn its gaps into lanes (Sonnet for screens, lead for engine).
-5. Then L8 design pass (Sonnet) after L4a+L4b.
+4. As lanes finish (keep 2-4 running): start L11 Research, then L12 History detail (new files
+   only), per PARALLEL.md "Wave 3 plan".
+5. After L5 merges: lead does E0 (engine extraction + parity specs), using Codex's ENGINE-API.md.
+6. Then B/C/E (Sonnet), A (Opus), H (Sonnet), G (Opus) as their files free up; L8 design last.
 
 **Waiting on the owner:** trying the app on the iPhone (launcher option 2 to update, 6 to sign in to
 Expo, then 1); reviews R16-R19 (R20 coming from L9); the earlier list in START HERE section 4

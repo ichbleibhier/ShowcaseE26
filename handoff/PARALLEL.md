@@ -54,7 +54,29 @@ Then L8 design pass (N5), Sonnet, `claude/native-design`, after L4a and L4b.
 ### Codex (owner pastes the lead's prompt; one job at a time)
 | Lane | Branch | Owns | Status |
 |---|---|---|---|
-| L10 feature-gap inventory (web vs native) | `codex/feature-gaps` | new `docs/native/FEATURE-GAPS.md` (+ its lane note) only | running (owner), not on GitHub at 18:45 UTC |
+| L10 feature-gap inventory (web vs native) | `codex/feature-gaps` | new `docs/native/FEATURE-GAPS.md` (+ its lane note) only | DONE, merged e179fd5 |
+
+L10 DONE and merged (e179fd5): `docs/native/FEATURE-GAPS.md` groups the remaining web features
+into lanes A-K. That is the master backlog. Our lane ids for them, in start order:
+
+### Wave 3 plan (start each when running lanes drop to 3 or fewer; never two owners per file)
+| Order | Lane (gaps doc) | Who | Branch | Owns | Can start when |
+|---|---|---|---|---|---|
+| 1 | L11 = F Research: feed, topics, search, paper detail, saved/read, offline copy | Sonnet | `claude/native-research` | new `mobile/src/app/research*.tsx`, new `mobile/src/ui/research/**` (its Worker client lives here, NOT in lib/), new `mobile/__tests__/research*.test.tsx` | now-ish (new files only). Lead wires the tab after L4a frees `(tabs)/_layout.tsx` |
+| 2 | L12 = D History: session detail, filter/search | Sonnet | `claude/native-history` | new `mobile/src/app/session*.tsx`, new `mobile/src/ui/history/**`, new tests | new files only; lead adds the link in history.tsx after L4a merges |
+| 3 | L4b accessibility part 2 (see above) | Sonnet | `claude/native-a11y-2` | workout.tsx, finished.tsx, settings.tsx, ui/settings/* | after L5 + L6 merge |
+| 4 | E0 shared engine extraction (gaps doc "E0"): rest/check-in, session edit/side pairs/swaps, plan edit, Body analysis, share snapshot, each with a web-vs-engine parity spec | LEAD (Opus) | `claude/native-mobile` | index.html, extract-engine, packages/*, lib/*, state/* | after L5 merges (it holds those files). Codex K1 writes the API spec first (below) |
+| 5 | B Today: rest-day choice, check-ins, advice stack | Sonnet | `claude/native-today2` | `(tabs)/index.tsx`, `ui/today/**` | after E0 (rest rules) and L4a |
+| 5 | C Plan: split picker, exercise editor, plan quality/history | Sonnet | `claude/native-plan` | `(tabs)/plan.tsx`, new `ui/plan/**` | after E0 (plan edits) and L4a |
+| 5 | E Body tab | Sonnet | `claude/native-body` | new `app/body*.tsx`, new `ui/body/**` | after E0 (Body analysis) |
+| 6 | A Workout depth: side pairs, supersets, wave targets, swaps, notes, plates, rest alarm | Opus (session semantics) | `claude/native-workout2` | workout.tsx, new `ui/workout/**` (lib/workout.ts changes go through the lead) | after L5, L4b, E0 |
+| 6 | H Settings: gyms/equipment, training prefs, haptics/text prefs | Sonnet | `claude/native-settings2` | settings.tsx, ui/settings/**, new `app/data*.tsx` | after L6, L4b, E0 |
+| 7 | G first run: onboarding (Opus) | Opus | `claude/native-onboarding` | welcome.tsx, new `app/onboarding*.tsx`, new `ui/onboarding/**` | after E0 (buildPlan) and L4a |
+| later | I coach sharing, J reminders/push, AI/PDF import, profiles, JSON/CSV/gist data tools, move notice | — | — | — | need owner decisions (privacy, Worker changes/deploy, legacy sync); ask one at a time |
+
+### Codex queue (one at a time)
+1. K1 E0 engine API spec — `codex/engine-api`, new `docs/native/ENGINE-API.md` only. Prompt given to the owner 6 Dec ~18:55 UTC.
+2. Then: a single on-iPhone check list (`docs/native/DEVICE-CHECKS.md`) gathering every "check on device" item from the audit and lane notes, once L4a/L5 notes exist.
 
 ### Shared files (owner's rule, 6 Dec evening)
 index.html, packages/core, the generator, mobile/src/state, mobile/src/lib and
