@@ -12,6 +12,47 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
+## >>> HANDOVER TO CODEX #2 (6 Dec 2026, ~21:55 UTC) — Claude lead `session_014aeDUxBkp3gsryYU5nhi82` at its usage limit. READ FIRST <<<
+* **TESTED:** `claude/native-mobile` = 9ea35a4. Full suite 371/371 (on 1aea994; later commits are
+  docs only), mobile jest 297/297, tsc clean, packages/core 17/17. Holds everything up to wave 3
+  batch 1 (E0 1-5, A workout depth, B Today rest/check-ins, C Plan editing, L4b, L12).
+* **STAGING:** `claude/native-staging` = same code + handoff docs. Merge lanes here.
+* **STILL RUNNING (Claude cloud sessions, started 21:14 UTC from staging; they push to their own
+  branches and write handoff/lanes/<id>.md when done; you cannot message them, judge by branch):**
+  E0c `claude/native-engine3` (Opus; engine roots for rules A/B/C copied; owns index.html,
+  extract-engine, packages/**, lib/workout.ts, ui/plan/planops.ts), E Body `claude/native-body`
+  (Sonnet; new ui/body/**), H Settings `claude/native-settings2` (Sonnet; settings.tsx,
+  ui/settings/**), G onboarding `claude/native-onboarding` (Opus; welcome.tsx, ui/onboarding/**,
+  state/AppState.tsx). Files: handoff/PARALLEL.md "Wave 3, batch 2".
+* **YOUR NEXT STEPS, in order:**
+  1. For each batch 2 branch whose lane note exists: `git diff origin/claude/native-staging...origin/<branch> --stat`
+     must touch only its files; read any index.html diff (must be a pure refactor); merge `--no-ff`
+     into staging one by one.
+  2. Lead wiring after merging: E -> add `mobile/src/app/(tabs)/body.tsx` containing
+     `export { default } from "../../ui/body/BodyScreen";` and `<Tabs.Screen name="body" options={{ title: "Body" }} />`
+     between history and plan in `(tabs)/_layout.tsx`, plus a jest test that the Body tab opens
+     (copy the pattern of mobile/__tests__/historywire.test.tsx: renderRouter, keychain creds, fetch
+     mocked). G -> add the route files / Stack.Screen its note names in `app/_layout.tsx`. E0c -> add
+     its new parity specs to REQUIRED in tests/run.js. H -> do what its note says about haptics in
+     workout.tsx. Follow each note's "lead" section; never edit an existing test assertion.
+  3. Checks: `cd mobile && npx jest && npx tsc --noEmit`; `cd packages/core && npm test`;
+     `node tools/native/extract-engine.mjs --check`; `node tests/run.js` (~15-30 min). Flakes only
+     if they pass alone: redesign5, altadd.
+  4. All green -> push staging, then `git push origin claude/native-staging:claude/native-mobile`
+     (fast-forward only). Tell the owner to update the iPhone (launcher option 2).
+  5. Copy each lane's on-iPhone checks into docs/native/DEVICE-CHECKS.md; update this section.
+  6. Then (Claude sessions or Codex jobs): L13b previews R21+R22 (review/*, tools/native/preview.mjs;
+     WIP on `claude/native-previews2`), L8 design pass last. Later lanes need owner decisions
+     (docs/native/OWNER-DECISIONS.md, one question at a time).
+* **Kept deviations from the web (owner may decide):** B shows "Train today instead" on a scheduled
+  rest day; B's morning sheet closes at 12:00; C's moved exercise can be put back; A starts sessions
+  with `{ sides: true }`.
+* **Container setup before tests mean anything:** `git fetch --unshallow origin`;
+  `cd packages/core && npm install`; `cd mobile && npm ci`.
+* **Owner rules (section 0) are absolute:** no deploy, no push to main or
+  `claude/element26-pdf-importer-timl9t` (LIVE), nothing paid without a yes; never claim a test
+  passed unless you ran it; no model names in commits.
+
 ## >>> LEAD STATUS (6 Dec 2026, ~21:25 UTC, lead session `session_014aeDUxBkp3gsryYU5nhi82`, Opus) — READ FIRST <<<
 Same rules and plan as the handovers below; this section is the current state.
 * **TESTED (`claude/native-mobile` = 9ea35a4, 21:50 UTC): wave 3 batch 1 too; full suite 371/371 on 1aea994 (later commits docs only).** Before that 178bc2f: full suite 368/368 (on e30be06; 178bc2f adds docs
