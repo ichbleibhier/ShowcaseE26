@@ -6482,12 +6482,25 @@ body.news-open{overscroll-behavior:contain}
 }
 .news-cta-t{font-family:var(--disp);font-size:var(--fs-5);margin:0 0 6px}
 .news-again{font-size:var(--fs-3);color:var(--faint);line-height:1.4;max-width:60%}
-/* The move notice (see MOVE_BY): the same page, plus a form and a confirmation line. */
+/* The move notice (see MOVE_BY): a glass screen of its own, see viewMove(). */
+body.move-open nav{display:none}
+.mv-lead{margin:0 2px 16px}
+.mv-h{font-family:var(--disp);font-size:var(--fs-7);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+.mv-p{font-size:var(--fs-4);line-height:1.55;color:var(--dim);margin:0 0 12px}
+.mv-p b{color:var(--text)}
+.mv-due{padding:18px 18px 16px;margin-bottom:12px}
+.mv-due-k{font-size:var(--fs-3);color:var(--dim)}
+.mv-due-v{font-family:var(--disp);font-size:clamp(28px,8vw,36px);line-height:1.05;margin:4px 0 6px;letter-spacing:-.02em}
+.mv-due-s{font-size:var(--fs-3);color:var(--dim);line-height:1.45}
+.mv-step{padding:18px;margin-bottom:12px}
+.mv-n{font:var(--fs-2) var(--mono);color:var(--acc);margin-bottom:4px}
+.mv-sh{font-family:var(--disp);font-size:var(--fs-6);line-height:1.2;margin:0 0 8px}
 .mv-ok{margin:10px 0 0;padding:10px 12px;border-radius:var(--r);border:1px solid var(--line);
   background:var(--card2);font-size:var(--fs-4);line-height:1.5;color:var(--text)}
 .mv-topics{margin:0 0 12px}
 .mv-text{width:100%;padding:13px;border-radius:var(--r);border:1px solid var(--line);
   background:var(--card2);color:var(--text);font:inherit;font-size:var(--fs-5);resize:vertical}
+.mv-foot{font-size:var(--fs-3);color:var(--faint);text-align:center;margin:14px 0 120px}
 @media (prefers-reduced-motion:reduce){ .news-sec{animation:none} }
 /* The builder's preview: the plan as a document, before it is one. */
 .bld-sum{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font-size:var(--fs-4)}
@@ -8384,6 +8397,13 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
 [data-dg-screen="research"] .dg-num{
   font-size:min(300px, calc((100vw - 20px) / var(--dg-num-len, 2) * 1.55));
   line-height:.9;letter-spacing:-.03em;padding:0;margin:96px 0 0 -10px}
+/* The move announcement: a word, not a count, so it is sized to fit seven letters on
+   one line with the glass floating in the band below it. */
+[data-dg-screen="move"] .dg-ghero{align-items:flex-start}
+[data-dg-screen="move"] .dg-num{
+  font-size:min(150px, calc((100vw - 24px) / 4.1));line-height:.9;letter-spacing:-.04em;
+  padding:0;margin:92px 0 0 8px;white-space:nowrap}
+[data-dg-screen="move"] h1:focus{outline:none}
 .dg-ghero.dg-noart{display:none}
 [data-dg-screen="workout"] .dg-ghero{margin-bottom:clamp(-62px,-10.25vw,-32px)}
 [data-dg-screen="workout"] .dg-num{
@@ -8391,7 +8411,8 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
   line-height:.86
 }
 [data-dg-screen="workout"] .dg-num[data-long]{font-size:clamp(45px,20vw,120px)}
-[data-dg-screen="workout"] .dg-num-say{
+[data-dg-screen="workout"] .dg-num-say,
+[data-dg-screen="move"] .dg-num-say{
   width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
 }
 
@@ -36489,6 +36510,7 @@ const GLASS_READY = {today: 1, rest: 1, history: 1, body: 1, program: 1,
                      settings: 1, "settings-rest-timer": 1};
 function glassSceneFor(){
   if(OB || ACCT_UI || PF) return "";                 // onboarding and the account flow
+  if(MOVE_OPEN) return "move";                       // the move announcement
   /* GLASS ON TODAY AND HISTORY ONLY (redesign decision 1, "calm instrument"). Workout,
      Body, Plan, Research and Settings have compact titles: the glass there sat on text
      or pushed the content a screen down, and every scene the app does not build is one
@@ -51845,6 +51867,7 @@ function bind(){
      app, so they are wired before anything that could throw and take the rest of bind()
      with it. */
   try{ bindRescue(); }catch(e){}
+  if(MOVE_OPEN){ try{ wireMoveNotice(); }catch(e){} return; }
   /* Research first, and it returns immediately on every other tab, so the cost to the
      four existing screens is one string comparison. */
   try{ bindResearch(); }catch(e){}
@@ -69300,7 +69323,7 @@ function whatsNewHTML(){
 /* =====================================================================
    THE MOVE NOTICE — Element 26 is leaving the web for the App Store and Google Play.
 
-   Shown to everybody, full screen, at launch: the one thing every user has to do is
+   Shown to everybody, as its own glass screen, at launch: the one thing every user has to do is
    download their data before this web version is switched off, and a line in Settings
    is a line nobody reads in time. It comes back every day until the data has been
    downloaded (or "Remind me later" was pressed today), and is always one tap away in
@@ -69345,7 +69368,7 @@ function moveNoticeCanOpen(){
   if(navigator.webdriver && !window.__E26_MOVE_TEST) return false;
   if(document.body.classList.contains("share-view")) return false;
   if(typeof INTRO_RUNNING !== "undefined" && INTRO_RUNNING) return false;
-  if(OB || PF || ACCT_UI || (S && S.active)) return false;
+  if(MOVE_OPEN || OB || PF || ACCT_UI || (S && S.active)) return false;
   if(document.getElementById("splash") || document.getElementById("preflight")) return false;
   const bg = document.getElementById("modalBg");
   if(bg && bg.classList.contains("show")) return false;
@@ -69357,74 +69380,71 @@ function moveNoticeAuto(tries){
   if(moveNoticeCanOpen()){ openMoveNotice(); return; }
   if((tries || 0) < 40) setTimeout(()=> moveNoticeAuto((tries || 0) + 1), 1500);
 }
+/* A SCREEN, NOT A SHEET. It is drawn into #app by tabViewHTML() with its own glass
+   scene ("move" in glass/layout.js), so it carries the same liquid shapes and oversized
+   lowercase word as Today and History instead of the flat reading panel. The tab bar is
+   hidden while it is up: the way out is the chevron or "Remind me later". */
+let MOVE_OPEN = false;
 function openMoveNotice(){
-  const w = document.getElementById("newsFull");
-  const host = newsHost();
-  if(!w || !host) return;
   try{ hideModal(); }catch(e){}
-  MOVE_STATUS = null;
-  w.dataset.panel = "move";
-  host.innerHTML = moveNoticeHTML();
-  w.hidden = false;
-  w.scrollTop = 0;
-  document.body.classList.add("news-open");
   try{ closeDropdown(); }catch(e){}
-  wireMoveNotice();
-  const h = host.querySelector("h2");
+  MOVE_STATUS = null;
+  MOVE_OPEN = true;
+  document.body.classList.add("move-open");
+  render();
+  window.scrollTo(0, 0);
+  const h = document.querySelector('[data-dg-screen="move"] h1');
   if(h){ h.setAttribute("tabindex", "-1"); try{ h.focus({preventScroll:true}); }catch(e){} }
 }
 function closeMoveNotice(later){
-  const w = document.getElementById("newsFull");
-  if(w){ w.hidden = true; delete w.dataset.panel; }
-  document.body.classList.remove("news-open");
+  MOVE_OPEN = false;
+  document.body.classList.remove("move-open");
   if(later) setMoveState({later: todayStr()});
   render();
+  window.scrollTo(0, 0);
 }
 function redrawMoveNotice(){
-  const host = newsHost();
-  if(!host) return;
-  const ta = host.querySelector("#mvText");
+  const ta = document.getElementById("mvText");
   if(ta) MOVE_DRAFT = ta.value;
-  const y = document.getElementById("newsFull").scrollTop;
-  host.innerHTML = moveNoticeHTML();
-  document.getElementById("newsFull").scrollTop = y;
-  wireMoveNotice();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
 }
-function moveNoticeHTML(){
+function viewMove(){
   const left = moveDaysLeft();
   const st = moveState();
   const n = (S.sessions || []).length;
   const when = left > 1 ? left + " days left" : left === 1 ? "1 day left" : "the deadline has passed — download it now";
   const blocked = reportBlocker();
   const stat = MOVE_STATUS;
-  return `<div class="spec-top">
-      <button class="spec-x" data-mvclose aria-label="Close and remind me later">${ICON.close}</button>
-      <div class="spec-steps">Announcement</div>
+  return dgScreenHTML({title: "element 26", screen: "move",
+      left: `<button type="button" class="fx-back hdr-back" data-mvclose aria-label="Close and remind me later">‹</button>`,
+      heroH: 345, heroWord: "moving.", heroSays: "Element 26 is moving to the App Store and Google Play"},
+    `<div class="mv-lead">
+      <h2 class="mv-h">Element 26 is moving to the App Store and Google Play</h2>
+      <p class="mv-p">This web version, hosted on GitHub, is being switched off — after
+        that it will no longer open.</p>
     </div>
-    <h2 class="spec-h">Element 26 is moving</h2>
-    <p class="spec-sub">Element 26 is moving to the <b>App Store</b> and <b>Google Play</b>.
-      This web version, hosted on GitHub, is being switched off — after that it will
-      no longer open.</p>
-    <div class="news-safe">
-      <b>Download your data by ${esc(moveByLabel())}</b> (${esc(when)}).
-      Your workouts live on this device, so keep your own copy of every session, plan and
-      note before this version goes away.
+    <div class="card mv-due">
+      <div class="mv-due-k">Download your data by</div>
+      <div class="mv-due-v">${esc(moveByLabel())}</div>
+      <div class="mv-due-s">${esc(when)} · your workouts live on this device, so keep your own copy</div>
     </div>
-    <section class="news-sec" style="--i:0">
-      <div class="news-n">1</div>
-      <h3 class="news-h">Download your data</h3>
-      <p class="news-p">${n
+    <div class="card mv-step">
+      <div class="mv-n">01</div>
+      <h3 class="mv-sh">Download your data</h3>
+      <p class="mv-p">${n
         ? `One file with all <b>${n} session${n === 1 ? "" : "s"}</b>, your plan and your settings.`
         : `Nothing is logged on this device yet, but the file still keeps your plan and settings.`}
         Save it somewhere you won’t lose it — Files, Google Drive, or email it to yourself.</p>
       <button class="btn" id="mvSave" style="width:100%">Download my data</button>
       ${st.saved ? `<p class="mv-ok" role="status">Downloaded ${esc(new Date(st.saved).toLocaleDateString("en-GB", {day:"numeric", month:"short"}))}.
         Check it’s in your downloads — you can download it again any time.</p>` : ""}
-    </section>
-    <section class="news-sec" style="--i:1">
-      <div class="news-n">2</div>
-      <h3 class="news-h">Having trouble? Contact support</h3>
-      <p class="news-p">Tell us what’s going wrong and it goes straight to the Element 26
+    </div>
+    <div class="card mv-step">
+      <div class="mv-n">02</div>
+      <h3 class="mv-sh">Having trouble? Contact support</h3>
+      <p class="mv-p">Tell us what’s going wrong and it goes straight to the Element 26
         team, with your Element 26 ID so we can get back to you. No workouts are sent.</p>
       ${blocked ? `<div class="sync-warn" style="margin:0 0 12px">${REPORT_WHY[blocked] || REPORT_WHY.server}</div>
         ${blocked === "account" ? `<button class="btn ghost small" id="mvAcct" style="margin:0 0 12px">Take me to my account</button>` : ""}` : ""}
@@ -69435,14 +69455,12 @@ function moveNoticeHTML(){
           placeholder="e.g. The download button doesn't do anything on my phone"></textarea></div>
       <button class="btn ghost" id="mvSend" style="width:100%">Send to support</button>
       ${stat ? `<div class="${stat.ok ? "mv-ok" : "sync-warn"}" role="status" style="margin-top:12px">${stat.html}</div>` : ""}
-    </section>
-    <div class="spec-foot">
-      <span class="news-again">You can open this again from Settings → Help and support.</span>
-      <button class="btn ghost" data-mvclose>Remind me later</button>
-    </div>`;
+    </div>
+    <button class="btn ghost" id="mvLater" data-mvclose style="width:100%;margin-top:4px">Remind me later</button>
+    <p class="mv-foot">You can open this again from Settings → Help and support.</p>`);
 }
 function wireMoveNotice(){
-  const host = newsHost();
+  const host = document.querySelector('#app [data-dg-screen="move"]');
   if(!host) return;
   const ta = host.querySelector("#mvText");
   if(ta){ ta.value = MOVE_DRAFT; ta.oninput = ()=>{ MOVE_DRAFT = ta.value; }; }
@@ -76061,6 +76079,7 @@ function rescueBannerHTML(err){
 /* One place that decides which tab's HTML to build, so the boundary wraps exactly one
    call and no screen can be added later that skips it. */
 function tabViewHTML(){
+  if(MOVE_OPEN) return viewMove();
   if(TAB === "today") return viewToday();
   if(TAB === "workout") return viewWorkoutTab();
   if(TAB === "history") return RECORDS_OPEN ? viewRecords() : viewHistory();
