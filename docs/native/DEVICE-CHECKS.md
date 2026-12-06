@@ -74,6 +74,48 @@ The Apple privacy manifest in `handoff/lanes/L7.md` has no Expo Go check: its ge
 - [ ] **30. Unit undo, when L6 is merged.** After a test unit switch, use **Undo the switch to kilos/pounds**. Confirm that the earlier loads and unit return. A test workout added between switch and undo should remain, converted to the restored unit. The undo option is meant to last 30 days; do not change the phone clock just to test expiry. Source: `handoff/lanes/L6.md` (backup and undo; not device tested).
 - [ ] **31. Switching during a workout, when L6 is merged.** Start a test workout and return to Settings without finishing it. A unit switch should refuse and say to finish or discard the workout first; loads should stay as they were. Source: `handoff/lanes/L6.md` (deliberate active-workout limit).
 
+## Wave 3, batch 1 (merged 6 Dec ~21:20 UTC; copied from the lane notes)
+
+### Workout depth (handoff/lanes/A.md)
+- A-a. **Pair.** Plan a one-limb movement as a pair (or use one). Each set shows Left and Right lines
+  with load, reps, RPE. Tap the tick with nothing typed: "Needs L reps, R reps before this set is
+  done". Fill both sides; the tick folds the pair to one line. "Swap sides" moves the numbers.
+- A-b. **Superset.** The superset is one card: "Superset A", A1 and A2, rounds. Ticking the first
+  movement starts no rest; ticking the second does.
+- A-c. **Rest controls.** After a tick: +30s, −30s, "I'm ready" all respond; "I'm ready" hides the bar.
+- A-d. **Alarm.** With Rest alert set to buzz (web Settings), wait out a rest: one buzz and "Rest is
+  up: NAME". With notify, lock the phone during a rest: a notification arrives when it is up (first
+  time, allow notifications).
+- A-e. **Switch.** "Switch exercise", type a name, pick a reason: the card shows the new name and
+  "Instead of X today"; switching again offers the way back first.
+- A-f. **Note.** Add a note to the exercise and to set 2; both show on the card and in the finished
+  session on the web's History.
+- A-g. **VoiceOver / Largest Text** on a pair: each box says "set 1 left, reps"; at Largest Text the
+  sides stack and nothing is cut off.
+
+### Today rest days and check-ins (handoff/lanes/B.md)
+* Float-rest plan: Today > Take today as a rest day > confirm > rest screen shows; Cancel rest day returns it.
+* After 22:30 (or your sleep time): Sleep button appears; Good night starts the clock; relaunch next morning shows "you woke up at" with the night; Save logs it; "I'm not asleep, cancel it" drops the clock.
+* Energy card: tap Good; it disappears and stays gone for the day.
+* VoiceOver: sheets are modal, every button is 44 pt, five energy words read as buttons.
+
+### Plan editing (handoff/lanes/C.md)
+* C-a: Plan > "Change your schedule": pick another split. The confirm sheet reads right; the day cards
+  change; History still has every workout.
+* C-b: "Build your own split": steppers are easy to tap, the keyboard does not hide the day-name field.
+* C-c: "Arrange the rest days": add, move, remove; VoiceOver reads "Place 3, Rest day".
+* C-d: Edit a day: Edit, up and down, Add, Delete. Fields scroll above the keyboard; percent weight "75%" is accepted.
+* C-e: "What changed your plan": make an edit, find it, "Put back", and see the plan return.
+* C-f: Large text: the buttons stack and nothing is cut off.
+
+### Body and coach link numbers (handoff/lanes/E0b.md; the Body tab itself comes with lane E)
+* E0b-a: Body tab numbers (hard sets this week, recovery %, verdict title) match the web app on the
+  same account at the same time.
+* E0b-b: after midnight local time, the check-ins and "sessions this week" roll over on the same
+  day as the web (time zone).
+* E0b-c: a coach link made on the phone shows the same plan, volume and records in the web reader,
+  and no weight/sleep/niggles/notes unless switched on.
+
 ## How to report what you saw
 
 For each problem, send the **item number**, one sentence about what you tapped and what happened, and a screenshot. Press the iPhone **side button + volume up** together to take one. Hide recovery keys, account IDs and personal details first. If the app did not open, or the issue is hard to show, run option **4** in `START_HERE.bat` on the PC and attach its `Element26-problem-report.txt` too. Say which iPhone model you used and whether VoiceOver or Largest Text was on. Source: `docs/native/IPHONE-PREVIEW.md` (Report a problem).

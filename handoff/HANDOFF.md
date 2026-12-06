@@ -12,35 +12,39 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
-## >>> LEAD STATUS (6 Dec 2026, ~20:15 UTC, lead session `session_014aeDUxBkp3gsryYU5nhi82`, Opus) — READ FIRST <<<
-A new Claude lead took over from Codex's handover below (same rules, same plan).
-* **TESTED (`claude/native-mobile` = cdff1ff, fast-forwarded 20:08 UTC):** full suite 365/365,
-  mobile jest 242/242, tsc clean, on cdff1ff. It holds everything in the Codex handover below plus
-  L4b accessibility part 2, L12 History detail + filter (wired: History rows open `/session?id=`,
-  `app/session.tsx`, `Stack.Screen "session"`, test `historywire`), L5's note, DEVICE-CHECKS L5
-  section. OWNER: update the iPhone with launcher option 2.
-* **ALSO TESTED (native-mobile fast-forwarded to 178bc2f, 20:40 UTC): full suite 368/368 on e30be06 (178bc2f adds only handoff docs).** Includes E0
-  families 1-3 (session rules, rest/check-ins, plan editing) merged from `claude/native-engine`; the
-  E0 session had stopped without a note, so the lead wrote `handoff/lanes/E0.md`; sessionparity,
-  restparity, planparity added to REQUIRED; `createEngine` casts to `Engine` (tsc). Checked: the
-  three parity specs + engineparity/finishparity/finish2parity pass, core 15/15, jest 242/242, tsc.
-* **Not taken from L4b:** un-ticking warm-up rungs (the web cannot either, index.html ~54753).
-* **Stopped sessions (earlier lead, unreachable):** E0 `session_01XoKAneew72fmD6HpSw529N` (merged
-  what it pushed; rest is lane E0b), L13 `session_01XoKAngX7rpE7YX92EGfG25` (WIP R21 shots on
-  `claude/native-previews2`, not merged; fold into a later previews lane L13b).
-* **RUNNING (started 20:10 UTC from staging e30be06; files in PARALLEL "Wave 3, batch 1"):**
+## >>> LEAD STATUS (6 Dec 2026, ~21:25 UTC, lead session `session_014aeDUxBkp3gsryYU5nhi82`, Opus) — READ FIRST <<<
+Same rules and plan as the handovers below; this section is the current state.
+* **TESTED (`claude/native-mobile` = 178bc2f):** full suite 368/368 (on e30be06; 178bc2f adds docs
+  only), jest 242/242, tsc clean. Holds L4b, L12 (+ lead wiring: History rows open `/session`), E0
+  families 1-3, everything earlier. OWNER: launcher option 2 to update the iPhone.
+* **STAGING (`claude/native-staging`, merges at 1aea994; full suite RUNNING in the lead container):**
+  wave 3 batch 1 merged: E0b (engine Body analysis + share snapshot; index.html pure refactors read
+  by the lead: computeBodyAnalysisAt, bodyFactRows, buildShareSnapshot), A (workout depth: L/R pairs,
+  supersets, per-set targets, switch exercise, notes, rest controls + alarm), B (Today rest day,
+  skip, sleep + energy check-ins), C (Plan: split picker, custom split, rest layout, day editor, plan
+  history + put back). REQUIRED += bodyparity, shareparity, workout2parity. Checked on the merged
+  tree: jest 33 suites 297/297, tsc clean, core 17/17, extract-engine --check current. Each lane's
+  own full suite: E0b 370/370, A 369/369, B 368, C 368. DEVICE-CHECKS: batch 1 section added.
+  When the suite passes: fast-forward native-mobile.
+* **Deviations from the web, kept for now (owner may decide):** B shows "Train today instead" on a
+  scheduled rest day (web only when a workout was missed; tests need a Start there); B's morning
+  sheet closes at 12:00 not 12:01; C's "move exercise" can be put back (web's cannot); A starts
+  sessions with `{ sides: true }` (finish2.test still asserts the old flat start without options).
+* **Lane costs (session records):** E0b $3.37 (Opus), A $7.98 (Opus), B $1.64 (Sonnet), C $1.47
+  (Sonnet). Batch 1 sessions archived. Old E0/L13 sessions stopped (earlier lead).
+* **RUNNING (wave 3 batch 2, started 21:14 UTC from staging f2c6262; files in PARALLEL):**
   | Lane | Session | Model | Branch |
   |---|---|---|---|
-  | E0b engine Body + share | `session_014aeDUvU4nENATM8Z3ug3ig` | Opus | `claude/native-engine2` |
-  | A workout depth | `session_014aeDUxMEpTcaefUzbTQDTy` | Opus | `claude/native-workout2` |
-  | B Today rest + check-ins | `session_014aeDUve43xhXfxvWRBWBiq` | Sonnet | `claude/native-today2` |
-  | C Plan editing | `session_014aeDUuPXeQ66y6Tr2NBcE7` | Sonnet | `claude/native-plan` |
-* **Next, in order:** suite on e30be06 passes -> fast-forward native-mobile. Merge lanes as their
-  notes land (wire routes they name in `_layout.tsx`). Then E Body (Sonnet, after E0b; Body tab
-  between History and Plan), H Settings (Sonnet), G onboarding (Opus, after A releases
-  AppState.tsx), L13b previews R21+R22 (Sonnet), L8 design last.
-* **Waiting on the owner:** iPhone update (option 2) and DEVICE-CHECKS.md; reviews R16-R20; the
-  decisions in docs/native/OWNER-DECISIONS.md (asked one at a time when a lane needs one).
+  | E0c engine roots for rules A/B/C copied or lacked; phone switched to them | `session_014aeDUwFLqq3JZQKmzNG4yt` | Opus | `claude/native-engine3` |
+  | E Body tab (lead adds `(tabs)/body.tsx` re-exporting `ui/body/BodyScreen`, between History and Plan) | `session_014aeDUym2L3SyARQTTYyrLt` | Sonnet | `claude/native-body` |
+  | H Settings depth (prefs, rest alert, haptics, gyms, licence/help) | `session_014aeDUuCHjKANqKzjKe5VtG` | Sonnet | `claude/native-settings2` |
+  | G onboarding (holds AppState.tsx) | `session_014aeDUu7z244RZ1tBEMmTB4` | Opus | `claude/native-onboarding` |
+* **Next, in order:** suite on 1aea994 -> fast-forward native-mobile. Merge batch 2 as notes land
+  (Body tab file + Tabs.Screen; G's routes; E0c's parity specs into REQUIRED; H's haptics note for
+  workout.tsx). Then L13b previews R21+R22 (Sonnet; review/*, preview.mjs; may reuse
+  `claude/native-previews2` WIP), L8 design pass last. Later lanes need owner decisions (I sharing,
+  J reminders, AI import, profiles, data tools): ask one at a time from OWNER-DECISIONS.md.
+* **Waiting on the owner:** iPhone update + DEVICE-CHECKS.md; reviews R16-R20; OWNER-DECISIONS.md.
 
 ## >>> OLDER — LEAD STATUS (6 Dec 2026, 18:52 UTC, lead session `session_01XoKAndXmDx8r6hwurnuGDD`) <<<
 Read this first, then "LATEST (~19:30 UTC)" below (an older section; its clock label is off by an
