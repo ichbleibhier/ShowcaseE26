@@ -7,10 +7,11 @@
    cannot run (tests, web preview), so callers never need a guard. */
 import { useCallback, useEffect, useRef } from "react";
 import { AccessibilityInfo, useWindowDimensions } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { C } from "./theme";
 
 /** One label from parts, skipping empty ones: join(["Units", "Kilograms", ""]) -> "Units, Kilograms". */
-export function joinLabel(parts: Array<string | number | false | null | undefined>, sep = ", "): string {
+export function joinLabel(parts: (string | number | false | null | undefined)[], sep = ", "): string {
   return parts.filter((p) => p !== false && p !== null && p !== undefined && String(p).trim() !== "").map(String).join(sep);
 }
 
@@ -60,6 +61,15 @@ export function useFocusOnChange(key: unknown, say?: string) {
 export function useFocusNow() {
   const ref = useRef<any>(null);
   return { ref, focus: useCallback(() => focusElement(ref.current), []) };
+}
+
+/** When the screen comes back into focus and `status` differs from when it last had focus, say `say(status)` once. */
+export function useAnnounceOnReturn(status: string, say: string) {
+  const seen = useRef<string | null>(null);
+  useFocusEffect(useCallback(() => {
+    if (seen.current !== null && seen.current !== status) announce(say, { queue: true });
+    seen.current = status;
+  }, [status, say]));
 }
 
 /** True when Dynamic Type is at about the first accessibility size or larger (iOS Large is 1.0;

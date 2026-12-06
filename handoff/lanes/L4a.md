@@ -57,5 +57,5 @@ Skipped (L4b): workout.tsx, finished.tsx, settings.tsx, ui/settings/* findings.
   `setMode("ready")`, and `_layout` guards `welcome` with `mode !== "ready"`, so the "Write these down now" panel
   (ID and key) probably unmounts at once and the user lands on Today without seeing it. Jest cannot reach that panel;
   please check on a phone. (The a11y focus/announcement for that panel is in place for when it is fixed.)
-* `npx expo lint` already has errors in untouched files (e.g. ReportProblem.tsx:40); mine add none that I saw.
+* Lint: my files (index.tsx, a11y.ts, kit, Hero, GlassHero, welcome, plan, history, RecordBook) report no errors; the repo has older errors elsewhere (e.g. ReportProblem.tsx:40).
 * Review-center previews are not in my lane.
