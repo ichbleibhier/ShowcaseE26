@@ -1,0 +1,249 @@
+/* GLASS3D — real-time glass shapes for Element 26.
+
+   The app's heroes are pre-rendered clips with the word baked in: beautiful, but still. This
+   draws the same family of objects LIVE, in one fragment shader, so they can do what a clip
+   cannot:
+     • bend the real word behind them — the background (the hero word, or anything drawn by
+       `bg`) is a texture the glass refracts, entering and leaving the solid, so thick parts
+       magnify and edges swim;
+     • split light like a prism — red, green and blue leave the glass at slightly different
+       angles (dispersion), so every edge carries the brand's rainbow;
+     • turn under your finger — drag to spin with momentum, flick to send it, tap and it
+       wobbles like set jelly, then it settles back into a slow idle turn.
+
+   Shapes (signed distance fields, unit radius ≈ 1): jack (the Today X), star, torus, rbox,
+   capsule, links, blob. Up to 3 per canvas.
+
+   Cost control: only pixels inside a shape's bounding circle are ray-marched; the rest is one
+   texture read. Device-pixel ratio capped (2 desktop / 1.5 touch) and lowered automatically if
+   frames run slow. Stops when off screen or the page is hidden. Under prefers-reduced-motion
+   it draws one still frame (and redraws only while you drag). No WebGL → returns null, and the
+   caller keeps its existing still/clip. */
+(function(){
+const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS = `precision highp float;
+uniform vec2 uRes; uniform float uT; uniform sampler2D uBg; uniform int uN;
+uniform vec4 uC[3];   // x, y (px, top-left origin), size (px), type
+uniform mat3 uM[3];   // world -> object rotation
+uniform vec4 uW[3];   // wobble amplitude, wobble phase, squash, unused
+uniform float uPx;    // device px per css px
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}
+float tor(vec3 p,float R,float r){return length(vec2(length(p.xy)-R,p.z))-r;}
+int TY; float WA; float WP;
+float shape(vec3 p){
+  // jelly: a decaying standing wave over the surface after a tap
+  float w = WA*sin(7.*p.x+WP)*sin(7.*p.y+WP*.8)*sin(7.*p.z+WP*1.2);
+  float d;
+  if(TY==0){ // the X: three thick arms with soft round tips, fused smoothly at the centre
+    float L=.6,r=.27;
+    d=cap(p,vec3(-L,0,0),vec3(L,0,0),r);
+    d=smin(d,cap(p,vec3(0,-L,0),vec3(0,L,0),r),.18);
+    d=smin(d,cap(p,vec3(0,0,-L*.85),vec3(0,0,L*.85),r*.96),.18);
+  } else if(TY==1){ // star: six bulbous arms, a little depth
+    d=1e5; float L=.66;
+    for(int i=0;i<3;i++){ float a=float(i)*1.0472+.26; vec3 v=vec3(cos(a),sin(a),0.)*L;
+      d=smin(d,cap(p,-v,v,.17),.16); d=smin(d,length(p-v)-.25,.12); d=smin(d,length(p+v)-.25,.12); }
+    d=smin(d,length(p)-.3,.2);
+  } else if(TY==2){ // torus, a fat ring
+    d=tor(p,.6,.27);
+  } else if(TY==3){ // rounded box
+    vec3 q=abs(p)-vec3(.46); d=length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-.2;
+  } else if(TY==4){ // capsule
+    d=cap(p,vec3(-.52,0,0),vec3(.52,0,0),.36);
+  } else if(TY==5){ // links: two rings through each other
+    d=min(tor(p-vec3(-.3,0,0),.42,.13), tor((p-vec3(.3,0,0)).xzy,.42,.13));
+  } else { // blob: four drops breathing into one
+    float t=WP*.0+uT;
+    d=length(p-vec3(sin(t*.7)*.32,cos(t*.6)*.22,0.))-.5;
+    d=smin(d,length(p-vec3(-.45,.35+sin(t*.9)*.08,.1))-.3,.35);
+    d=smin(d,length(p-vec3(.48,-.3,sin(t*.8)*.2))-.32,.35);
+    d=smin(d,length(p-vec3(-.2,-.5,-.2))-.26,.35);
+  }
+  return d + w;
+}
+vec3 nrm(vec3 p){vec2 e=vec2(.0012,0.);return normalize(vec3(shape(p+e.xyy)-shape(p-e.xyy),shape(p+e.yxy)-shape(p-e.yxy),shape(p+e.yyx)-shape(p-e.yyx)));}
+// the studio: two softboxes and a strip, a dark floor; what makes glass read as glass
+float rect(vec3 d,vec3 c,vec3 u,vec3 v,vec2 s,float soft){vec3 n=normalize(c);float k=dot(d,n);if(k<=0.)return 0.;vec3 q=d/k-n;
+  vec2 uv=vec2(dot(q,u),dot(q,v));vec2 a=abs(uv)-s;return (1.-smoothstep(0.,soft,max(a.x,a.y)))*k;}
+vec3 env(vec3 d){
+  vec3 c=mix(vec3(.02),vec3(.16,.16,.18),smoothstep(-.2,1.,d.y));                                   // a soft sky
+  c+=vec3(1.)*rect(d,vec3(-.55,.75,.6),vec3(.8,.6,0.),vec3(0.,0.,1.),vec2(.42,.6),.18)*2.6;        // big key, top-left
+  c+=vec3(.95,.97,1.)*rect(d,vec3(-.95,.05,.3),vec3(0.,1.,0.),vec3(0.,0.,1.),vec2(1.2,.06),.05)*2.; // tall strip, left
+  c+=vec3(.92,.96,1.)*rect(d,vec3(.95,.1,.35),vec3(0.,1.,0.),vec3(0.,0.,1.),vec2(1.2,.05),.05)*1.7; // tall strip, right
+  c+=vec3(1.,.93,.85)*rect(d,vec3(-.2,-.25,1.),vec3(1.,0.,0.),vec3(0.,1.,0.),vec2(.25,.05),.05)*1.;  // small front bar
+  c+=vec3(.55,.62,.75)*smoothstep(.2,1.,-d.z)*.22;                                                   // back light: glass glows
+  c+=vec3(.35,.4,.5)*smoothstep(.75,1.,-d.y)*.3;                                                     // floor bounce
+  return c;}
+vec3 film(float t){return .5+.5*cos(6.2832*(vec3(0.,.33,.67)+t));}
+vec3 bg(vec2 frag){vec2 uv=frag/uRes;return texture2D(uBg,clamp(uv,0.,1.)).rgb;}
+void main(){
+  vec2 frag=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y);  // top-left origin, device px
+  vec3 col=bg(frag);
+  for(int i=0;i<3;i++){
+    if(i>=uN)break;
+    vec4 C=uC[i]; vec2 c=C.xy*uPx; float S=C.z*uPx*.5;
+    vec2 uv=(frag-c)/S; uv.y=-uv.y;
+    float r2=dot(uv,uv);
+    if(r2>1.7)continue;
+    TY=int(C.w+.5); WA=uW[i].x; WP=uW[i].y;
+    mat3 M=uM[i];
+    vec3 ro=M*vec3(0.,0.,4.), rd=M*normalize(vec3(uv,-4.));
+    float t=2.4, md=1e5, mt=0.; bool hit=false;
+    for(int k=0;k<72;k++){float d=shape(ro+rd*t); if(d<md){md=d;mt=t;} if(d<.0012){hit=true;break;} t+=d*.9; if(t>5.6)break;}
+    float pxw=2./S*1.2;                       // one device pixel in object units, for edge smoothing
+    float a=hit?1.:1.-smoothstep(0.,pxw,md);
+    if(a<=0.)continue;
+    vec3 p=ro+rd*(hit?t:mt), n=nrm(p);
+    vec3 MT=vec3(0.); // world-space versions for the background offset
+    float cosi=clamp(dot(-rd,n),0.,1.);
+    float fr=.04+.96*pow(1.-cosi,5.);
+    vec3 rfl=env(reflect(rd,n)*M);            // reflections in world (studio) space
+    // into the glass, through it, out again
+    vec3 ri=refract(rd,n,1./1.5);
+    vec3 q=p-n*.004; float th=0.;
+    for(int k=0;k<48;k++){float d=-shape(q+ri*th); if(d<.002)break; th+=max(d,.015); if(th>2.4)break;}
+    vec3 pe=q+ri*th, ne=-nrm(pe);
+    vec3 trans=vec3(0.);
+    // dispersion: each colour leaves at its own angle
+    for(int ch=0;ch<3;ch++){
+      float ior=1.5-.035+.035*float(ch);     // red bends least, blue most
+      vec3 ro2=refract(ri,ne,ior); if(dot(ro2,ro2)<.01) ro2=reflect(ri,ne);
+      vec3 w=ro2*M; // to world
+      vec2 off=clamp(w.xy*vec2(1.,-1.)*S*(.5+th*.45),-S*1.1,S*1.1);
+      vec3 b=bg(frag+off)*.92+env(w)*.55;
+      trans[ch]=b[ch];
+    }
+    trans*=mix(vec3(1.),vec3(.86,.92,1.),clamp(th*.6,0.,1.));   // a cool tint where it's thick
+    vec3 g=mix(trans,rfl,fr);
+    g+=film(fr*1.6+p.y*.25+uT*.03)*pow(1.-cosi,2.5)*.55;          // the rainbow rim
+    g+=vec3(1.)*pow(max(dot(reflect(rd,n)*M,normalize(vec3(-.4,.7,.6))),0.),120.)*1.6; // hot spot
+    col=mix(col,g,a);
+  }
+  gl_FragColor=vec4(col,1.);
+}`;
+const TYPES = {jack:0, star:1, torus:2, rbox:3, capsule:4, links:5, blob:6};
+/* quaternion helpers */
+const qmul = (a,b)=> [a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1], a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0], a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3], a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const qaxis = (x,y,z,ang)=>{ const l = Math.hypot(x,y,z) || 1, s = Math.sin(ang/2); return [x/l*s, y/l*s, z/l*s, Math.cos(ang/2)]; };
+const qnorm = q=>{ const l = Math.hypot(...q); return q.map(v=> v/l); };
+function qmat(q){ // object -> world, returned as world -> object (transpose) for the shader, column-major
+  const [x,y,z,w] = q;
+  const m = [1-2*(y*y+z*z), 2*(x*y+z*w), 2*(x*z-y*w),  2*(x*y-z*w), 1-2*(x*x+z*z), 2*(y*z+x*w),  2*(x*z+y*w), 2*(y*z-x*w), 1-2*(x*x+y*y)];
+  return [m[0],m[3],m[6], m[1],m[4],m[7], m[2],m[5],m[8]];
+}
+function create(canvas, opts){
+  const gl = canvas.getContext('webgl', {alpha:false, antialias:false, premultipliedAlpha:false, preserveDrawingBuffer:false});
+  if(!gl) return null;
+  const sh = (type, src)=>{ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n=> gl.getUniformLocation(pr, n);
+  const u = {res:U('uRes'), t:U('uT'), bg:U('uBg'), n:U('uN'), c:U('uC'), m:U('uM'), w:U('uW'), px:U('uPx')};
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(u.bg, 0);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = matchMedia('(pointer: coarse)').matches;
+  let px = Math.min(touch ? 1.5 : 2, window.devicePixelRatio || 1);
+  const bgc = document.createElement('canvas'), bctx = bgc.getContext('2d');
+  /* each shape: position, size, its rotation, its spin, its jelly */
+  let shapes = [];
+  function setShapes(list){
+    shapes = list.slice(0, 3).map(s=>({
+      ...s, type: TYPES[s.type] ?? 0,
+      q: qnorm(s.q || qmul(qaxis(1,0,0, s.tiltX ?? .5), qmul(qaxis(0,1,0, s.tiltY ?? -.6), qaxis(0,0,1, s.tiltZ || 0)))),
+      idle: s.idle || [0, .25, 0], vel: [0,0,0], wob: 0, wph: 0
+    }));
+    frame(performance.now(), true);
+  }
+  function drawBg(){
+    const w = canvas.width, h = canvas.height; bgc.width = w; bgc.height = h;
+    bctx.setTransform(px, 0, 0, px, 0, 0);
+    bctx.fillStyle = opts.ground || '#0A0A0A'; bctx.fillRect(0, 0, w, h);
+    if(opts.bg) opts.bg(bctx, w/px, h/px);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bgc);
+  }
+  function size(){
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(r.width * px)); canvas.height = Math.max(1, Math.round(r.height * px));
+    gl.viewport(0, 0, canvas.width, canvas.height); drawBg();
+  }
+  /* touch: drag spins the shape you grabbed; flick keeps it going; tap makes it wobble */
+  let drag = null;
+  const pick = (x, y)=> shapes.findIndex(s=> Math.hypot(x - s.x, y - s.y) < s.size * .55);
+  canvas.addEventListener('pointerdown', e=>{
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, i = pick(x, y);
+    if(i < 0) return;
+    drag = {i, x, y, t: performance.now(), moved: 0, lx: x, ly: y, lt: performance.now()};
+    canvas.setPointerCapture(e.pointerId); shapes[i].vel = [0,0,0]; e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = shapes[drag.i];
+    const dx = x - drag.lx, dy = y - drag.ly, now = performance.now(), dt = Math.max(8, now - drag.lt) / 1000;
+    drag.moved += Math.hypot(dx, dy);
+    const k = 2.6 / s.size;                     // a drag across the shape turns it about a radian and a half
+    const rot = qaxis(dy, dx, 0, Math.hypot(dx, dy) * k);
+    if(Math.hypot(dx, dy) > 0) s.q = qnorm(qmul(rot, s.q));
+    s.vel = [dy * k / dt, dx * k / dt, 0];
+    drag.lx = x; drag.ly = y; drag.lt = now;
+    if(reduce) frame(now, true);
+  });
+  const up = e=>{
+    if(!drag) return; const s = shapes[drag.i];
+    if(drag.moved < 6){ s.wob = 1; s.vel = [0,0,0]; }      // a tap: wobble
+    if(performance.now() - drag.lt > 80) s.vel = [0,0,0];   // held still before letting go: no flick
+    drag = null;
+  };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  /* the loop */
+  let raf = 0, last = performance.now(), t0 = last, slow = 0, visible = true;
+  function frame(now, once){
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    for(const s of shapes){
+      if(!drag || shapes[drag.i] !== s){
+        const sp = Math.hypot(...s.vel);
+        if(sp > .001){ s.q = qnorm(qmul(qaxis(s.vel[0], s.vel[1], s.vel[2], sp * dt), s.q)); s.vel = s.vel.map(v=> v * Math.pow(.18, dt)); }
+        if(!reduce){ const ia = Math.hypot(...s.idle); s.q = qnorm(qmul(qaxis(...s.idle, ia * dt), s.q)); }
+      }
+      s.wob *= Math.pow(.06, dt); s.wph += dt * 22;
+    }
+    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.t, (now - t0) / 1000); gl.uniform1f(u.px, px);
+    gl.uniform1i(u.n, shapes.length);
+    const C = new Float32Array(12), M = new Float32Array(27), W = new Float32Array(12);
+    shapes.forEach((s, i)=>{ C.set([s.x, s.y, s.size, s.type], i*4); M.set(qmat(s.q), i*9); W.set([s.wob * .045, s.wph, 0, 0], i*4); });
+    gl.uniform4fv(u.c, C); gl.uniformMatrix3fv(u.m, false, M); gl.uniform4fv(u.w, W);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+    const a = performance.now();
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    /* if frames are slow three times running, render fewer pixels */
+    if(!once && opts.adapt !== false){ const cost = performance.now() - a; slow = cost > 14 ? slow + 1 : 0;
+      if(slow > 3 && px > 1){ px = Math.max(1, px - .25); slow = 0; size(); } }
+    if(!once && !reduce && visible) raf = requestAnimationFrame(frame);
+    else if(!once && reduce && drag) raf = requestAnimationFrame(frame);
+  }
+  const io = new IntersectionObserver(es=>{ visible = es[0].isIntersecting && !document.hidden;
+    cancelAnimationFrame(raf); if(visible){ last = performance.now(); raf = requestAnimationFrame(frame); } });
+  io.observe(canvas);
+  const vis = ()=>{ visible = !document.hidden; cancelAnimationFrame(raf); if(visible){ last = performance.now(); raf = requestAnimationFrame(frame); } };
+  document.addEventListener('visibilitychange', vis);
+  const ro = new ResizeObserver(()=>{ size(); frame(performance.now(), true); }); ro.observe(canvas);
+  size(); setShapes(opts.shapes || []);
+  if(reduce) frame(performance.now(), true); else raf = requestAnimationFrame(frame);
+  return {
+    setShapes, redrawBackground(){ drawBg(); frame(performance.now(), true); },
+    destroy(){ cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); },
+    get pixelRatio(){ return px; }
+  };
+}
+window.Glass3D = {create, TYPES: Object.keys(TYPES)};
+})();

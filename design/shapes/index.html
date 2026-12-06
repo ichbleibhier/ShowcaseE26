@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Element 26 — live glass shapes (lab)</title>
+<link rel="stylesheet" href="../directions/common.css">
+<style>
+/* THE SHAPE LAB. Every glass object Element 26 uses, drawn live over the word it sits on.
+   Drag a shape to spin it, flick it, tap it. Isolated from the app. */
+body{padding:0 0 60px}
+.tile{position:relative;height:var(--h,360px)}
+.tile canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y} /* vertical swipes still scroll the page */
+.tile h2{position:absolute;left:24px;bottom:14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:600;pointer-events:none}
+.intro{padding:22px 24px 6px;color:var(--ink2);font-size:15px;line-height:1.45}
+.intro b{color:var(--ink)}
+.go{display:flex;align-items:center;justify-content:space-between;margin:10px 24px 0;height:62px;border-radius:31px;position:relative;
+  background:var(--ink);color:#0a0a0a;font-size:19px;font-weight:600;padding:0 8px 0 26px;width:calc(100% - 48px)}
+.go::before{content:"";position:absolute;inset:-2px;border-radius:33px;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--a,200deg),#ff9a8b,#ffd36e,#9df0c0,#8ec5ff,#c6a7ff,#ff9a8b);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.go i{width:46px;height:46px;border-radius:50%;background:#0a0a0a;color:var(--ink);display:grid;place-items:center;font-style:normal;font-size:20px}
+</style>
+</head>
+<body>
+<p class="intro"><b>Live glass.</b> Drag any shape to turn it, flick it to spin, tap it to make it wobble. The word behind each one is real type, bent by the glass as it moves.</p>
+<div id="tiles"></div>
+<button class="go" type="button">Start workout<i>→</i></button>
+<script src="glass3d.js"></script>
+<script>
+/* word: what sits behind; shape: which glass; where it sits (css px, in a 393-wide tile) */
+const TILES = [
+  {id:'today', h:420, word:['push','a.'], size:128, shape:{type:'jack', x:270, y:205, size:380, tiltX:.32, tiltY:-.38, tiltZ:.78, idle:[.03,.16,.0]}, label:'Today · push'},
+  {id:'pull',  h:330, word:['pull','b.'], size:128, shape:{type:'links', x:272, y:170, size:320, tiltX:.9, tiltY:.3, idle:[.1,.22,0]}, label:'Today · pull'},
+  {id:'legs',  h:330, word:['legs','a.'], size:128, shape:{type:'star', x:285, y:175, size:320, tiltX:.25, tiltY:-.3, idle:[.02,.06,.22]}, label:'Today · legs'},
+  {id:'rec',   h:330, word:['280'], size:176, wy:40, shape:{type:'torus', x:270, y:160, size:300, tiltX:.75, tiltY:-.35, idle:[.18,.12,0]}, label:'Records'},
+  {id:'you',   h:300, word:['you.'], size:128, wy:40, shape:{type:'rbox', x:300, y:130, size:240, tiltX:.6, tiltY:.7, idle:[.12,.2,.05]}, label:'Settings'},
+  {id:'body',  h:300, word:['body.'], size:118, wy:50, shape:{type:'capsule', x:280, y:150, size:290, tiltX:.2, tiltY:.4, q:null, idle:[.0,.18,.12]}, label:'Body'},
+  {id:'move',  h:300, word:['moving.'], size:92, wy:80, shape:{type:'blob', x:285, y:150, size:270, tiltX:0, tiltY:0, idle:[0,.1,0]}, label:'Moving'}
+];
+const host = document.getElementById('tiles');
+const W = Math.min(innerWidth, 520);
+TILES.forEach(t=>{
+  const d = document.createElement('section'); d.className = 'tile'; d.style.setProperty('--h', t.h + 'px');
+  d.setAttribute('aria-label', t.word.join(' '));
+  d.innerHTML = `<canvas role="img" aria-label="${t.word.join(' ')} — a glass shape you can turn"></canvas><h2>${t.label}</h2>`;
+  host.append(d); t.el = d;
+});
+const f = W / 393;
+document.fonts.load('700 128px "Instrument Sans"').then(()=> TILES.forEach(t=>{
+  t.g = Glass3D.create(t.el.querySelector('canvas'), {
+    bg(ctx, w, h){
+      ctx.fillStyle = '#E9E6E1'; ctx.textBaseline = 'alphabetic';
+      ctx.font = `700 ${t.size}px "Instrument Sans"`;
+      if('letterSpacing' in ctx) ctx.letterSpacing = (-0.075 * t.size) + 'px';
+      t.word.forEach((line, i)=> ctx.fillText(line, 18, (t.wy || 0) + t.size * .78 + 22 + i * t.size * .8));
+    },
+    shapes:[{...t.shape, x: t.shape.x * f, y: t.shape.y, size: t.shape.size * Math.min(1.15, f)}]
+  });
+}));
+/* the prism rim turns, slowly, so the rainbow is alive too */
+let a = 200; const go = document.querySelector('.go');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches) (function spin(){ a = (a + .25) % 360; go.style.setProperty('--a', a + 'deg'); requestAnimationFrame(spin); })();
+</script>
+</body>
+</html>

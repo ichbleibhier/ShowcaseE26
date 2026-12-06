@@ -51,7 +51,9 @@ window.E26_DECISIONS = {
     {"id": "D-013", "topic": "Glass on every tab again: Plan (ppl. capsules), Settings (glass cube), Research (refracting sheet over the count, or 'lab.' with none), Workout (clock under glass), Body (new 'body.' hero with a turning torus)", "by": "owner", "status": "done",
      "why": "Owner, 2026-12-06: the overall theme should have the shapes everywhere and they should look stunning like Today's X. Reverses redesign decision 1 (glass on Today and History only). Pages under a tab (settings pages, day editor, record book) stay plain because shapes landed on the values they show."},
     {"id": "D-014", "topic": "Redesign direction: A+C. Coach's structure and plain language (3 tabs, one set at a time, effort asked in words, progress as a story, settings as questions) drawn in Gallery's editorial style (no boxes, large glass pieces, glass navigation). Live liquid kept for the finish-workout moment", "by": "owner", "status": "in progress",
-     "why": "Owner chose the recommended combination in R10, 2026-12-06. Next: prototype A+C on Today, Workout, Progress and Settings, and review it against the current app before building it into index.html."}
+     "why": "Owner chose the recommended combination in R10, 2026-12-06. Next: prototype A+C on Today, Workout, Progress and Settings, and review it against the current app before building it into index.html."},
+    {"id": "D-015", "topic": "Build A+C into the app, KEEPING FIVE TABS (Today, History, Body, Plan, Research + Settings). Revise the glass shapes: they must look amazing and satisfying to look at. Keep the rainbow (prism) highlight throughout the app: around primary buttons and other key controls", "by": "owner", "status": "in progress",
+     "why": "Owner, 2026-12-06, answering R11: 'build it keep the 5 tabs and revise the shapes they don't look great they should look amazing and satisfying to look at, do whatever you can to make it so appealing, and also make sure the rainbow highlight color throughout the app is still there like around the buttons and stuff'. Rejects the 3-tab IA."}
   ],
   "rejected": [],
   "requested_changes": [],
