@@ -32,18 +32,23 @@ The Apple privacy manifest in `handoff/lanes/L7.md` has no Expo Go check: its ge
 - [ ] **10. Set fields on a narrow screen.** Open a test workout, then use Largest Text. For every set, load, reps, effort and the completion control must all be reachable without a field disappearing beyond the card. Try a small iPhone if available. This was a layout **blocker** in the code audit; it may remain until L4b. Source: `docs/native/A11Y-AUDIT.md` (Workout set rows).
 - [ ] **11. Set names and tick.** With VoiceOver, move across a set row. The load field should include the unit, the effort field should explain RPE, and the completion control should say whether it is checked. With VoiceOver off, check whether the white tick on green stays distinct. Source: `docs/native/A11Y-AUDIT.md` (Workout labels and icon rendering).
 - [ ] **12. Rest timer.** Complete a test set and listen with VoiceOver while the rest timer changes. It should announce a meaningful rest threshold once, without reading every second. At Largest Text, the exercise name and timer should not collide. Source: `docs/native/A11Y-AUDIT.md` (Workout timer; check on device).
-- [ ] **13. Warm-up correction.** If the workout shows warm-up rungs, mark one complete and try to reach it again. Record whether a mistaken tick can be corrected with an ordinary button; the audit found completed rungs became plain struck-through text. Source: `docs/native/A11Y-AUDIT.md` (Workout warm-ups).
+- [ ] **13. Warm-up correction.** If the workout shows warm-up rungs, mark one complete and try to reach it again. A ticked rung is now a checkbox read as done; it cannot be un-ticked (the web cannot either). Record whether that is a problem. Source: `docs/native/A11Y-AUDIT.md` (Workout warm-ups).
 
 ## Finished
 
 - [ ] **14. Grade at largest text.** Finish a test workout and view the grade at Largest Text. The grade letter, score and next card should all fit, with no overlap or cropping. Source: `docs/native/A11Y-AUDIT.md` (Finished; check on device); `handoff/lanes/L9.md` on `claude/native-previews` (browser grade card only).
 - [ ] **15. Next-time advice.** With VoiceOver, swipe through any “Next time” rows. Each should keep the exercise name, advice and whether it was written into the plan together. Source: `docs/native/A11Y-AUDIT.md` (Finished).
 
-## L5 (finish screen, cycle review, odd-load question) — to be added when L5 merges
+## Celebration, odd-load question, cycle review (L5, made accessible by L4b)
+
+- [ ] **L5-a. Celebration.** Finish a test workout with VoiceOver on. The celebration is read once (score and headline) and stays until you double-tap; then the grade card shows. With Reduce Motion on there is no celebration overlay. Source: `handoff/lanes/L4b.md`.
+- [ ] **L5-b. Odd-load question.** If a finish asks about a load that looks wrong, the question is read first, Yes and No both work, and the answer line is spoken. Source: `handoff/lanes/L4b.md`.
+- [ ] **L5-c. Cycle review.** Close a cycle (or open a held review) with VoiceOver on. Slides do not move on by themselves; each swipe reads one slide with "Slide n of N"; Next, Back and Close work. With Reduce Motion on you get the plain review. Source: `handoff/lanes/L4b.md`.
+- [ ] **L5-d. New account.** Create an account from Welcome: the "Write these down now" panel stays until you tap "I have written them down" (item 1's bug, fixed by L5). Source: `handoff/lanes/L5.md`.
 
 ## History
 
-- [ ] **16. Session cards.** With VoiceOver, move through a test session in History. Hear its date, workout name, grade if present, set count and volume as one item. If it says “1 sets,” record that exact wording. Sources: `docs/native/A11Y-AUDIT.md` (History); `handoff/lanes/L4a.md`; `handoff/lanes/L9.md` on `claude/native-previews` (wording bug).
+- [ ] **16. Session cards.** With VoiceOver, move through a test session in History. Hear its date, workout name, grade if present, set count and volume as one item. It should say “1 set” (fixed on staging). Double-tap a card: the session detail opens (L12); Back returns to History. Sources: `docs/native/A11Y-AUDIT.md` (History); `handoff/lanes/L4a.md`; `handoff/lanes/L9.md` on `claude/native-previews` (wording bug).
 - [ ] **17. History heading at largest text.** With Largest Text, the screen name and count should fit above the first card, with no overlap. Scroll beside the glass figure and confirm the page still moves. Sources: `docs/native/A11Y-AUDIT.md` (GlassHero and pan); `handoff/lanes/L4a.md` (on-device list).
 
 ## Records
