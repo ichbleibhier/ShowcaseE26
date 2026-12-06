@@ -7,6 +7,7 @@ Drafts for the iPhone app on `claude/native-mobile`, reviewed against source on 
 - [Account deletion](account-deletion.md)
 - [Apple App Privacy answers](app-privacy-answers.md)
 - [Privacy manifest notes](privacy-manifest-notes.md): the manifest itself is `ios.privacyManifests` in `mobile/app.json`, tested by `mobile/__tests__/privacy.test.ts`
+- [App Store listing draft](app-store-listing.md) — new owner fields: `[OWNER TO FILL: App Review test account ID and recovery key with a sample plan and sample sessions]`; `[OWNER TO FILL: public support URL with contact information]`; `[OWNER TO FILL: public marketing URL, or omit this optional field]`; `[OWNER TO FILL: copyright year and rights holder]`.
 
 ## Every owner placeholder
 
