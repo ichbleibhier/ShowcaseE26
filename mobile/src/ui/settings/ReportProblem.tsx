@@ -1,10 +1,11 @@
 /* "Report a problem", as the web's Contact support sheet: three kinds, a text box, what goes
    with it, and a Send button. Settings passes `onSend` (lib/api.ts sendReport, the web's
    POST /report); without it Send checks the text and nothing leaves the phone. */
-import { useState } from "react";
-import { Text, TextInput } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Card, Label } from "../kit";
 import { C, FONT, T } from "../theme";
+import { announce, useFocusNow } from "../a11y";
 
 export const KINDS = [
   { k: "help", t: "I need help", q: "How can we help?", ph: "e.g. I can't find where to download my data" },
@@ -18,6 +19,16 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
   const [kind, setKind] = useState<string>("help");
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
+  const { ref: resRef, focus: focusRes } = useFocusNow();
+  const said = useRef("");
+  /* the result (validation, sent, failed) is spoken once when it appears; an error also takes focus */
+  useEffect(() => {
+    if (!msg) { said.current = ""; return; }
+    if (msg === said.current) return;
+    said.current = msg;
+    announce(msg, { queue: true, priority: "high" });
+    if (!msg.startsWith("Sent to support")) focusRes();
+  }, [msg]); // eslint-disable-line react-hooks/exhaustive-deps
   const ko = KINDS.find((o) => o.k === kind) || KINDS[0];
   const send = async () => {
     if (text.trim().length < 5) { setMsg("Tell us a bit more first."); return; }
@@ -30,18 +41,33 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
       <Label>Help and support</Label>
       {!open ? <Button testID="report-open" kind="quiet" title="Report a problem" onPress={() => setOpen(true)} /> : (<>
         <Text style={[T.small, { marginBottom: 8 }]}>Be as specific as you can: what you tapped, what you expected, and what happened instead.</Text>
-        {KINDS.map((o) => (
-          <Button key={o.k} testID={"kind-" + o.k} kind={o.k === kind ? "primary" : "quiet"} title={o.t} onPress={() => setKind(o.k)} />
-        ))}
-        <Text style={[T.body, { marginTop: 8 }]}>{ko.q}</Text>
+        {/* one choice of three: a radio group, each option says whether it is the selected one */}
+        <View accessibilityRole="radiogroup" accessibilityLabel="What kind of report">
+          {KINDS.map((o) => {
+            const on = o.k === kind;
+            return (
+              <Pressable key={o.k} testID={"kind-" + o.k} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
+                accessibilityLabel={o.t} onPress={() => setKind(o.k)}
+                style={[s.btn, on ? s.primary : s.quiet]}>
+                <Text style={[s.btnText, on && { color: C.bg }]}>{o.t}</Text>
+              </Pressable>);
+          })}
+        </View>
+        <Text style={[T.body, { marginTop: 8 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{ko.q}</Text>
         <TextInput testID="report-text" accessibilityLabel={ko.q} placeholder={ko.ph} placeholderTextColor={C.faint}
           multiline value={text} onChangeText={setText}
           style={{ minHeight: 110, marginTop: 6, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card2, color: C.text, fontFamily: FONT, fontSize: 16, textAlignVertical: "top" }} />
         <Text style={[T.small, { marginTop: 8 }]}>Sent with it: the app version, your phone's system, your units, how many sessions you have logged, your split, any recent error messages, and your Element 26 ID, so a reply can reach you. No workouts, loads or notes are sent.</Text>
         <Button testID="report-send" title="Send to support" onPress={send} />
         <Button kind="quiet" title="Cancel" onPress={() => { setOpen(false); setMsg(""); }} />
-        {msg ? <Text style={[T.small, { marginTop: 6 }]} testID="report-msg" accessibilityLiveRegion="polite">{msg}</Text> : null}
+        {msg ? <Text style={[T.small, { marginTop: 6 }]} testID="report-msg" ref={resRef} accessible accessibilityRole={msg.startsWith("Sent to support") ? undefined : "alert"}>{msg}</Text> : null}
       </>)}
     </Card>
   );
 }
+const s = StyleSheet.create({
+  btn: { minHeight: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", paddingHorizontal: 22, marginVertical: 6 },
+  primary: { backgroundColor: C.text },
+  quiet: { backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  btnText: { fontFamily: FONT, fontSize: 17, fontWeight: "700", color: C.text },
+});

@@ -4,9 +4,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, StyleSheet, Text, View } from "react-native";
 import { C, FONT } from "../theme";
+import { announce, focusElement, joinLabel } from "../a11y";
 import { CONFETTI, CYCLE, QUIET, cycleVolume, quietCount, type CeleContent } from "./celebration";
 
 const MONO = "Menlo";
+
+/* What VoiceOver hears for the whole overlay (the figures are animated, so the final ones are spoken). */
+export function celebrationLabel(c: CeleContent): string {
+  if (c.kind === "cycle") return joinLabel(["Full cycle complete", c.volume > 0 && `${Math.round(c.volume).toLocaleString()} ${c.unit} moved`, "Tap to continue"], ". ");
+  return joinLabel([c.kicker, c.pct != null && `${c.pct} percent`, c.head ? joinLabel([c.head.title, c.head.sub], ". ") : c.plainLine, "Tap to continue"], ". ");
+}
 
 function useReduceMotion(forced?: boolean): boolean | null {
   const [r, setR] = useState<boolean | null>(forced ?? null);
@@ -134,6 +141,9 @@ export function Celebration({ content, onDone, reduceMotion }: { content: CeleCo
   const out = useRef(false);
   const done = useRef(onDone); done.current = onDone;
   const isCycle = content.kind === "cycle";
+  const [sr, setSr] = useState(false);
+  const box = useRef<any>(null);
+  useEffect(() => { AccessibilityInfo.isScreenReaderEnabled().then((v) => setSr(!!v)).catch(() => {}); }, []);
   const dismiss = () => {
     if (out.current) return;
     out.current = true;
@@ -142,14 +152,21 @@ export function Celebration({ content, onDone, reduceMotion }: { content: CeleCo
   useEffect(() => {
     if (reduce === null) return;
     if (reduce) { out.current = true; done.current(); return; }
+    /* with VoiceOver on it does not leave by itself: it is read, and the user taps to go on */
+    if (sr) return;
     const id = setTimeout(dismiss, isCycle ? CYCLE.auto : QUIET.auto);
     return () => clearTimeout(id);
+  }, [reduce, sr]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (reduce !== false) return;
+    announce(celebrationLabel(content), { queue: true });
+    return focusElement(box.current, 300);
   }, [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
   if (reduce !== false) return null;
   return (
     <Animated.View testID="celebrate" style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 100 }]}>
-      <Pressable testID="celebrate-tap" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]} onPress={dismiss}
-        accessibilityRole="button" accessibilityLabel={isCycle ? "Full cycle complete. Tap to continue" : `${content.kicker}. Tap to continue`}>
+      <Pressable testID="celebrate-tap" ref={box} accessibilityViewIsModal style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]} onPress={dismiss}
+        accessibilityRole="button" accessibilityLabel={celebrationLabel(content)}>
         {isCycle ? <Cycle c={content} /> : <Quiet c={content} />}
         <Text style={s.hint}>tap to continue</Text>
       </Pressable>

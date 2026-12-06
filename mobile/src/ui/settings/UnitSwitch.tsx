@@ -13,6 +13,7 @@ import {
 } from "../../lib/unitswitch";
 import { clearUnitBackup, loadUnitBackup, saveUnitBackup } from "../../lib/unitbackup";
 import { Button } from "../kit";
+import { announce } from "../a11y";
 import { C, FONT, T } from "../theme";
 
 type Replace = (fn: (s: State) => State) => Promise<void>;
@@ -51,6 +52,8 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
   const [backup, setBackup] = useState<UnitBackup | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  /* a result is spoken once as it appears */
+  useEffect(() => { if (msg) announce(msg, { queue: true }); }, [msg]);
   const deps = (): SwitchDeps => ({ state: app.state, accountId: acct, replaceState: app.replaceState, now });
 
   const [tick, setTick] = useState(0);
@@ -101,7 +104,7 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
   const opt = (v: Units, title: string, sub: string) => {
     const on = units === v;
     return (
-      <Pressable key={v} testID={"units-" + v} accessibilityRole="radio" accessibilityState={{ selected: on, disabled: busy }}
+      <Pressable key={v} testID={"units-" + v} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on, disabled: busy }}
         accessibilityLabel={title + ". " + sub} disabled={busy} onPress={() => { pick(v); }}
         style={[s.opt, on && s.optOn]}>
         <Text style={[s.optT, on && { color: C.bg }]}>{title}</Text>
@@ -111,7 +114,7 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
   };
   return (
     <View>
-      <View style={s.seg} accessibilityRole="radiogroup">
+      <View style={s.seg} accessibilityRole="radiogroup" accessibilityLabel="Units">
         {opt("lb", "Pounds", "Loads shown and entered in lb.")}
         {opt("kg", "Kilos", "Loads shown and entered in kg.")}
       </View>
