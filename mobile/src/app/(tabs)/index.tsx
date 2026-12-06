@@ -8,6 +8,7 @@ import { useApp } from "../../state/AppState";
 import { planFor } from "../../lib/workout";
 import { Hero } from "../../ui/Hero";
 import { GLASS_DAY } from "../../ui/heroes";
+import { CycleStrip } from "../../ui/today/CycleStrip";
 import { Button, Card, Label, Row } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
 
@@ -44,6 +45,7 @@ export default function Today() {
             onPress={async () => { if (!active && wid) await begin(wid); router.push("/workout"); }} />
         </Card>
       )}
+      {hasPlan ? <CycleStrip state={state} /> : null}
     </ScrollView>
   );
 }
