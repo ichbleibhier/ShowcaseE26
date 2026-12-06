@@ -40,6 +40,9 @@ export const ROOTS = [
   "lastGradedFor", "gradeFor", "gradeBand",
   // stalls, deloads, rest
   "stallVerdict", "deloadActive", "deloadDue", "restTargetFor",
+  // finishing a workout: everything index.html finishWorkout() does once the session is
+  // in the log (records, stalls, next loads, auto raises and cuts, grade, cycle)
+  "settleSession", "sessVolume",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
@@ -50,7 +53,12 @@ export const CUTS = {
   toast: "a web notice; the host may show its own",
   render: "redraws the web page",
   queueSync: "the web's sync timer; the phone has its own sync queue",
+  askConfirm: "the web's yes/no sheet (a load that looks wrong); with no host answer the plan is left alone",
+  flushHeldCycleReview: "shows the held end-of-cycle review on the web; the phone shows its own",
 };
+/* What a cut gives back when the host has no function for it, where undefined would break
+   the copied code (askConfirm(...).then). */
+export const CUT_DEFAULTS = { askConfirm: "Promise.resolve(false)", flushHeldCycleReview: "false" };
 /* What the web does when its state is replaced (an account pull, index.html "USER_ALIASES
    = S.exAliases; invalidateTableOrigin();") and on load (applySplit), so setState() does it
    too: your own exercise renames go live and the name caches are cleared. */
@@ -168,7 +176,9 @@ export function generate(html){
     "export const ENGINE_ROOTS = " + JSON.stringify(ROOTS) + ";",
     "export function createEngine(host = {}){",
     "  const cut = (name)=> (...args)=> (typeof host[name] === \"function\" ? host[name](...args) : undefined);",
-    ...cuts.map((c)=> "  const " + c + " = cut(\"" + c + "\");   // " + CUTS[c]),
+    ...cuts.map((c)=> "  const " + c + " = " + (CUT_DEFAULTS[c]
+      ? "(...args)=> (typeof host." + c + " === \"function\" ? host." + c + "(...args) : " + CUT_DEFAULTS[c] + ");"
+      : "cut(\"" + c + "\");") + "   // " + CUTS[c]),
     parts.join("\n"),
     "  return {",
     "    setState(state){ S = state; USER_ALIASES = S.exAliases; invalidateTableOrigin(); applySplit(); },",

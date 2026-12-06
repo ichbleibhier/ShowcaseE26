@@ -32,10 +32,47 @@ If the previous agent ran out of usage, you continue as the LEAD (lane L0). Do t
 | L0 lead: end-of-workout finish + grade, glass, merging | lead Claude session (Opus) | `claude/native-mobile` | finish + grade not started (next task, below) |
 | L1 Record Book screen | Claude cloud session `session_014aeDUvfcogxPccby1xTXNh` (Sonnet) | `claude/native-records` | started 17:56 UTC |
 | L2 Today cycle strip, Settings units line, report a problem | Claude cloud session `session_014aeDUxWj5EVSHShpV5paWC` (Sonnet) | `claude/native-today-settings` | started 17:56 UTC |
-| L3 store documents (privacy, terms, deletion, Apple privacy answers) | Codex, started by the owner | `codex/store-docs` | owner to start it |
+| L3 store documents (privacy, terms, deletion, Apple privacy answers) | Codex, started by the owner | `codex/store-docs` | running (owner started it ~18:05 UTC) |
 
 Each lane writes `handoff/lanes/L<n>.md` on its branch when done. A check-in was scheduled for
 18:57 UTC to review them. If you cannot reach those sessions, just look at the branches on GitHub.
+
+### 1b. Running the parallel sessions yourself (if you are a Claude Code cloud session)
+You are expected to keep the lanes moving, not just do L0. With the claude-code-remote tools:
+* **See them:** `list_sessions` with `children: true` (or `get_session` with the IDs above). If they
+  were started by an earlier lead you may not see them as children: then judge them by their
+  branches on GitHub (`git ls-remote origin 'claude/native-*' 'codex/*'`) and their
+  `handoff/lanes/L<n>.md`. A lane whose branch has not moved for hours and has no L<n>.md is stalled.
+* **Start a lane:** `create_session` with `source_url` https://github.com/ichbleibhier/ShowcaseE26,
+  `source_revision` `claude/native-mobile`, `outcome_branch` = the lane's branch, `tags`
+  ["element26-native","lane-L<n>"], and a prompt shaped like this (copy and fill in):
+  "You are lane L<n> of a parallel effort on the ELEMENT 26 native iPhone app (Expo, in mobile/).
+  1. Read handoff/PARALLEL.md (your lane, branch and the ONLY files you may touch), handoff/HANDOFF.md
+  section 0 (the owner's rules bind you) and the NATIVE APP section, and mobile/AGENTS.md.
+  2. Task: <what, matching index.html, using packages/core rather than copying maths>.
+  3. Tests: new jest tests; never edit existing assertions. 4. Check: cd mobile && npx jest, then
+  node tests/run.js from the root (background, ~10 min); report real numbers. 5. Commit and push
+  only to <branch>; no deploys, no paid services, no real user data. 6. Write handoff/lanes/L<n>.md
+  (what, files, checks, notes for the lead). Do not ask the owner questions."
+  Add the lane to the table in PARALLEL.md first, with the files it owns; two lanes must never own
+  the same file.
+* **Choose the model per lane (owner asked for the most cost-efficient fit):** Opus only for the
+  lead and for logic shared with the web (anything touching index.html, packages/core, the
+  generator, the glass shader). Sonnet for a screen or UI piece built on existing code, and for
+  tests and docs. Haiku is not used: rework costs more than it saves. Leave `effort` unset unless
+  the owner names a level.
+* **Steer or stop:** `send_message` to a session to correct it (it treats your message as a peer's
+  note, not the owner's); `interrupt_session` if it is going wrong; `archive_session` once its
+  branch is merged.
+* **Check in without polling:** `send_later` (about 60 minutes) to remind yourself to review the
+  lanes. Never sleep-loop.
+* **Codex** is run by the owner from their own Codex account, not by you. If a lane suits it
+  (documents, isolated files), write its prompt for the owner to paste, the same shape as above,
+  on a `codex/<topic>` branch.
+* Good next lanes once L1-L3 are merged: L4 accessibility pass (every screen, so start it only when
+  no other lane owns a screen), L5 finish/grade screen polish and the end-of-cycle review on the
+  phone (after L0 lands the logic), L6 the N5 design pass, L7 Apple privacy manifest in app.json
+  from Codex's L3 documents.
 
 ### 2. How to merge a lane (lead only)
 1. `git fetch origin <lane-branch>`; `git diff claude/native-mobile...FETCH_HEAD --stat`. Reject
@@ -50,20 +87,34 @@ Each lane writes `handoff/lanes/L<n>.md` on its branch when done. A check-in was
    after R19, with BROWSER PREVIEW shots made by `tools/native/preview.mjs`; never call a browser
    shot an iPhone screenshot).
 
-### 3. Your own next task (L0): the end-of-workout finish and grade on the phone
-* Now: `mobile/src/lib/workout.ts` `finishWorkout()` builds and stores the session (same object as
-  the web's), `mobile/src/state/AppState.tsx` `finish()` saves and syncs it, `workout.tsx` has the
-  Finish button. What the phone does NOT yet do, and the web does in `index.html` `finishWorkout()`
-  (search `function finishWorkout(){`, ~line 56806): `sweepSessionPRs(sess)` (~17929, new personal
-  records), `updateStalls(sess)` (~63354), `buildProgression(sess)` (~64484, next weights: auto raises
-  and cuts), and the finish screen with the session's grade.
-* Approach: these must come from the shared engine, not be rewritten. Check whether the generator
-  (`tools/native/` and the N3 section below) already extracts them into `packages/core`; if not, add
-  them to the extraction list, regenerate, and add a parity test (same inputs through the web
-  function and the package give identical output) next to the existing parity specs.
-* Then call them from `AppState.finish()` in the web's order, store their results where the web does,
-  and show the finish/grade screen. Jest tests: a session with a new PR, a stalled lift, a raise and
-  a cut, and a second Finish tap doing nothing. Do not change what any existing figure means.
+### 3. L0: the end-of-workout finish and grade on the phone — BUILT (6 Dec, evening)
+* `index.html`: the part of `finishWorkout()` after the session enters the log is now its own
+  function, `settleSession(sessObj)` (records, stalls, progression, on "auto" the cuts, plan sync,
+  raises and rep stretches, flags, the grade, the cycle; returns cycleFinished). The code inside
+  is unchanged and in the same order; finishWorkout() calls it. This changes the WEB file too
+  (pure refactor, no behaviour change; on `claude/native-mobile` only, not on the dev branch or live).
+* `tools/native/extract-engine.mjs`: roots `settleSession`, `sessVolume`; two new cuts,
+  `askConfirm` (default: Promise.resolve(false), so a load that looks wrong is NOT written) and
+  `flushHeldCycleReview` (default false: a held end-of-cycle review stays pending on the phone;
+  the web shows it next time it opens). Engine is now ~11.5k lines (was 5.8k).
+* Phone: `mobile/src/lib/workout.ts` `settle(state, session)` runs it on a copy;
+  `AppState.finish()` stores the settled state and returns the session id; `workout.tsx` replaces
+  itself with the new `mobile/src/app/finished.tsx` grade card (grade + points, what cost most,
+  section grades, records today, next time per lift with "Written into your plan" on auto, loads
+  taken down, plan brought up). Registered in `app/_layout.tsx`.
+* Proof: `tests/specs/finishparity.mjs` (REQUIRED): web settleSession in Chromium vs the engine in
+  Node, same state and seeded ids, on "ask" and "auto": the WHOLE state is identical; plus it did
+  real work (grade B, 5 verdicts, 3 record sets) and the web's own Finish button settles the same.
+  `mobile/__tests__/finish.test.tsx`: 3 tests (settle on a copy; ask writes nothing, auto writes
+  the raise; Finish → grade card → Done). Jest 124 pass.
+* NOT done yet (next L0 or a lane): the web's celebration animation and the end-of-cycle review
+  screen on the phone (host `flushHeldCycleReview`); the yes/no sheet for an odd-looking load
+  (host `askConfirm`); per-side pairs and supersets in native sessions; native sessions do not yet
+  copy every plan field the web copies at Start (setReps, setLoads, setPcts, warmups, sideMode...,
+  see index.html planEntry and coach.ts PLAN_FIELDS), which can make a native grade differ from a
+  web-logged one for waved/percentage plans. Web bug noticed, NOT changed: finishWorkout calls
+  learnGymKit(sessObj) before it sets sessObj.gymId, so learnGymKit always returns early.
+* The finish screen has not been seen on an iPhone. Browser preview: not yet made.
 
 ### 4. After that (in order)
 1. Merge L1, L2, L3 as above.

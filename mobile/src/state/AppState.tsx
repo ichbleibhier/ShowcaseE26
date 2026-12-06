@@ -6,7 +6,7 @@ import * as api from "../lib/api";
 import * as store from "../lib/storage";
 import { clearCredential, loadCredential, saveCredential } from "../lib/secure";
 import { SyncQueue, type SyncResult } from "../lib/sync";
-import { finishWorkout, startWorkout, unitsOf, type ActiveSet, type ActiveWorkout } from "../lib/workout";
+import { finishWorkout, settle, startWorkout, unitsOf, type ActiveSet, type ActiveWorkout } from "../lib/workout";
 
 export type Mode = "loading" | "welcome" | "ready";
 interface Ctx {
@@ -17,7 +17,8 @@ interface Ctx {
   begin(workoutId: string): Promise<void>;
   setSet(ei: number, si: number, patch: Partial<ActiveSet>): Promise<void>;
   tickWarm(ei: number, wi: number): Promise<void>;
-  finish(): Promise<void>;
+  /* the finished session's id (its grade is on it), or null if nothing was open */
+  finish(): Promise<string | null>;
   discard(): Promise<void>;
   syncNow(): Promise<SyncResult>;
   signOut(): Promise<void>;
@@ -124,12 +125,14 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     },
     async finish() {
       const a = aRef.current;
-      if (!a) return;
+      if (!a) return null;
       aRef.current = null;                        // a second tap on Finish finds nothing to finish
       const sess = finishWorkout(a, now(), unitsOf(sRef.current));
-      const s = sRef.current;
-      await commit({ ...s, sessions: [...(s.sessions || []), sess] });
+      /* the web's own settling: records, stalls, next loads, grade, cycle */
+      const done = settle(sRef.current, sess);
+      await commit(done.state);
       await putActive(null);
+      return sess.id as string;
     },
     async discard() { await putActive(null); },
     syncNow: () => queue.flush(),

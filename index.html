@@ -56803,48 +56803,13 @@ async function askFinish(){
     if(ok) finishWorkout();
   } finally { FINISH_ASKING = false; }
 }
-function finishWorkout(){
-  /* FINISHING TWICE. The first call ends by setting S.active to null, so a second one
-     dereferenced null and threw an uncaught TypeError — which on a phone reads as the app
-     dying at the exact moment it was told to save. askFinish's flag stops a second ask
-     and the re-render usually removes the button, but "usually" is not a
-     guard: a slow frame, a double-tap delivered as two events, or any other caller is
-     enough. There is nothing to finish twice, so the second call simply returns. */
-  const a = S.active;
-  if(!a) return;
-  if(a.restTimer){ a.restTimer = null; hideRestUI(); }
-  /* P1-7 FOLLOW-UP — THROUGH THE ADAPTER, OR THE EXERCISE IS DELETED. A paired set has
-     nothing at the top level, so the old filter emptied every one of them and the entry
-     was then dropped for having no sets. Asked per SET, both sides counted, a pair that
-     happened is kept. */
-  a.entries.forEach(e=>{
-    const keep = (e.sets || []).map((st, si)=> setPairHasAnything(e, si));
-    e.sets = (e.sets || []).filter((st, si)=> keep[si]);
-  });
-  a.entries = a.entries.filter(e=>e.sets.length);
-  a.finishedAt = Date.now();
-  const wid = a.workoutId;
-  const noteEl = $("#sessNote");
-  if(noteEl) a.note = noteEl.value.trim();
-  const vol = sessVolume(a);   // one definition of volume, pairs included — see sessVolume
-  const sessObj = {id:a.id, workoutId:a.workoutId, date:a.date, startedAt:a.startedAt, finishedAt:a.finishedAt, entries:a.entries, note:a.note||"", feel:a.feel||null};
-  /* A SHORTENED SESSION IS NOT A POOR ONE, and the only way anything downstream can know
-     the difference is if the fact travels with the session. */
-  if(a.timeBox) sessObj.timeBox = a.timeBox;
-  /* And nor is a session that stopped matching the plan halfway through. The same
-     reasoning: syncActivePlan() changed this card while it was being filled in, and the
-     only way anything reading the history later can know that is if it travels too. */
-  if(Array.isArray(a.planEdits) && a.planEdits.length) sessObj.planEdits = a.planEdits;
-  voiceStop();                          // the workout is over; close the microphone
-  // every movement logged here is on file as something this gym has
-  learnGymKit(sessObj);
-  // where it was done, when that is known — see checkGymAtStart()
-  if(a.gymId){ sessObj.gymId = a.gymId; sessObj.gymName = a.gymName || ""; }
-  const existing = S.sessions.findIndex(x=>x.id===a.id);
-  if(existing>=0) S.sessions.splice(existing,1);
-  S.sessions.push(sessObj);
-  S.sessions.sort((x,y)=>x.startedAt-y.startedAt);
-  S.active = null;
+/* SETTLING A FINISHED SESSION: everything that happens once it is in the log. Records,
+   stalls, the next session's loads (and, on "auto", the raises, cuts and plan sync written
+   into the programme), the standing flags, the grade and the cycle. Split out of
+   finishWorkout() unchanged so the phone app runs this same code (packages/core, made by
+   tools/native/extract-engine.mjs): the session must already be in S.sessions and no
+   longer active. Touches no screen; returns whether this session finished the cycle. */
+function settleSession(sessObj){
   // Re-check every logged set for records BEFORE grading, so a PR typed into a row
   // that never got an explicit ✓ still counts, both as a badge and as improvement.
   /* ONE HISTORY, TWO ENTRY POINTS. The session note has always been typed on the
@@ -56948,6 +56913,51 @@ function finishWorkout(){
   sessObj.quality = scoreWorkout(sessObj);
   const cycleFinished = recomputeCycle(true);
   S.override = null;
+  return cycleFinished;
+}
+function finishWorkout(){
+  /* FINISHING TWICE. The first call ends by setting S.active to null, so a second one
+     dereferenced null and threw an uncaught TypeError — which on a phone reads as the app
+     dying at the exact moment it was told to save. askFinish's flag stops a second ask
+     and the re-render usually removes the button, but "usually" is not a
+     guard: a slow frame, a double-tap delivered as two events, or any other caller is
+     enough. There is nothing to finish twice, so the second call simply returns. */
+  const a = S.active;
+  if(!a) return;
+  if(a.restTimer){ a.restTimer = null; hideRestUI(); }
+  /* P1-7 FOLLOW-UP — THROUGH THE ADAPTER, OR THE EXERCISE IS DELETED. A paired set has
+     nothing at the top level, so the old filter emptied every one of them and the entry
+     was then dropped for having no sets. Asked per SET, both sides counted, a pair that
+     happened is kept. */
+  a.entries.forEach(e=>{
+    const keep = (e.sets || []).map((st, si)=> setPairHasAnything(e, si));
+    e.sets = (e.sets || []).filter((st, si)=> keep[si]);
+  });
+  a.entries = a.entries.filter(e=>e.sets.length);
+  a.finishedAt = Date.now();
+  const wid = a.workoutId;
+  const noteEl = $("#sessNote");
+  if(noteEl) a.note = noteEl.value.trim();
+  const vol = sessVolume(a);   // one definition of volume, pairs included — see sessVolume
+  const sessObj = {id:a.id, workoutId:a.workoutId, date:a.date, startedAt:a.startedAt, finishedAt:a.finishedAt, entries:a.entries, note:a.note||"", feel:a.feel||null};
+  /* A SHORTENED SESSION IS NOT A POOR ONE, and the only way anything downstream can know
+     the difference is if the fact travels with the session. */
+  if(a.timeBox) sessObj.timeBox = a.timeBox;
+  /* And nor is a session that stopped matching the plan halfway through. The same
+     reasoning: syncActivePlan() changed this card while it was being filled in, and the
+     only way anything reading the history later can know that is if it travels too. */
+  if(Array.isArray(a.planEdits) && a.planEdits.length) sessObj.planEdits = a.planEdits;
+  voiceStop();                          // the workout is over; close the microphone
+  // every movement logged here is on file as something this gym has
+  learnGymKit(sessObj);
+  // where it was done, when that is known — see checkGymAtStart()
+  if(a.gymId){ sessObj.gymId = a.gymId; sessObj.gymName = a.gymName || ""; }
+  const existing = S.sessions.findIndex(x=>x.id===a.id);
+  if(existing>=0) S.sessions.splice(existing,1);
+  S.sessions.push(sessObj);
+  S.sessions.sort((x,y)=>x.startedAt-y.startedAt);
+  S.active = null;
+  const cycleFinished = settleSession(sessObj);
   /* M10 — THE ONE SAVE IN THE APP THAT CANNOT BE ALLOWED TO FAIL QUIETLY.
      Everywhere else a failed write is recoverable, because the next change will try
      again. Here the session has just moved out of S.active and into S.sessions, and if

@@ -24,6 +24,11 @@ export interface EngineHost {
   toast?: (message: string, ...rest: unknown[]) => void;
   render?: () => void;
   queueSync?: () => void;
+  /* the web's yes/no sheet, when a load about to be written looks wrong. Without it the
+     answer is no: the plan is left alone. */
+  askConfirm?: (q: { title: string; body: string; yes: string; no: string }) => Promise<boolean>;
+  /* the web shows a held end-of-cycle review here; without it the review stays pending */
+  flushHeldCycleReview?: () => boolean;
 }
 /* Return shapes are the web app's own; they are documented where each function lives in
    index.html, and kept loose here so a change there is not a compile error here first. */
@@ -55,6 +60,13 @@ export interface Engine {
   deloadActive(): boolean;
   deloadDue(): Any;
   restTargetFor(entry: Entry, set: SetRecord): Any;
+  /* Everything index.html's finishWorkout() does once the session is in S.sessions and no
+     longer active: records (set.pr), stalls, session.progression (msg and sub are the web's
+     own words; auto true when it was written into the plan), loadCuts, planSync, flags,
+     session.quality (the grade card) and the cycle. Returns true if it finished the cycle.
+     tests/specs/finishparity.mjs proves it leaves the state exactly as the web app does. */
+  settleSession(session: Session): boolean;
+  sessVolume(session: Session): number;
 }
 export const ENGINE_ROOTS: readonly string[] = ROOTS;
 export function createEngine(host: EngineHost = {}): Engine { return create(host); }

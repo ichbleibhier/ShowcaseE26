@@ -8,10 +8,12 @@
    app and checks History, Today and the volume figure read it without an error.
 
    The cards' advice (Beat line, warm-ups, PRs, rest window) comes from the web's own code
-   through lib/coach.ts. NOT ON THE PHONE YET: the end-of-workout grade, stall counters,
-   per-side pairs, supersets, the cycle strip.
+   through lib/coach.ts. Once finished, settle() runs the web's own settleSession() on it:
+   records, stall counters, next loads (written into the plan on "auto"), the grade, the
+   cycle. NOT ON THE PHONE YET: per-side pairs, supersets, the cycle strip, the end-of-cycle
+   review screen.
    The web app recomputes its cycle from the log on open, so a native session counts there. */
-import { todayStr, type Session, type State } from "@element26/core";
+import { createEngine, todayStr, type Session, type State } from "@element26/core";
 
 export interface PlanExercise { name: string; sets?: number; reps?: string; rpe?: string; rpes?: number[]; weight?: number | string; note?: string; rest?: number[] }
 export interface ActiveSet { weight: string; reps: string; rpe: string; done: boolean; at?: number }
@@ -61,4 +63,25 @@ export function finishWorkout(a: ActiveWorkout, now: number, units: "lb" | "kg",
 }
 export function unitsOf(state: State | null): "lb" | "kg" {
   return state && state.prefs && (state.prefs as any).units === "kg" ? "kg" : "lb";
+}
+
+/* FINISHING: the session goes into the log and the web app's own settleSession() (from the
+   shared engine) does the rest, exactly as index.html finishWorkout() does after the same
+   point (tests/specs/finishparity.mjs). It works on a copy: the caller stores the copy. */
+export interface Settled { state: State; session: Session; cycleFinished: boolean }
+export function settle(state: State, sess: Session): Settled {
+  const doc: State = JSON.parse(JSON.stringify(state || {}));
+  if (!Array.isArray(doc.sessions)) doc.sessions = [];
+  const hadActive = "active" in doc;
+  (doc as any).active = null;
+  const engine = createEngine({});
+  engine.setState(doc);
+  const s: Session = JSON.parse(JSON.stringify(sess));
+  doc.sessions!.push(s);
+  doc.sessions!.sort((x, y) => (x.startedAt as number) - (y.startedAt as number));
+  let cycleFinished = false;
+  try { cycleFinished = !!engine.settleSession(s); }
+  catch (e) { console.warn("Element 26: settling the session failed; it is saved as logged", e); }
+  if (!hadActive) delete (doc as any).active;
+  return { state: doc, session: s, cycleFinished };
 }

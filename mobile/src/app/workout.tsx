@@ -151,9 +151,10 @@ export default function Workout() {
         ))}
         <View style={{ paddingHorizontal: 16 }}>
           <Button testID="finish" title="Finish workout" onPress={async () => {
-            await app.finish();
+            const id = await app.finish();
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            router.back();
+            /* the grade card, in place of the workout */
+            if (id) router.replace({ pathname: "/finished", params: { id } }); else router.back();
           }} />
           <Button kind="quiet" title="Close (keeps your progress)" onPress={() => router.back()} />
           <Button kind="danger" title="Discard workout" onPress={() => Alert.alert("Discard this workout?", "Nothing from it is saved.", [
