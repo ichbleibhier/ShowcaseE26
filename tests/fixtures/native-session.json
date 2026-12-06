@@ -1,0 +1,71 @@
+{
+ "id": "native-golden-1",
+ "workoutId": "pushA",
+ "date": "2026-11-18",
+ "startedAt": 1795003200000,
+ "finishedAt": 1795006800000,
+ "unit": "lb",
+ "by": "native",
+ "entries": [
+  {
+   "name": "Smith Flat Bench Press",
+   "reps": "9-13",
+   "rpe": "7-9",
+   "rpes": [
+    7,
+    8,
+    8,
+    9
+   ],
+   "note": "25 lb bar + 45 a side. Touch chest, no bounce",
+   "planWeight": 105,
+   "rest": [
+    180,
+    240
+   ],
+   "planKey": "smith flat bench press#0",
+   "sets": [
+    {
+     "weight": "102.5",
+     "reps": "10",
+     "rpe": "8",
+     "done": true,
+     "at": 1795003260000
+    },
+    {
+     "weight": "102.5",
+     "reps": "9",
+     "rpe": "9",
+     "done": true,
+     "at": 1795003500000
+    }
+   ]
+  },
+  {
+   "name": "Weighted Chest Dips",
+   "reps": "4-8",
+   "rpe": "7-9",
+   "rpes": [
+    7,
+    8,
+    9
+   ],
+   "note": "",
+   "planWeight": 154.8,
+   "rest": [
+    120,
+    180
+   ],
+   "planKey": "weighted chest dips#0",
+   "sets": [
+    {
+     "weight": "154.8",
+     "reps": "6",
+     "rpe": "8.5",
+     "done": true,
+     "at": 1795004100000
+    }
+   ]
+  }
+ ]
+}

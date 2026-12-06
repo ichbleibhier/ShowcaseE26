@@ -1,0 +1,61 @@
+/* A WORKOUT ON THE PHONE, WRITTEN IN THE WEB APP'S OWN SESSION SHAPE.
+
+   The session this builds is the same object index.html's finishWorkout() stores: id,
+   workoutId, date, startedAt, finishedAt, entries[] with name, reps, rpe, rpes, note,
+   planWeight, rest, planKey and sets[] of {weight, reps, rpe, done, at}. Loads stay strings
+   as typed. `unit` records the unit it was logged in (docs/UNIT-CONVERSION.md). `by`
+   marks it as logged natively. tests/specs/nativesession.mjs feeds one of these to the web
+   app and checks History, Today and the volume figure read it without an error.
+
+   NOT PORTED YET, and therefore not done on the phone: warm-up ramps, the end-of-workout
+   grade and load suggestion, stall counters, per-side pairs, supersets, the cycle strip.
+   The web app recomputes its cycle from the log on open, so a native session counts there. */
+import { todayStr, type Session, type State } from "@element26/core";
+
+export interface PlanExercise { name: string; sets?: number; reps?: string; rpe?: string; rpes?: number[]; weight?: number | string; note?: string; rest?: number[] }
+export interface ActiveSet { weight: string; reps: string; rpe: string; done: boolean; at?: number }
+export interface ActiveEntry { name: string; plan: PlanExercise; sets: ActiveSet[] }
+export interface ActiveWorkout { workoutId: string; startedAt: number; entries: ActiveEntry[] }
+
+/* planKey is "<exercise>#<n>". The web canonicalises the name through its alias table
+   (canonEx); this lower-cases only. The key ties a row to its plan slot while a workout is
+   open; a finished session does not depend on it for any figure. */
+const canon = (n: string) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/* The web's uid(): base-36 time + five base-36 random characters. */
+export function newId(now: number, rnd: () => number = Math.random): string {
+  return now.toString(36) + rnd().toString(36).slice(2, 7);
+}
+export function planFor(state: State, workoutId: string): PlanExercise[] {
+  const p = (state.program as Record<string, PlanExercise[]> | undefined) || {};
+  return Array.isArray(p[workoutId]) ? p[workoutId] : [];
+}
+export function startWorkout(state: State, workoutId: string, now: number): ActiveWorkout {
+  return {
+    workoutId, startedAt: now,
+    entries: planFor(state, workoutId).map((ex) => ({
+      name: ex.name, plan: ex,
+      sets: Array.from({ length: Math.max(1, Number(ex.sets) || 1) }, () => ({
+        weight: ex.weight != null && ex.weight !== "" ? String(ex.weight) : "", reps: "", rpe: "", done: false })),
+    })),
+  };
+}
+export function finishWorkout(a: ActiveWorkout, now: number, units: "lb" | "kg", rnd?: () => number): Session {
+  const seen: Record<string, number> = {};
+  return {
+    id: newId(now, rnd), workoutId: a.workoutId, date: todayStr(new Date(a.startedAt)),
+    startedAt: a.startedAt, finishedAt: now, unit: units, by: "native",
+    entries: a.entries.map((e) => {
+      const k = canon(e.name); const i = seen[k] = (seen[k] ?? -1) + 1;
+      const typed = e.sets.filter((s) => s.done || s.reps !== "" || s.rpe !== "");
+      return {
+        name: e.name, reps: e.plan.reps, rpe: e.plan.rpe, rpes: e.plan.rpes, note: e.plan.note,
+        planWeight: e.plan.weight, rest: e.plan.rest, planKey: k + "#" + i,
+        sets: typed.map((s) => ({ weight: s.weight, reps: s.reps, rpe: s.rpe, done: !!s.done, ...(s.at ? { at: s.at } : {}) })),
+      };
+    }).filter((e) => e.sets.length > 0),
+  };
+}
+export function unitsOf(state: State | null): "lb" | "kg" {
+  return state && state.prefs && (state.prefs as any).units === "kg" ? "kg" : "lb";
+}

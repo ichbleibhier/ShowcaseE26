@@ -1,0 +1,20 @@
+import { Tabs } from "expo-router/tabs";
+import { C, FONT } from "../../ui/theme";
+
+export default function TabsLayout() {
+  return (
+    <Tabs screenOptions={{
+      headerShown: false,
+      sceneStyle: { backgroundColor: C.bg },
+      tabBarStyle: { backgroundColor: C.bg, borderTopColor: C.line },
+      tabBarActiveTintColor: C.text, tabBarInactiveTintColor: C.faint,
+      tabBarLabelStyle: { fontFamily: FONT, fontSize: 12, fontWeight: "600" },
+      tabBarIcon: () => null, tabBarIconStyle: { display: "none" },
+    }}>
+      <Tabs.Screen name="index" options={{ title: "Today" }} />
+      <Tabs.Screen name="plan" options={{ title: "Plan" }} />
+      <Tabs.Screen name="history" options={{ title: "History" }} />
+      <Tabs.Screen name="settings" options={{ title: "Settings" }} />
+    </Tabs>
+  );
+}

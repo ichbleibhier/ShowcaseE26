@@ -1,0 +1,38 @@
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { C, FONT, T } from "./theme";
+
+export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  return <View style={[s.card, style]}>{children}</View>;
+}
+export function Button({ title, onPress, kind = "primary", disabled, testID }:
+  { title: string; onPress: () => void; kind?: "primary" | "quiet" | "danger"; disabled?: boolean; testID?: string }) {
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
+      style={({ pressed }) => [s.btn, kind === "primary" ? s.primary : kind === "danger" ? s.danger : s.quiet,
+        (pressed || disabled) && { opacity: 0.6 }]}>
+      <Text style={[s.btnText, kind === "primary" && { color: C.bg }]}>{title}</Text>
+    </Pressable>
+  );
+}
+export function Row({ left, right, sub }: { left: string; right?: string; sub?: string }) {
+  return (
+    <View style={s.row}>
+      <View style={{ flex: 1 }}>
+        <Text style={T.body}>{left}</Text>
+        {sub ? <Text style={T.small}>{sub}</Text> : null}
+      </View>
+      {right ? <Text style={[T.body, { color: C.dim }]}>{right}</Text> : null}
+    </View>
+  );
+}
+export const Label = ({ children }: { children: ReactNode }) => <Text style={[T.label, { marginBottom: 8 }]}>{children}</Text>;
+const s = StyleSheet.create({
+  card: { backgroundColor: C.card, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: 16, marginHorizontal: 16, marginBottom: 12 },
+  btn: { minHeight: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", paddingHorizontal: 22, marginVertical: 6 },
+  primary: { backgroundColor: C.text },
+  quiet: { backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  danger: { backgroundColor: "transparent", borderWidth: 1, borderColor: C.bad },
+  btnText: { fontFamily: FONT, fontSize: 17, fontWeight: "700", color: C.text },
+  row: { flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
+});
