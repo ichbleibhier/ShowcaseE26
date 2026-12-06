@@ -216,4 +216,4 @@ export interface Engine {
   planRevert(at: number): { ok: boolean; done?: number; missing?: number; why?: string };
 }
 export const ENGINE_ROOTS: readonly string[] = ROOTS;
-export function createEngine(host: EngineHost = {}, clock: EngineClock = {}): Engine { return create(host, clock); }
+export function createEngine(host: EngineHost = {}, clock: EngineClock = {}): Engine { /* the generated JS infers plain strings where Engine names literal unions */ return create(host, clock) as unknown as Engine; }
