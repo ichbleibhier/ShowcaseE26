@@ -79,7 +79,9 @@ for(const page of PAGES){
      onto Your data, where handing over a diagnostic bundle is the subject. They are new
      to THIS screen and were not invented -- progexport.mjs holds both ends of the move,
      including that Program no longer has them. */
-  const MOVED_IN = ["#badRecCopy", "#badRecFile"];
+  /* ADDED ON PURPOSE: the move announcement on Help and support (movenotice.mjs checks
+     it opens the notice). A new control, asked for by the owner, not a lost handle. */
+  const MOVED_IN = ["#badRecCopy", "#badRecFile", "#moveOpen"];
   const made = c.filter(x=> a.ids.indexOf(x) < 0 && MOVED_IN.indexOf(x) < 0);
   ck("  CONTROL: " + page + " drew a screen on the old build", a.text > 300,
      a.text + " chars, handles: " + a.ids.join(", "));

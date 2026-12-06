@@ -52,7 +52,7 @@ const boot = async (force)=>{
     migrate(); try{ applySplit(); }catch(e){} TAB = 'today'; render();
   }, FX);
 };
-const open = ()=> p.evaluate(()=>{ const w = document.getElementById('newsFull'); return !!w && !w.hidden && w.dataset.panel === 'move'; });
+const open = ()=> p.evaluate(()=> MOVE_OPEN && !!document.querySelector('#app [data-dg-screen="move"]'));
 
 // 1. Under automation without the flag it stays shut — the suite's other specs rely on it.
 await boot(false);
@@ -61,12 +61,15 @@ ck("CONTROL: not opened under automation without the test flag", !(await open())
 
 // 2. With the flag it opens by itself at launch.
 await boot(true);
-await p.waitForFunction(()=>{ const w = document.getElementById('newsFull'); return w && !w.hidden; }, null, {timeout:15000}).catch(()=>{});
+await p.waitForFunction(()=> !!document.querySelector('#app [data-dg-screen="move"]'), null, {timeout:15000}).catch(()=>{});
 ck("opens by itself at launch", await open());
-const txt = await p.evaluate(()=> document.getElementById('newsFullIn').innerText);
+const txt = await p.evaluate(()=> document.querySelector('#app [data-dg-screen="move"]').innerText);
 ck("says App Store and Google Play", /App Store/.test(txt) && /Google Play/.test(txt));
 ck("says the web version is being switched off", /switched off/.test(txt));
-ck("names the date to download by", /Download your data by \w+day \d+ December/.test(txt));
+ck("names the date to download by", /Download your data by\s+\w+day \d+ December/i.test(txt), txt.slice(0,200).replace(/\n/g," / "));
+ck("it is a glass screen: the move scene is mounted", await p.evaluate(()=> GLASS_AT === 'move' && !!document.querySelector('#stage .glass-layer .glass')));
+ck("with the oversized word", await p.evaluate(()=> (document.querySelector('[data-dg-screen="move"] .hero-word')||{}).textContent === 'moving.'));
+ck("and the tab bar out of the way", await p.evaluate(()=> getComputedStyle(document.querySelector('nav')).display === 'none'));
 ck("has a download button and a support form",
    await p.evaluate(()=> !!document.querySelector('#mvSave') && !!document.querySelector('#mvText') && !!document.querySelector('#mvSend')));
 
@@ -80,14 +83,14 @@ ck("a ticket is posted to /report", posted.length === 1, posted.length);
 ck("filed as 'other' so the admin center does not call it a bug", t.kind === 'other', t.kind);
 ck("tagged as a move ticket with its topic", /^\[Moving · The new app\] Will my history/.test(t.text || ''), (t.text||'').slice(0,40));
 ck("no workouts in the ticket", !('sessions' in t) && !/Bench|Squat/.test(JSON.stringify(t.diag || {})));
-ck("says it was sent", /Sent\./.test(await p.evaluate(()=> document.getElementById('newsFullIn').innerText)));
+ck("says it was sent", /Sent\./.test(await p.evaluate(()=> document.querySelector('#app [data-dg-screen="move"]').innerText)));
 
 // 4. A failure says why and keeps the message queued.
 status = 500;
 await p.fill('#mvText', 'Second message that will fail');
 await p.click('#mvSend');
 await p.waitForTimeout(800);
-ck("a failed send explains itself", await p.evaluate(()=> !!document.querySelector('#newsFullIn .sync-warn')));
+ck("a failed send explains itself", await p.evaluate(()=> !!document.querySelector('#app [data-dg-screen="move"] .sync-warn')));
 ck("and is kept to retry", await p.evaluate(()=> JSON.stringify(reportQueue()).includes('Second message')));
 status = 200;
 
@@ -100,7 +103,7 @@ ck("the file holds every session", sessions === FX.sessions.length, sessions);
 ck("and is remembered", await p.evaluate(()=> !!moveState().saved));
 
 // 6. Once saved it does not open again by itself.
-await p.click('[data-mvclose]');
+await p.click('#mvLater');
 await boot(true);
 await p.waitForTimeout(4500);
 ck("does not reopen after the data is saved", !(await open()));
@@ -108,9 +111,10 @@ ck("does not reopen after the data is saved", !(await open()));
 // 7. "Remind me later" holds it for today.
 await p.evaluate(()=> localStorage.removeItem('e26.moveNotice'));
 await boot(true);
-await p.waitForFunction(()=>{ const w = document.getElementById('newsFull'); return w && !w.hidden; }, null, {timeout:15000}).catch(()=>{});
-await p.click('.spec-foot [data-mvclose]');
+await p.waitForFunction(()=> !!document.querySelector('#app [data-dg-screen="move"]'), null, {timeout:15000}).catch(()=>{});
+await p.click('#mvLater');
 ck("remind me later closes it", !(await open()));
+ck("and gives the tab bar back", await p.evaluate(()=> getComputedStyle(document.querySelector('nav')).display !== 'none'));
 await boot(true);
 await p.waitForTimeout(4500);
 ck("and it stays closed for the rest of today", !(await open()));
