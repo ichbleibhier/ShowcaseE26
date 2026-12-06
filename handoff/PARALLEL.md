@@ -51,6 +51,17 @@ merged 6 Dec). Split in two so part of it runs now without touching L5/L6 files:
 
 Then L8 design pass (N5), Sonnet, `claude/native-design`, after L4a and L4b.
 
+### Codex (owner pastes the lead's prompt; one job at a time)
+| Lane | Branch | Owns | Status |
+|---|---|---|---|
+| L10 feature-gap inventory (web vs native) | `codex/feature-gaps` | new `docs/native/FEATURE-GAPS.md` (+ its lane note) only | running (owner), not on GitHub at 18:45 UTC |
+
+### Shared files (owner's rule, 6 Dec evening)
+index.html, packages/core, the generator, mobile/src/state, mobile/src/lib and
+mobile/src/app/_layout.tsx belong to the lead. Exception already granted before the rule: L5 holds
+AppState.tsx, lib/workout.ts, lib/coach.ts, _layout.tsx, packages/*, extract-engine and index.html
+(refactor only) until it is merged; L6 creates two NEW files in lib/. New lanes get none of these.
+
 ## Shared code
 Records, cycle and units maths already exist in the generated engine (see HANDOFF,
 "N3 Shared source of truth"). Lanes L1 and L2 USE it; they do not copy or change it.
