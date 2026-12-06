@@ -53,7 +53,7 @@ const state = page=> page.evaluate(()=>{
 
 try{
   const {page, errors} = await open();
-  const expect = {today:'jack', history:'torus', body:'capsule', program:'links', research:'star', sync:'rbox', workout:'torus'};
+  const expect = {history:'torus', body:'capsule', program:'links', research:'star', sync:'rbox', workout:'torus'};
   for(const [tab, type] of Object.entries(expect)){
     await page.evaluate(([t, a])=> __go(t, a), [tab, tab === 'workout']);
     await page.waitForTimeout(400);
@@ -75,29 +75,39 @@ try{
       ok(Math.hypot(s.shape.x - cx, s.shape.y - cy) > s.shape.r, `${tab}: the number's centre is not under the glass`);
     }
   }
-  /* A REST DAY gets its own glass over the word "rest", and the move announcement its own. */
-  await page.evaluate(()=>{ __go('today'); S.restDays = [todayStr()]; render(); });
+  /* TODAY KEEPS THE ORIGINAL X (owner, D-017): with live glass on, Today and a rest day
+     draw the pre-rendered clip, and the live canvas is hidden there, not stacked on it. */
+  for(const rest of [false, true]){
+    await page.evaluate(r=>{ __go('today'); if(r){ S.restDays = [todayStr()]; render(); } }, rest);
+    await page.waitForTimeout(400);
+    const t = await page.evaluate(()=>{
+      const cv = document.querySelector('#stage > canvas.live3d-canvas');
+      return {on: LIVE3D.on, at: GLASS_AT, canvas: !!cv && cv.style.display !== 'none',
+        layers: document.querySelectorAll('#stage .glass-layer').length, sr: !!document.querySelector('.dg-hero .rs-sr')};
+    });
+    const name = rest ? 'rest day' : 'today';
+    ok(t.on === true && !t.canvas, `${name}: no live glass drawn, though it is on elsewhere`);
+    ok(t.layers === 1 && (rest ? t.at === 'rest' : /^today:/.test(t.at)), `${name}: the original pre-rendered hero is mounted (${t.at})`);
+    ok(t.sr, `${name}: the word is the clip's, kept for screen readers`);
+  }
+  /* and leaving Today brings the live glass back, with the clip gone */
+  await page.evaluate(()=> __go('history'));
   await page.waitForTimeout(400);
-  const rs = await state(page);
-  ok(rs.key === 'rest' && rs.type === 'blob' && rs.word === 'rest' && rs.wordVisible, `rest day: live blob over the word "rest" (${rs.key} ${rs.type} "${rs.word}")`);
-  ok(rs.shape.y + rs.shape.r * .8 <= rs.heroBottom + 24, 'rest day: the glass stays in the hero band');
+  const back = await state(page);
+  ok(back.canvas && back.layers === 0 && back.type === 'torus', 'history after today: live glass again, no clip left behind');
   await page.evaluate(()=>{ __go('today'); openMoveNotice(); });
   await page.waitForTimeout(400);
   const ms = await state(page);
   ok(ms.key === 'move' && ms.type === 'blob' && ms.word === 'moving.' && ms.wordVisible, `move notice: live blob over "moving." (${ms.key} ${ms.type} "${ms.word}")`);
   ok(ms.shape.y + ms.shape.r * .8 <= ms.heroBottom + 24, 'move notice: the glass stays in the hero band');
   await page.evaluate(()=>{ try{ closeMoveNotice(); }catch(e){} });
-  /* Today's word is the day's real name, as text, because no clip paints it any more. */
-  await page.evaluate(()=> __go('today'));
-  const todayWord = await page.evaluate(()=> [document.querySelector('.dg-hero .hero-word')?.textContent, dayMeta(todaysWorkoutId()).name.toLowerCase()]);
-  ok(todayWord[0] === todayWord[1], `today: the hero word is the day's name ("${todayWord[0]}")`);
-  /* Taps on the Start button still start the workout: the glass never stands in the way. */
+  /* Taps on the Start button still start the workout. */
   const before = await page.evaluate(()=> !!S.active || !!PF);
   await page.click('#startBtn');
   await page.waitForTimeout(300);
-  ok(!before && await page.evaluate(()=> !!S.active || !!PF || !!document.getElementById('preflight')), 'today: Start workout still works with the glass over the hero');
-  /* Dragging the shape turns it; a tap off the shape does not. */
-  await page.evaluate(()=> __go('today'));
+  ok(!before && await page.evaluate(()=> !!S.active || !!PF || !!document.getElementById('preflight')), 'today: Start workout still works');
+  /* Dragging the shape turns it. */
+  await page.evaluate(()=> __go('body'));
   await page.waitForTimeout(300);
   const q0 = await page.evaluate(()=> LIVE3D.g.shapes[0].q.join());
   const s = await state(page);
@@ -105,7 +115,7 @@ try{
   await page.mouse.move(s.shape.x, s.shape.y + box); await page.mouse.down();
   await page.mouse.move(s.shape.x + 60, s.shape.y + box + 10, {steps: 6}); await page.mouse.up();
   const q1 = await page.evaluate(()=> LIVE3D.g.shapes[0].q.join());
-  ok(q0 !== q1, 'today: dragging the glass turns it');
+  ok(q0 !== q1, 'body: dragging the glass turns it');
   ok(errors.length === 0, 'no page errors with live glass: ' + errors.join(' | '));
   await page.close();
 

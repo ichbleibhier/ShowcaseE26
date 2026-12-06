@@ -54,10 +54,14 @@ window.E26_DECISIONS = {
      "why": "Owner chose the recommended combination in R10, 2026-12-06. Next: prototype A+C on Today, Workout, Progress and Settings, and review it against the current app before building it into index.html."},
     {"id": "D-015", "topic": "Build A+C into the app, KEEPING FIVE TABS (Today, History, Body, Plan, Research + Settings). Revise the glass shapes: they must look amazing and satisfying to look at. Keep the rainbow (prism) highlight throughout the app: around primary buttons and other key controls", "by": "owner", "status": "in progress",
      "why": "Owner, 2026-12-06, answering R11: 'build it keep the 5 tabs and revise the shapes they don't look great they should look amazing and satisfying to look at, do whatever you can to make it so appealing, and also make sure the rainbow highlight color throughout the app is still there like around the buttons and stuff'. Rejects the 3-tab IA."},
-    {"id": "D-016", "topic": "Live glass shapes everywhere (glass3d.js): every tab's hero gets an interactive, real-time refracting shape, including a new live X on Today. Pre-rendered clips stay only as the fallback where WebGL is missing", "by": "owner", "status": "in progress",
-     "why": "Owner chose the recommended option after seeing the shape lab and the current X side by side, 2026-12-06."}
+    {"id": "D-016", "topic": "Live glass shapes everywhere (glass3d.js): every tab's hero gets an interactive, real-time refracting shape, including a new live X on Today. Pre-rendered clips stay only as the fallback where WebGL is missing", "by": "owner", "status": "revised by D-017",
+     "why": "Owner chose the recommended option after seeing the shape lab and the current X side by side, 2026-12-06."},
+    {"id": "D-017", "topic": "Today gets the ORIGINAL pre-rendered X back. Every other glass shape must reach that X's quality ('very high quality and satisfying looking like the original X')", "by": "owner", "status": "in progress",
+     "why": "Owner, review R11 (revise), 2026-12-06 06:27Z: 'its good but first of all the shapes have to be very high quality and satisfying looking like the original x in the today tab, also bring back the original x in the today tab'."},
+    {"id": "D-018", "topic": "Review answers 2026-12-06: R01 one back control, R02 named tools, R04 14px text, R09 'Packed day' approved as built; R03 'Train as normal' (A, as built); R06 keep the day artwork as it is (A); R07 yes, add a publish step for faster opening (A); R08 Body: summary first (A); R05 convert units properly (B)", "by": "owner", "status": "R03/R06 done; R05, R07, R08 to build",
+     "why": "Owner's review-center answers, feedback.json saved 2026-12-06T06:27Z."}
   ],
-  "rejected": [],
-  "requested_changes": [],
-  "open_questions": ["R05 units", "R06 hero word under glass", "R07 faster loading", "R08 Body screen direction"]
+  "rejected": ["R03 B/C", "R05 A (relabel only)", "R06 B/C", "R08 B/C"],
+  "requested_changes": ["R11: original X back on Today; all shapes to the X's quality"],
+  "open_questions": []
 };
