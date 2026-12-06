@@ -34,7 +34,8 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
   rows at large text — 20 should fix, 3 nice to have; static review, device checks marked). Its
   handoff note was `handoff/lanes/L9.md` on its branch; renamed on merge to
   `handoff/lanes/A11Y-AUDIT-codex.md` because L9 is the previews lane. It is L4's task list:
-  L4a (now) and L4b (after L5+L6), see PARALLEL.md.
+  L4a (now) and L4b (after L5+L6), see PARALLEL.md. L4a started 18:34 UTC:
+  `session_01XoKAneFnL1tNQUVRbvyKVt` (Sonnet, claude/native-a11y).
 
 ## >>> LATEST (6 Dec 2026, ~19:30 UTC) — READ THIS FIRST, then the START HERE section below <<<
 The previous lead ran out of usage mid-task. State of `claude/native-mobile` at this commit:
