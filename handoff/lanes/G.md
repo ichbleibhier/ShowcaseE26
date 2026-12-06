@@ -160,7 +160,7 @@ Until 1-2 are in, the branch behaves exactly as before (the flag is there, nothi
   Skip keeps the selection, Back; two muscles at most with the web's words, radio/checkbox roles
   and states; the bodyweight box read on Build it and shown again on Change answers, ✕ stores
   nothing; the tight budget's question and "Add a training day" rebuilding to PPL x2.
-* Full suite `node tests/run.js`: see the end of this note.
+* Full suite `node tests/run.js`: 372 specs passed, exit 0 (see the end of this note).
 
 ## On-iPhone checks (for docs/native/DEVICE-CHECKS.md, once wired)
 
@@ -185,4 +185,6 @@ Until 1-2 are in, the branch behaves exactly as before (the flag is there, nothi
 
 ## Full suite
 
-Running (`node tests/run.js` on 64fd1df, started ~22:00 UTC). The result is appended here when it ends.
+`node tests/run.js` from the root on 64fd1df (this branch's code commit, unwired): **372 specs
+passed, exit 0**, onboardparity included (picked up from disk; not yet in REQUIRED). No flakes
+seen (redesign5 and altadd passed).
