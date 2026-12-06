@@ -3,7 +3,7 @@
 Task list: `docs/native/A11Y-AUDIT.md` (line numbers there are at e2ff3e1; re-found in current code).
 Checked: `cd mobile && npx jest` 159/159 pass (was 140 + new 19); `npx tsc --noEmit` clean. No existing
 assertion was edited. Nothing here was run on an iPhone or with VoiceOver.
-The full suite result is at the bottom.
+Full suite `node tests/run.js` (run from the root while the mobile work was in progress; it exercises the web specs, not mobile code): 363 specs passed, 0 failed (redesign5 did not flake).
 
 ## New shared code for L4b: `mobile/src/ui/a11y.ts`
 `announce(msg, {queue, priority})`, `focusElement(ref)`, `useFocusOnChange(key, say?)` (ref to put on a heading;
