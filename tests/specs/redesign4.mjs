@@ -42,7 +42,7 @@ ck("the bar says Plan", plan.lbl === "Plan" && plan.aria === "Plan", plan.lbl + 
 ck("the screen is titled plan", (plan.title||"").trim() === "plan", plan.title);
 ck("CONTROL: the tab key is still program, so saved state is untouched", plan.key === "program");
 
-console.log("\n2. GLASS ON TODAY AND HISTORY, COMPACT TITLES ELSEWHERE");
+console.log("\n2. GLASS ON EVERY TAB (owner, 2026-12-06, reversing redesign decision 1)");
 const glass = await p.evaluate(()=>{
   const out = {};
   for(const t of ["today", "history", "body", "program", "research", "sync"]){
@@ -53,10 +53,14 @@ const glass = await p.evaluate(()=>{
 });
 ck("Today has its scene", !!glass.today.scene, glass.today.scene);
 ck("History has its scene", glass.history.scene === "history", glass.history.scene);
-ck("Body, Plan, Research and Settings have none", ["body","program","research","sync"].every(t=> glass[t].scene === ""), JSON.stringify(glass));
-ck("and reserve no hero band", ["body","program","research","sync"].every(t=> !glass[t].band));
+ck("Body, Plan, Research and Settings have theirs", glass.body.scene === "body" && /^program/.test(glass.program.scene)
+   && glass.research.scene === "research" && glass.sync.scene === "settings", JSON.stringify(glass));
+ck("and reserve a hero band for it", ["body","program","research","sync"].every(t=> glass[t].band));
 const warm = await p.evaluate(()=> window.GLASS_LIVE_SCREENS);
-ck("startup warms only the screens that draw glass", JSON.stringify(warm) === JSON.stringify(["today","rest","history","intro"]), JSON.stringify(warm));
+/* Every scene glassSceneFor() can return is warmed, and nothing else: a screen that is
+   warmed but never drawn costs a download for nothing. */
+ck("startup warms exactly the screens that draw glass", JSON.stringify(warm.slice().sort()) === JSON.stringify(
+   ["body","history","intro","move","program","research","research-paper","rest","settings","today","workout"]), JSON.stringify(warm));
 
 console.log("\n3. TODAY SAYS WHERE YOU ARE, AND SETTINGS IS A COG AT THE RIGHT");
 const today = await p.evaluate(()=>{ boot("today");
