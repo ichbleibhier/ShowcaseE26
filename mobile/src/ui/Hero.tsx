@@ -22,17 +22,19 @@ function Clip({ k, label, height }: { k: HeroKey; label: string; height: number 
   useEffect(() => { reduce ? player.pause() : player.play(); }, [reduce, player]);
   return (
     <View style={{ height }} accessible accessibilityRole="header" accessibilityLabel={label}>
-      {reduce
-        ? <Image source={HERO[k].poster} style={StyleSheet.absoluteFill} resizeMode="cover" />
-        : <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false}
-            accessibilityLabel={label} />}
+      {/* the art is decorative: only the parent header is reachable, so VoiceOver says the word once */}
+      <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {reduce
+          ? <Image source={HERO[k].poster} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
+          : <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />}
+      </View>
     </View>
   );
 }
 export function Hero({ art, word, height = 440 }: { art?: HeroKey | null; word: string; height?: number }) {
   if (art) return <Clip k={art} label={word} height={height} />;
   return (
-    <View style={[s.plain, { height: Math.min(height, 260) }]} accessibilityRole="header">
+    <View style={[s.plain, { minHeight: Math.min(height, 260) }]} accessible accessibilityRole="header" accessibilityLabel={word}>
       <Text style={T.hero}>{word}</Text>
     </View>
   );
