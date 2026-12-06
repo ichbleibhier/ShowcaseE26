@@ -1,6 +1,6 @@
 # Element 26 — handover prompt (for Codex or any other AI developer)
 
-_Last updated: 6 Dec 2026 (afternoon, after the owner's review). This file is kept up to date as work goes on; read it from the top
+_Last updated: 6 Dec 2026 (evening: native app started on `claude/native-mobile`). This file is kept up to date as work goes on; read it from the top
 of the `claude/magical-clarke-exdk0l` branch, not from an old copy._
 
 Paste everything below the line into the new tool as its first message.
@@ -9,6 +9,53 @@ Paste everything below the line into the new tool as its first message.
 
 You are taking over development of **Element 26**, a workout-tracking PWA, in the GitHub repo
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
+
+## NATIVE APP — 6 Dec 2026, evening (branch `claude/native-mobile`)
+
+The owner asked for a real native app: React Native/Expo, built from Windows with no Mac,
+iPhone first, then Android. It is being built on the branch **`claude/native-mobile`**, which
+was started from `claude/magical-clarke-exdk0l`. Read **`docs/native/ASSESSMENT.md`** first:
+architecture, migration inventory, blockers, costs, store compliance and the verification log.
+
+**What exists on the branch:**
+
+- `packages/core`: the web app's business rules, ported to TypeScript as verbatim ports.
+  - `node --test test/*.test.ts` loads the ORIGINAL functions out of `index.html` and compares
+    them with the ports on the fixtures.
+  - **If you change a rule in `index.html`, change the port too, or these tests fail. That is
+    the point.**
+  - `tools/native/extract-splits.mjs` regenerates `src/splits.generated.ts`.
+- `mobile/`: the native app.
+  - Expo SDK 58, React Native 0.88, Expo Router; routes live in `mobile/src/app/`.
+  - Screens: Welcome, Today, Workout, Plan, History, Settings (including in-app account deletion).
+  - The SQLite key-value store holds the state; the keychain holds the account key.
+  - Offline sync queue: `src/lib/sync.ts`.
+  - Run `npx tsc --noEmit` and `npx jest --forceExit` (19 tests).
+  - Bundles: `expo export --platform ios|android`.
+  - This network blocks `api.expo.dev`, so install with `EXPO_OFFLINE=1 npx expo install <pkg>`.
+- `tests/specs/nativesession.mjs` (in the `REQUIRED` list): the web app reads a session the
+  native app wrote, using the golden copy in `tests/fixtures/native-session.json`.
+- `START_HERE.bat`: the owner's Windows launcher. Cloud builds only start after the owner types
+  YES. It has not been run on Windows.
+
+**Rules specific to the native work, from the owner:**
+
+- No paid accounts, purchases, legal agreements, cloud builds or store submissions without
+  explicit approval.
+- No invented company, address or support email.
+- No monetization.
+- No screenshots presented as device proof unless they came from a device.
+
+**Not done yet:**
+
+- Nothing has run on a real iPhone or Android phone.
+- No EAS build has been run.
+- The training engine (grading, suggestions, warm-ups, rest timer, stalls, cycle strip),
+  Body, Research, live glass on Skia, reminders and store assets are all still to do
+  (inventory: ASSESSMENT section 5).
+
+**Open decisions:** N-01 to N-05, ASSESSMENT section 12. Ask the owner ONE at a time.
+The Apple Developer membership (N-01) gates every iPhone build.
 
 ## UPDATE — 6 Dec 2026, after the owner's review (read this first)
 
