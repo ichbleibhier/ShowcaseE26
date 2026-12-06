@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
 import { GlassHero } from "../../ui/glass/GlassHero";
+import { ReportProblem } from "../../ui/settings/ReportProblem";
+import { unitsLine } from "../../ui/settings/units";
 import { Button, Card, Label, Row } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
 
@@ -20,6 +22,7 @@ export default function Settings() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const m = app.meta;
+  const ul = unitsLine(app.state, unitsOf(app.state));
   const status = !app.cred ? "Stored on this phone only. Nothing is backed up."
     : m.dirtyAt > m.lastOkAt ? (m.lastError ? "Not synced yet: " + m.lastError : "Changes waiting to sync.")
     : m.lastOkAt ? "Synced " + ago(m.lastOkAt) + "." : "Not synced yet.";
@@ -60,7 +63,9 @@ export default function Settings() {
       <Card>
         <Label>Training</Label>
         <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Change units in the web app for now; it converts every load and keeps an undo." />
+        <Text style={[T.small, { marginTop: 6 }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
       </Card>
+      <ReportProblem />
       <Card>
         <Label>Leave</Label>
         <Button kind="quiet" title={app.cred ? "Sign out of this phone" : "Erase this phone's data"} onPress={confirmSignOut} />
