@@ -10,6 +10,16 @@ Paste everything below the line into the new tool as its first message.
 You are taking over development of **Element 26**, a workout-tracking PWA, in the GitHub repo
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
+
+## LIVE SITE: WHICH BRANCH GITHUB PAGES PUBLISHES (read before any release)
+
+GitHub Pages builds the live web app from **`claude/element26-pdf-importer-timl9t`**, NOT `main`
+(confirmed from the "pages build and deployment" runs, 2026-12-06). A release merged to `main` is
+not live until that branch is fast-forwarded to it. Release 2026.12.06.1 (the "Element 26 is moving"
+announcement, fe67790) sat on `main` unpublished until 2026-12-06, when the owner approved a
+fast-forward; that Pages build succeeded. Owner approval is required for every such push. Long term
+the owner may switch Settings › Pages › Branch to `main`.
+
 ## NATIVE APP — 6 Dec 2026, evening (branch `claude/native-mobile`)
 
 The owner asked for a real native app: React Native/Expo, built from Windows with no Mac,
