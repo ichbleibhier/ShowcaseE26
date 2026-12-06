@@ -71,7 +71,7 @@ Finished and merged (sessions may still be appending their own full-suite result
 archive them after): L6 `session_01XoKAngoGDfndR7T1qnvW33`, L7 `session_01XoKAneMFydxMVJyBaiy7gC`,
 L9 `session_01XoKAnde8xhbB2cjN473Eqp`, L4a `session_01XoKAneFnL1tNQUVRbvyKVt`.
 
-**Codex:** idle. K1 (`codex/engine-api`) merged. Next Codex job (one at a time):
+**Codex:** K2 running (owner), branch `codex/device-checks`. K1 merged. K2 =
 `docs/native/DEVICE-CHECKS.md`, one iPhone check list from the audit + lane notes (after L5).
 
 **Next, in order:**
