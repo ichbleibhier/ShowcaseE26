@@ -1,0 +1,218 @@
+# Decisions for the owner: native iPhone app
+
+This is a decision queue, not an instruction to buy, deploy or publish. It uses `claude/native-staging` at the K4 branch point. The older `docs/native/FEATURE-GAPS.md` is a snapshot: staging now has a Research tab and L5's finish flow (`handoff/HANDOFF.md:71–87`). Ask the owner **one question at a time**, as required by `handoff/HANDOFF.md:455`. Every default below is a suggestion only. Each option names its material money, time, privacy or maintenance cost; where a dimension is absent, no new cost is claimed in that dimension.
+
+## 1. Apple Developer membership and TestFlight timing (N-01)
+
+**Question:** When do you want to enrol in the Apple Developer Program, and in whose name?
+
+**Why it matters:** A signed iPhone build, TestFlight and App Store submission wait on the owner's enrolment and agreements; an Expo Go preview can be used meanwhile.
+
+**Options:**
+
+- Enrol before the next device-build pass. **Cost:** check current price and terms; owner time for identity and agreements. **Users:** a signed build and TestFlight can be tested sooner.
+- Keep using Expo Go, then enrol when release features are settled. **Cost:** no membership payment yet, but later testing and submission move back. **Users:** testers remain limited to the Expo Go route.
+- Pause iPhone release. **Cost:** no membership payment; release work waits. **Users:** no native store build.
+
+**Facts:** `docs/native/ASSESSMENT.md:193–196,284–289` names membership and real-device testing as blockers (its quoted price is historical; check current price). `docs/native/IPHONE-PREVIEW.md:1–8,99–107` describes free Expo Go preview. **Web today:** the PWA runs without an Apple membership (`handoff/HANDOFF.md:458–463`). **SUGGESTED, owner decides:** use Expo Go for current checks; enrol before committing to a signed-build and TestFlight date.
+
+## 2. Business, legal, privacy and review details (N-02)
+
+**Question:** Which approved identity, contacts, policies, disclosures and review details should the stores use?
+
+**Why it matters:** The privacy policy, support and deletion URLs, App Store listing, age answers, privacy manifest and review access cannot be finalized from code alone.
+
+**Options:**
+
+- Supply and approve the details now, with any legal review you want. **Cost:** owner time; legal help may cost money, so check current price. **Users:** published contact, rights and privacy terms are available at release.
+- Supply a staged set of details and hold submission until the release-build privacy audit. **Cost:** more review time, no invented disclosures. **Users:** release waits for accurate final notices.
+- Defer these decisions and release. **Cost:** no immediate legal-review spend; store submission remains blocked. **Users:** no store listing yet.
+
+**Facts to settle:** Every distinct `[OWNER TO FILL]` in `store/` is below, grouped by who needs the answer. Repeated appearances across store files need one consistent answer.
+
+- **Identity and policy** (`store/README.md:14–23`; `docs/native/ASSESSMENT.md:195–198,284–289`): `[OWNER TO FILL: publisher legal name and data-controller identity]`; `[OWNER TO FILL: publisher postal address and jurisdiction]`; `[OWNER TO FILL: privacy and support contact email or URL]`; `[OWNER TO FILL: public privacy policy URL]`; `[OWNER TO FILL: public account deletion instructions URL]`; `[OWNER TO FILL: policy effective date]`; `[OWNER TO FILL: governing law and dispute venue]`; `[OWNER TO FILL: minimum user age and any age restrictions]`; `[OWNER TO FILL: retention and backup deletion period for account data]`; `[OWNER TO FILL: Cloudflare operational log and IP-address retention]`.
+- **Release privacy** (`store/README.md:24–28`; `store/privacy-manifest-notes.md:21–30`): `[OWNER TO FILL: final iPhone feature and SDK inventory before submission]`; `[OWNER TO FILL: final App Store Connect privacy answers after release-build audit]`; `[OWNER TO FILL: final PrivacyInfo.xcprivacy after required-reason API and SDK audit]`; `[OWNER TO FILL: decide whether to declare Health and Crash Data in the manifest]`; `[OWNER TO FILL: decide whether the phone's re-upload of web body, sleep and injury data counts as Health, and whether a crash message in a problem report counts as Crash Data; then add the type to `ios.privacyManifests` and to `mobile/__tests__/privacy.test.ts`]`; `[OWNER TO FILL: confirm the release build excludes dev-client code]`. The two Health/Crash placeholders describe the same decision at different detail levels.
+- **Listing and review** (`store/README.md:10`; `store/app-store-listing.md:45–61`): `[OWNER TO FILL: App Review test account ID and recovery key with a sample plan and sample sessions]`; `[OWNER TO FILL: public support URL with contact information]`; `[OWNER TO FILL: public marketing URL, or omit this optional field]`; `[OWNER TO FILL: copyright year and rights holder]`. Never use a real user's key.
+
+**Web today:** the web app has account deletion, reporting and a live move notice, while the store documents remain drafts (`handoff/HANDOFF.md:516–526`; `store/README.md:1–3`; `store/privacy-policy.md:29–35`). **SUGGESTED, owner decides:** approve identity and public URLs early, then approve data disclosures only after the release-build audit.
+
+## 3. Release scope, owner review and phone checks
+
+**Question:** Which native features and review results must be complete before the first store submission?
+
+**Why it matters:** This sets a finish line for lanes A–J, screenshots, the device checklist and the lead's staging-to-tested promotion.
+
+**Options:**
+
+- Release after the current core screens, accessibility fixes and real-phone checks pass; leave later features out of the listing. **Cost:** shorter build time, smaller feature set. **Users:** core workout use arrives sooner.
+- Wait for the full web feature set. **Cost:** substantially more build, privacy and maintenance work. **Users:** more features at first release, later availability.
+- Set a named middle scope after reviewing R16–R19 and the iPhone checklist. **Cost:** owner review time; development follows that list. **Users:** a clearer first-release promise.
+
+**Facts:** `handoff/HANDOFF.md:20–29` separates unverified staging from tested native; `:121–124,256–263` lists pending owner review; `docs/native/FEATURE-GAPS.md:146–152` warns that gaps are not promises; `docs/native/DEVICE-CHECKS.md:1–9` is the phone walkthrough. **Web today:** the PWA has the broader Body, importer, sharing and reminder surfaces listed in `docs/native/FEATURE-GAPS.md:84–138`. **SUGGESTED, owner decides:** set a first-release scope after phone checks, and keep the public listing limited to what that build actually does.
+
+## 4. iPhone bundle ID (N-04)
+
+**Question:** Should the first store build keep `io.github.ichbleibhier.element26` or use an identifier tied to a domain you control?
+
+**Why it matters:** Signing, app records and future updates depend on the identifier; changing it after upload would make a different app record.
+
+**Options:**
+
+- Keep the current ID. **Cost:** less setup now; the name remains tied to the GitHub namespace. **Users:** continuity with the current build identity.
+- Change it before the first upload. **Cost:** owner choice and build/configuration time; check any domain cost. **Users:** the new ID becomes the stable store identity.
+
+**Facts:** `mobile/app.json:11–16` sets the current ID. `docs/native/ASSESSMENT.md:284–292` calls this N-04 and notes the first-upload boundary. **Web today:** the website has a web origin rather than an iOS bundle ID (`handoff/HANDOFF.md:271–279`). **SUGGESTED, owner decides:** keep the current ID if the owner is content with it; decide before the first store upload.
+
+## 5. Tab order and Settings location
+
+**Question:** Should the phone's tabs follow the web order when Body is added, or keep the current phone order?
+
+**Why it matters:** The lead's navigation wiring and lanes C/E/H need a stable destination order; changing it later affects screenshots and accessibility checks.
+
+**Options:**
+
+- Match the web: Today, History, Body, Plan, Research, with Settings reached elsewhere. **Cost:** UI/navigation work and device checks; **users:** familiar order across web and phone.
+- Keep phone order: Today, Plan, History, Research, Settings, adding Body through another entry point. **Cost:** less tab change now; **users:** a different path from the web and possibly one extra tap to Body.
+- Decide after a phone prototype of both. **Cost:** prototype and owner-review time; **users:** final order follows observed ease of use.
+
+**Facts:** `index.html:8859–8895` puts web Today, History, Body, Plan and Research in its bar; `mobile/src/app/(tabs)/_layout.tsx:17–21` puts phone Today, Plan, History, Research, Settings. `docs/native/FEATURE-GAPS.md:84–89` still lists Body as native work. **Web today:** five tabs in that web order. **SUGGESTED, owner decides:** match the web once Body exists, subject to a real-phone tab-target check.
+
+## 6. Native coach sharing and link behavior
+
+**Question:** Should the phone create coach links, and should links open inside the phone app?
+
+**Why it matters:** Lane I needs a privacy choice, snapshot rules, a viewer path and possibly universal-link setup before implementing the UI.
+
+**Options:**
+
+- Let signed-in users create and revoke links, with optional body/sleep/injury/notes off by default; open links in a browser. **Cost:** native UI, privacy review and maintenance; **users:** share a read-only snapshot without a deep-link setup.
+- Add the same sharing plus universal links into the app. **Cost:** extra domain, association, routing and device-testing work; **users:** app opens the shared view when installed.
+- Leave sharing on the web for the first release. **Cost:** little native work now; **users:** use the web app for coach links.
+
+**Facts:** `docs/native/FEATURE-GAPS.md:126–131` says the native route is missing and universal links need a choice. `index.html:67001–67027,67169–67180,67199–67229` shows expiry, extras off by default, credential checks and create/list/revoke calls. `proxy/accountworker.js:614–715` has share routes. **Web today:** signed-in users can make expiring, revocable read-only links; the usual window is 30 days (`index.html:67001–67021`). **SUGGESTED, owner decides:** browser-opening links first, with web privacy defaults and explicit review before adding app links.
+
+## 7. Reminders: on-phone alerts or server push
+
+**Question:** Should the first phone release schedule reminders on the device, add server push, or wait?
+
+**Why it matters:** Lane J's permission flow and service design depend on this; server push needs Worker changes and a separately approved deploy.
+
+**Options:**
+
+- On-phone reminders only, when the user opts in. **Cost:** permission, scheduling and device testing; no new server deploy. **Users:** alerts are managed on that phone; delivery depends on device settings.
+- On-phone reminders plus server push. **Cost:** APNs/FCM setup, key handling, Worker/API work, deploy approval and ongoing maintenance; check current service prices. **Users:** server-scheduled alerts can reach a subscribed device.
+- No native reminders yet. **Cost:** less build and privacy work; **users:** no phone reminder control in the first release.
+
+**Facts:** `docs/native/FEATURE-GAPS.md:133–138` says the dependency exists but no native route/schedule does; `docs/native/ASSESSMENT.md:193–200` identifies APNs/FCM and a Worker deploy for push. `proxy/accountworker.js:716–836` has web-push routes. **Web today:** `index.html:29722–29755,29889–29920` computes reminders and posts a schedule to the service. **SUGGESTED, owner decides:** opt-in on-phone reminders first; treat server push as a separately approved service project.
+
+## 8. AI/PDF plan import on the phone
+
+**Question:** Should the phone send a selected plan file through the existing Gemini proxy, or leave importing on the web?
+
+**Why it matters:** Lane G needs file access, a review-and-confirm flow and explicit privacy wording before sending document content to a model service.
+
+**Options:**
+
+- Keep import on the web for the first phone release. **Cost:** little native work; **users:** use the web app to import, then sync the plan to the phone.
+- Add native file/paste import through the existing proxy after a privacy review. **Cost:** UI and validation time, proxy usage and ongoing review; check current provider price. **Users:** choose a file on the phone and approve the parsed plan before adoption.
+- Add a manual native plan builder without AI import. **Cost:** separate plan-editor work; **users:** can enter a plan without sending a document to the proxy.
+
+**Facts:** `docs/native/FEATURE-GAPS.md:103–110` lists the missing importer and document picker. `index.html:9002,33872–33907,34064–34085` shows the proxy, screening and confirmation before replacing a plan. `proxy/gemini-worker.js:1–35,89–95` keeps the model key server-side. **Web today:** users can attach or paste a plan, have it checked, and confirm adding it. **SUGGESTED, owner decides:** web import first; add native import only with approved file/privacy text and an owner-approved service budget.
+
+## 9. Multiple local profiles
+
+**Question:** Should one phone hold separate training profiles for different people?
+
+**Why it matters:** Lane H and the lead would have to design separate state and credential namespaces and prevent a workout from landing in the wrong log.
+
+**Options:**
+
+- One profile per phone for the first release. **Cost:** no new storage model; **users:** switch people by signing out and clearing the local copy.
+- Multiple phone-only profiles. **Cost:** storage, switching and deletion work; **users:** separate local logs on one device without shared cloud identity.
+- Multiple profiles with account sync. **Cost:** the largest credential, sync, privacy and maintenance change; **users:** each person's log can follow them across devices.
+
+**Facts:** `docs/native/FEATURE-GAPS.md:120–122` notes one native credential/state and no picker. `index.html:37822–37843` shows web profiles and blocks switching during a workout. **Web today:** a local profile picker separates people's workouts and history. **SUGGESTED, owner decides:** one profile per phone until the account namespace and deletion design are reviewed.
+
+## 10. Legacy files, CSV and GitHub gist/repo backup
+
+**Question:** Which older backup and export methods should be available in the phone app?
+
+**Why it matters:** Lane H needs document picking, safe restore/merge rules and a decision on whether the phone should ever hold a GitHub token.
+
+**Options:**
+
+- Keep account sync on the phone; use the web for JSON, CSV and gist/repo tools. **Cost:** no new native restore risk; **users:** older formats need a browser.
+- Add local JSON export/import and CSV export, without GitHub tokens. **Cost:** file UI, validation and recovery testing; **users:** can keep a personal file copy from the phone.
+- Add GitHub gist/repo sync too. **Cost:** token storage, permissions, conflict handling and continuing maintenance; **users:** the legacy flow is available on the phone.
+
+**Facts:** `docs/native/FEATURE-GAPS.md:121–123` lists the absent native tools and says the sync API strips GitHub token from the account blob. `index.html:76024,76108–76136,76638,76827` has CSV, repo backup, JSON export/import. **Web today:** offers those file and GitHub paths. **SUGGESTED, owner decides:** keep web legacy tools first; if a native file feature is needed, start with export and a reviewed restore flow before considering tokens.
+
+## 11. Move notice and release news on the phone
+
+**Question:** Should the native app show the web move notice, a new release-news screen, or neither?
+
+**Why it matters:** Lane G/lead need approved current wording and timing; a copied deadline can become stale after launch.
+
+**Options:**
+
+- Show only current release news in a user-opened screen. **Cost:** copy and route maintenance; **users:** can read updates without an interruption.
+- Show a timed native notice with an owner-approved end date. **Cost:** timing, persistence and accessibility testing; **users:** see it automatically once due.
+- Leave the notice on the web. **Cost:** no native UI; **users:** the phone stays focused on training.
+
+**Facts:** `docs/native/FEATURE-GAPS.md:109–111` lists this as missing. `index.html:69858–69936` has the web deadline and an auto-opening full-screen notice; `handoff/HANDOFF.md:404–407` records the owner's earlier move date approval. **Web today:** the move announcement is live and can defer itself (`handoff/HANDOFF.md:516–526`). **SUGGESTED, owner decides:** leave the dated move notice on the web; add native release news only when there is current copy to show.
+
+## 12. Glass shading on the web dev branch and live site
+
+**Question:** Should the phone's revised glass shading go to the web dev branch, and later to the live website?
+
+**Why it matters:** The two renderers share visual source; a web change needs review and tests, and a live-site publish needs separate owner approval.
+
+**Options:**
+
+- Review it in the web dev branch only. **Cost:** integration and visual review time; **users:** live website stays as it is.
+- Review in dev, then approve a separate live publish. **Cost:** tests, release coordination and visual risk; **users:** web and phone shading converge.
+- Keep the revised look on the phone only. **Cost:** maintain a visual difference; **users:** web shading stays familiar.
+
+**Facts:** `handoff/HANDOFF.md:260–263,280–289` identifies the box fix and says it has not been approved for web dev/live. `handoff/HANDOFF.md:439–445` bars an unapproved production push. **Web today:** the live site has its existing glass; the revised shader is on the native branch's shared glass source, not a live release (`handoff/HANDOFF.md:288–289`). **SUGGESTED, owner decides:** review on web dev first and make the live-site decision separately.
+
+## 13. Cloudflare credential roll-over
+
+**Question:** Which Cloudflare credential should be rolled over, and when can the owner coordinate that change?
+
+**Why it matters:** A credential change can affect future Worker deployments or service access; the exact key and rotation procedure must be identified before any action.
+
+**Options:**
+
+- Inventory the credential and rotate it in a planned window. **Cost:** owner/service-operator time and possible brief maintenance; **users:** service risk is managed with a rollback plan.
+- Defer rotation with a recorded owner date. **Cost:** no immediate work, but any exposure or expiry concern continues; **users:** existing service behavior continues meanwhile.
+
+**Facts:** `handoff/HANDOFF.md:121–124,260–263` lists a Cloudflare key roll-over as awaiting the owner, without identifying the specific key. `handoff/HANDOFF.md:311–321` documents a deployed account Worker and warns against deploying the older `main` copy. `proxy/README.md:17–48` discusses a **separate Gemini model key**; do not assume it is the Cloudflare credential. **Web today:** the live app uses Cloudflare Workers (`handoff/HANDOFF.md:311–319`). **SUGGESTED, owner decides:** first identify the credential and its consumers; then schedule a private rotation, with no secret in this document.
+
+## 14. Research Worker copy change and deploy
+
+**Question:** Should the Research Worker adopt the approved plain-language copy rule now, or wait for further research review?
+
+**Why it matters:** The native Research tab is now wired, but its paper summaries are produced by server code; changing the prompt requires an owner-approved Worker deploy and review of the output.
+
+**Options:**
+
+- Review the prompt and sample summaries, then approve a separate Worker deploy. **Cost:** review, tests and possible model usage; check current provider price. **Users:** new summaries follow the approved voice.
+- Hold the deploy until broader Research review. **Cost:** less immediate service work; **users:** existing server summaries remain.
+
+**Facts:** `handoff/HANDOFF.md:83–85` says native Research feed/search/detail is staged; `:332–350` gives D-021's copy rule and says the Worker prompt still needs approval and deploy. `proxy/research-worker.js:643–673,893–915` contains its summary prompt and Gemini call. **Web today:** Research reads server summaries and has a broader personalized-picks path (`index.html:48929,49187`; `docs/native/FEATURE-GAPS.md:94–101`). **SUGGESTED, owner decides:** review real sample output first, then approve only the Worker copy change as a separate deploy.
+
+## 15. App pricing and monetization (N-05)
+
+**Question:** Should the first store listing have no in-app purchase path, and what App Store price should the owner choose?
+
+**Why it matters:** Pricing and any paid feature affect store metadata, review, support and policy wording.
+
+**Options:**
+
+- Keep no in-app purchases and choose the store price separately. **Cost:** check current store fees and any chosen price; **users:** no in-app paywall or subscription in this build.
+- Defer pricing and submission while considering a paid model. **Cost:** planning and possible implementation time; **users:** no store release yet.
+- Add paid features before submission. **Cost:** payment UI, store setup, legal/support and maintenance work; **users:** paid access would need clear terms.
+
+**Facts:** `docs/native/ASSESSMENT.md:214–216,284–292` records N-05 as “None” and says not to add monetization without approval. `store/app-store-listing.md:45–50` says there is no current purchase control and the owner must choose the App Store price. **Web today:** no monetization is recorded in the assessment (`docs/native/ASSESSMENT.md:214–216`). **SUGGESTED, owner decides:** keep no in-app purchases for this release and decide store price as a separate listing field.
+
+The account Worker's Origin decision N-03 is already settled and deployed (`handoff/HANDOFF.md:311–319`; `docs/native/ASSESSMENT.md:284–291`). It is **not** an open decision here. No option above authorizes a deploy, purchase, production merge or disclosure change on its own.
