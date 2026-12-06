@@ -54,7 +54,8 @@ Same fields as the web, copied from index.html:
 ## Checks (real numbers)
 * mobile jest: 29 suites, 256/256 before the last test-type fix; plan2 + plan2copy 14/14 after it.
 * `npx tsc --noEmit`: clean.
-* Full suite `node tests/run.js`: see the end of this file.
+* Full suite `node tests/run.js`: 368 specs passed, 0 failed (no flake reruns needed).
+* mobile jest on the final tree: 29 suites, 256/256 (plan2 and plan2copy 14/14); tsc clean.
 
 ## Add to docs/native/DEVICE-CHECKS.md (on an iPhone)
 * C-a: Plan > "Change your schedule": pick another split. The confirm sheet reads right; the day cards
