@@ -42,22 +42,24 @@ Inventory, from the 74-session fixture and the code (6 Dec 2026):
    `e26.unitBackup`. If that save fails, nothing is converted. "Undo the switch" on the In the gym
    settings page restores it exactly for 30 days; sessions logged after the switch are kept,
    converted back. Settings changed after the switch also go back (the dialog says so).
+5. **Meaning of metrics is preserved.** Volume, e1RM, records and progress are all linear in
+   load, so they scale by the same factor and nothing changes meaning. Thresholds written in a
+   unit (for example "add 5 lb") already go through `stepInUnits()`; that path is **not**
+   re-tested by the conversion spec.
 6. **Sync caveat (not yet handled):** a second device that still holds the unconverted data
    could win a later merge. Each session now carries `unit`, which makes this detectable; a merge
    guard is follow-up work.
-5. **Meaning of metrics is preserved.** Volume, e1RM, records and progress are all linear in
-   load, so they scale by the same factor and nothing changes meaning. Thresholds written in a
-   unit (for example "add 5 lb") must read the unit; the spec below checks this.
 
-## Verification plan (spec `unitconvert`)
+## What the spec checks (`tests/specs/unitconvert.mjs`)
 
-* Seed the fixture; record every listed field and every headline figure (records, e1RM, weekly
-  volume, Body verdict, Today's prescription).
-* Switch lb → kg: each load field equals old × 0.45359237 (to float precision); non-load fields
-  are byte-identical; headline figures scale by the factor; verdicts unchanged.
-* Switch back kg → lb: every load returns to its original value within 1e-9.
-* Undo: state is byte-identical to before the switch.
-* No page errors; the dialog says "convert", never "relabel".
+* lb → kg on the 74-session fixture: every load field (1,756 values) equals old × 0.45359237
+  within 0.0052, same type; every other value (32,000+) byte-identical, `rebuild.top` included.
+* Session volume and e1RM of the last ten sessions scale by the factor.
+* Every session records `unit`.
+* Settings offers "Undo the switch"; undo restores the pre-switch state exactly and keeps a
+  session logged after the switch, converted back.
+* lb → kg → lb returns every logged set to its original number.
+* No page errors. Not checked: Body verdict and Today's prescription after a switch.
 
 ## Status (6 Dec 2026)
 
