@@ -7,7 +7,7 @@ import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
-import { Hero } from "../../ui/Hero";
+import { GlassHero } from "../../ui/glass/GlassHero";
 import { Button, Card, Label, Row } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
 
@@ -39,7 +39,7 @@ export default function Settings() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
-      <View style={{ paddingTop: insets.top }}><Hero art="settings" word="settings." height={400} /></View>
+      <View style={{ paddingTop: insets.top }}><GlassHero scene="settings" word="settings." height={340} /></View>
       <Card>
         <Label>Account</Label>
         {app.cred ? (<>

@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider, useApp } from "../state/AppState";
 import { C } from "../ui/theme";
 
@@ -30,9 +31,11 @@ function Gate() {
 }
 export default function Root() {
   return (
-    <AppProvider>
-      <StatusBar style="light" />
-      <Gate />
-    </AppProvider>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
+      <AppProvider>
+        <StatusBar style="light" />
+        <Gate />
+      </AppProvider>
+    </GestureHandlerRootView>
   );
 }

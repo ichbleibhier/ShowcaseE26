@@ -284,5 +284,24 @@ window.E26_REVIEWS = [
   ],
   recommend:"A",
   recommendation:"<b>A</b>. It follows the web card, so nothing new to learn. The look gets its own pass in the design step (N5)."
+},
+{
+  id:"R19", num:"19", area:"Phone app: liquid glass", kind:"implemented", beginner:"high",
+  title:"The phone's glass shapes are now live, drawn by the phone's graphics chip",
+  what:"On <b>History</b> (the ring) and <b>Settings</b> (the rounded box) the glass is no longer a video. It is the web app's own glass, drawn fresh every frame on the phone's graphics chip: drag it to turn it, flick it and it spins down, tap it and it wobbles. It bends the word behind it. It runs at the screen's rate: 60 frames a second, and up to 120 on a ProMotion iPhone once the app has its own build (Expo Go sets its own limit).<br><br><b>Why it should not lag:</b> each frame is worked out on the phone's display thread, not the app's main thread, so a sync or a long list cannot make it stutter. Only the shape's own area costs anything. If a phone cannot keep up, it quietly draws the glass with fewer pixels, then fewer frames, then stops the slow idle turn, so you see a calmer shape rather than a jerky one. It stops completely when you leave the screen or turn on Reduce Motion (then it only moves under your finger).<br><br><b>Today, rest day and Plan</b> keep the original pre-rendered glass (D-020). I checked those clips: they are already true 60-frame, iPhone-resolution renders, not slowed or blended, so re-rendering them would not make them smoother.",
+  problem:"<b>Checked here:</b> the phone's shader draws every one of the seven shapes identically to the web's, pixel for pixel (bottom picture: web left, phone right); the layered way the phone draws it gives the same picture; drag, flick, tap-wobble and the slow-down steps have their own tests (116 phone tests pass). In a browser running Skia (the same drawing engine), dragging the ring turns it and it stays still when untouched.<br><b>Not checked yet, needs your iPhone:</b> real smoothness and heat on the phone, and that a swipe starting beside the shape still scrolls History. The Skia, Reanimated and gesture versions match what Expo Go ships, so it should run in Expo Go as before.",
+  shots:[
+    {label:"Settings", src:"shots/R19-settings.webp", caption:"BROWSER PREVIEW of the phone code (Skia in the browser), not an iPhone screenshot"},
+    {label:"History", src:"shots/R19-history.webp", caption:"BROWSER PREVIEW. The ring sits low and right, off the session count, as on the web"},
+    {label:"History, after a drag", src:"shots/R19-history-dragged.webp", caption:"BROWSER PREVIEW. The same ring after a short drag across it"},
+    {label:"Web against phone shader", src:"shots/R19-web-vs-phone.webp", caption:"Left: the web app's glass (WebGL). Right: the phone's shader (Skia). Test image, not a screen"}
+  ],
+  links:[],
+  options:[
+    {key:"A", title:"Keep it", desc:"Live glass on History and Settings; clips stay on Today, rest day and Plan.", pros:["Follows D-020", "Interactive, sharp at any size"], cons:["Uses the graphics chip while on screen"]},
+    {key:"B", title:"Change something", desc:"Say what in the box (size, place, which screens).", pros:[], cons:[]}
+  ],
+  recommend:"A",
+  recommendation:"<b>A</b>, then try it on your iPhone in Expo Go: drag the ring on History, flick it, tap it, and scroll the list from beside it."
 }
 ];

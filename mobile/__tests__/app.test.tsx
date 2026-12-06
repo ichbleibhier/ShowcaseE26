@@ -105,6 +105,9 @@ test("delete account: DELETE goes to the Worker with the credential, this phone 
   await waitFor(() => screen.getByTestId("start"));
   await act(async () => { await fireEvent.press(screen.getByText("Settings")); });
   await waitFor(() => screen.getByTestId("delete-account"));
+  // D-020: Settings wears the live glass (the rounded box), not the old clip
+  expect(screen.getByTestId("glass-settings").props.accessibilityLabel).toBe("settings.");
+  expect(screen.queryByTestId("hero-video")).toBeNull();
   await act(async () => { await fireEvent.press(screen.getByTestId("delete-account")); });
   await waitFor(() => expect(calls.some((c) => c.url.endsWith("/account") && c.init.method === "DELETE")).toBe(true));
   await waitFor(() => screen.getByTestId("go-signin"));

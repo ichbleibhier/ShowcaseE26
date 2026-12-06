@@ -20,6 +20,15 @@ announcement, fe67790) sat on `main` unpublished until 2026-12-06, when the owne
 fast-forward; that Pages build succeeded. Owner approval is required for every such push. Long term
 the owner may switch Settings › Pages › Branch to `main`.
 
+## N4 — LIVE GLASS ON THE PHONE (6 Dec 2026, branch `claude/native-mobile`)
+Owner asked for the liquid shapes to be "majorly enhanced" now the app is native: smoother, never lagging, higher quality.
+* **What changed.** History (torus) and Settings (rbox) now draw the web's live glass on the GPU with Skia instead of a clip / plain word (D-020 screens). Today, rest day and Plan keep their pre-rendered clips (D-020); they were checked and are already true 60 fps renders at 1170 px wide (each frame is a real pose, not a cross-fade), so they were not re-rendered. The Settings clip was removed from the phone app (2.7 MB); the web keeps it.
+* **The shader is generated, not re-typed:** `tools/native/extract-glass.mjs` turns `glass/glass3d.js`'s GLSL into SkSL by seven exact rewrites, and copies the looks, shape types, poses and `live3dPlace` from `index.html` into `mobile/src/ui/glass/glass.generated.ts`. Re-run it after any change to the web glass; `--check` fails if stale.
+* **Motion:** `mobile/src/ui/glass/motion.ts`, a worklet port of glass3d.js's loop (drag turns, flick decays to 18%/s, tap wobble, idle turn) plus the governor (render scale 1/.85/.7/.55, then every 2nd/3rd frame, then calm; never steps back up). One deliberate difference from the web: no allowance for skipped frames, because Reanimated's frame callback runs every refresh.
+* **Drawing:** `mobile/src/ui/glass/GlassCanvas.tsx`. Word drawn once by Skia Paragraph; the glass on its own transparent canvas (uTr=1), uniforms in a shared value set on the UI thread by `useFrameCallback`; pauses off-focus; Reduce Motion = still but draggable. Pan gesture with manual activation fails unless the touch lands on the shape. `GlassHero.tsx` falls back to the plain word where Skia is missing. `app.json` sets `CADisableMinimumFrameDurationOnPhone` so a dev build can run at 120 Hz.
+* **Proof:** `tests/specs/nativeglass.mjs` (REQUIRED): every shape, web WebGL vs phone SkSL in CanvasKit, 0.00/255 mean difference; the transparent-layer composite also 0.00 (control without the word underneath: 16–28/255, so the check can fail). `mobile/__tests__/glassmotion.test.ts` (8 tests). Jest mocks GlassCanvas (`jest.setup.js`). 116 phone tests pass. `tools/native/preview.mjs` now loads CanvasKit so browser previews show the real shader, reaches tabs by tapping (deep links land on Today because tabs are guarded while loading), and has a `history-dragged` shot that checks a drag changes the glass and that it is still when untouched.
+* **Not verified:** anything on a real iPhone (smoothness, heat, frame rate, scroll-beside-the-shape). Review item R19.
+
 ## N4, FIRST SLICE — WORKOUT CARDS ON THE PHONE (6 Dec 2026)
 
 `mobile/src/lib/coach.ts` hands the engine the phone's workout in the web's `S.active` shape and

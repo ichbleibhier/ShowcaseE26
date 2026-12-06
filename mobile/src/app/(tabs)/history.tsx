@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName, sessSets, sessVolume, type Session } from "@element26/core";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
-import { Hero } from "../../ui/Hero";
+import { GlassHero } from "../../ui/glass/GlassHero";
 import { Card, Label } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
 
@@ -20,7 +20,7 @@ export default function History() {
     <FlatList<Session>
       style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}
       data={list} keyExtractor={(s) => s.id}
-      ListHeaderComponent={<View style={{ paddingTop: insets.top }}><Hero word="history." height={220} />
+      ListHeaderComponent={<View style={{ paddingTop: insets.top }}><GlassHero scene="history" word="history." height={220} />
         <Text style={[T.small, { marginHorizontal: 20, marginBottom: 12 }]}>{list.length} sessions</Text></View>}
       ListEmptyComponent={<Card><Text style={T.body}>Nothing logged yet.</Text></Card>}
       renderItem={({ item: s }) => (

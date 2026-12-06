@@ -40,3 +40,14 @@ jest.mock('expo-video', () => {
   return { useVideoPlayer: () => ({ play: jest.fn(), pause: jest.fn(), loop: true, muted: true }),
     VideoView: (p) => React.createElement(View, { testID: 'hero-video', accessibilityLabel: p.accessibilityLabel }) };
 });
+/* The live glass draws with Skia on the GPU, which Jest does not have. The stand-in keeps
+   the hero's place and its words, and says which shape the screen asked for; the shader
+   itself is checked against the web's in tests/specs/nativeglass.mjs, the motion in
+   __tests__/glassmotion.test.ts. */
+jest.mock('./src/ui/glass/GlassCanvas', () => {
+  const React = require('react');
+  const { View, Text } = require('react-native');
+  return { BELOW: 24, glassAvailable: true,
+    GlassCanvas: (p) => React.createElement(View, { testID: 'glass-' + p.scene, accessible: true, accessibilityRole: 'header', accessibilityLabel: p.word },
+      React.createElement(Text, null, p.word)) };
+});

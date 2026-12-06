@@ -145,7 +145,7 @@ All of this is tested in `mobile/__tests__/sync.test.ts`.
   * The baked-in word is given to VoiceOver as a label.
   * Only the six PPL days have art, exactly as the web's `GLASS_DAY`. Other days get type on the dark ground.
 * **History, the Workout and Welcome** use type only for now.
-* **Live glass is not ported yet.** The plan is to port the `glass3d.js` signed-distance-field shader to `@shopify/react-native-skia` (version 2.14 is available) with the X-match look, and to measure it on a real phone before it ships.
+* **Live glass is ported** (History, Settings). The `glass3d.js` shader is converted to SkSL by `tools/native/extract-glass.mjs` and drawn by `@shopify/react-native-skia` 2.14 with the X-match look; motion and a frame-time governor run on the UI thread (`mobile/src/ui/glass/`). It matches the web pixel for pixel in CanvasKit (`tests/specs/nativeglass.mjs`). It has not yet been measured on a real phone.
 * **Research and Body have no screen yet** (section 5).
 
 ## 4. Screens built
@@ -186,8 +186,8 @@ Legend: **Built**, **Partial**, **Not started**.
 | Share links (coach view) | Not started | Worker routes exist |
 | GitHub gist sync | Not started | The token is preserved across pulls already |
 | Onboarding, tour, intro | Partial | Welcome only |
-| Live glass (`glass3d.js`) | Not started | Section 3.5 |
-| Pre-rendered glass | Built | Today, rest, Plan, Settings |
+| Live glass (`glass3d.js`) | Built: History, Settings (not yet on Workout or the move notice) | Section 3.5; on-phone measurement pending |
+| Pre-rendered glass | Built | Today, rest, Plan (already true 60 fps, 3x) |
 | Accessibility | Partial | Labels on every input and tick; 44 pt targets; Reduce Motion honoured; Dynamic Type not audited |
 
 ## 6. Genuine blockers
