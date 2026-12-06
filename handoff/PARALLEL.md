@@ -127,3 +127,22 @@ outputs a parity spec should compare. Mark anything you are unsure of as UNSURE 
 Order the families by how many native lanes they unblock. 3. Change no code, no tests, no existing
 file. Only add docs/native/ENGINE-API.md and handoff/lanes/K1.md (what you read, limits). 4. No
 deploys, no paid services, no real user data. Commit and push only to codex/engine-api.
+
+### Wave 3, batch 1 (started 6 Dec ~20:20 UTC by lead `session_014aeDUxBkp3gsryYU5nhi82`; base `claude/native-staging` at the commit adding this table)
+E0 families 1-3 are merged (handoff/lanes/E0.md); the old E0 and L13 sessions stopped.
+Route rule for every lane: an undeclared file in `mobile/src/app` breaks the router tests. Put a
+new screen's component in the lane's `ui/<area>/` folder and write in the lane note which route
+file and `Stack.Screen`/`Tabs.Screen` the lead must add (as L12 did). State writes go through
+`AppState.replaceState(fn)` with engine calls on a copy (as L6 did); lanes B, C, E, H do not edit
+`mobile/src/state` or `mobile/src/lib`.
+
+| Lane | Who | Branch | Owns these files (nothing else) |
+|---|---|---|---|
+| E0b engine families 4-5: Body analysis (computeBodyAnalysisAt split, landmarkCalibration), share snapshot (buildShareSnapshot) | Opus session | `claude/native-engine2` | `index.html` (pure refactors), `tools/native/extract-engine.mjs`, `packages/**`, new `tests/specs/bodyparity.mjs`, `tests/specs/shareparity.mjs`, `tests/specs/_e0parity.mjs` |
+| A workout depth: side pairs, supersets, wave/percentage targets, swaps, notes, plate line, rest alarm | Opus session | `claude/native-workout2` | `mobile/src/app/workout.tsx`, new `mobile/src/ui/workout/**`, `mobile/src/lib/workout.ts`, `mobile/src/lib/coach.ts`, `mobile/src/state/AppState.tsx` (granted to this lane only), new `mobile/__tests__/workout2*.test.tsx` |
+| B Today: rest day take/release, skip day, sleep/energy check-ins, advice stack | Sonnet session | `claude/native-today2` | `mobile/src/app/(tabs)/index.tsx`, `mobile/src/ui/today/**`, new `mobile/__tests__/today2*.test.tsx` |
+| C Plan: split picker/custom split/layout, exercise editor, plan history + revert | Sonnet session | `claude/native-plan` | `mobile/src/app/(tabs)/plan.tsx`, new `mobile/src/ui/plan/**`, new `mobile/__tests__/plan2*.test.tsx` |
+
+Next when one finishes: E Body (Sonnet, after E0b; new `ui/body/**`, lead adds the tab between
+History and Plan), H Settings (Sonnet, after A frees nothing it needs: settings.tsx, ui/settings/**),
+G onboarding (Opus, after A releases state/), L13b previews R21+R22 (Sonnet), L8 design last.
