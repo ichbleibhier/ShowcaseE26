@@ -101,3 +101,25 @@ period not set in code), write `[OWNER TO FILL: ...]`; never invent it. Include
 categories with the code location that justifies each answer. No code changes.
 Done when the five documents exist, each claim cites a file, and the README lists
 every `[OWNER TO FILL]` item.
+
+## K1 (Codex) brief, in full — engine API spec for E0
+You are lane K1 of a parallel effort on the ELEMENT 26 native iPhone app. Work on branch
+codex/engine-api, started from claude/native-mobile. 1. Read handoff/PARALLEL.md, handoff/HANDOFF.md
+section 0 (the owner's rules bind you) and its N3 section (how packages/core is generated from
+index.html by tools/native/extract-engine.mjs: roots, cuts, host callbacks), docs/native/FEATURE-GAPS.md
+(section "E0") and mobile/AGENTS.md. 2. Task: write docs/native/ENGINE-API.md, a spec for extracting
+the next web rules into the generated engine. For each feature family in FEATURE-GAPS "E0" and
+lanes A-E (rest days and check-ins: takeRestDay, releaseRestDay, restOwedNow, scheduledRestToday,
+sleepWindow, energyDue; session editing, side pairs, swaps, supersets: openSessionEditor,
+applyPairsPlan, pairSidesOf, applySwap, supersetPair, supersetRounds, planEntry, setPrescription;
+plan editing: buildPlan, buildCustomSplit, switchSplit, setSplitLayout, planOrderFix, planRevert;
+Body: bodyAnalysis, computeBodyAnalysis, landmarkCalibration; share snapshot: shareSnapshot), list:
+the pure core function(s) to root (file line in index.html), what each reads and writes in the
+state S, every global, DOM, localStorage, Date.now, fetch or UI call it reaches (with line numbers),
+which of those are already cut in extract-engine.mjs and which need a new cut or host callback
+(propose its name, signature and safe default), whether a UI function must first be split into a
+pure part (name the split, as settleSession was split out of finishWorkout), and the inputs and
+outputs a parity spec should compare. Mark anything you are unsure of as UNSURE with the reason.
+Order the families by how many native lanes they unblock. 3. Change no code, no tests, no existing
+file. Only add docs/native/ENGINE-API.md and handoff/lanes/K1.md (what you read, limits). 4. No
+deploys, no paid services, no real user data. Commit and push only to codex/engine-api.
