@@ -67,6 +67,7 @@ into lanes A-K. That is the master backlog. Our lane ids for them, in start orde
 | 2 RUNNING `session_01XoKAndPd5X66VFbTZwkAAf` | L12 = D History: session detail, filter/search | Sonnet | `claude/native-history` | new `mobile/src/app/session*.tsx`, new `mobile/src/ui/history/**`, new tests | new files only; lead adds the link in history.tsx after L4a merges |
 | 3 RUNNING `session_01XoKAndTrKw2f3ReKS8mBeH` (base staging) | L4b accessibility part 2 (see above; also owns cycle-review.tsx, ui/finish/*) | Sonnet | `claude/native-a11y-2` | workout.tsx, finished.tsx, settings.tsx, ui/settings/* | after L5 + L6 merge |
 | 4 RUNNING `session_01XoKAneew72fmD6HpSw529N` (base staging, Opus session on the lead's behalf) | E0 shared engine extraction (gaps doc "E0"): rest/check-in, session edit/side pairs/swaps, plan edit, Body analysis, share snapshot, each with a web-vs-engine parity spec | Opus | `claude/native-engine` | index.html (pure refactors), extract-engine, packages/**, lib/* existing files, state/* | after L5 merges (it holds those files). Codex K1 writes the API spec first (below) |
+| 3b RUNNING `session_01XoKAngX7rpE7YX92EGfG25` (base staging) | L13 review previews R21 of the new screens | Sonnet | `claude/native-previews2` | review/*, tools/native/preview.mjs | started |
 | 5 | B Today: rest-day choice, check-ins, advice stack | Sonnet | `claude/native-today2` | `(tabs)/index.tsx`, `ui/today/**` | after E0 (rest rules) and L4a |
 | 5 | C Plan: split picker, exercise editor, plan quality/history | Sonnet | `claude/native-plan` | `(tabs)/plan.tsx`, new `ui/plan/**` | after E0 (plan edits) and L4a |
 | 5 | E Body tab | Sonnet | `claude/native-body` | new `app/body*.tsx`, new `ui/body/**` | after E0 (Body analysis) |
@@ -80,7 +81,6 @@ into lanes A-K. That is the master backlog. Our lane ids for them, in start orde
 2. K2 iPhone check list — DONE, merged: `docs/native/DEVICE-CHECKS.md` (31 items; lead adds L5 items and ticks off item 16 "1 sets" / item 1 account bug once fixes are pushed).
 3. K3 App Store listing draft — DONE, merged.
 4. K4 owner decisions list — `codex/owner-decisions`, new `docs/native/OWNER-DECISIONS.md` (+ handoff/lanes/K4.md). Prompt given ~19:05 UTC.
-| L13 review previews R21 | Sonnet, RUNNING `session_01XoKAngX7rpE7YX92EGfG25` (base staging) | `claude/native-previews2` | review/*, tools/native/preview.mjs |
 
 ### Shared files (owner's rule, 6 Dec evening)
 index.html, packages/core, the generator, mobile/src/state, mobile/src/lib and
