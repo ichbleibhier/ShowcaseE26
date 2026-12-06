@@ -25,8 +25,8 @@
     document.querySelectorAll('.proto-nav a').forEach(a=> a.classList.toggle('on', a.dataset.s === screen));
     if(map.after) map.after(screen);
   }
-  function navHTML(){
-    return '<nav class="proto-nav" aria-label="Prototype screens">' + ['today','workout','records','settings']
+  function navHTML(list){
+    return '<nav class="proto-nav" aria-label="Prototype screens">' + (list || ['today','workout','records','settings'])
       .map(s=> `<a data-s="${s}" href="?s=${s}">${s}</a>`).join('') + '</nav>';
   }
   window.P = {D, U, fmt, kfmt, w, esc, lower, MUSCLE, dayWords, screen, route, navHTML};

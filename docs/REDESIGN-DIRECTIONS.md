@@ -79,3 +79,33 @@ pieces and glass navigation. B's live liquid is kept for one moment, finishing a
 Next step if approved: prototype the combined direction on the same four screens, review it
 against the current app side by side, then build it in the app screen by screen behind the
 existing tests.
+
+## 6. Owner's choice and the combined prototype (D-014)
+
+The owner chose **A+C** (review R10, 6 Dec 2026). `design/directions/ac.html` is the combined
+prototype: Today, Workout (with the effort sheet and the rest timer), **Workout done** (the one
+live-liquid moment, built from the fixture's most recent real session), Progress and You.
+It is reviewed against the app as built in **R11** (`design/directions/shots/vs-*.png`).
+
+Information architecture proposed in A+C:
+
+| Now (5 tabs + workout) | A+C (3 tabs) |
+|---|---|
+| Today | Today: the plan is one tap away ("See the whole plan") |
+| History, Record Book (inside History), Body | Progress: one story, with links to every workout, every exercise and the body page |
+| Plan | from Today, and from You › Your plan |
+| Research | You › Research |
+| Settings | You: the main choices asked as questions, then the rest as a list |
+
+Verified on the prototype (Playwright, 393×852 and 320×640): the glossary sheet opens from
+underlined terms; − and + change weight and reps; Done asks for effort, and an answer starts the
+rest timer; the sculpture renders a still frame under reduced motion; there is no sideways
+scroll at 320 px; no page errors.
+
+Known prototype limits: the glass pieces are still renders. The real build keeps the app's live
+glass, which refracts the type. On some frames an arm of the turning star asset runs past its
+image edge. The workout clock is static.
+
+Fixed while building: prototype dates were rendered in the container's UTC, which put every label
+one day late (the fixture was logged on US evenings). `extract.mjs` now renders in a US zone, so
+labels match each session's stored local date. The app itself was not affected.

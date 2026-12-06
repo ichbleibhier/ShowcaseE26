@@ -154,5 +154,26 @@ window.E26_REVIEWS = [
   ],
   recommend:"A+C",
   recommendation:"<b>A+C.</b> C is the only direction that really fixes the beginner problem, and that's the biggest weakness of the current app. On its own it's the least striking, though, and you've been clear the shapes have to look stunning. A's layout gives the glass room to be the star without boxes. B is the most original, but live 3D on every screen costs battery and accessibility for not much clarity — better kept for one moment, like finishing a workout. If you pick this, I'll prototype the combined version on the same four screens before touching the real app."
+},
+{
+  id:"R11", num:"11", area:"Whole app", kind:"concept", beginner:"high",
+  title:"The combined direction (A+C), next to the app as it is now",
+  what:"The direction you chose in review 10, built as a working prototype: Today, the live Workout, a new <b>'workout done'</b> moment, Progress and You. Each picture puts the app as it is now on the left and the concept on the right, with the same 74-session test data at the same phone size. <b>It's a concept in a separate folder. Nothing in the real app has changed yet.</b>",
+  problem:"What changes for someone using it:<br>• <b>Five tabs become three</b>: Today, Progress, You. History, the Record Book and Body all answer 'how am I doing?', so they become one Progress story. Plan is one tap from Today ('See the whole plan'). Research moves under You.<br>• <b>Every screen says what, why and what next in a sentence</b> ('Today is Push A. Chest, shoulders and triceps.').<br>• <b>The workout shows one set at a time</b> with big buttons, says what you did last time and what to aim for, and asks effort as 'how many more could you have done?' (still saved as RPE). 'Show all sets at once' keeps the full table for experienced lifters.<br>• <b>Jargon is underlined</b>: tap 'Push A', 'personal bests' or 'Why we ask' for a short explanation.<br>• <b>Fewer boxes</b>: thin lines and large type instead of cards. Glass is the big hero on each tab, plus the floating nav, sheets and rest timer.<br>• <b>The live liquid sculpture appears once</b>, when you finish: each set is a drop flowing into one shape.<br><br>Note: these pictures use still renders of the glass. The real build would keep the app's live glass that turns and bends the type behind it. The left-hand workout picture is a just-started Pull B, because that's what the test data opens. Same app, different moment.",
+  shots:[
+    {label:"Today", src:"shots/R11-today.webp", caption:"Now (left) · A+C (right)", wide:true},
+    {label:"Workout", src:"shots/R11-workout.webp", caption:"Now (left) · A+C (right)", wide:true},
+    {label:"Progress", src:"shots/R11-records.webp", caption:"Record Book now (left) · Progress in A+C (right)", wide:true},
+    {label:"You", src:"shots/R11-settings.webp", caption:"Settings now (left) · You in A+C (right)", wide:true},
+    {label:"New", src:"shots/R11-done.webp", caption:"Workout done: the one live-liquid moment (concept only)"}
+  ],
+  links:[
+    {label:"Open A+C — Today", href:"../design/directions/ac.html?s=today"},
+    {label:"Workout (tap Done)", href:"../design/directions/ac.html?s=workout"},
+    {label:"Workout done", href:"../design/directions/ac.html?s=done"},
+    {label:"Progress", href:"../design/directions/ac.html?s=records"},
+    {label:"You", href:"../design/directions/ac.html?s=settings"}
+  ],
+  recommendation:"Approve, and I'll build it into the app one screen at a time, starting with Today. Each screen keeps every calculation and all your data. Each one comes back here as a before/after before the next starts, and the old screen stays one switch away until you approve the new one. The move to three tabs is the biggest change; if you'd rather keep five tabs, say so in the box below."
 }
 ];

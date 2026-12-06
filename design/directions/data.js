@@ -282,7 +282,7 @@ window.E26_PROTO = {
  "recent": [
   {
    "date": "2026-11-16",
-   "label": "Tue 17 Nov",
+   "label": "Mon 16 Nov",
    "day": "Push B",
    "vol": 14321,
    "sets": 21,
@@ -291,7 +291,7 @@ window.E26_PROTO = {
   },
   {
    "date": "2026-11-15",
-   "label": "Mon 16 Nov",
+   "label": "Sun 15 Nov",
    "day": "Legs A",
    "vol": 33229,
    "sets": 19,
@@ -300,7 +300,7 @@ window.E26_PROTO = {
   },
   {
    "date": "2026-11-14",
-   "label": "Sun 15 Nov",
+   "label": "Sat 14 Nov",
    "day": "Pull A",
    "vol": 14970,
    "sets": 19,
@@ -327,7 +327,7 @@ window.E26_PROTO = {
   },
   {
    "date": "2026-11-07",
-   "label": "Sun 8 Nov",
+   "label": "Sat 7 Nov",
    "day": "Pull B",
    "vol": 16280,
    "sets": 17,
@@ -336,7 +336,7 @@ window.E26_PROTO = {
   },
   {
    "date": "2026-11-05",
-   "label": "Fri 6 Nov",
+   "label": "Thu 5 Nov",
    "day": "Push B",
    "vol": 8781,
    "sets": 15,
@@ -382,7 +382,7 @@ window.E26_PROTO = {
     "reps": 17,
     "band": "16+",
     "at": 1794881034067,
-    "date": "Tue 17 Nov",
+    "date": "Mon 16 Nov",
     "beat": {
      "w": 40,
      "reps": 16
@@ -394,7 +394,7 @@ window.E26_PROTO = {
     "reps": 14,
     "band": "11–15",
     "at": 1794881034067,
-    "date": "Tue 17 Nov",
+    "date": "Mon 16 Nov",
     "beat": {
      "w": 60,
      "reps": 11
@@ -406,7 +406,7 @@ window.E26_PROTO = {
     "reps": 11,
     "band": "11–15",
     "at": 1794881034067,
-    "date": "Tue 17 Nov",
+    "date": "Mon 16 Nov",
     "beat": {
      "w": 50,
      "reps": 12
@@ -418,7 +418,7 @@ window.E26_PROTO = {
     "reps": 15,
     "band": "11–15",
     "at": 1794881034067,
-    "date": "Tue 17 Nov",
+    "date": "Mon 16 Nov",
     "beat": {
      "w": 90,
      "reps": 14
@@ -430,7 +430,7 @@ window.E26_PROTO = {
     "reps": 14,
     "band": "11–15",
     "at": 1794789296263,
-    "date": "Mon 16 Nov",
+    "date": "Sun 15 Nov",
     "beat": {
      "w": 160,
      "reps": 13
@@ -442,7 +442,7 @@ window.E26_PROTO = {
     "reps": 16,
     "band": "16+",
     "at": 1794789296263,
-    "date": "Mon 16 Nov",
+    "date": "Sun 15 Nov",
     "beat": {
      "w": 169.6,
      "reps": 16
@@ -454,7 +454,7 @@ window.E26_PROTO = {
     "reps": 12,
     "band": "11–15",
     "at": 1794789296263,
-    "date": "Mon 16 Nov",
+    "date": "Sun 15 Nov",
     "beat": {
      "w": 189.8,
      "reps": 13
@@ -466,7 +466,7 @@ window.E26_PROTO = {
     "reps": 8,
     "band": "6–10",
     "at": 1794706202032,
-    "date": "Sun 15 Nov",
+    "date": "Sat 14 Nov",
     "beat": {
      "w": 145,
      "reps": 7
@@ -482,38 +482,38 @@ window.E26_PROTO = {
    "best": {
     "w": 50,
     "r": 15,
-    "date": "Wed 9 Sept"
+    "date": "Tue 8 Sept"
    },
    "hist": [
     {
      "at": 1783991067068,
      "score": 35,
-     "label": "Tue 14 Jul"
+     "label": "Mon 13 Jul"
     },
     {
      "at": 1785040263345,
      "score": 35,
-     "label": "Sun 26 Jul"
+     "label": "Sat 25 Jul"
     },
     {
      "at": 1785465312916,
      "score": 35,
-     "label": "Fri 31 Jul"
+     "label": "Thu 30 Jul"
     },
     {
      "at": 1787188367353,
      "score": 40,
-     "label": "Thu 20 Aug"
+     "label": "Wed 19 Aug"
     },
     {
      "at": 1788055323714,
      "score": 45,
-     "label": "Sun 30 Aug"
+     "label": "Sat 29 Aug"
     },
     {
      "at": 1788914736169,
      "score": 50,
-     "label": "Wed 9 Sept"
+     "label": "Tue 8 Sept"
     },
     {
      "at": 1789932047287,

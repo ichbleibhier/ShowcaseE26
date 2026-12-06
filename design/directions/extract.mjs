@@ -9,7 +9,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..', '..');
 const FX = JSON.parse(readFileSync(path.join(repo, 'tests/fixtures/state-2026-11-17.json'), 'utf8'));
 const BASE = 'file://' + path.join(repo, 'index.html');
-const b = await chromium.launch(); const p = await b.newPage({viewport:{width:393, height:852}});
+const b = await chromium.launch(); const p = await b.newPage({viewport:{width:393, height:852}, timezoneId:'America/Chicago'});
+/* The fixture was logged in US evenings; render its dates in a US zone so labels match each session's stored local date. */
 await p.route(/^https?:/, r=> r.abort());
 await p.goto(BASE);
 await p.evaluate(()=>{ localStorage.clear();

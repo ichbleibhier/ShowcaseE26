@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Element 26 — Direction A+C · Coach in the Gallery (prototype)</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* DIRECTION A+C — the owner's choice (D-014).
+   STRUCTURE AND WORDS FROM C: three tabs; each screen answers what, why and what next in
+   sentences; one set at a time; effort asked as "how many more could you have done?";
+   progress told as a story; settings asked as questions. Jargon is a tap away, never in the way.
+   LOOK FROM A: no boxes. Hierarchy from scale, weight, hairlines and space. Each screen owns
+   ONE large rendered glass piece, placed beside type, never under it. Glass also forms the
+   control layer: the floating nav, sheets and the rest timer.
+   FROM B, ONCE: the live liquid sculpture is kept for the moment a workout ends. */
+:root{--pad:24px}
+body{padding-bottom:160px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad) 0;font-size:13px;color:var(--ink2)}
+.top b{color:var(--ink);font-weight:600}
+.me{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--ink)}
+.piece{position:absolute;pointer-events:none}
+html,body{overflow-x:clip}
+@media (max-width:360px){.word{font-size:108px}.p-big{font-size:150px}.big b{font-size:70px}}
+.hero{position:relative;height:330px}
+.word{position:absolute;left:calc(var(--pad) - 6px);top:28px;font-weight:700;letter-spacing:-.075em;line-height:.8;font-size:128px}
+.word span{display:block}
+.say{padding:0 var(--pad);font-size:30px;line-height:1.12;letter-spacing:-.03em;font-weight:600;max-width:360px}
+.say .dim{color:var(--ink2);font-weight:500}
+.term{background:none;border:0;padding:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:help;
+  text-decoration:underline dotted rgba(233,230,225,.5);text-decoration-thickness:2px;text-underline-offset:6px}
+.meta{padding:12px var(--pad) 0;color:var(--ink2);font-size:16px;display:flex;gap:12px;flex-wrap:wrap}
+.meta span+span::before{content:"·";margin-right:12px;color:var(--ink3)}
+.check{margin:26px var(--pad) 0;padding-top:16px;border-top:1px solid var(--line);display:grid;grid-template-columns:14px 1fr;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:7px}
+.check b{font-weight:600;font-size:17px}
+.check p{color:var(--ink2);font-size:15px;line-height:1.45;margin-top:2px}
+.lnk{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(233,230,225,.35);text-underline-offset:3px;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.h{margin:40px var(--pad) 4px;display:flex;justify-content:space-between;align-items:baseline}
+.h h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.h span{font-size:13px;color:var(--ink3)}
+.steps{list-style:none;margin:0 var(--pad);counter-reset:s}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:14px 0;border-top:1px solid var(--line);counter-increment:s}
+.steps li::before{content:"0" counter(s);font-size:13px;color:var(--ink3);padding-top:4px}
+.steps b{font-size:18px;font-weight:500}
+.steps p{grid-column:2;font-size:15px;color:var(--ink2);line-height:1.4}
+.next{margin:0 var(--pad);padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:16px;line-height:1.45;color:var(--ink2)}
+.next b{color:var(--ink);font-weight:500}
+details.more{margin:0 var(--pad);border-bottom:1px solid var(--line)}
+details.more summary{list-style:none;padding:16px 0;font-size:16px;display:flex;justify-content:space-between;cursor:pointer}
+details.more summary::after{content:"+";color:var(--ink3);font-size:20px;line-height:1}
+details.more[open] summary::after{content:"–"}
+.ex{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:10px 0;border-top:1px solid rgba(233,230,225,.06);font-size:16px}
+.ex span{color:var(--ink2)}
+.ex small{grid-column:1/3;font-size:13px;color:var(--ink3)}
+/* the primary action keeps the brand's prism rim */
+.go{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(98px + var(--safe-b));height:62px;border-radius:31px;z-index:5;
+  background:var(--ink);color:#0a0a0a;font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 26px}
+.go::before{content:"";position:absolute;inset:-2px;border-radius:33px;padding:2px;pointer-events:none;
+  background:conic-gradient(from 200deg,#ff9a8b,#ffd36e,#9df0c0,#8ec5ff,#c6a7ff,#ff9a8b);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.go i{width:46px;height:46px;border-radius:50%;background:#0a0a0a;color:var(--ink);display:grid;place-items:center;font-style:normal;font-size:20px}
+.go.solo{bottom:calc(22px + var(--safe-b))}
+/* the control layer: floating glass */
+.glass{background:rgba(30,30,30,.55);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.12)}
+.nav{position:fixed;left:16px;right:16px;bottom:calc(18px + var(--safe-b));height:66px;border-radius:33px;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);padding:6px}
+.nav button{border-radius:27px;font-size:12px;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav svg{width:22px;height:22px}
+.nav button.on{background:rgba(233,230,225,.12);color:var(--ink)}
+.sheet{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--safe-b));z-index:20;border-radius:30px;padding:12px 22px 24px;
+  transform:translateY(115%);transition:transform .45s cubic-bezier(.2,.9,.25,1);background:rgba(24,24,24,.86)}
+.sheet.show{transform:none}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 16px}
+.sheet h3{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.sheet p{font-size:16px;line-height:1.5;color:var(--ink2);margin-top:8px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:19}
+.scrim.show{opacity:1;pointer-events:auto}
+.eff{display:block;margin-top:14px}
+.eff button{display:flex;width:100%;justify-content:space-between;align-items:baseline;padding:16px 2px;border-top:1px solid var(--line);font-size:19px;font-weight:600;text-align:left}
+.eff button span{font-size:14px;color:var(--ink2);font-weight:400}
+/* ---------- workout: one set, large ---------- */
+.w-head{display:flex;justify-content:space-between;align-items:flex-end;padding:18px var(--pad) 0}
+.w-day{font-size:52px;font-weight:700;letter-spacing:-.07em;line-height:.85}
+.w-clock{text-align:right}
+.w-clock b{display:block;font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.w-clock span{font-size:12px;color:var(--ink3)}
+.w-prog{margin:16px var(--pad) 0;height:2px;background:var(--line);position:relative}
+.w-prog i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.w-progt{margin:8px var(--pad) 0;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between}
+.w-lift{padding:26px var(--pad) 0}
+.w-idx{font-size:13px;color:var(--ink3)}
+.w-name{font-size:30px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin-top:6px}
+.w-what{margin-top:8px;font-size:15px;color:var(--ink2)}
+.w-set{margin:24px var(--pad) 0;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+.w-set b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.w-set span{font-size:13px;color:var(--ink3)}
+.pips{display:flex;gap:6px}
+.pips i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink3)}
+.pips i.d{background:var(--ink);border-color:var(--ink)}
+.pips i.n{border-color:var(--ink)}
+.big{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;margin:10px var(--pad) 0;padding:6px 0}
+.big+.big{border-top:1px solid var(--line)}
+.big button{width:60px;height:60px;border-radius:50%;border:1px solid rgba(233,230,225,.22);font-size:28px;color:var(--ink)}
+.big div{text-align:center}
+.big b{display:block;font-size:84px;font-weight:700;letter-spacing:-.06em;line-height:.95}
+.big span{font-size:14px;color:var(--ink2)}
+.tip{margin:16px var(--pad) 0;padding-top:14px;border-top:1px solid var(--line);font-size:16px;line-height:1.45;color:var(--ink2);display:grid;grid-template-columns:14px 1fr;gap:10px}
+.tip b{color:var(--ink);font-weight:600}
+.w-all{display:block;margin:14px var(--pad) 0;font-size:14px;color:var(--ink2)}
+.rest{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(22px + var(--safe-b));height:62px;border-radius:31px;z-index:7;
+  display:none;align-items:center;justify-content:space-between;padding:0 22px;overflow:hidden}
+.rest i{position:absolute;left:0;top:0;bottom:0;background:rgba(233,230,225,.12);transition:width 1s linear}
+.rest b{font-size:26px;font-weight:600;position:relative}
+.rest span{position:relative;font-size:14px;color:var(--ink2)}
+.resting .rest{display:flex}
+.resting .go{display:none}
+/* ---------- progress: the story, as a book ---------- */
+.p-cover{position:relative;padding:20px var(--pad) 0;height:410px}
+.p-kick{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.p-big{font-size:176px;font-weight:700;letter-spacing:-.08em;line-height:.8;margin:18px 0 0 -8px}
+.p-cap{font-size:24px;line-height:1.18;letter-spacing:-.02em;font-weight:500;max-width:200px;margin-top:16px}
+.p-cap .dim{color:var(--ink2)}
+.p-facts{margin:22px var(--pad) 0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.p-facts div{padding:14px 0}
+.p-facts div+div{padding-left:14px;border-left:1px solid var(--line)}
+.p-facts b{display:block;font-size:28px;font-weight:600;letter-spacing:-.03em}
+.p-facts span{font-size:13px;color:var(--ink2)}
+.p-sec{margin:40px var(--pad) 0}
+.p-sec h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.p-sec h4{font-size:28px;font-weight:600;letter-spacing:-.03em;margin-top:10px;line-height:1.1}
+.p-sec p{font-size:16px;line-height:1.45;color:var(--ink2);margin-top:8px}
+.p-sec p b{color:var(--ink);font-weight:500}
+.gain{display:flex;align-items:baseline;gap:12px;margin-top:6px}
+.gain b{font-size:64px;font-weight:700;letter-spacing:-.06em;line-height:.9}
+.gain span{font-size:16px;color:var(--ink2)}
+.chart{margin-top:16px;width:100%;height:130px;overflow:visible}
+.labels{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:4px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:16px}
+.bars i{flex:1;background:rgba(233,230,225,.2)}
+.bars i.hi{background:var(--ink)}
+.entry{display:grid;grid-template-columns:80px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.entry time{white-space:nowrap;font-size:13px;color:var(--ink3);padding-top:3px}
+.entry b{font-size:17px;font-weight:500;display:block;line-height:1.25}
+.entry p{font-size:15px;color:var(--ink2);margin-top:3px}
+.entry p em{font-style:normal;color:var(--ink)}
+.all{display:flex;justify-content:space-between;margin:0 var(--pad);padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:16px;width:calc(100% - 2*var(--pad));text-align:left}
+.all span{color:var(--ink3)}
+/* ---------- you: questions ---------- */
+.y-hero{position:relative;height:290px}
+.q{margin:0 var(--pad);padding:20px 0;border-top:1px solid var(--line)}
+.q h2{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.q p{font-size:14px;color:var(--ink2);margin-top:4px;line-height:1.4}
+.seg{display:flex;gap:22px;margin-top:12px;flex-wrap:wrap}
+.seg button{padding:6px 0;font-size:16px;color:var(--ink3);border-bottom:2px solid transparent}
+.seg button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:0 var(--pad);padding:15px 0;border-top:1px solid var(--line);width:calc(100% - 2*var(--pad));text-align:left}
+.row .t{font-size:17px}
+.row .v{font-size:14px;color:var(--ink2)}
+.row:last-of-type{border-bottom:1px solid var(--line)}
+/* ---------- done: the one live-liquid moment ---------- */
+.d-sculpt{display:block;width:100%;height:340px}
+.d-word{padding:0 var(--pad);font-size:76px;font-weight:700;letter-spacing:-.07em;line-height:.86;margin-top:-12px}
+.d-say{padding:14px var(--pad) 0;font-size:20px;line-height:1.35;color:var(--ink2);max-width:350px}
+.d-say b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shH"><h3 id="shH"></h3><div id="shP"></div></div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="liquid.js"></script>
+<script>
+const {D, U, fmt, kfmt, w, esc, lower, MUSCLE, dayWords, route, navHTML} = P;
+const T = D.today, R = D.records;
+const SCREENS = ['today','workout','done','records','settings'];
+const nv = ()=> navHTML(SCREENS);
+const cap = s=> s.replace(/^./, c=> c.toUpperCase());
+/* The glossary: every term the app has to use is a button that opens one of these. */
+const GLOSS = {
+  day:['Push A', 'Your plan takes turns. Push days train the muscles that push — chest, shoulders and triceps. Pull days train back and biceps; legs days, your legs. "A" and "B" are two versions of each so nothing gets repetitive.'],
+  pb:['Personal best', 'The most you have ever lifted for a number of reps. 50 lb for 15 when your best was 45 lb for 15 is a personal best. So is 45 lb for 16. Heavy sets and light sets are counted separately, so every kind of progress shows.'],
+  effort:['Why stop before you can’t?', 'Stopping with two or three reps still in you builds muscle almost as well as going all the way, and you recover faster. Your answer is saved as "RPE" — a 1–10 effort score — and used to pick next time’s weight.'],
+  body:['How the body check works', 'Element 26 compares the last week of training with your usual amount, and adds your sleep and soreness if you log them. It never stops you training — it suggests when to push and when to hold.']
+};
+const IC = {
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18c3-1 4-8 7-8s3 5 5 5 3-6 4-9"/></svg>',
+  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>'
+};
+/* Three places. Today (with the plan one tap down), Progress (history, records and body as
+   one story), You (settings as questions). */
+const nav = on=> `<nav class="nav glass" aria-label="Main">${[['today','Today'],['progress','Progress'],['me','You']]
+  .map(([k,t])=> `<button class="${k===on?'on':''}" aria-current="${k===on?'page':'false'}">${IC[k]}${t}</button>`).join('')}</nav>`;
+const lvl = {caution:'var(--bad)', ok:'var(--warn)', good:'var(--ok)'}[D.body.level] || 'var(--warn)';
+const term = (k, text)=> `<button class="term" data-g="${k}">${text}</button>`;
+
+function today(){
+  const [w1, w2] = lower(T.name).split(' ');
+  const after = T.cycle.slice(1, 4).map(d=> d.name);
+  const sets = T.lifts.reduce((t,l)=> t + l.sets, 0);
+  return nv() + `<header class="top"><span><b>Sunday</b> 6 Dec</span><span class="me" aria-label="You">A</span></header>
+  <section class="hero" aria-hidden="true">
+    <div class="word"><span>${esc(w1)}</span><span>${esc(w2)}.</span></div>
+    <img class="piece" src="../../assets/glass-turns/jack.avif" alt="" style="left:118px;top:6px;width:330px">
+  </section>
+  <h1 class="say">Today is ${term('day', esc(T.name))}. <span class="dim">${esc(cap(dayWords(T.id)))}.</span></h1>
+  <p class="meta"><span class="num">${T.lifts.length} exercises</span><span class="num">${sets} sets</span><span class="num">about ${T.est} min</span></p>
+  <div class="check"><i class="dot" style="background:${lvl}"></i><div><b>You're good to train normally.</b>
+    <p>${esc(D.body.line)} <button class="lnk" data-g="body">How do you know?</button></p></div></div>
+  <div class="h"><h2>How today goes</h2></div>
+  <ol class="steps">
+    <li><b>Warm up · about 5 min</b><p>A few light sets first. The app shows you which.</p></li>
+    <li><b>${T.lifts.length} exercises, one set at a time</b><p>Do a set, tap Done, rest. The app times the rest and tells you what's next.</p></li>
+    <li><b>See what improved</b><p>New personal bests show the moment you finish.</p></li></ol>
+  <details class="more"><summary>Today's exercises</summary>${T.lifts.map(l=> `<div class="ex"><span style="color:var(--ink)">${esc(l.name)}</span><span class="num">${l.sets} × ${esc(l.reps).replace('-','–')}</span><small>${esc(cap(MUSCLE[l.name] || ''))}${l.lastTop ? ' · last time ' + w(l.lastTop.w) + ' ' + U + ' × ' + l.lastTop.r : ''}</small></div>`).join('')}</details>
+  <p class="next">Next: <b>${esc(after[0])}</b>, then <b>${esc(after[1])}</b>, then a rest day. <button class="lnk">See the whole plan</button></p>
+  <button class="go" type="button">Start workout<i>→</i></button>
+  ${nav('today')}`;
+}
+
+let SET = {w:35, r:12};
+function workout(){
+  const l = T.lifts[1], total = T.lifts.reduce((t,x)=> t + x.sets, 0), done = T.lifts[0].sets + 1;
+  return nv() + `<header class="w-head"><div class="w-day">push a.</div><div class="w-clock"><b class="num">18:42</b><span>since 6:12 pm</span></div></header>
+  <div class="w-prog"><i style="width:${Math.round(done/total*100)}%"></i></div>
+  <div class="w-progt"><span class="num">${done} of ${total} sets done</span><span>about 52 min left</span></div>
+  <section class="w-lift"><div class="w-idx num">Exercise 2 of ${T.lifts.length}</div>
+    <h1 class="w-name">${esc(l.name)}</h1>
+    <p class="w-what">Works your ${esc(MUSCLE[l.name])}. <button class="lnk">How to do it</button></p></section>
+  <div class="w-set"><b>Set 2 of ${l.sets}</b><span class="pips" aria-label="Set 1 done, set 2 now, set 3 to go"><i class="d"></i><i class="n"></i><i></i></span></div>
+  <div class="big"><button data-d="w-" aria-label="Less weight">−</button><div><b class="num" id="vw">${SET.w}</b><span>${U} in each hand</span></div><button data-d="w+" aria-label="More weight">+</button></div>
+  <div class="big"><button data-d="r-" aria-label="Fewer reps">−</button><div><b class="num" id="vr">${SET.r}</b><span>reps</span></div><button data-d="r+" aria-label="More reps">+</button></div>
+  <p class="tip"><i class="dot" style="background:var(--ok)"></i><span>Last time: <b class="num">35 ${U} × 10</b>. Aim for <b>11 or more</b> — one more rep than last time is how you get stronger.</span></p>
+  <button class="lnk w-all">Show all sets at once</button>
+  <button class="go solo" id="done" type="button">Done<i>✓</i></button>
+  <div class="rest glass" role="timer" aria-live="polite"><i id="rb" style="width:100%"></i><b class="num" id="rt">2:30</b><span>rest · then set 3</span></div>`;
+}
+
+/* The most recent real session in the fixture, as it would look the moment it ended. */
+function done(){
+  const s = D.recent[0];
+  const pbs = R.recent.filter(x=> x.date === s.label);
+  return nv() + `<canvas class="d-sculpt" id="sculpt" role="img" aria-label="Each set you did, merging into one shape"></canvas>
+  <h1 class="d-word">${esc(lower(s.day))}.<br>done.</h1>
+  <p class="d-say"><b class="num">${s.sets} sets</b> in <b class="num">${s.min} minutes</b>, and <b class="num">${pbs.length} new ${term('pb', pbs.length === 1 ? 'personal best' : 'personal bests')}</b>.</p>
+  <div class="h"><h2>What improved</h2><span>${esc(s.label)}</span></div>
+  <div style="margin:0 var(--pad)">${pbs.map(x=> `<div class="entry"><time class="num">${esc(x.band)} reps</time><div><b>${esc(x.name)}</b>
+    <p class="num"><em>${w(x.w)} ${U} × ${x.reps}</em>${x.beat ? ' — your best was ' + w(x.beat.w) + ' × ' + x.beat.reps : ''}</p></div></div>`).join('')}</div>
+  <p class="next" style="margin-top:24px">You lifted <b class="num">${fmt(s.vol)} ${U}</b> in total. Next up: <b>${esc(T.cycle[1].name)}</b>.</p>
+  <button class="go solo" type="button">Finish<i>✓</i></button>`;
+}
+
+function records(){
+  const f = R.feature, h = f.hist, lo = Math.min(...h.map(x=>x.score)), hi = Math.max(...h.map(x=>x.score));
+  const W = 345, H = 120, pad = 10;
+  const X = i=> pad + i * (W - 2*pad) / (h.length - 1), Y = v=> H - pad - (v - lo) / ((hi - lo) || 1) * (H - 2*pad);
+  let d = ''; h.forEach((p,i)=>{ d += (i ? `H${X(i).toFixed(1)}V${Y(p.score).toFixed(1)}` : `M${X(0)},${Y(p.score).toFixed(1)}`); });
+  const first = h[0].score, last = h[h.length-1].score, pct = Math.round((last-first)/first*100);
+  const often = D.weeks.filter(n=> n >= 3).length, mx = Math.max(...D.weeks);
+  const plain = x=> !x.beat ? 'a first' : x.w > x.beat.w ? `${w(x.w - x.beat.w)} ${U} more than your best` : `${x.reps - x.beat.reps} more rep${x.reps - x.beat.reps === 1 ? '' : 's'} than your best`;
+  return nv() + `<section class="p-cover"><div class="p-kick">Your progress</div>
+    <div class="p-big num" aria-hidden="true">${R.total}</div>
+    <h1 class="p-cap"><span class="sr">${R.total} </span>${term('pb', 'personal bests')} <span class="dim">since you started in July.</span></h1>
+    <img class="piece" src="../../assets/glass-turns/star.avif" alt="" style="right:-80px;top:190px;width:270px">
+  </section>
+  <div class="p-facts"><div><b class="num">${R.last30}</b><span>this month</span></div><div><b class="num">${D.sessions}</b><span>workouts</span></div><div><b class="num">${R.lifts}</b><span>exercises</span></div></div>
+  <section class="p-sec"><h3>Your biggest climb</h3><h4>${esc(f.name)}</h4>
+    <div class="gain"><b class="num">+${pct}%</b><span class="num">${first} → ${last} ${U}</span></div>
+    <p>Same number of reps (${esc(f.band)}), <b>${last - first} ${U} more weight</b> over ${f.sessions} workouts. That's the muscle getting stronger.</p>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.name)}: best weight each workout, ${first} to ${last} ${U}">
+      <path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+      ${h.map((p,i)=> (i===0||i===h.length-1||p.score!==h[i-1].score) ? `<circle cx="${X(i)}" cy="${Y(p.score)}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>` : '').join('')}
+    </svg><div class="labels"><span>${esc(h[0].label)}</span><span>${esc(h[h.length-1].label)}</span></div></section>
+  <section class="p-sec"><h3>How often you train</h3>
+    <p>Three or more workouts in <b class="num">${often} of the last ${D.weeks.length} weeks</b>. Turning up regularly is what builds results.</p>
+    <div class="bars" role="img" aria-label="Workouts per week, last ${D.weeks.length} weeks">${D.weeks.map(n=> `<i class="${n >= 3 ? 'hi' : ''}" style="height:${Math.max(3, n / mx * 100)}%"></i>`).join('')}</div>
+    <div class="labels"><span>${D.weeks.length} weeks ago</span><span>this week</span></div></section>
+  <section class="p-sec"><h3>Latest personal bests</h3>${R.recent.slice(0,4).map(x=> `<div class="entry"><time class="num">${esc(x.date.replace(/^\w+ /,''))}</time><div><b>${esc(x.name)}</b>
+    <p class="num"><em>${w(x.w)} ${U} × ${x.reps}</em> — ${plain(x)}</p></div></div>`).join('')}</section>
+  <div style="height:22px"></div>
+  <button class="all">Every workout <span>›</span></button>
+  <button class="all" style="border-top:0">Every exercise and its records <span>›</span></button>
+  <button class="all" style="border-top:0">Your body: recovery and weight <span>›</span></button>
+  ${nav('progress')}`;
+}
+
+function settings(){
+  const by = k=> D.settings.find(s=> s.k === k);
+  return nv() + `<section class="y-hero" aria-hidden="true">
+    <div class="word" style="top:34px">you.</div>
+    <img class="piece" src="../../assets/glass-turns/rbox-s.avif" alt="" style="right:-30px;top:40px;width:250px">
+  </section>
+  <h1 class="say" style="font-size:26px;margin-bottom:22px">Make Element 26 work the way you like. <span class="dim">Everything starts on a sensible setting.</span></h1>
+  <div class="q"><h2>How should weights be shown?</h2><p>Every weight in the app is shown in this unit.</p><div class="seg"><button class="on">Pounds</button><button>Kilos</button></div></div>
+  <div class="q"><h2>How long should you rest between sets?</h2><p>Automatic gives heavy lifts more rest and light ones less.</p><div class="seg"><button class="on">Automatic</button><button>Set my own</button></div></div>
+  <div class="q"><h2>When you hit the top of your reps…</h2><p>…should the app add weight next time?</p><div class="seg"><button class="on">Ask me first</button><button>Add it for me</button></div></div>
+  <div class="h"><h2>Everything else</h2></div>
+  ${['acct','remind','where','plan','targets','share','data','help'].map(k=>{ const s = by(k); return `<button class="row"><span class="t">${esc(s.title)}</span><span class="v">${esc(s.val)} ›</span></button>`; }).join('')}
+  ${nav('me')}`;
+}
+
+route({today, workout, done, records, settings, after(s){
+  const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+  const open = (h, body)=>{ document.getElementById('shH').textContent = h; document.getElementById('shP').innerHTML = body; sheet.classList.add('show'); scrim.classList.add('show'); };
+  const close = ()=>{ sheet.classList.remove('show'); scrim.classList.remove('show'); };
+  document.querySelectorAll('[data-g]').forEach(el=> el.onclick = ()=>{ const g = GLOSS[el.dataset.g]; open(g[0], `<p>${esc(g[1])}</p>`); });
+  scrim.onclick = close;
+  if(s === 'done'){
+    /* Every set of the session is a drop; over a few seconds they all flow into one shape. */
+    const n = 9;
+    Liquid.make(document.getElementById('sculpt'), {k:.36, blobs: t=>{
+      const m = Math.min(1, t / 7), e = 1 - Math.pow(1 - m, 3);
+      const out = [[0, 0, 0, .5 + .18 * e]];
+      for(let i = 0; i < n; i++){ const a = i / n * 6.2831 + t * .25;
+        const r = (1.25 - .62 * e) + Math.sin(t * 1.1 + i) * .03;
+        out.push([Math.cos(a) * r, Math.sin(a) * r * .7, Math.sin(a) * .3, .17 * (1 - e * .2)]); }
+      return out; }});
+  }
+  if(s !== 'workout') return;
+  document.querySelectorAll('[data-d]').forEach(b=> b.onclick = ()=>{ const d = b.dataset.d;
+    if(d==='w+') SET.w += 5; if(d==='w-') SET.w -= 5; if(d==='r+') SET.r++; if(d==='r-') SET.r--;
+    document.getElementById('vw').textContent = SET.w; document.getElementById('vr').textContent = SET.r; });
+  document.getElementById('done').onclick = ()=>{
+    open('How many more could you have done?', `<span class="eff">${[['4 or more','felt easy'],['2 or 3','just right'],['1','hard'],['None','all-out']].map(([a,b])=> `<button data-e>${a}<span>${b}</span></button>`).join('')}</span>
+      <p style="font-size:14px">${term('effort', 'Why we ask')}</p>`);
+    sheet.querySelectorAll('[data-g]').forEach(el=> el.onclick = ()=>{ const g = GLOSS.effort; open(g[0], `<p>${esc(g[1])}</p>`); });
+    sheet.querySelectorAll('[data-e]').forEach(b=> b.onclick = ()=>{ close(); document.body.classList.add('resting'); let t = 150;
+      const tick = ()=>{ t--; document.getElementById('rt').textContent = Math.floor(t/60) + ':' + String(t%60).padStart(2,'0');
+        document.getElementById('rb').style.width = (t/150*100) + '%'; if(t > 0) setTimeout(tick, 1000); }; setTimeout(tick, 1000); });
+  };
+}});
+</script>
+</body>
+</html>
