@@ -40,7 +40,8 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
   `bodysummary`. **Test harness change:** `tests/specs/_e26.mjs` wraps `chromium.launch` so every
   page starts with `window.E26_BODY_OPEN = true` (details open) — the many Body content specs
   read text that would otherwise be hidden. Owner review: **R13**.
-* Owner picked the glass look: **grey smoke** (D-019, `look: "smoke"` in `live3dSync`), Today keeps the original X. Waiting on the owner: R13 (Body summary). Offered next: shape versions (live X arms are short and bulbous vs the original long tubes).
+* Glass (D-020, supersedes D-019): original pre-rendered art on Today, Plan, Research, Body
+  (`GLASS_CONFIG.prerendered`); live shapes elsewhere in look `xmatch` (`GLASS_CONFIG.live3dLook`). Waiting on the owner: R13 (Body summary). Offered next: shape versions (live X arms are short and bulbous vs the original long tubes).
 * Next: Task #12 A+C screens (5 tabs, prism rim), starting with Today — but Today's hero stays
   the original X (D-017). Then the follow-ups above. Run the FULL suite before any merge request.
 

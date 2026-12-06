@@ -1,6 +1,12 @@
 /* glass-config.js — every motion number for the glass layer. Load BEFORE glass-motion.js.
    Change a value, reload, watch it. Per-shape overrides go in layout.js or in data-* attributes. */
 window.GLASS_CONFIG = {
+  /* WHICH SCREENS KEEP THEIR ORIGINAL PRE-RENDERED GLASS (owner, D-020): Today's X (and the
+     rest day), Plan's pills, Research's torus and Body's torus. Every other screen draws the
+     live engine (glass/glass3d.js) in the look below. */
+  prerendered: ["today", "rest", "program", "research", "research-paper", "body"],
+  /* the live shapes' look: "xmatch", the one built to match the original X's shading */
+  live3dLook: "xmatch",
   fps: 12,                   // frames per second for spinning shapes (36 frames, so 12 = a 3 second loop)
   float: {                   // the gentle bob every shape does
     amplitude: [4, 8],       // px, random per shape within this range

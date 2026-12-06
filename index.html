@@ -36768,6 +36768,11 @@ function glassSceneFor(){
    pre-rendered layer (GlassScene) draws the heroes exactly as before.
    ===================================================================== */
 const LIVE3D = {on: null, cv: null, g: null, key: "", sig: "", word: null, mo: null};
+function live3dPrerendered(key){
+  const scene = String(key || "").replace(/#.*/, "").split(":")[0];
+  const list = (window.GLASS_CONFIG || {}).prerendered || ["today", "rest"];
+  return list.indexOf(scene) > -1;
+}
 function live3dOn(){
   if(LIVE3D.on !== null) return LIVE3D.on;
   let ok = false;
@@ -36889,8 +36894,8 @@ function live3dSync(stage, key){
   }
   if(!LIVE3D.g){
     try{
-      /* look: the owner's pick from the look picker (review R14, D-019): grey smoke */
-      LIVE3D.g = Glass3D.create(cv, {transparent: true, pointerTarget: stage, look: "smoke",
+      /* look: the original X's shading (owner, D-020: "I meant the original shade"); GLASS_CONFIG.live3dLook */
+      LIVE3D.g = Glass3D.create(cv, {transparent: true, pointerTarget: stage, look: (window.GLASS_CONFIG || {}).live3dLook || "xmatch",
         ground: getComputedStyle(stage).backgroundColor || "#0A0A0A",
         bg: ctx=> live3dDrawWord(ctx), shapes: [],
         /* The splash and the intro are animations over the whole screen: the glass waits
@@ -36936,7 +36941,10 @@ function glassSync(instant, artWidth){
   /* TODAY KEEPS THE ORIGINAL X (D-017). The owner, reviewing live glass: "bring back the
      original x in the today tab". Today's hero is the pre-rendered clip again on every
      device; live glass only draws the other screens, and hides itself here. */
-  if(live3dOn() && !/^(today(:|$)|rest$)/.test(key)){
+  /* THE ORIGINAL GLASS WHERE THE OWNER PREFERS IT (D-017, D-020): GLASS_CONFIG.prerendered
+     lists the screens that keep the pre-rendered art; live glass draws the rest and hides
+     itself on these. */
+  if(live3dOn() && !live3dPrerendered(key)){
     if(key !== GLASS_AT){ GLASS_AT = key; try{ if(window.GlassScene) GlassScene.unmount(); }catch(e){} }
     live3dSync(stage, bandOff ? "" : key);
     return;
@@ -49879,7 +49887,7 @@ function viewProgram(){
      stays `program`, so saved state and deep links are unaffected. */
   return dgScreenHTML({title: "plan", screen: "program",
     right: `<span>${esc(progTopRight())}</span>`,
-    heroH: dgHeroH("program"), heroWord: live3dOn() ? (dgSplitIsPPL() ? "ppl." : "plan.") : ""}, viewProgramBody());
+    heroH: dgHeroH("program"), heroWord: live3dOn() && !live3dPrerendered("program") ? (dgSplitIsPPL() ? "ppl." : "plan.") : ""}, viewProgramBody());
 }
 /* "6 days \u00b7 week 2 of 6". The rotation's length is the one fact this header always
    has. The week is the one somebody opening the tab in the middle of a block actually
@@ -79005,8 +79013,9 @@ function glassWarm(onProgress){
   /* Only what a screen still draws (window.GLASS_LIVE_SCREENS): since redesign decision 1
      the splash was decoding Program's, Body's, Research's and Workout's art, and asking
      the service worker for their clips, for screens that show none of it. */
-  /* With live glass on, only Today still draws pre-rendered art (D-017). */
-  const live = live3dOn() ? ["today", "rest", "intro"] : window.GLASS_LIVE_SCREENS;
+  /* With live glass on, only the screens in GLASS_CONFIG.prerendered draw pre-rendered art (D-020). */
+  const live = live3dOn() ? ((window.GLASS_CONFIG || {}).prerendered || ["today", "rest"]).concat("intro")
+                         : window.GLASS_LIVE_SCREENS;
   const screens = Object.entries(L.screens || {}).filter(([k])=> !live || live.indexOf(k) > -1).map(([, sc])=> sc);
   const used = new Set();
   screens.forEach(sc=> (sc.shapes || []).forEach(it=> used.add(it.shape)));

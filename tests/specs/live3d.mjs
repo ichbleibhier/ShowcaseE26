@@ -53,7 +53,7 @@ const state = page=> page.evaluate(()=>{
 
 try{
   const {page, errors} = await open();
-  const expect = {history:'torus', body:'capsule', program:'links', research:'star', sync:'rbox', workout:'torus'};
+  const expect = {history:'torus', sync:'rbox', workout:'torus'};
   for(const [tab, type] of Object.entries(expect)){
     await page.evaluate(([t, a])=> __go(t, a), [tab, tab === 'workout']);
     await page.waitForTimeout(400);
@@ -90,6 +90,19 @@ try{
     ok(t.layers === 1 && (rest ? t.at === 'rest' : /^today:/.test(t.at)), `${name}: the original pre-rendered hero is mounted (${t.at})`);
     ok(t.sr, `${name}: the word is the clip's, kept for screen readers`);
   }
+  /* AND PLAN'S PILLS, RESEARCH'S TORUS AND BODY'S TORUS (owner, D-020): the original
+     pre-rendered art there too, with no live canvas on top. */
+  for(const tab of ['program', 'research', 'body']){
+    await page.evaluate(t=> __go(t), tab);
+    await page.waitForTimeout(400);
+    const t = await page.evaluate(()=>{
+      const cv = document.querySelector('#stage > canvas.live3d-canvas');
+      return {at: GLASS_AT, canvas: !!cv && cv.style.display !== 'none',
+        layers: document.querySelectorAll('#stage .glass-layer').length};
+    });
+    ok(!t.canvas && t.layers === 1 && t.at.split(/[:#]/)[0].indexOf(tab) === 0,
+       `${tab}: the original pre-rendered glass, no live canvas (${t.at})`);
+  }
   /* and leaving Today brings the live glass back, with the clip gone */
   await page.evaluate(()=> __go('history'));
   await page.waitForTimeout(400);
@@ -107,7 +120,7 @@ try{
   await page.waitForTimeout(300);
   ok(!before && await page.evaluate(()=> !!S.active || !!PF || !!document.getElementById('preflight')), 'today: Start workout still works');
   /* Dragging the shape turns it. */
-  await page.evaluate(()=> __go('body'));
+  await page.evaluate(()=> __go('history'));
   await page.waitForTimeout(300);
   const q0 = await page.evaluate(()=> LIVE3D.g.shapes[0].q.join());
   const s = await state(page);
@@ -115,7 +128,7 @@ try{
   await page.mouse.move(s.shape.x, s.shape.y + box); await page.mouse.down();
   await page.mouse.move(s.shape.x + 60, s.shape.y + box + 10, {steps: 6}); await page.mouse.up();
   const q1 = await page.evaluate(()=> LIVE3D.g.shapes[0].q.join());
-  ok(q0 !== q1, 'body: dragging the glass turns it');
+  ok(q0 !== q1, 'history: dragging the glass turns it');
   ok(errors.length === 0, 'no page errors with live glass: ' + errors.join(' | '));
   await page.close();
 
