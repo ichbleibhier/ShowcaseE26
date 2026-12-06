@@ -20806,8 +20806,8 @@ function overloadTipHTML(workoutId, en, anyDay, occ){
   let how;
   if(t.way.kind === "reps"){
     how = t.top.w > 0
-      ? "one more rep at the same load clears it \u2014 <b>" + esc(say(t.way.w)) + " \u00d7 " + t.way.r + "</b>"
-      : "one more rep clears it \u2014 <b>" + t.way.r + " reps</b>";
+      ? "one more rep at the same load clears it: <b>" + esc(say(t.way.w)) + " \u00d7 " + t.way.r + "</b>"
+      : "one more rep clears it: <b>" + t.way.r + " reps</b>";
   }else if(t.way.kind === "newload"){
     /* A target outside the prescribed range is not a target: naming 18 reps on a 8-12
        movement is an instruction nobody is going to follow. Where it does not fit, the
@@ -20818,7 +20818,7 @@ function overloadTipHTML(workoutId, en, anyDay, occ){
     how = t.way.up
       ? (fits
           ? "you are on " + at + " now, so <b>" + at + " \u00d7 " + r + "</b> is where you pass it"
-          : "you are on " + at + " now \u2014 clear the range at this load and the next step passes it")
+          : "you are on " + at + " now. Clear the range at this load and the next step passes it")
       : (fits
           ? "the plan has you on " + at + " now, so <b>" + at + " \u00d7 " + r + "</b> matches it"
           : "the plan has you on " + at + " now, so the job here is the range rather than last time's number");
@@ -20826,8 +20826,8 @@ function overloadTipHTML(workoutId, en, anyDay, occ){
     how = "that is the top of your rep range, so the load goes up: <b>" + esc(say(t.way.w))
         + " \u00d7 " + t.way.r + "</b>";
   }else{
-    how = "that is the top of your rep range, so the next move is heavier \u2014 the smallest "
-        + "step your gear has. Tell the app what you can load in Settings and it will name it.";
+    how = "that is the top of your rep range, so go up by the smallest step your gear allows. "
+        + "Add your plates and dumbbells in Settings and the app will name the weight.";
   }
   /* "Matching the top set and adding a rep anywhere beats that too" is only true while
      the load is the same one. On a load that has moved it is arithmetic about a weight
@@ -20838,8 +20838,10 @@ function overloadTipHTML(workoutId, en, anyDay, occ){
       + (t.way.kind === "newload" ? "."
          : "; matching the top set and adding a rep anywhere beats that too.")
     : t.reps + " reps in total last time.";
+  /* Two sentences, not one long one with a dash in the middle (copy pass, tools/copy). */
+  const How = how.charAt(0).toUpperCase() + how.slice(1) + (/[.!?]$/.test(how) || /<\/b>$/.test(how) ? "" : ".");
   return `<div class="ex-insight ex-po"><span class="ins-tag">Beat</span><span>Last time's best was <b>${
-    esc(was)}</b> \u2014 ${how} <span class="po-sub">${esc(totals)}</span></span></div>`;
+    esc(was)}</b>. ${How} <span class="po-sub">${esc(totals)}</span></span></div>`;
 }
 function exHistory(name, n, occ){
   occ = occ || 0;
@@ -30162,7 +30164,7 @@ function reportBlocker(){
 }
 const REPORT_WHY = {
   unconfigured: "This copy of Element 26 has no report service configured, so there is nowhere to send it.",
-  account: "A report is filed against your account \u2014 that is how a reply reaches you, and it is what stops the inbox being an open text box on the internet. <b>Connect this account to the cloud</b> under Your account and it will send.",
+  account: "Messages are sent from your account, so we can reply to you and the inbox isn't open to anyone on the internet. <b>Connect this account to the cloud</b> under Your account and it will send.",
   missing: "The report service didn't recognise that address. It may need redeploying \u2014 your report is saved and will go the moment it does.",
   server: "The report service is having trouble. Your report is saved and it'll try again next time you open the app.",
   offline: "No connection. Your report is saved and it'll go next time you open the app.",
@@ -31230,8 +31232,8 @@ function viewOnboarding(){
       return (d && d.name) || prettyDayId(day);
     };
     h += obCard("Your plan", "Here's your plan",
-      `<p>Read off what you gave us. Check it over — every exercise, set count and rep
-       range below is editable in the Plan tab once you're in.</p>`);
+      `<p>This is what we read from your file. Check it over. You can change any exercise,
+       set count or rep range later in the Plan tab.</p>`);
     if(preview){
       h += `<div class="ob-plan">`;
       Object.keys(preview).filter(k=>k!=="finisher" && Array.isArray(preview[k]) && preview[k].length).forEach((day, i)=>{
@@ -31250,9 +31252,9 @@ function viewOnboarding(){
   if(step === "weight"){
     const on = OB.trackWeight !== false;
     h += obCard("Your body", "Track your bodyweight?",
-      `<p>Element 26 can keep a weigh-in log and read it alongside your training \u2014 five pounds
-       of muscle and five pounds of nothing look identical on a barbell, and the scale is what
-       tells them apart.</p>`);
+      `<p>Element 26 can keep a log of your weigh-ins and read it next to your training. Five
+       pounds of muscle and five pounds of water look the same on a barbell. The scale tells
+       them apart.</p>`);
     h += `<div class="ob-seg">
       <button class="ob-opt${on ? " on" : ""}" data-obwt="yes">
         <b>Yes, track it</b><i>A weigh-in whenever you want. Tape measurements too, if you use them.</i></button>
@@ -31321,7 +31323,7 @@ function viewOnboarding(){
     h += obCard("", "You're set up",
       `<p>Your first session is waiting on the Today tab. Tap an exercise, log your sets, and the app takes it from there.</p>`);
     h += `<div class="ob-tips">
-      <div class="ob-tip"><b>Your plan is yours.</b> Everything the import read is editable in the Plan tab, and nothing you log is ever changed by it.</div>
+      <div class="ob-tip">You can edit anything the import read in the Plan tab. Editing the plan never changes what you've logged.</div>
       <div class="ob-tip"><b>Tap any underlined word</b> to get a plain-English explanation of it.</div>
       <div class="ob-tip"><b>Import again whenever your programme changes.</b> Plan tab, top of the screen.</div>
     </div>`;
@@ -33161,9 +33163,9 @@ function aiHeroHTML(){
   const a = AI_IMP;
   let h = `<div class="ai-hero">` + dgFirstHead(a.ob ? "getting started" : "new plan", "plan.", "plan") + `
     <h3 class="ai-hero-h">Bring in your plan</h3>
-    <p class="ai-hero-p">Element 26 runs the plan you already have — a coach's PDF, a
-      spreadsheet, a photo of the sheet in your gym bag. Hand it over and we'll take care
-      of the setup. If you haven't got one, it'll write you one.</p>
+    <p class="ai-hero-p">Element 26 runs the plan you already have: a coach's PDF, a
+      spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup.
+      No plan yet? It can write you one.</p>
   </div>`;
   /* THE BUTTON FOR EVERYBODY WHO ARRIVES WITH NOTHING, and it goes ABOVE Upload because
      it is the answer for more people. The old hero line said the app does not write
@@ -39518,7 +39520,7 @@ function dgCycleHTML(){
       sl.picked ? " dg-pickd" : ""}"
       type="button" data-slot="${sl.i}"${sl.past || sl.locked ? ' aria-disabled="true"' : ""}
       aria-label="${esc(m.name)}${sl.done ? ", done" : sl.past ? ", already passed this cycle"
-        : sl.locked ? ", not yet — the rotation is on " + esc(dayName(ROTATION[C.cur]))
+        : sl.locked ? ", not yet. The rotation is on " + esc(dayName(ROTATION[C.cur]))
         : sl.picked ? ", the day you picked for today"
         : sl.isCur ? ", today" : daysFree() ? ", tap to do this one today" : ""}"
       ><i>${sl.done ? `<b class="dg-tick">${ICON.check}</b>` : ""}</i
@@ -40092,7 +40094,7 @@ function sessionBarHTML(){
       ${/* "rpe 7 target" was the only unexplained word on the screen somebody opens
            first, and a beginner has no way to know it is about effort. It reads as an aim
            now and opens the RPE explainer on a tap, like every other glossary term. */""}<span id="sbTarget" class="term" data-term="rpe" role="button" tabindex="0"
-        aria-label="Target effort, ${target ? esc(rpeTxt(target)) : ""} — what this means"${target ? "" : " hidden"}>${target ? "aim " + esc(rpeTxt(target)) : ""}</span>
+        aria-label="Target effort, ${target ? esc(rpeTxt(target)) : ""}. What this means"${target ? "" : " hidden"}>${target ? "aim " + esc(rpeTxt(target)) : ""}</span>
     </div>
     <span class="sb-p"><i id="sbFill" style="width:${percent}%"></i></span>
     <span class="sb-t num" id="sbMins">${mins} min</span>
@@ -40114,7 +40116,7 @@ function sessionBarTick(){
   const targetChip = document.getElementById("sbTarget");
   targetChip.hidden = !target;
   targetChip.textContent = target ? "aim " + rpeTxt(target) : "";
-  if(target) targetChip.setAttribute("aria-label", "Target effort, " + rpeTxt(target) + " — what this means");
+  if(target) targetChip.setAttribute("aria-label", "Target effort, " + rpeTxt(target) + ". What this means");
   const clock = document.getElementById("workoutElapsed");
   const mins = document.getElementById("sbMins");
   const draw = ()=>{
@@ -50649,7 +50651,7 @@ function settingsHelpHTML(){
     + sdGroup(
         sdItem("Element 26 is moving",
           "To the App Store and Google Play. Download your data by " + esc(moveByLabel())
-          + " \u2014 this web version is being switched off.",
+          + ". This web version is being switched off.",
           `<div class="btn-row" style="margin:0"><button class="btn small" id="moveOpen" style="flex:1">Read the announcement</button></div>`)
       + sdItem("Contact support",
           "A question, something broken, or an idea \u2014 it goes to the Element 26 team "
@@ -69951,8 +69953,8 @@ function viewMove(){
       heroH: 345, heroWord: "moving.", heroSays: "Element 26 is moving to the App Store and Google Play"},
     `<div class="mv-lead">
       <h2 class="mv-h">Element 26 is moving to the App Store and Google Play</h2>
-      <p class="mv-p">This web version, hosted on GitHub, is being switched off — after
-        that it will no longer open.</p>
+      <p class="mv-p">This web version, hosted on GitHub, is being switched off. After
+        that it won't open.</p>
     </div>
     <div class="card mv-due">
       <div class="mv-due-k">Download your data by</div>
@@ -69965,10 +69967,10 @@ function viewMove(){
       <p class="mv-p">${n
         ? `One file with all <b>${n} session${n === 1 ? "" : "s"}</b>, your plan and your settings.`
         : `Nothing is logged on this device yet, but the file still keeps your plan and settings.`}
-        Save it somewhere you won’t lose it — Files, Google Drive, or email it to yourself.</p>
+        Keep it somewhere safe, like Files or Google Drive, or email it to yourself.</p>
       <button class="btn" id="mvSave" style="width:100%">Download my data</button>
       ${st.saved ? `<p class="mv-ok" role="status">Downloaded ${esc(new Date(st.saved).toLocaleDateString("en-GB", {day:"numeric", month:"short"}))}.
-        Check it’s in your downloads — you can download it again any time.</p>` : ""}
+        Check your downloads for it. You can download it again any time.</p>` : ""}
     </div>
     <div class="card mv-step">
       <div class="mv-n">02</div>
