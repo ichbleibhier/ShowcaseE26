@@ -1,24 +1,41 @@
 /* The app's state: the training document, the workout in progress, the account and the
    sync queue. Every change is written to the phone first; syncing never blocks the UI. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { normaliseCredential, repairPointer, type AccountCredential, type State } from "@element26/core";
+import { normaliseCredential, repairPointer, todayStr, type AccountCredential, type State } from "@element26/core";
 import * as api from "../lib/api";
 import * as store from "../lib/storage";
 import { clearCredential, loadCredential, saveCredential } from "../lib/secure";
 import { SyncQueue, type SyncResult } from "../lib/sync";
-import { finishWorkout, settle, startWorkout, unitsOf, type ActiveSet, type ActiveWorkout } from "../lib/workout";
+import { finishWorkout, releaseHeldReview, settle, startWorkout, unitsOf, type ActiveSet, type ActiveWorkout, type Ask } from "../lib/workout";
 
 export type Mode = "loading" | "welcome" | "ready";
+/* What the last Finish left to show: the yes/no questions the web's code asked while it
+   settled the session (a load that looks wrong), whether it finished the cycle. */
+export interface FinishNews { id: string; cycleFinished: boolean; asks: Ask[] }
+/* An end-of-cycle review waiting to be shown: "cycle" right after the workout that closed
+   it, "held" when it waited for the cycle's last rest day (the web's flushHeldCycleReview). */
+export type ReviewDue = "cycle" | "held" | null;
 interface Ctx {
   mode: Mode; state: State; active: ActiveWorkout | null; cred: AccountCredential | null; meta: store.SyncMeta; localOnly: boolean;
   signIn(id: string, key: string): Promise<void>;
+  /* Creates the account and signs this phone in, but leaves the welcome screen up so the
+     new ID and key can be shown; enter() then opens the app. */
   createAccount(name: string): Promise<{ id: string; key: string }>;
+  enter(): void;
   useOnThisPhone(): Promise<void>;
   begin(workoutId: string): Promise<void>;
   setSet(ei: number, si: number, patch: Partial<ActiveSet>): Promise<void>;
   tickWarm(ei: number, wi: number): Promise<void>;
   /* the finished session's id (its grade is on it), or null if nothing was open */
   finish(): Promise<string | null>;
+  news: FinishNews | null;
+  /* Answer one of news.asks. Yes writes the load the web's code asked about into the plan
+     as it is now; returns what the web would have said about it (or null). */
+  answerAsk(i: number, ok: boolean): Promise<string | null>;
+  reviewDue: ReviewDue;
+  clearReviewDue(): void;
+  /* The two questions at the end of the review, kept with the cycle (index.html reviewNote). */
+  noteReview(patch: { plan?: string; note?: string }): Promise<void>;
   discard(): Promise<void>;
   /* Replace the whole training state with fn(current) and save it (synced like any change).
      For whole-state operations that live outside this file, e.g. switching units with its
@@ -42,6 +59,9 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
   const [meta, setMetaRaw] = useState<store.SyncMeta>(store.EMPTY_META);
   const sRef = useRef<State>({}), mRef = useRef<store.SyncMeta>(store.EMPTY_META), cRef = useRef<AccountCredential | null>(null);
   const aRef = useRef<ActiveWorkout | null>(null);
+  const [news, setNews] = useState<FinishNews | null>(null);
+  const newsRef = useRef<FinishNews | null>(null);
+  const [reviewDue, setReviewDue] = useState<ReviewDue>(null);
   /* Writes of the workout in progress happen one after another, in the order they were
      made: a late write of an older copy must never land after Finish has cleared it. */
   const aChain = useRef<Promise<unknown>>(Promise.resolve());
@@ -73,9 +93,17 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
       sRef.current = st; setStateRaw(st); mRef.current = m; setMetaRaw(m); aRef.current = a; setActive(a); cRef.current = c; setCred(c);
       setMode(c || m.localOnly ? "ready" : "welcome");
       if (c) { queue.start(); queue.flush(); }
+      /* as the web does on every open: a review held for the cycle's last rest day is
+         shown once that day has come */
+      const released = releaseHeldReview(st);
+      if (released && live) {
+        await setState({ ...released, savedAt: now() });
+        if (c) await queue.markDirty();
+        setReviewDue("held");
+      }
     })();
     return () => { live = false; queue.stop(); };
-  }, [queue]);
+  }, [queue, setState, now]);
 
   /* Every edit to the training document: stamp it, store it, queue it. */
   const commit = useCallback(async (s: State) => {
@@ -83,7 +111,9 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     if (cRef.current) await queue.markDirty();
   }, [setState, queue, now]);
 
-  const adoptCredential = useCallback(async (c: AccountCredential, name?: string) => {
+  /* stay: keep the welcome screen up (a new account's ID and key are shown there first;
+     enter() opens the app once they are written down). Signing in goes straight in. */
+  const adoptCredential = useCallback(async (c: AccountCredential, name?: string, stay?: boolean) => {
     await saveCredential(c); cRef.current = c; setCred(c);
     await setMeta({ ...mRef.current, name: name || mRef.current.name, localOnly: false });
     queue.start();
@@ -91,7 +121,7 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     /* A new account starts empty; one being signed into brings its data down. Either way
        anything already on this phone is merged, never thrown away. */
     if (!r.ok && !("offline" in r && r.offline)) throw new Error(r.why);
-    setMode("ready");
+    if (!stay) setMode("ready");
   }, [queue, setMeta]);
 
   const ctx: Ctx = {
@@ -105,10 +135,13 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     async createAccount(name) {
       const j = await api.createAccount(name);
       const c = normaliseCredential(j.id, j.key)!;
-      await adoptCredential(c, j.name);
+      /* The welcome screen stays up to show the new ID and key: the "ready" switch would
+         take its route away before it could (Stack.Protected in app/_layout.tsx). */
+      await adoptCredential(c, j.name, true);
       if (sRef.current.sessions || sRef.current.program) await commit(sRef.current);     // push what this phone already had
       return { id: c.id, key: c.key };
     },
+    enter() { if (cRef.current || mRef.current.localOnly) setMode("ready"); },
     async useOnThisPhone() { await setMeta({ ...mRef.current, localOnly: true }); setMode("ready"); },
     async begin(workoutId) { await putActive(startWorkout(sRef.current, workoutId, now())); },
     async setSet(ei, si, patch) {
@@ -136,7 +169,37 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
       const done = settle(sRef.current, sess);
       await commit(done.state);
       await putActive(null);
+      const n: FinishNews = { id: sess.id as string, cycleFinished: done.cycleFinished, asks: done.asks };
+      newsRef.current = n; setNews(n);
+      const st: any = done.state;
+      if (done.cycleFinished && st.lastReview) setReviewDue("cycle");
+      else if (done.reviewReleased && st.lastReview) setReviewDue("held");
       return sess.id as string;
+    },
+    news,
+    async answerAsk(i, ok) {
+      const n = newsRef.current;
+      const q = n && n.asks[i];
+      if (!n || !q) return null;
+      const asks = n.asks.slice(); asks.splice(i, 1);
+      const left = { ...n, asks };
+      newsRef.current = left; setNews(left);
+      const r = await q.answer(ok, sRef.current);
+      if (!r) return null;
+      await commit(r.state);
+      return r.said;
+    },
+    reviewDue,
+    clearReviewDue() { setReviewDue(null); },
+    async noteReview(patch) {
+      const s: any = JSON.parse(JSON.stringify(sRef.current));
+      if (!Array.isArray(s.reviews)) s.reviews = [];
+      const key = todayStr(new Date(s.cycleStart || now()));
+      let rec = s.reviews.filter((x: any) => x && x.cycle === key)[0];
+      if (!rec) { rec = { cycle: key, at: now() }; s.reviews.push(rec); }
+      if (patch.plan !== undefined) rec.plan = patch.plan;
+      if (patch.note !== undefined) rec.note = patch.note.trim();
+      await commit(s);
     },
     async discard() { await putActive(null); },
     async replaceState(fn) { await commit(fn(sRef.current)); },
@@ -145,6 +208,7 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
       queue.stop(); await clearCredential(); await store.wipeLocal();
       cRef.current = null; setCred(null); sRef.current = {}; setStateRaw({}); aRef.current = null; setActive(null);
       mRef.current = store.EMPTY_META; setMetaRaw(store.EMPTY_META); setMode("welcome");
+      newsRef.current = null; setNews(null); setReviewDue(null);
     },
     async deleteAccount() {
       if (cRef.current) await api.deleteAccount(cRef.current);

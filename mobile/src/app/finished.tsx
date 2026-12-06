@@ -8,11 +8,19 @@
      plan" when progression is on auto and it was)
    * loads taken down (session.loadCuts) and plan figures brought up to what you lift
      (session.planSync), both only on auto.
-   The web's celebration and its end-of-cycle review are not on the phone yet. */
-import { ScrollView, Text, View } from "react-native";
+   Before it, the web's celebration (ui/finish/Celebration.tsx; none with Reduce Motion).
+   Over it, the web's yes/no sheet when its code asked about a load that looks wrong
+   (askConfirm, lib/workout.ts settle). After it, when the workout closed the cycle (or a
+   held review was released), the end-of-cycle review (app/cycle-review.tsx), as the web
+   opens it after its score card. */
+import { useMemo, useState } from "react";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { Session } from "@element26/core";
+import { createEngine, dayName, type Session } from "@element26/core";
+import { unitsOf } from "../lib/workout";
+import { Celebration } from "../ui/finish/Celebration";
+import { celeContent, type CeleContent } from "../ui/finish/celebration";
 import { useApp } from "../state/AppState";
 import { Button, Card, Label } from "../ui/kit";
 import { C, FONT, T } from "../ui/theme";
@@ -26,12 +34,70 @@ export function records(s: Session): { name: string; pr: string; weight: string;
   return out;
 }
 
+/* What the celebration says, worked out by the web's own code on the settled state. */
+export function celebrationFor(state: Any, s: Any, cycle: boolean): CeleContent | null {
+  if (!s) return null;
+  try {
+    const E = createEngine({});
+    const doc = JSON.parse(JSON.stringify(state || {}));
+    if (!Array.isArray(doc.sessions)) doc.sessions = [];
+    doc.active = null;
+    E.setState(doc);
+    const mine = doc.sessions.find((x: Any) => x.id === s.id) || s;
+    const q = mine.quality || null;
+    let head = null; try { head = E.sessionHeadline(mine, q); } catch { head = null; }
+    let rotation = 0; try { rotation = Number(E.cycleProgress().total) || 0; } catch { rotation = 0; }
+    const d = new Date((mine.date || "") + "T12:00:00");
+    return celeContent({
+      cycle, dayName: dayName(doc, mine.workoutId), quality: q, head,
+      date: isNaN(d.getTime()) ? String(mine.date || "") : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }),
+      volume: E.sessVolume(mine), unit: unitsOf(doc), rotation, color: q && q.pct != null ? E.gradeColor(q.pct) : undefined,
+    });
+  } catch { return null; }
+}
+
+/* THE WEB'S YES/NO SHEET (index.html askConfirm): a title, the reason, two answers.
+   Tapping outside it is "no", as on the web. */
+export function AskSheet({ title, body, yes, no, onAnswer }: { title: string; body: string; yes: string; no: string; onAnswer: (ok: boolean) => void }) {
+  return (
+    <Modal transparent animationType="slide" visible onRequestClose={() => onAnswer(false)}>
+      <Pressable testID="ask-bg" style={{ flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" }} onPress={() => onAnswer(false)}
+        accessibilityLabel={no}>
+        <Pressable testID="ask-sheet" onPress={() => {}} style={{ backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 36 }}
+          accessibilityViewIsModal>
+          <Text testID="ask-title" style={[T.h2, { marginBottom: 8 }]} accessibilityRole="header">{title}</Text>
+          {body ? <Text testID="ask-body" style={[T.body, { marginBottom: 18 }]}>{body}</Text> : null}
+          <Button testID="ask-yes" title={yes} onPress={() => onAnswer(true)} />
+          <Button testID="ask-no" kind="quiet" title={no} onPress={() => onAnswer(false)} />
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 export default function Finished() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state } = useApp();
+  const app = useApp();
+  const { state } = app;
   const insets = useSafeAreaInsets();
   const s = (state.sessions || []).find((x) => x.id === id) as Any;
-  const close = () => router.back();
+  /* only straight after Finish, once */
+  const fresh = !!(app.news && app.news.id === id);
+  const [celeDone, setCeleDone] = useState(!fresh);
+  const cele = useMemo(() => (fresh && s ? celebrationFor(state, s, !!app.news?.cycleFinished) : null), [fresh, s?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [said, setSaid] = useState<string[]>([]);
+  const celeUp = !!cele && !celeDone;
+  /* the question waits for the celebration, as the grade card does */
+  const ask = fresh && !celeUp && app.news ? app.news.asks[0] : null;
+  const close = () => {
+    const due = app.reviewDue;
+    if (due) {
+      app.clearReviewDue();
+      router.replace({ pathname: "/cycle-review", params: due === "held" ? { held: "1" } : {} });
+      return;
+    }
+    router.back();
+  };
   if (!s) {
     return (
       <View style={{ flex: 1, paddingTop: insets.top + 24, paddingHorizontal: 16 }}>
@@ -47,6 +113,7 @@ export default function Finished() {
   const sync = (s.planSync || []) as Any[];
   const advice = q && Array.isArray(q.advice) ? q.advice.find((a: Any) => a && a.text && !a.na) : null;
   return (
+    <View style={{ flex: 1 }}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
       <View style={{ paddingHorizontal: 20, marginBottom: 16 }} accessible accessibilityRole="header"
         accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}>
@@ -110,9 +177,17 @@ export default function Finished() {
         </Card>
       ) : null}
 
+      {said.length ? <Card>{said.map((x, i) => <Text key={i} testID={`said-${i}`} style={[T.body, { color: C.ok }]}>{x}</Text>)}</Card> : null}
+
       <View style={{ paddingHorizontal: 16 }}>
         <Button testID="finished-done" title="Done" onPress={close} />
       </View>
     </ScrollView>
+    {ask ? <AskSheet title={ask.title} body={ask.body} yes={ask.yes} no={ask.no} onAnswer={async (ok) => {
+      const line = await app.answerAsk(0, ok);
+      if (line) setSaid((x) => [...x, line]);
+    }} /> : null}
+    {celeUp ? <Celebration content={cele!} onDone={() => setCeleDone(true)} /> : null}
+    </View>
   );
 }

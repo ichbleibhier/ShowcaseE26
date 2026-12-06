@@ -18,7 +18,8 @@ export interface WarmRung { label: string; reps: string; placeholder: boolean }
 export interface RestWindow { lo: number; hi: number; why: string; band: string }
 export interface CardView { tip: Run[]; warmKind: string | null; warm: WarmRung[]; prs: (string | null)[]; rest: RestWindow | null }
 
-/* Plan fields the web copies into a session row at Start (index.html planEntry). */
+/* Plan fields the web copies into a session row at Start (index.html planEntry). Used only
+   for a workout started before the phone built its rows with the web's own code (frozen). */
 const PLAN_FIELDS = ["rpes", "setReps", "setLoads", "setPcts", "amrapLast", "warmups", "warmupNote", "pct", "pctOf",
   "rest", "superset", "supersetEnd", "sideMode"] as const;
 const canon = (n: string) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -31,10 +32,13 @@ export function toWebActive(e: Engine, a: ActiveWorkout, unit: string) {
     id: "native-active", workoutId: a.workoutId, date: todayStr(new Date(a.startedAt)), startedAt: a.startedAt, unit,
     entries: a.entries.map((x, i) => {
       const k = canon(x.name); const n = seen[k] = (seen[k] ?? -1) + 1;
+      const sets = x.sets.map((s) => ({ weight: s.weight, reps: s.reps, rpe: s.rpe, done: !!s.done, ...(s.at ? { at: s.at } : {}) }));
+      /* the row the web built at Start, when this workout has it (lib/workout.ts startWorkout) */
+      if (x.frozen) return { ...JSON.parse(JSON.stringify(x.frozen)), name: x.name, planKey: (x.frozen.planKey as string) || k + "#" + n, sets };
       const row: Record<string, unknown> = {
         name: x.name, reps: x.plan.reps, rpe: x.plan.rpe, note: x.plan.note, planWeight: x.plan.weight, planKey: k + "#" + n,
         warm: safe(() => e.warmupKindFor(planList as any, i), null) || undefined,
-        sets: x.sets.map((s) => ({ weight: s.weight, reps: s.reps, rpe: s.rpe, done: !!s.done, ...(s.at ? { at: s.at } : {}) })),
+        sets,
       };
       for (const f of PLAN_FIELDS) { const v = (x.plan as any)[f]; if (v !== undefined) row[f] = Array.isArray(v) ? v.slice() : v; }
       return row;

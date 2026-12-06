@@ -11,13 +11,14 @@
    "name": "Smith Flat Bench Press",
    "reps": "9-13",
    "rpe": "7-9",
+   "note": "25 lb bar + 45 a side. Touch chest, no bounce",
    "rpes": [
     7,
     8,
     8,
     9
    ],
-   "note": "25 lb bar + 45 a side. Touch chest, no bounce",
+   "warm": "full",
    "planWeight": 105,
    "rest": [
     180,
@@ -45,18 +46,19 @@
    "name": "Weighted Chest Dips",
    "reps": "4-8",
    "rpe": "7-9",
+   "note": "",
    "rpes": [
     7,
     8,
     9
    ],
-   "note": "",
    "planWeight": 154.8,
    "rest": [
     120,
     180
    ],
-   "planKey": "weighted chest dips#0",
+   "planKey": "weighted chest dip#0",
+   "bwOn": 139.8,
    "sets": [
     {
      "weight": "154.8",

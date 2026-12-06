@@ -62,6 +62,7 @@ export default function Welcome() {
           <Text style={[T.h2, { marginBottom: 4 }]} selectable>{made.id}</Text>
           <Text style={[T.body, { marginBottom: 10 }]} selectable>{made.key}</Text>
           <Text style={T.small}>Anyone with both can open your account. Lose both and it cannot be recovered.</Text>
+          <Button testID="made-continue" title="I have written them down" onPress={app.enter} />
         </Card>}
         {err ? <Text ref={errRef} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" style={[T.body, { color: C.bad, marginHorizontal: 20 }]}>{err}</Text> : null}
         <View style={{ height: 20 }} />

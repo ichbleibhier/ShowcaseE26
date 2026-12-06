@@ -1,0 +1,180 @@
+/* THE END-OF-CYCLE REVIEW, shown after the grade card when a workout closes the cycle, or
+   on opening the app once the cycle's last rest day has come (the web's held review).
+   Same as the web: the "wrapped" slideshow (each slide 5.2 s, tap the right side for the
+   next, the left for the one before, ✕ to close), or with Reduce Motion the plain review.
+   The figures are the web's own S.lastReview (lib/workout.ts settle); see ui/finish/review.ts. */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { createEngine, dayName, todayStr } from "@element26/core";
+import { useApp } from "../state/AppState";
+import { unitsOf } from "../lib/workout";
+import { Button, Card, Label } from "../ui/kit";
+import { C, FONT, T } from "../ui/theme";
+import { PLAN_ANSWERS, SLIDE_MS, simpleReview, wrappedSlides, type Slide } from "../ui/finish/review";
+import { outCubic } from "../ui/finish/celebration";
+
+type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+function CountUp({ to, dur, style }: { to: number; dur: number; style: Any }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const id = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / dur); setV(Math.round(to * outCubic(p))); if (p >= 1) clearInterval(id); }, 33);
+    return () => clearInterval(id);
+  }, [to, dur]);
+  return <Text testID="wr-big" style={style}>{v.toLocaleString()}</Text>;
+}
+
+const big = { fontFamily: FONT, fontSize: 88, fontWeight: "700" as const, letterSpacing: -4, color: C.text, lineHeight: 92, textAlign: "center" as const };
+const hero = { fontFamily: FONT, fontSize: 40, fontWeight: "700" as const, letterSpacing: -1.5, color: C.text, lineHeight: 44, textAlign: "center" as const };
+
+function SlideView({ sl, rec, onPlan, onNote, onFocus, onDone }: { sl: Slide; rec: Any; onPlan: (v: string) => void; onNote: (v: string) => void;
+  onFocus: (f: boolean) => void; onDone: () => void }) {
+  const [note, setNote] = useState<string>(rec?.note || "");
+  return (
+    <View style={{ alignItems: "center", paddingHorizontal: 24, gap: 12 }}>
+      {sl.kicker ? <Text style={[T.label, { textAlign: "center" }]}>{sl.kicker}</Text> : null}
+      {sl.hero ? <Text style={hero}>{sl.hero}</Text> : null}
+      {sl.big ? ("to" in sl.big ? <CountUp to={sl.big.to} dur={sl.big.dur} style={big} /> : <Text testID="wr-big" style={big}>{sl.big.text}</Text>) : null}
+      {sl.unit ? <Text style={[T.body, { color: C.dim, textAlign: "center" }]}>{sl.unit}</Text> : null}
+      {sl.pill ? <Text style={[T.small, { color: C.text, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }]}>{sl.pill}</Text> : null}
+      {sl.chips && sl.chips.length ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+          {sl.chips.map((c, i) => (
+            <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.color }} />
+              <Text style={T.small}>{c.label}</Text>
+            </View>))}
+        </View>) : null}
+      {sl.rows && sl.rows.length ? (
+        <View style={{ alignSelf: "stretch", marginTop: 6 }}>
+          {sl.rows.map((r, i) => (
+            <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+              <Text style={[T.body, { flexShrink: 1 }]}>{r[0]}</Text><Text style={[T.body, { color: C.dim }]}>{r[1]}</Text>
+            </View>))}
+        </View>) : null}
+      {sl.questions ? (
+        <View style={{ alignSelf: "stretch", gap: 10 }}>
+          <Text style={T.body}>Is this still the programme you want?</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {PLAN_ANSWERS.map(([k, label]) => {
+              const on = rec?.plan === k;
+              return (
+                <Pressable key={k} testID={`wr-plan-${k}`} onPress={() => onPlan(k)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                  style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 999, borderWidth: 1,
+                    borderColor: on ? C.text : C.line, backgroundColor: on ? C.card2 : "transparent" }}>
+                  <Text style={T.body}>{label}</Text>
+                </Pressable>);
+            })}
+          </View>
+          <Text style={[T.body, { marginTop: 6 }]}>Anything outside training, this cycle?</Text>
+          <TextInput testID="wr-ctx" value={note} onChangeText={setNote} placeholder={"illness, travel, a hard month at work…"}
+            placeholderTextColor={C.faint} onFocus={() => onFocus(true)} onBlur={() => { onFocus(false); onNote(note); }}
+            onSubmitEditing={() => onNote(note)} autoComplete="off"
+            accessibilityLabel="Anything outside training, this cycle?"
+            style={{ fontFamily: FONT, fontSize: 16, color: C.text, backgroundColor: C.card2, borderRadius: 10, padding: 12, minHeight: 44 }} />
+        </View>) : null}
+      {sl.sub ? <Text style={[T.body, { color: C.dim, textAlign: "center", fontSize: sl.questions ? 13 : 16 }]}>{sl.sub}</Text> : null}
+      {sl.last ? <View style={{ alignSelf: "stretch", marginTop: 10 }}><Button testID="wr-done" title="Let's go" onPress={onDone} /></View> : null}
+    </View>
+  );
+}
+
+export default function CycleReview() {
+  const { held } = useLocalSearchParams<{ held?: string }>();
+  const app = useApp();
+  const insets = useSafeAreaInsets();
+  const st = app.state as Any;
+  const r = st.lastReview;
+  const unit = unitsOf(app.state);
+  const name = (id: string) => dayName(app.state as Any, id);
+  const [reduce, setReduce] = useState<boolean | null>(null);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((v) => setReduce(!!v)).catch(() => setReduce(false)); }, []);
+  const slides = useMemo(() => {
+    try {
+      const E = createEngine({});
+      const doc = JSON.parse(JSON.stringify(app.state || {}));
+      if (!Array.isArray(doc.sessions)) doc.sessions = [];
+      doc.active = null;
+      E.setState(doc);
+      return wrappedSlides(r, unit, name, E);
+    } catch { return []; }
+  }, [r, unit]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [idx, setIdx] = useState(0);
+  const [typing, setTyping] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const close = () => { if (router.canGoBack()) router.back(); else router.replace("/"); };
+  const rec = (Array.isArray(st.reviews) ? st.reviews : []).filter((x: Any) => x && x.cycle === reviewKey(st)).slice(-1)[0];
+  useEffect(() => {
+    if (timer.current) clearTimeout(timer.current);
+    if (reduce !== false || typing || idx >= slides.length - 1) return;
+    timer.current = setTimeout(() => setIdx((i) => Math.min(i + 1, slides.length - 1)), SLIDE_MS);
+    return () => { if (timer.current) clearTimeout(timer.current); };
+  }, [idx, reduce, typing, slides.length]);
+
+  const heldLine = held ? <Text testID="review-held" style={[T.small, { textAlign: "center", marginBottom: 8 }]}>Cycle complete. Rest day done, the next one starts now.</Text> : null;
+  if (!r || !r.cur) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 24, paddingHorizontal: 16 }}>
+        <Text style={T.h2}>No review to show.</Text>
+        <Button testID="review-close" title="Done" onPress={close} />
+      </View>);
+  }
+  /* the plain review: with Reduce Motion, or if the slideshow would be one slide */
+  if (reduce || slides.length < 2) {
+    const v = simpleReview(r, unit, name)!;
+    return (
+      <ScrollView testID="review-simple" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
+        {heldLine}
+        <Card>
+          <Text style={[T.h2, { marginBottom: 10 }]} accessibilityRole="header">Cycle review</Text>
+          <Text style={T.body}><Text style={{ fontWeight: "700", fontSize: 22 }}>{v.vol}</Text> moved
+            {v.pct != null ? <Text style={{ color: v.pct >= 0 ? C.ok : C.bad }}>{"  "}{v.pct >= 0 ? "+" : ""}{v.pct}% vs last cycle</Text> : null}</Text>
+          <Text style={[T.body, { marginTop: 6 }]}>{v.line}</Text>
+          {v.dur ? <Text style={[T.body, { marginTop: 6 }]}>Average workout: {v.dur}</Text> : null}
+          {v.feel ? <Text style={[T.body, { marginTop: 6 }]}>Average feel: {v.feel}</Text> : null}
+        </Card>
+        {v.moved.length ? <Card><Label>Moved up</Label>{v.moved.map((m, i) => (
+          <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 }}><Text style={[T.body, { fontWeight: "700" }]}>{m[0]}</Text><Text style={T.body}>{m[1]}</Text></View>))}</Card> : null}
+        {v.stalled.length ? <Card><Label>Held steady</Label>{v.stalled.map((m, i) => (
+          <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 }}><Text style={[T.body, { fontWeight: "700" }]}>{m[0]}</Text><Text style={T.body}>{m[1]}</Text></View>))}</Card> : null}
+        {v.first ? <Card><Text style={T.small}>First full cycle logged, from the next one on, this review compares against it.</Text></Card> : null}
+        <View style={{ paddingHorizontal: 16 }}><Button testID="review-close" title="Done" onPress={close} /></View>
+      </ScrollView>);
+  }
+  if (reduce === null) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+  const sl = slides[idx];
+  const last = idx === slides.length - 1;
+  return (
+    <View testID="review-wrapped" style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }}>
+      <View style={{ flexDirection: "row", gap: 4, paddingHorizontal: 12 }}>
+        {slides.map((_, i) => <View key={i} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: i <= idx ? C.text : C.line }} />)}
+      </View>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingTop: 6 }}>
+        <Text style={T.label}>Element 26 · Wrapped</Text>
+        <Pressable testID="review-x" onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close"
+          style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Text style={[T.h2, { color: C.dim }]}>✕</Text></Pressable>
+      </View>
+      {heldLine}
+      <View style={{ flex: 1, justifyContent: "center" }}>
+        {/* tap halves, as the web: left goes back, right goes on; not over the last slide's button */}
+        {!last && !sl.questions ? <View style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, flexDirection: "row", zIndex: 1 }}>
+          <Pressable testID="review-prev" style={{ flex: 1 }} onPress={() => setIdx((i) => Math.max(0, i - 1))} accessibilityRole="button" accessibilityLabel="Previous" />
+          <Pressable testID="review-next" style={{ flex: 1 }} onPress={() => setIdx((i) => Math.min(slides.length - 1, i + 1))} accessibilityRole="button" accessibilityLabel="Next" />
+        </View> : null}
+        <View testID={`slide-${sl.key}`} pointerEvents={!last && !sl.questions ? "none" : "auto"}>
+          <SlideView key={sl.key} sl={sl} rec={rec} onDone={close} onFocus={setTyping}
+            onPlan={(v) => { app.noteReview({ plan: v }); }} onNote={(v) => { app.noteReview({ note: v }); }} />
+        </View>
+      </View>
+      {sl.questions ? <View style={{ flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 16 }}>
+        <Button kind="quiet" title="Back" onPress={() => setIdx((i) => Math.max(0, i - 1))} />
+        <Button testID="review-next" kind="quiet" title="Next" onPress={() => setIdx((i) => Math.min(slides.length - 1, i + 1))} />
+      </View> : null}
+    </View>
+  );
+}
+/* the web's reviewNote() key: the day the current cycle started */
+const reviewKey = (st: Any): string => todayStr(new Date(st.cycleStart || Date.now()));

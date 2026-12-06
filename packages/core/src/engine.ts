@@ -67,6 +67,33 @@ export interface Engine {
      tests/specs/finishparity.mjs proves it leaves the state exactly as the web app does. */
   settleSession(session: Session): boolean;
   sessVolume(session: Session): number;
+  /* Starting a workout, as index.html startWorkout() builds S.active.entries: the plan's
+     slots for a day (alternatives chosen, waves and percentages resolved) and the rows made
+     from them, every prescription frozen (setReps, setLoads, setPcts, warmups, sideMode...). */
+  planSlotList(workoutId: string): Any[];
+  activeEntriesFor(slots: Any[], side: string): Any[];
+  /* the remembered bodyweight switch on those rows (bwOn, and the load it adds) */
+  applyRememberedBodyweight(entries: Any[]): void;
+  startSideFor(workoutId: string): string;
+  /* The one line the web's finish celebration puts under the score ({kind, title, sub}),
+     or null when the session produced nothing worth a headline. */
+  sessionHeadline(session: Session, quality: Any): { kind: string; title: string; sub: string } | null;
+  /* the colour the web gives a score (0..1): its ramp of the three verdict colours */
+  gradeColor(pct: number): string;
+  /* A held end-of-cycle review (S.reviewPending) whose rest day has now come: clears the
+     flag and returns true. The web then shows S.lastReview; the phone shows its own. */
+  releaseHeldCycleReview(): boolean;
+  /* Write a load into the plan (index.html applyProgression). A load more than 2.5x what is
+     on record is not written: askConfirm is asked, and on yes it is written with force. */
+  applyProgression(name: string, to: number | string, why: string | null, reason: Any, opts?: Any): boolean;
+  /* The words the web's end-of-cycle review uses for its figures. */
+  fmtLoad(v: number | null): string;
+  fmtDateShort(d: Any): string;
+  fmtHours(h: number): string;
+  hurtDays(h: Any): string;
+  hurtAreaName(where: string): string;
+  aiTrim(s: string, n?: number): string;
+  tracksWeight(): boolean;
 }
 export const ENGINE_ROOTS: readonly string[] = ROOTS;
 export function createEngine(host: EngineHost = {}): Engine { return create(host); }
