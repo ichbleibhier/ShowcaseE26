@@ -210,5 +210,21 @@ window.E26_REVIEWS = [
   ],
   recommend:"A",
   recommendation:"<b>A</b>. It's what you asked for in review 8, and nothing is lost behind the button."
+},
+{
+  id:"R14", num:"14", area:"Glass", kind:"visual", beginner:"low",
+  title:"Pick the glass look",
+  what:"You asked to see many versions of the glass so you can pick. These are <b>12 looks</b> from the live engine, each on the same three shapes over the same word. Card <b>0</b> is the <b>original pre-rendered X</b> from Today, the quality to match.",
+  problem:"<b>Open 'Try them live' to drag and spin every one</b>. The picture is from a software renderer, and a phone draws them sharper and smoother.<br>Closest to the X: <b>10 Black glass</b> and <b>11 Grey smoke</b>. Brightest: <b>3 Clear crystal</b> and <b>5 Liquid chrome</b>. Most colourful: <b>4 Prism</b>, <b>6 Pearl</b> and <b>12 Noir, neon rim</b>.<br>You can also mix them (for example 'the shine of 5 with the colour of 9'). Write the number, or the mix, in the box.",
+  shots:[{label:"All looks", src:"shots/R14-looks.webp", caption:"0 = original X · 1 = the app now · 2-12 = alternatives", wide:true}],
+  links:[{label:"Try them live (drag the shapes)", href:"../design/shapes/looks.html"}],
+  options:[
+    {key:"1", title:"1 Studio (as now)", desc:"", pros:[], cons:[]},
+    {key:"10", title:"10 Black glass (X match)", desc:"", pros:[], cons:[]},
+    {key:"11", title:"11 Grey smoke", desc:"", pros:[], cons:[]},
+    {key:"other", title:"Another number, or a mix", desc:"Write it in the box: 2 Smoked obsidian, 3 Clear crystal, 4 Prism, 5 Liquid chrome, 6 Iridescent pearl, 7 Frosted, 8 Warm amber, 9 Ice blue, 12 Noir neon rim.", pros:[], cons:[]}
+  ],
+  recommend:"10",
+  recommendation:"<b>10</b> is the closest to the X you liked: black, glossy, with white window reflections and a rainbow edge. The chosen look goes on every live shape in the app."
 }
 ];

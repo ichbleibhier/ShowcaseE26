@@ -196,7 +196,9 @@ r = await p.evaluate(()=>{
   weights[date] = {...today, w:192};
   render();
   const changed = counts();
-  const links = [...document.querySelectorAll('[data-body-fact]')];
+  /* the full facts list ("Body facts"). Since R08 the summary's "Things to know" rows sit
+     above the tiles on purpose and are held by bodysummary.mjs; this is the list under them. */
+  const links = [...document.querySelectorAll('.nb-facts[aria-label="Body facts"] [data-body-fact]')];
   const order = !!(document.querySelector('.nb-tiles').compareDocumentPosition(links[0]) &
     Node.DOCUMENT_POSITION_FOLLOWING);
   links[0].click();

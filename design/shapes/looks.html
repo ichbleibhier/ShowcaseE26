@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Element 26 — glass looks (pick one)</title>
+<link rel="stylesheet" href="../directions/common.css">
+<style>
+/* THE LOOK PICKER. The same three shapes, over the same word, in every glass look the engine
+   can draw. The original pre-rendered X is at the top as the bar to clear. Drag any shape. */
+body{padding:0 0 60px}
+.intro{padding:22px 20px 4px;color:var(--ink2);font-size:15px;line-height:1.45;max-width:760px}
+.intro b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;padding:14px}
+.card{position:relative;height:340px;border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden;background:#0a0a0a}
+.card canvas,.card video{position:absolute;inset:0;width:100%;height:100%}
+.card canvas{touch-action:pan-y}
+.card video{object-fit:cover;object-position:60% 40%}
+.tag{position:absolute;left:14px;top:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.tag b{font:700 13px var(--font,system-ui);color:#fff;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.14)}
+.tag span{font:600 12px var(--font,system-ui);color:#0a0a0a;background:#E9E6E1;padding:5px 9px;border-radius:12px}
+.ref .tag span{background:conic-gradient(from 200deg,#ff9a8b,#ffd36e,#9df0c0,#8ec5ff,#c6a7ff,#ff9a8b)}
+</style>
+</head>
+<body>
+<p class="intro"><b>Pick a glass look.</b> Each card is the live engine with a different material and lighting,
+on the same three shapes over the same word. Drag any shape to turn it. The first card is the
+<b>original pre-rendered X</b> from Today, the quality to match. Tell me the number you like best,
+or mix them ("the shine of 4 with the colour of 9").</p>
+<div class="grid" id="grid">
+  <div class="card ref"><video src="../../assets/hero-video/hero-today-push-a.mp4" autoplay muted loop playsinline></video>
+    <div class="tag"><span>0</span><b>Original X (pre-rendered, reference)</b></div></div>
+</div>
+<script src="../../glass/glass3d.js"></script>
+<script>
+const grid = document.getElementById('grid');
+const looks = Object.entries(Glass3D.LOOKS);
+document.fonts.load('700 120px "Instrument Sans"').then(()=> looks.forEach(([key, L], i)=>{
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML = `<canvas role="img" aria-label="${L.name}"></canvas><div class="tag"><span>${i + 1}</span><b>${L.name}</b></div>`;
+  grid.append(c);
+  const w = c.clientWidth;
+  Glass3D.create(c.querySelector('canvas'), {
+    look: key,
+    bg(ctx){
+      ctx.fillStyle = '#E9E6E1'; ctx.font = '700 120px "Instrument Sans"';
+      if('letterSpacing' in ctx) ctx.letterSpacing = '-9px';
+      ctx.fillText('push', 14, 150); ctx.fillText('a.', 14, 250);
+    },
+    shapes: [
+      {type:'jack', x: w * .62, y: 150, size: 250, tiltX:.32, tiltY:-.38, tiltZ:.78, idle:[.03,.16,0]},
+      {type:'capsule', x: w * .2, y: 285, size: 150, tiltX:.2, tiltY:.5, idle:[0,.2,.1]},
+      {type:'links', x: w * .82, y: 280, size: 150, tiltX:.9, tiltY:.3, idle:[.1,.22,0]}
+    ]
+  });
+}));
+</script>
+</body>
+</html>

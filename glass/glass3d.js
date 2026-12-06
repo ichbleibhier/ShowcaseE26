@@ -28,6 +28,12 @@ uniform mat3 uM[3];   // world -> object rotation
 uniform vec4 uW[3];   // wobble amplitude, wobble phase, squash, unused
 uniform float uPx;    // device px per css px
 uniform float uTr;    // 1: transparent canvas, paint only the glass
+/* THE LOOK (design/shapes/looks.html lets the owner pick one). The defaults are the app's
+   current glass exactly; LOOKS below holds the alternatives. */
+uniform vec4 uA;      // studio brightness, key-light gain, glazing bars (0..1), dispersion spread
+uniform vec4 uB;      // rainbow-rim gain, fresnel base, reflection gain, studio seen through the glass
+uniform vec4 uD;      // hot-spot gain, top-band gain, tint by thickness, frost
+uniform vec3 uK;      // the tint colour
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}
 float tor(vec3 p,float R,float r){return length(vec2(length(p.xy)-R,p.z))-r;}
@@ -68,13 +74,13 @@ vec3 nrm(vec3 p){vec2 e=vec2(.0012,0.);return normalize(vec3(shape(p+e.xyy)-shap
 float rect(vec3 d,vec3 c,vec3 u,vec3 v,vec2 s,float soft){vec3 n=normalize(c);float k=dot(d,n);if(k<=0.)return 0.;vec3 q=d/k-n;
   vec2 uv=vec2(dot(q,u),dot(q,v));vec2 a=abs(uv)-s;return (1.-smoothstep(0.,soft,max(a.x,a.y)))*k;}
 vec3 env(vec3 d){
-  vec3 c=mix(vec3(.05),vec3(.30,.30,.32),smoothstep(-.35,1.,d.y));                                  // a grey studio, as in the X's render
+  vec3 c=mix(vec3(.05),vec3(.30,.30,.32),smoothstep(-.35,1.,d.y))*uA.x;                                  // a grey studio, as in the X's render
   c+=vec3(.5)*smoothstep(.1,0.,abs(d.y-.05))*smoothstep(-.2,.6,-d.z);                                // a horizon line behind
   float key=rect(d,vec3(-.5,.7,.7),vec3(.8,.6,0.),vec3(0.,0.,1.),vec2(.55,.7),.12);                  // big key: a window, top-left
   { vec3 n=normalize(vec3(-.5,.7,.7)); float k=max(dot(d,n),1e-3); vec3 q=d/k-n;
     vec2 g=abs(fract(vec2(dot(q,vec3(.8,.6,0.)),q.z)*2.2)-.5);                                       // its glazing bars
-    key*=1.-.75*(1.-smoothstep(.0,.04,min(g.x,g.y))); }
-  c+=vec3(1.)*key*3.2;
+    key*=1.-.75*uA.z*(1.-smoothstep(.0,.04,min(g.x,g.y))); }
+  c+=vec3(1.)*key*uA.y;
   c+=vec3(.95,.97,1.)*rect(d,vec3(-.95,.05,.3),vec3(0.,1.,0.),vec3(0.,0.,1.),vec2(1.2,.06),.05)*2.; // tall strip, left
   c+=vec3(.92,.96,1.)*rect(d,vec3(.95,.1,.35),vec3(0.,1.,0.),vec3(0.,0.,1.),vec2(1.2,.05),.05)*1.7; // tall strip, right
   c+=vec3(1.,.93,.85)*rect(d,vec3(-.2,-.25,1.),vec3(1.,0.,0.),vec3(0.,1.,0.),vec2(.25,.05),.05)*1.;  // small front bar
@@ -103,8 +109,8 @@ void main(){
     vec3 p=ro+rd*(hit?t:mt), n=nrm(p);
     vec3 MT=vec3(0.); // world-space versions for the background offset
     float cosi=clamp(dot(-rd,n),0.,1.);
-    float fr=.07+.93*pow(1.-cosi,4.);
-    vec3 rfl=env(reflect(rd,n)*M)*1.35;            // reflections in world (studio) space
+    float fr=uB.y+(1.-uB.y)*pow(1.-cosi,4.);
+    vec3 rfl=env(reflect(rd,n)*M)*uB.z;            // reflections in world (studio) space
     // into the glass, through it, out again
     vec3 ri=refract(rd,n,1./1.5);
     vec3 q=p-n*.004; float th=0.;
@@ -113,26 +119,45 @@ void main(){
     vec3 trans=vec3(0.);
     // dispersion: each colour leaves at its own angle
     for(int ch=0;ch<3;ch++){
-      float ior=1.5-.07+.07*float(ch);     // red bends least, blue most
+      float ior=1.5-uA.w+uA.w*float(ch);     // red bends least, blue most
       vec3 ro2=refract(ri,ne,ior);
       vec3 b;
       if(dot(ro2,ro2)<.01){ b=env(reflect(ri,ne)*M)*.85; }   // trapped inside: only the studio, never a far-off scrap of page
       else{
         vec3 w=ro2*M; // to world
         vec2 off=clamp(w.xy*vec2(1.,-1.)*S*(.5+th*.45),-S*.8,S*.8);
-        b=bg(frag+off)*.92+env(w)*.8;
+        vec3 seen=bg(frag+off);
+        if(uD.w>0.){ seen=mix(seen,(bg(frag+off+vec2(S*.06,0.))+bg(frag+off-vec2(S*.06,0.))+bg(frag+off+vec2(0.,S*.06))+bg(frag+off-vec2(0.,S*.06)))*.25,uD.w)+vec3(.12)*uD.w; } // frosted
+        b=seen*.92+env(w)*uB.w;
       }
       trans[ch]=b[ch];
     }
-    trans*=mix(vec3(1.),vec3(.86,.92,1.),clamp(th*.6,0.,1.));   // a cool tint where it's thick
+    trans*=mix(vec3(1.),uK,clamp(th*uD.z,0.,1.));   // a tint where it's thick
     vec3 g=mix(trans,rfl,fr);
-    g+=film(fr*1.6+p.y*.25+uT*.03)*pow(1.-cosi,2.)*.8;          // the rainbow rim
-    g+=vec3(1.)*pow(max(dot(reflect(rd,n)*M,normalize(vec3(-.4,.7,.6))),0.),120.)*1.6; // hot spot
-    g+=vec3(.9,.93,1.)*smoothstep(.55,.95,dot(reflect(rd,n)*M,normalize(vec3(-.3,.9,.3))))*.35; // broad top band
+    g+=film(fr*1.6+p.y*.25+uT*.03)*pow(1.-cosi,2.)*uB.x;          // the rainbow rim
+    g+=vec3(1.)*pow(max(dot(reflect(rd,n)*M,normalize(vec3(-.4,.7,.6))),0.),120.)*uD.x; // hot spot
+    g+=vec3(.9,.93,1.)*smoothstep(.55,.95,dot(reflect(rd,n)*M,normalize(vec3(-.3,.9,.3))))*uD.y; // broad top band
     col=mix(col,g,a); al=max(al,a);
   }
   gl_FragColor=vec4(col,al);   // premultiplied: in transparent mode col already carries a
 }`;
+/* The looks. "studio" is the app's glass today (D-017 relight); the rest are candidates.
+   a: studio, key, bars, dispersion · b: rim, fresnel, reflection, studio-through · d: hot spot,
+   top band, tint depth, frost · k: tint colour */
+const LOOKS = {
+  studio:    {name:'Studio (current)',        a:[1, 3.2, 1, .07],   b:[.8, .07, 1.35, .8],  d:[1.6, .35, .6, 0],   k:[.86, .92, 1]},
+  obsidian:  {name:'Smoked obsidian',         a:[.6, 4.2, 1, .08],  b:[.9, .1, 1.6, .35],   d:[2.2, .45, 1.4, 0],  k:[.42, .44, .5]},
+  crystal:   {name:'Clear crystal',           a:[1.3, 2.6, 0, .05], b:[.45, .04, 1.1, 1.0], d:[1.4, .25, .3, 0],   k:[.97, .99, 1]},
+  prism:     {name:'Prism (big rainbow split)', a:[1, 3, 1, .16],  b:[1.1, .06, 1.3, .8],  d:[1.6, .3, .5, 0],    k:[.9, .94, 1]},
+  chrome:    {name:'Liquid chrome',           a:[1.2, 4, 1, .05],   b:[.5, .55, 1.7, .5],   d:[2.4, .6, .8, 0],    k:[.8, .82, .88]},
+  pearl:     {name:'Iridescent pearl',        a:[1.1, 2.8, 0, .1],  b:[2.2, .12, 1.2, .9],  d:[1.2, .4, .5, 0],    k:[1, .95, .98]},
+  frost:     {name:'Frosted glass',           a:[1.2, 2.4, 0, .04], b:[.5, .08, 1, 1.1],    d:[.8, .3, .4, .85],   k:[.95, .97, 1]},
+  amber:     {name:'Warm amber',              a:[1, 3, 1, .07],     b:[.7, .07, 1.3, .8],   d:[1.6, .35, 1.1, 0],  k:[1, .78, .5]},
+  ice:       {name:'Ice blue',                a:[1.1, 3, 1, .09],   b:[.9, .07, 1.3, .85],  d:[1.8, .4, 1.1, 0],   k:[.62, .82, 1]},
+  xmatch:    {name:'Black glass (X match)',   a:[.45, 4.6, 1, .1],  b:[1.0, .12, 1.9, .12], d:[2.6, .65, 2.6, 0],  k:[.14, .14, .17]},
+  smoke:     {name:'Grey smoke (between 1 and 11)', a:[.7, 4, 1, .09], b:[.9, .1, 1.6, .4], d:[2, .5, 1.8, 0], k:[.4, .41, .45]},
+  noir:      {name:'Noir, neon rim',          a:[.35, 2.2, 0, .12], b:[2.6, .05, 1.1, .2],  d:[1.2, .15, 1.8, 0],  k:[.3, .3, .36]}
+};
 const TYPES = {jack:0, star:1, torus:2, rbox:3, capsule:4, links:5, blob:6};
 /* quaternion helpers */
 const qmul = (a,b)=> [a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1], a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0], a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3], a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
@@ -157,7 +182,8 @@ function create(canvas, opts){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n=> gl.getUniformLocation(pr, n);
-  const u = {res:U('uRes'), t:U('uT'), bg:U('uBg'), n:U('uN'), c:U('uC'), m:U('uM'), w:U('uW'), px:U('uPx'), tr:U('uTr')};
+  const u = {res:U('uRes'), t:U('uT'), bg:U('uBg'), n:U('uN'), c:U('uC'), m:U('uM'), w:U('uW'), px:U('uPx'), tr:U('uTr'), a:U('uA'), b:U('uB'), d:U('uD'), k:U('uK')};
+  let look = LOOKS[opts.look] || (typeof opts.look === 'object' && opts.look) || LOOKS.studio;
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -259,6 +285,7 @@ function create(canvas, opts){
     if(draw){
       gl.uniform1f(u.tr, tr ? 1 : 0); gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.t, (now - t0) / 1000); gl.uniform1f(u.px, px);
       gl.uniform1i(u.n, shapes.length);
+      gl.uniform4fv(u.a, look.a); gl.uniform4fv(u.b, look.b); gl.uniform4fv(u.d, look.d); gl.uniform3fv(u.k, look.k);
       const C = new Float32Array(12), M = new Float32Array(27), W = new Float32Array(12);
       shapes.forEach((s, i)=>{ C.set([s.x, s.y, s.size, s.type], i*4); M.set(qmat(s.q), i*9); W.set([s.wob * .045, s.wph, 0, 0], i*4); });
       gl.uniform4fv(u.c, C); gl.uniformMatrix3fv(u.m, false, M); gl.uniform4fv(u.w, W);
@@ -278,6 +305,7 @@ function create(canvas, opts){
   if(reduce) frame(performance.now(), true); else raf = requestAnimationFrame(frame);
   return {
     setShapes, redrawBackground(){ drawBg(); frame(performance.now(), true); },
+    setLook(l){ look = LOOKS[l] || (typeof l === 'object' && l) || LOOKS.studio; frame(performance.now(), true); },
     destroy(){ cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis);
       target.removeEventListener('pointerdown', down); target.removeEventListener('pointermove', move); target.removeEventListener('pointerup', up); target.removeEventListener('pointercancel', up);
       const lose = gl.getExtension('WEBGL_lose_context'); if(lose) lose.loseContext(); },
@@ -286,5 +314,5 @@ function create(canvas, opts){
     get load(){ return {px, skip, calm, avg: Math.round(avg)}; }
   };
 }
-window.Glass3D = {create, TYPES: Object.keys(TYPES)};
+window.Glass3D = {create, TYPES: Object.keys(TYPES), LOOKS};
 })();
