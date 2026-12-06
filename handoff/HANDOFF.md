@@ -105,8 +105,12 @@ git fetch origin main
 git checkout -b announce-only origin/main
 git am handoff/announce-only/*.patch   # run from a checkout that has the handoff folder; copy it first
 ```
-The move deadline `MOVE_BY` is **"2026-12-14"** — chosen by the previous agent, **not confirmed by
-the owner**. Confirm it with them (it is shown to every user).
+The move deadline `MOVE_BY` is **"2026-12-14"** — **confirmed by the owner** (6 Dec 2026).
+
+Update 6 Dec: the 3 failures below are fixed in a 6th commit (patch 0006): the release had
+*replaced* the NEWS list instead of prepending (news needs ≥9 sections; licence matched text in an
+old NEWS entry), and navresearch got the dev branch's wait-for-intro fix. The 5 named specs pass;
+a full-suite run on the release branch was started — check its result before pushing.
 
 Last full-suite run on that branch (it was partly before patch 5): **3 of 350 failed**:
 * `licence` — "what is the app's own is separated from it" [false]. Probably the new
