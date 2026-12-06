@@ -1,0 +1,56 @@
+/* EVERY SCREEN AND STATE, AND HOW FAR EACH HAS GOT. Honest by construction: "inspected"
+   means somebody looked at it running, "verified" means it was re-tested and re-looked-at
+   after a change, "approved" is only ever set from the owner's answers. "a11y" is
+   automated measurement (walk.mjs: targets, contrast, labels, type) unless it says
+   otherwise — no screen-reader session has been run yet. */
+window.E26_TRACKER = {
+  "updated": "2026-12-06",
+  "issues": {"found": 22, "fixed": 13, "criticalOpen": 0},
+  "screens": [
+    {"group":"First run","name":"Intro animation","inspected":"yes","visual":"none found","technical":"blocked a spec's tap (test fixed)","usability":"—","changed":"no","verified":"—","a11y":"partial","approved":"—","remaining":"Reduced-motion path not re-checked this pass"},
+    {"group":"First run","name":"Create account (hello.)","inspected":"yes","visual":"none","technical":"—","usability":"good: one field, explains no password","changed":"no","verified":"—","a11y":"partial","approved":"—","remaining":""},
+    {"group":"First run","name":"Units question","inspected":"partial","visual":"—","technical":"—","usability":"unit is relabel-only later (R05)","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Screenshot not yet taken"},
+    {"group":"First run","name":"Plan import / build","inspected":"partial","visual":"—","technical":"needs network (plan reader)","usability":"assumes you have a plan PDF","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Beginner path to 'build a plan' should be more prominent"},
+    {"group":"Today","name":"Today (training day)","inspected":"yes","visual":"hero word under glass (R06); duration said twice","technical":"—","usability":"cycle pills unlabeled","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":"R06; cycle strip labels"},
+    {"group":"Today","name":"Today (rest day)","inspected":"partial","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Not photographed this pass"},
+    {"group":"Today","name":"Today (empty account)","inspected":"yes","visual":"none","technical":"—","usability":"clear","changed":"no","verified":"—","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Workout","name":"Preflight (gym, soreness, sleep)","inspected":"partial","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Not photographed this pass"},
+    {"group":"Workout","name":"Live session","inspected":"yes","visual":"icon-only tools","technical":"—","usability":"'rpe 7 target' jargon; '105×11@7.5' shorthand","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":"Shorthand line for beginners (open)"},
+    {"group":"Workout","name":"Rest timer overlay","inspected":"partial","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Not photographed this pass"},
+    {"group":"Workout","name":"Finish & session summary","inspected":"partial","visual":"—","technical":"volume ignored L/R sets (fixed)","usability":"—","changed":"yes","verified":"partial","a11y":"—","approved":"—","remaining":"Summary screen not photographed"},
+    {"group":"Workout","name":"'What went wrong?' set prompt","inspected":"no","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Not inspected"},
+    {"group":"Workout","name":"Gym mode (one exercise at a time)","inspected":"partial","visual":"—","technical":"day name not escaped (fixed)","usability":"—","changed":"yes","verified":"partial","a11y":"—","approved":"—","remaining":"Not photographed"},
+    {"group":"History","name":"Sessions list","inspected":"yes","visual":"caption under glass","technical":"volume ignored L/R sets (fixed)","usability":"good","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"History","name":"Records (record book)","inspected":"partial","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Needs its own visual review"},
+    {"group":"History","name":"Session editor","inspected":"no","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Not inspected"},
+    {"group":"History","name":"Report / print / Word","inspected":"partial","visual":"—","technical":"volume ignored L/R sets (fixed)","usability":"—","changed":"yes","verified":"partial","a11y":"—","approved":"—","remaining":""},
+    {"group":"Body","name":"Body (with data)","inspected":"yes","visual":"7,900px long; dense prose","technical":"—","usability":"verdict wording vs colour","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":"R08 structure"},
+    {"group":"Body","name":"Body (empty)","inspected":"yes","visual":"none","technical":"—","usability":"clear","changed":"no","verified":"—","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Plan","name":"Plan overview","inspected":"yes","visual":"red 'Session' label","technical":"—","usability":"label unclear","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Plan","name":"Plan builder","inspected":"no","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Not inspected"},
+    {"group":"Plan","name":"What changed (plan history)","inspected":"no","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Not inspected"},
+    {"group":"Research","name":"Research (offline)","inspected":"yes","visual":"none","technical":"handles no network well","usability":"good error with retry","changed":"no","verified":"—","a11y":"partial","approved":"—","remaining":"Online state not inspected (needs the research service)"},
+    {"group":"Settings","name":"Settings hub","inspected":"yes","visual":"repeated icons","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"How training is run","inspected":"yes","visual":"two header styles","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"The workout screen","inspected":"yes","visual":"two header styles","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Rest timer","inspected":"yes","visual":"disabled button as status","technical":"—","usability":"'2:30' unexplained","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Your plan","inspected":"yes","visual":"two header styles","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Volume targets","inspected":"yes","visual":"two header styles","technical":"—","usability":"dense for beginners","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"In the gym (units)","inspected":"yes","visual":"—","technical":"unit switch relabels data, copy said converts","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":"R05"},
+    {"group":"Settings","name":"Sleep and mornings","inspected":"yes","visual":"two header styles","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Reminders","inspected":"yes","visual":"two header styles","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Where you train","inspected":"yes","visual":"small plate chips","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Your account","inspected":"yes","visual":"two header styles","technical":"—","usability":"good","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Share with a coach","inspected":"yes","visual":"two header styles","technical":"—","usability":"good","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Your data","inspected":"yes","visual":"two header styles","technical":"—","usability":"good","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Help","inspected":"yes","visual":"two header styles","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Licensing","inspected":"yes","visual":"two header styles","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Settings","name":"Plan patches (advanced)","inspected":"no","visual":"—","technical":"—","usability":"—","changed":"yes","verified":"partial","a11y":"—","approved":"—","remaining":"Header changed with the others; page not photographed"},
+    {"group":"Settings","name":"Storage (advanced)","inspected":"no","visual":"—","technical":"—","usability":"—","changed":"yes","verified":"partial","a11y":"—","approved":"—","remaining":"Header changed with the others; page not photographed"},
+    {"group":"Everywhere","name":"Glossary sheets (term explanations)","inspected":"partial","visual":"—","technical":"—","usability":"good pattern","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":""},
+    {"group":"Everywhere","name":"Confirm dialogs & toasts","inspected":"partial","visual":"—","technical":"—","usability":"—","changed":"yes","verified":"yes","a11y":"—","approved":"—","remaining":"New units dialog photographed for R05"},
+    {"group":"Everywhere","name":"Tab bar","inspected":"yes","visual":"10px labels match iOS","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"partial","approved":"—","remaining":""},
+    {"group":"Everywhere","name":"Small phone (375) and tablet/desktop layouts","inspected":"no","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Next pass; use Live app tab to preview"},
+    {"group":"Everywhere","name":"200% text size","inspected":"no","visual":"—","technical":"—","usability":"—","changed":"no","verified":"—","a11y":"—","approved":"—","remaining":"Next pass"}
+  ]
+};

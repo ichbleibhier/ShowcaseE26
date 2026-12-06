@@ -1,0 +1,133 @@
+/* THE REVIEW QUEUE. One entry per decision, in the order they are best taken.
+   kind: "implemented" (built, needs an OK), "question" (owner's call between options),
+   "concept" (direction for work not built yet). Pictures are real captures of the app
+   at 393x852 with the same 74-session fixture on both sides of every comparison, unless
+   a caption says otherwise. */
+window.E26_REVIEWS = [
+{
+  id:"R01", num:"01", area:"Settings", kind:"implemented", beginner:"medium",
+  title:"One way back on every Settings page",
+  what:"The header at the top of each Settings page — the title and the way back.",
+  problem:"Settings had two different designs for the same job. The main Settings page and Rest timer had a small <b>‹</b> beside a lowercase title. Every other page had a big bold title and a separate grey <b>“‹ Settings”</b> pill under it. Switching between them felt like two different apps. Several tiles also shared the same icon (three bar-charts, three discs), so the icons didn't help you find anything.",
+  shots:[
+    {label:"Before", src:"shots/R01-before-hub.webp", caption:"Settings — repeated icons"},
+    {label:"After", src:"shots/R01-after-hub.webp", caption:"Settings — one icon per meaning"},
+    {label:"Before", src:"shots/R01-before-page.webp", caption:"A settings page — big title + pill"},
+    {label:"After", src:"shots/R01-after-page.webp", caption:"Same page — same header as everywhere else"}
+  ],
+  recommendation:"Approve. This is what iOS does (back chevron before the title), it matches the rest of Element 26, and nothing was removed."
+},
+{
+  id:"R02", num:"02", area:"Workout", kind:"implemented", beginner:"high",
+  title:"Name the workout tools, and explain the effort target",
+  what:"The row of small buttons near the top of a live workout, and the chip that said “rpe 7 target”.",
+  problem:"The four buttons were just icons (a target, a clock, a pin, a microphone). Their names only appeared as desktop hover tooltips, which never show on a phone — so a new user had to tap each one to find out. “rpe 7 target” is gym jargon with no explanation on the screen people see first.",
+  shots:[
+    {label:"Before", src:"shots/R02-before.webp", caption:"Unlabelled icons; “rpe 7 target”"},
+    {label:"After", src:"shots/R02-after.webp", caption:"Gym mode · Less time · Other gym · Voice; “aim RPE 7” — tap it for what RPE means"}
+  ],
+  recommendation:"Approve. It costs 12px of height and removes the guesswork. Experienced lifters lose nothing — the buttons are in the same place and are now bigger targets."
+},
+{
+  id:"R03", num:"03", area:"Body", kind:"implemented", beginner:"high",
+  title:"Make the Body headline agree with its colour",
+  what:"The one-line verdict at the top of the Body tab.",
+  problem:"It said <b>“Doing fine”</b> next to an <b>amber</b> (caution) dot. People read colour faster than words, so the screen said two things at once. Amber here actually means “a normal day — don't chase a personal best”.",
+  shots:[
+    {label:"Before", src:"shots/R03-before.webp", caption:"“Doing fine” + amber dot"},
+    {label:"After", src:"shots/R03-after.webp", caption:"“Train as normal” + amber dot"}
+  ],
+  options:[
+    {key:"A", title:"“Train as normal” (built)", desc:"Headlines become instructions: Ease off / Train as normal / Doing well.", pros:["Tells a beginner what to do","Matches the amber colour"], cons:["Green state still reads as a status, not an instruction"]},
+    {key:"B", title:"“Doing fine” with a green dot", desc:"Keep the old words, change the colour.", pros:["Feels more reassuring"], cons:["Hides that today is not a day to push hard"]},
+    {key:"C", title:"Instructions for all three", desc:"Ease off / Train as normal / Good day to push.", pros:["Fully consistent"], cons:["Loses the friendly “Doing well”"]}
+  ],
+  recommend:"A",
+  recommendation:"A now; C is a good follow-up if you like the instruction style."
+},
+{
+  id:"R04", num:"04", area:"Everywhere", kind:"implemented", beginner:"medium",
+  title:"Slightly larger explanatory text",
+  what:"The small grey sentences that explain settings, Body notes and plan notes.",
+  problem:"Most explanations were 13px — small for reading on a phone resting on a bench. The text-size system also had three almost identical sizes (13, 13 and 13.5px), which is the kind of drift that makes an app feel slightly “off”. They are 14px now. Headings, numbers and the tab bar are unchanged.",
+  shots:[
+    {label:"Before", src:"shots/R04-before.webp", caption:"In the gym — 13px explanations"},
+    {label:"After", src:"shots/R04-after.webp", caption:"Same page — 14px"}
+  ],
+  recommendation:"Approve. If anything now feels crowded, click on it in the picture and say so — I'll tighten that spot rather than shrink everything back."
+},
+{
+  id:"R05", num:"05", area:"Settings · In the gym", kind:"question", beginner:"low",
+  title:"What should switching pounds ↔ kilos do to your history?",
+  what:"The Pounds / Kilos switch, once you already have workouts logged.",
+  problem:"Your logged weights are stored as plain numbers with no unit. Switching does <b>not</b> convert them — a 100 lb set becomes “100 kg”. The page used to claim the opposite. I've made it honest: it now asks first and explains exactly what will happen (picture). The open question is whether it should <b>really convert</b>.",
+  shots:[
+    {label:"Now (built)", src:"shots/R05-after-dialog.webp", caption:"The question you now get before switching"}
+  ],
+  options:[
+    {key:"A", title:"Keep it as built: relabel, with a clear warning", pros:["Safe — never rewrites data","Right for someone who picked the wrong unit at setup"], cons:["Someone who really changes units sees wrong numbers"]},
+    {key:"B", title:"Convert properly", desc:"Each workout remembers the unit it was logged in; everything shows in your current unit.", pros:["Always correct","Needed for the iPhone app anyway"], cons:["Bigger change: touches stored data (with a backup and undo)","A day or two of careful work and testing"]},
+    {key:"C", title:"Offer both in the dialog", desc:"“My numbers were really kilos” vs “Convert my history”.", pros:["Covers both situations"], cons:["One more decision for the user"]}
+  ],
+  recommend:"B",
+  recommendation:"B, done carefully (automatic backup first, undo available). It's the correct behaviour and the native app will need it. A is a safe place to stay until then."
+},
+{
+  id:"R06", num:"06", area:"Today", kind:"question", beginner:"medium",
+  title:"The day's name is hidden behind the glass shape",
+  what:"The giant word on Today (“push a.”) and the 3D glass shape on top of it.",
+  problem:"The word is painted into the hero video, and the glass shape sits across it — so it reads “pu… a.”. It looks striking, but you can't read which day it is at a glance. Your brief says shapes should not obstruct text. Because the word is part of the artwork, the code can't move it — but the app already has a version that writes the word as live text (used for days without artwork).",
+  shots:[
+    {label:"A — now", src:"shots/R06-A-art.webp", caption:"Word baked into the art, crossed by the shape"},
+    {label:"B — live word (working, real app)", src:"shots/R06-B-live.webp", caption:"Same day, same session, using the app's live-text hero — note: no glass shape at all"}
+  ],
+  options:[
+    {key:"A", title:"Keep the artwork as it is", pros:["Most dramatic, editorial look"], cons:["Day name hard to read","Breaks the 'no text under glass' rule"]},
+    {key:"B", title:"Use the live-text hero for every day", pros:["Always readable","Works for any day name, any split","Smaller download"], cons:["Removes the glass shape from the Today hero entirely (see picture) — the screen loses its signature look"]},
+    {key:"C", title:"Re-render the artwork with the word clear of the shape", pros:["Keeps the look and fixes reading"], cons:["Needs the 3D render pipeline (tools/glass) — art work, not code"]}
+  ],
+  recommend:"C",
+  recommendation:"C. Captured side by side, B is readable but has no glass at all, which breaks the identity you asked me to keep — so I would not ship B on its own. Until the art is re-rendered, A is the lesser evil."
+},
+{
+  id:"R07", num:"07", area:"Speed", kind:"question", beginner:"low",
+  title:"Make the app open about a third faster?",
+  what:"How the app's file is published to phones.",
+  problem:"The app sends its full source code — including thousands of developer comments — to every phone. Measured: <b>1.48 MB</b> compressed download and <b>1.29 s</b> to be ready on a mid-range phone. A “minified” copy (comments and spacing removed automatically when publishing) measured <b>0.77 MB</b> and <b>0.89 s</b>. Your source files stay exactly as they are; only the published copy is compacted.",
+  options:[
+    {key:"A", title:"Yes — add a publish step", pros:["~31% faster start, ~0.7 MB less to download","No visible change"], cons:["Publishing becomes 'run build, then publish' instead of 'push the file'"]},
+    {key:"B", title:"Not now", pros:["Nothing about publishing changes"], cons:["Slower first open, especially on mobile data"]}
+  ],
+  recommend:"A",
+  recommendation:"A. It's the single largest speed gain available and it doesn't change how the app looks or works. I won't change how the site is published without your yes."
+},
+{
+  id:"R08", num:"08", area:"Body", kind:"concept", beginner:"high",
+  title:"Direction for the Body screen",
+  what:"The whole Body tab, which is the longest screen in the app (about nine phone-screens of scrolling).",
+  problem:"Body answers many questions at once — how tired each muscle is, weekly sets, strength trends, weak points, imbalances, weigh-ins — mostly as cards with long paragraphs. A beginner opening it sees a wall. Nothing here is wrong; it is simply too much at one level. This is the biggest remaining redesign, so I'd like your direction before building it.",
+  shots:[
+    {label:"Now", src:"shots/R08-now-0.webp", caption:"Top of Body"},
+    {label:"Now", src:"shots/R08-now-1.webp", caption:"One scroll down"},
+    {label:"Now", src:"shots/R08-now-2.webp", caption:"Two scrolls down"}
+  ],
+  options:[
+    {key:"A", title:"Summary first", desc:"The verdict, the muscle map and at most three 'things to know' cards; everything else behind 'See all details'.", pros:["Clear for beginners in one screen","Experts are one tap from everything"], cons:["Details are one tap further away"]},
+    {key:"B", title:"Sections with a switcher", desc:"Recovery · Volume · Strength · Body weight, like History's Sessions | Records.", pros:["Each part gets a focused screen","Easy to scan"], cons:["You have to know which section to look in"]},
+    {key:"C", title:"Keep the long page, shorten the writing", desc:"Same structure; every card trimmed to two sentences with 'More'.", pros:["Least disruptive"], cons:["Still long"]}
+  ],
+  recommend:"A",
+  recommendation:"A — it works for a first-week user and loses nothing for a data-focused one. I'd build it as a working prototype for you to compare against the current screen before replacing anything."
+},
+{
+  id:"R09", num:"09", area:"Plan", kind:"implemented", beginner:"medium",
+  title:"Plain label for 'too many sets in one day'",
+  what:"The red labelled rows under the plan's volume bars.",
+  problem:"A row read <b>“session — Chest gets 13 sets in one session on Push A, past 10.”</b> The red word “session” didn't say what was wrong. It now reads <b>“Packed day”</b>, and the sentence says why it matters.",
+  shots:[
+    {label:"Before", src:"shots/R09-before.webp", caption:"“session”"},
+    {label:"After", src:"shots/R09-after.webp", caption:"“Packed day”"}
+  ],
+  recommendation:"Approve."
+}
+];

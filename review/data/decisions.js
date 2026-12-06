@@ -1,0 +1,50 @@
+/* ELEMENT 26 — DESIGN DECISIONS AND PREFERENCES.
+
+   The project's memory of what the owner has approved, rejected and prefers, and why.
+   Read before proposing anything: a question already answered here is not asked again,
+   and a stated preference is applied to similar screens — with judgement, not blindly.
+
+   Kept as a .js file holding JSON so the review center can load it when opened straight
+   from disk (browsers refuse fetch() on file://). The object literal is valid JSON.
+
+   by: "owner" = the owner decided; "claude" = decided on the owner's behalf under the
+   standing instruction to fix obvious faults, open to reversal; "pending" = asked, no
+   answer yet. Owner answers arrive in review/feedback/feedback.json and are copied here. */
+window.E26_DECISIONS = {
+  "updated": "2026-12-06",
+  "preferences": {
+    "identity": [
+      {"rule": "Keep the liquid-glass identity: refracting 3D glass shapes over oversized lowercase type, prism rim on the one primary action, dark ground, cream ink.", "source": "owner brief, 2026-12-06", "by": "owner"},
+      {"rule": "Glass shapes must never cover words a person needs to read.", "source": "owner brief §5 ('shapes that obstruct text')", "by": "owner"},
+      {"rule": "Muscle codes styled like element symbols (Ch, LB, Ob…) are part of the brand (Element 26 = iron); always show them beside the full name.", "source": "observed in the design; kept", "by": "claude"}
+    ],
+    "language": [
+      {"rule": "Plain words first; jargon (RPE, e1RM, MEV) only with a one-tap explanation.", "source": "owner brief §7-8", "by": "owner"},
+      {"rule": "Status headlines are instructions where possible ('Ease off', 'Train as normal') so a beginner knows what to do without decoding a colour.", "source": "Body verdict fix, 2026-12-06", "by": "claude"}
+    ],
+    "layout": [
+      {"rule": "One way back on every secondary page: a chevron before the title in the header.", "source": "Settings header unification, 2026-12-06", "by": "claude"},
+      {"rule": "Touch targets at least 44px; grow the hit area invisibly rather than the drawing when the design is small on purpose.", "source": "Apple HIG / WCAG 2.5.8; existing C2 rule", "by": "claude"},
+      {"rule": "Running text never under 14px; 12-13px only for captions and labels.", "source": "type scale fix, 2026-12-06", "by": "claude"}
+    ],
+    "typography": [], "color": [], "animation": [], "navigation": []
+  },
+  "decisions": [
+    {"id": "D-001", "topic": "Session volume counts both sides of a one-limb pair", "by": "claude", "status": "done",
+     "why": "Paired sets contributed 0 lb; a calculation error, not a preference."},
+    {"id": "D-002", "topic": "Switching lb/kg with a log asks first and says it relabels, not converts", "by": "claude", "status": "done, owner review R05",
+     "why": "The page promised a conversion the app does not do. A true conversion is a product decision (R05)."},
+    {"id": "D-003", "topic": "Today: duration said once, not twice", "by": "claude", "status": "done"},
+    {"id": "D-004", "topic": "History hero caption hidden visually (screen readers keep it)", "by": "claude", "status": "done",
+     "why": "A front glass shape covered it and it duplicated the header's count."},
+    {"id": "D-005", "topic": "Body amber verdict reads 'Train as normal' instead of 'Doing fine'", "by": "claude", "status": "done, owner review R03"},
+    {"id": "D-006", "topic": "Workout tool row labelled; effort chip reads 'aim RPE 7' and explains on tap", "by": "claude", "status": "done, owner review R02"},
+    {"id": "D-007", "topic": "Settings pages share one header and one back control; one icon per tile", "by": "claude", "status": "done, owner review R01"},
+    {"id": "D-008", "topic": "Small body text 13 -> 14px", "by": "claude", "status": "done, owner review R04"},
+    {"id": "D-009", "topic": "Rest timer: no disabled 'Use automatic rest' button; plain explanation instead", "by": "claude", "status": "done"},
+    {"id": "D-010", "topic": "Plan: row label 'Session' -> 'Packed day'", "by": "claude", "status": "done"}
+  ],
+  "rejected": [],
+  "requested_changes": [],
+  "open_questions": ["R05 units", "R06 hero word under glass", "R07 faster loading", "R08 Body screen direction"]
+};
