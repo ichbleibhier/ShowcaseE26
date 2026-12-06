@@ -214,6 +214,82 @@ export interface Engine {
   /* Put back the S.planLog change stamped `at` (its .at): {ok, done, missing} or
      {ok:false, why:"gone"|"missing"}. Logs the revert. */
   planRevert(at: number): { ok: boolean; done?: number; missing?: number; why?: string };
+
+  /* ---- E0 family 4: Body (tests/specs/bodyparity.mjs) ----
+     Read-only, except that hurtLog()/trainPrefs create an empty S.hurts / S.prefs as the
+     web does. Pass the engine clock's own time to computeBodyAnalysisAt: its check-in,
+     niggle and week reads take "now" from the clock (setClock). Group keys are the web's
+     muscle keys (Object.keys(analysis.lm)). */
+  /* The Body tab's whole reading at `now` (ms), no draw cache: {now, win, lm, wk, prevWk,
+     fat, rec, grow, inj, vol, projected, midCycle, planDays, state, totals, modInfo, rwk,
+     cyc, weak}. The web's bodyAnalysis() is this at its draw time. */
+  computeBodyAnalysisAt(now: number): BodyAnalysis;
+  /* A muscle's landmark calibration (S.lmCal, off with prefs.lmNoCal): factors 1 when none. */
+  landmarkCalibration(group: string): {
+    mev: number; mav: number; mrv: number; blocks: number; w: number; off?: boolean; label?: string; note?: string };
+  /* How far to trust that muscle's landmarks: k "population" | "partial" | "personal". */
+  landmarkConfidence(group: string): { k: string; w: number; blocks: number; pct: number; label: string; note: string };
+  /* The verdict line at the top ({level, dot, title, line, advice, ...}); bodyStatusNow
+     also knows today was trained or is a rest (trained / resting, other advice). */
+  bodyStatus(A: BodyAnalysis): Any;
+  bodyStatusNow(A: BodyAnalysis): Any;
+  /* The four number tiles ({key, label, val, note?}) and the recovery/tiredness/load tiles
+     ({key, label, val, pct, color, note, sub?, term}). */
+  bodyTiles(A: BodyAnalysis): Array<{ key: string; label: string; val: string; note?: string }>;
+  bodyRecoveryTiles(A: BodyAnalysis): Any[];
+  /* The fact rows the tab can jump to, and the (at most three) things to know from them.
+     notices: the reminders' HTML on the web; pass "" (or a string with data-n="N"). */
+  bodyFactRows(A: BodyAnalysis): BodyFactRow[];
+  bodyKnowRows(rows: BodyFactRow[], notices?: string): BodyFactRow[];
+  /* The newest weigh-in in the user's unit, or null; every reading, newest first
+     ({d, w?, t?, measurements...}); the weekly-mean trend ({now, then, delta, pct, n}) or null. */
+  bodyWeightNow(): number | null;
+  bodyLogList(): Array<{ d: string; w?: number; [k: string]: Any }>;
+  weightTrend(): { now: number; then: number; delta: number; pct: number; n: number } | null;
+  /* The check-ins of the last n local days, newest first; the recovery modifier the
+     landmarks use ({mod, why[], days, window} or {thin:true, have, need}). */
+  checkinsOver(nDays: number): Any[];
+  recoveryModifier(): Any;
+  /* Today's readiness for one muscle (suggests dropping sets; changes no landmark). */
+  readinessToday(A: BodyAnalysis, group: string): Any;
+  /* Open niggles (not settled, mentioned in the last four weeks), newest first; the whole log. */
+  activeHurts(): Any[];
+  hurtLog(): Any[];
+  /* Which week of the plan the clock is in ({week, of, raw, cycle}) or null. */
+  planWeekNow(): { week: number; of: number | null; raw: number; cycle: number } | null;
+  unitWord(): "kg" | "lb";
+
+  /* ---- E0 family 5: share snapshot (tests/specs/shareparity.mjs) ----
+     Only the snapshot. Making, listing and revoking a link stay outside the engine. */
+  /* The share options in force (S.shareOpts, defaults filled): days and each extra. */
+  shareOpts(): ShareOpts;
+  /* What a coach link carries, built from the allowlist. opts override shareOpts();
+     displayName is used only when S.setup.name is empty (never an account id); analysis
+     is a computeBodyAnalysisAt result, a function returning one, or null (then read at
+     `at`). body/sleep/injuries/notes are present only when switched on. */
+  buildShareSnapshot(opts: Partial<ShareOpts> | null, at: number, displayName: string,
+    analysis?: BodyAnalysis | (() => BodyAnalysis) | null): ShareSnapshot;
+}
+export interface BodyAnalysis {
+  now: number;
+  win: Any; lm: Record<string, Any>; wk: Record<string, Any>; prevWk: Record<string, Any>;
+  fat: Record<string, number>; rec: Record<string, number>; grow: Record<string, Any>;
+  inj: Record<string, Any>; vol: Record<string, number>; projected: Record<string, number>;
+  midCycle: boolean; planDays: number; state: Record<string, Any>;
+  totals: { setsWk: number; setsPrev: number; fat: number; rec: number; inj: number; acwr: number | null };
+  modInfo: Any; rwk: Any; cyc: Any; weak: Any;
+}
+export interface BodyFactRow { label: string; section: string; value: string }
+export interface ShareOpts { days: number; body: boolean; sleep: boolean; injuries: boolean; notes: boolean }
+export interface ShareSnapshot {
+  v: 1; at: number; app: string; unit: string;
+  of: { body: boolean; sleep: boolean; injuries: boolean; notes: boolean };
+  who: { name: string; level: string | null; goal: string | null; weeks: number | null };
+  plan: Any; volume: Any; lifts: Any[]; records: Any[]; grades: Any[]; streak: Any; quality: Any;
+  body?: Array<{ d: string; w: number | null }>;
+  sleep?: Array<{ d: string; sleep: number | null; energy: number | null }>;
+  injuries?: Any[];
+  notes?: Array<{ at: number; ex: string | null; text: string }>;
 }
 export const ENGINE_ROOTS: readonly string[] = ROOTS;
 export function createEngine(host: EngineHost = {}, clock: EngineClock = {}): Engine { /* the generated JS infers plain strings where Engine names literal unions */ return create(host, clock) as unknown as Engine; }
