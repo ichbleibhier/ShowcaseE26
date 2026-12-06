@@ -1,0 +1,315 @@
+{
+ "_source": "index.html buildStepHTML, aiHeroHTML and the account units step. tests/specs/onboardparity.mjs checks these against the web.",
+ "questions": [
+  "goal",
+  "eat",
+  "age",
+  "days",
+  "minutes",
+  "gear",
+  "focus",
+  "you"
+ ],
+ "defaults": {
+  "goal": "muscle",
+  "days": 4,
+  "minutes": 60,
+  "gear": "full",
+  "level": null,
+  "eat": null,
+  "trainingWeeks": null,
+  "priority": [],
+  "protect": [],
+  "sex": null,
+  "bodyweight": null
+ },
+ "goals": [
+  {
+   "id": "muscle",
+   "name": "Build muscle",
+   "sub": "Get bigger. Moderate reps, plenty of volume."
+  },
+  {
+   "id": "strength",
+   "name": "Get stronger",
+   "sub": "Lift heavier. Lower reps, longer rests."
+  },
+  {
+   "id": "lean",
+   "name": "Lose fat, keep muscle",
+   "sub": "Keep the weights up while eating less. Same training, shorter rests."
+  },
+  {
+   "id": "health",
+   "name": "General health",
+   "sub": "Feel good, move well, stay strong. Nothing extreme."
+  }
+ ],
+ "eat": [
+  {
+   "id": "gain",
+   "name": "Gaining",
+   "sub": "Eating above maintenance to build. Some fat comes with it; the rate is what decides how much."
+  },
+  {
+   "id": "maintain",
+   "name": "Maintaining",
+   "sub": "Holding weight. Progress comes from training rather than from the scale."
+  },
+  {
+   "id": "lose",
+   "name": "Losing",
+   "sub": "Eating below maintenance. Protein and hard training are what keep the muscle on."
+  }
+ ],
+ "gear": [
+  {
+   "id": "full",
+   "name": "Full gym",
+   "sub": "Machines, cables, barbells, dumbbells"
+  },
+  {
+   "id": "home",
+   "name": "Home gym",
+   "sub": "Barbell, rack, plates, bench"
+  },
+  {
+   "id": "dumbbell",
+   "name": "Dumbbells only",
+   "sub": "Adjustable dumbbells and a bench"
+  },
+  {
+   "id": "bodyweight",
+   "name": "Bodyweight",
+   "sub": "No equipment, or a pull-up bar"
+  }
+ ],
+ "days": [
+  {
+   "n": 2,
+   "name": "2 days",
+   "sub": "Full Body · Two sessions, each covering everything. The least you can train and still make progress on every muscle."
+  },
+  {
+   "n": 3,
+   "name": "3 days",
+   "sub": "Full Body · Every muscle, every session. The most forgiving way to train: miss a day and nothing goes untrained for long."
+  },
+  {
+   "n": 4,
+   "name": "4 days",
+   "sub": "Upper / Lower · Two upper-body days, two lower. Enough room per session to train a muscle properly, twice a week each."
+  },
+  {
+   "n": 5,
+   "name": "5 days",
+   "sub": "Upper / Lower / Push / Pull / Legs · An upper and a lower day, then push, pull and legs. Everything twice a week, with room in each session."
+  },
+  {
+   "n": 6,
+   "name": "6 days",
+   "sub": "Push / Pull / Legs ×2 · The full six-day rotation, each muscle trained twice a cycle. The highest-volume option here, and the one that asks the most of your recovery."
+  }
+ ],
+ "minutes": [
+  {
+   "n": 30,
+   "name": "30 minutes",
+   "sub": "Tight. Expect paired movements and few long rests."
+  },
+  {
+   "n": 45,
+   "name": "45 minutes",
+   "sub": "Workable for anything up to five days a week."
+  },
+  {
+   "n": 60,
+   "name": "60 minutes",
+   "sub": "The usual answer, and the one most plans assume."
+  },
+  {
+   "n": 75,
+   "name": "75 minutes",
+   "sub": "Room for full rests on the heavy work."
+  },
+  {
+   "n": 90,
+   "name": "90 minutes",
+   "sub": "Long sessions. Fewer days a week suits this better."
+  }
+ ],
+ "age": [
+  {
+   "w": 0,
+   "name": "I'm new to this",
+   "sub": "Under six months of training behind you."
+  },
+  {
+   "w": 40,
+   "name": "Under two years",
+   "sub": "You know the lifts and you are still adding weight quickly."
+  },
+  {
+   "w": 110,
+   "name": "Two to five years",
+   "sub": "Progress has slowed down and you train through it."
+  },
+  {
+   "w": 300,
+   "name": "Five years or more",
+   "sub": "Long enough that a week off changes nothing."
+  }
+ ],
+ "focus": [
+  {
+   "id": "chest",
+   "name": "Chest"
+  },
+  {
+   "id": "lats",
+   "name": "Lats"
+  },
+  {
+   "id": "upper_back",
+   "name": "Mid Back"
+  },
+  {
+   "id": "delts_side",
+   "name": "Side Delts"
+  },
+  {
+   "id": "biceps",
+   "name": "Biceps"
+  },
+  {
+   "id": "triceps",
+   "name": "Triceps"
+  },
+  {
+   "id": "quads",
+   "name": "Quads"
+  },
+  {
+   "id": "hams",
+   "name": "Hamstrings"
+  },
+  {
+   "id": "glutes",
+   "name": "Glutes"
+  },
+  {
+   "id": "calves",
+   "name": "Calves"
+  },
+  {
+   "id": "abs",
+   "name": "Abs"
+  }
+ ],
+ "protect": [
+  {
+   "id": "shoulder",
+   "name": "Shoulder"
+  },
+  {
+   "id": "elbow",
+   "name": "Elbow"
+  },
+  {
+   "id": "wrist",
+   "name": "Wrist"
+  },
+  {
+   "id": "lowback",
+   "name": "Lower back"
+  },
+  {
+   "id": "knee",
+   "name": "Knee"
+  },
+  {
+   "id": "hip",
+   "name": "Hip"
+  },
+  {
+   "id": "neck",
+   "name": "Neck"
+  }
+ ],
+ "sexes": [
+  {
+   "id": "m",
+   "name": "Man"
+  },
+  {
+   "id": "f",
+   "name": "Woman"
+  }
+ ],
+ "groups": [
+  {
+   "id": "chest",
+   "name": "Chest"
+  },
+  {
+   "id": "delts_side",
+   "name": "Side Delts"
+  },
+  {
+   "id": "delts_rear",
+   "name": "Rear Delts"
+  },
+  {
+   "id": "biceps",
+   "name": "Biceps"
+  },
+  {
+   "id": "triceps",
+   "name": "Triceps"
+  },
+  {
+   "id": "forearms",
+   "name": "Forearms"
+  },
+  {
+   "id": "traps",
+   "name": "Traps"
+  },
+  {
+   "id": "upper_back",
+   "name": "Mid Back"
+  },
+  {
+   "id": "lats",
+   "name": "Lats"
+  },
+  {
+   "id": "lower_back",
+   "name": "Lower Back"
+  },
+  {
+   "id": "abs",
+   "name": "Abs"
+  },
+  {
+   "id": "obliques",
+   "name": "Obliques"
+  },
+  {
+   "id": "glutes",
+   "name": "Glutes"
+  },
+  {
+   "id": "quads",
+   "name": "Quads"
+  },
+  {
+   "id": "hams",
+   "name": "Hamstrings"
+  },
+  {
+   "id": "calves",
+   "name": "Calves"
+  }
+ ]
+}

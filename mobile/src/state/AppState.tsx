@@ -17,8 +17,21 @@ export interface FinishNews { id: string; cycleFinished: boolean; asks: Ask[] }
 /* An end-of-cycle review waiting to be shown: "cycle" right after the workout that closed
    it, "held" when it waited for the cycle's last rest day (the web's flushHeldCycleReview). */
 export type ReviewDue = "cycle" | "held" | null;
+/* LANE G. index.html needsOnboarding(): no profile and nothing logged. A plan built or
+   adopted writes the profile (S.setup), so this turns itself off. */
+export const needsOnboarding = (s: State | null | undefined): boolean => {
+  const st: any = s || {};
+  return !st.setup && !(Array.isArray(st.sessions) && st.sessions.length);
+};
 interface Ctx {
   mode: Mode; state: State; active: ActiveWorkout | null; cred: AccountCredential | null; meta: store.SyncMeta; localOnly: boolean;
+  /* LANE G. The app is open and the first run is due (needsOnboarding): the guided first run
+     owns the screen until a plan is in (the route is app/onboarding.tsx). */
+  onboarding: boolean;
+  /* How the first run opens: "units" after creating an account or choosing this phone only
+     (the web asks pounds or kilos there, viewAccount "units"), "plan" after signing in or
+     when the app reopens part way through. */
+  firstRun: "units" | "plan";
   signIn(id: string, key: string): Promise<void>;
   /* Creates the account and signs this phone in, but leaves the welcome screen up so the
      new ID and key can be shown; enter() then opens the app. */
@@ -77,6 +90,7 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
   const [news, setNews] = useState<FinishNews | null>(null);
   const newsRef = useRef<FinishNews | null>(null);
   const [reviewDue, setReviewDue] = useState<ReviewDue>(null);
+  const [firstRun, setFirstRun] = useState<"units" | "plan">("plan");
   /* Writes of the workout in progress happen one after another, in the order they were
      made: a late write of an older copy must never land after Finish has cleared it. */
   const aChain = useRef<Promise<unknown>>(Promise.resolve());
@@ -141,6 +155,8 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
 
   const ctx: Ctx = {
     mode, state, active, cred, meta, localOnly: !cred,
+    onboarding: mode === "ready" && needsOnboarding(state),
+    firstRun,
     async signIn(id, key) {
       const c = normaliseCredential(id, key);
       if (!c) throw new Error("An ID looks like E26-XXXX-XXXX and a key is 32 or more letters and numbers.");
@@ -156,8 +172,8 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
       if (sRef.current.sessions || sRef.current.program) await commit(sRef.current);     // push what this phone already had
       return { id: c.id, key: c.key };
     },
-    enter() { if (cRef.current || mRef.current.localOnly) setMode("ready"); },
-    async useOnThisPhone() { await setMeta({ ...mRef.current, localOnly: true }); setMode("ready"); },
+    enter() { if (cRef.current || mRef.current.localOnly) { setFirstRun("units"); setMode("ready"); } },
+    async useOnThisPhone() { await setMeta({ ...mRef.current, localOnly: true }); setFirstRun("units"); setMode("ready"); },
     async begin(workoutId) { await putActive(startWorkout(sRef.current, workoutId, now(), { sides: true })); },
     /* the tick stamps `at` and, when it ends a round, starts the rest (lib/workout.ts logSet) */
     async setSet(ei, si, patch) {
@@ -261,7 +277,7 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
       queue.stop(); await clearCredential(); await store.wipeLocal();
       cRef.current = null; setCred(null); sRef.current = {}; setStateRaw({}); aRef.current = null; setActive(null);
       mRef.current = store.EMPTY_META; setMetaRaw(store.EMPTY_META); setMode("welcome");
-      newsRef.current = null; setNews(null); setReviewDue(null);
+      newsRef.current = null; setNews(null); setReviewDue(null); setFirstRun("plan");
     },
     async deleteAccount() {
       if (cRef.current) await api.deleteAccount(cRef.current);
