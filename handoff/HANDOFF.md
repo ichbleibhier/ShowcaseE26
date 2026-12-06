@@ -17,6 +17,29 @@ Read this first, then "LATEST (~19:30 UTC)" below (an older section; its clock l
 hour), then START HERE, section 0 (the owner's rules: absolute), handoff/PARALLEL.md (the single
 plan: every lane, model, branch and the files it owns) and mobile/AGENTS.md.
 
+## >>> HANDOVER TO CODEX (6 Dec 2026, ~19:20 UTC) — the Claude lead ran out of usage. READ FIRST <<<
+State at this commit on `claude/native-staging` (UNVERIFIED; `claude/native-mobile` is still at
+8040e38-era tested code and the owner's iPhone pulls it):
+* Staging holds merges of L4a, L5, L6, L7, L9, L11 (+Research tab), K1-K4, '1 set' fix, tab order
+  (owner decision 5). Mobile jest 210/210, tsc clean. Full suite on it: was at 181/364 with 0
+  failures when the lead stopped; NOT finished. Rerun it (see BRANCHES below).
+* Lanes still open (branches on GitHub; review + merge each into staging per section 2):
+  - L12 History detail: DONE, `claude/native-history` (note handoff/lanes/L12.md). Started from an
+    older base: merge into staging, then do its notes (mount filter + row links in history.tsx,
+    register the session route in _layout.tsx).
+  - L4b accessibility part 2: DONE, `claude/native-a11y-2` (note L4b.md).
+  - E0 engine extraction (Opus session `session_01XoKAneew72fmD6HpSw529N`): families 1 (session
+    rules) and 2 (rest/check-ins) pushed on `claude/native-engine`; may still be running; no E0.md
+    yet. Merge only once E0.md exists; add its new *parity specs to REQUIRED in tests/run.js.
+  - L13 previews R21 (`session_01XoKAngX7rpE7YX92EGfG25`): nothing pushed yet on
+    `claude/native-previews2`.
+  - L5 and L11 appended their own suite results (branches native-finish2, native-research): merge
+    those note-only commits.
+* Then follow "Next, in order" below and PARALLEL.md "Wave 3 plan" (B Today, C Plan, E Body
+  (tab between History and Plan), A Workout depth, H Settings, G onboarding; L8 design last).
+* Owner decisions: docs/native/OWNER-DECISIONS.md; #5 answered; ask the rest one at a time when a
+  lane needs them.
+
 **BRANCHES: STAGING vs TESTED (owner's rule, 6 Dec ~19:10 UTC). Read before any push.**
 * `claude/native-mobile` = TESTED ONLY. The owner's iPhone (launcher option 2) downloads from it.
   It moves only by FAST-FORWARD to a `claude/native-staging` commit whose full suite
