@@ -91,6 +91,7 @@ const SHELL_URLS = [
   "./glass/refraction-data.js",
   "./glass/glass-motion.js",
   "./glass/scene.js",
+  "./glass/glass3d.js",
   "./glass/intro.js",
   /* The splash's liquid: it plays on every launch, so it is part of the shell. */
   "./assets/fonts/InstrumentSans.ttf"

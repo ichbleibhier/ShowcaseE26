@@ -8448,6 +8448,17 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
   font-size:min(150px, calc((100vw - 24px) / 4.1));line-height:.9;letter-spacing:-.04em;
   padding:0;margin:92px 0 0 8px;white-space:nowrap}
 [data-dg-screen="move"] h1:focus{outline:none}
+/* Live glass: Plan and Settings show their word as text (the clips had it painted in). */
+[data-dg-screen="program"] .dg-ghero,
+[data-dg-screen="settings"] .dg-ghero{align-items:flex-start}
+[data-dg-screen="program"] .dg-num,
+[data-dg-screen="settings"] .dg-num{
+  font-size:min(190px, calc((100vw - 24px) / 2.4));line-height:.9;letter-spacing:-.04em;
+  padding:0;margin:70px 0 0 8px;white-space:nowrap}
+/* The live glass canvas: over the page, under nothing, touching nothing. Sideways drags
+   on a hero turn the glass; vertical ones still scroll. */
+#stage > .live3d-canvas{position:absolute;left:0;top:0;width:100%;z-index:2;pointer-events:none}
+body.live3d .dg-hero,body.live3d .dg-ghero{touch-action:pan-y}
 .dg-ghero.dg-noart{display:none}
 [data-dg-screen="workout"] .dg-ghero{margin-bottom:clamp(-62px,-10.25vw,-32px)}
 [data-dg-screen="workout"] .dg-num{
@@ -8816,6 +8827,7 @@ select, textarea{ font-size:max(16px, 1em) }
 <script src="glass/glass-motion.js"></script>
 <script src="glass/scene.js"></script>
 <script src="glass/intro.js"></script>
+<script src="glass/glass3d.js"></script>
 <!-- The plan importer's file picker. Everything Gemini can read inline, plus .json so an
      Element 26 export restores through the same button. -->
 <input type="file" id="obFile" multiple accept="image/png,image/jpeg,image/webp,image/heic,image/heif,application/pdf,text/plain,text/csv,text/markdown,.json,.txt,.md,.csv,.tsv" style="display:none">
@@ -36612,6 +36624,166 @@ function glassSceneFor(){
   }
   return "";
 }
+/* =====================================================================
+   LIVE GLASS (owner, D-016: "live shapes everywhere")
+
+   Each tab's hero is one real-time glass object (glass/glass3d.js) instead of a
+   pre-rendered clip. It refracts the hero word itself: the word stays real text in the
+   page, and the same word is drawn, from the page's own measurements, into the texture
+   the glass bends, so where the glass crosses a letter the letter swims and splits into
+   the prism's colours. Drag a shape to turn it, flick it, tap it and it wobbles.
+
+   ONE canvas for the life of the app, on #stage beside #app (render() replaces #app on
+   nearly every tap). It is pointer-transparent; it listens on #stage and ignores any
+   touch that starts on a real control or misses the shape, so nothing under it stops
+   working. With no WebGL, or GLASS_CONFIG.live3d === false, none of this runs and the
+   pre-rendered layer (GlassScene) draws the heroes exactly as before.
+   ===================================================================== */
+const LIVE3D = {on: null, cv: null, g: null, key: "", sig: "", word: null, mo: null};
+function live3dOn(){
+  if(LIVE3D.on !== null) return LIVE3D.on;
+  let ok = false;
+  try{
+    ok = !!window.Glass3D && (window.GLASS_CONFIG || {}).live3d !== false && window.E26_NO_LIVE3D !== true
+      && !!document.createElement("canvas").getContext("webgl");
+  }catch(e){ ok = false; }
+  LIVE3D.on = ok;
+  try{ document.body.classList.toggle("live3d", ok); }catch(e){}
+  return ok;
+}
+/* Which glass belongs to which screen. Today's follows the day: the X for push, two
+   linked rings for pull, the star for legs. */
+function live3dShapeType(key){
+  const [scene] = String(key).replace(/#.*/, "").split(":");
+  if(scene === "today"){
+    const wid = String((()=>{ try{ return todaysWorkoutId(); }catch(e){ return ""; } })() || "").toLowerCase();
+    return /^push/.test(wid) ? "jack" : /^pull/.test(wid) ? "links" : /^legs/.test(wid) ? "star"
+         : /upper/.test(wid) ? "rbox" : /lower/.test(wid) ? "capsule" : "torus";
+  }
+  return {rest: "blob", history: "torus", body: "capsule", program: "links", research: "star",
+    "research-paper": "star", settings: "rbox", workout: "torus", move: "blob"}[scene] || "blob";
+}
+const LIVE3D_POSE = {
+  jack:    {tiltX: .32, tiltY: -.38, tiltZ: .78, idle: [.03, .16, 0]},
+  links:   {tiltX: .9,  tiltY: .3,  idle: [.1, .2, 0]},
+  star:    {tiltX: .25, tiltY: -.3, idle: [.02, .05, .2]},
+  torus:   {tiltX: .75, tiltY: -.35, idle: [.16, .11, 0]},
+  rbox:    {tiltX: .6,  tiltY: .7,  idle: [.12, .18, .05]},
+  capsule: {tiltX: .2,  tiltY: .4,  idle: [0, .16, .1]},
+  blob:    {tiltX: 0,   tiltY: 0,   idle: [0, .1, 0]}
+};
+/* Where it sits, as fractions of the hero band: beside the word, never under the page's
+   content. Today's hero is tall and the word is centred; the others put the word at the
+   top and the glass below and to the right of it. */
+function live3dPlace(scene, hr){
+  /* [x, y, size] as fractions of the band. A NUMBER IS NEVER UNDER THE GLASS: on History,
+     Research and Workout the figure is the point of the screen, so the glass sits low and
+     right, crossing only the corner of the last digit. A word can be crossed; that is
+     what the glass is for. */
+  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.84, .86, .5], research: [.8, .76, .62],
+    "research-paper": [.8, .76, .62], body: [.72, .62, .78], program: [.76, .55, .74], settings: [.76, .52, .66],
+    workout: [.86, .9, .42], move: [.72, .66, .7]}[scene] || [.7, .5, .8];
+  let size = Math.min(hr.width * P[2], hr.height * 1.02, 470);
+  const y = Math.min(hr.top + hr.height * P[1], hr.bottom - size * .3);
+  return {x: hr.left + hr.width * P[0], y, size};
+}
+function live3dHero(stage){
+  const hero = stage.querySelector("#app .dg-hero, #app .dg-ghero:not(.dg-noart)");
+  const word = hero ? hero.querySelector(".hero-word, .dg-num") : null;
+  return {hero, word};
+}
+/* The hero word, drawn where the page drew it: same face, size, tracking and line breaks,
+   each line placed from the browser's own measurement of where its letters are. */
+function live3dDrawWord(ctx){
+  const word = LIVE3D.word, cv = LIVE3D.cv;
+  if(!word || !word.isConnected || !cv) return;
+  const cr = cv.getBoundingClientRect(), cs = getComputedStyle(word);
+  ctx.fillStyle = cs.color;
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  if("letterSpacing" in ctx) ctx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+  ctx.textBaseline = "alphabetic";
+  const lines = [];
+  const walk = document.createTreeWalker(word, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for(let n = walk.nextNode(); n; n = walk.nextNode()){
+    for(let i = 0; i < n.data.length; i++){
+      range.setStart(n, i); range.setEnd(n, i + 1);
+      const r = range.getClientRects()[0];
+      if(!r || !r.width) continue;
+      let line = lines.find(l=> Math.abs(l.top - r.top) < r.height / 2);
+      if(!line){ line = {top: r.top, left: r.left, text: ""}; lines.push(line); }
+      line.left = Math.min(line.left, r.left);
+      line.text += n.data[i];
+    }
+  }
+  lines.forEach(l=>{
+    const t = l.text.replace(/\s+$/, "");
+    const asc = ctx.measureText(t).fontBoundingBoxAscent || parseFloat(cs.fontSize) * .9;
+    ctx.fillText(t, l.left - cr.left, l.top - cr.top + asc);
+  });
+}
+function live3dHide(){
+  if(LIVE3D.cv) LIVE3D.cv.style.display = "none";
+  if(LIVE3D.g) LIVE3D.g.setShapes([]);
+  if(LIVE3D.mo){ LIVE3D.mo.disconnect(); LIVE3D.mo = null; }
+  LIVE3D.key = ""; LIVE3D.sig = ""; LIVE3D.word = null;
+}
+function live3dSync(stage, key){
+  if(!stage || !key){ live3dHide(); return; }
+  const {hero, word} = live3dHero(stage);
+  if(!hero || !word){ live3dHide(); return; }
+  if(!LIVE3D.cv){
+    const cv = document.createElement("canvas");
+    cv.className = "live3d-canvas"; cv.setAttribute("aria-hidden", "true");
+    stage.append(cv); LIVE3D.cv = cv;
+  }
+  const cv = LIVE3D.cv;
+  if(cv.parentNode !== stage) stage.append(cv);
+  cv.style.display = "";
+  const sr = stage.getBoundingClientRect(), hb = hero.getBoundingClientRect();
+  const hr = {left: hb.left - sr.left, top: hb.top - sr.top, width: hb.width, height: hb.height,
+              bottom: hb.bottom - sr.top};
+  const h = Math.ceil(hr.bottom + 24);
+  if(cv.style.height !== h + "px") cv.style.height = h + "px";
+  const scene = String(key).replace(/#.*/, "").split(":")[0];
+  const place = live3dPlace(scene, hr);
+  const wr = word.getBoundingClientRect();
+  const sig = [key, word.textContent, Math.round(hr.width), Math.round(hr.top), Math.round(hr.height),
+               Math.round(wr.left), Math.round(wr.top), Math.round(wr.width)].join("|");
+  if(sig === LIVE3D.sig && word === LIVE3D.word) return;
+  LIVE3D.sig = sig;
+  if(word !== LIVE3D.word){
+    LIVE3D.word = word;
+    if(LIVE3D.mo) LIVE3D.mo.disconnect();
+    /* The workout clock changes every second without a render: redraw what the glass bends. */
+    LIVE3D.mo = new MutationObserver(()=>{ if(LIVE3D.g) LIVE3D.g.redrawBackground(); });
+    LIVE3D.mo.observe(word, {characterData: true, childList: true, subtree: true});
+  }
+  if(!LIVE3D.g){
+    try{
+      LIVE3D.g = Glass3D.create(cv, {transparent: true, pointerTarget: stage,
+        ground: getComputedStyle(stage).backgroundColor || "#0A0A0A",
+        bg: ctx=> live3dDrawWord(ctx), shapes: []});
+    }catch(e){ console.error("Element 26: live glass failed, using the pre-rendered heroes", e); LIVE3D.g = null; }
+    if(!LIVE3D.g){
+      LIVE3D.on = false; document.body.classList.remove("live3d");
+      cv.remove(); LIVE3D.cv = null; GLASS_AT = null;
+      try{ render(); }catch(e){}
+      return;
+    }
+  }
+  const type = live3dShapeType(key);
+  if(key !== LIVE3D.key || !LIVE3D.g.shapes.length || LIVE3D.g.shapes[0].type !== Glass3D.TYPES.indexOf(type)){
+    LIVE3D.key = key;
+    LIVE3D.g.setShapes([{type, ...place, ...(LIVE3D_POSE[type] || {})}]);
+  }else{
+    const s0 = LIVE3D.g.shapes[0]; s0.x = place.x; s0.y = place.y; s0.size = place.size;
+  }
+  LIVE3D.g.redrawBackground();
+}
+addEventListener("resize", ()=>{ if(LIVE3D.g && LIVE3D.key){ LIVE3D.sig = ""; try{ live3dSync(document.getElementById("stage"), LIVE3D.key); }catch(e){} } });
+try{ document.fonts.ready.then(()=>{ if(LIVE3D.g && LIVE3D.key){ LIVE3D.sig = ""; live3dSync(document.getElementById("stage"), LIVE3D.key); } }); }catch(e){}
+
 function glassSync(instant, artWidth){
   const scene0 = glassSceneFor();
   const stage = document.getElementById("stage");
@@ -36629,6 +36801,11 @@ function glassSync(instant, artWidth){
   const band = stage ? stage.querySelector(".dg-ghero") : null;
   const bandOff = !!band && band.classList.contains("dg-noart");
   const key = scene0 ? scene0 + (bandOff ? "#nohero" : "") : "";
+  if(live3dOn()){
+    if(key !== GLASS_AT){ GLASS_AT = key; try{ if(window.GlassScene) GlassScene.unmount(); }catch(e){} }
+    live3dSync(stage, bandOff ? "" : key);
+    return;
+  }
   if(key === GLASS_AT) return;                       // the common case, and it is free
   GLASS_AT = key;
   if(!stage || !window.GlassScene) return;
@@ -39210,7 +39387,8 @@ function dgCycleHTML(){
 function dgHeroHTML(wid, m, opt){
   const o = opt || {};
   const word = o.rest ? "rest" : String((m && m.name) || "workout");
-  const art = o.rest ? "rest" : glassDayArt(wid);
+  /* Live glass draws no baked word: the day's name is always real text, and the glass bends it. */
+  const art = live3dOn() ? null : o.rest ? "rest" : glassDayArt(wid);
   return `<div class="dg-hero${o.rest ? " is-rest" : ""}${art ? "" : " dg-live"}">${
     art ? `<h2 class="rs-sr">${esc(word)}</h2>`
         : `<h2 class="hero-word">${esc(word.toLowerCase())}</h2>`}</div>`;
@@ -49532,7 +49710,7 @@ function viewProgram(){
      stays `program`, so saved state and deep links are unaffected. */
   return dgScreenHTML({title: "plan", screen: "program",
     right: `<span>${esc(progTopRight())}</span>`,
-    heroH: dgHeroH("program")}, viewProgramBody());
+    heroH: dgHeroH("program"), heroWord: live3dOn() ? (dgSplitIsPPL() ? "ppl." : "plan.") : ""}, viewProgramBody());
 }
 /* "6 days \u00b7 week 2 of 6". The rotation's length is the one fact this header always
    has. The week is the one somebody opening the tab in the middle of a block actually
@@ -50216,7 +50394,7 @@ function viewSync(){
     left: `<button type="button" class="fx-back hdr-back" id="setToToday"
       aria-label="Back to Today">\u2039</button>`,
     right: `<span>v${esc(verLabel())}</span>`,
-    heroH: dgHeroH("settings")}, h);
+    heroH: dgHeroH("settings"), heroWord: live3dOn() ? "you." : ""}, h);
 }
 /* Advanced stays open on the way back from one of its pages. */
 var SET_PAGE_ADV_OPEN = false;

@@ -109,3 +109,27 @@ image edge. The workout clock is static.
 Fixed while building: prototype dates were rendered in the container's UTC, which put every label
 one day late (the fixture was logged on US evenings). `extract.mjs` now renders in a US zone, so
 labels match each session's stored local date. The app itself was not affected.
+
+## 7. Live glass (D-015, D-016)
+
+Owner, answering R11: build A+C but **keep five tabs**, make the shapes "amazing and satisfying
+to look at", and keep the rainbow (prism) highlight throughout. After seeing the shape lab, the
+owner chose **live shapes everywhere**.
+
+* Engine: `glass/glass3d.js`, one WebGL fragment shader. It ray-marches signed-distance shapes
+  (the X, linked rings, star, torus, rounded box, capsule and blob). Light refracts in and out
+  of the solid with per-channel dispersion, so edges split into the prism colours. Lighting is
+  a studio of softboxes and strips, with a thin-film rainbow rim. Drag spins a shape with
+  momentum; a tap makes it wobble.
+* In the app: `live3dSync()` beside `glassSync()` in `index.html`. One transparent canvas lives
+  on `#stage` and takes no taps itself. It listens on the page, ignores touches that start on a
+  control or miss the shape, and lets vertical swipes scroll. The hero word stays real text,
+  and the glass bends a copy drawn from the page's own measurements. Numbers (History's count,
+  Research's count, the workout clock) are kept out from under the glass.
+* Fallback: with no WebGL, or `GLASS_CONFIG.live3d === false`, the pre-rendered layer
+  (`GlassScene`) draws the heroes exactly as before. `tests/specs/live3d.mjs` checks both paths.
+* Cost: only pixels inside a shape's circle are ray-marched. Pixel ratio is capped at 1.5 on
+  touch screens and lowered automatically if frames run slow. Rendering pauses off screen and in
+  a hidden tab, and reduced motion shows one still frame. **Not yet measured on a real phone**;
+  the screenshots here come from a software renderer.
+* Shape lab: `design/shapes/index.html` shows every shape over its word.

@@ -27,6 +27,7 @@ uniform vec4 uC[3];   // x, y (px, top-left origin), size (px), type
 uniform mat3 uM[3];   // world -> object rotation
 uniform vec4 uW[3];   // wobble amplitude, wobble phase, squash, unused
 uniform float uPx;    // device px per css px
+uniform float uTr;    // 1: transparent canvas, paint only the glass
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}
 float tor(vec3 p,float R,float r){return length(vec2(length(p.xy)-R,p.z))-r;}
@@ -79,7 +80,7 @@ vec3 film(float t){return .5+.5*cos(6.2832*(vec3(0.,.33,.67)+t));}
 vec3 bg(vec2 frag){vec2 uv=frag/uRes;return texture2D(uBg,clamp(uv,0.,1.)).rgb;}
 void main(){
   vec2 frag=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y);  // top-left origin, device px
-  vec3 col=bg(frag);
+  vec3 col=uTr>.5?vec3(0.):bg(frag); float al=uTr>.5?0.:1.;
   for(int i=0;i<3;i++){
     if(i>=uN)break;
     vec4 C=uC[i]; vec2 c=C.xy*uPx; float S=C.z*uPx*.5;
@@ -108,19 +109,23 @@ void main(){
     // dispersion: each colour leaves at its own angle
     for(int ch=0;ch<3;ch++){
       float ior=1.5-.035+.035*float(ch);     // red bends least, blue most
-      vec3 ro2=refract(ri,ne,ior); if(dot(ro2,ro2)<.01) ro2=reflect(ri,ne);
-      vec3 w=ro2*M; // to world
-      vec2 off=clamp(w.xy*vec2(1.,-1.)*S*(.5+th*.45),-S*1.1,S*1.1);
-      vec3 b=bg(frag+off)*.92+env(w)*.55;
+      vec3 ro2=refract(ri,ne,ior);
+      vec3 b;
+      if(dot(ro2,ro2)<.01){ b=env(reflect(ri,ne)*M)*.85; }   // trapped inside: only the studio, never a far-off scrap of page
+      else{
+        vec3 w=ro2*M; // to world
+        vec2 off=clamp(w.xy*vec2(1.,-1.)*S*(.5+th*.45),-S*.8,S*.8);
+        b=bg(frag+off)*.92+env(w)*.55;
+      }
       trans[ch]=b[ch];
     }
     trans*=mix(vec3(1.),vec3(.86,.92,1.),clamp(th*.6,0.,1.));   // a cool tint where it's thick
     vec3 g=mix(trans,rfl,fr);
     g+=film(fr*1.6+p.y*.25+uT*.03)*pow(1.-cosi,2.5)*.55;          // the rainbow rim
     g+=vec3(1.)*pow(max(dot(reflect(rd,n)*M,normalize(vec3(-.4,.7,.6))),0.),120.)*1.6; // hot spot
-    col=mix(col,g,a);
+    col=mix(col,g,a); al=max(al,a);
   }
-  gl_FragColor=vec4(col,1.);
+  gl_FragColor=vec4(col,al);   // premultiplied: in transparent mode col already carries a
 }`;
 const TYPES = {jack:0, star:1, torus:2, rbox:3, capsule:4, links:5, blob:6};
 /* quaternion helpers */
@@ -133,7 +138,8 @@ function qmat(q){ // object -> world, returned as world -> object (transpose) fo
   return [m[0],m[3],m[6], m[1],m[4],m[7], m[2],m[5],m[8]];
 }
 function create(canvas, opts){
-  const gl = canvas.getContext('webgl', {alpha:false, antialias:false, premultipliedAlpha:false, preserveDrawingBuffer:false});
+  const tr = !!opts.transparent;
+  const gl = canvas.getContext('webgl', {alpha:tr, antialias:false, premultipliedAlpha:tr, preserveDrawingBuffer:false});
   if(!gl) return null;
   const sh = (type, src)=>{ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -145,7 +151,7 @@ function create(canvas, opts){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n=> gl.getUniformLocation(pr, n);
-  const u = {res:U('uRes'), t:U('uT'), bg:U('uBg'), n:U('uN'), c:U('uC'), m:U('uM'), w:U('uW'), px:U('uPx')};
+  const u = {res:U('uRes'), t:U('uT'), bg:U('uBg'), n:U('uN'), c:U('uC'), m:U('uM'), w:U('uW'), px:U('uPx'), tr:U('uTr')};
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -179,14 +185,20 @@ function create(canvas, opts){
   }
   /* touch: drag spins the shape you grabbed; flick keeps it going; tap makes it wobble */
   let drag = null;
-  const pick = (x, y)=> shapes.findIndex(s=> Math.hypot(x - s.x, y - s.y) < s.size * .55);
-  canvas.addEventListener('pointerdown', e=>{
+  const pick = (x, y)=> shapes.findIndex(s=> Math.hypot(x - s.x, y - s.y) < s.size * .42);
+  /* The canvas can be pointer-transparent and listen on an element under it instead (the
+     app's page), so taps on real controls are never taken by the glass. */
+  const target = opts.pointerTarget || canvas;
+  const SKIP = opts.skip || 'button,a,input,select,textarea,label,summary,[role=button],[contenteditable]';
+  const down = e=>{
+    if(e.button > 0 || (target !== canvas && e.target.closest && e.target.closest(SKIP))) return;
     const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, i = pick(x, y);
     if(i < 0) return;
     drag = {i, x, y, t: performance.now(), moved: 0, lx: x, ly: y, lt: performance.now()};
-    canvas.setPointerCapture(e.pointerId); shapes[i].vel = [0,0,0]; e.preventDefault();
-  });
-  canvas.addEventListener('pointermove', e=>{
+    try{ target.setPointerCapture(e.pointerId); }catch(err){} shapes[i].vel = [0,0,0];
+  };
+  target.addEventListener('pointerdown', down);
+  const move = e=>{
     if(!drag) return;
     const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = shapes[drag.i];
     const dx = x - drag.lx, dy = y - drag.ly, now = performance.now(), dt = Math.max(8, now - drag.lt) / 1000;
@@ -197,14 +209,15 @@ function create(canvas, opts){
     s.vel = [dy * k / dt, dx * k / dt, 0];
     drag.lx = x; drag.ly = y; drag.lt = now;
     if(reduce) frame(now, true);
-  });
+  };
+  target.addEventListener('pointermove', move);
   const up = e=>{
     if(!drag) return; const s = shapes[drag.i];
     if(drag.moved < 6){ s.wob = 1; s.vel = [0,0,0]; }      // a tap: wobble
     if(performance.now() - drag.lt > 80) s.vel = [0,0,0];   // held still before letting go: no flick
     drag = null;
   };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  target.addEventListener('pointerup', up); target.addEventListener('pointercancel', up);
   /* the loop */
   let raf = 0, last = performance.now(), t0 = last, slow = 0, visible = true;
   function frame(now, once){
@@ -217,7 +230,7 @@ function create(canvas, opts){
       }
       s.wob *= Math.pow(.06, dt); s.wph += dt * 22;
     }
-    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.t, (now - t0) / 1000); gl.uniform1f(u.px, px);
+    gl.uniform1f(u.tr, tr ? 1 : 0); gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.t, (now - t0) / 1000); gl.uniform1f(u.px, px);
     gl.uniform1i(u.n, shapes.length);
     const C = new Float32Array(12), M = new Float32Array(27), W = new Float32Array(12);
     shapes.forEach((s, i)=>{ C.set([s.x, s.y, s.size, s.type], i*4); M.set(qmat(s.q), i*9); W.set([s.wob * .045, s.wph, 0, 0], i*4); });
@@ -241,7 +254,10 @@ function create(canvas, opts){
   if(reduce) frame(performance.now(), true); else raf = requestAnimationFrame(frame);
   return {
     setShapes, redrawBackground(){ drawBg(); frame(performance.now(), true); },
-    destroy(){ cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); },
+    destroy(){ cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis);
+      target.removeEventListener('pointerdown', down); target.removeEventListener('pointermove', move); target.removeEventListener('pointerup', up); target.removeEventListener('pointercancel', up);
+      const lose = gl.getExtension('WEBGL_lose_context'); if(lose) lose.loseContext(); },
+    get shapes(){ return shapes; },
     get pixelRatio(){ return px; }
   };
 }
