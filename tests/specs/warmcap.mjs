@@ -146,7 +146,7 @@ console.log("\n7 - AND WITH NOTHING IN YOUR HANDS IT IS JUST EASY REPS");
   console.log("   ", JSON.stringify(r));
   ck("no pound figure anywhere in it", !/\d+\s*(lb|kg)/.test(r.full.join(" ")), r.full.join(" | "));
   ck("it is bodyweight reps", r.full.every(l=> /bodyweight/.test(l)), r.full.join(" | "));
-  ck("worded as the load being you", /you are the load here/.test(r.note), r.note.slice(0,80));
+  ck("worded as the load being you", /you are the load here/i.test(r.note), r.note.slice(0,80));
 }
 
 console.log(errs.length ? ("PAGE ERRORS: "+errs.join(" | ")) : "no page errors");

@@ -146,7 +146,7 @@ console.log("6 - THE BUTTON SAYS WHAT IT DOES");
   ck("THE LOAD OPTION NAMES THE WEIGHT IT TAKES OFF",
      /Take [\d.]+ lb off/.test(r.txt || ""), r.txt);
   ck("it no longer says 'Start lighter'", !/Start lighter/i.test(r.txt || ""), r.txt);
-  ck("and rest is recommended first", /Rest is the one to try first/.test(r.txt || ""), r.txt);
+  ck("and rest is recommended first", /try rest first/i.test(r.txt || ""), r.txt);   // reworded in the copy pass (D-021)
 }
 
 console.log(errs.length ? ("PAGE ERRORS: "+errs.join(" | ")) : "no page errors");

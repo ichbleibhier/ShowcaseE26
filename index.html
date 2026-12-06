@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Element 26</title>
-<meta name="description" content="Element 26 — a training log that reads what you lift and tells you what to change. Builds a plan around your goal, experience, equipment and schedule, grades every session, and tracks the volume each muscle actually receives.">
+<meta name="description" content="Element 26 is a training log that reads what you lift and tells you what to change. Builds a plan around your goal, experience, equipment and schedule, grades every session, and tracks the volume each muscle actually receives.">
 <meta name="apple-mobile-web-app-title" content="Element 26">
 <meta name="application-name" content="Element 26">
 <!-- Fallback favicon, inline so it paints before any external file has had a chance
@@ -9831,10 +9831,10 @@ const GLOSSARY_TIP = {
   volume:"Two things get called volume: sets per week (for planning) and lb moved (for scale).",
   rir:"Reps In Reserve: how many more reps you could have done. RIR 2 means you stopped two short.",
   hypertrophy:"Training to make muscle bigger, as opposed to purely stronger. Moderate reps, plenty of sets.",
-  unilateral:"One limb at a time — single-arm rows, split squats, one-leg curls.",
+  unilateral:"One limb at a time: single-arm rows, split squats, one-leg curls.",
   bilateral:"Both limbs together, the ordinary case: a barbell squat, a bench press, a pulldown.",
   block:"A run of a few weeks that get gradually harder, then one easy week to recover.",
-  trainingmax:"A slightly conservative version of your best lift \u2014 90% of it \u2014 that the percentages are worked out from."
+  trainingmax:"A slightly conservative version of your best lift (90% of it) that the percentages are worked out from."
 };
 /* Not esc(): term() runs while this file is still being evaluated (VOL_LANDMARK_SCALE
    calls it), and `const esc` further down is still in its temporal dead zone then. */
@@ -10024,7 +10024,7 @@ const VOL_LANDMARK_SCALE = (()=>{
 </div>
 <p>All three are counted in <b>${term("hardset","hard sets")} per muscle per week</b>. Three sets of bench press count as 3 chest sets, and partial credit goes to your front delts and triceps, because they did real work too.</p>
 <p>${term("volcurve","Where these numbers come from")}: a published dose-response curve pooled across 67 studies, not a table. The <em>shape</em> of it is the same for everybody; where <em>you</em> sit on it is learned from your own logged response.</p>
-<p style="color:var(--faint);font-size:var(--fs-4)">The three-landmark framing \u2014 a floor, a productive range and a recoverable ceiling \u2014 is the one popularised by Mike Israetel and Renaissance Periodization. The numbers in it are no longer theirs: they are derived from the curve above. Either way they are <b>population figures with wide individual variation</b>, so treat them as a starting frame rather than a law.</p>`;
+<p style="color:var(--faint);font-size:var(--fs-4)">The three-landmark framing (a floor, a productive range and a recoverable ceiling) is the one popularised by Mike Israetel and Renaissance Periodization. The numbers in it are no longer theirs: they are derived from the curve above. Either way they are <b>population figures with wide individual variation</b>, so treat them as a starting frame rather than a law.</p>`;
 })();
 
 const GLOSSARY = {
@@ -10064,7 +10064,7 @@ const GLOSSARY = {
     <p>Three of the four numbers fall straight out of the curve:</p>
     <table class="gl-table">
       <tr><td>3 sets a week</td><td>Maintains what you already have.</td></tr>
-      <tr><td>4 sets a week</td><td>The least that produces a change big enough to be real. A separate study (Bickel 2011) found 3 sets maintained and 9 sets added \u2014 the floor lands in the gap between them from two independent directions.</td></tr>
+      <tr><td>4 sets a week</td><td>The least that produces a change big enough to be real. A separate study (Bickel 2011) found 3 sets maintained and 9 sets added. The floor lands in the gap between them from two independent directions.</td></tr>
       <tr><td>10 to 18</td><td>Where a target starts, placed inside the band by your training age, your time and what you are already doing.</td></tr>
       <tr><td>19 to 29</td><td>Still worth having, but each set buys less. Climb here while you keep progressing.</td></tr>
       <tr><td>past 29</td><td>A little extra gain for a lot of extra work.</td></tr>
@@ -10086,7 +10086,7 @@ const GLOSSARY = {
       <tr><td>0.8-1.5×</td><td>The safe band. Load is progressing at a rate your body can absorb.</td></tr>
       <tr><td>over 1.5×</td><td>A spike. This is the best-established injury marker in sports science, jumping load faster than your tissues adapt is what hurts people, more than the absolute amount.</td></tr>
     </table>
-    <p>The practical read: it's not how much you do, it's how fast you <em>changed</em> how much you do. A 1.5× week is how a motivated Monday becomes a strained something on Thursday.</p>
+    <p>In practice, what matters is how fast you <em>changed</em> how much you do, more than the amount itself. A 1.5× week is how a motivated Monday becomes a strained something on Thursday.</p>
     <p>Element 26 needs about four weeks of history before this means anything, so it shows a dash until then.</p>`},
 
   e1rm:{title:"Estimated 1RM", html:`
@@ -10159,20 +10159,20 @@ const GLOSSARY = {
     <p>That run of weeks is a <b>block</b>. "Week 2 of 5" means you are on the second week of a five-week run, and the fifth week is the easy one. When it finishes you go back to week 1 and the whole thing repeats.</p>
     <p><b>What changes as the weeks go by:</b></p>
     <table class="gl-table">
-      <tr><td>Week 1</td><td>Comfortable — stop about 3 reps before you couldn't do another</td></tr>
-      <tr><td>Week 2</td><td>A bit harder — about 2 reps left in you</td></tr>
+      <tr><td>Week 1</td><td>Comfortable: stop about 3 reps before you couldn't do another</td></tr>
+      <tr><td>Week 2</td><td>A bit harder: about 2 reps left in you</td></tr>
       <tr><td>Week 3</td><td>Harder — 1 or 2 reps left</td></tr>
-      <tr><td>Week 4</td><td>Hardest — about 1 rep left</td></tr>
+      <tr><td>Week 4</td><td>Hardest: about 1 rep left</td></tr>
       <tr><td>Last week</td><td>The easy one: same weights, half the sets</td></tr>
     </table>
-    <p>The weights on the cards don't change by themselves. What changes is how close to your limit each set is meant to be. Element 26 may also add <b>one set</b> to a muscle that is recovering well — one, not more, and never past what you can recover from.</p>
-    <p><b>If you are new to lifting</b>, none of this applies to you yet. You get a longer run of weeks with no scheduled easy week, because at the start you make progress just by turning up and learning the movements — and an easy week gets suggested when you actually need one rather than on a schedule.</p>
-    <p style="color:var(--faint);font-size:var(--fs-4)">The counter starts the day your plan starts. Weeks you don't train still tick by on the calendar, but they don't bring the easy week closer — that's counted from weeks you actually trained, because tiredness is what the easy week is for.</p>`},
+    <p>The weights on the cards don't change by themselves. What changes is how close to your limit each set is meant to be. Element 26 may also add <b>one set</b> to a muscle that is recovering well. Only one, and never past what you can recover from.</p>
+    <p><b>If you are new to lifting</b>, none of this applies to you yet. You get a longer run of weeks with no scheduled easy week, because at the start you make progress just by turning up and learning the movements. An easy week gets suggested when you actually need one rather than on a schedule.</p>
+    <p style="color:var(--faint);font-size:var(--fs-4)">The counter starts the day your plan starts. Weeks you don't train still tick by on the calendar, but they don't bring the easy week closer. They're counted from weeks you actually trained, because tiredness is what the easy week is for.</p>`},
 
   trainingmax:{title:"Training max", html:`
     <div class="gl-def"><b>A deliberately cautious version of your best lift: 90% of it.</b></div>
-    <p>When a plan says "lift 75% today", 75% of what? Using your true best-ever single is a bad idea — you can't hit it on a tired Tuesday, and the whole plan becomes too heavy. So the percentages are taken from a number slightly below your real max instead.</p>
-    <p>That number is your training max. It goes up by a small, fixed amount each time you finish a cycle, whether or not you tested anything — which is what keeps the weights creeping up steadily rather than in jumps.</p>
+    <p>When a plan says "lift 75% today", 75% of what? Using your true best-ever single is a bad idea: you can't hit it on a tired Tuesday, and the whole plan becomes too heavy. So the percentages are taken from a number slightly below your real max instead.</p>
+    <p>That number is your training max. It goes up by a small, fixed amount each time you finish a cycle, whether or not you tested anything. That keeps the weights creeping up steadily rather than in jumps.</p>
     <p>You can change it any time from the Plan tab if it feels too heavy or too light.</p>`},
 
   superset:{title:"Superset", html:`
@@ -10187,13 +10187,13 @@ const GLOSSARY = {
      numbers meaning the same thing whether or not you use any of these. */
   lengthenedpartials:{title:"Lengthened partials", html:`
     <div class="gl-def"><b>Partial reps at the stretched end of the movement, once full reps run out.</b></div>
-    <p>When you can't complete another full rep, you keep going through the bottom portion only — the deepest part of a curl, the stretch at the bottom of a fly. The muscle is under load in its lengthened position, which is the part of the range most associated with growth.</p>
+    <p>When you can't complete another full rep, you keep going through the bottom portion only: the deepest part of a curl, or the stretch at the bottom of a fly. The muscle is under load in its lengthened position, which is the part of the range most associated with growth.</p>
     <p>They extend a set past the point where it would otherwise end, so they belong on the last set of an exercise rather than on all of them.</p>
     <p>Element 26 counts the set as <b>one ${term("hardset","hard set")}</b>. The partials are extra work inside it, not extra sets.</p>`},
 
   dropset:{title:"Drop set", html:`
     <div class="gl-def"><b>At failure, strip weight and keep going with no rest.</b></div>
-    <p>Take the set to failure, immediately cut the load — commonly 20-30% — and rep out again. Repeat for as many drops as the plan asks for.</p>
+    <p>Take the set to failure, immediately cut the load (commonly 20-30%) and rep out again. Repeat for as many drops as the plan asks for.</p>
     <p>Log each drop under the set it belongs to. Element 26 counts the whole thing as <b>one ${term("hardset","hard set")}</b>: the drops add tonnage and fatigue, not set count. Counting a triple drop as three sets would overstate your weekly ${term("volume","volume")} against thresholds that were never measured that way.</p>`},
 
   myoreps:{title:"Myo-reps", html:`
@@ -10214,12 +10214,12 @@ const GLOSSARY = {
 
   amrap:{title:"AMRAP", html:`
     <div class="gl-def"><b>As many reps as possible.</b></div>
-    <p>A set with no rep target — you go until the reps stop. Plans use it on a final set to autoregulate: how many you get tells you whether the load is right, without the plan having to guess your exact strength on the day.</p>
+    <p>A set with no rep target: you go until the reps stop. Plans use it on a final set to autoregulate: how many you get tells you whether the load is right, without the plan having to guess your exact strength on the day.</p>
     <p>Log what you actually got. That number is what the app reads for ${term("overload","progression")}.</p>`},
 
   failure:{title:"Training to failure", html:`
     <div class="gl-def"><b>Taken until another rep is genuinely not there.</b></div>
-    <p>That's ${term("rpe","RPE")} 10 — not "it got hard", but a rep you attempted and could not finish. It buys a little extra stimulus per set and costs a lot more recovery, which is why most plans reserve it for the last set of an exercise, and why Element 26's ${term("mrv","MRV")} estimate drops when your average RPE climbs.</p>
+    <p>That's ${term("rpe","RPE")} 10: a rep you attempted and could not finish, not just a rep that got hard. It buys a little extra stimulus per set and costs a lot more recovery, which is why most plans reserve it for the last set of an exercise, and why Element 26's ${term("mrv","MRV")} estimate drops when your average RPE climbs.</p>
     <p>Isolation work is the sensible place for it. Taking heavy compounds to true failure is where most of the risk lives for very little extra return.</p>`},
 
   restwindow:{title:"Rest between sets", html:`
@@ -10279,12 +10279,12 @@ const GLOSSARY = {
     <p>In practice it asks for moderate reps (roughly 6-20), enough sets per muscle per week, and sets taken close enough to your limit to count as ${term("hardset","hard sets")} — then a little more over time, which is ${term("overload","progressive overload")}.</p>
     <p><b>Why it matters here.</b> A plan aimed at size is judged on volume per muscle, which is what the Body tab measures. A plan aimed at strength would be judged on load instead, and would look "under-trained" on the same screen while working perfectly well.</p>`},
   unilateral:{title:"Unilateral work", html:`
-    <p><b>Unilateral</b> means one limb at a time: a single-arm row, a split squat, a one-leg curl. <b>Bilateral</b> is both together — a barbell squat, a bench press.</p>
-    <p>It matters for logging, because a set of a one-limb movement is a set for ONE side. Element 26 can mark each set L or R and alternate down the sets, so three sets runs right, left, right — which also means an odd set count is not equal work per side within a session.</p>
+    <p><b>Unilateral</b> means one limb at a time: a single-arm row, a split squat, a one-leg curl. <b>Bilateral</b> is both together, like a barbell squat or a bench press.</p>
+    <p>It matters for logging, because a set of a one-limb movement is a set for ONE side. Element 26 can mark each set L or R and alternate down the sets, so three sets runs right, left, right. That also means an odd set count is not equal work per side within a session.</p>
     <p>It matters for training, because sides drift apart quietly. Tracking them separately is the only way to notice, and matching the weaker side is one way to close a gap once you have.</p>`},
   bilateral:{title:"Bilateral work", html:`
     <p><b>Bilateral</b> means both limbs at once: a barbell bench press, a squat, a pulldown. The opposite is ${term("unilateral","unilateral")} work, one limb at a time.</p>
-    <p>Nothing special happens to a bilateral movement here — one set is one set, and no sides are marked. It is worth knowing the word only because plans use it to say which of the two they mean.</p>`}
+    <p>Nothing special happens to a bilateral movement here. One set is one set, and no sides are marked. It is worth knowing the word only because plans use it to say which of the two they mean.</p>`}
 };
 /* GLOSSARY_ORDER / GLOSSARY_SHORT lived here. They only fed the "Jargon buster"
    chip grid, which is gone: terms are tappable in place instead. */
@@ -10880,7 +10880,7 @@ function convertLoads(st, f){
   const setLoads = sets=> (sets || []).forEach(x=>{
     if(!x || typeof x !== "object") return;
     cv(x, "weight");
-    if(x.sides) ["L", "R"].forEach(sd=> cv(x.sides[sd], "weight"));
+    if(x.sides) ["L", "R"].forEach(sd=> cv(x.sides[sd], "weight"));      // sides:write
   });
   const entry = e=>{
     if(!e || typeof e !== "object") return;
@@ -11355,7 +11355,7 @@ function openAddSetSheet(ei){
   const opts = setKindOptions(en);
   showModal(`<h3>Add a set to ${esc(en.name)}</h3>
     <div class="sub" style="margin:6px 0 14px;text-transform:none;letter-spacing:0">It goes on the
-      end, empty, with nothing filled in \u2014 the load is usually the one that just ran out and
+      end, empty, with nothing filled in. The load is usually the one that just ran out and
       the app should not pretend to know that.</div>
     <div class="ch-list">${opts.map(o=>
       `<button type="button" class="ch" data-addkind="${esc(o.k)}">
@@ -11555,7 +11555,7 @@ const EX_LIBRARY = {
        a suspension trainer or two sliders give the real pattern, and without one of them
        the plan check reported "nothing covering a chest fly with a stretch" at a
        bodyweight gym for ever, with nothing in the library able to answer it. */
-    {name:"Ring Chest Fly",           gear:"bodyweight",cue:"Rings or sliders. Arms wide, chest low, squeeze back together \u2014 keep the elbows soft and the hips in line."}
+    {name:"Ring Chest Fly",           gear:"bodyweight",cue:"Rings or sliders. Arms wide, chest low, squeeze back together. Keep the elbows soft and the hips in line."}
   ],
   press_overhead: [
     {name:"Barbell Overhead Press",   gear:"barbell",  cue:"Squeeze the glutes so the lower back does not arch."},
@@ -11635,7 +11635,7 @@ const EX_LIBRARY = {
        the top, which is the opposite of what the muscle wants. A ring or strap curl holds
        tension through the whole range and is loaded by how far you walk your feet
        forward, so it progresses without buying anything. */
-    {name:"Ring Curl",             gear:"bodyweight",cue:"Rings or a strap at waist height. Lean back, elbows high and still, curl yourself up \u2014 walk the feet forward to make it harder."}
+    {name:"Ring Curl",             gear:"bodyweight",cue:"Rings or a strap at waist height. Lean back, elbows high and still, curl yourself up. Walk the feet forward to make it harder."}
   ],
   triceps: [
     {name:"Tricep Pushdown",          gear:"cable",    cue:"Elbows at the sides, full lockout."},
@@ -12517,31 +12517,31 @@ const EX_TECHNIQUE = {
      execution:"Let the arms travel out and apart until the chest is loaded, then pull them back together as though hugging something.",
      rom:"Arms wide and chest low at the bottom, hands back under the chest at the top.",
      errors:"Letting the hips sag, bending the elbows into a press, and going deeper than you can pull back out of.",
-     stretch:"The bottom, arms wide and loaded \u2014 this is the position a push-up never reaches, which is the whole point of it.", demo:null},
+     stretch:"The bottom, arms wide and loaded. A push-up never reaches this position, and that's why it's here.", demo:null},
   "bodyweight triceps extension":
     {setup:"Hands on a bench or bar at about hip height, body straight, weight on the toes. The lower the hands, the harder it is.",
      execution:"Bend at the elbows only and let the head travel down past the hands, then press back by straightening the arms.",
      rom:"Forehead level with or below the hands at the bottom, elbows locked at the top.",
      errors:"Pushing with the chest, letting the hips lead, and the elbows drifting out wide.",
-     stretch:"The bottom, with the upper arms overhead and the elbows fully bent \u2014 the long head is loaded at length there.", demo:null},
+     stretch:"The bottom, with the upper arms overhead and the elbows fully bent. The long head is loaded at length there.", demo:null},
   "ring curl":
     {setup:"Rings or a strap at about waist height, palms up, body straight, feet walked forward until it feels like work.",
      execution:"Keep the upper arms still and curl yourself up toward your hands, then lower under control.",
      rom:"Arms nearly straight at the bottom, hands beside the ears at the top.",
      errors:"Dropping the elbows so it turns into a row, and bending at the hips to cheat the last reps.",
-     stretch:"The bottom, arms long with the body hanging back \u2014 a band is nearly slack there, which is why this is worth doing instead.", demo:null},
+     stretch:"The bottom, arms long with the body hanging back. A band is nearly slack there, which is why this is worth doing instead.", demo:null},
   "seated dumbbell shoulder press":
     {setup:"Upright bench, back supported, bells at shoulder height with the palms forward.",
      execution:"Press up and slightly in, stopping just short of clashing them, then lower to the shoulders.",
      rom:"Elbows to about ninety degrees or a touch lower, up to nearly straight.",
      errors:"Arching the lower back off the pad, and bouncing out of the bottom.",
-     stretch:"The bottom, elbows level with or just below the shoulders — further than a barbell allows, which is the reason this one is first.", demo:null},
+     stretch:"The bottom, elbows level with or just below the shoulders, further than a barbell allows, which is the reason this one is first.", demo:null},
   "cable lateral raise":
     {setup:"Cable set low and run behind the body, handle in the far hand, a slight lean away from the stack.",
      execution:"Lead with the elbow out to shoulder height, then lower slowly against the cable.",
      rom:"Arm across the body at the bottom, shoulder height at the top.",
      errors:"Shrugging at the top, and standing square so the cable goes slack at the bottom.",
-     stretch:"The bottom, with the arm across the body and the cable still pulling — a dumbbell gives almost nothing there.", demo:null},
+     stretch:"The bottom, with the arm across the body and the cable still pulling. A dumbbell gives almost nothing there.", demo:null},
   "reverse pec deck":
     {setup:"Chest on the pad, handles set so the arms start in front of the chest at shoulder height.",
      execution:"Open the arms wide and back, leading with the hands, until the arms are in line with the body.",
@@ -12580,7 +12580,7 @@ const EX_TECHNIQUE = {
      stretch:"The bottom, hips back and hamstrings long.", demo:null},
   "45-degree back extension":
     {setup:"Pads at the crease of the hip, feet locked, body in one line.",
-     execution:"Hinge forward until the hamstrings stop lengthening, then extend back to in line — no further.",
+     execution:"Hinge forward until the hamstrings stop lengthening, then extend back to in line, and no further.",
      rom:"Hips flexed at the bottom, body straight at the top.",
      errors:"Hyperextending the lower back at the top, which is where this movement gets its bad name.",
      stretch:"The bottom, hinged forward with the hamstrings long.", demo:null},
@@ -12605,7 +12605,7 @@ const EX_TECHNIQUE = {
   "dumbbell front raise":
     {setup:"Stand tall, bells in front of the thighs, palms down, a soft elbow bend.",
      execution:"Raise to shoulder height in front of you, lower under control.",
-     rom:"Thighs to shoulder height. No higher — past that the traps take it.",
+     rom:"Thighs to shoulder height. No higher: past that the traps take it.",
      errors:"Swinging with the hips, and going so heavy the lower back arches.",
      stretch:"The bottom, with the arm hanging by the thigh.", demo:null},
   "farmer's carry":
@@ -12613,7 +12613,7 @@ const EX_TECHNIQUE = {
      execution:"Walk at a steady pace without leaning, breathing in a rhythm. Log the distance or the seconds as reps.",
      rom:"The set is the walk, not a rep count.",
      errors:"Shrugging the shoulders up to the ears, and leaning away from the load.",
-     stretch:"Not a stretch movement — the work is holding a position while moving.", demo:null},
+     stretch:"Not a stretch movement. The work is holding a position while moving.", demo:null},
   "wrist curl":
     {setup:"Forearms on a bench or your thighs, palms up, wrists just past the edge.",
      execution:"Let the bar roll to the fingers, curl it back and flex the wrist fully.",
@@ -12631,13 +12631,13 @@ const EX_TECHNIQUE = {
      execution:"Stand and hold until the grip gives. Log the seconds in the reps box.",
      rom:"A hold, not a rep. Stand tall throughout.",
      errors:"Resting the plate on the thigh, which takes the grip out of it.",
-     stretch:"Not a stretch movement — it is a hold to failure.", demo:null},
+     stretch:"Not a stretch movement. It is a hold to failure.", demo:null},
   "neck curl":
     {setup:"Lie back on a bench with the head off the end, a plate held on the forehead with a towel.",
      execution:"Lower the head back under control, then curl the chin toward the chest.",
      rom:"As far back as is comfortable, chin to chest at the top.",
      errors:"Starting heavy. The neck takes weeks to tolerate direct work.",
-     stretch:"The bottom, with the head back — take it slowly and build up.", demo:null},
+     stretch:"The bottom, with the head back. Take it slowly and build up.", demo:null},
   "cable hip adduction":
     {setup:"Cuff on the inside ankle, standing side-on to the stack, hand on something solid.",
      execution:"Pull the leg across the body against the cable, return under control.",
@@ -12649,7 +12649,7 @@ const EX_TECHNIQUE = {
      execution:"Lift the hips and the bottom leg, hold. Log the seconds in the reps box.",
      rom:"A straight line from ankle to head. Knee on the bench is the easier version.",
      errors:"Letting the hips drop, and rotating the chest toward the floor.",
-     stretch:"Not a stretch movement — it is a long hold for the adductor.", demo:null},
+     stretch:"Not a stretch movement. It is a long hold for the adductor.", demo:null},
   "cable glute kickback":
     {setup:"Cuff on the ankle, facing the stack, a slight forward lean and a hand on the frame.",
      execution:"Drive the leg back and up, squeezing the glute, return under control.",
@@ -12661,7 +12661,7 @@ const EX_TECHNIQUE = {
      execution:"Step sideways against the band, keeping tension, without letting the feet come together.",
      rom:"Steps of a consistent length. Log the steps or the seconds as reps.",
      errors:"Standing up tall between steps, which releases the band.",
-     stretch:"Not a stretch movement — the tension is constant and that is the point.", demo:null},
+     stretch:"Not a stretch movement. The tension stays on the whole time.", demo:null},
   "frog pump":
     {setup:"Lie on your back, soles of the feet together, knees out wide, heels close to the hips.",
      execution:"Drive through the outside of the feet and lift the hips, squeeze, lower under control.",
@@ -12670,7 +12670,7 @@ const EX_TECHNIQUE = {
      stretch:"The bottom, flat on the floor with the knees wide.", demo:null},
   "45 degree hyperextension":
     {setup:"Pads at the crease of the hip, feet locked, body in one line.",
-     execution:"Hinge forward until the hamstrings stop lengthening, then extend back to in line — no further.",
+     execution:"Hinge forward until the hamstrings stop lengthening, then extend back to in line, and no further.",
      rom:"Hips flexed at the bottom, body straight at the top.",
      errors:"Hyperextending the lower back at the top, which is where this movement gets its bad name.",
      stretch:"The bottom, hinged forward with the hamstrings long.", demo:null},
@@ -12685,7 +12685,7 @@ const EX_TECHNIQUE = {
      execution:"Lower until the hands are level with the chest, press up and slightly together without clashing them.",
      rom:"Deeper than a barbell allows, which is the reason to use them.",
      errors:"Pressing the bells together hard at the top, which takes the chest out of it, and dropping them below control at the bottom.",
-     stretch:"The bottom, with the elbows a little below the torso — that is where the pec is longest.", demo:null},
+     stretch:"The bottom, with the elbows a little below the torso, where the pec is longest.", demo:null},
   "incline dumbbell bench press":
     {setup:"Bench at about thirty degrees. Steeper and the front delt takes it over.",
      execution:"Lower to the upper chest, elbows about forty-five degrees from the body, press back up over the collarbones.",
@@ -12695,7 +12695,7 @@ const EX_TECHNIQUE = {
   "dumbbell fly":
     {setup:"Lie flat, bells over the chest, a soft bend in the elbows that does not change.",
      execution:"Open the arms wide and slow until the chest is stretched, then bring them back along the same arc.",
-     rom:"As wide as the shoulder will take without pain. The top half is almost free — the bottom is the work.",
+     rom:"As wide as the shoulder will take without pain. The top half is almost free. The bottom is the work.",
      errors:"Turning it into a press by bending the elbows, and going heavier than the shoulder can control.",
      stretch:"The whole point of the movement: the bottom, arms wide, chest long.", demo:null},
   "mid cable fly (on bench)":
@@ -12745,7 +12745,7 @@ const EX_TECHNIQUE = {
      execution:"Lead with the elbow and raise to shoulder height, then lower slowly.",
      rom:"Up to shoulder height, down until the bells are by the thighs.",
      errors:"Swinging the weight up with the hips, and shrugging the traps at the top.",
-     stretch:"The bottom, with the arm hanging — lean away from a cable or an upright to load it there.", demo:null},
+     stretch:"The bottom, with the arm hanging. Lean away from a cable or an upright to load it there.", demo:null},
   "band lateral raise":
     {setup:"Stand on the band, handles at the sides, slight forward lean.",
      execution:"Lead with the elbow out to shoulder height, lower under control.",
@@ -12761,7 +12761,7 @@ const EX_TECHNIQUE = {
   "dumbbell reverse fly":
     {setup:"Chest on an incline bench or hinged at the hip, arms hanging, thumbs down.",
      execution:"Raise the bells out to the sides until the arms are level with the torso.",
-     rom:"Arms hanging to level. No higher — past that the traps take over.",
+     rom:"Arms hanging to level. No higher: past that the traps take over.",
      errors:"Using the lower back to swing, and turning it into a row.",
      stretch:"The bottom, with the arms hanging under the chest.", demo:null},
   "band face pull":
@@ -12841,13 +12841,13 @@ const EX_TECHNIQUE = {
      execution:"Curl without letting the elbow travel forward, lower all the way to straight.",
      rom:"Fully straight at the bottom, forearm to bicep at the top.",
      errors:"Letting the elbows drift forward, which gives the stretch away.",
-     stretch:"The bottom, arms hanging behind the body — the whole reason for the incline.", demo:null},
+     stretch:"The bottom, arms hanging behind the body. That's what the incline is for.", demo:null},
   "band curl":
     {setup:"Stand on the band, elbows pinned to the ribs, palms forward.",
      execution:"Curl to the shoulders, squeeze, lower slowly against the band.",
      rom:"Straight arms at the bottom, full bend at the top.",
      errors:"Letting the elbows drift forward and the band snap the arm down.",
-     stretch:"The bottom, where the band is easiest — go slow there.", demo:null},
+     stretch:"The bottom, where the band is easiest. Go slow there.", demo:null},
   "tricep pushdown":
     {setup:"Elbows at the sides, a slight forward lean, grip the bar or rope at chest height.",
      execution:"Push down to full lockout, let the forearms come back to about ninety degrees.",
@@ -12869,7 +12869,7 @@ const EX_TECHNIQUE = {
   "goblet squat":
     {setup:"One bell held at the chest, elbows inside the knees, feet about shoulder width.",
      execution:"Sit straight down between the hips, elbows brushing the inside of the knees, stand up.",
-     rom:"Full depth — the counterweight at the chest is what lets you get there.",
+     rom:"Full depth. The counterweight at the chest is what lets you get there.",
      errors:"Letting the bell drift away from the chest, which pulls you forward.",
      stretch:"The bottom, held for a beat.", demo:null},
   "bodyweight squat":
@@ -12905,7 +12905,7 @@ const EX_TECHNIQUE = {
   "romanian deadlift":
     {setup:"Bar at the hips, feet hip width, knees soft and staying soft.",
      execution:"Push the hips back, bar sliding down the thighs, until the hamstrings stop lengthening, then stand.",
-     rom:"Down to mid-shin or wherever the back starts to round — whichever comes first.",
+     rom:"Down to mid-shin or wherever the back starts to round, whichever comes first.",
      errors:"Turning it into a squat by bending the knees, and rounding the lower back to reach further.",
      stretch:"The bottom, hips back and hamstrings long.", demo:null},
   "single-leg rdl":
@@ -12919,7 +12919,7 @@ const EX_TECHNIQUE = {
      execution:"Curl the heels under the seat, pause, return slowly to straight.",
      rom:"Full extension at the top, heels under you at the bottom.",
      errors:"Lifting the hips off the seat to finish the rep.",
-     stretch:"The top, with the hip flexed and the hamstring at its longest — which is why seated beats lying.", demo:null},
+     stretch:"The top, with the hip flexed and the hamstring at its longest. That's why seated beats lying.", demo:null},
   "nordic curl":
     {setup:"Kneel with the heels anchored, hips extended, body in one line from knee to head.",
      execution:"Lower forward as slowly as you can control, catch with the hands, push back up.",
@@ -12949,7 +12949,7 @@ const EX_TECHNIQUE = {
      execution:"Rise as high as you can, pause, let the heels drop below the step under control.",
      rom:"Full drop below the step, full rise onto the toes.",
      errors:"Bouncing out of the bottom on the tendon rather than the muscle.",
-     stretch:"The bottom, with the heel below the step — hold it two seconds.", demo:null},
+     stretch:"The bottom, with the heel below the step. Hold it two seconds.", demo:null},
   "dumbbell calf raise":
     {setup:"One bell in one hand, balls of the feet on a plate or step, the other hand on something solid.",
      execution:"Rise onto the toes, pause, lower the heel below the step.",
@@ -12979,7 +12979,7 @@ const EX_TECHNIQUE = {
      execution:"Lift the hips and hold, breathing normally. Log the seconds in the reps box.",
      rom:"A straight line from ankle to head throughout.",
      errors:"Letting the hips sink, and rotating the chest toward the floor.",
-     stretch:"Not a stretch movement — the work is the hold.", demo:null},
+     stretch:"Not a stretch movement. The work is the hold.", demo:null},
   "dumbbell side bend":
     {setup:"Stand tall, one bell in one hand, the other hand behind the head.",
      execution:"Bend sideways toward the loaded side, then pull back up with the opposite side.",
@@ -13972,7 +13972,7 @@ function buildFit(program, dayIds, targets, a){
   const names = Object.keys(maint).map(g=> GROUPS[g].name.toLowerCase());
   if(names.length) notes.push("To fit " + a.minutes + " minutes, "
     + names.join(", ") + " " + (names.length === 1 ? "is" : "are")
-    + " on maintenance volume rather than growth volume \u2014 enough to hold what you have, "
+    + " on maintenance volume rather than growth volume: enough to hold what you have, "
     + "and slower to add to it.");
   notes.over = over;
   notes.maint = maint;
@@ -14115,7 +14115,7 @@ function buildPlan(answers){
         e.sets = MAX_SETS_PER_EXERCISE_GEN;
         if(Array.isArray(e.rpes)) e.rpes = e.rpes.slice(0, MAX_SETS_PER_EXERCISE_GEN);
         report.notes.push(e.name + " is held to " + MAX_SETS_PER_EXERCISE_GEN
-          + " sets \u2014 past that, another movement for the same muscle is the better buy.");
+          + " sets. Past that, another movement for the same muscle is a better use of them.");
       }
     });
     const total = ()=> list.reduce((t, e)=> t + (parseInt(e.sets, 10) || 0), 0);
@@ -14153,7 +14153,7 @@ function buildPlan(answers){
       took++;
     }
     if(took) report.notes.push(dayNameOf(split, wid) + " is held to "
-      + MAX_WORKING_SETS_PER_SESSION + " working sets \u2014 set quality falls off late in a "
+      + MAX_WORKING_SETS_PER_SESSION + " working sets. Set quality falls off late in a "
       + "long session, and so does the chance of finishing it.");
   });
 
@@ -14358,15 +14358,15 @@ function buildStepHTML(q){
       "This sets the volume targets your plan is written against. It does not change how "
       + "hard you work or what the movements are.")
     + opts(Object.keys(GOALS).map(k=> buildOptHTML("goal", k, GOALS[k].name, GOALS[k].sub, a.goal === k)))
-    + buildFootHTML("Next", "Skip \u2014 build it for muscle");
+    + buildFootHTML("Next", "Skip: build it for muscle");
 
   if(q === "eat") return buildHeadHTML("And what are you eating for?",
       "Element 26 does not count calories. It asks so the bodyweight trend on the Body tab "
-      + "can tell you whether what you are doing is working \u2014 without this, the chart is a "
+      + "can tell you whether what you are doing is working. Without this, the chart is a "
       + "line with no opinion.")
     + opts(Object.keys(EAT_PHASES).map(k=>
         buildOptHTML("eat", k, EAT_PHASES[k].t, EAT_PHASES[k].s, a.eat === k)))
-    + buildFootHTML("Next", "Skip \u2014 I'm not tracking that");
+    + buildFootHTML("Next", "Skip: I'm not tracking that");
 
   if(q === "age"){
     const rowsA = [[0, "I'm new to this", "Under six months of training behind you."],
@@ -14374,11 +14374,11 @@ function buildStepHTML(q){
                    [110, "Two to five years", "Progress has slowed down and you train through it."],
                    [300, "Five years or more", "Long enough that a week off changes nothing."]];
     return buildHeadHTML("How long have you been training?",
-      "Not how long you have used this app \u2014 how long you have trained. It decides how "
+      "How long you have trained, not how long you have used this app. It decides how "
       + "much work the plan starts with, which is the one number a beginner and an "
       + "advanced lifter should not share.")
     + opts(rowsA.map(([w, t, s2])=> buildOptHTML("trainingWeeks", w, t, s2, a.trainingWeeks === w)))
-    + buildFootHTML("Next", "Skip \u2014 assume a couple of years");
+    + buildFootHTML("Next", "Skip: assume a couple of years");
   }
 
   if(q === "days") return buildHeadHTML("How many days a week can you train?",
@@ -14387,7 +14387,7 @@ function buildStepHTML(q){
     + opts([2,3,4,5,6].map(n=> buildOptHTML("days", n, n + " days",
         (SPLITS[BUILDER_SPLIT_BY_DAYS[n]] || {}).name + " \u00b7 "
         + (SPLITS[BUILDER_SPLIT_BY_DAYS[n]] || {}).blurb, a.days === n)))
-    + buildFootHTML("Next", "Skip \u2014 four days");
+    + buildFootHTML("Next", "Skip: four days");
 
   if(q === "minutes") return buildHeadHTML("How long is a session?",
       "Door to door, minus the walk. The plan is fitted to this: movements get paired "
@@ -14398,14 +14398,14 @@ function buildStepHTML(q){
         : n <= 60 ? "The usual answer, and the one most plans assume."
         : n <= 75 ? "Room for full rests on the heavy work."
         : "Long sessions. Fewer days a week suits this better.", a.minutes === n)))
-    + buildFootHTML("Next", "Skip \u2014 an hour");
+    + buildFootHTML("Next", "Skip: an hour");
 
   if(q === "gear") return buildHeadHTML("What can you train with?",
       "Every movement in the plan comes from what you pick here. Nothing is prescribed "
       + "that you cannot do.")
     + opts(Object.keys(GEAR_LABEL).map(k=> buildOptHTML("gear", k, GEAR_LABEL[k].name,
         GEAR_LABEL[k].sub, a.gear === k)))
-    + buildFootHTML("Next", "Skip \u2014 a full gym");
+    + buildFootHTML("Next", "Skip: a full gym");
 
   if(q === "focus"){
     const pri = a.priority || [];
@@ -14421,7 +14421,7 @@ function buildStepHTML(q){
         {shoulder:"Shoulder", elbow:"Elbow", wrist:"Wrist", lowback:"Lower back",
          knee:"Knee", hip:"Hip", neck:"Neck"}[k] || k, "",
         (a.protect || []).indexOf(k) > -1)).join("")}</div>`
-    + buildFootHTML("Next", "Skip \u2014 train everything evenly");
+    + buildFootHTML("Next", "Skip: train everything evenly");
   }
 
   if(q === "you") return buildHeadHTML("Starting loads, if you want them",
@@ -14435,7 +14435,7 @@ function buildStepHTML(q){
         between men and women that one table would be wrong for half of everybody. Skipping
         takes the lower figure.</div>`
     + opts([["m","Man",""],["f","Woman",""]].map(([v,t,s2])=> buildOptHTML("sex", v, t, s2, a.sex === v)))
-    + buildFootHTML("Build it", "Skip \u2014 use feeler sets");
+    + buildFootHTML("Build it", "Skip: use feeler sets");
 
   return buildHeadHTML("Ready", "") + buildFootHTML("Build it");
 }
@@ -14506,8 +14506,7 @@ function buildPreviewHTML(){
         ${ch.priority.length === 1 ? "it is" : "they are"} getting
         ${esc(ch.priority.map(x=> String(x.now)).join(" and "))} sets a week against a target of
         ${esc(ch.priority.map(x=> String(x.want)).join(" and "))}. There is not enough time in
-        ${ch.budget} minutes ${ch.days === 1 ? "" : "\u00d7 " + ch.days + " days "}for the
-        target \u2014 the time is the thing to change, not the priority.</div>` : ""}
+        ${ch.budget} minutes ${ch.days === 1 ? "" : "\u00d7 " + ch.days + " days "}for the target. Change the time, not the priority.</div>` : ""}
       <div class="sub" style="margin:0 0 10px">${ch.over.length
         ? "Even at its shortest, " + (ch.over.length === 1 ? "one day" : ch.over.length + " days")
           + " of this plan runs past the " + ch.budget + " minutes you have."
@@ -14565,7 +14564,7 @@ function bindBuildPage(){
       const i = a.priority.indexOf(v);
       if(i > -1) a.priority.splice(i, 1);
       else if(a.priority.length < 2) a.priority.push(v);
-      else { toast("Two is the limit \u2014 a plan that pushes everything pushes nothing"); return; }
+      else { toast("Two is the limit. Pushing everything at once means nothing gets extra"); return; }
     } else if(k === "protect"){
       const i = a.protect.indexOf(v);
       if(i > -1) a.protect.splice(i, 1); else a.protect.push(v);
@@ -14626,7 +14625,7 @@ function bindBuildPage(){
     if(v === "longer") ask.minutes = ch.need;
     else if(v === "day") ask.days = Math.min(6, (ch.days || a.days) + 1);
     try{ BUILD_UI.built = buildPlan(ask); }
-    catch(e){ toast("That did not work out, sorry — the plan is unchanged", "warn"); }
+    catch(e){ toast("That didn't work, sorry. The plan is unchanged", "warn"); }
     renderBuildPage();
   });
   host.querySelectorAll("[data-buildadopt]").forEach(b=> b.onclick = async ()=>{
@@ -15412,7 +15411,7 @@ function applySwap(ei, newName, cue, why){
 
   if(filled > 0){
     if(supersetInfo(a.entries, ei)){
-      toast("Already logged sets on this one — it's half of a superset, so it can't be split");
+      toast("Already logged sets on this one. It's half of a superset, so it can't be split");
       return false;
     }
     const rest = en.sets.length - filled;
@@ -16853,7 +16852,7 @@ function storageWarnIfTight(){
   if(used < STORAGE_QUOTA * STORAGE_WARN_FRACTION) return;
   STORAGE_WARNED = true;
   try{
-    toast("Storage is " + Math.round(used / STORAGE_QUOTA * 100) + "% full — tap to see "
+    toast("Storage is " + Math.round(used / STORAGE_QUOTA * 100) + "% full. Tap to see "
         + "what is taking the room", "warn",
         {ms: 8000, go: ()=>{ TAB = "sync"; SET_PAGE = "storage"; render(); window.scrollTo(0, 0); }});
   }catch(e){}
@@ -16868,7 +16867,7 @@ function storageAlertFull(what){
   STORAGE_FULL_SHOWN = true;
   try{ saveFailedModal(what || "Your last change"); }
   catch(e){
-    try{ toast("Storage is full and your last change is not saved \u2014 export from Settings", "bad"); }catch(e2){}
+    try{ toast("Storage is full and your last change is not saved. Export from Settings", "bad"); }catch(e2){}
   }
 }
 /* A WRITE THAT MAKES ROOM FOR ITSELF. Used for the disposable copies, which must never
@@ -16950,8 +16949,7 @@ function requestPersistentStorage(){
    with everything else. */
 function saveFailedModal(what){
   const body = `<div class="sub" style="margin:0 0 12px">${esc(what || "Your last change")}
-      could not be written to this device's storage. It is almost always because storage is
-      full — the data is still here, in this tab, and it will be lost if you close it.</div>
+      could not be written to this device's storage. It is almost always because storage is full. The data is still here in this tab, and it will be lost if you close it.</div>
     <div class="sub" style="margin:0 0 12px"><b>Export it now.</b> The file holds your whole
       log, your programme and your settings, and importing it anywhere brings all of it
       back. Then clear some space and import the file.</div>`;
@@ -16965,7 +16963,7 @@ function saveFailedModal(what){
   if(!m) return;
   const ex = m.querySelector("#sfExport");
   if(ex) ex.onclick = ()=>{
-    try{ exportJSON(); }catch(e){ toast("The export failed too — screenshot this session", "warn"); }
+    try{ exportJSON(); }catch(e){ toast("The export failed too. Take a screenshot of this session", "warn"); }
   };
   const rt = m.querySelector("#sfRetry");
   if(rt) rt.onclick = ()=>{
@@ -19745,7 +19743,7 @@ const SEV_WORD = {1:"minor", 2:"worth doing", 3:"worth doing soon"};
 const DECLINE_CASE = {
   neck: {
     head: "Before you turn this off",
-    body: "Neck training has better evidence behind it than almost anything else in this app, and it is not about how it looks. Neck strength is one of the few things that reliably changes how much force reaches your head: stronger necks take more of the hit before your skull moves, which is why contact sports train it and why it keeps showing up in concussion research. It also carries your head over a desk all day, and it is the one muscle group that no other lift in your programme trains even slightly \u2014 pressing and rowing and shrugging all miss it completely.",
+    body: "Neck training has better evidence behind it than almost anything else in this app, and it is not about how it looks. Neck strength is one of the few things that reliably changes how much force reaches your head: stronger necks take more of the hit before your skull moves, which is why contact sports train it and why it keeps showing up in concussion research. It also carries your head over a desk all day, and it is the one muscle group that no other lift in your programme trains even slightly. Pressing, rowing and shrugging all miss it completely.",
     cost: "Two movements, one flexion and one extension, two sets each, twice a week. Four minutes. Start with your own hand for resistance before you put a plate anywhere near your head.",
     keep: "Show me neck movements",
     drop: "I don't train neck"
@@ -19763,7 +19761,7 @@ const DECLINE_CASE = {
 function declineCase(g){
   return DECLINE_CASE[g] || {
     head: "Before you turn this off",
-    body: gName(g) + " is marked optional because no ordinary programme trains it directly \u2014 not because it does not matter. Nothing else in your plan covers it.",
+    body: gName(g) + " is marked optional because no ordinary programme trains it directly, not because it doesn't matter. Nothing else in your plan covers it.",
     cost: "One movement, two or three sets, twice a week.",
     keep: "Show me " + gName(g).toLowerCase() + " movements",
     drop: "I don't train " + gName(g).toLowerCase()
@@ -20150,7 +20148,7 @@ function findingPlan(w, A){
       label: half ? "Take the lighter week" : "Ease off " + name,
       does: (half ? "Halves" : "Cuts about a third off") + " the sets on " + ents.length +
             " " + name + " movement" + (ents.length===1?"":"s") + " and caps the effort target, for " +
-            EASE_DAYS + " days. Your loads and your saved plan are untouched \u2014 it lifts on its own.",
+            EASE_DAYS + " days. Your loads and your saved plan are untouched. It lifts on its own.",
       list: ents.map(x=> x.e.name + ": " + x.e.sets + " \u2192 " +
             Math.max(1, Math.round((x.e.sets||1) * (half?0.5:0.66))) + " sets")
     };
@@ -20196,7 +20194,7 @@ function findingPlan(w, A){
            (Math.abs(plan.rawSets - plan.gained) < 0.05 ? ""
              : " Those count as " + plan.gained + " set" + (plan.gained === 1 ? "" : "s") + " of " +
                name + ", because a set of a movement that is half " + name +
-               " is half a set of it — and that is the number the target is in.") +
+               " is half a set of it, and the target is counted the same way.") +
            " This one sticks until you change it.",
       list: spreadList(plan)};
   }
@@ -20302,7 +20300,7 @@ function fixProjection(A, m, addSets){
   if(!(L.mev > 0)){
     return {now: R(now), after: R(after), mev: 0, mav: R(L.mav), mrv: R(L.mrv), tone: "warn",
       done: R(done), queued: R(queued), cycleDays: cycleLenDays(),
-      verdict: "There is no set floor for this one, so nothing here can clear it — what you add is a judgement call rather than a gap being closed."};
+      verdict: "There is no set floor for this one, so nothing here can clear it. What you add is a judgement call, not a gap being closed."};
   }
   /* JUDGE THE NUMBERS THAT ARE ON SCREEN. A set is worth a fraction of a set to each
      muscle it touches, so these are floats, and 1.4 + 4 x 0.3 lands on 2.5999999999999996
@@ -20380,8 +20378,7 @@ function fixReadoutHTML(pr, bal){
       <u style="left:${pct(pr.mev)}%"></u></div>
     <div class="fx-say">${esc(pr.verdict)}</div>
     <div class="fx-made">What your programme prescribes over one full ${pr.cycleDays}-day cycle,
-      against the same target converted to a cycle. The Body tab's bar shows something else —
-      how much of it you have taken so far${pr.done > 0 ? ", " + pr.done + " at the moment" : ""}.</div>
+      against the same target converted to a cycle. The Body tab's bar shows something else: how much of it you have taken so far${pr.done > 0 ? ", " + pr.done + " at the moment" : ""}.</div>
   </div>`;
 }
 /* Movements this app knows that actually train the muscle, best first, minus the ones
@@ -20716,8 +20713,7 @@ function lastBox(workoutId, exName, anyDay, occ){
     <span class="ll-tag">${tag}</span>
     ${sets.map(st=>`<span class="ll-set">${esc(fmtSetShort(st, l))}</span>`).join("")}
     ${away ? `<div class="ll-gym">${ICON.pin || ""}<span>Those were at <b>${esc(away.name)}</b>, ${
-      esc(away.ago)} \u00b7 ${esc(fmtDate(away.date))}. Different bar, different stack \u2014 not
-      necessarily a number to beat here.</span></div>` : ""}
+      esc(away.ago)} \u00b7 ${esc(fmtDate(away.date))}. Different bar, different stack, so not necessarily a number to beat here.</span></div>` : ""}
   </div>`;
 }
 /* =====================================================================
@@ -21017,7 +21013,7 @@ const LANDMARK_SOURCE = {
   basis: "Renaissance Periodization volume landmarks, hypertrophy, intermediate lifter",
   counted: "hard sets per muscle per week",
   changed: [
-    "v2 \u2014 front delts MEV 6 \u2192 0 and marked optional: RP puts it at ~0 for anyone who presses"
+    "v2: front delts MEV 6 \u2192 0 and marked optional: RP puts it at ~0 for anyone who presses"
   ]
 };
 
@@ -21764,7 +21760,7 @@ function suggestProgramming(wid, name, atIdx){
   if(!list.length){
     const comp = isCompound(name);
     return {sets: comp ? 4 : 3, reps: comp ? "6-10" : "10-15", rpe: comp ? "7-9" : "8-9", rest: null,
-            why: "Nothing else on this day yet — a standard "
+            why: "Nothing else on this day yet, so a standard "
                + (comp ? "compound" : "isolation") + " prescription."};
   }
   /* Compounds and isolations in the same day are not programmed alike, so the day is
@@ -24288,10 +24284,10 @@ function decideForMuscle(g, cycle){
             cut: CUT_SETS_OVER, backTo,
             logSay: backTo == null ? null
               : ((climb.lastRespondV > 0 && climb.lastRespondV < V)
-                  ? "over the limit at " + r1(V) + " sets — back to " + r1(backTo)
+                  ? "over the limit at " + r1(V) + " sets, so back to " + r1(backTo)
                     + ", halfway to the " + r1(climb.lastRespondV)
                     + " that was still working"
-                  : "over the limit at " + r1(V) + " sets — back to " + r1(backTo)
+                  : "over the limit at " + r1(V) + " sets, so back to " + r1(backTo)
                     + ", a fifth less, with no earlier working volume to aim at"),
             say:"Overreached — " + why + " at about " + r1(V) + " sets a week"};
   }
@@ -24304,10 +24300,10 @@ function decideForMuscle(g, cycle){
     return {k:"up", V, why:"the lift is still climbing at this volume", thr,
             add: step, max: ADD_SETS_MAX, streak,
             /* The sentence that goes in the plan history, in the person's own numbers. */
-            logSay: "still progressing at " + r1(V) + " sets — adding " + step
+            logSay: "still progressing at " + r1(V) + " sets, so adding " + step
                     + (step === 1 ? " set" : " sets")
                     + (streak > 1 ? " (" + streak + " responding cycles in a row)" : ""),
-            say:"Responding — up " + r1(trendPct) + "% at about " + r1(V) + " sets a week"};
+            say:"Responding: up " + r1(trendPct) + "% at about " + r1(V) + " sets a week"};
   }
   if(trendPct != null && trendPct > DOWN && trendPct < UP && soreOk){
     /* HOLD, and after two of them a single probe. A plateau at a volume that is not
@@ -24318,12 +24314,12 @@ function decideForMuscle(g, cycle){
     const probe = held >= HOLD_CYCLES_BEFORE_PROBE;
     return {k:"hold", V, heldFor: held, probe, thr, streak: 0,
             logSay: probe ? "flat for two cycles at " + r1(V)
-                            + " sets \u2014 one more set to find out"
+                            + " sets, one more set to find out"
                           : null,
             why: probe ? "flat for two cycles, so worth one more set to find out"
                        : "flat, and not costing you anything",
             add: probe ? ADD_SETS_PER_CYCLE : 0,
-            say: probe ? "Flat twice — try one more set and see"
+            say: probe ? "Flat twice. Try one more set and see"
                        : "Holding at about " + r1(V) + " sets a week"};
   }
   return {k:"unclear", V, thr,
@@ -24729,7 +24725,7 @@ function volClimbDecide(g, cycle){
     return {d: {k:"back", V, thr: d.thr,
                 why:"more volume stopped making the lift go up faster",
                 backTo: Math.max(VOL_BANDS.floor, est),
-                logSay: "adding sets stopped helping at " + r1(V) + " sets — back to "
+                logSay: "adding sets stopped helping at " + r1(V) + " sets, so back to "
                         + r1(Math.max(VOL_BANDS.floor, est))
                         + ", which was still improving",
                 say:"Past its best — " + r1(V) + " sets a week is not beating "
@@ -24931,7 +24927,7 @@ function specPairCheck(list){
   const bad = ms.find(m=> SPEC_NOT_ALLOWED[m]);
   if(bad) return {ok:false, blocked:true, why: gName(bad) + " cannot be specialized: " + SPEC_NOT_ALLOWED[bad]};
   if(ms.length === 1) return {ok:true, cost: specCost(ms), warn:null};
-  if(ms.length > 2) return {ok:false, blocked:true, why:"two muscles at most — past that nothing is a priority"};
+  if(ms.length > 2) return {ok:false, blocked:true, why:"two muscles at most. Past that, nothing is really a priority"};
   const cost = specCost(ms);
   const warns = [];
   if(specOverlaps(ms[0], ms[1])){
@@ -24940,7 +24936,7 @@ function specPairCheck(list){
   }
   if(cost >= SPEC_PAIR_BLOCK_COST){
     return {ok:false, blocked:true, cost, warns,
-      why:"This pair is too much to push at once — together they are most of your hard training, and neither would get "
+      why:"This pair is too much to push at once. Together they are most of your hard training, and neither would get "
         + "the recovery a block needs. Pick one, or pair it with something cheaper.",
       override:true};
   }
@@ -24975,7 +24971,7 @@ function specEligibility(m, A){
      a forgotten toggle cannot quietly halve somebody's training — so asking whether the
      object exists reports a deload you finished a month ago as one you are in today.
      Every other reader in the app asks the function; this one now does too. */
-  if(deloadActive()) miss.push({k:"deload", say:"you are in a deload — start the block after it"});
+  if(deloadActive()) miss.push({k:"deload", say:"you are in a deload. Start the block after it"});
   if(hurtFor(m) || (openFlags() || []).some(f=> f && f.m === m && f.kind === "hurt")){
     miss.push({k:"hurt", say:"there is an open niggle on it"});
   }
@@ -25045,7 +25041,7 @@ function specPreCheck(list, A){
     const rir = specAvgRir(m);
     if(rir != null && rir > SPEC_RIR_CONCERN){
       out.push({k:"effort", m, say:"Your sets for " + gName(m).toLowerCase() + " average " + r1(rir)
-        + " reps from failure. Pushing closer to failure — 0 to 3 left — may do more than adding volume, "
+        + " reps from failure. Pushing closer to failure (0 to 3 left) may do more than adding volume, "
         + "and costs nothing to try first."});
     }
     const ex = specDirectExercises(m);
@@ -25058,7 +25054,7 @@ function specPreCheck(list, A){
   const goal = specNutritionGoal();
   if(goal === "lose"){
     out.push({k:"fatloss", say:"You are eating to lose fat, so growth will be slower and the block uses the "
-      + "smaller steps (" + SPEC_STEP_FATLOSS + " set a week). It is still worth running — it is just not the "
+      + "smaller steps (" + SPEC_STEP_FATLOSS + " set a week). It is still worth running. It just isn't the "
       + "fastest way to grow a muscle."});
   }
   const pro = specProteinCheck();
@@ -25066,7 +25062,7 @@ function specPreCheck(list, A){
     out.push({k:"protein", say:"About " + r1(pro.gPerKg) + " g/kg of protein a day, at "
       + Math.round(pro.g) + " g. The range worth aiming at is "
       + SPEC_PROTEIN_G_PER_KG + "\u2013" + SPEC_PROTEIN_G_PER_KG_HI + " g/kg \u2014 "
-      + pro.lo + " to " + pro.hi + " g at your bodyweight \u2014 so there is room there."});
+      + pro.lo + " to " + pro.hi + " g at your bodyweight, so there is room there."});
   }
   const rec = recoveryModifier();
   if(!rec.thin && rec.mod <= SPEC_RECOVERY_CONCERN){
@@ -25285,12 +25281,12 @@ function trendCardHTML(){
       : "Holding means staying within about " + MAINTAIN_BAND_PCT_WK + "% a week either way.";
   const say = phase === "gain"
     ? (v.k === "ok"   ? "That is in the range worth gaining at."
-     : v.k === "slow" ? "That is slower than the range \u2014 eat a little more if gaining is the point."
+     : v.k === "slow" ? "That is slower than the range. Eat a little more if you want to gain."
      :                  "That is faster than the range, so more of it than necessary will be fat.")
     : phase === "lose"
       ? (v.k === "ok"   ? "That is a rate you can hold muscle through."
        : v.k === "slow" ? "That is slower than the range, which is fine if you are not in a hurry."
-       :                  "That is faster than the range \u2014 at this rate you are losing muscle with it.")
+       :                  "That is faster than the range. At this rate you are losing muscle too.")
       : (v.k === "ok"   ? "That is holding."
        : v.k === "slow" ? "You are drifting down rather than holding."
        :                  "You are drifting up rather than holding.");
@@ -25440,7 +25436,7 @@ function specKeepAllCheck(muscles, goal, A){
   if(goal === "lose") why.push("you are eating to lose fat");
   const cost = specCost(muscles);
   if((muscles || []).length >= 2 && cost > SPEC_PAIR_KEEP_ALL_MAX){
-    why.push("that pair is demanding — cost " + cost + ", and " + SPEC_PAIR_KEEP_ALL_MAX + " is the most this setting takes");
+    why.push("that pair is demanding (cost " + cost + ", and " + SPEC_PAIR_KEEP_ALL_MAX + " is the most this setting takes");
   }
   try{
     const over = MKEYS.filter(m=>{
@@ -25476,12 +25472,12 @@ function specDecide(cycle, st, cfg){
       why: jointBad ? "joint pain on its own lifts"
          : (fell && fellBefore) ? "the lift fell two cycles running"
          : "real soreness two cycles running",
-      say:"Overreached at about " + r1(V) + " sets a week — back to " + to};
+      say:"Overreached at about " + r1(V) + " sets a week, so back to " + to};
   }
   if(trendPct != null && trendPct >= SPEC_RESPOND_PCT && soreOk && !jointBad){
     return {k:"up", add: cfg.step, respondV: V,
       why:"the lift is still climbing at this volume",
-      say:"Responding — up " + r1(trendPct) + "% at about " + r1(V) + " sets a week"};
+      say:"Responding: up " + r1(trendPct) + "% at about " + r1(V) + " sets a week"};
   }
   if(trendPct != null && trendPct > SPEC_DECLINE_PCT && trendPct < SPEC_RESPOND_PCT && soreOk){
     const held = ((st && st.heldFor) || 0) + 1;
@@ -25491,12 +25487,12 @@ function specDecide(cycle, st, cfg){
     if(st && st.probing){
       return {k:"probeFail", to: Math.round(st.probedFrom || V), ceiling: Math.round(st.probedFrom || V),
         heldFor: held, why:"the extra set did not move it",
-        say:"That extra set did nothing — back to " + r1(st.probedFrom || V) + " and holding there"};
+        say:"That extra set did nothing, so back to " + r1(st.probedFrom || V) + " and holding there"};
     }
     const probe = held >= SPEC_HOLD_BEFORE_PROBE;
     return {k:"hold", heldFor: held, probe, add: probe ? cfg.step : 0, probedFrom: V,
       why: probe ? "flat for two cycles, so worth one step to find out" : "flat, and not costing you anything",
-      say: probe ? "Flat twice — one more step to find out" : "Holding at about " + r1(V) + " sets a week"};
+      say: probe ? "Flat twice, so one more step to find out" : "Holding at about " + r1(V) + " sets a week"};
   }
   return {k:"unclear", why: trendPct == null ? "not enough usable exposures yet" : "mixed signals",
     say:"No call this cycle"};
@@ -25846,7 +25842,7 @@ function specRunCycle(endMs){
      that falls out of the design rather than needing a rule. Both in the same cycle is a
      different statement: it is not two muscles that went too far, it is a body that did. */
   if(overNow >= 2 && b.muscles.length >= 2){
-    notes.push({k:"deload", say:"Both muscles overreached in the same cycle — take the deload now."});
+    notes.push({k:"deload", say:"Both muscles overreached in the same cycle. Take the deload now."});
     S.deload = {startedAt: Date.now(), why:"both specialized muscles overreached"};
   } else if(b.overCount >= 2){
     specEnd("a second overreach");
@@ -26066,7 +26062,7 @@ function specSwapAllowed(m, name){
             reset:true, suggest: specIsolationPick(m)};
   }
   return {ok:false, why:"keeping the same movements for the whole block is what makes the "
-    + "trend readable — swapping restarts it. Joint pain is the exception."};
+    + "trend readable. Swapping restarts it. Joint pain is the exception."};
 }
 /* =====================================================================
    THE BLOCK ON SCREEN
@@ -26233,8 +26229,7 @@ function specEligStepHTML(){
               <span>${esc(j.name)} has settled</span><b>✓</b></button>`).join("")}
       </div>`).join("")
     + `<div class="spec-note">Two cycles of ordinary training with effort ratings on the working sets is
-        all a volume reading takes. A joint reading clears when you say it has settled — here, or on the
-        niggle itself — and marking it settled while it still hurts is only answering a question wrongly.</div>`
+        all a volume reading takes. A joint reading clears when you say it has settled, here or on the niggle itself. Marking it settled while it still hurts only gives the app a wrong answer.</div>`
     + specFootHTML("Back to picking", false, true);
 }
 
@@ -26347,8 +26342,7 @@ function specPlanStepHTML(){
     + `<div class="spec-plan">
         <div class="spec-row-h"><b>Everything else</b>
           <span class="spec-now">${esc(SPEC_SETTING_LABEL[plan.setting])}</span></div>
-        <div class="spec-why">Same loads, same effort, fewer sets — size holds on much less work
-          provided the sets stay hard.</div>
+        <div class="spec-why">Same loads, same effort, fewer sets. Size holds on much less work as long as the sets stay hard.</div>
         <ul class="spec-hist spec-others">${others.map(x=>
           `<li>${esc(gName(x.m))} <b>${r1(x.from)} → ${r1(x.to)}</b></li>`).join("")}</ul>
       </div>`
@@ -26371,8 +26365,7 @@ function specConfirmStepHTML(){
       esc(plan.muscles.map(gName).join(" and ")) + " for " + plan.weeks + " weeks, everything else on "
       + esc(SPEC_SETTING_LABEL[plan.setting]) + ".")
     + `<div class="spec-plan"><div class="spec-why">
-        You can change the rest-of-body setting at any point, and end the block whenever you like —
-        what it has learned is kept either way.</div></div>`
+        You can change the rest-of-body setting at any point, and end the block whenever you like. What it has learned is kept either way.</div></div>`
     + `<div class="spec-foot">
         <button class="btn ghost" data-specback>Back</button>
         <button class="btn" data-specstartblock>Start block</button>
@@ -26432,7 +26425,7 @@ function specDashPageHTML(){
         for one specialized muscle, with other training reduced.</div>` : ""}
       ${hist.length ? `<ul class="spec-hist">${hist.map(x=>
         `<li><b>${esc(specKindWord(x.k))}</b> ${esc(x.why || "")} — ${r1(x.V)} → ${r1(x.to)}</li>`).join("")}</ul>`
-        : `<div class="spec-why">Nothing decided yet — the first call comes at the end of this cycle.</div>`}
+        : `<div class="spec-why">Nothing decided yet. The first call comes at the end of this cycle.</div>`}
     </div>`;
   });
   const others = Object.keys(b.other || {}).filter(m=> b.other[m] > 0);
@@ -26474,8 +26467,7 @@ function specWhyPageHTML(){
       <p>One or two muscles get progressively more work for a couple of months, while everything else
         trains at a level you choose. The trade is the whole point: recovery is shared, so what the rest
         of your body is doing decides how much is left for the muscles you picked.</p>
-      <p><b>Why it works.</b> Trained men who specialized their quads — adding 4 to 6 sets every two weeks,
-        from 22 up to around 52 a week — grew more than a group held at 22 (Enes 2024). Their other
+      <p><b>Why it works.</b> Trained men who specialized their quads (adding 4 to 6 sets every two weeks, from 22 up to around 52 a week) grew more than a group held at 22 (Enes 2024). Their other
         training was kept low, which is the condition <i>Focus</i> copies.</p>
       <p><b>Why it starts from your number.</b> Raising a leg's volume 20% above that person's own previous
         volume beat moving everyone onto a fixed "optimal" 22 sets (Scarpelli 2022). So the block starts
@@ -26487,7 +26479,7 @@ function specWhyPageHTML(){
       <p><b>Why it adds days rather than bigger sessions.</b> There is very little data above about six hard
         sets for one muscle in one session (Remmert 2025), so volume past that is found by training the
         muscle more often.</p>
-      <p><b>Why everything else can be cut — and why it does not have to be.</b> Size holds for a good while on
+      <p><b>Why everything else can be cut, and why it doesn't have to be.</b> Size holds for a good while on
         far less volume as long as the sets that remain are taken close to failure (Bickel 2011). And
         because growth has diminishing returns, a moderate cut costs less growth than it frees up in
         recovery. That is <i>Focus</i>. But the returns are not zero, which is why <i>Balanced</i> and
@@ -26496,8 +26488,7 @@ function specWhyPageHTML(){
       <p><b>What helps it along.</b> Protein of 1.6&ndash;2.2 g/kg a day: most of the benefit is
         captured by the lower end, and the upper end is where to sit if you are in a deficit (Morton
         2018). Growing is harder in a deficit either way.</p>
-      <p>Individual responses vary a great deal — which is exactly why this reads your own cycles rather
-        than following a schedule.</p>
+      <p>Individual responses vary a great deal. That's why this reads your own cycles instead of following a schedule.</p>
     </div>`
     + `<div class="spec-foot"><span></span><button class="btn" data-specclose>Got it</button></div>`;
 }
@@ -26514,7 +26505,7 @@ function bindSpecPage(){
     const at = SPEC_UI.pick.indexOf(m);
     if(at > -1) SPEC_UI.pick.splice(at, 1);
     else if(SPEC_UI.pick.length < 2) SPEC_UI.pick.push(m);
-    else { toast("Two at most — past that nothing is a priority"); return; }
+    else { toast("Two at most. Past that, nothing is really a priority"); return; }
     SPEC_UI.touched = true; SPEC_UI.setting = null;    // the setting depends on the pick
     specDraftSave(); renderSpecPage();
   });
@@ -26749,8 +26740,7 @@ function specDoneCardHTML(last){
       sum.bodyweight != null && Math.abs(sum.bodyweight) >= 0.5
         ? `<div class="spec-note">You were ${esc(fmtLoad(Math.abs(sum.bodyweight)))} ${
             sum.bodyweight > 0 ? "heavier" : "lighter"} at the end of the block than at the
-            start. Worth reading the lines above next to that — the same lift at a
-            different bodyweight is not the same result.</div>`
+            start. Worth reading the lines above next to that. The same lift at a different bodyweight is not the same result.</div>`
         : ""}
     <div class="spec-note">These are signals, not a measurement of muscle growth.</div>
   </div>`;
@@ -26781,7 +26771,7 @@ function specAskMeasures(when){
   if(!b || !tapes.length){ hideModal(); return; }
   showModal(`<h3>Measure, if you want to</h3>
     <div class="sub" style="margin:6px 0 12px;text-transform:none;letter-spacing:0">Same time of day, same
-      conditions, both ends of the block. Optional — the lift numbers are the main signal.</div>
+      conditions, both ends of the block. Optional. The lift numbers are the main signal.</div>
     ${tapes.map(m=> `<label class="field"><span>${esc(gName(m))} — ${esc(SPEC_TAPE[m])}, cm</span>
       <input class="spec-tape" data-tape="${esc(m)}" type="number" inputmode="decimal" min="0" max="300"
              step="0.1" placeholder="optional"></label>`).join("")}
@@ -27691,7 +27681,7 @@ function adjustedLandmarks(A, g){
      weekly volume is held equal. RECOVERY is a different claim and the evidence for it
      is not in that finding, so the MRV adjustments stay. */
   const freq = o.effDays != null ? o.effDays : (o.days || 0);
-  if(freq >= 3){ rAdj *= 1.15; why.push({k:"Frequency", v:freq+" days", note:"spreading volume over 3+ sessions raises what you can recover from. It does not raise how much you grow \u2014 with weekly volume equal, frequency has no consistent effect on growth"}); }
+  if(freq >= 3){ rAdj *= 1.15; why.push({k:"Frequency", v:freq+" days", note:"spreading volume over 3+ sessions raises what you can recover from. It does not raise how much you grow. With weekly volume equal, frequency has no consistent effect on growth"}); }
   else if(freq === 1 && o.eff > 0){ rAdj *= 0.90; why.push({k:"Frequency", v:"1 day", note:"one big session a week is harder to recover from than the same volume split up"}); }
   else if(freq === 2){ why.push({k:"Frequency", v:"2 days", note:"a solid default, no adjustment"}); }
 
@@ -27702,7 +27692,7 @@ function adjustedLandmarks(A, g){
      credit does NOT make — that sets taken to the edge cost more to recover from. */
   const rpe = o.rpeAvg;
   if(rpe > 0){
-    if(rpe >= 9.2){ rAdj *= 0.85; why.push({k:"Intensity", v:"RPE "+r1(rpe), note:"training this close to failure costs a lot more recovery. It does not change the floor \u2014 effort is already counted set by set"}); }
+    if(rpe >= 9.2){ rAdj *= 0.85; why.push({k:"Intensity", v:"RPE "+r1(rpe), note:"training this close to failure costs a lot more recovery. It does not change the floor. Effort is already counted set by set"}); }
     else why.push({k:"Intensity", v:"RPE "+r1(rpe), note:"no adjustment; effort is counted per set instead"});
   }
 
@@ -27840,7 +27830,7 @@ function adjustedLandmarks(A, g){
     why.push({k:"Held for this block", v:"the estimate you started on",
       note:"the app\u2019s figures were updated while this block was running, so it "
         + "finishes on the estimate it was planned against. The new estimate takes over "
-        + "at the next block. Your own settings below still move these targets \u2014 it "
+        + "at the next block. Your own settings below still move these targets. It "
         + "is only the app\u2019s guess that is held"});
   }
 
@@ -28018,7 +28008,7 @@ function volState(m, sets, L, ctx){
   const flat = sets >= WEEKLY_SETS_FLAT
     ? " — past about " + WEEKLY_SETS_FLAT + " weekly sets the research stops finding more growth for more sets"
     : "";
-  if(b.k === "under")   return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, under the "+fmtLandmark(L.mev)+" it takes to grow — enough to hold the muscle, not to add to it"};
+  if(b.k === "under")   return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, under the "+fmtLandmark(L.mev)+" it takes to grow. Enough to hold the muscle, not to add to it"};
   if(b.k === "optimal") return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, inside your productive "+fmtLandmark(L.mev)+" to "+fmtLandmark(L.mav)+" window"};
   if(b.k === "high")    return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, above your target of "+fmtLandmark(L.mav)+": more growth is still on the table here, and it costs more recovery"+flat};
   return                       {k:b.k, label:b.label, txt:r1(sets)+" sets a week, above the "+fmtLandmark(L.mrv)+" this app estimates you recover from"+flat};
@@ -28315,7 +28305,7 @@ function weakPoints(A){
       M.name+" "+mIs(m)+" under-stimulated",
       "Add about "+need+" more hard sets of direct "+mMovement(m)+".",
       (onDeload
-        ? "your programme prescribes about "+r1(s)+" of the "+r1(lm.mev)+" sets it takes to grow — read from the plan, since a deload week's log is meant to be light."
+        ? "your programme prescribes about "+r1(s)+" of the "+r1(lm.mev)+" sets it takes to grow, read from the plan, since a deload week's log is meant to be light."
         : r1(s)+" of the "+r1(lm.mev)+" sets it takes to grow, "+win.short+
           (pend(m) > 0 ? ", and only "+r1(pend(m))+" more scheduled before the cycle ends" : "")+"."),
       /* WHAT THIS MEANS DEPENDS ON WHAT YOU ARE TRAINING FOR. The same shortfall is a
@@ -28327,10 +28317,10 @@ function weakPoints(A){
       (trainingGoal() === "lean"
         ? "In a deficit this is the volume that tells your body to keep the muscle it has. Under the floor, a cut costs you tissue as well as fat, and no amount of protein makes up for work you did not do. "
         : trainingGoal() === "strength"
-          ? "Even training for strength, a muscle has to be fed enough to hold its size — and cross-sectional area is most of what you are expressing when you lift heavy. "
+          ? "Even training for strength, a muscle has to be fed enough to hold its size, and cross-sectional area is most of what you are expressing when you lift heavy. "
           : "A muscle needs a certain amount of total work before it has any reason to adapt, and effort doesn't substitute for it. ")+
       (onDeload
-        ? "This is judged on your programme rather than this week's log, because you are deloading and the log is supposed to be light. Nothing here is asking you to train more this week — it is the plan that comes back after it that falls short. "
+        ? "This is judged on your programme rather than this week's log, because you are deloading and the log is supposed to be light. Nothing here is asking you to train more this week. The plan that comes back after it is what falls short. "
         : pend(m) > 0
         ? "The rest of this cycle is already counted here: even once "+dayList(pendingDayNames(cyc, m))+
           " "+(pendingDayNames(cyc, m).length===1?"is":"are")+" done, it still lands short. "
@@ -28369,7 +28359,7 @@ function weakPoints(A){
         "Run the days that carry your "+MUSCLES[m].lc+" work, or move it onto a day you actually do.",
         "The rotation prescribes about "+r1(planned)+" sets a cycle, and none have been logged in 3 weeks.",
         "A prescription only counts once it's performed. Either those days are the ones getting dropped, in which case the work belongs on a day you reliably train, or the log is behind reality." +
-        (onDeload ? " This week is a deload, so it is not the week that caused this — the gap is older than that." : ""));
+        (onDeload ? " This week is a deload, so it is not the week that caused this. The gap is older than that." : ""));
       return;
     }
     /* (c) genuinely nothing in the programme touches it.
@@ -28380,7 +28370,7 @@ function weakPoints(A){
     const opt = !!MUSCLES[m].optional;
     push(opt ? 34 : 92, m, "none",
       "Nothing in your program trains "+MUSCLES[m].name.toLowerCase(),
-      opt ? "Worth adding one direct "+MUSCLES[m].lc+" movement \u2014 or say it's not for you."
+      opt ? "Worth adding one direct "+MUSCLES[m].lc+" movement, or say it's not for you."
           : "Add one direct "+MUSCLES[m].lc+" movement to your rotation.",
       "No logged sets at all in the last 3 weeks, and nothing across a full pass of the rotation prescribes any.",
       /* An optional group has a floor of zero, so the usual closing line came out as
@@ -28389,7 +28379,7 @@ function weakPoints(A){
          starting something, not a report that you fell below a target. */
       opt
         ? declineCase(m).body + " " + declineCase(m).cost +
-          " Nothing in this app will nag you about it twice \u2014 if it is not for you, say so on this card and it stops."
+          " Nothing in this app will nag you about it twice. If it's not for you, say so on this card and it stops."
         : "With no direct work, "+MUSCLES[m].lc+"s can only fall behind everything around them. Even "+
           r1(L(m).mev)+" sets is the difference between holding ground and losing it, and assisting on other lifts is not the same as being trained.",
       opt ? {optional: true} : null);
@@ -28445,7 +28435,7 @@ function weakPoints(A){
         : "Swap the main movement, slow the lowering phase to about 3 seconds, or take the top set one RPE closer to failure. Any of the three changes what the muscle is being asked to adapt to.")+
       (shadow
         ? " Your deload finished " + (shadow.days <= 0 ? "today" : shadow.days === 1 ? "yesterday" : shadow.days + " days ago")
-          + ", and its own sessions are left out of this comparison \u2014 so a lighter week is not the answer here. You have just had one."
+          + ", and its own sessions are left out of this comparison, so a lighter week is not the answer here. You have just had one."
         : ""));
   });
 
@@ -28470,7 +28460,7 @@ function weakPoints(A){
         "No "+R.bn+" volume at all",
         R.actHigh,
         (onDeload
-          ? "your programme runs "+r1(sa)+" sets of "+R.an+" work with nothing balancing it — read from the plan, not from this deload week."
+          ? "your programme runs "+r1(sa)+" sets of "+R.an+" work with nothing balancing it. Read from the plan, not from this deload week."
           : r1(sa)+" sets of "+R.an+" work with nothing balancing it, "+win.short+
             ", and nothing left in this cycle trains it."),
         R.whyHigh);
@@ -28595,13 +28585,13 @@ function weakPoints(A){
       /* The one finding a deload is the answer TO. Saying "cut your sets" to somebody
          already in the middle of cutting their sets reads as the app not noticing. */
       onDeload
-        ? "You are already deloading, which is exactly the right response — keep the week light."
+        ? "You are already deloading, which is the right response. Keep the week light."
         : "Cut "+MUSCLES[m].name.toLowerCase()+" sets by about a third, keep the loads.",
       i.flags.slice(0,2).map(f=>f.t).join("; ")+".",
       (onDeload
-        ? "This is what the deload is for. The reading is from the work you did BEFORE this week, and it is the reason the week exists — there is nothing to do about it beyond finishing the week as prescribed. If it is still saying this a fortnight after the deload, the ceiling itself is the thing to look at."
+        ? "This is what the deload is for. The reading is from the work you did BEFORE this week, and it is the reason the week exists. There is nothing to do about it beyond finishing the week as prescribed. If it is still saying this a fortnight after the deload, the ceiling itself is the thing to look at."
         : trainingGoal() === "lean"
-        ? "Volume you can't recover from is volume you don't grow from — and in a deficit the line sits lower than it does when you are eating enough, which is why this fires sooner now. Hold the weights where they are: the load is what preserves the muscle, and the sets are what you can afford to lose."
+        ? "Volume you can't recover from is volume you don't grow from. In a deficit the line sits lower than it does when you are eating enough, which is why this fires sooner now. Hold the weights where they are: the load is what preserves the muscle, and the sets are what you can afford to lose."
         : "Volume you can't recover from is volume you don't grow from: past this point the sets cost fatigue without buying adaptation, and connective tissue takes the strain. Hold the weights where they are, because dropping the load is what costs you the strength."));
   });
 
@@ -29129,8 +29119,7 @@ async function deleteAccount(){
   const id = ACCT.id;
   const first = await askConfirm({
     title:"Delete this account?",
-    body:`This erases <b>everything</b> under <b>${esc(id)}</b> on this device — your plan, every logged
-          workout, your history and your settings${ACCT.cloud ? ", and the copy stored against your account" : ""}.
+    body:`This erases <b>everything</b> under <b>${esc(id)}</b> on this device: your plan, every logged workout, your history and your settings${ACCT.cloud ? ", and the copy stored against your account" : ""}.
           <br><br>There is no undo, and no way to recover it afterwards. If you only want to leave this device,
           sign out instead: your log stays and your ID gets you back in.`,
     yes:"Continue", no:"Cancel"
@@ -29140,7 +29129,7 @@ async function deleteAccount(){
     body: "This is the last step. Type <b>" + esc(id) + "</b> to delete it and everything in it.",
     label: "Your User ID", placeholder: id, caps: true, yes: "Delete everything", no: "Cancel"});
   if(!typed || typed.trim().toUpperCase() !== id){
-    if(typed !== null) toast("That didn't match — nothing was deleted");
+    if(typed !== null) toast("That didn't match. Nothing was deleted");
     return;
   }
   if(accountAuth()){
@@ -29217,21 +29206,20 @@ function viewAccount(){
   if(a.step === "id"){
     h += dgFirstHead("account made", "your id.", "id", true) + `
       <h1 class="ob-hero-h">You're in,<br>${esc(ACCT ? ACCT.name : "")}</h1>
-      <p class="ob-hero-p">Account created. This is its ID — the one thing worth
-        keeping from this screen.</p>
+      <p class="ob-hero-p">Account created. This is its ID. It's the one thing to keep from this screen.</p>
       <div class="idcard brk">
         <div class="idcard-h">Your Element 26 User ID</div>
         <div class="idcard-id" id="acctIdText">${esc(a.id)}</div>
         <button class="btn small" id="acctCopy">Copy ID</button>
         <div class="idcard-note">Keep this ID private. Don't share it publicly.</div>
       </div>
-      <div class="acct-warn"><b>Important — save this ID.</b> It's unique to your account, and you may
+      <div class="acct-warn"><b>Important: save this ID.</b> It's unique to your account, and you may
         need it to identify or recover your training data. A note or a password manager will do.</div>
       <label class="acct-check" id="acctSavedRow">
         <input type="checkbox" id="acctSaved" ${a.saved?"checked":""}>
         <span>I've saved my User ID somewhere safe.</span>
       </label>
-      <button class="btn dgf-go${a.saved?"":" ai-wait"}" id="acctGo">I've saved it — continue</button>
+      <button class="btn dgf-go${a.saved?"":" ai-wait"}" id="acctGo">I've saved it. Continue</button>
       <div class="acct-small">It's in <b>Settings → Account</b> whenever you need it again.</div>`;
     return h + `</div>`;
   }
@@ -29270,7 +29258,7 @@ function viewAccount(){
     h += a.busy
       ? `<div class="ai-busy"><span class="ai-spin"></span><span>Signing you in…</span></div>`
       : `<button class="btn dgf-go" id="acctSignIn">Sign in</button>
-         <button class="linklike ob-skip" id="acctToSignup">I don't have an account yet — create one</button>`;
+         <button class="linklike ob-skip" id="acctToSignup">I don't have an account yet. Create one</button>`;
     return h + `</div>`;
   }
 
@@ -29308,7 +29296,7 @@ function bindAccount(){
   }
   on("acctCreate", async ()=>{
     const name = ($("#acctName") && $("#acctName").value || "").trim();
-    if(!name){ a.err = "Pop a name in — it's only used to label your log."; render(); return; }
+    if(!name){ a.err = "Add a name. It's only used to label your log."; render(); return; }
     a.busy = true; a.err = ""; render();
     try{
       const acct = await createAccount(name);
@@ -29353,7 +29341,7 @@ function bindAccount(){
 
   on("acctCopy", async ()=>{
     const ok = await copyText(a.id);
-    toast(ok ? "User ID copied" : "Couldn't copy — select the ID and copy it by hand");
+    toast(ok ? "User ID copied" : "Couldn't copy. Select the ID and copy it by hand");
     if(ok && !a.saved){ a.saved = true; render(); }   // copying IS saving it, mostly
   });
   const cb = $("#acctSaved");
@@ -29602,7 +29590,7 @@ const REMINDER_CLOSERS = [
   "Ready when you are.",
   "The card is already built.",
   "Everything is set up and waiting.",
-  "Nothing to decide — it is all written down.",
+  "Nothing to decide. It's all written down.",
   "Open it and the first set is there.",
   "Your numbers from last time are on the card.",
   "It will take as long as it takes."
@@ -29628,7 +29616,7 @@ function reminderText(forTomorrow){
   if(rest){
     /* A rest day still has a reason to open the app: the rest only counts once it is on
        the record, and the cycle is waiting on it. */
-    return {title: "Rest day \u2014 nothing to log",
+    return {title: "Rest day. Nothing to log",
             body: name + " is next. " + reminderVariant(REST_CLOSERS, wid || "rest")};
   }
   /* No plan yet — this renders inside Setup, so a throw here would take the whole page
@@ -29781,7 +29769,7 @@ function plannedReminders(){
       const tmrName = sessionNameFor(true);
       const tmr = tmrName ? " Tomorrow is " + tmrName + "." : "";
       out.push({kind:"bed", at, title,
-        body:"Tap to start the clock \u2014 it measures the night instead of asking you to "
+        body:"Tap to start the clock. It measures the night instead of asking you to "
            + "remember it in the morning." + tmr});
     }
   }
@@ -30063,8 +30051,7 @@ function openReportSheet(start){
     const ko = REPORT_KINDS.find(o=> o.k === kind) || REPORT_KINDS[0];
     showModal(`<h3>Contact support</h3>
       <div class="sub" style="margin:6px 0 12px;text-transform:none;letter-spacing:0">Goes straight to
-        the Element 26 team. The more specific the better \u2014 what you tapped, what you expected,
-        what happened instead.</div>
+        the Element 26 team. Be as specific as you can: what you tapped, what you expected, and what happened instead.</div>
       ${blocked ? `<div class="sync-warn" style="margin:0 0 12px">${REPORT_WHY[blocked] || REPORT_WHY.server}</div>
       ${blocked === "account" ? `<button class="btn small" id="repConnect" style="margin:0 0 12px">Take me to my account</button>` : ""}` : ""}
       <div class="seg" style="margin:0 0 12px">${REPORT_KINDS.map(o=>
@@ -30098,7 +30085,7 @@ function openReportSheet(start){
       REPORT_DRAFT = r.ok ? "" : text;
       if(r.ok){
         hideModal();
-        toast("Sent to support \u2014 thank you");
+        toast("Sent to support. Thank you");
         return;
       }
       /* NOT A TOAST. A report that did not go is the one moment where the reason matters
@@ -30107,8 +30094,7 @@ function openReportSheet(start){
       btn.disabled = false; btn.textContent = "Send to support";
       showModal(`<h3>Couldn't send that</h3>
         <div class="sync-warn" style="margin:8px 0 14px">${REPORT_WHY[r.why] || REPORT_WHY.server}</div>
-        <div class="sub" style="margin:0 0 14px;text-transform:none;letter-spacing:0">Nothing is lost \u2014 what
-          you wrote is saved on this device and goes out on its own as soon as it can.</div>
+        <div class="sub" style="margin:0 0 14px;text-transform:none;letter-spacing:0">Nothing is lost. What you wrote is saved on this device and goes out on its own as soon as it can.</div>
         ${r.why === "account" ? `<button class="btn small" id="repConnect2" style="margin-bottom:8px">Take me to my account</button>` : ""}
         <button class="btn ghost small" id="closeModal">OK</button>`);
       const m2 = $("#modal");
@@ -30165,10 +30151,10 @@ function reportBlocker(){
 const REPORT_WHY = {
   unconfigured: "This copy of Element 26 has no report service configured, so there is nowhere to send it.",
   account: "Messages are sent from your account, so we can reply to you and the inbox isn't open to anyone on the internet. <b>Connect this account to the cloud</b> under Your account and it will send.",
-  missing: "The report service didn't recognise that address. It may need redeploying \u2014 your report is saved and will go the moment it does.",
+  missing: "The report service didn't recognise that address. It may need redeploying. Your report is saved and will go as soon as it is.",
   server: "The report service is having trouble. Your report is saved and it'll try again next time you open the app.",
   offline: "No connection. Your report is saved and it'll go next time you open the app.",
-  rate: "That's a few reports in an hour. Your report is saved \u2014 it'll go through a bit later.",
+  rate: "That's a few reports in an hour. Your report is saved and will go through a bit later.",
   auth: "Your account wasn't accepted by the service. Check you're signed in under Your account."
 };
 async function sendReport(o){
@@ -30213,9 +30199,9 @@ async function flushReports(){
 
 const PUSH_WHY = {
   unconfigured: "Reminders aren't set up on this copy of Element 26.",
-  account: "Reminders need your account registered with the cloud service — something has to be awake to send them while the app is closed. Connect it above.",
+  account: "Reminders need your account registered with the cloud service. Something has to be awake to send them while the app is closed. Connect it above.",
   browser: "This browser doesn't support notifications.",
-  install: "<b>Add Element 26 to your Home Screen first.</b> On iOS, notifications only work for an app that's been installed — not for a site open in a Safari tab. Tap Share, then <b>Add to Home Screen</b>, and open it from there.",
+  install: "<b>Add Element 26 to your Home Screen first.</b> On iOS, notifications only work for an app that's been installed, not for a site open in a Safari tab. Tap Share, then <b>Add to Home Screen</b>, and open it from there.",
   denied: "Notifications are blocked for Element 26. Turn them back on in Settings › Notifications, then come back here.",
   failed: "Couldn't set that up. Check your connection and try again."
 };
@@ -30296,7 +30282,7 @@ async function pushTestLocal(){
       tag: "e26-test", icon: "./icon192v3.png", badge: "./icon192v3.png",
       data: {url: "./"}
     });
-    toast("Sent. If nothing appeared, your phone is blocking it \u2014 see below", "warn");
+    toast("Sent. If nothing appeared, your phone is blocking it. See below", "warn");
   }catch(e){
     toast("The device refused it: " + ((e && e.message) || "unknown"), "warn");
   }
@@ -30326,11 +30312,11 @@ function pushDiagHTML(){
   if(!d.support) h += `This browser cannot show notifications at all. On Android, Chrome and Firefox can; some in-app browsers cannot.`;
   else if(d.perm === "denied") h += `Permission is blocked. On Android that is <b>App info \u203a Notifications</b>, or the padlock beside the address bar.`;
   else if(!d.sw) h += `The background worker is missing, so nothing can wake the app. Reload the page once and check again.`;
-  else if(!d.account) h += `Reminders are sent by the account service, so the account has to be connected \u2014 nothing else can wake your phone while the app is closed.`;
+  else if(!d.account) h += `Reminders are sent by the account service, so the account has to be connected. Nothing else can wake your phone while the app is closed.`;
   else if(!d.sub) h += `Permission is granted but no subscription exists yet. Turn reminders off and on again.`;
   else if(d.serverSub === false) h += `This phone has a subscription but the account service does not know about it, so nothing will ever be sent to it. Turn reminders off and on again to re-register it.`;
   else if(d.last && !(d.last.status >= 200 && d.last.status < 300)) h += `The account service tried to send one and the push service refused it${
-    d.last.status ? " with a " + d.last.status : ""}. That is a fault on the sending side, not on your phone \u2014 nothing you change here will fix it.`;
+    d.last.status ? " with a " + d.last.status : ""}. That is a fault on the sending side, not on your phone. Nothing you change here will fix it.`;
   else h += `Everything the web can see is in order. <b>If the test above does not appear, the phone is dropping it, not the app.</b>${
     d.android ? ` On Android, open <b>Settings \u203a Apps \u203a Element 26 \u203a Notifications</b> (or, if you are in a browser tab, <b>Chrome \u203a Settings \u203a Notifications</b>) and make sure the channel for this app is on. A channel switched off there still reports as granted to the page, which is why the app cannot warn you about it itself.` : ""}`;
   h += `</div></div>`;
@@ -30429,7 +30415,7 @@ function pushCardHTML(){
   h += sdGroup(
       sdTog("Start the sleep clock",
         "A nudge at " + (sleepOff ? "your night-start time" : "<b>" + esc(p.sleepTime || "22:30") + "</b>")
-          + ", the hour the app already treats as your night \u2014 change it under "
+          + ", the hour the app already treats as your night. Change it under "
           + "<b>Sleep and mornings</b>. Not sent on a night you\u2019ve already answered."
           + (S.remindBed && !sleepOff ? " <b>Turn it off and no bedtime nudge is sent.</b>" : ""),
         !!S.remindBed && !sleepOff, "data-rembed", (S.remindBed && !sleepOff) ? "off" : "on")
@@ -30442,7 +30428,7 @@ function pushCardHTML(){
   h += sdGroup(
       sdTog("The morning check-in",
         "To log the night while you can still remember it. Element 26 works out roughly "
-          + "when you get up from the mornings you\u2019ve already logged \u2014 nobody has to set "
+          + "when you get up from the mornings you\u2019ve already logged, so nobody has to set "
           + "an alarm."
           + (S.remindWake && !sleepOff && w ? " <b>Turn it off and no morning check-in is sent.</b>" : ""),
         !!S.remindWake && !sleepOff && !!w, "data-remwake",
@@ -30454,7 +30440,7 @@ function pushCardHTML(){
             /* Deliberately no fallback hour. Inventing 07:00 would be wrong at somebody
                every morning until the data arrived, and a reminder that is reliably wrong
                gets swiped away without being read - including on the days it was right. */
-            ? `<div class="rem-when">Not yet \u2014 it needs ${WAKE_MIN_SAMPLES} logged mornings
+            ? `<div class="rem-when">Not yet. It needs ${WAKE_MIN_SAMPLES} logged mornings
                 before it\u2019ll guess, and it won\u2019t guess before then. Set a fixed wake time
                 under <b>Sleep and mornings</b> to skip the wait.</div>`
             : preview("wake", "Off.", "worked out from " + esc(w.why))}</div>`);
@@ -30515,7 +30501,7 @@ function syncSafeState(){
 function syncStatus(){
   if(!accountCloudOn()) return {k:"off", msg:"This copy of Element 26 was published without an account service, so everything is stored on this device."};
   if(!ACCT) return {k:"none", msg:"No account on this device."};
-  if(!ACCT.cloud) return {k:"local", msg:"This account was created on this device and never registered with the account service \u2014 most likely the service could not be reached at the time. Nothing is being backed up."};
+  if(!ACCT.cloud) return {k:"local", msg:"This account was created on this device and never registered with the account service, most likely because it couldn't be reached at the time. Nothing is being backed up."};
   const at = S && S.cloudAt;
   return {k:"cloud", at, msg: at
     ? "Last synced " + relTime(at) + "."
@@ -30550,7 +30536,7 @@ async function accountSyncNow(){
   let pulled = false;
   try{ pulled = await accountPull(); }catch(e){}
   const pushed = await accountPush();
-  if(!pushed) return {ok:false, why:"Reading your account worked, but writing to it did not. Nothing has been lost \u2014 this device still holds everything."};
+  if(!pushed) return {ok:false, why:"Reading your account worked, but writing to it did not. Nothing has been lost. This device still holds everything."};
   S.cloudAt = Date.now();
   save();
   return {ok:true, pulled};
@@ -30691,9 +30677,9 @@ async function accountPull(){
    action or a place. */
 const TOUR_STEPS = [
   {tab:"today", sel:".dg-cycle", title:"Your week is a cycle",
-   text:"One pill per day of your rotation. It moves forward when you TRAIN, not when the date changes \u2014 miss a Tuesday and nothing is lost, the cycle just takes longer to come round. Rest days are in it too."},
+   text:"One pill per day of your rotation. It moves forward when you TRAIN, not when the date changes. Miss a Tuesday and nothing is lost; the cycle just takes longer to come round. Rest days are in it too."},
   {tab:"today", demo:"row", sel:"#tourDemo .demo-live", title:"This is how you log",
-   text:"During a session every set is a row like this one. Weight, reps, and how hard it felt \u2014 typed in as you finish the set, not remembered afterwards."},
+   text:"During a session every set is a row like this one. Weight, reps, and how hard it felt, typed in as you finish the set rather than remembered afterwards."},
   {tab:"today", demo:"tick", sel:"#tourDemo .demo-live .chk", title:"The tick banks it",
    text:"Ticking is what saves the set and what tells Element 26 where you are. The reps you actually got are what next week's target is built from."},
   {tab:"today", demo:"rest", sel:"#tourRest", title:"Then it rests you",
@@ -30837,7 +30823,7 @@ function tourDemoBuild(){
   el.innerHTML =
     `<div class="ex-head"><b>Bench Press</b></div>
      <div class="ex-bar"><span class="ex-target">4\u00d76-10${rpeOn?" \u00b7 RPE 7-9":""}</span></div>
-     <div class="sub">An example \u2014 nothing on this card is saved.</div>
+     <div class="sub">An example. Nothing on this card is saved.</div>
      ${setLabelsHTML()}
      ${row(1, w, "9", "8", true, false)}
      ${row(2, "", "", "", false, true)}`;
@@ -31313,7 +31299,7 @@ function viewOnboarding(){
     h += `<div class="ob-tips">
       <div class="ob-tip"><b>Which session is up</b>, at an hour you pick. Skipped on a day you've already trained.</div>
       <div class="ob-tip"><b>A nudge at bedtime</b> to start the sleep clock, so your sleep gets measured rather than remembered.</div>
-      <div class="ob-tip"><b>A prompt in the morning</b> to log the night. Element 26 works out roughly when you get up from the mornings you log — it won't guess before it has a few.</div>
+      <div class="ob-tip"><b>A prompt in the morning</b> to log the night. Element 26 works out roughly when you get up from the mornings you log. It won't guess before it has a few.</div>
     </div>`;
     h += `<button class="btn" id="obRemindYes">Turn on reminders</button>
       <div class="ci-alt" style="margin-top:14px"><button class="nb-link" id="obRemindNo">Not now</button></div>`;
@@ -31929,7 +31915,7 @@ async function aiCall(parts, spec){
     if(attempt === AI_RETRY_MAX) break;    // out of attempts, fall through to the error below
     /* Counted out loud. "Retrying…" that has already said the same thing twice is
        indistinguishable from a stuck screen; "attempt 3 of 5" is visibly progress. */
-    aiRetryNote("Servers are busy \u2014 attempt " + (attempt + 2) + " of " + (AI_RETRY_MAX + 1) + "\u2026");
+    aiRetryNote("Servers are busy. Attempt " + (attempt + 2) + " of " + (AI_RETRY_MAX + 1) + "\u2026");
     const base = AI_RETRY_DELAYS[attempt] || AI_RETRY_DELAYS[AI_RETRY_DELAYS.length - 1];
     await new Promise(r=> setTimeout(r, base + Math.random()*400));
   }
@@ -31966,9 +31952,9 @@ async function aiCall(parts, spec){
        the console message it replaces sends whoever reads it hunting for an OAuth bug
        that does not exist. */
     if(res.status === 401)
-      throw new Error("The plan reader isn't switched on for this copy of the app — no key reached our servers. That's ours to fix, not yours.");
+      throw new Error("The plan reader isn't switched on for this copy of the app, because no key reached our servers. We need to fix that on our side.");
     if((res.status === 400 && /api key/i.test(msg)) || res.status === 403)
-      throw new Error("The plan reader isn't working right now — that's a problem at our end, not yours. Try again later, or enter your programme by hand in the Program tab in the meantime.");
+      throw new Error("The plan reader isn't working right now. The problem is on our side. Try again later, or enter your programme by hand in the Program tab in the meantime.");
     /* A 404 has two completely different causes and the old message asserted one of
        them, which sent whoever read it to check a model name that was usually fine.
 
@@ -31992,11 +31978,11 @@ async function aiCall(parts, spec){
        gone, which is the loop this whole thread has been stuck in. */
     if(res.status === 429){
       if(aiOwnRateLimit(j))
-        throw new Error("That's too many import attempts from this connection in the last minute. Wait a full minute without tapping import, then try once \u2014 every attempt counts against the same window, so trying repeatedly is what keeps it locked.");
+        throw new Error("That's too many import attempts from this connection in the last minute. Wait a full minute without tapping import, then try once. Every attempt counts against the same window, so trying repeatedly keeps it locked.");
       const daily = /per ?day|perday|daily/i.test(String(msg));
       throw new Error(daily
-        ? "The plan reader has used up its allowance with our model provider for today. It resets at midnight US Pacific time \u2014 trying again before then will keep failing, and each try uses more of tomorrow's. That's ours to fix, not yours: in the meantime your programme can be entered by hand in the Program tab."
-        : "The plan reader is over its limit with our model provider right now. That's ours to fix, not yours \u2014 trying again won't clear it. You can enter your programme by hand in the Program tab in the meantime.");
+        ? "The plan reader has used up its allowance with our model provider for today. It resets at midnight US Pacific time. Trying again before then will keep failing, and each try uses more of tomorrow's. That's ours to fix, not yours: in the meantime your programme can be entered by hand in the Program tab."
+        : "The plan reader is over its limit with our model provider right now. We need to fix that on our side, and trying again won't clear it. You can enter your programme by hand in the Program tab in the meantime.");
     }
     if(res.status >= 500)
       throw new Error("Our servers are having a moment (" + res.status + "). Try again shortly.");
@@ -32659,7 +32645,7 @@ function aiBuildQuestions(doc, result){
   if(!doc.goal || doc.goal === "unstated"){
     qs.push({
       id:"goal", title:"What are you training for?",
-      sub:"Your plan doesn't say, which is completely normal. This only changes what the app compares you against — your plan itself is never altered.",
+      sub:"Your plan doesn't say, which is completely normal. This only changes what the app compares you against. Your plan itself is never altered.",
       detected:"not in your plan",
       def:null, rec: rec.goal,
       options:[
@@ -32682,7 +32668,7 @@ function aiBuildQuestions(doc, result){
     const known = (S.setup && S.setup.level) || null;
     qs.push({
       id:"level", title:"How long have you been training?",
-      sub:"Your plan says what to do and not what to load, so the app can work out a starting weight for each exercise — this is the first half of that. It only sets where you START; what you actually lift is whatever you log.",
+      sub:"Your plan says what to do and not what to load, so the app can work out a starting weight for each exercise. This is the first half of that. It only sets where you START; what you actually lift is whatever you log.",
       detected: noLoad.length + " exercises with no weight given",
       def:null,
       rec: (()=>{
@@ -32699,7 +32685,7 @@ function aiBuildQuestions(doc, result){
     });
     qs.push({
       id:"bodyweight", type:"number", title:"Roughly what do you weigh?",
-      sub:"Strength tracks bodyweight closely enough to open on. This is only used to work out where to start — and it goes in your log as today's weigh-in, which the Body tab charts.",
+      sub:"Strength tracks bodyweight closely enough to open on. This is only used to work out where to start, and it goes in your log as today's weigh-in, which the Body tab charts.",
       unit: unitWord(), min: 60, max: 500, def: null,
       picks: inKg() ? [55, 65, 75, 85, 95] : [120, 150, 175, 200, 230]
     });
@@ -32721,7 +32707,7 @@ function aiBuildQuestions(doc, result){
   if(!(doc.progressionRules || []).length && !stated.progression){
     qs.push({
       id:"progression", title:"When a weight starts feeling easy, should we add more?",
-      sub:`Getting a bit stronger over time is what makes training keep working — it's called ${term("overload","progressive overload")}. The app can spot when you've earned more weight. You choose what it does about it.`,
+      sub:`Getting a bit stronger over time is what keeps training working. It's called ${term("overload","progressive overload")}. The app can spot when you've earned more weight. You choose what it does about it.`,
       detected:"not in your plan",
       def:null, rec: rec.progression,
       options:[
@@ -32738,7 +32724,7 @@ function aiBuildQuestions(doc, result){
   if(!anyEffort && !stated.effort){
     qs.push({
       id:"rpeTrack", title:"After a set, want to say how hard it felt?",
-      sub:`It's one tap on a 1-10 scale — trainers call it ${term("rpe","RPE")}. It's how the app can tell a genuinely hard session from one that just felt long. Entirely optional.`,
+      sub:`It's one tap on a 1-10 scale. Trainers call it ${term("rpe","RPE")}. It's how the app can tell a genuinely hard session from one that just felt long. Entirely optional.`,
       detected:"not in your plan",
       def:null, rec: rec.rpeTrack,
       options:[
@@ -32772,7 +32758,7 @@ function aiBuildQuestions(doc, result){
   if(!anyRest && !stated.rest){
     qs.push({
       id:"rest", title:"How long do you rest between sets?",
-      sub:"Your plan doesn't say. Heavy sets need longer than light ones, so the app can work it out for you — or you can keep it simple.",
+      sub:"Your plan doesn't say. Heavy sets need longer than light ones, so the app can work it out for you, or you can keep it simple.",
       detected:"not in your plan",
       def:null, rec: rec.rest,
       options:[
@@ -32851,9 +32837,9 @@ function aiBuildQuestions(doc, result){
          Somebody who reads this quickly, thinks "a side" and types 45 logs half of what
          they lifted for as long as they use the app, and nothing downstream ever looks
          wrong enough to catch it. So it is ruled out in the question itself. */
-      sub:`Your plan uses a barbell for ${esc(bars.slice(0,3).join(", "))}. Both ways of counting are fine — the app just needs to know which one you use.<br><br><b>Either way it is the WHOLE load, never one side.</b> ${
-        inKg() ? "A 20 kg bar with a 20 on each end is 60, or 40 — never 20."
-               : "A 45 lb bar with a 45 on each end is 135, or 90 — never 45."} The same goes for a Smith machine.`,
+      sub:`Your plan uses a barbell for ${esc(bars.slice(0,3).join(", "))}. Both ways of counting are fine. The app just needs to know which one you use.<br><br><b>Either way it is the WHOLE load, never one side.</b> ${
+        inKg() ? "A 20 kg bar with a 20 on each end is 60, or 40, but never 20."
+               : "A 45 lb bar with a 45 on each end is 135, or 90, but never 45."} The same goes for a Smith machine.`,
       detected:"not in your plan",
       def:null, rec:{v:"total", why:"it's how most people and most plans write it"},
       options:[
@@ -32861,8 +32847,8 @@ function aiBuildQuestions(doc, result){
          s: inKg() ? "You'd write 60 for an empty 20 kg bar with a 20 on each side."
                    : "You'd write 135 for an empty 45 lb bar with a 45 on each side."},
         {v:"plates", t:"No, just the plates",
-         s: inKg() ? "You'd write 40 for that same bar — only what you loaded onto it."
-                   : "You'd write 90 for that same bar — only what you loaded onto it."}
+         s: inKg() ? "You'd write 40 for that same bar: only what you loaded onto it."
+                   : "You'd write 90 for that same bar: only what you loaded onto it."}
       ]
     });
     qs.push({
@@ -32898,7 +32884,7 @@ function aiBuildQuestions(doc, result){
   if(dbs.length && doc.unit !== "percent"){
     qs.push({
       id:"dbStep", title:"How do your dumbbells go up?",
-      sub:"Which pairs the rack actually has decides what the app can suggest next \u2014 there's no point telling you to add "
+      sub:"Which pairs the rack actually has decides what the app can suggest next. There's no point telling you to add "
           + (inKg() ? "1 kg" : "2.5 lb") + " a hand if the smallest gap is " + (inKg() ? "2 kg" : "5 lb") + ".",
       detected:"not in your plan",
       def:null, rec: inKg() ? {v:"2", why:"the most common commercial rack"}
@@ -32908,8 +32894,8 @@ function aiBuildQuestions(doc, result){
            {v:"2",   t:"Every 2 kg", s:"2, 4, 6, 8. The usual commercial rack."},
            {v:"2.5", t:"Every 2.5 kg", s:"2.5, 5, 7.5, 10."},
            {v:"5",   t:"Every 5 kg", s:"5, 10, 15, 20. Bigger jumps, common in home gyms."}]
-        : [{v:"2.5", t:"There are half sizes", s:"12.5, 17.5, 22.5 \u2014 so the smallest jump is 2.5 lb a hand."},
-           {v:"5",   t:"Whole numbers only", s:"10, 15, 20, 25 \u2014 the smallest jump is 5 lb a hand."},
+        : [{v:"2.5", t:"There are half sizes", s:"12.5, 17.5, 22.5, so the smallest jump is 2.5 lb a hand."},
+           {v:"5",   t:"Whole numbers only", s:"10, 15, 20, 25, so the smallest jump is 5 lb a hand."},
            {v:"10",  t:"Big jumps", s:"10, 20, 30. Common on older or home racks."}]
     });
   }
@@ -32926,7 +32912,7 @@ function aiBuildQuestions(doc, result){
     [1,2,3].forEach(k=>{ if(k !== week) opts.push({v:String(k), t:k + " rest day" + (k===1?"":"s") + " a cycle", s:"A " + (n+k) + "-day cycle that drifts across the week."}); });
     qs.push({
       id:"restDays", title:"How many rest days do you want between workouts?",
-      sub:`Your plan has ${n} workout${n===1?"":"s"} but doesn't say which days to do them. You don't have to stick to fixed weekdays — just take the rest days when you need them.`,
+      sub:`Your plan has ${n} workout${n===1?"":"s"} but doesn't say which days to do them. You don't have to stick to fixed weekdays. Just take the rest days when you need them.`,
       detected:"not in your plan",
       def:null, rec:{v:"auto", why:"it's what almost every written plan means"},
       options: opts.slice(0, 4)
@@ -32937,7 +32923,7 @@ function aiBuildQuestions(doc, result){
   if(!(doc.deloadWeeks || []).length && !stated.deload){
     qs.push({
       id:"deloads", title:"Want a nudge when it's time for an easy week?",
-      sub:`Training hard for weeks on end catches up with you. An easy week — a ${term("deload","deload")} — lets that drain off so you come back stronger. Your plan doesn't schedule one.`,
+      sub:`Training hard for weeks on end catches up with you. An easy week (a ${term("deload","deload")}) lets that drain off so you come back stronger. Your plan doesn't schedule one.`,
       detected:"not in your plan",
       def:null, rec: rec.deloads,
       options:[
@@ -32979,7 +32965,7 @@ function aiRecommendations(doc){
     goal:        {v: goal, why: highReps > ex.length * 0.5
                     ? "most of its sets sit at 10 reps or more, which is how a size plan is written"
                     : "it leans on low-rep compound work, which is how a strength plan is written"},
-    progression: {v:"ask", why:"you see what it earned and decide — nothing moves behind your back"},
+    progression: {v:"ask", why:"you see what it earned and decide. Nothing moves behind your back"},
     rpeTrack:    {v:"yes", why: ranges
                     ? "your plan uses rep ranges, and effort is what tells you where in the range to sit"
                     : "it costs one tap a set and drives the grade, the load suggestions and the stall detection"},
@@ -33278,8 +33264,7 @@ function aiBlockedHTML(){
   h += `<div class="ai-flags" style="margin-top:12px">` + checks.map(([k, v])=>
     `<span class="ai-flag ${v ? "ok" : "no"}">${v ? "✓" : "✕"} <b>${esc(k)}</b></span>`).join("") + `</div>`;
   if(c.needed) h += `<div class="ai-note"><b>What would work:</b> ${esc(aiTrim(c.needed, 240))}</div>`;
-  h += `<div class="ai-note">Nothing was imported and your current plan is untouched. This didn't
-    count as an import — we stopped before reading the plan.</div>
+  h += `<div class="ai-note">Nothing was imported and your current plan is untouched. This didn't count as an import, because we stopped before reading the plan.</div>
     <div class="btn-row"><button class="btn small" id="aiAgain" style="flex:1">Upload another PDF</button></div>
     <div class="btn-row"><button class="btn ghost small" id="closeModal" style="flex:1">Close</button></div>`;
   return h;
@@ -33299,7 +33284,7 @@ function aiCautionHTML(){
       esc((c.exerciseSamples || []).slice(0,5).map(s=> aiTrim(s, 40)).join(", "))}${
       c.workoutsSeen ? " · " + c.workoutsSeen + " session" + (c.workoutsSeen===1?"":"s") : ""}</div>`;
   }
-  h += `<div class="ai-note">You can carry on — anything we couldn't read is flagged before your plan
+  h += `<div class="ai-note">You can carry on. Anything we couldn't read is flagged before your plan
     is created, and you'll see every exercise first. Or attach a clearer copy.</div>`;
   h += aiErrHTML(a);
   h += `<div class="btn-row"><button class="btn small" id="aiForce" style="flex:1">Read it anyway</button></div>
@@ -33371,7 +33356,7 @@ function aiQuestionHTML(){
       <button class="btn small${done?"":" ai-wait"}" id="aiQNext" style="flex:1.4">${
         i === qs.length - 1 ? "Review my plan" : "Continue"}</button>
     </div>
-    <button class="ai-dunno" id="aiQAuto">I don't know — choose for me</button>
+    <button class="ai-dunno" id="aiQAuto">I don't know. Choose for me</button>
     <div class="ai-dunno-sub">Picks the recommended answer for ${qs.length - i === 1 ? "this" : "every remaining"} question. All of them are ordinary settings you can change later.</div>
     <div class="btn-row"><button class="btn ghost small" id="closeModal" style="flex:1">Cancel</button></div>`;
   return h;
@@ -33467,7 +33452,7 @@ function aiReviewHTML(){
       + ". Each week's loads are percentages of a training max: 65/75/85, then 70/80/90, "
       + "then 75/85/95, then a 40/50/60 deload. The last set is an AMRAP. The training max "
       + "goes up 5 lb on upper-body lifts and 10 on lower ones at the end of each cycle, and "
-      + "back to 90% of itself if a top set misses its number \u2014 both said on the card, with "
+      + "back to 90% of itself if a top set misses its number. Both are shown on the card, with "
       + "the arithmetic."]);
     runs.push(["Your maxes", "Element 26 needs one number per waved lift to take the percentages "
       + "from. Where you have never entered a max it starts from the best estimate in your log "
@@ -33489,7 +33474,7 @@ function aiReviewHTML(){
   }
   if(m.weeks) runs.push(["The week counter", "Counted from the day you add this plan. A "
     + m.weeks + "-week document starts again at week 1 when it runs out, which is what repeating "
-    + "a block means \u2014 nothing is lost and nothing stops."]);
+    + "a block means. Nothing is lost and nothing stops."]);
   if(runs.length){
     h += `<div class="ai-card"><div class="ai-card-h">What runs automatically<span class="ai-tag">Element 26</span></div>
       <div class="ai-kv-sub" style="margin:2px 0 8px">These are the only parts of your plan Element 26
@@ -33510,8 +33495,7 @@ function aiReviewHTML(){
     const found = q.fail.concat(q.warn);
     if(found.length){
       h += `<div class="ai-card"><div class="ai-card-h">What we noticed<span class="ai-tag">Element 26</span></div>
-        <div class="ai-kv-sub" style="margin:2px 0 8px">Your plan is imported exactly as written \u2014
-          none of this changes it. These are the things Element 26 would have done differently.</div>` +
+        <div class="ai-kv-sub" style="margin:2px 0 8px">Your plan is imported exactly as written, and none of this changes it. These are the things Element 26 would have done differently.</div>` +
         found.slice(0, 8).map(f=>{
           const fix = f.fix === "rpe" ? "aiqfix-rpe" : "";
           return `<div class="ai-kv"><b>${esc(f.k)}</b><span>${esc(f.msg)}${
@@ -34094,8 +34078,7 @@ async function aiUsePlan(){
   const ok = await askConfirm({
     title:"Add this plan?",
     body:`Your programme becomes <b>${esc(r.customSplit.name)}</b>, ${dayCount} training day${dayCount===1?"":"s"} a cycle.
-          <br><br>Every workout you have already logged is kept exactly as it is — this only changes what you
-          are asked to do from here on. The cycle restarts at day one.`,
+          <br><br>Every workout you have already logged is kept exactly as it is. This only changes what you are asked to do from here on. The cycle restarts at day one.`,
     yes:"Add the plan", no:"Keep my current plan"
   });
   if(!ok) return;
@@ -34421,8 +34404,7 @@ function planVsTodayCardHTML(){
     </div>
     <div class="sub" style="margin:6px 0 0">This page is your plan as written, which is what it
       should stay. The workout card is running fewer sets than these numbers on
-      <b>${n} exercise${n === 1 ? "" : "s"}</b> right now, because ${esc(joinList(why))}. Your plan
-      is untouched — the full numbers come back on their own.</div>
+      <b>${n} exercise${n === 1 ? "" : "s"}</b> right now, because ${esc(joinList(why))}. Your plan is untouched, and the full numbers come back on their own.</div>
   </div>`;
 }
 function planWeekCardHTML(){
@@ -34554,7 +34536,7 @@ function periodCardHTML(){
     </div>
     <div class="sub" style="margin:2px 0 0;color:var(--faint);font-size:var(--fs-3)">What this week asks of
       you. The cards further down are your plan as written; this is the same plan adjusted for the
-      week you are on, and your plan itself is never changed \u2014 so nothing is lost.</div>
+      week you are on, and your plan itself is never changed, so nothing is lost.</div>
     ${body}</div>`;
 }
 /* THE CHECK, ON THE PLAN YOU ARE ACTUALLY RUNNING. The same function the builder is
@@ -34594,8 +34576,7 @@ function volMigrationCardHTML(){
      19 now" and then sees three sets added in one go deserves to have been told. */
   if(volClimbMode() !== "off" || S.volClimbFrom)
     lines += `<div class="st-row st-ok"><b>Increases</b><span>while a muscle keeps
-      progressing, sets are now added faster \u2014 up to 3 a block instead of 1 \u2014 and eased
-      off sooner when it stops${S.volClimbFrom
+      progressing, sets are now added faster (up to 3 a block instead of 1) and eased off sooner when it stops${S.volClimbFrom
         ? ", starting from your next block" : ""}. You can turn this off in Settings.</span></div>`;
   if(m.withdrawn > 0) lines += `<div class="st-row st-ok"><b>Warnings</b><span>${
     m.withdrawn === 1 ? "one \u201ctoo much\u201d warning no longer applies" :
@@ -34959,7 +34940,7 @@ function volChoicesHTML(x, g, best, fat, canCut, canAdd, toFloor, addBy, opts){
          letting the numbers on the button carry it alone. */
       if(tier === 3)
         rows.push(volChoiceHTML("pick", "Every cut here costs another muscle",
-          `Nothing trains this muscle on its own in your plan \u2014 whatever comes off takes `
+          `Nothing trains this muscle on its own in your plan. Whatever comes off takes `
           + `main work for something else with it. Open them and decide yourself.`));
     }
     /* Every movement doing this muscle is already at its own minimum, so there is no set
@@ -34969,7 +34950,7 @@ function volChoicesHTML(x, g, best, fat, canCut, canAdd, toFloor, addBy, opts){
        with a set to spare. */
     if(!fat && o.hasCandidates)
       rows.push(volChoiceHTML("pick", "Every movement is already at its minimum",
-        `Nothing can be trimmed further \u2014 open them and take one out instead.`, true));
+        `Nothing can be trimmed further. Open them and take one out instead.`, true));
     /* THE SECOND DECISION, KEPT SEPARATE FROM THE FIRST. Getting under the ceiling is the
        fix; going on down to the productive middle is a choice about how hard you want to
        push this muscle, and it is not the app's to make for you. */
@@ -34997,7 +34978,7 @@ function volChoicesHTML(x, g, best, fat, canCut, canAdd, toFloor, addBy, opts){
     rows.push(volChoiceHTML("ex",
       best && canAdd > 0 ? "Add a different exercise" : "Add an exercise for this",
       best && canAdd === 0
-        ? `Everything training it is already at ${MAX_SETS_PER_EXERCISE_GEN} sets \u2014 another movement is the only way up.`
+        ? `Everything training it is already at ${MAX_SETS_PER_EXERCISE_GEN} sets. Another movement is the only way up.`
         : `Nothing in the plan trains it enough; a new movement is the honest fix.`,
       !(best && canAdd > 0)));
     if(spread > 1)
@@ -35241,9 +35222,9 @@ function openVolFix(g){
             + `back under the ceiling of ${lm(x.mrv)}. Your last cycle says `
             + `<b>${esc(signal)}</b>, which is the body saying this volume is costing more `
             + `than it returns.`
-          : `<b>High \u2014 watch how it recovers.</b> Past about ${lm(x.mrv)} sets a week, extra `
+          : `<b>High: watch how it recovers.</b> Past about ${lm(x.mrv)} sets a week, extra `
             + `sets usually cost more recovery than they return. This ceiling is an estimate `
-            + `for your training age \u2014 your own recovery decides the real one. Nothing in your `
+            + `for your training age. Your own recovery decides the real one. Nothing in your `
             + `last cycle says this volume is hurting you, so this is worth watching rather `
             + `than fixing. Cutting ${cutBy} set${cutBy === 1 ? "" : "s"} would bring it under.`)
       : `This is the range to be in. Nothing needs doing.`;
@@ -35625,7 +35606,7 @@ function testWeeksCardHTML(){
     </div>
     <div class="sub" style="margin:4px 0 10px">The weeks you go and find out what you can
       lift. ${mine ? "This list is yours."
-        : list.length ? "Read from your plan, word for word \u2014 change anything and it becomes yours."
+        : list.length ? "Read from your plan, word for word. Change anything you like."
         : "Your plan doesn't name any. Add one whenever you want a check-in with the numbers."}
       ${now ? "You are in week " + now.week + (now.of ? " of " + now.of : "") + "." : ""}</div>
     ${list.length ? `<div class="rl-list">${rows}</div>` : ""}
@@ -36124,7 +36105,7 @@ function prefsScreenHTML(){
       ${prefsScreenMockHTML(focus)}
       <p class="sd-hero-s">${focus
         ? "Gym mode: one exercise at a time, with bigger controls."
-        : "The session: all of it on one page — what you have done, what you are on, and what is left."}</p>
+        : "The whole session on one page: what you have done, what you are on, and what is left."}</p>
     </div>`
     + sdSeg([{v:"regular", t:"The session"}, {v:"focus", t:"Gym mode"}], "data-vmode",
             focus ? "focus" : "regular")
@@ -37768,7 +37749,7 @@ function plateStrip(){
     html += `<button class="${cls}" data-slot="${i}" style="--c:${m.color}"${
       past||locked?' aria-disabled="true"':""}
       aria-label="${esc(m.name)}, ${wd}${done?", done":past?", already passed this cycle"
-        :locked?", not yet \u2014 the rotation is on "+esc(dayName(ROTATION[cur]))
+        :locked?", not yet. The rotation is on "+esc(dayName(ROTATION[cur]))
         :sl.picked ? ", the day you picked for today"
         :daysFree() ? ", tap to do this one today" : ""}">${esc(m.short)}<small>${wd}</small>${
       done?'<span class="pcheck">'+ICON.check+'</span>':""}</button>`;
@@ -38558,8 +38539,7 @@ function pfMuscleLoad(entries){
       score[g] = (score[g] || 0) + mm[g] * nSets;
       /* TWO SCORES, BECAUSE THEY ANSWER TWO QUESTIONS.
 
-         `score` is total work and it is what the brightness follows — a muscle assisting
-         on six movements really is getting a lot of work and should look like it.
+         `score` is total work and it is what the brightness follows. A muscle assisting on six movements really is getting a lot of work and should look like it.
 
          `lead` is what the day is CALLED, and summing shares gets that wrong: triceps
          take a third of every press, so across six pressing movements they out-total the
@@ -38840,7 +38820,7 @@ function pfDraw(){
     <div class="pfl-foot">
       <button class="btn pfl-go${needsAnswer ? " is-wait" : ""}" id="pfGo"${needsAnswer ? " disabled" : ""}>${
         last ? "Start the workout" : "Next"}</button>
-      ${needsAnswer ? `<div class="pfl-need">Pick one to carry on \u2014 it takes a tap and it is what your recovery number is adjusted by.</div>` : ""}
+      ${needsAnswer ? `<div class="pfl-need">Pick one to carry on. It takes one tap, and your recovery number is adjusted by it.</div>` : ""}
     </div>`;
   const go = document.getElementById("pfGo");
   if(go) go.onclick = ()=> last ? pfFinish() : pfNext();
@@ -39411,8 +39391,7 @@ function dataIssueCardHTML(){
   return `<div class="card" style="border-color:var(--warn)">
     <h3 style="margin:0 0 6px">Something in your log had a shape nothing could read</h3>
     <div class="sub" style="margin:0 0 8px">${esc(bits.join(", ") || "A record was repaired")}.
-      ${moved || sets ? `Nothing was deleted — what could not be read was moved to one
-      side so the screens and the rules can skip it, and it is still in your data and in
+      ${moved || sets ? `Nothing was deleted. What could not be read was moved to one side so the screens and the rules can skip it, and it is still in your data and in
       every export.` : ""}</div>
     ${backup ? `<div class="sub" style="margin:0 0 8px;color:var(--faint);font-size:var(--fs-3)">
       A copy of your data as it was, before any of this, is kept on this device under
@@ -39423,8 +39402,7 @@ function dataIssueCardHTML(){
       <button class="btn ghost small" id="badRecFile" style="flex:1">Save them as a file</button>
     </div>
     <div class="sub" style="margin:6px 2px 0;color:var(--faint);font-size:var(--fs-3)">
-      The set-aside records and the sessions they came from, and nothing else — no
-      account id or key, no tokens, no programme, no sessions that were fine. Small enough
+      The set-aside records and the sessions they came from, and nothing else: no account ID or key, no tokens, no programme, and no sessions that were fine. Small enough
       to paste into a message.</div>
     <div class="btn-row" style="margin-top:10px">
       <button class="btn ghost small" id="dataIssueSeen" style="flex:1">Got it</button>
@@ -40005,7 +39983,7 @@ function readinessNoteHTML(wid){
     </div>`).join("")}
     <div class="sub" style="margin:10px 0 0">${deloadActive()
       ? "Your programme is already cut this week, so today is lighter than the numbers above suggest. This is about how it feels on top of that, and on a deload the honest answer is usually to leave it alone."
-      : "Nothing has been changed. If a muscle is walking in tired, taking a set or two off it today costs almost nothing and is not the same as missing the work — the sets you drop on purpose are the ones you can afford."}</div>
+      : "Nothing has been changed. If a muscle is walking in tired, taking a set or two off it today costs almost nothing and is not the same as missing the work. The sets you drop on purpose are the ones you can afford to lose."}</div>
   </div>`;
 }
 // A finished exercise's sets, each tagged with the side it was done on where relevant.
@@ -41767,7 +41745,7 @@ function openPickModal(ei){
   showModal(`<h3>Which one today?</h3>
     <div class="sub" style="margin:6px 0 14px;text-transform:none;letter-spacing:0">${
       logged
-        ? "You've already logged " + logged + " set" + (logged===1?"":"s") + " here. Switching now would leave them on an exercise you didn't do, so finish or clear them first \u2014 or use Switch if the machine went busy mid-way."
+        ? "You've already logged " + logged + " set" + (logged===1?"":"s") + " here. Switching now would leave them on an exercise you didn't do, so finish or clear them first, or use Switch if the machine got taken mid-way."
         : "Your plan asks for either of these, so take whichever is free. Element 26 remembers what you picked and offers it first next time."
     }</div>
     ${info.opts.map((o, i)=>`
@@ -43602,7 +43580,7 @@ function viewBodyBody(){
     <div class="nb-lfoot">Counted over ${esc(win.label)}. Change that in Settings.
       ${explainHTML("loadrows",
         "<b>Most worked</b> is the most total work across the whole window, not the muscle you " +
-        "trained last. Every set is credited to each muscle it trains \u2014 a press pays about " +
+        "trained last. Every set is credited to each muscle it trains. A press pays about " +
         "half a set into the front delts and the triceps as well as a full one into the chest \u2014 " +
         "warm-ups are left out, and sets a long way from failure count for less. Two pressing " +
         "days will out-total one leg day even if legs was the session you did most recently.",
@@ -43674,7 +43652,7 @@ function viewBodyBody(){
         <div class="nb-flag-m">${esc(f.msg)}</div>
         ${f.fix?`<div class="nb-flag-f">${esc(f.fix)}</div>`:""}
         ${f.deload ? `<div class="flag-again">Logged in a deload week, so read it as a note about
-          that session rather than about your training — the week was meant to be light.</div>` : ""}
+          that session rather than about your training. The week was meant to be light.</div>` : ""}
         ${(deloadActive() && !f.deload && !held) ? `<div class="flag-again">You are deloading this
           week. This was raised before it, and it will still be here when the week is done.</div>` : ""}
         ${(()=>{ const rp = flagRepeat(f); return rp ? `<div class="flag-again">${
@@ -43724,8 +43702,7 @@ function viewBodyBody(){
             `<span class="pg-to"><input inputmode="decimal" data-fadeload="${esc(f.id)}"
               value="${f.to == null ? "" : f.to}" aria-label="Opening weight"><i>${esc(unitWord())}</i></span>`)}
         </div>
-        <div class="flag-pick-n">Rest is the one to try first — it keeps the load and buys
-          the reps back. Take both if the rest was already long.</div>
+        <div class="flag-pick-n">Try rest first. It keeps the load and buys the reps back. Take both if the rest was already long.</div>
         <div class="btn-row" style="margin-top:9px">
           <button class="btn ghost small" data-flagno="${esc(f.id)}" style="flex:1">${
             left > 1 ? "Dismiss both" : "Dismiss"}</button>
@@ -43861,7 +43838,7 @@ function viewBodyBody(){
   h += `<div class="nb-notes nb-in" style="--d:570ms">
     <div class="nb-sec-k">What you've said${recent.length?`<span class="nb-count">${recent.length}</span>`:""}</div>`;
   if(!recent.length){
-    h += `<div class="nb-none">Nothing yet. Tap \u270e on any exercise during a workout to note how it felt \u2014 "form felt off", "equipment felt different", anything. Those notes turn up here, and your next grade uses them to explain a number instead of quietly marking you down.</div>`;
+    h += `<div class="nb-none">Nothing yet. Tap \u270e on any exercise during a workout to note how it felt: "form felt off", "equipment felt different", anything. Those notes turn up here, and your next grade uses them to explain a number instead of quietly marking you down.</div>`;
   } else {
     const show = BODY_OPEN.nbnotes ? recent : recent.slice(0,5);
     h += show.map(n=>{
@@ -44220,8 +44197,7 @@ function fxPageGap(A, m, M, w, g, rec, FIX){
       <button class="btn small" id="fxSee" style="flex:1">See the change</button>
     </div>`;
   } else {
-    h += `<div class="fx-say" style="margin-top:12px">Element 26 has no plan of its own here —
-      either everything that trains it is at its cap, or there is no room under the ceiling.
+    h += `<div class="fx-say" style="margin-top:12px">Element 26 has no plan of its own here. Either everything that trains it is at its cap, or there is no room under the ceiling.
       Pick a route below and set it yourself.</div>`;
   }
 
@@ -44287,8 +44263,7 @@ function fxPageChange(A, m, M, w, FIX, plan){
       aria-label="Back">‹</button><b>THE CHANGE</b></div>`;
   if(plan && plan.swap) return fxPageSwap(A, m, M, FIX, plan);
   if(!plan || (!plan.adds.length && !(plan.newExs || []).length)){
-    h += `<div class="fx-say">There is nothing to show — this route has no room left in your
-      programme. Go back and try another.</div>
+    h += `<div class="fx-say">There is nothing to show. This route has no room left in your programme. Go back and try another.</div>
       <div class="btn-row" style="margin-top:12px">
         <button class="btn ghost small" id="closeModal" style="flex:1">Close</button></div>`;
     return h;
@@ -44513,8 +44488,7 @@ function openOwnFix(idx){
                 i === 0 ? " \u00b7 best fit" : ""}</span>
               <span class="fx-have-s">${esc(widName(e.wid))} \u00b7 ${esc(fracWordsFor(e.frac, M.name.toLowerCase()))}</span>
             </button>`).join("")}</div>
-          <div class="set-says" style="margin:7px 2px 0">A set added to one of these costs you
-            nothing but the set \u2014 the day already exists and you are already warm. Tapping one
+          <div class="set-says" style="margin:7px 2px 0">A set added to one of these costs you nothing but the set. The day already exists and you are already warm. Tapping one
             opens it in <b>Add sets to one</b>.</div>`;
       }
       h += `<div class="k-lab" style="margin-top:${ents.length ? "16px" : "0"}">${
@@ -44676,8 +44650,7 @@ function openOwnFix(idx){
           const poor = FIX.spDays.filter(d=> kin(d) / best < 0.5).map(dayName);
           if(poor.length){
             h += `<div class="sub" style="margin:8px 2px 0;color:var(--acc)">${esc(joinList(poor))}
-              ${poor.length === 1 ? "trains" : "train"} nothing this movement uses. It still counts
-              toward the number — it is your plan — but it will be the odd exercise out in that session.</div>`;
+              ${poor.length === 1 ? "trains" : "train"} nothing this movement uses. It still counts toward the number, since it's your plan, but it will be the odd exercise out in that session.</div>`;
           }
         } else {
           /* NO DAY MEANS NO PLAN. The panel used to fall back to Element 26's own spread
@@ -44722,7 +44695,7 @@ function openOwnFix(idx){
             ? `<div class="fx-list">${cands.slice(0,12).map(c=>
                 `<button type="button" class="fx-c${nrm(c.name)===nrm(FIX.swapTo||"")?" on":""}" data-fxswt="${esc(c.name)}">
                   <b>${esc(c.name)}</b><span class="fx-frac">${esc(fracWordsFor(c.frac, M.name.toLowerCase()))}</span></button>`).join("")}</div>
-               <div class="sub" style="margin:7px 2px 0">Keeps ${from.e.sets||1} sets — the same amount of work, aimed better.</div>`
+               <div class="sub" style="margin:7px 2px 0">Keeps ${from.e.sets||1} sets: the same amount of work, aimed better.</div>`
             : `<div class="wd-none">Nothing the app knows hits ${esc(M.name.toLowerCase())} harder than ${esc(from.e.name)} does, so a swap here would cost you volume rather than gain it.</div>`}`;
         if(!cands.length) ok = false;
         if(FIX.swapTo){
@@ -45356,7 +45329,7 @@ function openWeakPoint(idx){
     h += `<div class="wd-apply is-on">
       <div class="wd-apply-k">Already easing off</div>
       <p>${esc(gName(g))} sets are reduced and the effort target is capped for another
-        ${daysLeft} day${daysLeft===1?"":"s"}. Your saved plan is untouched \u2014 this lifts on its own.</p>
+        ${daysLeft} day${daysLeft===1?"":"s"}. Your saved plan is untouched. This lifts on its own.</p>
       <button class="btn ghost small" id="wdUndo">End it now</button>
     </div>`;
   } else if(fp){
@@ -45369,8 +45342,7 @@ function openWeakPoint(idx){
   } else {
     h += `<div class="wd-apply">
       <div class="wd-apply-k">Doing it</div>
-      <p>This one isn't something the app can change for you \u2014 it's about which
-        sessions you actually get to, or it needs a movement choosing. Open ${esc(gName(g))}
+      <p>This one isn't something the app can change for you. It's about which sessions you actually get to, or it needs a movement choosing. Open ${esc(gName(g))}
         below, or edit the day in <b>Plan</b>.</p>
     </div>`;
   }
@@ -45410,7 +45382,7 @@ function openWeakPoint(idx){
     h += `<div class="wd-apply wd-own">
       <div class="wd-apply-k">Not now?</div>
       <p>Put this finding down until it matters more. ${backWhen} ${esc(gName(g))} carries on
-        being tracked, drawn and trained exactly as it is — this hides one line, nothing else.</p>
+        being tracked, drawn and trained exactly as it is. This hides one line, nothing else.</p>
       <button class="btn ghost small" id="wdQuiet">Don't flag this until it's important</button>
     </div>`;
   }
@@ -46491,7 +46463,7 @@ function openTimeBox(){
           c.kind === "removed"
             ? `<b>${esc(c.name)}</b><span>dropped for today</span>`
             : `<b>${esc(c.name)}</b><span>${c.from} sets → ${c.to}</span>`}</div>`).join("")}</div>`
-        : `<div class="sub" style="margin-top:12px">Nothing to cut — it already fits.</div>`}
+        : `<div class="sub" style="margin-top:12px">Nothing to cut. It already fits.</div>`}
       ${!planned.fits ? `<div class="sync-warn" style="margin-top:12px">That is as far as it can go without
         touching your compounds' opening sets or anything you have already logged. Finish what you can and
         the grade will read it as a short session rather than a bad one.</div>` : ""}
@@ -46695,8 +46667,7 @@ function openTravel(){
           : `<div class="tv-r tv-stuck"><span class="tv-n">${esc(r.en.name)}</span>
               <span class="tv-s">nothing here for it</span></div>`).join("")}</div>
       ${stuck.length ? `<div class="set-says">${stuck.length === 1 ? "One movement has" : stuck.length + " movements have"}
-        nothing in this room that trains the same thing. ${stuck.length === 1 ? "It is" : "They are"} left alone —
-        skip ${stuck.length === 1 ? "it" : "them"} on the session screen, or do what you can.</div>` : ""}
+        nothing in this room that trains the same thing. ${stuck.length === 1 ? "It is" : "They are"} left alone. Skip ${stuck.length === 1 ? "it" : "them"} on the session screen, or do what you can.</div>` : ""}
       ${frozen.length ? `<div class="set-says">${frozen.length === 1
         ? "One exercise you have already logged sets on is left as it is"
         : frozen.length + " exercises you have already logged sets on are left as they are"}. A set with
@@ -46849,7 +46820,7 @@ function openHurt(exName, backTo){
   const draw = ()=>{
     const h = `<h3>Something hurt</h3>
       <div class="sub" style="margin:-4px 0 14px;text-transform:none;letter-spacing:0">On
-        <b>${esc(exName)}</b>.${cur ? " You already have this logged — saying it again updates it."
+        <b>${esc(exName)}</b>.${cur ? " You already have this logged. Saying it again updates it."
           : " Element 26 will hold the weight here until you say it has settled."}</div>
       <div class="hu-k">Where</div>
       <div class="hu-areas">${HURT_AREAS.map(a=>
@@ -47339,8 +47310,7 @@ function openBodyLog(dateStr){
              than a gap.`
           : `You usually weigh in around <b>${esc(fmtHm(usual.hm))}</b>${
              usual.n > 2 ? "" : ", going on " + usual.n + " so far"}. This one matches.`}</div>`
-      : `<div class="bl-when">Element 26 will remember this time and ask you to weigh in around it
-          from now on \u2014 the same hour every time is what makes the trend mean anything.</div>`}
+      : `<div class="bl-when">Element 26 will remember this time and ask you to weigh in around it from now on. Weighing in at the same hour is what makes the trend mean anything.</div>`}
     <details class="bl-tape"${open ? " open" : ""}>
       <summary>Tape measurements <span>${has ? "filled in" : "optional"}</span></summary>
       <div class="bl-grid">${measFieldsFor(rec).map(f=>
@@ -47353,7 +47323,7 @@ function openBodyLog(dateStr){
         separately because the gap between them is worth knowing; one side on its own is still
         a measurement, so fill in what you take.${
         MEAS_LEGACY.some(f=> rec[f.k] > 0)
-          ? " The boxes marked <b>before sides</b> are earlier measurements that were not taken left or right. They are kept as they are — nothing here knows which arm they were."
+          ? " The boxes marked <b>before sides</b> are earlier measurements that were not taken left or right. They are kept as they are, because nothing here knows which arm they were."
           : ""}</div>
     </details>
     <div class="btn-row" style="margin-top:16px">
@@ -47586,7 +47556,7 @@ function soreDueHTML(){
   return `<div class="card sore-due">
     <div class="lc-k"><i></i>How did that land?</div>
     ${first ? `<div class="sub" style="margin:0 0 6px">Whatever time you answer this first one
-      is the time Element 26 will ask from then on — answering at a consistent hour gives a far
+      is the time Element 26 will ask from then on. Answering at a consistent hour gives a far
       more reliable reading than whenever you happen to pick the phone up.</div>` : ""}
     <div class="sub" style="margin:0 0 4px">${due.length === 1
       ? esc(nmUp(gName(due[0]))) + " is at the end of its recovery window today, which is when "
@@ -48050,7 +48020,7 @@ function viewRecordOne(r){
       : ""}${r.bw || !(best.w > 0) ? "" : (hasMax
       ? "Tested 1RM <b>" + esc(fmtLoad(mw)) + "</b> — yours, so it outranks the estimate. "
         + `<button class="linklike" data-setmax="${esc(r.name)}">Change</button>`
-      : "No tested 1RM — the estimate from your best set is <b>" + esc(fmtLoad(est)) + "</b>, and an "
+      : "No tested 1RM. The estimate from your best set is <b>" + esc(fmtLoad(est)) + "</b>, and an "
         + "estimate is only ever as good as the set under it. "
         + `<button class="linklike" data-setmax="${esc(r.name)}">Add yours</button>`)}</div>`;
   const rest = r.records.filter(x=> !isRec || x.at !== best.at);
@@ -48181,7 +48151,7 @@ function recordTeaserHTML(){
       <span class="rb-t-w">Your last record · ${esc(fmtDateShort(rec.date))} · beat ${
         esc(rbVal(top, rec.beat))}</span>`
     : `<span class="rb-t-v num">${all.length}<i>movement${all.length === 1 ? "" : "s"}</i></span>
-      <span class="rb-t-w">Nothing beaten yet — the first set in a rep range is a baseline, not a record.</span>`}
+      <span class="rb-t-w">Nothing beaten yet. The first set in a rep range is a starting point, not a record.</span>`}
     ${reach ? `<span class="rb-t-reach">${esc(String(reach.gap))} ${esc(reach.unit)} off ${
       top && reach.r.key === top.key
         ? "the next one"                       // naming the lift twice on one card says nothing
@@ -48541,7 +48511,7 @@ function viewHistoryBody(){
   if(S.sessions.length >= 10){
     h += `<div class="field" style="margin:0 0 12px"><input id="histSearch" autocomplete="off"
       type="search" enterkeyhint="search" aria-label="Find a session"
-      placeholder="Find a session \u2014 day, date or exercise" value="${esc(HIST_Q)}"></div>`;
+      placeholder="Find a session by day, date or exercise" value="${esc(HIST_Q)}"></div>`;
   }
   /* The exports moved to the foot of the screen. A screen called History should open with
      history: two export buttons and a rest-day archive stood between you and your own
@@ -49385,7 +49355,7 @@ function viewResearchBody(cache = researchCacheRead()){
   h += `<div class="rs-asof">${RESEARCH_ERROR === "offline" ? "You're offline. " : ""}${
     nShown} paper${nShown === 1 ? "" : "s"}${
     RESEARCH_CACHE_KEPT ? " (" + RESEARCH_CACHE_KEPT.kept + " of " + RESEARCH_CACHE_KEPT.of
-                          + " kept \u2014 this device is out of room)" : ""
+                          + " kept, because this device is out of room)" : ""
     }. ${age > RESEARCH_FRESH_MS
           ? "Showing papers from " + esc(fmtDate(dayStr(cache.at)))
           : "Checked " + (cache.at ? relTime(cache.at) : "never")
@@ -50212,7 +50182,7 @@ function gymsCardHTML(){
         ? `<div class="btn-row"><button class="btn ghost small" id="gymGeoOff" style="flex:1">Stop using my location</button></div>`
         : `<div class="sub" style="margin:8px 0 0;color:var(--faint);font-size:var(--fs-3)">${
             S.geo === "off" ? "Off. No location is read, and sessions are filed with no gym on them."
-                            : "Not set up yet \u2014 it will offer when you start your next workout."}</div>`))));
+                            : "Not set up yet. It will offer when you start your next workout."}</div>`))));
   return h;
 }
 /* Setup used to be two screens: a front page, and an "Advanced settings" page behind a
@@ -50509,7 +50479,7 @@ function settingsRestTimerHTML(){
     </div>
     <p class="sub">${pref
       ? "Used whenever your plan doesn't say how long to rest."
-      : "Each set gets its own rest — longer after heavy lifts, shorter after small ones (the ranges are below). 2:30 is an example. Tap − or + to use one fixed time instead."}</p>
+      : "Each set gets its own rest: longer after heavy lifts, shorter after small ones (the ranges are below). 2:30 is an example. Tap − or + to use one fixed time instead."}</p>
     ${/* A DISABLED BUTTON IS NOT A STATUS. In automatic mode this drew "Use automatic rest"
          greyed out, which reads as "unavailable" rather than "already on". The way back to
          automatic only exists when there is somewhere to come back from. */
@@ -50662,7 +50632,7 @@ function settingsHelpHTML(){
         sdItem("What changed in v" + esc(NEWS_FOR),
           "The plan builder, periodised plans that actually run week by week, sessions "
           + "that fit the time you have, weeks on target, a link for a coach and a fairer "
-          + "grade \u2014 all of it, on one page.",
+          + "grade, all on one page.",
           `<div class="btn-row" style="margin:0"><button class="btn ghost small" id="newsOpen" style="flex:1">Read what changed</button></div>`)
       + sdItem("The tour",
           TOUR_STEPS.length + " steps on how the app works \u2014 cycles, logging a set, "
@@ -50791,7 +50761,7 @@ if(p.sleepPrompt !== false){
         <span class="sl-night-k">${esc(label)}</span>
         <span class="sl-night-w">${esc(state)}</span>
         <button class="sl-night-x" data-sleepskip="${esc(d)}"
-          aria-label="Can't remember ${esc(label)} \u2014 stop asking" title="Can't remember \u2014 stop asking">\u00d7</button>
+          aria-label="Can't remember ${esc(label)} \u2014 stop asking" title="Can't remember. Stop asking">\u00d7</button>
       </div>
       <div class="sl-night-t">
         <label><span>Asleep</span><input type="time" class="timein" data-sleepbed="${esc(d)}"
@@ -51377,7 +51347,7 @@ function targetsScreenHTML(){
       <div class="tg-scale">${tgDialHTML(pct)}</div>
     </div>`
     + sdSays(`<span class="num" id="tgSay">${tgScaleSay(pct)}</span>`
-        + " One dial for every muscle \u2014 use it if the figures run high or low for you "
+        + " One dial for every muscle. Use it if the figures run high or low for you "
         + "generally, rather than arguing with them one at a time. "
         + (nOwn ? "The <b>" + nOwn + "</b> you have set yourself stay where you put them."
                 : "Nothing here changes your plan, your sets or your loads."))
@@ -51545,8 +51515,7 @@ function openLandmarkChain(g){
             x.src === "calibration" ? "% of the population figure" : ""}<br>
           <span style="color:var(--faint)">${esc(LM_WHY_WORD[x.src] || x.src)}${
             x.note ? " — " + esc(x.note) : ""}</span></td></tr>`).join("")}</table>`
-      : `<div class="sub" style="margin:14px 2px 0">Nothing has changed these yet — they are
-         still the app's own figures, and every change from here is recorded here.</div>`}
+      : `<div class="sub" style="margin:14px 2px 0">Nothing has changed these yet. They are still the app's own figures, and every change from here is recorded here.</div>`}
     <button class="btn" style="margin-top:16px" id="closeModal">Done</button>`;
   showModal(h, "mo-page");
   MODAL_REOPEN = ()=> openLandmarkChain(g);
@@ -52004,8 +51973,7 @@ function openBwFix(){
         since. Your weight ON THE DAY is used for each one, not today's.</div>
       ${!haveWeight ? `<div class="sub" style="margin:2px 0 0">No weigh-in on record, so there is no
         figure to add. Log one under <b>You</b> on the Body tab first.</div>`
-      : !moves.length ? `<div class="sub" style="margin:2px 0 0">Nothing logged that needs it \u2014 every
-        bodyweight movement in your log already counts you.</div>`
+      : !moves.length ? `<div class="sub" style="margin:2px 0 0">Nothing logged needs it. Every bodyweight movement in your log already counts you.</div>`
       : `<div class="lf-pick">${moves.map(m=>
           `<button type="button" class="ch${picked.has(m.key)?" on":""}" data-bwpick="${esc(m.key)}">
             <span class="ch-tx"><b>${esc(m.name)}</b><span>${m.sets} set${m.sets===1?"":"s"}
@@ -52245,8 +52213,7 @@ function settingsDataHTML(){
             ${esc(fmtDateShort(dayStr(u.at)))}
             <button class="linklike" id="logFixUndoBtn">undo that</button></div>` : ""))
     + sdItem("Dips and pull-ups logged without you",
-        "On a dip or a pull-up you are most of the load, so a set logged as 0 \u2014 or as "
-        + "just the 25 on the belt \u2014 is missing the part that matters, and its estimated "
+        "On a dip or a pull-up you are most of the load, so a set logged as 0, or as " + "just the 25 on the belt, is missing the part that matters, and its estimated "
         + "max has read low ever since. This adds you back, using what you weighed on the "
         + "day of each session rather than what you weigh now.",
         `<div class="btn-row" style="margin:0">
@@ -52289,8 +52256,7 @@ function settingsDataHTML(){
   h += `<div class="sd-sec sd-sec-danger">There is no way back from these</div>`
     + `<div class="sd-group sd-danger">`
     + sdItem("Erase my training data",
-        "This deletes your plan and every workout you have logged on this device. Your "
-        + "account itself stays \u2014 sign in again and you start empty.",
+        "This deletes your plan and every workout you have logged on this device. Your " + "account itself stays. Sign in again and you start empty.",
         `<div class="btn-row" style="margin:0">
           <button class="btn ghost small danger" id="resetBtn" style="flex:1">Erase my training data</button>
         </div>`)
@@ -57994,11 +57960,9 @@ function planHistoryHTML(){
   const all = rows.slice(0, PLAN_HIST_MAX);
   if(!all.length){
     return `<div class="wd-none">${PLAN_HIST_ALL
-      ? `Nothing has changed your programme yet. Everything Element 26 writes into your
-         plan lands here — and so does every edit you make yourself.`
+      ? `Nothing has changed your programme yet. Everything Element 26 writes into your plan lands here, and so does every edit you make yourself.`
       : `Nothing has restructured your programme yet. Movements
-      added, swapped or removed, rep ranges changed, volume spread across days — those
-      land here, with a way back.`}</div>`;
+      added, swapped or removed, rep ranges changed, volume spread across days: those land here, with a way back.`}</div>`;
   }
   let h = "", day = null;
   all.forEach(c=>{
@@ -58014,7 +57978,7 @@ function planHistoryHTML(){
           `<div>${esc(x)}</div>`).join("")}</div>
         ${planChangeWhy(c) ? `<div class="ph-why">${esc(planChangeWhy(c))}</div>` : ""}
       </div>
-      ${c.derived ? `<span class="ph-src" title="Read back from your logged sessions — this change happened before Element 26 kept a record of plan changes">from your log</span>` : ""}
+      ${c.derived ? `<span class="ph-src" title="Read back from your logged sessions. This change happened before Element 26 kept a record of plan changes">from your log</span>` : ""}
       ${/* NOTHING WHERE THERE IS NOTHING TO OFFER. This said "no way back", which is a
             verdict on the entry rather than a fact about it — true of every edit made
             before snapshots existed, and of the ones you typed yourself in the day
@@ -58090,7 +58054,7 @@ function openPlanHistory(){
       first. Anything Element 26 wrote from a finding can be put back exactly as it was.${
       PLAN_HIST_ALL
         ? " Everything is here, loads included."
-        : " Ordinary load changes are left out \u2014 this is the structural stuff."}${
+        : " Ordinary load changes are left out. This is the structural stuff."}${
       nDer ? " The ones marked <b>from your log</b> are read back from your sessions: they"
            + " happened before Element 26 kept this record, so there is no reason written"
            + " down and no way back." : ""}</div>
@@ -58364,7 +58328,7 @@ function openSidesPicker(e, back){
     ${opt("", "Both together", "One set covers both sides. A barbell squat, a bench press, a pulldown.")}
     ${opt("side", "One " + limbWord(e.name) + " at a time",
           "Each set is one side, labelled L or R, alternating down the sets.")}
-    ${opt("cross", "Crossover", "Both arms work, but one crosses over the other — a reverse delt fly.")}
+    ${opt("cross", "Crossover", "Both arms work, but one crosses over the other, like a reverse delt fly.")}
     <button class="btn ghost small" id="closeModal" style="margin-top:6px">Cancel</button>`);
   $("#modal").querySelectorAll("[data-sidepick]").forEach(b=> b.onclick = ()=>{
     setSidesFor(e, b.dataset.sidepick);
@@ -58481,8 +58445,7 @@ function openSwitchExercise(wid, idx){
         suggestRpeRamp(wid, e.name, e.sets, idx, e),
         {noSuggest: rpeSugSkipped(e.name)})}
     <div class="k-lab" style="margin-top:12px">Note <span class="k-opt">optional</span></div>
-    ${e.note ? `<div class="sw-oldnote">The note on this slot — “${esc(e.note)}” — was about
-      ${esc(e.name)}, so it goes with it. Write a new one if the replacement needs one.</div>` : ""}
+    ${e.note ? `<div class="sw-oldnote">The note on this slot (“${esc(e.note)}”) was about ${esc(e.name)}, so it goes with it. Write a new one if the replacement needs one.</div>` : ""}
     <input id="swNote" class="sw-note" placeholder="e.g. per hand, or leave it blank" autocomplete="off">
     <button class="btn" id="swGo" style="margin-top:12px">Switch it</button>
     <button class="btn ghost small" id="closeModal" style="margin-top:8px">Cancel</button>`);
@@ -58790,7 +58753,7 @@ function openExEditor(wid, idx){
   </div>
   <div class="sub" style="margin:-6px 0 12px">${esc(((techList(e)[0]||{}).k && TECHNIQUES[techList(e)[0].k])
       ? TECHNIQUES[techList(e)[0].k].cue
-      : "How the sets are taken. Most exercises are straight sets — the technique ones apply to the last set unless the plan says otherwise.")}</div>
+      : "How the sets are taken. Most exercises are straight sets. The techniques apply to the last set unless the plan says otherwise.")}</div>
   <div id="lpScopeWrap" style="display:${(techList(e)[0]||{}).k === "lengthened" ? "block" : "none"};margin:-4px 0 12px">
     <div class="seg">
       <button class="${lpWholeExercise(e) ? "" : "on"}" data-lpscope="last">Last set only</button>
@@ -59462,8 +59425,7 @@ function renderSessEditor(s){
       data-sessnotrep="1" aria-pressed="${!!s.notRepresentative}">${
       s.notRepresentative ? "Marked: do not learn from this one" : "Not a normal day"}</button>
     <div class="set-says">${s.notRepresentative
-      ? `Element 26 will keep showing this session and will stop acting on it \u2014 no
-         progression, no stall, no rest or volume change will be decided from it.`
+      ? `Element 26 will keep showing this session and will stop acting on it. No progression, stall, rest or volume change will be decided from it.`
       : `Injury, illness, or anything that makes this session a poor guide to your
          training. It stays in your history either way; Element 26 just stops learning
          from it.`}</div>
@@ -59488,9 +59450,7 @@ function renderSessEditor(s){
         </div>
       </div>
       ${pairsConvertDue(e, s) ? `<div class="card" style="border-color:var(--warn);margin:8px 0 0;padding:10px">
-        <div class="sub" style="margin:0 0 8px">This is a one-limb movement, and these are
-          plain sets \u2014 which is what the editor used to produce, because it had no way to
-          say left and right. Only you know which of two things those rows mean.</div>
+        <div class="sub" style="margin:0 0 8px">This is a one-limb movement, and these are plain sets. The editor used to produce those, because it had no way to say left and right. Only you know which of two things those rows mean.</div>
         <button class="btn ghost small" data-seconv="${i}" style="width:100%">Turn these into L/R pairs\u2026</button>
       </div>` : ""}
       ${e.preConvert ? `<div class="btn-row" style="margin-top:8px">
@@ -61087,7 +61047,7 @@ function scoreCardHTML(q, sess){
       <span class="sc-conf-k">${ICON.info} How sure is this</span>
       <span>${
         first === confs.length
-          ? "This is the first session on record for every movement in it, so the grade below is a description of what you did — not a judgement of how it is going. Nothing here can see a trend yet."
+          ? "This is the first session on record for every movement in it, so the grade below is a description of what you did, not a judgement of how it is going. Nothing here can see a trend yet."
           : thin === confs.length
             ? "There is not much history behind these movements yet. The score is real, but the conclusions are early reads rather than findings, and they get firmer every session."
             : thin + " of " + confs.length + " movements here don't have much history behind them yet. Those lines are marked, and nothing is called a stall until there is enough logged to tell one from a slow week."
@@ -62247,7 +62207,7 @@ function effortBlockHTML(){
     }).join("")}
     <div class="ef-why">Reps say whether the set happened; effort says whether the load was
       right for it. ${list.some(f=> f.dir === "down")
-        ? "Hitting the range at an effort well past the target is fatigue the plan has not budgeted for — and it is what blocks the weight going up at all."
+        ? "Hitting the range at an effort well past the target is fatigue the plan has not budgeted for, and it's what stops the weight going up at all."
         : "Hitting the range well short of the target means the load is light, and waiting for reps to catch up takes weeks."}</div>
   </div>`;
 }
@@ -72037,13 +71997,13 @@ function warmupHTML(e, kind, ctx){
                              : "prescribed by your plan. Not counted.")
       : plan[0] && plan[0].bwAdd
         ? (/bodyweight/.test(plan[0].label)
-            ? "easy reps to warm the joint \u2014 you are the load here. Not counted."
+            ? "easy reps to warm the joint. You are the load here. Not counted."
             : "working up the weight you ADD. The rest of that number is you, and it does not come off between sets. Not counted.")
       : plan[0] && plan[0].pct == null
         ? (isBodyweightMovement(e && e.name)
             ? (kind === "full" ? "easy reps to warm the joint, no added load. Not counted."
                                : "one easy set. Not counted.")
-            : "<b>these are placeholders.</b> Element 26 doesn't know what you lift here yet, so it can't give you numbers. Work up to your first real set however you normally would \u2014 log one full session and every rung above becomes a real weight off your own working load. Not counted.")
+            : "<b>these are placeholders.</b> Element 26 doesn't know what you lift here yet, so it can't give you numbers. Work up to your first real set however you normally would. Log one full session and every rung above becomes a real weight off your own working load. Not counted.")
         /* Saying WHICH load it is aiming at matters on the session you step up: the
            numbers jump, and "your new load" is the difference between that reading as
            the plan working and reading as the app having lost track of your weights. */
@@ -72920,7 +72880,7 @@ function exHintHTML(en, last, why){
 }
 function exMoreHTML(en, ei){
   const doneEx = entryIsDone(en);
-  const off = doneEx ? ` disabled aria-disabled="true" title="Already done \u2014 the order it ran in is fixed"` : "";
+  const off = doneEx ? ` disabled aria-disabled="true" title="Already done. The order it ran in is fixed"` : "";
   const hurt = !!hurtFor(en.name);
   const noted = hasAnyNote(en);
   const say = "More for " + en.name + (hurt ? ", something hurt is flagged" : "") + (noted ? ", has a note" : "");
@@ -73292,14 +73252,14 @@ function planBehindLineHTML(en){
          plan belongs to the person and they are allowed to disagree. */
       : fromApp
       ? "Element 26 cut it to " + esc(fmtLoad(plan)) + " on " + esc(fmtDateShort(dayStr(b.at)))
-        + " and nothing logged since has overturned that, so the cut stands — the boxes are "
+        + " and nothing logged since has overturned that, so the cut stands. The boxes are "
         + "just following your last session. Hit the range at " + esc(fmtLoad(top))
         + " again and the plan will offer to come back up on its own."
       : raiseWaiting
-      ? "The grade card has a raise waiting \u2014 or put the plan on what you are already doing."
+      ? "The grade card has a raise waiting. Or put the plan on what you are already doing."
       : "Nothing has earned a raise yet, so this is just the plan being out of date."}${
       deloadActive()
-        ? " You are deloading, and this still applies \u2014 it writes down a weight you have already lifted rather than adding one."
+        ? " You are deloading, and this still applies. It writes down a weight you have already lifted rather than adding one."
         : ""}
     <button type="button" class="nb-link ex-catch" data-plancatch="${esc(p.name)}"
       data-plancatchto="${esc(String(top))}">Set my plan to ${esc(fmtLoad(top))}</button></span></div>`;
@@ -74292,7 +74252,7 @@ function supersetGroupHTML(a, i, tips, tipsSeen){
      Done is done, the same as an ordinary card: once every set on both legs is logged the
      order it ran in is a fact. */
   const ssDone = pair.every(p=> entryIsDone(p.en));
-  const ssOff = ssDone ? ` disabled aria-disabled="true" title="Already done \u2014 the order it ran in is fixed"` : "";
+  const ssOff = ssDone ? ` disabled aria-disabled="true" title="Already done. The order it ran in is fixed"` : "";
   let h = `<div class="card ex ss-group" data-glass-lift data-workout-lift="superset">
     <div class="ss-hdr">
       <span class="ss-hdr-t">superset · alternate, then rest</span>
@@ -78605,7 +78565,7 @@ function storageAskHTML(){
       ${a.items.length > 8 ? `<div class="pt-row"><span class="pt-what">… and ${
         a.items.length - 8} more</span></div>` : ""}
       ${snaps ? `<div class="pt-row"><span class="pt-what">${snaps === 1 ? "That patch" : "Those patches"}
-        can still be undone — only rolling back whole goes.</span></div>` : ""}
+        can still be undone. Only rolling back the whole thing is gone.</span></div>` : ""}
     </div>
     <div class="set-row" style="gap:8px;margin-top:12px">
       <button class="btn small" id="stoGo">${snaps && snaps === a.items.length
