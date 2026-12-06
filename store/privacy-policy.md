@@ -1,0 +1,34 @@
+# ELEMENT 26 privacy policy — draft
+
+Effective date: [OWNER TO FILL: policy effective date]
+Publisher and data controller: [OWNER TO FILL: publisher legal name and data-controller identity]
+Address: [OWNER TO FILL: publisher postal address and jurisdiction]
+Contact: [OWNER TO FILL: privacy and support contact email or URL]
+Public policy: [OWNER TO FILL: public privacy policy URL]
+
+This draft describes the current iPhone app. You may use it only on this phone, without an account; that data is not backed up. If you create or sign in to an account, the app syncs through its account service. Sources: `mobile/src/app/welcome.tsx`; `mobile/src/app/(tabs)/settings.tsx`; `mobile/src/state/AppState.tsx`.
+
+## Data handled
+
+- Training plans and exercises, workout dates and times, sets, weights, repetitions, effort ratings and plan or session notes. An unfinished workout stays in a separate local record until finished. Sources: `mobile/src/lib/workout.ts`; `mobile/src/lib/storage.ts`; `mobile/src/state/AppState.tsx`.
+- An existing web account's training document may also contain preferences, bodyweight and tape measurements, sleep or energy check-ins, injuries or soreness, and research bookmarks. The phone can pull that whole document and later sync it, even where its current screens do not collect those fields. The legacy GitHub token is removed from the sync body. Sources: `index.html` (`defaultState`, `syncSafeState`, `researchState`); `mobile/src/lib/sync.ts` (`reconcile`); `mobile/src/lib/api.ts` (`syncSafeState`).
+- Account display name, account ID and recovery key. The account Worker stores the name, creation time and a SHA-256 hash of the key. There is no email, password or reset flow. Sources: `mobile/src/app/welcome.tsx`; `mobile/src/lib/secure.ts`; `proxy/accountworker.js` (`POST /account`, `auth`).
+- Local sync timestamps, retry counts and errors. Sources: `mobile/src/lib/storage.ts`; `mobile/src/lib/sync.ts`.
+- The account Worker uses connecting IP addresses for account-creation and failed sign-in rate counters, which expire after 7,200 seconds. The repository does not establish Cloudflare's operational-log retention. Source: `proxy/accountworker.js` (`POST /account`, `POST /session`). [OWNER TO FILL: Cloudflare operational log and IP-address retention]
+- Code can retain up to 30 masked recent errors, with time and screen, on the phone. No native route currently submits those diagnostics. Sources: `mobile/src/lib/diagnostics.ts`; `mobile/src/app/`.
+
+## Use, storage and sharing
+
+The app saves training state and the unfinished workout in on-device SQLite. It saves the ID and recovery key in iOS Keychain with `WHEN_UNLOCKED_THIS_DEVICE_ONLY`. A signed-in phone pulls and pushes the training document to the Cloudflare account Worker, which stores one JSON data blob per account in Cloudflare KV. The key authenticates requests; the service stores its hash in the account record. Sources: `mobile/src/lib/storage.ts`; `mobile/src/lib/secure.ts`; `mobile/src/lib/api.ts`; `mobile/src/lib/sync.ts`; `mobile/src/lib/config.ts`; `proxy/accountworker.js` (`auth`, `/data`); `wrangler.accounts.toml`.
+
+The current native screens do not create coach share links, submit reports, import plans with AI, display the research feed or register push subscriptions. The related web app can do these things. A user-created share link sends a selected snapshot to the account Worker; body, sleep, injury and note extras are off by default. A web report sends typed text and diagnostics to that Worker. Web plan import sends document content through a Cloudflare Worker to Google's Gemini service. The research Worker processes public paper records with Gemini; the web app computes personalized research picks locally from training data. Sources: `mobile/src/app/`; `mobile/app.json`; `index.html` (`shareSnapshot`, `sendReport`, `AI_PROXY`, `researchSignals`); `proxy/accountworker.js` (`/share`, `/report`); `proxy/gemini-worker.js`; `proxy/research-worker.js`; `wrangler.research.toml`. [OWNER TO FILL: final iPhone feature and SDK inventory before submission]
+
+No native advertising or analytics SDK appears in `mobile/package.json`, and no corresponding native flow was found in `mobile/src/`. This source review is not a network audit of a release build. Source: `mobile/package.json`; `mobile/src/`. [OWNER TO FILL: final App Store Connect privacy answers after release-build audit]
+
+## Retention and deletion
+
+The account Worker sets no expiry on the account record or training blob. The owner must set a retention policy, including backup deletion timing. Source: `proxy/accountworker.js` (`POST /account`, `PUT /data`). [OWNER TO FILL: retention and backup deletion period for account data]
+
+In the iPhone app, Settings → Delete account calls `DELETE /account`; on success, the app clears its SQLite data and Keychain credential. The Worker removes the account blob and record, share links, push records, scheduled reminders and account problem reports. Signing out clears this phone's copy while leaving the server account. A phone-only user can choose Erase. If server deletion fails, the app shows an error and keeps the local copy. Sources: `mobile/src/app/(tabs)/settings.tsx`; `mobile/src/state/AppState.tsx`; `mobile/src/lib/api.ts`; `mobile/src/lib/storage.ts`; `mobile/src/lib/secure.ts`; `proxy/accountworker.js` (`DELETE /account`). Public deletion instructions: [OWNER TO FILL: public account deletion instructions URL].
+
+For privacy questions, contact [OWNER TO FILL: privacy and support contact email or URL].

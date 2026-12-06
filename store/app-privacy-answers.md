@@ -1,0 +1,20 @@
+# Apple App Privacy answers — draft for current iPhone app
+
+Review the submitted binary and Apple's current definitions before entering these in App Store Connect. [OWNER TO FILL: final App Store Connect privacy answers after release-build audit]
+
+| Apple category | Draft answer | Purpose and code evidence |
+|---|---|---|
+| Contact Info → Name | **Yes, with an account.** The display name is sent to and stored by the account Worker. No email or phone number is requested in the native account flow. | Account display: `mobile/src/lib/api.ts` (`createAccount`), `mobile/src/app/welcome.tsx`, `proxy/accountworker.js` (`POST /account`). |
+| Identifiers → User ID | **Yes, with an account.** The ID and key authenticate requests; the ID locates the server record. | Account function: `mobile/src/lib/api.ts` (`verifyAccount`, `pullData`, `pushData`); `proxy/accountworker.js` (`auth`, `/data`). |
+| Health & Fitness → Fitness | **Yes, with sync.** Plans, workouts, sets, loads, repetitions and effort ratings are in the synced state. Phone-only use keeps them local. | Training and backup: `mobile/src/lib/workout.ts`; `mobile/src/state/AppState.tsx` (`commit`); `mobile/src/lib/api.ts` (`pushData`); `proxy/accountworker.js` (`PUT /data`). |
+| Health & Fitness → Health | **Potentially yes with an existing web account.** The phone can pull and re-upload a web state with body measurements, sleep and energy check-ins, injuries or soreness. Confirm Apple's exact category mapping. | Cross-device state: `index.html` (`defaultState`, `checkins`, `bodyLog`, `hurts`); `mobile/src/lib/sync.ts` (`reconcile`); `mobile/src/lib/api.ts` (`pushData`). |
+| User Content → Other User Content | **Potentially yes.** Plan and session notes can be in native sessions and other web-entered content in the full sync document. | App function: `mobile/src/lib/workout.ts` (`PlanExercise.note`, `finishWorkout`); `mobile/src/lib/api.ts` (`syncSafeState`). |
+| Diagnostics → Crash Data / Other Diagnostic Data | **No native server collection path found.** Errors can be held locally; no native report submission route is wired. Recheck SDK behavior. | `mobile/src/lib/diagnostics.ts`; `mobile/src/app/`; `mobile/package.json`. |
+| Location → Precise / Coarse Location | **No app collection path found.** The Worker uses client IP for rate limits; Apple classification of any derived location needs final review. | `proxy/accountworker.js` (`CF-Connecting-IP`); `mobile/src/lib/api.ts`. |
+| Identifiers → Device ID | **No app-created device identifier found.** Recheck the release build and SDKs. | `mobile/src/lib/api.ts`; `mobile/package.json`; `mobile/app.json`. |
+| Purchases, Financial Info, Contacts, Browsing History, Search History, Photos, Audio | **No current native collection path found.** Web-only plan import and research features are outside the native routes. | `mobile/src/app/`; `mobile/package.json`; compare `index.html` (`AI_PROXY`, `RESEARCH_API`). |
+| Tracking | **No cross-app advertising or tracking code found in the native source.** Final answer requires SDK and network verification. | `mobile/package.json`; `mobile/src/lib/api.ts`; `mobile/app.json`. |
+
+For data reaching the account Worker, the server has an account ID and training blob under that ID. Treat this as **linked to the user** in the draft. The code uses it for app function and backup; no native ad or analytics path was found. Sources: `proxy/accountworker.js` (`auth`, `/data`); `mobile/src/lib/sync.ts`; `mobile/package.json`. [OWNER TO FILL: final App Store Connect privacy answers after release-build audit]
+
+Web-only flows could change the answers if added to iOS: report text and diagnostics (`index.html`, `sendReport`; `proxy/accountworker.js`, `/report`), AI plan import to Google (`index.html`, `AI_PROXY`; `proxy/gemini-worker.js`), public share snapshots (`index.html`, `shareSnapshot`; `proxy/accountworker.js`, `/share`), and push endpoints (`proxy/accountworker.js`, `/push`). [OWNER TO FILL: final iPhone feature and SDK inventory before submission]
