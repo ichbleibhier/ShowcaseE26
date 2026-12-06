@@ -7,14 +7,17 @@
    marks it as logged natively. tests/specs/nativesession.mjs feeds one of these to the web
    app and checks History, Today and the volume figure read it without an error.
 
-   NOT PORTED YET, and therefore not done on the phone: warm-up ramps, the end-of-workout
-   grade and load suggestion, stall counters, per-side pairs, supersets, the cycle strip.
+   The cards' advice (Beat line, warm-ups, PRs, rest window) comes from the web's own code
+   through lib/coach.ts. NOT ON THE PHONE YET: the end-of-workout grade, stall counters,
+   per-side pairs, supersets, the cycle strip.
    The web app recomputes its cycle from the log on open, so a native session counts there. */
 import { todayStr, type Session, type State } from "@element26/core";
 
 export interface PlanExercise { name: string; sets?: number; reps?: string; rpe?: string; rpes?: number[]; weight?: number | string; note?: string; rest?: number[] }
 export interface ActiveSet { weight: string; reps: string; rpe: string; done: boolean; at?: number }
-export interface ActiveEntry { name: string; plan: PlanExercise; sets: ActiveSet[] }
+/* warmDone: the warm-up rungs ticked off, by position. A checklist only, as on the web:
+   never counted, never synced, gone when the workout is finished. */
+export interface ActiveEntry { name: string; plan: PlanExercise; sets: ActiveSet[]; warmDone?: boolean[] }
 export interface ActiveWorkout { workoutId: string; startedAt: number; entries: ActiveEntry[] }
 
 /* planKey is "<exercise>#<n>". The web canonicalises the name through its alias table

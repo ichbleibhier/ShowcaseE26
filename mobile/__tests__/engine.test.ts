@@ -23,7 +23,7 @@ test("the fingerprints exist for two moments", () => {
   expect(GOLD.prints.length).toBe(2);
   expect(PROBE).toContain("E.overloadTarget(");
 });
-test.each(GOLD.prints.map((p: any) => [p.at, p]))("at %s every answer matches the web-proven engine", (_at, p: any) => {
+test.each(GOLD.prints.map((p: any) => [p.at, p]) as [string, any][])("at %s every answer matches the web-proven engine", (_at: string, p: any) => {
   jest.useFakeTimers({ now: Date.parse(p.at) });
   const saved: string[] = [];
   const engine = createEngine({ saveQuiet: () => saved.push("saveQuiet"), persist: () => saved.push("persist") });

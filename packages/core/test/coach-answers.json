@@ -1,0 +1,396 @@
+{
+ "note": "Written by tests/specs/nativecoach.mjs with E26_WRITE_GOLDEN=1. Do not edit.",
+ "at": "2026-11-17T09:30:00.000Z",
+ "script": {
+  "pushA": [
+   [
+    0,
+    0,
+    "200",
+    "8",
+    "8"
+   ],
+   [
+    0,
+    1,
+    "200",
+    "9",
+    "9"
+   ],
+   [
+    0,
+    2,
+    "105",
+    "10",
+    "8"
+   ],
+   [
+    4,
+    0,
+    "20",
+    "8",
+    "8"
+   ],
+   [
+    2,
+    0,
+    "15",
+    "7",
+    "8"
+   ]
+  ],
+  "pullA": [
+   [
+    0,
+    0,
+    "",
+    "",
+    ""
+   ]
+  ],
+  "legsA": [
+   [
+    0,
+    0,
+    "1000",
+    "1",
+    "10"
+   ],
+   [
+    1,
+    0,
+    "10",
+    "30",
+    "6"
+   ]
+  ]
+ },
+ "answers": {
+  "pushA": [
+   {
+    "name": "Smith Flat Bench Press",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>105 lb × 12</b>. One more rep at the same load clears it: <b>105 lb × 13</b> <span class=\"po-sub\">Last time&#39;s total work was 4,620 lb×reps across 44 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": "full",
+    "warm": [
+     {
+      "label": "40 lb",
+      "reps": "8",
+      "placeholder": false
+     },
+     {
+      "label": "70 lb",
+      "reps": "5",
+      "placeholder": false
+     },
+     {
+      "label": "95 lb",
+      "reps": "3",
+      "placeholder": false
+     }
+    ],
+    "prs": [
+     "WEIGHT PR",
+     "REP PR",
+     null,
+     null
+    ],
+    "rest": {
+     "lo": 180,
+     "hi": 240,
+     "why": "this movement is prescribed 3:00–4:00 of rest",
+     "band": "heavy"
+    }
+   },
+   {
+    "name": "Incline Dumbbell Bench Press",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>35 lb × 10</b>. One more rep at the same load clears it: <b>35 lb × 11</b> <span class=\"po-sub\">Last time&#39;s total work was 875 lb×reps across 25 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": "light",
+    "warm": [
+     {
+      "label": "20 lb",
+      "reps": "5",
+      "placeholder": false
+     }
+    ],
+    "prs": [
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Weighted Chest Dips",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>bw+15 lb × 6</b>. One more rep at the same load clears it: <b>bw+15 lb × 7</b> <span class=\"po-sub\">Last time&#39;s total work was 2,632 lb×reps across 17 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null,
+     null
+    ],
+    "rest": {
+     "lo": 120,
+     "hi": 180,
+     "why": "this movement is prescribed 2:00–3:00 of rest",
+     "band": "compound"
+    }
+   },
+   {
+    "name": "Mid Cable Fly (on bench)",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>55 lb × 9</b>. One more rep at the same load clears it: <b>55 lb × 10</b> <span class=\"po-sub\">Last time&#39;s total work was 935 lb×reps across 17 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Dumbbell Lateral Raise",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>15 lb × 16</b>. That is the top of your rep range, so the load goes up: <b>20 lb × 8</b> <span class=\"po-sub\">Last time&#39;s total work was 900 lb×reps across 60 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     "WEIGHT PR",
+     null,
+     null,
+     null
+    ],
+    "rest": {
+     "lo": 90,
+     "hi": 150,
+     "why": "this movement is prescribed 1:30–2:30 of rest",
+     "band": "isolation"
+    }
+   },
+   {
+    "name": "Overhead Cable Triceps Extension",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>90 lb × 12</b>. That is the top of your rep range, so the load goes up: <b>92.5 lb × 8</b> <span class=\"po-sub\">Last time&#39;s total work was 2,880 lb×reps across 32 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   }
+  ],
+  "pullA": [
+   {
+    "name": "Chest Supported Row Machine",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>165 lb × 9</b>. One more rep at the same load clears it: <b>165 lb × 10</b> <span class=\"po-sub\">Last time&#39;s total work was 5,280 lb×reps across 32 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": "full",
+    "warm": [
+     {
+      "label": "65 lb",
+      "reps": "8",
+      "placeholder": false
+     },
+     {
+      "label": "107.5 lb",
+      "reps": "5",
+      "placeholder": false
+     },
+     {
+      "label": "147.5 lb",
+      "reps": "3",
+      "placeholder": false
+     }
+    ],
+    "prs": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Lat Pulldown",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>145 lb × 8</b>. One more rep at the same load clears it: <b>145 lb × 9</b> <span class=\"po-sub\">Last time&#39;s total work was 3,045 lb×reps across 21 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": "light",
+    "warm": [
+     {
+      "label": "80 lb",
+      "reps": "5",
+      "placeholder": false
+     }
+    ],
+    "prs": [
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Cable Lat Prayer",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>80 lb × 14</b>. One more rep at the same load clears it: <b>80 lb × 15</b> <span class=\"po-sub\">Last time&#39;s total work was 2,880 lb×reps across 36 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Cable Reverse Rear Delt Fly",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>32.5 lb × 16</b>. You are on 35 lb now, so <b>35 lb × 12</b> is where you pass it. <span class=\"po-sub\">Last time&#39;s total work was 910 lb×reps across 28 reps.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Dumbbell Shrug",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>50 lb × 14</b>. One more rep at the same load clears it: <b>50 lb × 15</b> <span class=\"po-sub\">Last time&#39;s total work was 1,350 lb×reps across 27 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Incline Dumbbell Curl",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>25 lb × 10</b>. You are on 30 lb now, so <b>30 lb × 4</b> is where you pass it. <span class=\"po-sub\">Last time&#39;s total work was 700 lb×reps across 28 reps.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Single-Arm Cable Hammer Curl",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>35 lb × 13</b>. One more rep at the same load clears it: <b>35 lb × 14</b> <span class=\"po-sub\">Last time&#39;s total work was 805 lb×reps across 23 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null
+    ],
+    "rest": null
+   }
+  ],
+  "legsA": [
+   {
+    "name": "Smith Machine Squat",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>80 lb × 8</b>. The plan has you on 70 lb now, so the job here is the range rather than last time's number. <span class=\"po-sub\">Last time&#39;s total work was 2,240 lb×reps across 28 reps.</span></span></div>",
+    "warmKind": "full",
+    "warm": [
+     {
+      "label": "30 lb",
+      "reps": "8",
+      "placeholder": false
+     },
+     {
+      "label": "50 lb",
+      "reps": "5",
+      "placeholder": false
+     },
+     {
+      "label": "65 lb",
+      "reps": "3",
+      "placeholder": false
+     }
+    ],
+    "prs": [
+     "WEIGHT PR",
+     null,
+     null,
+     null
+    ],
+    "rest": {
+     "lo": 210,
+     "hi": 240,
+     "why": "this movement is prescribed 3:30–4:00 of rest",
+     "band": "heavy"
+    }
+   },
+   {
+    "name": "Leg Extension",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>50 lb × 16</b>. You are on 70 lb now, so <b>70 lb × 3</b> is where you pass it. <span class=\"po-sub\">Last time&#39;s total work was 1,450 lb×reps across 29 reps.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null
+    ],
+    "rest": {
+     "lo": 90,
+     "hi": 150,
+     "why": "this movement is prescribed 1:30–2:30 of rest",
+     "band": "isolation"
+    }
+   },
+   {
+    "name": "Dumbbell Bulgarian Split Squat",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>bw+55 lb × 12</b>. The plan has you on bw+50 lb now, so the job here is the range rather than last time's number. <span class=\"po-sub\">Last time&#39;s total work was 10,879 lb×reps across 57 reps.</span></span></div>",
+    "warmKind": "light",
+    "warm": [
+     {
+      "label": "15 lb a hand",
+      "reps": "5",
+      "placeholder": false
+     }
+    ],
+    "prs": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Seated Leg Curl",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>160 lb × 14</b>. That is the top of your rep range, so the load goes up: <b>162.5 lb × 8</b> <span class=\"po-sub\">Last time&#39;s total work was 6,080 lb×reps across 38 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Standing Calf Raise (Smith)",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>195 lb × 12</b>. That is the top of your rep range, so the load goes up: <b>200 lb × 8</b> <span class=\"po-sub\">Last time&#39;s total work was 8,580 lb×reps across 44 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "rest": null
+   },
+   {
+    "name": "Cable Ab Crunch",
+    "tipHTML": "<div class=\"ex-insight ex-po\"><span class=\"ins-tag\">Beat</span><span>Last time's best was <b>160 lb × 13</b>. One more rep at the same load clears it: <b>160 lb × 14</b> <span class=\"po-sub\">Last time&#39;s total work was 4,000 lb×reps across 25 reps; matching the top set and adding a rep anywhere beats that too.</span></span></div>",
+    "warmKind": null,
+    "warm": [],
+    "prs": [
+     null,
+     null
+    ],
+    "rest": null
+   }
+  ]
+ }
+}

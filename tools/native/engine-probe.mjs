@@ -30,6 +30,7 @@ export const PROBE = `
     entries: (s.entries || []).map((e, ei)=> ({
       overload: E.overloadTarget(s.workoutId, e),
       overloadAny: E.overloadTarget(s.workoutId, e, true),
+      tip: E.overloadTipHTML(s.workoutId, e),
       warm: E.entryWarmups(e),
       warmKind: E.warmupKindFor(s.entries, ei),
       warmPlan: E.warmupPlan(e, E.warmupKindFor(s.entries, ei), {list: s.entries, index: ei}),

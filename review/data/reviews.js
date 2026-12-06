@@ -267,5 +267,22 @@ window.E26_REVIEWS = [
   ],
   recommend:"A",
   recommendation:"<b>A</b>. A new test reads all 5,349 strings in the app, and it fails if any AI-style line comes back."
+},
+{
+  id:"R18", num:"18", area:"Phone app: workout", kind:"implemented", beginner:"high",
+  title:"The phone's workout cards now give the web app's advice",
+  what:"Each exercise on the phone now shows what the web app shows: the <b>Beat</b> line (last time's best and the move that beats it), the <b>warm-up</b> ramp to tick off, a <b>PR</b> badge on a record set, and after a tick a <b>rest clock</b> with the window for that movement. All of it is worked out by the web app's own code, not rewritten.",
+  problem:"Before this, the phone showed only the boxes to type into. A test now has the web app start the same three workouts, log the same sets and record every card; the phone must say the same thing on every card, word for word. It does, on all 19.",
+  shots:[
+    {label:"Starting Push A", src:"shots/R18-workout.webp", caption:"BROWSER PREVIEW of the phone code, not an iPhone screenshot"},
+    {label:"After a 200 lb set", src:"shots/R18-workout-logged.webp", caption:"BROWSER PREVIEW. The first warm-up rung is ticked, the set is a weight PR and the rest clock is running. The yellow banner covers the rest bar's second line, which reads: this movement is prescribed 3:00–4:00 of rest."}
+  ],
+  links:[],
+  options:[
+    {key:"A", title:"Keep this layout", desc:"Beat line under the name, warm-ups above the sets, PR under its row, rest clock pinned to the bottom.", pros:["Same order as the web card"], cons:[]},
+    {key:"B", title:"Change the layout", desc:"Say what to move or drop in the box.", pros:[], cons:[]}
+  ],
+  recommend:"A",
+  recommendation:"<b>A</b>. It follows the web card, so nothing new to learn. The look gets its own pass in the design step (N5)."
 }
 ];

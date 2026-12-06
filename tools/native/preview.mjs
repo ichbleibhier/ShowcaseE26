@@ -54,5 +54,12 @@ await shot('plan', {path: '/plan'});
 await shot('history', {path: '/history'});
 await shot('settings', {path: '/settings'});
 await shot('workout', {before: async p=>{ await p.getByTestId('start').click(); await p.waitForTimeout(1200); }});
+/* a set logged heavier than ever: the WEIGHT PR badge and the rest window appear */
+await shot('workout-logged', {before: async p=>{
+  await p.getByTestId('start').click(); await p.waitForTimeout(1200);
+  await p.getByTestId('warm-0-0').click();
+  await p.getByTestId('w-0-0').fill('200'); await p.getByTestId('r-0-0').fill('8'); await p.getByTestId('p-0-0').fill('8');
+  await p.getByTestId('d-0-0').click(); await p.waitForTimeout(4200);
+}});
 for(const extra of (process.env.EXTRA || '').split(',').filter(Boolean)) await shot(extra.replace(/\W+/g, '-'), {path: '/' + extra});
 await b.close(); srv.close();

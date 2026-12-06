@@ -31,7 +31,7 @@ export const ROOTS = [
   // today and the cycle
   "todaysWorkoutId", "cycleSlots", "cycleProgress",
   // targets, load suggestions, RPE
-  "overloadTarget", "rpeTargetFor",
+  "overloadTarget", "overloadTipHTML", "rpeTargetFor",
   // warm-ups
   "entryWarmups", "setIsWarmup", "warmupKindFor", "warmupPlan",
   // records and personal records

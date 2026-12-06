@@ -154,7 +154,7 @@ All of this is tested in `mobile/__tests__/sync.test.ts`.
 |---|---|---|
 | Welcome | Sign in with ID and key; create an account (ID and key shown once, with a warning); or use the app on this phone only | Same account model and Worker calls |
 | Today | Today's workout from the shared schedule, under that day's original clip; Start, Carry on, Done today | `todaysWorkoutId` parity-tested |
-| Workout | A row per set (load, reps, RPE, done tick, haptic), saved after every change; Finish, Close or Discard | Writes the web session shape (golden-tested both ways) |
+| Workout | A row per set (load, reps, RPE, done tick, haptic), saved after every change; Finish, Close or Discard. Each card shows the web's Beat line, the warm-up ramp (tick off), a PR badge on record sets, and a rest clock with the movement's window | Writes the web session shape (golden-tested both ways). Card advice from the web's own code, matched card for card (`nativecoach` + `coach.test.ts`) |
 | Plan | Split name, each day's exercises; today marked | `currentSplit` parity-tested |
 | History | Every session, newest first; sets and "lb moved" | `sessVolume`/`sessSets` parity-tested |
 | Settings | ID and key (key hidden until tapped), sync status, Sync now, units (read-only), sign out, **delete account** | Worker `DELETE /account` (removes the data and share links) |
@@ -171,8 +171,9 @@ Legend: **Built**, **Partial**, **Not started**.
 | Today: which workout | Built | Parity-tested |
 | Today: rest days, cycle strip, overrides UI, check-ins, sleep prompts | Not started | Overrides are honoured but cannot be set on the phone |
 | Workout logging (load, reps, RPE, done) | Built | |
-| Workout: warm-up ramps, rest timer, supersets, per-side pairs, swaps, technique notes, bodyweight | Not started | Per-side sessions *display* correctly (adapter ported); they cannot be logged as pairs yet |
-| End-of-workout grade, load suggestions, stalls, deloads | Not started | The largest rules engine. Needs porting with parity tests before the phone can suggest loads |
+| Workout: Beat line, warm-up ramps, PR badges, rest window and clock | Built | From the generated engine; web and phone give the same answer on all 19 cards of three scripted workouts. No rest alarm yet (needs local notifications) |
+| Workout: supersets, per-side pairs, swaps, technique notes, bodyweight toggles, plate maths | Not started | Per-side sessions *display* correctly (adapter ported); they cannot be logged as pairs yet |
+| End-of-workout grade, plan load changes, stalls, deloads | Partial | The engine answers them (`gradeFor`, `stallVerdict`, `deloadDue`, parity-tested); no phone screen shows them yet |
 | Plan: view | Built | |
 | Plan: edit, split picker, layout editor, import (Gemini plan reader) | Not started | The plan reader calls `proxy/gemini-worker.js`; no key in the app |
 | History list | Built | |
@@ -246,7 +247,7 @@ I wrote `START_HERE.bat` but could not run it here (this machine is Linux). The 
 | 2 | Foundation: core package, Expo app, storage, keychain, account, sync queue, EAS profiles, launcher | Done (no cloud build yet) |
 | 3 | Representative screens: Today, Workout, Plan, History, Settings | Done (not device-tested) |
 | 4 | First device build on your iPhone; a device checklist (glass, keyboard, keychain, offline, haptics, VoiceOver) | Waiting on the Apple membership |
-| 5 | Port the training engine with parity tests: grading, load suggestions, warm-ups, rest timer, stalls, cycle | Next |
+| 5 | Training engine with parity tests: generated from `index.html` (N3), workout cards on the phone (N4, first slice) | Engine done; workout cards done; grade, Record Book and cycle screens next |
 | 6 | Body, Research, records, session editor, settings pages | |
 | 7 | Live glass on Skia (X-match look), measured on the phone | |
 | 8 | Reminders: APNs/FCM plus Worker routes (deploy needs approval) | |

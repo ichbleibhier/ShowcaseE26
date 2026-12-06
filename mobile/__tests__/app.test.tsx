@@ -112,3 +112,43 @@ test("delete account: DELETE goes to the Worker with the credential, this phone 
   expect(kv.get("e26.state")).toBeUndefined();
   alert.mockRestore();
 });
+
+test("the workout cards carry the web's advice: the Beat line, a warm-up to tick off, a PR badge and the rest window", async () => {
+  kv.set("e26.state", JSON.stringify(FX));
+  keychain.set("e26.account.id", CRED.id); keychain.set("e26.account.key", CRED.key);
+  remote = { savedAt: 1, data: FX };
+  const r = await renderRouter("./src/app");
+  await waitFor(() => screen.getByTestId("start"));
+  await act(async () => { await fireEvent.press(screen.getByTestId("start")); });
+  await waitFor(() => expect(r.getPathname()).toBe("/workout"));
+  // the Beat line, in the web's words, with no markup showing
+  const tips = screen.getAllByTestId("tip");
+  expect(tips.length).toBeGreaterThan(3);
+  expect(tips[0]).toHaveTextContent(/Last time's best was .+ × \d+/);
+  expect(tips[0]).not.toHaveTextContent(/[<>]|&[a-z]+;/);
+  // the opener's warm-up ramp; a ticked rung stops being a button
+  expect(screen.getAllByTestId("warm").length).toBeGreaterThan(0);
+  const rungs = screen.getAllByTestId(/^warm-0-\d+$/).length;
+  expect(rungs).toBeGreaterThan(1);
+  await act(async () => { await fireEvent.press(screen.getByTestId("warm-0-0")); });
+  await waitFor(() => expect(screen.getAllByTestId(/^warm-0-\d+$/).length).toBe(rungs - 1));
+  // no rest bar before anything is ticked
+  expect(screen.queryByTestId("rest")).toBeNull();
+  // a heavier set than ever: WEIGHT PR on the row, and the rest clock starts
+  await fireEvent.changeText(screen.getByTestId("w-0-0"), "400");
+  await fireEvent.changeText(screen.getByTestId("r-0-0"), "5");
+  await act(async () => { await fireEvent.press(screen.getByTestId("d-0-0")); });
+  await waitFor(() => expect(screen.getByTestId("pr-0-0")).toHaveTextContent("WEIGHT PR"));
+  expect(screen.getByTestId("rest")).toHaveTextContent(/0:0\d\s*rest after .+\d:\d\d–\d:\d\d/);
+  // a light set straight after is not a record
+  await fireEvent.changeText(screen.getByTestId("w-0-1"), "5");
+  await fireEvent.changeText(screen.getByTestId("r-0-1"), "1");
+  await act(async () => { await fireEvent.press(screen.getByTestId("d-0-1")); });
+  await waitFor(() => expect(JSON.parse(kv.get("e26.native.active")!).entries[0].sets[1].done).toBe(true));
+  expect(screen.queryByTestId("pr-0-1")).toBeNull();
+  // warm-up ticks are a checklist only: the finished session carries none
+  await act(async () => { await fireEvent.press(screen.getByTestId("finish")); });
+  await waitFor(() => expect(kv.get("e26.native.active")).toBeUndefined());
+  const mine = JSON.parse(kv.get("e26.state")!).sessions.at(-1);
+  expect(JSON.stringify(mine)).not.toContain("warmDone");
+});

@@ -20,6 +20,16 @@ announcement, fe67790) sat on `main` unpublished until 2026-12-06, when the owne
 fast-forward; that Pages build succeeded. Owner approval is required for every such push. Long term
 the owner may switch Settings › Pages › Branch to `main`.
 
+## N4, FIRST SLICE — WORKOUT CARDS ON THE PHONE (6 Dec 2026)
+
+`mobile/src/lib/coach.ts` hands the engine the phone's workout in the web's `S.active` shape and
+returns, per card: the Beat line (the web's `overloadTipHTML`, turned into native text by
+`mobile/src/lib/richtext.ts`), the warm-up ramp, PRs per set, the rest window. Proof:
+`tests/specs/nativecoach.mjs` (REQUIRED) has the web start three scripted workouts with its own
+`startWorkout()` and records every card to `packages/core/test/coach-answers.json`;
+`mobile/__tests__/coach.test.ts` must match all 19 cards. Review item R18 shows the screen.
+Next in N4: end-of-workout grade, Record Book screen, cycle strip on Today.
+
 ## N3 DONE — THE NATIVE ENGINE IS THE WEB APP'S OWN CODE (6 Dec 2026)
 
 `node tools/native/extract-engine.mjs` writes `packages/core/src/engine.generated.js` from

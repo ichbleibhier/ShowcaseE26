@@ -35,6 +35,9 @@ export interface Engine {
   cycleSlots(): Any;
   cycleProgress(): Any;
   overloadTarget(workoutId: string, entry: Entry, anyDay?: boolean, occurrence?: number): Any;
+  /* The web's "Beat" line as HTML (<div>, <span class>, <b>, entities); "" when there is
+     nothing to beat or the person turned tips off. */
+  overloadTipHTML(workoutId: string, entry: Entry, anyDay?: boolean, occurrence?: number): string;
   rpeTargetFor(entry: Entry, setIndex: number): Any;
   entryWarmups(entry: Entry): boolean[];
   setIsWarmup(entry: Entry, setIndex: number): boolean;

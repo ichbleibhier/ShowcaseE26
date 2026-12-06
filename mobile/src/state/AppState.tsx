@@ -16,6 +16,7 @@ interface Ctx {
   useOnThisPhone(): Promise<void>;
   begin(workoutId: string): Promise<void>;
   setSet(ei: number, si: number, patch: Partial<ActiveSet>): Promise<void>;
+  tickWarm(ei: number, wi: number): Promise<void>;
   finish(): Promise<void>;
   discard(): Promise<void>;
   syncNow(): Promise<SyncResult>;
@@ -110,6 +111,16 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
       if (!a) return;
       await putActive({ ...a, entries: a.entries.map((e, i) => i !== ei ? e : {
         ...e, sets: e.sets.map((x, j) => j !== si ? x : { ...x, ...patch, ...(patch.done ? { at: now() } : {}) }) }) });
+    },
+    /* A rung once ticked stays ticked, as on the web: it carries no numbers to correct. */
+    async tickWarm(ei, wi) {
+      const a = aRef.current;
+      if (!a) return;
+      await putActive({ ...a, entries: a.entries.map((e, i) => {
+        if (i !== ei) return e;
+        const w = (e.warmDone || []).slice(); w[wi] = true;
+        return { ...e, warmDone: w };
+      }) });
     },
     async finish() {
       const a = aRef.current;
