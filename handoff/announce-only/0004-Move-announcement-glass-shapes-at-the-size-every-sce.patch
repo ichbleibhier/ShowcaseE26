@@ -1,0 +1,30 @@
+From c2b51a02ee34903e3b40fda890f78d9f072b01f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 03:45:59 +0000
+Subject: [PATCH 4/5] Move announcement: glass shapes at the size every scene
+ keeps
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014aeDUuU22FcLN4FRrwXT9G
+---
+ glass/layout.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/glass/layout.js b/glass/layout.js
+index caaf6ff..daec940 100644
+--- a/glass/layout.js
++++ b/glass/layout.js
+@@ -260,8 +260,8 @@ window.GLASS_LAYOUT = {
+   "move": {
+    "height": 1500,
+    "shapes": [
+-    {"shape": "torus-m", "x": 222, "y": 192, "w": 150, "h": 150, "layer": "front", "depth": 0.4, "bob": 4, "spin": false},
+-    {"shape": "blob", "x": 52, "y": 216, "w": 104, "h": 104, "layer": "front", "depth": 0.4, "bob": 4, "spin": false}
++    {"shape": "torus-m", "x": 214, "y": 176, "w": 190, "h": 190, "layer": "front", "depth": 0.4, "bob": 4, "spin": false},
++    {"shape": "blob", "x": 30, "y": 200, "w": 150, "h": 150, "layer": "front", "depth": 0.4, "bob": 4, "spin": false}
+    ]
+   },
+   "research-paper": {
+-- 
+2.43.0
+

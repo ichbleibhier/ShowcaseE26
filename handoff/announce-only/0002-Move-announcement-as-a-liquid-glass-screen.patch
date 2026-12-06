@@ -1,0 +1,360 @@
+From 8d988c7ebe133d8c5c22afea94f56478f1a3b1d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 02:17:16 +0000
+Subject: [PATCH 2/5] Move announcement as a liquid-glass screen
+
+The owner asked for the announcement in the app's own theme. It is now drawn into
+blob, kept clear of text by glassAvoidContent) and the oversized lowercase word
+'moving.', instead of the flat full-screen reading panel. The tab bar hides while it
+is up; the chevron and 'Remind me later' close it.
+
+movenotice.mjs now checks the glass scene is mounted, the word is drawn and the tab bar
+comes back (31 checks). actionpref's handle list allows #moveOpen: a new control the
+owner asked for, not a lost one.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014aeDUuU22FcLN4FRrwXT9G
+---
+ glass/layout.js            |   7 +++
+ index.html                 | 123 +++++++++++++++++++++----------------
+ tests/specs/actionpref.mjs |   4 +-
+ tests/specs/movenotice.mjs |  22 ++++---
+ 4 files changed, 94 insertions(+), 62 deletions(-)
+
+diff --git a/glass/layout.js b/glass/layout.js
+index ff13fdd..caaf6ff 100644
+--- a/glass/layout.js
++++ b/glass/layout.js
+@@ -257,6 +257,13 @@ window.GLASS_LAYOUT = {
+     }
+    ]
+   },
++  "move": {
++   "height": 1500,
++   "shapes": [
++    {"shape": "torus-m", "x": 222, "y": 192, "w": 150, "h": 150, "layer": "front", "depth": 0.4, "bob": 4, "spin": false},
++    {"shape": "blob", "x": 52, "y": 216, "w": 104, "h": 104, "layer": "front", "depth": 0.4, "bob": 4, "spin": false}
++   ]
++  },
+   "research-paper": {
+    "height": 1500,
+    "shapes": [
+diff --git a/index.html b/index.html
+index 2f68d2b..b2d1cbf 100644
+--- a/index.html
++++ b/index.html
+@@ -6482,12 +6482,25 @@ body.news-open{overscroll-behavior:contain}
+ }
+ .news-cta-t{font-family:var(--disp);font-size:var(--fs-5);margin:0 0 6px}
+ .news-again{font-size:var(--fs-3);color:var(--faint);line-height:1.4;max-width:60%}
+-/* The move notice (see MOVE_BY): the same page, plus a form and a confirmation line. */
++/* The move notice (see MOVE_BY): a glass screen of its own, see viewMove(). */
++body.move-open nav{display:none}
++.mv-lead{margin:0 2px 16px}
++.mv-h{font-family:var(--disp);font-size:var(--fs-7);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
++.mv-p{font-size:var(--fs-4);line-height:1.55;color:var(--dim);margin:0 0 12px}
++.mv-p b{color:var(--text)}
++.mv-due{padding:18px 18px 16px;margin-bottom:12px}
++.mv-due-k{font-size:var(--fs-3);color:var(--dim)}
++.mv-due-v{font-family:var(--disp);font-size:clamp(28px,8vw,36px);line-height:1.05;margin:4px 0 6px;letter-spacing:-.02em}
++.mv-due-s{font-size:var(--fs-3);color:var(--dim);line-height:1.45}
++.mv-step{padding:18px;margin-bottom:12px}
++.mv-n{font:var(--fs-2) var(--mono);color:var(--acc);margin-bottom:4px}
++.mv-sh{font-family:var(--disp);font-size:var(--fs-6);line-height:1.2;margin:0 0 8px}
+ .mv-ok{margin:10px 0 0;padding:10px 12px;border-radius:var(--r);border:1px solid var(--line);
+   background:var(--card2);font-size:var(--fs-4);line-height:1.5;color:var(--text)}
+ .mv-topics{margin:0 0 12px}
+ .mv-text{width:100%;padding:13px;border-radius:var(--r);border:1px solid var(--line);
+   background:var(--card2);color:var(--text);font:inherit;font-size:var(--fs-5);resize:vertical}
++.mv-foot{font-size:var(--fs-3);color:var(--faint);text-align:center;margin:14px 0 120px}
+ @media (prefers-reduced-motion:reduce){ .news-sec{animation:none} }
+ /* The builder's preview: the plan as a document, before it is one. */
+ .bld-sum{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font-size:var(--fs-4)}
+@@ -8384,6 +8397,13 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
+ [data-dg-screen="research"] .dg-num{
+   font-size:min(300px, calc((100vw - 20px) / var(--dg-num-len, 2) * 1.55));
+   line-height:.9;letter-spacing:-.03em;padding:0;margin:96px 0 0 -10px}
++/* The move announcement: a word, not a count, so it is sized to fit seven letters on
++   one line with the glass floating in the band below it. */
++[data-dg-screen="move"] .dg-ghero{align-items:flex-start}
++[data-dg-screen="move"] .dg-num{
++  font-size:min(150px, calc((100vw - 24px) / 4.1));line-height:.9;letter-spacing:-.04em;
++  padding:0;margin:92px 0 0 8px;white-space:nowrap}
++[data-dg-screen="move"] h1:focus{outline:none}
+ .dg-ghero.dg-noart{display:none}
+ [data-dg-screen="workout"] .dg-ghero{margin-bottom:clamp(-62px,-10.25vw,-32px)}
+ [data-dg-screen="workout"] .dg-num{
+@@ -8391,7 +8411,8 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
+   line-height:.86
+ }
+ [data-dg-screen="workout"] .dg-num[data-long]{font-size:clamp(45px,20vw,120px)}
+-[data-dg-screen="workout"] .dg-num-say{
++[data-dg-screen="workout"] .dg-num-say,
++[data-dg-screen="move"] .dg-num-say{
+   width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+ }
+ 
+@@ -36489,6 +36510,7 @@ const GLASS_READY = {today: 1, rest: 1, history: 1, body: 1, program: 1,
+                      settings: 1, "settings-rest-timer": 1};
+ function glassSceneFor(){
+   if(OB || ACCT_UI || PF) return "";                 // onboarding and the account flow
++  if(MOVE_OPEN) return "move";                       // the move announcement
+   /* GLASS ON TODAY AND HISTORY ONLY (redesign decision 1, "calm instrument"). Workout,
+      Body, Plan, Research and Settings have compact titles: the glass there sat on text
+      or pushed the content a screen down, and every scene the app does not build is one
+@@ -51845,6 +51867,7 @@ function bind(){
+      app, so they are wired before anything that could throw and take the rest of bind()
+      with it. */
+   try{ bindRescue(); }catch(e){}
++  if(MOVE_OPEN){ try{ wireMoveNotice(); }catch(e){} return; }
+   /* Research first, and it returns immediately on every other tab, so the cost to the
+      four existing screens is one string comparison. */
+   try{ bindResearch(); }catch(e){}
+@@ -69300,7 +69323,7 @@ function whatsNewHTML(){
+ /* =====================================================================
+    THE MOVE NOTICE — Element 26 is leaving the web for the App Store and Google Play.
+ 
+-   Shown to everybody, full screen, at launch: the one thing every user has to do is
++   Shown to everybody, as its own glass screen, at launch: the one thing every user has to do is
+    download their data before this web version is switched off, and a line in Settings
+    is a line nobody reads in time. It comes back every day until the data has been
+    downloaded (or "Remind me later" was pressed today), and is always one tap away in
+@@ -69345,7 +69368,7 @@ function moveNoticeCanOpen(){
+   if(navigator.webdriver && !window.__E26_MOVE_TEST) return false;
+   if(document.body.classList.contains("share-view")) return false;
+   if(typeof INTRO_RUNNING !== "undefined" && INTRO_RUNNING) return false;
+-  if(OB || PF || ACCT_UI || (S && S.active)) return false;
++  if(MOVE_OPEN || OB || PF || ACCT_UI || (S && S.active)) return false;
+   if(document.getElementById("splash") || document.getElementById("preflight")) return false;
+   const bg = document.getElementById("modalBg");
+   if(bg && bg.classList.contains("show")) return false;
+@@ -69357,74 +69380,71 @@ function moveNoticeAuto(tries){
+   if(moveNoticeCanOpen()){ openMoveNotice(); return; }
+   if((tries || 0) < 40) setTimeout(()=> moveNoticeAuto((tries || 0) + 1), 1500);
+ }
++/* A SCREEN, NOT A SHEET. It is drawn into #app by tabViewHTML() with its own glass
++   scene ("move" in glass/layout.js), so it carries the same liquid shapes and oversized
++   lowercase word as Today and History instead of the flat reading panel. The tab bar is
++   hidden while it is up: the way out is the chevron or "Remind me later". */
++let MOVE_OPEN = false;
+ function openMoveNotice(){
+-  const w = document.getElementById("newsFull");
+-  const host = newsHost();
+-  if(!w || !host) return;
+   try{ hideModal(); }catch(e){}
+-  MOVE_STATUS = null;
+-  w.dataset.panel = "move";
+-  host.innerHTML = moveNoticeHTML();
+-  w.hidden = false;
+-  w.scrollTop = 0;
+-  document.body.classList.add("news-open");
+   try{ closeDropdown(); }catch(e){}
+-  wireMoveNotice();
+-  const h = host.querySelector("h2");
++  MOVE_STATUS = null;
++  MOVE_OPEN = true;
++  document.body.classList.add("move-open");
++  render();
++  window.scrollTo(0, 0);
++  const h = document.querySelector('[data-dg-screen="move"] h1');
+   if(h){ h.setAttribute("tabindex", "-1"); try{ h.focus({preventScroll:true}); }catch(e){} }
+ }
+ function closeMoveNotice(later){
+-  const w = document.getElementById("newsFull");
+-  if(w){ w.hidden = true; delete w.dataset.panel; }
+-  document.body.classList.remove("news-open");
++  MOVE_OPEN = false;
++  document.body.classList.remove("move-open");
+   if(later) setMoveState({later: todayStr()});
+   render();
++  window.scrollTo(0, 0);
+ }
+ function redrawMoveNotice(){
+-  const host = newsHost();
+-  if(!host) return;
+-  const ta = host.querySelector("#mvText");
++  const ta = document.getElementById("mvText");
+   if(ta) MOVE_DRAFT = ta.value;
+-  const y = document.getElementById("newsFull").scrollTop;
+-  host.innerHTML = moveNoticeHTML();
+-  document.getElementById("newsFull").scrollTop = y;
+-  wireMoveNotice();
++  const y = window.scrollY;
++  render();
++  window.scrollTo(0, y);
+ }
+-function moveNoticeHTML(){
++function viewMove(){
+   const left = moveDaysLeft();
+   const st = moveState();
+   const n = (S.sessions || []).length;
+   const when = left > 1 ? left + " days left" : left === 1 ? "1 day left" : "the deadline has passed — download it now";
+   const blocked = reportBlocker();
+   const stat = MOVE_STATUS;
+-  return `<div class="spec-top">
+-      <button class="spec-x" data-mvclose aria-label="Close and remind me later">${ICON.close}</button>
+-      <div class="spec-steps">Announcement</div>
++  return dgScreenHTML({title: "element 26", screen: "move",
++      left: `<button type="button" class="fx-back hdr-back" data-mvclose aria-label="Close and remind me later">‹</button>`,
++      heroH: 345, heroWord: "moving.", heroSays: "Element 26 is moving to the App Store and Google Play"},
++    `<div class="mv-lead">
++      <h2 class="mv-h">Element 26 is moving to the App Store and Google Play</h2>
++      <p class="mv-p">This web version, hosted on GitHub, is being switched off — after
++        that it will no longer open.</p>
+     </div>
+-    <h2 class="spec-h">Element 26 is moving</h2>
+-    <p class="spec-sub">Element 26 is moving to the <b>App Store</b> and <b>Google Play</b>.
+-      This web version, hosted on GitHub, is being switched off — after that it will
+-      no longer open.</p>
+-    <div class="news-safe">
+-      <b>Download your data by ${esc(moveByLabel())}</b> (${esc(when)}).
+-      Your workouts live on this device, so keep your own copy of every session, plan and
+-      note before this version goes away.
++    <div class="card mv-due">
++      <div class="mv-due-k">Download your data by</div>
++      <div class="mv-due-v">${esc(moveByLabel())}</div>
++      <div class="mv-due-s">${esc(when)} · your workouts live on this device, so keep your own copy</div>
+     </div>
+-    <section class="news-sec" style="--i:0">
+-      <div class="news-n">1</div>
+-      <h3 class="news-h">Download your data</h3>
+-      <p class="news-p">${n
++    <div class="card mv-step">
++      <div class="mv-n">01</div>
++      <h3 class="mv-sh">Download your data</h3>
++      <p class="mv-p">${n
+         ? `One file with all <b>${n} session${n === 1 ? "" : "s"}</b>, your plan and your settings.`
+         : `Nothing is logged on this device yet, but the file still keeps your plan and settings.`}
+         Save it somewhere you won’t lose it — Files, Google Drive, or email it to yourself.</p>
+       <button class="btn" id="mvSave" style="width:100%">Download my data</button>
+       ${st.saved ? `<p class="mv-ok" role="status">Downloaded ${esc(new Date(st.saved).toLocaleDateString("en-GB", {day:"numeric", month:"short"}))}.
+         Check it’s in your downloads — you can download it again any time.</p>` : ""}
+-    </section>
+-    <section class="news-sec" style="--i:1">
+-      <div class="news-n">2</div>
+-      <h3 class="news-h">Having trouble? Contact support</h3>
+-      <p class="news-p">Tell us what’s going wrong and it goes straight to the Element 26
++    </div>
++    <div class="card mv-step">
++      <div class="mv-n">02</div>
++      <h3 class="mv-sh">Having trouble? Contact support</h3>
++      <p class="mv-p">Tell us what’s going wrong and it goes straight to the Element 26
+         team, with your Element 26 ID so we can get back to you. No workouts are sent.</p>
+       ${blocked ? `<div class="sync-warn" style="margin:0 0 12px">${REPORT_WHY[blocked] || REPORT_WHY.server}</div>
+         ${blocked === "account" ? `<button class="btn ghost small" id="mvAcct" style="margin:0 0 12px">Take me to my account</button>` : ""}` : ""}
+@@ -69435,14 +69455,12 @@ function moveNoticeHTML(){
+           placeholder="e.g. The download button doesn't do anything on my phone"></textarea></div>
+       <button class="btn ghost" id="mvSend" style="width:100%">Send to support</button>
+       ${stat ? `<div class="${stat.ok ? "mv-ok" : "sync-warn"}" role="status" style="margin-top:12px">${stat.html}</div>` : ""}
+-    </section>
+-    <div class="spec-foot">
+-      <span class="news-again">You can open this again from Settings → Help and support.</span>
+-      <button class="btn ghost" data-mvclose>Remind me later</button>
+-    </div>`;
++    </div>
++    <button class="btn ghost" id="mvLater" data-mvclose style="width:100%;margin-top:4px">Remind me later</button>
++    <p class="mv-foot">You can open this again from Settings → Help and support.</p>`);
+ }
+ function wireMoveNotice(){
+-  const host = newsHost();
++  const host = document.querySelector('#app [data-dg-screen="move"]');
+   if(!host) return;
+   const ta = host.querySelector("#mvText");
+   if(ta){ ta.value = MOVE_DRAFT; ta.oninput = ()=>{ MOVE_DRAFT = ta.value; }; }
+@@ -76061,6 +76079,7 @@ function rescueBannerHTML(err){
+ /* One place that decides which tab's HTML to build, so the boundary wraps exactly one
+    call and no screen can be added later that skips it. */
+ function tabViewHTML(){
++  if(MOVE_OPEN) return viewMove();
+   if(TAB === "today") return viewToday();
+   if(TAB === "workout") return viewWorkoutTab();
+   if(TAB === "history") return RECORDS_OPEN ? viewRecords() : viewHistory();
+diff --git a/tests/specs/actionpref.mjs b/tests/specs/actionpref.mjs
+index 7239380..b0f9efe 100644
+--- a/tests/specs/actionpref.mjs
++++ b/tests/specs/actionpref.mjs
+@@ -79,7 +79,9 @@ for(const page of PAGES){
+      onto Your data, where handing over a diagnostic bundle is the subject. They are new
+      to THIS screen and were not invented -- progexport.mjs holds both ends of the move,
+      including that Program no longer has them. */
+-  const MOVED_IN = ["#badRecCopy", "#badRecFile"];
++  /* ADDED ON PURPOSE: the move announcement on Help and support (movenotice.mjs checks
++     it opens the notice). A new control, asked for by the owner, not a lost handle. */
++  const MOVED_IN = ["#badRecCopy", "#badRecFile", "#moveOpen"];
+   const made = c.filter(x=> a.ids.indexOf(x) < 0 && MOVED_IN.indexOf(x) < 0);
+   ck("  CONTROL: " + page + " drew a screen on the old build", a.text > 300,
+      a.text + " chars, handles: " + a.ids.join(", "));
+diff --git a/tests/specs/movenotice.mjs b/tests/specs/movenotice.mjs
+index b7f1f38..7cce424 100644
+--- a/tests/specs/movenotice.mjs
++++ b/tests/specs/movenotice.mjs
+@@ -52,7 +52,7 @@ const boot = async (force)=>{
+     migrate(); try{ applySplit(); }catch(e){} TAB = 'today'; render();
+   }, FX);
+ };
+-const open = ()=> p.evaluate(()=>{ const w = document.getElementById('newsFull'); return !!w && !w.hidden && w.dataset.panel === 'move'; });
++const open = ()=> p.evaluate(()=> MOVE_OPEN && !!document.querySelector('#app [data-dg-screen="move"]'));
+ 
+ // 1. Under automation without the flag it stays shut — the suite's other specs rely on it.
+ await boot(false);
+@@ -61,12 +61,15 @@ ck("CONTROL: not opened under automation without the test flag", !(await open())
+ 
+ // 2. With the flag it opens by itself at launch.
+ await boot(true);
+-await p.waitForFunction(()=>{ const w = document.getElementById('newsFull'); return w && !w.hidden; }, null, {timeout:15000}).catch(()=>{});
++await p.waitForFunction(()=> !!document.querySelector('#app [data-dg-screen="move"]'), null, {timeout:15000}).catch(()=>{});
+ ck("opens by itself at launch", await open());
+-const txt = await p.evaluate(()=> document.getElementById('newsFullIn').innerText);
++const txt = await p.evaluate(()=> document.querySelector('#app [data-dg-screen="move"]').innerText);
+ ck("says App Store and Google Play", /App Store/.test(txt) && /Google Play/.test(txt));
+ ck("says the web version is being switched off", /switched off/.test(txt));
+-ck("names the date to download by", /Download your data by \w+day \d+ December/.test(txt));
++ck("names the date to download by", /Download your data by\s+\w+day \d+ December/i.test(txt), txt.slice(0,200).replace(/\n/g," / "));
++ck("it is a glass screen: the move scene is mounted", await p.evaluate(()=> GLASS_AT === 'move' && !!document.querySelector('#stage .glass-layer .glass')));
++ck("with the oversized word", await p.evaluate(()=> (document.querySelector('[data-dg-screen="move"] .hero-word')||{}).textContent === 'moving.'));
++ck("and the tab bar out of the way", await p.evaluate(()=> getComputedStyle(document.querySelector('nav')).display === 'none'));
+ ck("has a download button and a support form",
+    await p.evaluate(()=> !!document.querySelector('#mvSave') && !!document.querySelector('#mvText') && !!document.querySelector('#mvSend')));
+ 
+@@ -80,14 +83,14 @@ ck("a ticket is posted to /report", posted.length === 1, posted.length);
+ ck("filed as 'other' so the admin center does not call it a bug", t.kind === 'other', t.kind);
+ ck("tagged as a move ticket with its topic", /^\[Moving · The new app\] Will my history/.test(t.text || ''), (t.text||'').slice(0,40));
+ ck("no workouts in the ticket", !('sessions' in t) && !/Bench|Squat/.test(JSON.stringify(t.diag || {})));
+-ck("says it was sent", /Sent\./.test(await p.evaluate(()=> document.getElementById('newsFullIn').innerText)));
++ck("says it was sent", /Sent\./.test(await p.evaluate(()=> document.querySelector('#app [data-dg-screen="move"]').innerText)));
+ 
+ // 4. A failure says why and keeps the message queued.
+ status = 500;
+ await p.fill('#mvText', 'Second message that will fail');
+ await p.click('#mvSend');
+ await p.waitForTimeout(800);
+-ck("a failed send explains itself", await p.evaluate(()=> !!document.querySelector('#newsFullIn .sync-warn')));
++ck("a failed send explains itself", await p.evaluate(()=> !!document.querySelector('#app [data-dg-screen="move"] .sync-warn')));
+ ck("and is kept to retry", await p.evaluate(()=> JSON.stringify(reportQueue()).includes('Second message')));
+ status = 200;
+ 
+@@ -100,7 +103,7 @@ ck("the file holds every session", sessions === FX.sessions.length, sessions);
+ ck("and is remembered", await p.evaluate(()=> !!moveState().saved));
+ 
+ // 6. Once saved it does not open again by itself.
+-await p.click('[data-mvclose]');
++await p.click('#mvLater');
+ await boot(true);
+ await p.waitForTimeout(4500);
+ ck("does not reopen after the data is saved", !(await open()));
+@@ -108,9 +111,10 @@ ck("does not reopen after the data is saved", !(await open()));
+ // 7. "Remind me later" holds it for today.
+ await p.evaluate(()=> localStorage.removeItem('e26.moveNotice'));
+ await boot(true);
+-await p.waitForFunction(()=>{ const w = document.getElementById('newsFull'); return w && !w.hidden; }, null, {timeout:15000}).catch(()=>{});
+-await p.click('.spec-foot [data-mvclose]');
++await p.waitForFunction(()=> !!document.querySelector('#app [data-dg-screen="move"]'), null, {timeout:15000}).catch(()=>{});
++await p.click('#mvLater');
+ ck("remind me later closes it", !(await open()));
++ck("and gives the tab bar back", await p.evaluate(()=> getComputedStyle(document.querySelector('nav')).display !== 'none'));
+ await boot(true);
+ await p.waitForTimeout(4500);
+ ck("and it stays closed for the rest of today", !(await open()));
+-- 
+2.43.0
+

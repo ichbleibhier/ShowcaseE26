@@ -1,0 +1,151 @@
+# Element 26 — handover prompt (for Codex or any other AI developer)
+
+_Last updated: 6 Dec 2026. This file is kept up to date as work goes on; read it from the top
+of the `claude/magical-clarke-exdk0l` branch, not from an old copy._
+
+Paste everything below the line into the new tool as its first message.
+
+---
+
+You are taking over development of **Element 26**, a workout-tracking PWA, in the GitHub repo
+`ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
+
+## 0. Rules from the owner (non-negotiable)
+
+* **Never merge or push the redesign to `main`** without the owner's explicit approval. The owner
+  wants to review everything first in the review center ("don't make it live for users, I should
+  be able to review all this stuff").
+* The **only** thing the owner approved for `main` is the move announcement + Contact support
+  ("push the announcement now"). See §3.
+* Work on branch **`claude/magical-clarke-exdk0l`** (the dev/review branch). Keep experiments
+  isolated (in `design/`) so they cannot break the working app.
+* Never modify real user data in tests. No destructive DB changes, no paid services, no public
+  deploys, never expose backend secrets to the frontend, no destructive security testing.
+* Never claim something is tested/fixed/verified unless you actually ran the check. Report test
+  failures honestly with their output.
+* Do not silently change the meaning of existing metrics.
+* When a test breaks because of an intentional design change, keep real regression protection;
+  do not just loosen assertions until it passes.
+* The owner writes fast with typos; read for intent. Ask one question at a time, with a
+  screenshot, when a decision is genuinely theirs.
+
+## 1. What the app is
+
+* Single-file PWA: `index.html` (~67k lines: HTML + CSS + JS), service worker `sw.js`
+  (cache-first; **its `VERSION` must change or phones never get the update**).
+* Glass layer: `glass/` (`GlassScene` pre-rendered video/overlay heroes, `layout.js`) and the new
+  live WebGL engine `glass/glass3d.js`.
+* Versioning (`docs/versioning.md`): `APP_VERSION` (index.html ~line 8880), `NEWS_FOR`
+  (~66984) and `sw.js` `VERSION` (line 35) must be the **same** string `YYYY.MM.DD.N`, and `NEWS`
+  (right after `NEWS_FOR`, entries `{k:"title", s:["sentence", ...]}`) gets an entry. The
+  `version`, `news` and `navresearch` specs check this.
+* Tests: `node tests/run.js` runs all ~350 specs (takes ~30+ min); `node tests/run.js a b c` runs
+  named ones. `tests/run.js` has a `REQUIRED` list — every spec named there must exist.
+  Playwright/Chromium specs are in `tests/specs/*.mjs`, helper `tests/specs/_e26.mjs`.
+  Notable rules: `cssdupe` (a CSS class may be defined in one section only), `spin` (glass shapes
+  ≥150 px).
+
+## 2. State of the dev branch `claude/magical-clarke-exdk0l` (latest commit 82b9874 + this file)
+
+Done and pushed:
+* **Review center** `review/`: `index.html`, `reviews.js` (questions R01–R11, each with
+  screenshots in `review/shots/`), `decisions.js` (decision log D-001…D-016, `open_questions`),
+  `serve.mjs` (local server on port 2626), `Start-Review.bat`.
+* **Start-Review.bat** (updated): when Git is installed it runs
+  `git fetch origin claude/magical-clarke-exdk0l`, creates/updates a worktree `.review-latest`
+  at that commit, and serves *that*, so the owner always sees the latest work. Without Git it
+  serves the local folder. `.review-latest/` is in `.gitignore`.
+  **Owner action needed once:** their local copy still has the OLD bat, which cannot update
+  itself. They must pull/download this branch once (e.g. `git fetch origin
+  claude/magical-clarke-exdk0l && git checkout claude/magical-clarke-exdk0l`, or download the
+  branch ZIP from GitHub). Tell them this plainly. Possible improvement: make the bat also work
+  without Git by downloading the branch ZIP from
+  `https://github.com/ichbleibhier/showcasee26/archive/refs/heads/claude/magical-clarke-exdk0l.zip`
+  with PowerShell `Invoke-WebRequest` + `Expand-Archive` (only if the repo is public; otherwise
+  Git is required). Also consider adding R12+ questions for the live-glass build so the review
+  center reflects the newest work.
+* **Three design directions** (isolated prototypes) `design/directions/` — `a.html` Gallery,
+  `b.html` Liquid, `c.html` Coach, `ac.html` the chosen A+C combo; `data.js` generated from a
+  real fixture by `extract.mjs` (timezone America/Chicago); screenshots in `shots/`.
+  Write-up: `docs/REDESIGN-DIRECTIONS.md` (read it — §6 and §7 are the decisions).
+* **Owner decisions:** D-014 direction A+C; D-015 build it but **keep the 5 tabs**, make shapes
+  "amazing and satisfying", **keep the rainbow (prism) highlight rim around buttons etc.**;
+  D-016 **live 3D glass shapes everywhere**.
+* **Live glass engine** `glass/glass3d.js` (WebGL ray-marched SDF shapes: jack, star, torus,
+  rbox, capsule, links, blob; refraction with dispersion; drag/flick/tap; auto quality degrade;
+  pauses off-screen; still frame under reduced motion). API:
+  `Glass3D.create(canvas,{transparent,pointerTarget,skip,bg(ctx,w,h),shapes:[{type,x,y,size,tiltX,tiltY,tiltZ,idle}],paused,adapt})`.
+  Shape lab: `design/shapes/index.html`.
+* **Live glass in the app** (index.html, just before `glassSync`): `LIVE3D`, `live3dOn()`,
+  `live3dSync(stage,key)`, placements per tab (`today` jack, `history` torus, `body` capsule,
+  `program` links, `research` star, `sync`/settings rbox, `workout` torus, `rest`/`move` blob).
+  Hero word stays real text; a copy is drawn into the texture. Numbers kept out from under the
+  glass. Fallback to the old pre-rendered layer with no WebGL, `GLASS_CONFIG.live3d === false`,
+  or `window.E26_NO_LIVE3D = true` (the ten older glass specs set this flag on purpose).
+  Spec: `tests/specs/live3d.mjs` (49 checks, passing).
+* **Not verified:** live glass on a real phone (battery/FPS). Only measured in a software renderer.
+* **Full suite on the dev branch:** last run was stopped at 105 specs ok, 0 failures, not
+  completed. **Re-run the full suite** and fix anything real.
+
+## 3. The announcement release to `main` — IN PROGRESS, NOT YET PUSHED
+
+The owner approved pushing ONLY the move announcement + Contact support live. It is prepared as
+5 patches on top of `origin/main` (2b00f65) in `handoff/announce-only/`:
+
+1. Announce the move to the App Store and Google Play; Contact support in Settings
+2. Move announcement as a liquid-glass screen
+3. Specs: require movenotice (volpairs is not on this line)
+4. Move announcement: glass shapes at the size every scene keeps
+5. Release 2026.12.06.1 (APP_VERSION, NEWS_FOR, sw.js VERSION all "2026.12.06.1"; NEWS has two
+   entries "Element 26 is moving" and "Contact support")
+
+Recreate it:
+```
+git fetch origin main
+git checkout -b announce-only origin/main
+git am handoff/announce-only/*.patch   # run from a checkout that has the handoff folder; copy it first
+```
+The move deadline `MOVE_BY` is **"2026-12-14"** — chosen by the previous agent, **not confirmed by
+the owner**. Confirm it with them (it is shown to every user).
+
+Last full-suite run on that branch (it was partly before patch 5): **3 of 350 failed**:
+* `licence` — "what is the app's own is separated from it" [false]. Probably the new
+  Contact-support/announcement code or glass files not listed in the licence/attribution
+  section. Investigate `tests/specs/licence*.mjs` and fix properly.
+* `navresearch` — "tapping it opens Settings" got `{"tab":"today","h1":"today"}`. On the dev
+  branch this was fixed by waiting for the intro (`!INTRO_RUNNING`) before tapping the gear, and
+  the move notice (which opens on its own) may also cover the gear — close it / mark seen in the
+  test setup, or make sure it does not block. Port the dev-branch fix.
+* `news` — "every section in NEWS is rendered :: 2 of 2". Likely related to the version bump being
+  applied mid-run or the NEWS format; re-run after patch 5, then inspect `tests/specs/news*.mjs`.
+
+Only when `node tests/run.js` passes fully (and at least `version news navresearch movenotice
+licence` pass), push: `git push origin announce-only:main` (fast-forward). Then tell the owner
+exactly what went live and that the redesign is still only on the review branch.
+
+## 4. Remaining work (in order)
+
+1. Finish §3 (fix 3 failures, confirm date with owner, push announcement to main).
+2. Re-run the full suite on `claude/magical-clarke-exdk0l`; fix real failures.
+3. Make sure the owner can run the new `review/Start-Review.bat`; add review items for the live
+   glass build (screenshots in `review/shots/`, entry in `reviews.js`, decisions in
+   `decisions.js`).
+4. **Task #12 — build A+C into the app** on the dev branch, keeping **5 tabs** and the
+   **prism/rainbow rim** (`--prism`) on buttons. Screen by screen, starting with Today, using
+   `design/directions/ac.html` as the reference (Coach language, Gallery editorial style,
+   beginner-friendly: plain words, glossary for RPE/volume/deload/e1RM, one big Start button,
+   "last time 35 × 10 — try for 11", effort asked as "how many more could you have done?" but
+   stored as RPE). For each screen: before/after screenshots into the review center, keep
+   existing specs meaningful, no merge to main.
+5. **Task #10 — unit conversion investigation** (kg/lb: store unit per session; do not change
+   existing numbers' meaning). Prototype copy "Changing this converts everything you've logged"
+   is not real yet.
+6. Measure live glass on a real phone (or ask owner to); tune `adapt`/pixel ratio if slow.
+7. Keep `docs/REDESIGN-DIRECTIONS.md` and this `handoff/HANDOFF.md` updated as you go.
+
+## 5. Handy commands
+```
+node tests/run.js                       # full suite (long)
+node tests/run.js live3d version news   # selected specs
+node review/serve.mjs                   # review center at http://localhost:2626/review/
+```
