@@ -564,12 +564,17 @@ export function swapMovement(state: State, a: ActiveWorkout, ei: number, name: s
     (doc as any).active = null;
     const engine = createEngine({ toast: (m: string) => { said = plain(m); } });
     engine.setState(doc);
-    const web = toWebActive(engine, a, unit);
+    /* The phone fills each set with the plan's load at Start, where the web shows it as a
+       hint; the web reads a typed load as a set that happened. On the row being switched the
+       untouched sets' loads are the old movement's, so they go before the web's code looks. */
+    const mine: ActiveWorkout = withEntry(a, ei, (e) => ({ ...e, sets: e.sets.map((st) => setTouched(st) ? st : {
+      ...st, weight: "", ...(st.sides ? { sides: Object.fromEntries(Object.entries(st.sides).map(([k, v]) => [k, { ...v, weight: "" }])) } : {}) }) }));
+    const web = toWebActive(engine, mine, unit);
     (doc as any).active = web;
     const ok = !!engine.applySwap(ei, name, cue, why as any);
     if (!ok) return { active: a, ok: false, said };
     const rows = JSON.parse(JSON.stringify(web.entries));
-    const old = a.entries;
+    const old = mine.entries;
     /* a split puts one new row after ei: earlier rows and the swapped one keep their place */
     const entries = rows.map((r: any, i: number) => fromWeb(r, i <= ei ? old[i] : old[i - (rows.length - old.length)]));
     let rt = a.restTimer || null;

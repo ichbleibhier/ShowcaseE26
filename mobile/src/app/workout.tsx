@@ -99,7 +99,7 @@ function Warm({ v, done, onTick, name, ei }: { v: CardView; done: boolean[]; onT
    glass ring low and right over its last digit. Its own component, so the once-a-second
    tick redraws the clock and not the cards. */
 function WorkoutHero({ startedAt, day, done }: { startedAt: number; day: string; done: number }) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const t = elapsed(startedAt, now);
   const since = new Date(startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -107,7 +107,7 @@ function WorkoutHero({ startedAt, day, done }: { startedAt: number; day: string;
     top={{ title: day, right: `${done} ${done === 1 ? "set" : "sets"} done` }} />;
 }
 export function RestBar({ since, w, name }: { since: number; w: RestWindow; name: string }) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const sec = Math.max(0, Math.round((now - since) / 1000));
   const phase = sec > w.hi ? "over" : sec >= w.lo ? "in" : "resting";
@@ -259,21 +259,20 @@ export default function Workout() {
   const app = useApp();
   const insets = useSafeAreaInsets();
   const a = app.active;
-  const coach = useRef<Coach | null>(null);
-  if (!coach.current) coach.current = new Coach();
+  const [coach] = useState(() => new Coach());
   const unitNow = unitsOf(app.state);
   const views = useMemo(() => {
     if (!a) return [];
-    try { return coach.current!.view(app.state, a, unitNow); } catch { return []; }   // advice never blocks logging
-  }, [app.state, a, unitNow]);
+    try { return coach.view(app.state, a, unitNow); } catch { return []; }   // advice never blocks logging
+  }, [coach, app.state, a, unitNow]);
   const { notice, say } = useNotice();
   const [noteFor, setNoteFor] = useState<{ ei: number; si: number | null } | null>(null);
   const [swapFor, setSwapFor] = useState<number | null>(null);
   const rt = a && a.restTimer;
   const restW = useMemo(() => {
     if (!a || !rt) return null;
-    try { return coach.current!.restFor(app.state, a, unitNow, rt.e, rt.s); } catch { return null; }
-  }, [app.state, a, rt, unitNow]);
+    try { return coach.restFor(app.state, a, unitNow, rt.e, rt.s); } catch { return null; }
+  }, [coach, app.state, a, rt, unitNow]);
   const onAlerted = useCallback(() => { app.restAlerted(); }, [app]);
   if (!a) return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 40 }}>

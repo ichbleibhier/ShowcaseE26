@@ -18,7 +18,7 @@ const btn = { minHeight: 44, minWidth: 44, paddingHorizontal: 14, borderRadius: 
 
 export function RestControls({ start, target, lo, alerted, name, mode, onStop, onAdjust, onAlerted }: RestControlsProps) {
   const goal = restTargetSec(target, lo);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const up = now - start >= goal * 1000;
   /* the alarm, once per rest */
@@ -52,7 +52,7 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
         </Pressable>
         <Pressable testID="rest-stop" accessibilityRole="button" accessibilityLabel="I'm ready. Stops the rest" onPress={onStop}
           style={[btn, { flexGrow: 1, backgroundColor: C.text, borderColor: C.text }]}>
-          <Text style={[T.body, { color: C.bg, fontWeight: "700" }]}>I'm ready</Text>
+          <Text style={[T.body, { color: C.bg, fontWeight: "700" }]}>{"I'm ready"}</Text>
         </Pressable>
       </View>
       <Text style={[T.small, { marginTop: 6 }]}>Target {Math.floor(goal / 60)}:{String(goal % 60).padStart(2, "0")}</Text>
