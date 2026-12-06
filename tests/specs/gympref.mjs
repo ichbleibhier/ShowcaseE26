@@ -106,12 +106,12 @@ const PLAN = [
   ["data-prefbar","plates"], ["data-prefbar","total"],
   ["data-prefbarw","35"], ["data-prefbarw","45"], ["data-prefbarw",""],
   ["data-trackw","off"], ["data-trackw","on"],
-  ["data-tapeunit","in"], ["data-tapeunit","cm"],
-  ["data-prefunits","kg"], ["data-prefunits","lb"]
+  ["data-tapeunit","in"], ["data-tapeunit","cm"]
 ];
-/* SWITCHING UNITS WITH A LOG NOW ASKS FIRST (it relabels every logged load rather than
-   converting it, and the page used to claim otherwise). The new build is answered "yes"
-   so both builds are compared on the same decision; the old one never asks. */
+/* THE UNITS SWITCH IS NOT IN THIS BYTE-FOR-BYTE COMPARISON ANY MORE, ON PURPOSE. The old
+   build relabelled the log; the owner chose (review R05, option B) that switching CONVERTS
+   it, so the two builds are meant to store different bytes. What the switch must do is
+   asserted in section 3 below and, field by field, in unitconvert.mjs. */
 const tap = (page, attr, val)=> page.evaluate(async ([a,v])=>{
   const el = document.querySelector(`#app [${a}="${v}"]`);
   if(!el) return {found:false};
@@ -132,7 +132,9 @@ for(const [attr, val] of PLAN){
 }
 ck("CONTROL: every planned tap was found on both", notFound.length === 0, notFound.join(", "));
 ck("and after each one the stored state is identical", mismatches.length === 0, mismatches.join(", "));
-ck("CONTROL: the settings really moved along the way", moved >= 6,
+/* 5, not 6: the two unit taps that used to count here are asserted in section 3 instead;
+   the original 6 of 11 included them, so the other taps were held to 4. */
+ck("CONTROL: the settings really moved along the way", moved >= 5,
    moved + " of " + PLAN.length + " taps left the start state");
 ck("and both end where they started",
    (await oldP.evaluate(()=> window.stateNow())) === (await newP.evaluate(()=> window.stateNow())));
@@ -152,14 +154,20 @@ const hero = await newP.evaluate(async ()=>{
   const asked = !!yes;
   const stillLb = trainPrefs().units === "lb";
   const askText = (document.getElementById("modal") || {textContent:""}).textContent;
-  if(yes){ yes.click(); await new Promise(r=> setTimeout(r, 40)); }
+  if(yes){ yes.click(); }
+  /* the conversion compresses a backup first, so it lands a moment later */
+  for(let i = 0; i < 100 && trainPrefs().units !== "kg"; i++) await new Promise(r=> setTimeout(r, 30));
+  await new Promise(r=> setTimeout(r, 40));
   const kg = read();
-  return {lb, kg, asked, stillLb, askText};
+  let top = 0; (S.sessions || []).forEach(x=> (x.entries || []).forEach(e=> (e.sets || []).forEach(st=>{
+    const w = parseFloat(st && st.weight); if(isFinite(w) && w > top) top = w; })));
+  return {lb, kg, asked, stillLb, askText, top};
 });
 ck("with a log, switching units asks first", hero.asked === true, String(hero.asked));
 ck("and nothing changes until it is answered", hero.stillLb === true, String(hero.stillLb));
-ck("the question says the numbers are relabelled, not converted",
-   /does not convert/.test(hero.askText) && /100 lb/.test(hero.askText) && /100 kg/.test(hero.askText),
+ck("the question says the numbers are CONVERTED, with the real arithmetic (R05 B)",
+   /Convert everything/.test(hero.askText) && /100 lb/.test(hero.askText) && /45\.36 kg/.test(hero.askText)
+     && !/relabel/i.test(hero.askText) && /backup/i.test(hero.askText),
    hero.askText.replace(/\s+/g, " ").slice(0, 120));
 ck("the hero names the unit in force", hero.lb.v === "LB", hero.lb.v);
 ck("CONTROL: and changes when the unit does", hero.kg.v === "KG", hero.kg.v);
@@ -168,10 +176,12 @@ ck("CONTROL: and changes when the unit does", hero.kg.v === "KG", hero.kg.v);
    assumed: the mockup carried an invented 225 and this is what the data actually holds. */
 ck("it quotes a load actually in the log", /195/.test(hero.lb.say), hero.lb.say.slice(0, 90));
 ck("and converts it rather than restating it", /88\.5/.test(hero.lb.say), hero.lb.say.slice(0, 90));
-/* NOTHING ALREADY LOGGED IS CONVERTED, which this sentence has to honour as well: after
-   the switch the stored 195 is read as kilos, not turned into 88.5. */
-ck("CONTROL: the stored number does not move when the unit does",
-   /195 kg/.test(hero.kg.say), hero.kg.say.slice(0, 60));
+/* AND THE SWITCH DOES WHAT THE SENTENCE SAID: the stored 195 lb is now 88.45 kg, the
+   exact figure quoted before the switch, and never "195 kg". */
+ck("the stored number is converted: 195 lb is stored as 88.45 kg",
+   hero.top === 88.45, String(hero.top));
+ck("and the page then shows the figure it quoted, never 195 kg",
+   /88\.5 kg/.test(hero.kg.say) && !/195 kg/.test(hero.kg.say), hero.kg.say.slice(0, 60));
 ck("CONTROL: the sentence turns around with the unit",
    /225/.test(hero.kg.say) === false || hero.kg.say !== hero.lb.say,
    hero.kg.say.slice(0, 90));

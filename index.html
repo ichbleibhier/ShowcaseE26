@@ -10832,6 +10832,122 @@ function trainPrefs(){
 /* The word for a load, everywhere one is printed. */
 function unitWord(){ return trainPrefs().units === "kg" ? "kg" : "lb"; }
 function inKg(){ return trainPrefs().units === "kg"; }
+/* =====================================================================
+   SWITCHING POUNDS <-> KILOS CONVERTS (owner, review R05 B; docs/UNIT-CONVERSION.md)
+
+   Loads are stored without a unit: every number means "in S.prefs.units". Switching used to
+   relabel them (a 100 lb set then read 100 kg). Now it converts every LOAD, from an explicit
+   list of fields - never "every number called w": rebuild.top is a rep count, lmCal.w is a
+   statistical weight, bwEx and joint are flags. Equipment (plates, bars, steps) converts too,
+   so nothing is wrong, and the equipment page then offers the standard set for the new unit.
+
+   Values are rounded to 2 decimals and snapped to a 0.05 step when within rounding error of
+   one, so any load on that grid comes back exactly when switched back (convertLoadValue).
+   Strings stay strings. A compressed copy of the whole state
+   is saved first and "Undo the switch" puts it back exactly. Each session also records the
+   unit it was logged in (session.unit), from the switch on and at every save after.
+   ===================================================================== */
+const LB_KG = 0.45359237;
+const UNIT_BACKUP_KEY = "e26.unitBackup";
+function convertLoadValue(v, f){
+  if(v == null || v === "") return v;
+  const n = typeof v === "number" ? v : parseFloat(v);
+  if(!isFinite(n)) return v;
+  /* Two decimals, EXCEPT where the exact result is within that rounding's own error of a
+     0.05 step: then it is that step. Rounding alone did not round-trip (22.5 lb -> 10.21 kg
+     -> 22.51 lb); with the snap, any load on a 0.05 grid in either unit comes back exactly
+     (22.5 lb -> 10.21 kg -> 22.5 lb; 100 lb -> 45.36 kg -> 100 lb; 1.25 kg -> 2.76 lb -> 1.25 kg).
+     Checked for every 0.05 step from 0 to 300 in both directions; the worst error is 0.005 kg. */
+  const x = n * f, step = Math.round(x / 0.05) * 0.05;
+  const r = Math.abs(x - step) <= 0.0051 * Math.max(f, 1) ? Math.round(step * 100) / 100 : Math.round(x * 100) / 100;
+  return typeof v === "string" ? String(r) : r;
+}
+/* Every place a load lives. Returns how many values were converted. */
+function convertLoads(st, f){
+  let n = 0;
+  const cv = (o, k)=>{ if(o && o[k] != null && o[k] !== ""){ const w = convertLoadValue(o[k], f); if(w !== o[k]){ o[k] = w; n++; } } };
+  const arr = (o, k)=>{ if(o && Array.isArray(o[k])) o[k] = o[k].map(v=>{ const w = convertLoadValue(v, f); if(w !== v) n++; return w; }); };
+  const setLoads = sets=> (sets || []).forEach(x=>{
+    if(!x || typeof x !== "object") return;
+    cv(x, "weight");
+    if(x.sides) ["L", "R"].forEach(sd=> cv(x.sides[sd], "weight"));
+  });
+  const entry = e=>{
+    if(!e || typeof e !== "object") return;
+    setLoads(e.sets); cv(e, "planWeight"); cv(e, "bwOn");
+    if(e.preConvert) setLoads(e.preConvert.sets);
+  };
+  (st.sessions || []).forEach(x=> x && (x.entries || []).forEach(entry));
+  if(st.active) (st.active.entries || []).forEach(entry);
+  Object.values(st.program || {}).forEach(day=> Array.isArray(day) && day.forEach(e=>{
+    if(!e || typeof e !== "object") return;
+    cv(e, "weight");
+    if(e.rebuild){ cv(e.rebuild, "weight"); cv(e.rebuild, "prevWeight"); }     // never rebuild.top: reps
+  }));
+  Object.values(st.maxes || {}).forEach(m=> cv(m, "w"));
+  Object.values(st.bodyLog || {}).forEach(b=> cv(b, "w"));
+  if(st.logFixUndo) (st.logFixUndo.sets || []).forEach(x=> cv(x, "was"));
+  const lr = st.lastReview;
+  if(lr){
+    [lr.cur, lr.prev].forEach(c=>{
+      if(!c) return;
+      if(c.exTop) Object.keys(c.exTop).forEach(k=> cv(c.exTop, k));
+      cv(c.heaviest, "w");
+    });
+    (lr.stalled || []).forEach(x=> cv(x, "w"));
+    if(lr.cov) (lr.cov.sess || []).forEach(x=> (x.entries || []).forEach(e=>{ cv(e, "planWeight"); cv(e, "bwOn"); }));
+  }
+  const p = st.prefs;
+  if(p){ ["smithWeight", "barWeight", "dbStep", "dbMax", "stackStep", "plateStep"].forEach(k=> cv(p, k)); arr(p, "plates"); }
+  (st.gyms || []).forEach(g=>{ if(!g) return; ["bar", "smith", "plateStep"].forEach(k=> cv(g, k)); arr(g, "plates"); });
+  return n;
+}
+/* The switch itself. Resolves to {ok, n} or {ok:false, why}. */
+async function switchUnitsConverting(to){
+  const from = to === "kg" ? "lb" : "kg";
+  if(trainPrefs().units === to) return {ok: true, n: 0};
+  let saved = false;
+  try{
+    const body = await storageCompress(JSON.stringify(S));
+    localStorage.setItem(UNIT_BACKUP_KEY + acctNS(), JSON.stringify({at: Date.now(), from, to, body}));
+    saved = true;
+  }catch(e){}
+  if(!saved) return {ok: false, why: "backup"};
+  (S.sessions || []).forEach(x=>{ if(x && !x.unit) x.unit = from; });
+  const n = convertLoads(S, to === "kg" ? LB_KG : 1 / LB_KG);
+  S.prefs = Object.assign({}, S.prefs, {units: to});
+  save();
+  return {ok: true, n};
+}
+function unitBackupInfo(){
+  try{
+    const b = JSON.parse(localStorage.getItem(UNIT_BACKUP_KEY + acctNS()) || "null");
+    if(!b || !b.body || Date.now() - b.at > 30 * 864e5) return null;
+    return b;
+  }catch(e){ return null; }
+}
+/* Puts back exactly what was there before the switch. Anything logged since the switch is
+   kept: those sessions are carried across, converted back to the old unit. */
+async function undoUnitSwitch(){
+  const b = unitBackupInfo();
+  if(!b) return false;
+  const raw = await storageDecompress(b.body);
+  if(!raw) return false;
+  const was = JSON.parse(raw);
+  const known = new Set((was.sessions || []).map(x=> x && x.id));
+  const since = (S.sessions || []).filter(x=> x && !known.has(x.id));
+  if(since.length){
+    const tmp = {sessions: JSON.parse(JSON.stringify(since))};
+    convertLoads(tmp, b.to === "kg" ? 1 / LB_KG : LB_KG);
+    tmp.sessions.forEach(x=> x.unit = b.from);
+    was.sessions = (was.sessions || []).concat(tmp.sessions);
+  }
+  Object.keys(S).forEach(k=> delete S[k]);
+  Object.assign(S, was);
+  try{ localStorage.removeItem(UNIT_BACKUP_KEY + acctNS()); }catch(e){}
+  save();
+  return true;
+}
 /* An amount that was written for pounds, restated as the nearest sensible jump in
    kilos. Not a conversion: 5 lb is 2.27 kg and nobody owns a 2.27 kg plate, so it maps
    to the 2.5 kg pair that a kilo gym actually stocks. */
@@ -35887,23 +36003,23 @@ function prefsGymHTML(){
     return best;
   })();
   const other = heaviest > 0
-    ? (kg ? Math.round(heaviest * 2.20462) : Math.round(heaviest / 2.20462 * 10) / 10)
+    ? Math.round(convertLoadValue(heaviest, kg ? 1 / LB_KG : LB_KG) * 10) / 10   // as fmtLoad will print it after the switch
     : 0;
 
   let h = sdHero("Every load in the app", kg ? "KG" : "LB", null,
       "Shown and entered in " + (kg ? "kilos" : "pounds") + ". "
-      + "<b>Nothing already logged is converted.</b>")
+      + "Switching converts everything you have logged.")
     + sdSeg([
         {v:"lb", t:"Pounds", d:"Loads shown and entered in lb."},
         {v:"kg", t:"Kilos",  d:"Loads shown and entered in kg."}
       ], "data-prefunits", kg ? "kg" : "lb")
     + sdSays(heaviest > 0
-        ? "Your heaviest logged set reads <b>" + esc(fmtLoad(heaviest)) + "</b>. Switching relabels it as <b>"
-          + esc(String(Math.round(heaviest * 10) / 10) + " " + (kg ? "lb" : "kg")) + "</b> rather than converting it "
-          + "(it would be " + esc(String(other) + " " + (kg ? "lb" : "kg")) + "), so only switch if you set up in "
-          + "the wrong unit. You'll be asked to confirm."
-        : "Switching changes how every weight is written, here and on every screen. "
-          + "Nothing already logged is converted.");
+        ? "Your heaviest logged set reads <b>" + esc(fmtLoad(heaviest)) + "</b>. Switching converts it to <b>"
+          + esc(String(other) + " " + (kg ? "lb" : "kg")) + "</b>, and every other weight the same way. "
+          + "A backup is saved first and you'll be asked to confirm."
+        : "Switching changes how every weight is written, here and on every screen.")
+    + (unitBackupInfo() ? `<button class="btn ghost" data-unitundo style="margin-top:10px">Undo the switch to ${
+        unitBackupInfo().to === "kg" ? "kilos" : "pounds"}</button>` : "");
 
   h += sdSec("The bar");
   h += sdGroup(
@@ -53614,21 +53730,41 @@ function bind(){
     const to = b.dataset.prefunits;
     if(to === trainPrefs().units) return;
     const n = (S.sessions || []).length;
-    if(n > 0){
-      const from = to === "kg" ? "lb" : "kg";
-      const ok = await askConfirm({
-        title: "Relabel your loads as " + (to === "kg" ? "kilos" : "pounds") + "?",
-        body: "Your " + n + " logged " + (n === 1 ? "session was" : "sessions were") + " entered as "
-          + (from === "lb" ? "pounds" : "kilos") + ". Switching does <b>not</b> convert them: a set logged as "
-          + "<b>100 " + from + "</b> will read <b>100 " + to + "</b>.<br><br>Switch only if those numbers were really "
-          + (to === "kg" ? "kilos" : "pounds") + " all along — for example, if you picked the wrong unit when you set up.",
-        meta: "You can switch back from here at any time",
-        yes: "Relabel as " + to,
-        no: "Keep " + from
-      });
-      if(!ok) return;
+    const word = to === "kg" ? "kilos" : "pounds";
+    if(n === 0){ setPref("units", to, to === "kg" ? "Loads shown in kilos" : "Loads shown in pounds"); return; }
+    /* CONVERTS (owner, R05 B). Shown with a real example from the log, both ways round. */
+    const from = to === "kg" ? "lb" : "kg";
+    const ex = 100, exTo = convertLoadValue(ex, to === "kg" ? LB_KG : 1 / LB_KG);
+    const ok = await askConfirm({
+      title: "Convert everything to " + word + "?",
+      body: "Every weight you have logged, your plan, your records, your weigh-ins and your equipment "
+        + "are converted: <b>" + ex + " " + from + "</b> becomes <b>" + exTo + " " + to + "</b>.<br><br>"
+        + "A backup is saved first, and you can undo the switch from this page for 30 days.",
+      meta: n + " logged " + (n === 1 ? "session" : "sessions") + " will be converted",
+      yes: "Convert to " + to,
+      no: "Keep " + from
+    });
+    if(!ok) return;
+    const r = await switchUnitsConverting(to);
+    if(!r.ok){
+      toast("Couldn't save a backup on this phone, so nothing was changed. Free some space in Settings \u203a Storage and try again.");
+      return;
     }
-    setPref("units", to, to === "kg" ? "Loads shown in kilos" : "Loads shown in pounds");
+    render();
+    toast("Converted to " + word + ". Undo is on this page.");
+  });
+  document.querySelectorAll("[data-unitundo]").forEach(b=> b.onclick = async ()=>{
+    const info = unitBackupInfo();
+    if(!info) return;
+    const ok = await askConfirm({
+      title: "Undo the switch to " + (info.to === "kg" ? "kilos" : "pounds") + "?",
+      body: "Everything goes back to how it was before the switch. Workouts you have logged since are "
+        + "kept and converted back. Other settings you changed since the switch go back too.",
+      yes: "Undo the switch", no: "Keep " + info.to
+    });
+    if(!ok) return;
+    if(await undoUnitSwitch()){ render(); toast("Back to " + (info.from === "kg" ? "kilos" : "pounds") + "."); }
+    else toast("The backup couldn't be read, so nothing was changed.");
   });
   document.querySelectorAll("[data-prefstart]").forEach(b=> b.onclick=()=> setPref("startSideFlip", b.dataset.prefstart === "flip",
     b.dataset.prefstart === "flip" ? "Starting side swaps each cycle" : "Every session starts on the right"));
@@ -55815,6 +55951,7 @@ function startWorkout(wid){
     workoutId: wid,
     date: todayStr(),
     startedAt: Date.now(),
+    unit: unitWord(),          // the unit these numbers were logged in (R05)
     entries: (()=>{
       const chosen = slots.map(x=> x.src);
       return slots.map(sl=>{
@@ -56597,6 +56734,7 @@ async function resumeSession(id){
     workoutId: s.workoutId,
     date: s.date,
     startedAt: s.startedAt,
+    unit: s.unit || unitWord(),
     note: s.note||"",
     feel: s.feel||null,
     focusIdx: 0,
