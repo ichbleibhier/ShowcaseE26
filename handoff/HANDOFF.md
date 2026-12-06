@@ -10,6 +10,40 @@ Paste everything below the line into the new tool as its first message.
 You are taking over development of **Element 26**, a workout-tracking PWA, in the GitHub repo
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
+## LATEST — 6 Dec 2026, night (read first)
+
+### Live site: which branch GitHub Pages publishes
+GitHub Pages builds the live web app from **`claude/element26-pdf-importer-timl9t`**, NOT `main`
+(from the "pages build and deployment" runs). A release on `main` is not live until that branch is
+fast-forwarded to it. Release 2026.12.06.1 (the move announcement, fe67790) sat unpublished on `main`
+until the owner approved a fast-forward on 6 Dec; that Pages build succeeded. Every such push needs
+the owner's approval. The owner may instead switch Settings > Pages > Branch to `main`.
+
+### Copy: no AI-sounding text, web and native (decision D-021)
+- Owner asked for an "anti-slop" skill for all app text. Chosen checklist: **humanizer**
+  (github.com/blader/humanizer, MIT, v4.0.0, based on Wikipedia's "Signs of AI writing").
+  Installing skills from this session was refused by the safety classifier; the owner can add it to
+  their Claude settings. The rules a program can check live in `tools/copy/tells.mjs`
+  (dash joints, stock AI words, not-X-but-Y contrasts, chat residue), shared by web and native.
+- Voice approved by the owner in review R15: plain, short sentences, colons/full stops instead of
+  dashes, no staged contrasts. Facts and numbers never change in a copy edit.
+- Web: pass 1 (Today, Workout, first run, move notice, R15 approved), pass 2 (other main tabs,
+  R16), pass 3 (252 edits across the rest, R17 + `review/copy-pass3.html`). Guards:
+  `tests/specs/copytells.mjs` (rendered screens) and `tests/specs/copystatic.mjs` (all ~5,349
+  strings via `tools/copy/extract.py`), both in REQUIRED. Excluded on purpose: the four AI-reader
+  prompt functions, code comments, `${}` expressions.
+- Native (`claude/native-mobile`): `mobile/__tests__/copy.test.tsx` renders every screen and scans
+  every string in `mobile/src`. Stale line to fix when units move native: "Change units in the web
+  app for now".
+- Not done, needs owner approval to deploy: the Research tab's paper summaries are written by an AI
+  on the research Worker (`proxy/research-worker.js` prompt). Its prompt should get the same style
+  rules; that is a server deploy.
+- Before writing ANY new copy: run `node tests/specs/copystatic.mjs`.
+
+### Dev branch was merged with `main` (e237b65)
+Conflicts were the dev side being a superset (live glass CSS, live3d spec). Also fixed: `sideall`
+(unit conversion's per-side write declared, ratchet 10 -> 11 with the argument in the spec).
+
 ## NATIVE APP — 6 Dec 2026, evening (branch `claude/native-mobile`)
 
 The owner asked for a real native app: React Native/Expo, built from Windows with no Mac,
@@ -169,7 +203,7 @@ Done and pushed:
 * **Full suite on the dev branch:** last run was stopped at 105 specs ok, 0 failures, not
   completed. **Re-run the full suite** and fix anything real.
 
-## 3. The announcement release to `main` — IN PROGRESS, NOT YET PUSHED
+## 3. The announcement release to `main` — DONE: on `main` (fe67790) and LIVE since 6 Dec (see LATEST above)
 
 The owner approved pushing ONLY the move announcement + Contact support live. It is prepared as
 5 patches on top of `origin/main` (2b00f65) in `handoff/announce-only/`:
