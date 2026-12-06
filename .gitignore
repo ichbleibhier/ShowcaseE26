@@ -14,3 +14,4 @@ ad-kit/ad-kit.zip
 /zi[A-Za-z0-9]*
 design/directions/shots/[abc]-*.png
 review/feedback/
+.review-latest/
