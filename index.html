@@ -201,8 +201,14 @@
      The six display sizes above 27px are deliberately NOT on the scale. Each is a single
      hero number — the splash, the day disc, the session grade — where the size is a
      composition choice about one specific screen, not drift. */
-  --fs-1:12px;    --fs-2:13px;   --fs-3:13px;
-  --fs-4:13.5px;  --fs-5:15px;   --fs-6:17px;
+  /* AND THE SCALE ITSELF HAD THREE STEPS WHERE IT NEEDED TWO. --fs-2, --fs-3 and --fs-4
+     were 13, 13 and 13.5px: the half-pixel continuum the paragraph above retired, still
+     living in the tokens. Worse, --fs-3 is the size of nearly every explanatory sentence
+     in Settings, Body and the notes — running prose at 13px on a phone, where the walk
+     measured hundreds of lines of it. Small body is 14px now, a size you can read at arm's
+     length on a bench; 12 and 13 remain for captions and labels, which is what they were. */
+  --fs-1:12px;    --fs-2:13px;   --fs-3:14px;
+  --fs-4:14px;    --fs-5:15px;   --fs-6:17px;
   --fs-7:19px;    --fs-8:22px;   --fs-9:26px;
 
   /* THE FIRST-RUN GUTTER AND ITS AIR BUDGET.
@@ -519,6 +525,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:none;letter-spac
    second line's only item to the START, so "reset cycle" jumped to the left margin. */
 .cycle-row > span:last-child{flex:0 0 auto;white-space:nowrap;margin-left:auto}
 .cycle-row button{background:none;border:none;color:var(--faint);font:var(--fs-2) var(--mono);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;padding:6px 5px;min-height:24px}
+.cycle-row button{position:relative}
+.cycle-row button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 /* HOW IT FELT. The old rule dimmed an emoji with opacity and grayscale, neither of
    which does anything useful to a stroked drawing — a grayscale filter on currentColor
    is a no-op. An unselected face is drawn in the muted text colour and the chosen one
@@ -583,7 +591,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:none;letter-spac
 [data-dg-screen] .seg button.on{background:var(--e26-ink);color:var(--e26-bg)}
 /* History's two views (histSegHTML): a pill track with the selected half filled. */
 .seg.hist-seg{border-radius:24px;margin:0 0 14px;padding:3px;gap:3px;background:var(--card);border-color:var(--line)}
-.seg.hist-seg button{border-radius:20px;min-height:42px;padding:0 14px;font-size:15px;font-weight:600;text-transform:none;border:1.5px solid transparent}
+.seg.hist-seg button{border-radius:20px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;text-transform:none;border:1.5px solid transparent}
 .seg.hist-seg button.on{background:linear-gradient(var(--e26-ink),var(--e26-ink)) padding-box,var(--prism) border-box}
 /* Five choices where the segmented control was built for two: the numbers are short,
    so they get less air and no letter-spacing rather than a scrollbar. */
@@ -804,6 +812,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 /* Help is one line and an icon, so it takes the full width rather than leaving a hole
    beside it at the bottom of the screen. */
 .set-wide{grid-column:1 / -1;min-height:0;flex-direction:row;align-items:center;gap:12px}
+/* A settings page says what it is for in one quiet line under the header. */
+.set-page-sub{margin:0 2px 14px;font-size:var(--fs-5);line-height:1.45;color:var(--dim)}
 .set-tile-i{display:flex;color:var(--acc)}
 .set-tile-i .ico{width:20px;height:20px}
 .set-tile-b{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
@@ -3701,6 +3711,9 @@ body.onboarding #app{padding:0}
   border:1px solid var(--line);background:var(--card2);color:var(--dim);
   font:var(--fs-3) var(--mono);text-align:center;
 }
+/* HIT AREA, NOT SIZE: the control keeps its drawn size and gains a 44px touch target (Apple HIG; WCAG 2.5.8) from an invisible ::after, the way .hdr-back already does. */
+.gk-pl{position:relative}
+.gk-pl::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 .gk-pl.on{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc)}
 .rem-diag{
   border:1px solid var(--line);border-radius:var(--r);background:var(--card2);
@@ -3791,8 +3804,10 @@ body.onboarding #app{padding:0}
 .hdr-back{position:relative;margin-right:8px;flex:0 0 auto}
 .hdr-back::after{content:"";position:absolute;left:50%;top:50%;
   width:44px;height:44px;transform:translate(-50%,-50%)}
-.hdr-gear{position:relative}
-.hdr-gear::after{content:"";position:absolute;left:50%;top:50%;
+/* The moon beside it is the same 34px bead and had no hit area at all; both carry
+   .hdr-moon, so the rule is written once for the pair. */
+.hdr-moon{position:relative}
+.hdr-moon::after{content:"";position:absolute;left:50%;top:50%;
   width:44px;height:44px;transform:translate(-50%,-50%)}
 .hdr-moon:active{transform:scale(.92)}
 /* Clock running: filled, so at a glance it is a state and not an invitation. */
@@ -4628,7 +4643,7 @@ body.pfl-open{overscroll-behavior:contain}
 .ex-ctl>button, .btn.small, .ex-bar-name{position:relative}
 .icon-btns>button::after, .ws-tool::after, .warm-set::after, .sb-fin::after,
 .rl-b::after, .va-b::after, .ex-ctl>button::after, .btn.small::after,
-.ex-bar-name::after{
+.ex-bar-name::after, .linklike::after{
   content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:max(100%,44px);height:max(100%,44px);
   /* Behind the glyph so it can never cover it, and invisible. */
@@ -4690,11 +4705,20 @@ body.pfl-open{overscroll-behavior:contain}
    a full card, at the top of the one screen that needs its space most. */
 .ws-head{margin:0 0 12px}
 .ws-head .sub{margin:0 0 10px}
+/* NAMED, NOT GUESSED. These were four 40px glyphs whose only words were `title`
+   tooltips, and a tooltip never appears under a finger: on a phone the row was a
+   target, a clock, a pin and a microphone, and a first session had to tap each one to
+   find out. Each now says what it is in one or two words under the glyph, which is
+   still one row on a 320px screen. */
 .ws-tools{display:flex;gap:8px;margin-top:0}
 .ws-tool{
-  width:40px;height:40px;border-radius:var(--r);border:1px solid var(--line);background:var(--card2);
-  color:var(--dim);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex:1 1 0;min-width:0;min-height:52px;padding:7px 4px 6px;border-radius:var(--r);
+  border:1px solid var(--line);background:var(--card2);
+  color:var(--dim);cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;
   transition:border-color var(--t-fast) ease,color var(--t-fast) ease}
+.ws-tool-l{font:500 12px/1.1 var(--e26-font);letter-spacing:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ws-tool .ico{width:19px;height:19px}
 .ws-tool:active{border-color:var(--acc-line);color:var(--acc)}
 .ws-tool.on{border-color:var(--acc-line);background:var(--acc-soft);color:var(--acc)}
@@ -5643,6 +5667,9 @@ button:disabled:active, button[aria-disabled="true"]:active,
   border:1px solid var(--line);border-radius:50%;background:transparent;
   color:var(--faint);font:var(--fs-2) var(--mono);cursor:pointer;
 }
+/* HIT AREA, NOT SIZE: the control keeps its drawn size and gains a 44px touch target (Apple HIG; WCAG 2.5.8) from an invisible ::after, the way .hdr-back already does. */
+.explain-q{position:relative}
+.explain-q::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 .explain-q:active{border-color:var(--acc);color:var(--acc)}
 
 @keyframes dotPulse{50%{transform:scale(1.6);opacity:.55}}
@@ -6247,6 +6274,9 @@ body.cele-open{overscroll-behavior:contain}
 .bw-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .bw-chip{font:var(--fs-3) var(--mono);letter-spacing:0;padding:9px 13px;border-radius:var(--r-pill);
   border:1px solid var(--line);background:var(--card2);color:var(--dim);cursor:pointer}
+/* HIT AREA, NOT SIZE: the control keeps its drawn size and gains a 44px touch target (Apple HIG; WCAG 2.5.8) from an invisible ::after, the way .hdr-back already does. */
+.bw-chip{position:relative}
+.bw-chip::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 .bw-chip:hover,.bw-chip:focus-visible{border-color:var(--acc-line);color:var(--text)}
 .bw-chip.on{border-color:var(--acc);background:var(--acc-dim,rgba(var(--acc-rgb),.14));color:var(--text)}
 .flag-held{display:flex;gap:9px;align-items:flex-start;margin-top:9px;padding:9px 11px;
@@ -6262,6 +6292,8 @@ body.cele-open{overscroll-behavior:contain}
 .fc-jump{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--text);
   cursor:pointer;text-decoration:underline;text-decoration-color:var(--acc-line);
   text-underline-offset:3px;text-decoration-thickness:1.5px}
+.fc-jump{position:relative}
+.fc-jump::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 .fc-jump:hover,.fc-jump:focus-visible{text-decoration-color:var(--acc)}
 /* AND SOMETHING TO ARRIVE AT. Scrolling to a row in a page of near-identical rows drops
    you somewhere that looks like everywhere else, so the destination says "here". */
@@ -6921,6 +6953,9 @@ body.news-open{overscroll-behavior:contain}
    disclosure on the tab. */
 .nb-link{background:none;border:0;padding:6px 0 0;margin:0;color:var(--acc);font:inherit;font-size:var(--fs-3);
   cursor:pointer;text-align:left;min-height:24px}
+/* HIT AREA, NOT SIZE: the control keeps its drawn size and gains a 44px touch target (Apple HIG; WCAG 2.5.8) from an invisible ::after, the way .hdr-back already does. */
+.nb-link{position:relative}
+.nb-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 .nb-link:hover,.nb-link:focus-visible{text-decoration:underline}
 
 /* the "you missed a workout, train instead?" offer under a rest-day card */
@@ -7373,6 +7408,9 @@ body.news-open{overscroll-behavior:contain}
   font:var(--fs-2) var(--mono);text-transform:none;letter-spacing:0;
   border-bottom:1px solid var(--line);
 }
+/* HIT AREA, NOT SIZE: the control keeps its drawn size and gains a 44px touch target (Apple HIG; WCAG 2.5.8) from an invisible ::after, the way .hdr-back already does. */
+.fc-btn{position:relative}
+.fc-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 [data-dg-screen] .fc-btn{font:500 13px var(--e26-font);letter-spacing:0;
   text-transform:none;color:var(--e26-ink-2);border-bottom-color:var(--e26-card-line)}
 /* the same tip, shrunk to a strip above the exercise it is about */
@@ -7615,7 +7653,7 @@ body.news-open{overscroll-behavior:contain}
 .tg-row.is-open{background:var(--card)}
 .tg-head{
   display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
-  background:none;border:0;padding:11px 12px;color:var(--text);
+  background:none;border:0;padding:11px 12px;color:var(--text);  min-height:44px;   /* was 38-41px: a full-width row has no excuse to be short */
 }
 .tg-n{flex:1;min-width:0;font-size:var(--fs-4);display:flex;align-items:center;gap:7px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -8385,7 +8423,12 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
   line-height:.86
 }
 [data-dg-screen="workout"] .dg-num[data-long]{font-size:clamp(45px,20vw,120px)}
-[data-dg-screen="workout"] .dg-num-say{
+/* History's caption is read, not seen. A front glass shape (z 3, above all of #app)
+   crosses the bottom-left of the band and cut it to "essions logged" — and it only
+   repeated the header's own "74 sessions". The number keeps its meaning for a screen
+   reader; the eye gets it from the header. */
+[data-dg-screen="workout"] .dg-num-say,
+[data-dg-screen="history"] .dg-num-say{
   width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
 }
 
@@ -9833,7 +9876,11 @@ const ICON = {
   info:    svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/>'),
   warn:    svgIcon('<path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>'),
   // a bell, for a reminder. The clapper is a separate stroke so it reads at 22px.
-  bell:    svgIcon('<path d="M18 9a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16S18 14 18 9Z"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/>')
+  bell:    svgIcon('<path d="M18 9a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16S18 14 18 9Z"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/>'),
+  // a phone: the screen you train from
+  phone:   svgIcon('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
+  // the share glyph a phone already taught everybody: a box with an arrow leaving it
+  share:   svgIcon('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/>')
 };
 /* HOW THE SESSION FELT.
 
@@ -14731,8 +14778,11 @@ function planQuality(program, split, opts){
       const n = (program[wid] || []).reduce((t,e)=>
         t + muscleFrac(e.name, g) * (parseInt(e.sets,10) || 0), 0);
       if(n > SESSION_SETS_MAX + 0.05)
+        /* Says why the number matters, not only that it is over: a beginner reading
+           "past 10" has no way to know 10 is about what one session can use well. */
         add(fail, "session", (GROUPS[g] || {}).name + " gets " + r1(n) + " sets in one session on "
-          + dayNameOf(split, wid) + ", past " + SESSION_SETS_MAX + ".", {muscle: g, wid, fix: "cut"});
+          + dayNameOf(split, wid) + ". Past about " + SESSION_SETS_MAX
+          + " in one go, extra sets add little — spread them over another day.", {muscle: g, wid, fix: "cut"});
     });
   });
 
@@ -34414,7 +34464,7 @@ function planQualityCardHTML(){
      reads, and the row label is the first thing the eye lands on. */
   const LABEL = {freq:"Frequency", high:"A lot", long:"Session length", maintenance:"Maintenance",
                  pushpull:"Push / pull", quadham:"Quads / hams", lengthened:"Stretch",
-                 missing:"Missing", balance:"Balance", budget:"Time", session:"Session",
+                 missing:"Missing", balance:"Balance", budget:"Time", session:"Packed day",
                  under:"Not enough", over:"Too much"};
   const lbl = k=> LABEL[k] || k;
   /* The volume findings are DRAWN, not listed — see planVolHTML. What is left as a row
@@ -35792,10 +35842,10 @@ function prefsGymHTML(){
         {v:"kg", t:"Kilos",  d:"Loads shown and entered in kg."}
       ], "data-prefunits", kg ? "kg" : "lb")
     + sdSays(heaviest > 0
-        ? "Your heaviest logged set reads <b>" + esc(fmtLoad(heaviest)) + "</b> today. In "
-          + (kg ? "pounds" : "kilos") + " the same set would read <b>" + esc(String(other))
-          + " " + (kg ? "lb" : "kg") + "</b> — the weight on the bar does not change, only "
-          + "the name for it."
+        ? "Your heaviest logged set reads <b>" + esc(fmtLoad(heaviest)) + "</b>. Switching relabels it as <b>"
+          + esc(String(Math.round(heaviest * 10) / 10) + " " + (kg ? "lb" : "kg")) + "</b> rather than converting it "
+          + "(it would be " + esc(String(other) + " " + (kg ? "lb" : "kg")) + "), so only switch if you set up in "
+          + "the wrong unit. You'll be asked to confirm."
         : "Switching changes how every weight is written, here and on every screen. "
           + "Nothing already logged is converted.");
 
@@ -39132,7 +39182,13 @@ function dgCloseHTML(wid, m){
    muscle walking in most tired if any is. Nothing here changes the plan. */
 function readinessLineFor(wid){
   const bits = [];
-  const sl = (()=>{ try{ return sleepLineFor(wid); }catch(e){ return ""; } })();
+  let sl = (()=>{ try{ return sleepLineFor(wid); }catch(e){ return ""; } })();
+  /* THE DURATION IS THE BRIEF'S TO SAY. The two halves of the close sat side by side
+     reading "About 65 min, done by 2:34 AM" and "6 lifts, about 65 minutes" — the same
+     number twice, a hand's width apart. The brief keeps the length; this keeps the one
+     thing only it knows, which is when you would be finished. */
+  const dur = /^about \d+ min, done by (.+)$/.exec(sl || "");
+  if(dur) sl = "start now and you're done by " + dur[1];
   if(sl) bits.push(sl.charAt(0).toUpperCase() + sl.slice(1) + ".");
   try{
     const A = bodyAnalysis();
@@ -39649,7 +39705,10 @@ function sessionBarHTML(){
     <div class="sb-chips" aria-label="Workout progress">
       <span><b id="sbSets">${setsDone}</b> <span id="sbSetLabel">${setsDone === 1 ? "set done" : "sets done"}</span></span>
       <span><b id="sbCount">${liftsDone} / ${a.entries.length}</b> ${a.entries.length === 1 ? "lift" : "lifts"}</span>
-      <span id="sbTarget"${target ? "" : " hidden"}>${target ? esc(rpeTxt(target).toLowerCase()) + " target" : ""}</span>
+      ${/* "rpe 7 target" was the only unexplained word on the screen somebody opens
+           first, and a beginner has no way to know it is about effort. It reads as an aim
+           now and opens the RPE explainer on a tap, like every other glossary term. */""}<span id="sbTarget" class="term" data-term="rpe" role="button" tabindex="0"
+        aria-label="Target effort, ${target ? esc(rpeTxt(target)) : ""} — what this means"${target ? "" : " hidden"}>${target ? "aim " + esc(rpeTxt(target)) : ""}</span>
     </div>
     <span class="sb-p"><i id="sbFill" style="width:${percent}%"></i></span>
     <span class="sb-t num" id="sbMins">${mins} min</span>
@@ -39670,7 +39729,8 @@ function sessionBarTick(){
   document.getElementById("sbSetLabel").textContent = setsDone === 1 ? "set done" : "sets done";
   const targetChip = document.getElementById("sbTarget");
   targetChip.hidden = !target;
-  targetChip.textContent = target ? rpeTxt(target).toLowerCase() + " target" : "";
+  targetChip.textContent = target ? "aim " + rpeTxt(target) : "";
+  if(target) targetChip.setAttribute("aria-label", "Target effort, " + rpeTxt(target) + " — what this means");
   const clock = document.getElementById("workoutElapsed");
   const mins = document.getElementById("sbMins");
   const draw = ()=>{
@@ -39858,10 +39918,10 @@ function viewActiveSession(){
             things you reach for during a session, and the setting stays where it was for
             anyone who wants it set once and forgotten. */
         gymModeToolHTML()}
-      <button class="ws-tool" id="timeBoxBtn" aria-label="Short on time" title="Short on time?">${ICON.rest}</button>
-      <button class="ws-tool" id="travelBtn" aria-label="Training somewhere else" title="Somewhere else today?">${ICON.pin}</button>
+      <button class="ws-tool" id="timeBoxBtn" aria-label="Short on time" title="Short on time?">${ICON.rest}<span class="ws-tool-l" aria-hidden="true">Less time</span></button>
+      <button class="ws-tool" id="travelBtn" aria-label="Training somewhere else" title="Somewhere else today?">${ICON.pin}<span class="ws-tool-l" aria-hidden="true">Other gym</span></button>
       ${voiceSupported() ? `<button class="ws-tool" id="voiceBtn" aria-label="Log a set by voice"
-        title="Say the set">${ICON.mic}</button>` : ""}
+        title="Say the set">${ICON.mic}<span class="ws-tool-l" aria-hidden="true">Voice</span></button>` : ""}
     </div>
     ${voiceSupported() ? `<div class="voice-strip"><span class="voice-dot"></span>
       <span class="voice-say"><span id="voiceHeard">Listening… <b>weight</b> for <b>reps</b> at <b>effort</b>
@@ -41208,7 +41268,7 @@ function gymModeToolHTML(){
   return `<button class="ws-tool${on ? " on" : ""}" id="gymModeBtn"
     aria-pressed="${on}" aria-label="${on ? "Leave gym mode" : "Gym mode, one exercise at a time"}"
     title="${on ? "Back to the whole session" : "Gym mode \u2014 one exercise at a time"}">${
-    ICON.focus}</button>`;
+    ICON.focus}<span class="ws-tool-l" aria-hidden="true">${on ? "All lifts" : "Gym mode"}</span></button>`;
 }
 function viewFocusSession(){
   const a = S.active;
@@ -41227,7 +41287,7 @@ function viewFocusSession(){
   const atEnd = (_isPair ? ei + 1 : ei) >= a.entries.length - 1;
   let h = `<div class="card" style="padding:12px 16px">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${m.color};width:15px;height:15px"></span><h3 style="font-size:var(--fs-7)">${m.name}</h3></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${m.color};width:15px;height:15px"></span><h3 style="font-size:var(--fs-7)">${esc(m.name)}</h3></div>
       <span style="display:flex;align-items:center;gap:10px">
         <span class="num sub" style="font-size:var(--fs-5)">${a.entries.length?ei+1:0} / ${a.entries.length}</span>
         ${gymModeToolHTML()}
@@ -42360,7 +42420,11 @@ function bodyStatus(A){
        recovered" says two opposite things in nine words, and the half that is doing the
        work is the second one. The reading IS the sentence; if it needs a "nothing
        wrong" in front of it, the reading was not frightening to begin with. */
-    return {level:"ok", dot:C_WARN, title:"Doing fine",
+    /* THE WORDS AGREE WITH THE DOT. This said "Doing fine" beside the amber dot, and the
+       colour is the faster read, so the two signals argued. Amber here means "a normal
+       day, not a day to push", and the headline now says exactly that — as an instruction,
+       like "Ease off" above it, so a beginner knows what to do without decoding a colour. */
+    return {level:"ok", dot:C_WARN, title:"Train as normal",
       line: why.charAt(0).toUpperCase() + why.slice(1) + ".",
       advice: rampedFast
         ? "Train as normal. You've stepped up quickly, so keep an eye on how you pull up over the next few days rather than adding more on top."
@@ -47790,10 +47854,18 @@ function liveStripHTML(){
      the week rows   how much did I do?      (totals where they can be compared)
      the notables    what was different?     (instead of what was the same)
    ===================================================================== */
+/* VOLUME IS LOAD x REPS OVER EVERY SET THAT HAPPENED, BOTH SIDES OF A PAIR INCLUDED.
+
+   This read en.sets directly. A one-limb movement logged as a pair keeps its weight and
+   reps on st.sides.L / st.sides.R and nothing at the top level, so every paired set added
+   0 x 0: a session of single-arm rows and split squats reported a fraction of the work in
+   History, in the week's "lb moved", and in "the most weight you have moved on this day".
+   Read through the side adapter like every other counter (see entrySets), so a side is
+   its own load x reps — 50 lb x 10 on the left and 50 x 9 on the right is 950. */
 function sessVolume(s){
   return (s.entries || []).reduce((t,e)=>
-    t + (e.sets || []).reduce((u,st)=>
-      u + ((parseFloat(st.weight)||0) * (parseFloat(st.reps)||0)), 0), 0);
+    t + sideSets(e).reduce((u,x)=>
+      u + ((parseFloat(x.weight)||0) * (parseFloat(x.reps)||0)), 0), 0);
 }
 function sessSets(s){
   /* P1-7 FOLLOW-UP — through the adapter, or a paired exercise contributes nothing and a
@@ -49846,11 +49918,11 @@ function setGroups(){
        three-way choice like progression "on", which is two kinds of wrong in five
        characters. A row has space for one fact, so it gets the consequential one: what
        the app does when a session earns more weight. */
-    {k:"screen", icon:"bars", title:"The workout screen", sub:"How a session looks while you are in it, and what it asks you.",
+    {k:"screen", icon:"phone", title:"The workout screen", sub:"How a session looks while you are in it, and what it asks you.",
      val: (S.viewMode === "focus" ? "focus" : "regular") + " \u00b7 rest counts " + (p.restClock === "down" ? "down" : "up"),
      body: prefsScreenHTML},
-    {k:"rest", icon:"bars", title:"Rest timer", val:p.restDefault ? fmtClock(p.restDefault) : "automatic"},
-    {k:"sess", icon:"barbell", title:"How training is run", sub:"Warm-ups, RPE, deloads, one-limb work, and when weights go up.",
+    {k:"rest", icon:"timer", title:"Rest timer", val:p.restDefault ? fmtClock(p.restDefault) : "automatic"},
+    {k:"sess", icon:"repeat", title:"How training is run", sub:"Warm-ups, RPE, deloads, one-limb work, and when weights go up.",
      val: p.progression === "auto" ? "weights go up on their own"
         : p.progression === "hold" ? "you manage the weights" : "asks before adding weight",
      body: prefsSessionHTML},
@@ -49875,7 +49947,7 @@ function setGroups(){
        return trainingGoal() === "muscle" ? "as published" : "set for " + goalName().toLowerCase();
      })(),
      body: targetsScreenHTML},
-    {k:"plan", icon:"book", title:"Your plan", sub:"Deloads, and how your volume targets are worked out.",
+    {k:"plan", icon:"calendar", title:"Your plan", sub:"Deloads, and how your volume targets are worked out.",
      val: deloadActive() ? "deload week"
         : Math.max(0, Math.floor(weeksSince(blockStartAt()))) + "w into the block",
      body: settingsPlanHTML},
@@ -49883,7 +49955,7 @@ function setGroups(){
        sub-setting of anything. Above "Your data" rather than inside it: an export is a
        file you keep and a share is a page other people can read, and filing them
        together is how somebody shares a megabyte of sleep data by accident. */
-    {k:"share", icon:"disc", title:"Share with a coach",
+    {k:"share", icon:"share", title:"Share with a coach",
      sub:"A read-only link to your plan and your numbers, which expires by itself.",
      val: (()=>{
        const n = (S.shareSeen && S.shareSeen.length) || 0;
@@ -50007,8 +50079,13 @@ function settingsRestTimerHTML(){
       <button type="button" data-rest-step="15" aria-label="Increase rest by 15 seconds"${seconds >= 600 ? " disabled" : ""}>+</button>
       <span>15 second steps</span>
     </div>
-    <p class="sub">${pref ? "Applies when your plan leaves rest unspecified." : "Rest adapts to each set. Use the step controls to set a fixed time."}</p>
-    <button type="button" class="btn ghost small" id="restAdaptive"${!pref ? " disabled" : ""}>Use automatic rest</button>
+    <p class="sub">${pref
+      ? "Used whenever your plan doesn't say how long to rest."
+      : "Each set gets its own rest — longer after heavy lifts, shorter after small ones (the ranges are below). 2:30 is an example. Tap − or + to use one fixed time instead."}</p>
+    ${/* A DISABLED BUTTON IS NOT A STATUS. In automatic mode this drew "Use automatic rest"
+         greyed out, which reads as "unavailable" rather than "already on". The way back to
+         automatic only exists when there is somewhere to come back from. */
+      pref ? `<button type="button" class="btn ghost small" id="restAdaptive">Go back to automatic rest</button>` : ""}
     <div class="card rt-pref-card">
       <div class="rt-pref-row"><span>Big lifts</span><b>${range({name:"Barbell Bench Press",reps:"8–12"})}</b></div>
       <div class="rt-pref-row"><span>Small lifts</span><b>${range({name:"Cable Curl",reps:"8–12"})}</b></div>
@@ -50027,11 +50104,16 @@ function viewSync(){
   const LIVE = liveStripHTML();
   const groups = setGroups();
   const open = SET_PAGE ? groups.find(g=> g.k === SET_PAGE) : null;
+  /* ONE WAY BACK, IN ONE PLACE. The hub and the rest timer drew the themed header with a
+     chevron in front of the title; every other page drew the old header and a "‹ Settings"
+     pill under it — two answers to "how do I get out of here" in one section, and two
+     type treatments for the same kind of title. Every page now has the one the hub has,
+     which is also where iOS puts it. */
   if(open){
-    return `<div class="hdr"><h1>${esc(open.title)}</h1>${hdrRight()}</div>
-      <button class="btn ghost small" id="setBack" style="margin-bottom:14px">‹ Settings</button>
-      <div class="sub" style="margin:0 2px 14px;font-size:var(--fs-3);color:var(--faint)">${esc(open.sub)}</div>
-      <div class="card">${open.body()}</div>`;
+    return dgScreenHTML({title: String(open.title).toLowerCase(), screen: "settings-" + open.k,
+      left:`<button type="button" class="fx-back hdr-back" id="setBack" aria-label="Back to Settings">‹</button>`},
+      `<p class="set-page-sub">${esc(open.sub)}</p>
+      <div class="card">${open.body()}</div>`);
   }
   /* A WAY BACK, BECAUSE THERE IS NO LONGER A LIT TAB TO LEAVE FROM. While Settings was
      in the bar you got out of it by tapping another tab; now it is a destination you
@@ -53254,8 +53336,35 @@ function bind(){
     b.dataset.prefsides === "both" ? "A set now covers both limbs"
       : b.dataset.prefsides === "matchWeaker" ? "Both sides held to the weaker one"
       : "Each side tracked separately"));
-  document.querySelectorAll("[data-prefunits]").forEach(b=> b.onclick=()=> setPref("units", b.dataset.prefunits,
-    b.dataset.prefunits === "kg" ? "Loads shown in kilos" : "Loads shown in pounds"));
+  /* SWITCHING UNITS RENAMES THE NUMBERS; IT DOES NOT CONVERT THEM.
+
+     Stored loads carry no unit of their own, so after a switch a logged 105 lb set reads
+     "105 kg" — more than twice the weight that was on the bar. That is the right thing for
+     somebody who picked the wrong unit at setup (their numbers were kilos all along) and
+     the wrong thing for anybody else, and the page used to promise the opposite: that the
+     same set "would read 47.6 kg". So with anything logged it asks first, says plainly
+     what will happen, and keeps the toast's undo. With nothing logged there is nothing to
+     misread and it switches straight away, as before. */
+  document.querySelectorAll("[data-prefunits]").forEach(b=> b.onclick = async ()=>{
+    const to = b.dataset.prefunits;
+    if(to === trainPrefs().units) return;
+    const n = (S.sessions || []).length;
+    if(n > 0){
+      const from = to === "kg" ? "lb" : "kg";
+      const ok = await askConfirm({
+        title: "Relabel your loads as " + (to === "kg" ? "kilos" : "pounds") + "?",
+        body: "Your " + n + " logged " + (n === 1 ? "session was" : "sessions were") + " entered as "
+          + (from === "lb" ? "pounds" : "kilos") + ". Switching does <b>not</b> convert them: a set logged as "
+          + "<b>100 " + from + "</b> will read <b>100 " + to + "</b>.<br><br>Switch only if those numbers were really "
+          + (to === "kg" ? "kilos" : "pounds") + " all along — for example, if you picked the wrong unit when you set up.",
+        meta: "You can switch back from here at any time",
+        yes: "Relabel as " + to,
+        no: "Keep " + from
+      });
+      if(!ok) return;
+    }
+    setPref("units", to, to === "kg" ? "Loads shown in kilos" : "Loads shown in pounds");
+  });
   document.querySelectorAll("[data-prefstart]").forEach(b=> b.onclick=()=> setPref("startSideFlip", b.dataset.prefstart === "flip",
     b.dataset.prefstart === "flip" ? "Starting side swaps each cycle" : "Every session starts on the right"));
   document.querySelectorAll("[data-prefwarm]").forEach(b=> b.onclick=()=> setPref("warmups", b.dataset.prefwarm,
@@ -56289,7 +56398,7 @@ function finishWorkout(){
   const wid = a.workoutId;
   const noteEl = $("#sessNote");
   if(noteEl) a.note = noteEl.value.trim();
-  const vol = a.entries.reduce((t,e)=>t+e.sets.reduce((u,st)=>u+((parseFloat(st.weight)||0)*(parseFloat(st.reps)||0)),0),0);
+  const vol = sessVolume(a);   // one definition of volume, pairs included — see sessVolume
   const sessObj = {id:a.id, workoutId:a.workoutId, date:a.date, startedAt:a.startedAt, finishedAt:a.finishedAt, entries:a.entries, note:a.note||"", feel:a.feel||null};
   /* A SHORTENED SESSION IS NOT A POOR ONE, and the only way anything downstream can know
      the difference is if the fact travels with the session. */
@@ -75088,7 +75197,7 @@ function buildReportInner(){
   sessions.forEach(s=>{
     body += changeBlock(s.startedAt);
     const m = dayMeta(s.workoutId);
-    const vol = s.entries.reduce((t,e)=>t+e.sets.reduce((u,st)=>u+((parseFloat(st.weight)||0)*(parseFloat(st.reps)||0)),0),0);
+    const vol = sessVolume(s);   // the same volume History shows, pairs included
     const dur = durFmt(s);
     const clock = ms => new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
     const metaBits = [];

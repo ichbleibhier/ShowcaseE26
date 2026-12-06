@@ -118,6 +118,12 @@ console.log("4 - SETTINGS IS ONE TAP FROM TODAY, AND INTACT");
     try{ OB = null; }catch(e){}
     try{ PF = null; }catch(e){}
     ['preflight','aiFull'].forEach(id=>{ const el = document.getElementById(id); if(el) el.remove(); });
+    /* AND THE OPENING. A first launch plays the intro over the whole screen, and the tap
+       below is a real pointer tap: it landed on #splash, which sits above the gear, and
+       the spec reported that the gear does not open Settings. Measured with
+       elementFromPoint at the gear's centre. The intro is its own subject (dgfirst). */
+    const sp = document.getElementById('splash'); if(sp) sp.remove();
+    try{ S.introSeen = (typeof INTRO_GEN === 'number') ? INTRO_GEN : 1; }catch(e){}
     document.body.classList.remove('ai-open','onboarding','pfl-open');
     goTab("today");
   });

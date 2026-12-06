@@ -83,7 +83,7 @@ try{
   assert.equal(await page.locator('[data-workout-lift="superset"]').count(), 1);
   assert.equal(await page.locator('#sbSets').textContent(), '2');
   assert.equal(await page.locator('#sbCount').textContent(), '0 / 5');
-  assert.equal(await page.locator('#sbTarget').textContent(), 'rpe 8 target');
+  assert.equal(await page.locator('#sbTarget').textContent(), 'aim RPE 8');
   const clock = page.locator('#workoutElapsed');
   const elapsed = await clock.textContent();
   assert.match(elapsed, /^18:4[2-9]$/, 'CONTROL: the fixture seeded a clock with elapsed seconds');

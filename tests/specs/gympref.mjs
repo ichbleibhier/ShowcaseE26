@@ -109,10 +109,16 @@ const PLAN = [
   ["data-tapeunit","in"], ["data-tapeunit","cm"],
   ["data-prefunits","kg"], ["data-prefunits","lb"]
 ];
-const tap = (page, attr, val)=> page.evaluate(([a,v])=>{
+/* SWITCHING UNITS WITH A LOG NOW ASKS FIRST (it relabels every logged load rather than
+   converting it, and the page used to claim otherwise). The new build is answered "yes"
+   so both builds are compared on the same decision; the old one never asks. */
+const tap = (page, attr, val)=> page.evaluate(async ([a,v])=>{
   const el = document.querySelector(`#app [${a}="${v}"]`);
   if(!el) return {found:false};
   el.click();
+  await new Promise(r=> setTimeout(r, 30));
+  const yes = document.getElementById("askYes");
+  if(yes){ yes.click(); await new Promise(r=> setTimeout(r, 30)); }
   return {found:true, state: window.stateNow()};
 }, [attr, val]);
 const start = await oldP.evaluate(()=> window.stateNow());
@@ -141,9 +147,20 @@ const hero = await newP.evaluate(async ()=>{
   const lb = read();
   document.querySelector('#app [data-prefunits="kg"]').click();
   await new Promise(r=> setTimeout(r, 40));
+  /* With sessions logged, the switch is a question before it is a change. */
+  const yes = document.getElementById("askYes");
+  const asked = !!yes;
+  const stillLb = trainPrefs().units === "lb";
+  const askText = (document.getElementById("modal") || {textContent:""}).textContent;
+  if(yes){ yes.click(); await new Promise(r=> setTimeout(r, 40)); }
   const kg = read();
-  return {lb, kg};
+  return {lb, kg, asked, stillLb, askText};
 });
+ck("with a log, switching units asks first", hero.asked === true, String(hero.asked));
+ck("and nothing changes until it is answered", hero.stillLb === true, String(hero.stillLb));
+ck("the question says the numbers are relabelled, not converted",
+   /does not convert/.test(hero.askText) && /100 lb/.test(hero.askText) && /100 kg/.test(hero.askText),
+   hero.askText.replace(/\s+/g, " ").slice(0, 120));
 ck("the hero names the unit in force", hero.lb.v === "LB", hero.lb.v);
 ck("CONTROL: and changes when the unit does", hero.kg.v === "KG", hero.kg.v);
 /* The line under it has to be about THIS log, or it is a worked example pretending to be

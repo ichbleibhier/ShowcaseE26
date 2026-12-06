@@ -101,7 +101,17 @@ const CHECKS = function(){
   const CTRL = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],summary,[tabindex]:not([tabindex="-1"])';
   const ctrls = [...document.querySelectorAll(CTRL)].filter(el=> vis(el) && !el.closest('[aria-hidden="true"]'));
   for(const el of ctrls){
-    const r = el.getBoundingClientRect();
+    const r0 = el.getBoundingClientRect();
+    /* THE HIT AREA, NOT THE DRAWING. The app grows small controls' touch targets with an
+       invisible, absolutely positioned ::after (see C2 in the stylesheet), so the box a
+       finger can land on is the larger of the two. Measuring the drawn box alone reported
+       .rl-b, .linklike and the header gear as undersized when they already took 44px. */
+    const r = (()=>{
+      const a = getComputedStyle(el, '::after');
+      if(a.content === 'none' || a.position !== 'absolute') return r0;
+      const w = parseFloat(a.width) || 0, h = parseFloat(a.height) || 0;
+      return {width: Math.max(r0.width, w), height: Math.max(r0.height, h)};
+    })();
     /* The inline exemption is about the CONTEXT, not the tag. A word inside a sentence
        cannot be 44px tall without wrecking the sentence, and that is as true of the
        glossary terms — inline spans with role=button, which is correct markup — as of
