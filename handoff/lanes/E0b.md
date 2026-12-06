@@ -57,7 +57,7 @@ packages/core/test/bodyshare.test.ts, new tests/specs/bodyparity.mjs, new tests/
   restparity 18, planparity 19 checks, all ok.
 * packages/core: `npm test` 17/17 (15 before + 2 new), typecheck clean.
 * mobile: jest 27 suites, 242/242; `npx tsc --noEmit` clean.
-* Full suite `node tests/run.js`: RUNNING in this container (started on the first commit; result to follow in this note).
+* Full suite `node tests/run.js`: 370/370 specs passed, 0 failures (run on the first commit, the only later change is the setShareOpt root, whose parity specs are listed above and pass).
 
 ## What the lead must wire
 * Add `bodyparity` and `shareparity` to REQUIRED in tests/run.js (not my file).
