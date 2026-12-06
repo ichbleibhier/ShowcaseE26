@@ -58,7 +58,7 @@ export function celebrationFor(state: Any, s: Any, cycle: boolean): CeleContent 
 
 /* THE WEB'S YES/NO SHEET (index.html askConfirm): a title, the reason, two answers.
    Tapping outside it is "no", as on the web. */
-function AskSheet({ title, body, yes, no, onAnswer }: { title: string; body: string; yes: string; no: string; onAnswer: (ok: boolean) => void }) {
+export function AskSheet({ title, body, yes, no, onAnswer }: { title: string; body: string; yes: string; no: string; onAnswer: (ok: boolean) => void }) {
   return (
     <Modal transparent animationType="slide" visible onRequestClose={() => onAnswer(false)}>
       <Pressable testID="ask-bg" style={{ flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" }} onPress={() => onAnswer(false)}
@@ -86,7 +86,9 @@ export default function Finished() {
   const [celeDone, setCeleDone] = useState(!fresh);
   const cele = useMemo(() => (fresh && s ? celebrationFor(state, s, !!app.news?.cycleFinished) : null), [fresh, s?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [said, setSaid] = useState<string[]>([]);
-  const ask = fresh && celeDone && app.news ? app.news.asks[0] : null;
+  const celeUp = !!cele && !celeDone;
+  /* the question waits for the celebration, as the grade card does */
+  const ask = fresh && !celeUp && app.news ? app.news.asks[0] : null;
   const close = () => {
     const due = app.reviewDue;
     if (due) {
@@ -185,7 +187,7 @@ export default function Finished() {
       const line = await app.answerAsk(0, ok);
       if (line) setSaid((x) => [...x, line]);
     }} /> : null}
-    {cele && !celeDone ? <Celebration content={cele} onDone={() => setCeleDone(true)} /> : null}
+    {celeUp ? <Celebration content={cele!} onDone={() => setCeleDone(true)} /> : null}
     </View>
   );
 }

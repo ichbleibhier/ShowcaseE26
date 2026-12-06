@@ -118,3 +118,19 @@ test("a review held for the cycle's last rest day is shown when the app opens, o
   await act(async () => { await fireEvent.press(screen.getByTestId("review-close")); });
   await waitFor(() => expect(r.getPathname()).not.toBe("/cycle-review"));
 });
+
+test("the yes/no sheet shows the web's question and answers yes, no, or no when tapped outside", async () => {
+  const { render } = require("@testing-library/react-native");
+  const { AskSheet } = require("../src/app/finished");
+  const said: boolean[] = [];
+  const q = { title: "Write 2000 lb into your plan?", body: "2000 lb is a long way past anything on record.", yes: "Write it anyway", no: "Leave the plan" };
+  await render(<AskSheet {...q} onAnswer={(ok: boolean) => said.push(ok)} />);
+  const r = screen;
+  expect(r.getByTestId("ask-title").props.children).toBe(q.title);
+  expect(r.getByTestId("ask-body").props.children).toBe(q.body);
+  expect(r.getByText("Write it anyway")).toBeTruthy();
+  await fireEvent.press(r.getByTestId("ask-yes"));
+  await fireEvent.press(r.getByTestId("ask-no"));
+  await fireEvent.press(r.getByTestId("ask-bg"));
+  expect(said).toEqual([true, false, false]);
+});
