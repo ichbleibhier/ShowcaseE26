@@ -52,35 +52,48 @@ acorn), `cd mobile && npm ci` (jest). Without them those specs fail for the cont
   old code).
 Merge commits are local until the full suite passes on the merged tree (then pushed).
 
-**Verified (real numbers):** mobile jest 173/173 pass, tsc clean, on the merged tree (6a2255f).
-Full suite on the PRE-merge tree reached 324 of 364 with one failure, actionpref (shallow clone,
-not code), then was stopped because the tree moved on. Full suite on the merged tree: RUNNING
-since 18:48 UTC (log in the lead container). NOT yet passed in full.
+**Also merged (6 Dec ~19:05 UTC, local until the suite passes):**
+* L5 (Opus) rest of the finish: askConfirm yes/no sheet, end-of-cycle review screen
+  (`app/cycle-review.tsx`, the web's wrapped slides; plain review with Reduce Motion),
+  celebration (`ui/finish/*`), native rows at Start built by the web's own code
+  (`activeEntriesFor`, `applyRememberedBodyweight`, `planSlotList`, `startSideFor` roots), held
+  review released on app open, and the ACCOUNT-CREATION FIX (createAccount stays on welcome;
+  "I have written them down" -> `AppState.enter()`; test `finish2-create`). index.html: pure
+  refactors only (activeEntriesFor, applyRememberedBodyweight, releaseHeldCycleReview,
+  hurtAreaName; read by the lead). `tests/fixtures/native-session.json` regenerated with
+  UPDATE_GOLDEN=1 (native rows now = web rows; nativesession spec passes on it).
+  `finish2parity` added to REQUIRED. NOT done: per-side pairs and supersets on the phone (lane A).
+  Finding: the web's scoreWorkout grades against resolvedProgram, not frozen session fields.
+* L11 (Sonnet) Research: feed, topics/filters/search, paper page, Saved/Read (in the synced
+  S.research), offline cache. Lead wired it as a TAB (`(tabs)/research.tsx`, between History and
+  Settings; test `researchtab`). Not in scope: personalised picks, "apply to my training".
+* Codex K3: `store/app-store-listing.md` (draft listing; 4 new [OWNER TO FILL] in store/README.md).
+* Codex K2: `docs/native/DEVICE-CHECKS.md` (31 items). Items 1 and 16 are fixed by this merge.
 
-**Known bug, assigned:** creating an account on the phone never shows the "write these down"
-panel (ID + recovery key): adoptCredential sets mode "ready" and _layout's guard removes the
-welcome route first. Found by L4a, confirmed by the lead; sent to L5 (holds AppState/_layout).
+**Verified (real numbers):** mobile jest 209/209 pass, tsc clean, extract-engine --check current,
+packages/core 15/15, on the merged tree 599d95a. Each lane's own full suite on its branch: L4a,
+L7, L9 363/363; L6 363/364 (altadd failed once under load, passed alone: second timing flake to
+watch, with redesign5). Lead's full suite on the merged tree: RUNNING since ~19:05 UTC (two
+earlier runs were stopped because the tree moved: 324/364 and 153/364 with 0 real failures).
 
-**Running now (Claude cloud sessions):**
-| Lane | Session | Model | Branch | Doing |
-|---|---|---|---|---|
-| L5 rest of finish (askConfirm sheet, cycle review, celebration, plan fields at Start) + the account-creation bug | `session_01XoKAngaZyZxrwoBdGFqyih` | Opus | `claude/native-finish2` | holds AppState, lib/workout, lib/coach, _layout, packages, extract-engine, index.html (refactor only) |
-| L11 Research screens (feed, search, detail, saved/read, offline cache) | `session_01XoKAnfnVoWnVXCsqyyADmd` | Sonnet | `claude/native-research` | new files only; lead wires the tab |
-| L12 History session detail + filter component | `session_01XoKAndPd5X66VFbTZwkAAf` | Sonnet | `claude/native-history` | new files only; lead links it from history.tsx |
-Finished and merged (sessions may still be appending their own full-suite result to their notes;
-archive them after): L6 `session_01XoKAngoGDfndR7T1qnvW33`, L7 `session_01XoKAneMFydxMVJyBaiy7gC`,
-L9 `session_01XoKAnde8xhbB2cjN473Eqp`, L4a `session_01XoKAneFnL1tNQUVRbvyKVt`.
+**Lane costs so far (from session records):** L4a $1.68 (Sonnet), L6 $3.38 (Opus), L7 $0.55
+(Sonnet), L9 $0.61 (Sonnet). Sessions L4a/L6/L7/L9 archived.
 
-**Codex:** idle. K1 and K2 merged (K2 = `docs/native/DEVICE-CHECKS.md`, 31 items for the owner on the iPhone; L5 section empty until L5 merges). Was:
-`docs/native/DEVICE-CHECKS.md`, one iPhone check list from the audit + lane notes (after L5).
+**Running now:** L12 History detail (Sonnet, `session_01XoKAndPd5X66VFbTZwkAAf`,
+`claude/native-history`). L5 `session_01XoKAngaZyZxrwoBdGFqyih` and L11
+`session_01XoKAnfnVoWnVXCsqyyADmd` are finished and merged (may still append their own suite
+result; archive after). Codex: idle (K1, K2, K3 merged).
 
 **Next, in order:**
-1. Full suite on the merged tree passes (rerun failures by name; redesign5 alone) -> push.
-2. Check-in 19:33 UTC: L5/L11/L12. Merge per section 2; wire L11's tab and L12's link/filter
-   (lead files: (tabs)/_layout.tsx, history.tsx is free now).
-3. After L5 merges: start L4b (Sonnet; workout/finished/settings/ui/settings; reuse ui/a11y.ts);
-   re-shoot R20 (Sonnet, small); lead does E0 from docs/native/ENGINE-API.md (Opus).
+1. Full suite passes on the merged tree -> push claude/native-mobile.
+2. Right after the push (they need the merged base): start L4b accessibility part 2 (Sonnet;
+   workout/finished/settings/ui/settings), an R20 re-shoot + new shots of the celebration,
+   cycle review and Research (Sonnet, small, review/* + preview.mjs), and E0 engine extraction
+   from docs/native/ENGINE-API.md (Opus; lead or one Opus session holding index.html,
+   extract-engine, packages, lib, state).
+3. Merge L12; mount its filter and row links in history.tsx and register its route.
 4. Then B/C/E (Sonnet), A (Opus), H (Sonnet), G (Opus) per PARALLEL "Wave 3 plan"; L8 design last.
+5. Add L5's checks to docs/native/DEVICE-CHECKS.md (its empty section).
 
 **Waiting on the owner:** trying the app on the iPhone (launcher option 2 to update, 6 to sign in to
 Expo, then 1); reviews R16-R19 (R20 coming from L9); the earlier list in START HERE section 4
