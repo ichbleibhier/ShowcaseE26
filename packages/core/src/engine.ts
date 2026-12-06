@@ -271,7 +271,122 @@ export interface Engine {
      `at`). body/sleep/injuries/notes are present only when switched on. */
   buildShareSnapshot(opts: Partial<ShareOpts> | null, at: number, displayName: string,
     analysis?: BodyAnalysis | (() => BodyAnalysis) | null): ShareSnapshot;
+
+  /* ---- E0c: the workout screen's helpers (tests/specs/engine3parity.mjs) ----
+     `en`/`entries` are rows in the web's session shape (index.html S.active.entries): the
+     plan's fields at the top (perSide, startSide, superset...), sets[] of {weight, reps,
+     rpe, done, at, sides?: {L?, R?}, oneSide?}. */
+  /* The sides this set is to be logged on, in order ([] for a two-limb movement; only an
+     explicit oneSide narrows it). */
+  pairSidesWanted(en: Any, si: number): Array<"L" | "R">;
+  /* What each wanted side holds, what is missing before the pair can be ticked ("L reps",
+     "R effort": effort only while rpeTracked()), and the one load when the sides agree.
+     NOTE: like the web it creates an empty sides.L / sides.R on `en` (sideTarget); pass a copy. */
+  pairFacts(en: Any, si: number): PairFacts;
+  /* Every side the set holds is ticked (true for a set that is not a pair). */
+  pairDone(en: Any, si: number): boolean;
+  /* Anything typed or ticked on either side of a paired set. */
+  setPairHasAnything(en: Any, si: number): boolean;
+  /* The sets in the order they are done: a superset round by round. */
+  sessionOrder(entries: Any[]): Array<{ ei: number; si: number }>;
+  /* Does ticking this set start the rest? Not the first side of a pair, not the first
+     movement of a superset round while its partner has a set that round. */
+  endsRound(entries: Any[], ei: number, si: number): boolean;
+  /* Something follows this set in the running order; a later set is already ticked
+     (the top-level tick, as the web reads it). */
+  setsRemainAfter(entries: Any[], ei: number, si: number): boolean;
+  doneAfter(entries: Any[], ei: number, si: number): boolean;
+  /* Per row: null, or {letter "A".., pos 1|2, of 2, partner name}. */
+  supersetMap(entries: Any[]): Array<{ letter: string; pos: 1 | 2; of: 2; partner: string } | null>;
+  /* Effort is asked for unless prefs.rpe is false. */
+  rpeTracked(): boolean;
+  /* The pause between the sides of a pair (en.sideRest, 0 to 180 s; 0 = none). */
+  sideRestFor(en: Any): number;
+  /* "LEFT arm", "RIGHT leg", "LEFT side", "LEFT arm on top" (style "cross"); limbWord:
+     "arm" | "leg" | "side" for a movement's name. */
+  sideFull(style: string | null, side: "L" | "R", name: string): string;
+  limbWord(name: string): string;
+  /* The rule a set is held to, stamped on the set as `gov` when it is ticked:
+     "lp" | "weaker" | "deload" | "rebuild" | "ease" | null. */
+  setGovernor(entry: Any, si: number): "lp" | "weaker" | "deload" | "rebuild" | "ease" | null;
+
+  /* ---- E0c: the plate line ----
+     total: the load in the box (string or number) in the user's unit. sess: the session
+     (its gymId picks the gym's own plates); omit for S.active. */
+  /* null when it does not apply or cannot be said; else the plates on ONE side, heaviest
+     first. platesOnly: the box holds the plates only (prefs.barMode not "total"). */
+  plateBreakdown(total: number | string, name: string, sess?: Any): PlateBreakdown | null;
+  /* "45 lb bar + 2×45 + 10 a side" (with " (1.2 lb a side short)" when inexact), or "". */
+  plateLine(total: number | string, name: string): string;
+  /* What the app still needs to count plates ({miss: ["what your bar weighs", ...], eq})
+     or null (nothing missing, or nothing to count). */
+  plateGapFor(name: string, total: number | string): { miss: string[]; eq: string } | null;
+  /* The web's sentence for that gap, plain text: "No plate count for 135 lb yet." */
+  plateGapSay(gap: { miss: string[]; eq: string } | null, total: number | string, name: string): string;
+
+  /* ---- E0c: switching a movement ---- */
+  /* The library's shortlist for a station movement (free weights first, then other
+     stations; [] for free weights or a name it does not know). Rows of EX_LIBRARY. */
+  swapOptionsFor(name: string): Array<{ name: string; gear: string; cue?: string; [k: string]: Any }>;
+  /* The library's coaching line / gear for a movement, or "". */
+  libraryCueFor(name: string): string;
+  libraryGearFor(name: string): string;
+  /* Every movement in your plan (alternates too) and log, sorted, "round 2" rows left out. */
+  allExerciseNames(): string[];
+  /* "This gym doesn't have it": marks fromName absent at the gym and remembers toName
+     (S.gyms; save/queueSync cuts). Nothing for an unknown gym. */
+  rememberGymSwap(gymId: string, fromName: string, toName: string): void;
+
+  /* ---- E0c: notes about an exercise (S.exNotes; the Body tab and the grade read them) ---- */
+  /* The note kinds the picker offers: {code, weight "hold"|"watch"|"note", label, icon (SVG),
+     grade, toPlan?}. */
+  exNotePickable(): Array<{ code: string; weight: string; label: string; icon: string; grade: string; toPlan?: boolean }>;
+  /* Append a note ({ex, code, text, sessionId, workoutId, set?}); id, at and date from the
+     clock. Keeps the newest 800. */
+  addExNote(rec: Any): void;
+  /* Drop the note on this session's exercise (si null: the whole exercise) or set. */
+  removeExNote(sessionId: string, exName: string, si: number | null): void;
+  notesForSession(sessionId: string): Any[];
+
+  /* ---- E0c: the plan editor and its log (tests/specs/planlogparity.mjs) ---- */
+  /* A row in S.planLog ({at, date, day, kind, name, changes, rule, ...extra}): nothing for
+     a no-op, the same row twice inside 10 minutes, or a setting tapped back to its start;
+     taps on one setting inside 30 s become one row. Keeps 500. */
+  logPlanChange(kind: string, wid: string | null, name: string, changes: Any[], extra?: Any): void;
+  /* What differs between two versions of an exercise ({field, key, from, to}), its
+     alternating partner included. */
+  planDiff(a: Any, b: Any): Array<{ field: string; key: string; from: string; to: string }>;
+  /* The photographs a revert puts back: one exercise's fields, a movement added, one removed. */
+  planSnapOne(wid: string, e: Any, keyAfter?: string): Any;
+  planSnapAdd(wid: string, name: string): Any;
+  planSnapGone(wid: string, e: Any, i: number): Any;
+  /* The exercise editor's Save: idx < 0 adds `ne` to the day; else replaces the exercise
+     `e` (as the editor opened it) at idx. A rename sweeps the log and registers an alias.
+     Logs "add"/"edit" with a photograph. The host saves. */
+  commitExEdit(wid: string, idx: number, e: Any | null, ne: Any): void;
+  /* The editor's Delete: photographed, spliced out, logged "remove". */
+  removePlanEx(wid: string, idx: number): void;
+  /* Up (-1) or down (+1) one place; logs "move" ({dir, pos, of}; no photograph on the web).
+     idx must name an exercise of the day. */
+  moveEx(wid: string, idx: number, dir: -1 | 1): void;
+
+  /* ---- E0c: the advice stack (tests/specs/notesparity.mjs) ----
+     Each is null (nothing to say) or {k, act, label, line, body}: label is plain text; line
+     is plain text unless raw is true (focusNote: a <button> or <b> around the exercise
+     name, and the grade chip in tag); body is the web's HTML (buttons included).
+     ruleNotes gives a list. act: the note asks something of you. */
+  deloadNote(): TodayNote | null;
+  sleepNote(workoutId: string): TodayNote | null;
+  asymNote(): TodayNote | null;
+  focusNote(workoutId: string): TodayNote | null;
+  ruleNotes(): TodayNote[];
 }
+export interface PairFacts {
+  per: Array<{ sd: "L" | "R"; reps: string; rpe: string; weight: string; done: boolean }>;
+  ready: boolean; missing: string[]; sharedLoad: string | null; anyDone: boolean; allDone: boolean;
+}
+export interface PlateBreakdown { bar: number; plates: number[]; perSide: number; exact: boolean; short?: number; platesOnly?: boolean }
+export interface TodayNote { k: string; act: boolean; label: string; line: string; body: string; raw?: boolean; tag?: string; [k: string]: Any }
 export interface BodyAnalysis {
   now: number;
   win: Any; lm: Record<string, Any>; wk: Record<string, Any>; prevWk: Record<string, Any>;

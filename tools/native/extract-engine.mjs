@@ -92,6 +92,26 @@ export const ROOTS = [
   // E0 family 5, sharing: the snapshot a coach link carries, built from the allowlist,
   // with the time, display name and analysis handed in (making the link stays outside)
   "buildShareSnapshot", "shareOpts", "setShareOpt",
+  // E0c, the workout screen's own helpers (lane A had copied them): the sides a set asks
+  // for and what each holds, whether a pair is over or touched, the running order, which
+  // tick starts a rest, the superset letters, whether effort is asked for, the pause
+  // between sides, the sides' words, the rule a set is held to
+  "pairSidesWanted", "pairFacts", "pairDone", "setPairHasAnything", "sessionOrder",
+  "endsRound", "setsRemainAfter", "doneAfter", "supersetMap", "rpeTracked", "sideRestFor",
+  "sideFull", "limbWord", "setGovernor",
+  // the plate line: the plates a side, the sentence, and what is missing to say it
+  "plateBreakdown", "plateLine", "plateGapFor", "plateGapSay",
+  // switching a movement: the library's shortlist and cue, every name you use, and the
+  // gym that does not have it
+  "swapOptionsFor", "libraryCueFor", "libraryGearFor", "allExerciseNames", "rememberGymSwap",
+  // notes about an exercise (the record the Body tab and the grade read)
+  "exNotePickable", "addExNote", "removeExNote", "notesForSession",
+  // lane C's plan editor: the plan log row, what changed, the photographs for a revert,
+  // and the editor's save, remove and move
+  "logPlanChange", "planDiff", "planSnapOne", "planSnapAdd", "planSnapGone",
+  "commitExEdit", "removePlanEx", "moveEx",
+  // lane B's advice stack on Today (each {k, act, label, line, body}; body is HTML)
+  "deloadNote", "sleepNote", "asymNote", "focusNote", "ruleNotes",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {

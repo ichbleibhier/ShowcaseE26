@@ -18877,6 +18877,8 @@ const EX_NOTE_KINDS = [
 ];
 // what the picker offers, which is not the same as what it can read back
 const EX_NOTE_PICKABLE = EX_NOTE_KINDS.filter(k=> !k.retired);
+/* The same list for the native app (the generated engine roots functions, not tables). */
+function exNotePickable(){ return EX_NOTE_PICKABLE; }
 const EX_NOTE_BY_CODE = EX_NOTE_KINDS.reduce((o,k)=>{ o[k.code]=k; return o; }, {});
 function exNotes(){
   if(!Array.isArray(S.exNotes)) S.exNotes = [];
@@ -58960,74 +58962,89 @@ function openExEditor(wid, idx){
       ne.alt = na;
       if(altPickMode) ne.altPick = true; else delete ne.altPick;
     }
-    /* A rename must not orphan the exercise's own history. Two things happen:
-       the old name is registered as an alias, which is enough on its own because every
-       lookup in the app canonicalises through it, so "last time", PR detection and the
-       overload grade all keep working; and the logged entries are rewritten so History
-       and the printed report show the new name too. */
-    const oldName = isNew ? "" : String(e.name||"");
-    // taken before anything is written back, while `e` is still the previous version
-    const diff = isNew ? [] : planDiff(e, ne);
-    // taken now, because registering the alias below makes the two names canonicalise
-    // to the same thing, at which point the rename is invisible to nrm()
-    const renamed = !isNew && !!oldName && nrm(oldName) !== nrm(ne.name);
-    if(renamed){
-      const oldKey = nrmRaw(oldName);
-      /* RULE A — RENAMING ONE SLOT'S ATTACHMENT IS NOT A RENAME OF THE MOVEMENT.
-
-         Saying "this one is the V-bar" is a statement about THIS slot. Treated as an
-         ordinary rename it did two things it had no business doing: it swept every
-         logged entry of that name on every other day, which is how Push A's straight
-         bar came to be labelled "(V-bar)" for two months; and it registered an alias,
-         which made the two attachments one key for every lookup in the app.
-
-         So an attachment split stays local: the sweep is limited to this day, and no
-         alias is written. A plain rename — a typo, a wording change — behaves
-         exactly as it always did. */
-      const attachSplit = differsOnlyByAttachment(oldName, ne.name);
-      let moved = 0;
-      S.sessions.forEach(s=>{
-        if(attachSplit && s.workoutId !== wid) return;
-        let touched = false;
-        (s.entries||[]).forEach(en=>{
-          if(nrmRaw(en.name) === oldKey){ en.name = ne.name; touched = true; moved++; }
-        });
-        if(touched) s.edited = Date.now();
-      });
-      if(!attachSplit){
-        S.exAliases[oldKey] = ne.name;
-      }
-      exerciseKeysChanged("rename in the program editor");
-      if(moved) toast("Renamed, and "+moved+" logged entr"+(moved===1?"y":"ies")+
-        (attachSplit ? " on this day came with it" : " came with it"));
-      else if(attachSplit) toast("Renamed. Its own history stays with this day");
-    }
-    /* Photographed before the write, so a hand edit can be put back like anything the
-       Body tab does. Keyed on the name the entry ENDS UP with, since that is what a
-       revert has to find it by after a rename. */
-    const undo = isNew ? [planSnapAdd(wid, ne.name)] : [planSnapOne(wid, e, ne.name)];
-    if(isNew) S.program[wid].push(ne); else S.program[wid][idx]=ne;
-    if(isNew){
-      logPlanChange("add", wid, ne.name, [],
-        {spec: ne.sets+" × "+(ne.reps||"?")+(ne.rpe?" at RPE "+ne.rpe:""), undo});
-    } else if(diff.length){
-      logPlanChange("edit", wid, ne.name, diff,
-        Object.assign({undo}, renamed ? {prevName: oldName} : null));
-    }
-    invalidateMultiDay();
+    commitExEdit(wid, idx, e, ne);
     save(); queueSync(); hideModal(); render();
   };
   const del = $("#delEx");
   if(del) del.onclick = async ()=>{
     if(await askConfirm({title: "Remove this exercise from your plan?", danger: true,
       body: "Past workouts keep it in their history.", yes: "Remove from plan", no: "Keep it"})){
-      const gone = S.program[wid][idx];
-      const undo = gone ? [planSnapGone(wid, gone, idx)] : [];
-      S.program[wid].splice(idx,1);
-      logPlanChange("remove", wid, gone ? gone.name : "", [], {undo});
-      invalidateMultiDay(); save(); queueSync(); hideModal(); render();
+      removePlanEx(wid, idx);
+      save(); queueSync(); hideModal(); render();
     }
   };
+}
+/* WRITING ONE EXERCISE OF THE PLAN, split out of openExEditor's Save so the native app
+   writes the same thing (the generated engine roots this, never the form). `e` is the
+   exercise as the editor opened it (ignored when adding, idx < 0); `ne` is the new one
+   as read off the form. The rename sweep, the alias, the photograph for a revert, the
+   write and its row in the plan log, exactly as Save did them. The caller saves. */
+function commitExEdit(wid, idx, e, ne){
+  const isNew = idx < 0;
+  /* A rename must not orphan the exercise's own history. Two things happen:
+     the old name is registered as an alias, which is enough on its own because every
+     lookup in the app canonicalises through it, so "last time", PR detection and the
+     overload grade all keep working; and the logged entries are rewritten so History
+     and the printed report show the new name too. */
+  const oldName = isNew ? "" : String(e.name||"");
+  // taken before anything is written back, while `e` is still the previous version
+  const diff = isNew ? [] : planDiff(e, ne);
+  // taken now, because registering the alias below makes the two names canonicalise
+  // to the same thing, at which point the rename is invisible to nrm()
+  const renamed = !isNew && !!oldName && nrm(oldName) !== nrm(ne.name);
+  if(renamed){
+    const oldKey = nrmRaw(oldName);
+    /* RULE A — RENAMING ONE SLOT'S ATTACHMENT IS NOT A RENAME OF THE MOVEMENT.
+
+       Saying "this one is the V-bar" is a statement about THIS slot. Treated as an
+       ordinary rename it did two things it had no business doing: it swept every
+       logged entry of that name on every other day, which is how Push A's straight
+       bar came to be labelled "(V-bar)" for two months; and it registered an alias,
+       which made the two attachments one key for every lookup in the app.
+
+       So an attachment split stays local: the sweep is limited to this day, and no
+       alias is written. A plain rename — a typo, a wording change — behaves
+       exactly as it always did. */
+    const attachSplit = differsOnlyByAttachment(oldName, ne.name);
+    let moved = 0;
+    S.sessions.forEach(s=>{
+      if(attachSplit && s.workoutId !== wid) return;
+      let touched = false;
+      (s.entries||[]).forEach(en=>{
+        if(nrmRaw(en.name) === oldKey){ en.name = ne.name; touched = true; moved++; }
+      });
+      if(touched) s.edited = Date.now();
+    });
+    if(!attachSplit){
+      S.exAliases[oldKey] = ne.name;
+    }
+    exerciseKeysChanged("rename in the program editor");
+    if(moved) toast("Renamed, and "+moved+" logged entr"+(moved===1?"y":"ies")+
+      (attachSplit ? " on this day came with it" : " came with it"));
+    else if(attachSplit) toast("Renamed. Its own history stays with this day");
+  }
+  /* Photographed before the write, so a hand edit can be put back like anything the
+     Body tab does. Keyed on the name the entry ENDS UP with, since that is what a
+     revert has to find it by after a rename. */
+  const undo = isNew ? [planSnapAdd(wid, ne.name)] : [planSnapOne(wid, e, ne.name)];
+  if(isNew) S.program[wid].push(ne); else S.program[wid][idx]=ne;
+  if(isNew){
+    logPlanChange("add", wid, ne.name, [],
+      {spec: ne.sets+" × "+(ne.reps||"?")+(ne.rpe?" at RPE "+ne.rpe:""), undo});
+  } else if(diff.length){
+    logPlanChange("edit", wid, ne.name, diff,
+      Object.assign({undo}, renamed ? {prevName: oldName} : null));
+  }
+  invalidateMultiDay();
+}
+/* REMOVING ONE, split out of the editor's Delete for the same reason: photographed
+   whole and in its place first, so a revert can put it back. The caller saves. */
+function removePlanEx(wid, idx){
+  const gone = S.program[wid][idx];
+  const undo = gone ? [planSnapGone(wid, gone, idx)] : [];
+  S.program[wid].splice(idx,1);
+  logPlanChange("remove", wid, gone ? gone.name : "", [], {undo});
+  invalidateMultiDay();
 }
 function moveEx(wid, idx, dir){
   idx = parseInt(idx,10);
@@ -71345,19 +71362,26 @@ function plateGapFor(name, total){
    a number from a list of four is the kind of errand that never gets run; the same four
    chips sit in the message, and tapping one is the whole answer. The link to the full
    page stays for the rest of the kit. */
-function plateGapHTML(gap, total, name){
+/* The sentence on its own, as plain text, so the native app says the same words (the
+   generated engine roots this, never the HTML). Escaped whole by plateGapHTML. */
+function plateGapSay(gap, total, name){
   if(!gap) return "";
-  const p = trainPrefs();
-  const kg = inKg();
   const haveBar = !(gap.miss.some(x=> /bar|carriage/.test(x)));
   const needPlates = !(smallestPlate() > 0);
   const known = [];
   if(haveBar && implementWeight(name) > 0)
     known.push((gap.eq === "smith" ? "carriage" : "bar") + " " + fmtLoad(implementWeight(name)));
   if(!needPlates) known.push("plates from " + fmtLoad(smallestPlate()));
-  return `<div class="pl-gap-s">No plate count for ${esc(fmtLoad(total))} yet${
-      known.length ? " \u2014 " + esc(joinList(known)) + " " + (known.length > 1 ? "are" : "is")
-                     + " set, but Element 26 still needs " + esc(joinList(gap.miss)) : ""}.</div>
+  return "No plate count for " + fmtLoad(total) + " yet" + (
+      known.length ? " \u2014 " + joinList(known) + " " + (known.length > 1 ? "are" : "is")
+                     + " set, but Element 26 still needs " + joinList(gap.miss) : "") + ".";
+}
+function plateGapHTML(gap, total, name){
+  if(!gap) return "";
+  const p = trainPrefs();
+  const kg = inKg();
+  const needPlates = !(smallestPlate() > 0);
+  return `<div class="pl-gap-s">${esc(plateGapSay(gap, total, name))}</div>
     ${needPlates ? `<div class="pl-gap-q">Smallest plate you can put on each side:</div>
       <div class="seg step-seg pl-gap-seg">${PLATE_STEPS[kg ? "kg" : "lb"].map(v=>
         `<button type="button" data-plfast="${v}">${stepNum(v)}</button>`).join("")}</div>` : ""}
