@@ -53,3 +53,13 @@ test("the native session matches the golden fixture the web app is tested with",
   if (process.env.UPDATE_GOLDEN) writeFileSync(path, JSON.stringify(norm, null, 1) + "\n");
   expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(JSON.parse(JSON.stringify(norm)));
 });
+
+test("diagnostics mask account IDs and keys before keeping a message", () => {
+  const d = require("../src/lib/diagnostics");
+  d.clearProblems();
+  d.record("error", new Error("401 for E26-AB2C-XY9Z with key 0123456789abcdef0123456789abcdef"));
+  const m = d.problems()[0].msg;
+  expect(m).not.toMatch(/AB2C|0123456789abcdef/);
+  expect(m).toMatch(/E26-••••-••••/);
+  expect(d.reportText("0.1.0")).toMatch(/ERROR/);
+});
