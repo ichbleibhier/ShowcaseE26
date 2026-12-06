@@ -328,6 +328,9 @@ export interface Engine {
   /* The library's shortlist for a station movement (free weights first, then other
      stations; [] for free weights or a name it does not know). Rows of EX_LIBRARY. */
   swapOptionsFor(name: string): Array<{ name: string; gear: string; cue?: string; [k: string]: Any }>;
+  /* The key two names are the same movement by, for the shortlist (case, spacing,
+     punctuation and aliases folded). */
+  swapSquash(name: string): string;
   /* The library's coaching line / gear for a movement, or "". */
   libraryCueFor(name: string): string;
   libraryGearFor(name: string): string;
@@ -353,12 +356,16 @@ export interface Engine {
      a no-op, the same row twice inside 10 minutes, or a setting tapped back to its start;
      taps on one setting inside 30 s become one row. Keeps 500. */
   logPlanChange(kind: string, wid: string | null, name: string, changes: Any[], extra?: Any): void;
+  /* Every line of `changes` is "a → b" with a and b the same (or the same number). */
+  planChangeIsNoOp(changes: Any[] | null | undefined): boolean;
   /* What differs between two versions of an exercise ({field, key, from, to}), its
      alternating partner included. */
   planDiff(a: Any, b: Any): Array<{ field: string; key: string; from: string; to: string }>;
   /* The photographs a revert puts back: one exercise's fields, a movement added, one removed. */
   planSnapOne(wid: string, e: Any, keyAfter?: string): Any;
   planSnapAdd(wid: string, name: string): Any;
+  /* Where a movement sat ({wid, key, pos}): what a reorder puts back. */
+  planSnapPos(wid: string, name: string, i: number): Any;
   planSnapGone(wid: string, e: Any, i: number): Any;
   /* The exercise editor's Save: idx < 0 adds `ne` to the day; else replaces the exercise
      `e` (as the editor opened it) at idx. A rename sweeps the log and registers an alias.

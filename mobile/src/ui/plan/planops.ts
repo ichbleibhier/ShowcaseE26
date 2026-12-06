@@ -3,15 +3,17 @@
    buildCustomSplit, planRevert) are called on a COPY of the state, as lib/unitswitch.ts does,
    and the caller stores the result with AppState.replaceState.
 
-   Where the web has no engine function (the exercise editor's save, remove and move, and
-   the plan log row they write) this writes the same fields the web writes, from index.html
-   openExEditor / moveEx / logPlanChange / planDiff / planSnapOne. handoff/lanes/C.md lists them. */
+   The exercise editor's save, remove and move, the plan log row they write and the diff
+   are the engine's too (lane E0c: commitExEdit and removePlanEx, split out of index.html
+   openExEditor, moveEx, logPlanChange, planDiff; tests/specs/planlogparity.mjs). Only the
+   form (formFor, exFromForm) is the phone's own: it has fewer boxes than the web's.
+   One deliberate difference from the web: a move also photographs where the movement
+   sat (planSnapPos), so it can be put back from the history; the web's move cannot. */
 import { createEngine, type State } from "@element26/core";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const nrm = (n: unknown) => String(n == null ? "" : n).trim().toLowerCase().replace(/\s+/g, " ");
-const dayKey = (at: number) => new Date(at).toLocaleDateString("en-CA");
 export const unitName = (st: State) => ((st as Any).prefs && (st as Any).prefs.units === "kg" ? "kg" : "lb");
 
 /* A copy of the state run through the engine on a fixed clock; the engine's host effects are no-ops. */
@@ -24,31 +26,25 @@ function withEngine<R>(st: State, now: number, fn: (e: ReturnType<typeof createE
   return { state: engine.getState(), result };
 }
 
-/* ---- the plan log (index.html logPlanChange) ---- */
-const PLAN_DUPE_MS = 10 * 60 * 1000;
-export function planChangeIsNoOp(changes: Any[] | undefined): boolean {
-  const list = (changes || []).map((c) => String(c == null ? "" : c));
-  if (!list.length) return false;
-  return list.every((c) => {
-    const m = c.match(/^\s*(.+?)\s*(?:→|->)\s*(.+?)\s*$/);
-    if (!m) return false;
-    const a = m[1].trim(), b = m[2].trim();
-    if (a === b) return true;
-    const na = parseFloat(a), nb = parseFloat(b);
-    return isFinite(na) && isFinite(nb) && Math.abs(na - nb) < 0.0001;
-  });
+/* The engine pointed at `st` itself (already a copy the caller owns), on a fixed clock.
+   Like the web, it may tidy the state it is handed (an empty S.prefs, say). */
+function onState<R>(st: Any, now: number, fn: (e: ReturnType<typeof createEngine>) => R): R {
+  const engine = createEngine({}, { nowMs: () => now });
+  engine.setState(st);
+  return fn(engine);
 }
+/* the rules that read nothing of the state but a preference */
+let PURE: ReturnType<typeof createEngine> | null = null;
+const pure = () => (PURE = PURE || createEngine({}));
+
+/* ---- the plan log (the engine's logPlanChange) ---- */
+export function planChangeIsNoOp(changes: Any[] | undefined): boolean {
+  return !!pure().planChangeIsNoOp(changes);
+}
+/* A row in st.planLog, written into st (the engine's logPlanChange: no-ops and double taps
+   dropped, a setting's taps folded into one row, the rule stamped, 500 kept). */
 export function logPlanChange(st: Any, now: number, kind: string, wid: string | null, name: string, changes: Any[], extra?: Any) {
-  if (!Array.isArray(st.planLog)) st.planLog = [];
-  if (planChangeIsNoOp(changes)) return;
-  const sig = kind + "|" + (wid || "") + "|" + String(name || "") + "|" + JSON.stringify(changes || []);
-  for (let i = st.planLog.length - 1; i >= 0; i--) {
-    const r = st.planLog[i];
-    if (!r || now - (r.at || 0) > PLAN_DUPE_MS) break;
-    if ((r.kind + "|" + (r.wid || r.day || "") + "|" + String(r.name || "") + "|" + JSON.stringify(r.changes || [])) === sig) return;
-  }
-  st.planLog.push(Object.assign({ at: now, date: dayKey(now), day: wid, kind, name: String(name || ""), changes: changes || [] }, extra || {}));
-  if (st.planLog.length > 500) st.planLog = st.planLog.slice(-500);
+  onState(st, now, (e) => e.logPlanChange(kind, wid, name, changes, extra));
 }
 
 /* ---- what the log says, in words ---- */
@@ -134,31 +130,14 @@ export function exFromForm(f: ExForm, old: Any | null): Any | null {
   }
   return ne;
 }
-const PLAN_FIELDS: [string, string][] = [["name", "name"], ["sets", "sets"], ["reps", "rep range"], ["rpe", "target RPE"], ["weight", "starting weight"], ["note", "note"]];
-function fieldVal(e: Any, k: string, unit: string): string {
-  if (!e) return "";
-  if (k === "weight") {
-    const p = pctSpecOf(e);
-    if (p) return Math.round(p.pct * 100) + "% of " + (p.of === "tm" ? "training max" : "1RM");
-    return e.weight == null || e.weight === "" ? "bodyweight" : String(e.weight) + " " + unit;
-  }
-  return String(e[k] == null ? "" : e[k]).trim();
-}
+/* The engine's planDiff: what differs between two versions of an exercise, its alternating
+   partner included; a load is said in `unit`. */
+const UNITS: Record<string, ReturnType<typeof createEngine>> = {};
 export function planDiff(a: Any, b: Any, unit: string): Any[] {
-  const out: Any[] = [];
-  PLAN_FIELDS.forEach(([k, label]) => {
-    const x = fieldVal(a, k, unit), y = fieldVal(b, k, unit);
-    if (x !== y) out.push({ field: label, key: k, from: x, to: y });
-  });
-  return out;
+  const k = unit === "kg" ? "kg" : "lb";
+  if (!UNITS[k]) { UNITS[k] = createEngine({}); UNITS[k].setState({ prefs: { units: k } } as State); }
+  return UNITS[k].planDiff(a, b);
 }
-/* index.html planSnapOne / planSnapAdd / planSnapGone: photographed before the write. */
-const UNDO_FIELDS = ["name", "sets", "reps", "rpe", "rpes", "weight", "rest", "note", "rebuild"];
-const snapOne = (wid: string, e: Any, keyAfter: string) => {
-  const row: Any = { wid, key: keyAfter || e.name, f: {} };
-  UNDO_FIELDS.forEach((k) => { const v = e[k]; row.f[k] = v === undefined ? null : v && typeof v === "object" ? clone(v) : v; });
-  return row;
-};
 
 export type ExResult = { ok: true; state: State } | { ok: false; why: "name" | "dupe" | "gone" };
 /* Add (idx < 0) or edit one exercise of a day. The name of an exercise already in the plan
@@ -173,32 +152,35 @@ export function saveExercise(st: State, wid: string, idx: number, f: ExForm, now
   if (!isNew && !old) return { ok: false, why: "gone" };
   const ne = exFromForm(isNew ? f : { ...f, name: String(old.name) }, old);
   if (!ne) return { ok: false, why: "name" };
+  /* the phone refuses a second exercise of the same name on a day; the web does not ask */
   if (isNew && list.some((x) => x && nrm(x.name) === nrm(ne.name))) return { ok: false, why: "dupe" };
-  const unit = unitName(st);
-  const diff = isNew ? [] : planDiff(old, ne, unit);
-  const undo = isNew ? [{ wid, key: ne.name, added: true }] : [snapOne(wid, old, ne.name)];
-  if (isNew) list.push(ne); else list[idx] = ne;
-  if (isNew) logPlanChange(next, now, "add", wid, ne.name, [], { spec: ne.sets + " × " + (ne.reps || "?") + (ne.rpe ? " at RPE " + ne.rpe : ""), undo });
-  else if (diff.length) logPlanChange(next, now, "edit", wid, ne.name, diff, { undo });
+  /* the web's Save from here: the photograph, the write, the row in the log */
+  onState(next, now, (e) => e.commitExEdit(wid, isNew ? -1 : idx, old, ne));
   return { ok: true, state: next };
 }
 export function removeExercise(st: State, wid: string, idx: number, now: number): ExResult {
   const next: Any = clone(st);
   const list: Any[] = (next.program && next.program[wid]) || [];
-  const gone = list[idx];
-  if (!gone) return { ok: false, why: "gone" };
-  list.splice(idx, 1);
-  logPlanChange(next, now, "remove", wid, gone.name, [], { undo: [{ wid, gone: clone(gone), at: idx }] });
+  if (!list[idx]) return { ok: false, why: "gone" };
+  onState(next, now, (e) => e.removePlanEx(wid, idx));
   return { ok: true, state: next };
 }
+/* The engine's moveEx, then (the phone only) a photograph of where it sat on the row it
+   wrote, so "Put back" can undo a reorder. */
 export function moveExercise(st: State, wid: string, idx: number, dir: -1 | 1, now: number): ExResult {
   const next: Any = clone(st);
   const arr: Any[] = (next.program && next.program[wid]) || [];
   const j = idx + dir;
   if (!arr[idx] || j < 0 || j >= arr.length) return { ok: false, why: "gone" };
   const name = arr[idx].name;
-  [arr[idx], arr[j]] = [arr[j], arr[idx]];
-  logPlanChange(next, now, "move", wid, name, [], { dir, pos: j + 1, of: arr.length, undo: [{ wid, key: name, pos: idx }] });
+  onState(next, now, (e) => {
+    const n0 = Array.isArray(next.planLog) ? next.planLog.length : 0;
+    const last0 = n0 ? next.planLog[n0 - 1] : null;
+    e.moveEx(wid, idx, dir);
+    const log: Any[] = next.planLog || [];
+    const row = log[log.length - 1];
+    if (row && row !== last0 && row.kind === "move") row.undo = [e.planSnapPos(wid, name, idx)];
+  });
   return { ok: true, state: next };
 }
 
