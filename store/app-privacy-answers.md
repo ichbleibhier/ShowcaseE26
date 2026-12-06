@@ -1,6 +1,6 @@
 # Apple App Privacy answers — draft for current iPhone app
 
-Review the submitted binary and Apple's current definitions before entering these in App Store Connect. [OWNER TO FILL: final App Store Connect privacy answers after release-build audit]
+The matching `ios.privacyManifests` declaration is in `mobile/app.json` and is checked against the table below by `mobile/__tests__/privacy.test.ts` (types declared: Name, User ID, Fitness, Other User Content, Customer Support, Other Diagnostic Data; Health and Crash Data are not declared until the owner decides, see `store/privacy-manifest-notes.md`). Review the submitted binary and Apple's current definitions before entering these in App Store Connect. [OWNER TO FILL: final App Store Connect privacy answers after release-build audit]
 
 | Apple category | Draft answer | Purpose and code evidence |
 |---|---|---|
