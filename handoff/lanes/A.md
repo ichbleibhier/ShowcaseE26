@@ -69,7 +69,7 @@ reads it).
   engineparity, nativecoach: all pass. workout2parity: same 6 rows (pair fields included), same set
   counts, same sets after settling, the web reads the pair as a pair (23 sets, volume 13665.8 both),
   same grade (B−, 82 of 100), progression and records; control (one side removed) reads differently.
-* Full suite `node tests/run.js`: see the line at the end of this note.
+* Full suite `node tests/run.js` on 02c22b7: **369 specs passed**, exit 0 (workout2parity among them; no flakes this run).
 
 ## For the lead
 * **Add `workout2parity` to REQUIRED** in tests/run.js.
