@@ -95,10 +95,17 @@ earlier runs were stopped because the tree moved: 324/364 and 153/364 with 0 rea
 **Lane costs so far (from session records):** L4a $1.68 (Sonnet), L6 $3.38 (Opus), L7 $0.55
 (Sonnet), L9 $0.61 (Sonnet). Sessions L4a/L6/L7/L9 archived.
 
-**Running now:** L12 History detail (Sonnet, `session_01XoKAndPd5X66VFbTZwkAAf`,
-`claude/native-history`). L5 `session_01XoKAngaZyZxrwoBdGFqyih` and L11
-`session_01XoKAnfnVoWnVXCsqyyADmd` are finished and merged (may still append their own suite
-result; archive after). Codex: idle (K1, K2, K3 merged).
+**Running now (all started from `claude/native-staging` at 36b36d6, told it is their base and
+that they may be asked to merge a fix from it):**
+| Lane | Session | Model | Branch | Owns |
+|---|---|---|---|---|
+| L12 History session detail + filter | `session_01XoKAndPd5X66VFbTZwkAAf` | Sonnet | `claude/native-history` | new app/session*.tsx, ui/history/** (started from the OLD native-mobile base 8040e38; new files only) |
+| L4b accessibility part 2 | `session_01XoKAndTrKw2f3ReKS8mBeH` | Sonnet | `claude/native-a11y-2` | workout.tsx, finished.tsx, cycle-review.tsx, (tabs)/settings.tsx, ui/settings/*, ui/finish/*, new a11y2 tests |
+| L13 review previews R21 (celebration, ask sheet, cycle review, Research, units, welcome panel, "1 set") | `session_01XoKAngX7rpE7YX92EGfG25` | Sonnet | `claude/native-previews2` | review/*, tools/native/preview.mjs |
+| E0 shared engine extraction (session rules, rest/check-ins, plan editing, Body; parity spec each) | `session_01XoKAneew72fmD6HpSw529N` | Opus | `claude/native-engine` | index.html (pure refactors), extract-engine, packages/**, lib/* existing files, state/*, new *parity specs, new engine2 tests |
+L5 `session_01XoKAngaZyZxrwoBdGFqyih` and L11 `session_01XoKAnfnVoWnVXCsqyyADmd` are finished
+and merged (archive after they append their own suite result). Codex: K4 owner-decisions list
+(see PARALLEL Codex queue).
 
 **Next, in order:**
 1. Full suite passes on staging -> fast-forward claude/native-mobile (see BRANCHES above).
