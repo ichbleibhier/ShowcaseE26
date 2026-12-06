@@ -10,13 +10,14 @@ export default function TabsLayout() {
       tabBarActiveTintColor: C.text, tabBarInactiveTintColor: C.faint,
       tabBarLabelStyle: { fontFamily: FONT, fontSize: 12, fontWeight: "600" },
       /* labels follow Dynamic Type; the bar grows with them (no fixed height); each tab reads as
-      "Today, tab, 1 of 4" from the navigator */
+      "Today, tab, 1 of 5" from the navigator */
       tabBarAllowFontScaling: true,
       tabBarIcon: () => null, tabBarIconStyle: { display: "none" },
     }}>
       <Tabs.Screen name="index" options={{ title: "Today" }} />
       <Tabs.Screen name="plan" options={{ title: "Plan" }} />
       <Tabs.Screen name="history" options={{ title: "History" }} />
+      <Tabs.Screen name="research" options={{ title: "Research" }} />
       <Tabs.Screen name="settings" options={{ title: "Settings" }} />
     </Tabs>
   );
