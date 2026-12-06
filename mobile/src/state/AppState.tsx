@@ -6,7 +6,9 @@ import * as api from "../lib/api";
 import * as store from "../lib/storage";
 import { clearCredential, loadCredential, saveCredential } from "../lib/secure";
 import { SyncQueue, type SyncResult } from "../lib/sync";
-import { finishWorkout, releaseHeldReview, settle, startWorkout, unitsOf, type ActiveSet, type ActiveWorkout, type Ask } from "../lib/workout";
+import { adjustRest as adjustRestOf, finishWorkout, logSet, logSide as logSideOf, markRestAlerted, releaseHeldReview, rpeTracked, setNote, settle,
+  startWorkout, stopRest as stopRestOf, swapMovement, swapPairSides, tickPair as tickPairOf, unitsOf,
+  type ActiveSet, type ActiveWorkout, type Ask, type Side, type SideSet } from "../lib/workout";
 
 export type Mode = "loading" | "welcome" | "ready";
 /* What the last Finish left to show: the yes/no questions the web's code asked while it
@@ -26,6 +28,19 @@ interface Ctx {
   begin(workoutId: string): Promise<void>;
   setSet(ei: number, si: number, patch: Partial<ActiveSet>): Promise<void>;
   tickWarm(ei: number, wi: number): Promise<void>;
+  /* LANE A. One side of a left/right pair: its load, reps or effort. */
+  logSide(ei: number, si: number, sd: Side, patch: Partial<SideSet>): Promise<void>;
+  /* The pair's one tick (both sides), or taking it back; the web's words when it refuses. */
+  tickPair(ei: number, si: number): Promise<string | null>;
+  swapSides(ei: number, si: number): Promise<void>;
+  /* The rest clock: stop it (the rest is written on the set), +/- 30 s, the alarm went off. */
+  stopRest(): Promise<void>;
+  adjustRest(delta: number, targetNow: number): Promise<void>;
+  restAlerted(): Promise<void>;
+  /* Switch row ei for another movement (the web's applySwap). */
+  swapExercise(ei: number, name: string, cue: string | null, why: { code: string | null; text: string | null } | null): Promise<{ ok: boolean; said: string | null }>;
+  /* A note in your own words on the exercise (si null) or a set; empty removes it. */
+  noteOn(ei: number, si: number | null, text: string): Promise<void>;
   /* the finished session's id (its grade is on it), or null if nothing was open */
   finish(): Promise<string | null>;
   news: FinishNews | null;
@@ -143,12 +158,50 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     },
     enter() { if (cRef.current || mRef.current.localOnly) setMode("ready"); },
     async useOnThisPhone() { await setMeta({ ...mRef.current, localOnly: true }); setMode("ready"); },
-    async begin(workoutId) { await putActive(startWorkout(sRef.current, workoutId, now())); },
+    async begin(workoutId) { await putActive(startWorkout(sRef.current, workoutId, now(), { sides: true })); },
+    /* the tick stamps `at` and, when it ends a round, starts the rest (lib/workout.ts logSet) */
     async setSet(ei, si, patch) {
       const a = aRef.current;
       if (!a) return;
-      await putActive({ ...a, entries: a.entries.map((e, i) => i !== ei ? e : {
-        ...e, sets: e.sets.map((x, j) => j !== si ? x : { ...x, ...patch, ...(patch.done ? { at: now() } : {}) }) }) });
+      await putActive(logSet(a, ei, si, patch, now()));
+    },
+    async logSide(ei, si, sd, patch) {
+      const a = aRef.current;
+      if (a) await putActive(logSideOf(a, ei, si, sd, patch));
+    },
+    async tickPair(ei, si) {
+      const a = aRef.current;
+      if (!a) return null;
+      const r = tickPairOf(a, ei, si, now(), rpeTracked(sRef.current));
+      if (r.active !== a) await putActive(r.active);
+      return r.said;
+    },
+    async swapSides(ei, si) {
+      const a = aRef.current;
+      if (a) await putActive(swapPairSides(a, ei, si));
+    },
+    async stopRest() {
+      const a = aRef.current;
+      if (a && a.restTimer) await putActive(stopRestOf(a, now()));
+    },
+    async adjustRest(delta, targetNow) {
+      const a = aRef.current;
+      if (a && a.restTimer) await putActive(adjustRestOf(a, delta, targetNow));
+    },
+    async restAlerted() {
+      const a = aRef.current;
+      if (a && a.restTimer && !a.restTimer.alerted) await putActive(markRestAlerted(a));
+    },
+    async swapExercise(ei, name, cue, why) {
+      const a = aRef.current;
+      if (!a) return { ok: false, said: null };
+      const r = swapMovement(sRef.current, a, ei, name, cue, why, unitsOf(sRef.current));
+      if (r.ok) await putActive(r.active);
+      return { ok: r.ok, said: r.said };
+    },
+    async noteOn(ei, si, text) {
+      const a = aRef.current;
+      if (a) await putActive(setNote(a, ei, si, text));
     },
     /* A rung once ticked stays ticked, as on the web: it carries no numbers to correct. */
     async tickWarm(ei, wi) {

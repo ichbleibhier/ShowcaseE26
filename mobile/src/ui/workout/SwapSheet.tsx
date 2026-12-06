@@ -1,0 +1,56 @@
+/* SWITCH AN EXERCISE MID-SESSION (index.html openSwapModal, then askSwapWhy). Just for today:
+   the plan still asks for the original next time. The way back to what the plan asked for
+   comes first; then a search of your own movements, or a name as typed. Then why, kept with
+   the session (skippable). The switch itself is the web's applySwap (lib/workout.ts). The
+   web's shortlist from its exercise library is not on the phone yet (handoff/lanes/A.md). */
+import { useMemo, useState } from "react";
+import { Text, TextInput } from "react-native";
+import { Button } from "../kit";
+import { C, FONT, T } from "../theme";
+import { SWAP_REASONS } from "../../lib/workout";
+import { Choice, Sheet } from "./Sheet";
+
+const canon = (n: string) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
+export type SwapWhy = { code: string | null; text: string | null } | null;
+
+export function SwapSheet({ name, planName, filled, back, mine, onPick, onClose }: {
+  name: string; planName: string; filled: number; back: string | null; mine: string[];
+  onPick: (to: string, why: SwapWhy, isBack: boolean) => void; onClose: () => void;
+}) {
+  const [q, setQ] = useState("");
+  const [to, setTo] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const hits = useMemo(() => {
+    const c = canon(q);
+    if (c.length < 2) return [];
+    const starts = mine.filter((n) => canon(n).startsWith(c)), has = mine.filter((n) => !canon(n).startsWith(c) && canon(n).includes(c));
+    return starts.concat(has).slice(0, 14);
+  }, [q, mine]);
+  const field = { fontFamily: FONT, fontSize: 17, color: C.text, backgroundColor: C.card2, borderRadius: 10, padding: 12, minHeight: 44, marginBottom: 10 } as const;
+  if (to) {
+    const noteOf = () => (note.trim() ? note.trim().slice(0, 120) : null);
+    return (
+      <Sheet testID="swap-why" title="Why the switch?" onClose={onClose}
+        sub={`Doing ${to} instead. This is kept with the session so the log still makes sense months from now. Skip it if you'd rather not.`}>
+        {SWAP_REASONS.map((r) => <Choice key={r.code} testID={`why-${r.code}`} title={r.label} onPress={() => onPick(to, { code: r.code, text: noteOf() }, false)} />)}
+        <TextInput testID="why-note" value={note} onChangeText={setNote} placeholder="anything worth remembering (optional)" placeholderTextColor={C.faint}
+          accessibilityLabel="Anything worth remembering, optional" style={field} />
+        <Button testID="why-skip" kind="quiet" title="Just switch it" onPress={() => { const t = noteOf(); onPick(to, t ? { code: null, text: t } : null, false); }} />
+      </Sheet>);
+  }
+  return (
+    <Sheet testID="swap-sheet" title={`Switch ${name}`} onClose={onClose}
+      sub={filled ? `The ${filled} set${filled === 1 ? "" : "s"} you've already logged stay on ${name}. The rest move to whatever you pick.`
+        : `Just for today. Your plan still asks for ${planName} next time.`}>
+      {/* going back to what the plan asked for needs no reason: it is the reason */}
+      {back ? <Choice testID="swap-back" title={`↩ ${back}`} sub="what your plan asked for" onPress={() => onPick(back, null, true)} /> : null}
+      <TextInput testID="swap-search" value={q} onChangeText={setQ} placeholder="Search your exercises" placeholderTextColor={C.faint}
+        accessibilityLabel="Search your exercises, or type a name of your own" autoCorrect={false} style={field} />
+      {canon(q).length < 2 ? <Text style={[T.small, { marginBottom: 10 }]}>Type two letters to search, or use a name of your own.</Text> : null}
+      {hits.map((n) => <Choice key={n} testID={`swap-hit-${n}`} title={n} onPress={() => setTo(n)} />)}
+      {canon(q).length >= 2 && !hits.some((n) => canon(n) === canon(q))
+        ? <Choice testID="swap-raw" title={`Use “${q.trim().slice(0, 60)}” as typed`} onPress={() => setTo(q.trim().slice(0, 60))} /> : null}
+      <Button kind="quiet" title="Never mind" onPress={onClose} />
+    </Sheet>
+  );
+}

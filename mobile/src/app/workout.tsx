@@ -2,17 +2,24 @@
    the phone after every change, so a closed app or a dead battery loses nothing. Finish
    writes a session in the web app's shape (lib/workout.ts).
 
+   Lane A, as on the web: a one-limb movement is logged as left/right pairs (ui/workout/
+   PairSet), a superset is one card of rounds labelled A1/A2 with the rest after each round,
+   each set shows what it asks for (a wave's week, a percentage, a technique), a movement
+   can be switched for today (the web's applySwap), notes in your own words, and the rest
+   clock has +30s, -30s, "I'm ready" and the web's alarm.
+
    Each card carries the web app's advice, worked out by the web app's code (lib/coach.ts):
    the Beat line, the warm-up ramp, a PR badge on a record set, and after a tick the rest
    window for that movement. */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName } from "@element26/core";
 import { useApp } from "../state/AppState";
-import { unitsOf } from "../lib/workout";
+import { isPair, pairFacts, pairWanted, rpeTracked, sessionOrder, setIsDone, setTouched, supersetGroups, swapChoices, unitsOf,
+  type ActiveEntry, type SupersetGroup } from "../lib/workout";
 import { Coach, clock, type CardView, type RestWindow } from "../lib/coach";
 import type { Run } from "../lib/richtext";
 import { Button, Card, Label } from "../ui/kit";
@@ -20,6 +27,12 @@ import { C, FONT, T } from "../ui/theme";
 import { announce, joinLabel, useLargeText } from "../ui/a11y";
 import { GlassHero } from "../ui/glass/GlassHero";
 import { elapsed } from "../ui/glass/figure";
+import { PairSet } from "../ui/workout/PairSet";
+import { SetTag } from "../ui/workout/SetTag";
+import { RestControls } from "../ui/workout/RestControls";
+import { restAlertMode } from "../ui/workout/restAlarm";
+import { NoteSheet } from "../ui/workout/NoteSheet";
+import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -167,11 +180,85 @@ function SetRow({ e, ei, s, si, unit, hint, pr, onSet }: { e: Any; ei: number; s
   );
 }
 
+type Notice = { text: string; at: number } | null;
+/* The web says things in a toast; here a line over the rest bar, also read to VoiceOver. */
+function useNotice() {
+  const [n, setN] = useState<Notice>(null);
+  useEffect(() => { if (!n) return; const t = setTimeout(() => setN(null), 4000); return () => clearTimeout(t); }, [n]);
+  const say = useCallback((text: string | null | undefined) => {
+    if (!text) return;
+    setN({ text, at: Date.now() });
+    announce(text, { queue: true });
+  }, []);
+  return { notice: n, say };
+}
+
+/* the rows of one exercise (all its sets, or one round of a superset) */
+function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTickPair, onSwapSides }: {
+  e: ActiveEntry; ei: number; sis: number[]; v?: CardView; unit: string; rpeOn: boolean; liveSi: number; label?: (si: number) => string;
+  onSet: (si: number, patch: Record<string, unknown>) => void; onSide: (si: number, sd: "L" | "R", patch: Record<string, unknown>) => void;
+  onTickPair: (si: number) => void; onSwapSides: (si: number) => void;
+}) {
+  const large = useLargeText();
+  const pair = isPair(e);
+  return <>
+    {!pair && !large ? (
+      /* the column captions of the row below; each input already has its full name */
+      <View style={{ flexDirection: "row", gap: SET_GAP, marginBottom: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text style={[T.label, { width: SET_INDEX_W }]}>#</Text>
+        <Text style={[T.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>{unit}</Text>
+        <Text style={[T.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>reps</Text>
+        <Text style={[T.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>rpe</Text>
+        <View style={{ width: SET_TICK }} />
+      </View>) : null}
+    {sis.map((si) => {
+      const s = e.sets[si];
+      if (!s) return null;
+      const rx = v?.rx[si];
+      return <View key={si}>
+        <SetTag rx={rx} ei={ei} si={si} unit={unit} typedLoad={pair ? (s.sides && Object.values(s.sides)[0]?.weight) : s.weight} />
+        {pair
+          ? <PairSet name={e.name} ei={ei} si={si} unit={unit} want={pairWanted(e, si)} sides={s.sides || {}} facts={pairFacts(e, si, rpeOn)}
+              rx={rx} rpeOn={rpeOn} live={si === liveSi} label={label ? label(si) : undefined}
+              onSide={(sd, patch) => onSide(si, sd, patch)} onTick={() => onTickPair(si)} onSwap={() => onSwapSides(si)} />
+          : <SetRow e={e} ei={ei} s={s} si={si} unit={unit} hint={rx?.reps ?? setRepsHint(e, si)} pr={v?.prs[si] || undefined}
+              onSet={(patch) => onSet(si, patch)} />}
+        {s.unote ? <Text testID={`setnote-${ei}-${si}`} style={[T.small, { marginTop: -4, marginBottom: 8 }]}>Note: {s.unote}</Text> : null}
+      </View>;
+    })}
+  </>;
+}
+/* what sits above an exercise's rows: its name (A1/A2 in a superset), the plan's target,
+   a switch or a note, the Beat line, the warm-up */
+function Head({ e, ei, v, tag, onTickWarm, onSwap, onNote }: { e: ActiveEntry; ei: number; v?: CardView; tag?: string;
+  onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void }) {
+  const from = e.frozen && (e.frozen.swapFrom as string | undefined);
+  const target = [e.plan.reps && e.plan.reps + " reps", e.plan.rpe && "RPE " + e.plan.rpe].filter(Boolean).join(" · ");
+  const pair = isPair(e);
+  return <>
+    <Label header={false}>{[tag, target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Label>
+    <Text style={[T.h2, { marginBottom: 4 }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
+    {from ? <Text testID={`swapfrom-${ei}`} style={[T.small, { marginBottom: 4 }]}>Instead of {from} today</Text> : null}
+    {e.unote ? <Text testID={`exnote-${ei}`} style={[T.small, { marginBottom: 4 }]}>Note: {e.unote}</Text> : null}
+    <View style={{ flexDirection: "row", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+      <Pressable testID={`swap-${ei}`} accessibilityRole="button" accessibilityLabel={`Switch ${e.name} for something else`} onPress={onSwap}
+        style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: C.line }}>
+        <Text style={T.small}>⇄ Switch exercise</Text>
+      </Pressable>
+      <Pressable testID={`note-${ei}`} accessibilityRole="button" accessibilityLabel={`${e.unote || e.sets.some((s) => s.unote) ? "Edit the note" : "Add a note"} about ${e.name}`}
+        onPress={onNote} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: C.line }}>
+        <Text style={T.small}>{e.unote || e.sets.some((s) => s.unote) ? "Edit note" : "Add a note"}</Text>
+      </Pressable>
+    </View>
+    {v ? <Tip runs={v.tip} /> : null}
+    {v ? <Warm v={v} ei={ei} done={e.warmDone || []} name={e.name} onTick={onTickWarm} /> : null}
+  </>;
+}
+
 export default function Workout() {
   const app = useApp();
   const insets = useSafeAreaInsets();
   const a = app.active;
-  const large = useLargeText();
   const coach = useRef<Coach | null>(null);
   if (!coach.current) coach.current = new Coach();
   const unitNow = unitsOf(app.state);
@@ -179,41 +266,78 @@ export default function Workout() {
     if (!a) return [];
     try { return coach.current!.view(app.state, a, unitNow); } catch { return []; }   // advice never blocks logging
   }, [app.state, a, unitNow]);
+  const { notice, say } = useNotice();
+  const [noteFor, setNoteFor] = useState<{ ei: number; si: number | null } | null>(null);
+  const [swapFor, setSwapFor] = useState<number | null>(null);
+  const rt = a && a.restTimer;
+  const restW = useMemo(() => {
+    if (!a || !rt) return null;
+    try { return coach.current!.restFor(app.state, a, unitNow, rt.e, rt.s); } catch { return null; }
+  }, [app.state, a, rt, unitNow]);
+  const onAlerted = useCallback(() => { app.restAlerted(); }, [app]);
   if (!a) return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 40 }}>
       <Card><Text style={T.body}>No workout in progress.</Text><Button title="Back" onPress={() => router.back()} /></Card>
     </View>);
-  const unit = unitsOf(app.state);
-  const doneCount = a.entries.reduce((t, e) => t + e.sets.filter((s) => s.done).length, 0);
-  /* the rest shown is for the set ticked most recently, wherever it is */
-  let lastTick: { ei: number; at: number } | null = null;
-  a.entries.forEach((e, ei) => e.sets.forEach((s) => { if (s.done && s.at && (!lastTick || s.at >= lastTick.at)) lastTick = { ei, at: s.at }; }));
-  const restFor = lastTick && views[(lastTick as { ei: number }).ei]?.rest ? lastTick as { ei: number; at: number } : null;
+  const unit = unitNow;
+  const rpeOn = rpeTracked(app.state);
+  const doneCount = a.entries.reduce((t, e, ei) => t + e.sets.filter((_, si) => setIsDone(a.entries[ei], si)).length, 0);
+  const groups = supersetGroups(a);
+  const groupAt = (i: number): SupersetGroup | undefined => groups.find((g) => g.a === i);
+  const inGroup = (i: number) => groups.some((g) => g.b === i);
+  const nextOf = (e: ActiveEntry) => e.sets.findIndex((_, si) => !setIsDone(e, si));
+  const rowHandlers = (ei: number) => ({
+    onSet: (si: number, patch: Record<string, unknown>) => app.setSet(ei, si, patch as any),
+    onSide: (si: number, sd: "L" | "R", patch: Record<string, unknown>) => app.logSide(ei, si, sd, patch as any),
+    onTickPair: async (si: number) => say(await app.tickPair(ei, si)),
+    onSwapSides: async (si: number) => { await app.swapSides(ei, si); say(`Set ${si + 1}: left and right swapped`); },
+  });
+  const head = (ei: number, tag?: string) => <Head e={a.entries[ei]} ei={ei} v={views[ei]} tag={tag} onTickWarm={(wi) => app.tickWarm(ei, wi)}
+    onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} />;
+  const order = sessionOrder(a);
+  const lastOfSession = (ei: number, si: number) => { const o = order[order.length - 1]; return !!o && o.ei === ei && o.si === si; };
+  const cards = a.entries.map((e, ei) => {
+    if (inGroup(ei)) return null;
+    const g = groupAt(ei);
+    if (!g) return (
+      <Card key={ei}>
+        {head(ei)}
+        <Rows e={e} ei={ei} sis={e.sets.map((_, si) => si)} v={views[ei]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(e)} {...rowHandlers(ei)} />
+      </Card>);
+    /* THE SUPERSET AS ONE CARD OF ROUNDS (index.html supersetGroupHTML) */
+    const legs = [g.a, g.b];
+    return (
+      <Card key={ei}>
+        <View testID={`superset-${g.a}`}>
+          <Text style={[T.label, { marginBottom: 10 }]} accessibilityRole="header">Superset {g.letter} · alternate, then rest</Text>
+          {legs.map((li, k) => <View key={li} style={{ marginBottom: 6 }}>{head(li, `${g.letter}${k + 1}`)}</View>)}
+          {Array.from({ length: g.rounds }, (_, r) => {
+            const closer = legs.filter((li) => a.entries[li].sets[r]).slice(-1)[0];
+            const last = closer != null && lastOfSession(closer, r);
+            return (
+              <View key={r} testID={`round-${g.a}-${r}`} style={{ borderTopWidth: 1, borderColor: C.line, paddingTop: 10, marginTop: 4 }}>
+                <Text style={[T.label, { marginBottom: 6 }]} accessibilityRole="header">Round {r + 1} of {g.rounds}</Text>
+                {legs.map((li, k) => {
+                  const en = a.entries[li];
+                  if (!en.sets[r]) return <Text key={li} style={[T.small, { marginBottom: 8 }]}>{g.letter}{k + 1} {en.name}: no set this round</Text>;
+                  return <View key={li}>
+                    <Text style={[T.small, { marginBottom: 4 }]}>{g.letter}{k + 1} {en.name}</Text>
+                    <Rows e={en} ei={li} sis={[r]} v={views[li]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(en)} {...rowHandlers(li)} />
+                  </View>;
+                })}
+                <Text testID={`roundrest-${g.a}-${r}`} style={[T.small, { marginBottom: 8 }]}>{last ? "Last round of the session, no rest needed" : "Rest after this round"}</Text>
+              </View>);
+          })}
+        </View>
+      </Card>);
+  });
+  const noteE = noteFor ? a.entries[noteFor.ei] : null;
+  const swapE = swapFor != null ? a.entries[swapFor] : null;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
         <WorkoutHero startedAt={a.startedAt} day={dayName(app.state as any, a.workoutId).toLowerCase()} done={doneCount} />
-        {a.entries.map((e, ei) => (
-          <Card key={ei}>
-            <Label header={false}>{[e.plan.reps && e.plan.reps + " reps", e.plan.rpe && "RPE " + e.plan.rpe].filter(Boolean).join(" · ")}</Label>
-            <Text style={[T.h2, { marginBottom: 8 }]} accessibilityRole="header">{e.name}</Text>
-            {views[ei] ? <Tip runs={views[ei].tip} /> : null}
-            {views[ei] ? <Warm v={views[ei]} ei={ei} done={e.warmDone || []} name={e.name} onTick={(wi) => app.tickWarm(ei, wi)} /> : null}
-            {!large ? (
-              /* the column captions of the row below; each input already has its full name */
-              <View style={{ flexDirection: "row", gap: SET_GAP, marginBottom: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Text style={[T.label, { width: SET_INDEX_W }]}>#</Text>
-                <Text style={[T.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>{unit}</Text>
-                <Text style={[T.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>reps</Text>
-                <Text style={[T.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>rpe</Text>
-                <View style={{ width: SET_TICK }} />
-              </View>) : null}
-            {e.sets.map((s, si) => (
-              <SetRow key={si} e={e} ei={ei} s={s} si={si} unit={unit} hint={setRepsHint(e, si)} pr={views[ei]?.prs[si] || undefined}
-                onSet={(patch) => app.setSet(ei, si, patch as any)} />
-            ))}
-          </Card>
-        ))}
+        {cards}
         <View style={{ paddingHorizontal: 16 }}>
           <Button testID="finish" title="Finish workout" onPress={async () => {
             const id = await app.finish();
@@ -226,7 +350,30 @@ export default function Workout() {
             { text: "Keep it", style: "cancel" }, { text: "Discard", style: "destructive", onPress: async () => { await app.discard(); router.back(); } }])} />
         </View>
       </ScrollView>
-      {restFor ? <View style={{ paddingBottom: insets.bottom }}><RestBar since={restFor.at} w={views[restFor.ei].rest!} name={a.entries[restFor.ei].name} /></View> : null}
+      {notice ? <View testID="notice" accessibilityLiveRegion="polite" style={{ backgroundColor: C.card2, paddingHorizontal: 20, paddingVertical: 10 }}>
+        <Text style={T.body}>{notice.text}</Text></View> : null}
+      {rt && a.entries[rt.e] ? <View style={{ paddingBottom: insets.bottom, backgroundColor: C.card }}>
+        <RestBar since={rt.start} w={restW || { lo: 90, hi: 90, why: "", band: "" }} name={a.entries[rt.e].name} />
+        <RestControls start={rt.start} target={rt.target} lo={restW ? restW.lo : null} alerted={rt.alerted} name={a.entries[rt.e].name}
+          mode={restAlertMode(app.state)} onStop={() => app.stopRest()} onAlerted={onAlerted}
+          onAdjust={(d, now) => { app.adjustRest(d, now); say(d > 0 ? "Thirty seconds more" : "Thirty seconds less"); }} />
+      </View> : null}
+      {noteE && noteFor ? <NoteSheet name={noteE.name} sets={noteE.sets.length} exNote={noteE.unote} setNotes={noteE.sets.map((s) => s.unote)} start={noteFor.si}
+        onClose={() => setNoteFor(null)} onSave={async (si, text) => {
+          await app.noteOn(noteFor.ei, si, text);
+          say(text.trim() ? (si == null ? `Noted on ${noteE.name}` : `Noted on set ${si + 1}`) : "Note removed");
+        }} /> : null}
+      {swapE && swapFor != null ? (() => {
+        const ch = swapChoices(app.state, swapE);
+        return <SwapSheet name={swapE.name} planName={(swapE.frozen && (swapE.frozen.swapFrom as string)) || swapE.name}
+          filled={swapE.sets.filter(setTouched).length} back={ch.back} mine={ch.mine} onClose={() => setSwapFor(null)}
+          onPick={async (to: string, why: SwapWhy, isBack: boolean) => {
+            const ei = swapFor;
+            setSwapFor(null);
+            const r = await app.swapExercise(ei, to, null, why);
+            say(r.ok ? (isBack ? "Back to " + to : "Switched to " + to) : r.said);
+          }} />;
+      })() : null}
     </KeyboardAvoidingView>
   );
 }
