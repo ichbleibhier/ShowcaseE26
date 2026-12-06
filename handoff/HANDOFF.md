@@ -29,6 +29,12 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
   L7 `session_01XoKAneMFydxMVJyBaiy7gC` (Sonnet, claude/native-privacy),
   L9 `session_01XoKAnde8xhbB2cjN473Eqp` (Sonnet, claude/native-previews).
   Lead session: `session_01XoKAndXmDx8r6hwurnuGDD`.
+* Codex accessibility audit (branch `codex/a11y-audit`) MERGED: `docs/native/A11Y-AUDIT.md`
+  (25 findings: 2 blockers — workout set rows overflow on a 320-pt screen; Record Book band/date
+  rows at large text — 20 should fix, 3 nice to have; static review, device checks marked). Its
+  handoff note was `handoff/lanes/L9.md` on its branch; renamed on merge to
+  `handoff/lanes/A11Y-AUDIT-codex.md` because L9 is the previews lane. It is L4's task list:
+  L4a (now) and L4b (after L5+L6), see PARALLEL.md.
 
 ## >>> LATEST (6 Dec 2026, ~19:30 UTC) — READ THIS FIRST, then the START HERE section below <<<
 The previous lead ran out of usage mid-task. State of `claude/native-mobile` at this commit:

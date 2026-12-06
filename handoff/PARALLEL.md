@@ -41,9 +41,15 @@ While wave 2 runs, the lead (L0) owns only: `handoff/*`, `tests/run.js`, `START_
 | L7 Apple privacy manifest | Claude session (Sonnet) | `claude/native-privacy` | `mobile/app.json` (the `ios.privacyManifests` block and nothing else), `store/privacy-manifest-notes.md`, `store/app-privacy-answers.md`, `store/README.md`, new `mobile/__tests__/privacy*.test.ts` |
 | L9 browser previews for the review center (finished, records, cycle strip, report a problem) | Claude session (Sonnet) | `claude/native-previews` | `review/*` (new entry R20 in `review/data/reviews.js` and its images), `tools/native/preview.mjs` |
 
-Wave 3 (start only after L5 and L6 are merged, because they touch every screen):
-* L4 accessibility pass (VoiceOver labels, larger text, contrast), Sonnet, `claude/native-a11y`.
-* L8 design pass (N5), Sonnet, `claude/native-design`, after L4.
+### L4 accessibility: the task list is `docs/native/A11Y-AUDIT.md` (Codex audit, 25 findings,
+merged 6 Dec). Split in two so part of it runs now without touching L5/L6 files:
+
+| Lane | Who | Branch | Owns these files |
+|---|---|---|---|
+| L4a accessibility: shared UI + screens no other lane owns | Claude session (Sonnet) | `claude/native-a11y` | `mobile/src/ui/kit.tsx`, `mobile/src/ui/Hero.tsx`, `mobile/src/ui/glass/GlassHero.tsx`, `mobile/src/ui/glass/GlassCanvas.tsx`, `mobile/src/app/welcome.tsx`, `mobile/src/app/(tabs)/index.tsx`, `mobile/src/app/(tabs)/plan.tsx`, `mobile/src/app/(tabs)/history.tsx`, `mobile/src/app/(tabs)/_layout.tsx`, `mobile/src/ui/today/*`, `mobile/src/ui/records/*`, new `mobile/src/ui/a11y.ts`, new `mobile/__tests__/a11y*.test.tsx` |
+| L4b accessibility: Workout (incl. the set-row BLOCKER), Finished, Settings, Report a problem | Claude session (Sonnet) | `claude/native-a11y-2` | starts only after L5 and L6 are merged; owns `workout.tsx`, `finished.tsx`, `(tabs)/settings.tsx`, `ui/settings/*` then, uses `ui/a11y.ts` from L4a |
+
+Then L8 design pass (N5), Sonnet, `claude/native-design`, after L4a and L4b.
 
 ## Shared code
 Records, cycle and units maths already exist in the generated engine (see HANDOFF,
