@@ -12,7 +12,7 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
-## >>> NEWEST — LEAD STATUS (6 Dec 2026, 18:45 UTC, lead session `session_01XoKAndXmDx8r6hwurnuGDD`) <<<
+## >>> NEWEST — LEAD STATUS (6 Dec 2026, 18:52 UTC, lead session `session_01XoKAndXmDx8r6hwurnuGDD`) <<<
 Read this first, then "LATEST (~19:30 UTC)" below (an older section; its clock label is off by an
 hour), then START HERE, section 0 (the owner's rules: absolute), handoff/PARALLEL.md (the single
 plan: every lane, model, branch and the files it owns) and mobile/AGENTS.md.
@@ -31,50 +31,56 @@ the owner's yes. Update this section after every merge / lane start or finish, a
 acorn), `cd mobile && npm ci` (jest). Without them those specs fail for the container, not the code.
 
 **Merged on `claude/native-mobile` since the previous lead:**
-* `AppState.replaceState(fn)` (lead): whole-state rewrite, saved and synced; test
-  `mobile/__tests__/replacestate.test.tsx`. Lets L6 switch units without editing AppState.
-* Codex accessibility audit (`codex/a11y-audit`, ad9c91d): `docs/native/A11Y-AUDIT.md`, 25
-  findings (2 blockers: workout set rows overflow on a 320-pt screen; Record Book rows at large
-  text; 20 should fix; 3 nice to have; code reading only, "check on device" items marked). Its
-  note was `handoff/lanes/L9.md` on its branch, renamed on merge to
-  `handoff/lanes/A11Y-AUDIT-codex.md` (L9 is the previews lane). It is L4's task list.
+* `AppState.replaceState(fn)` (lead) + `mobile/__tests__/replacestate.test.tsx`.
+* Codex audits/specs (docs only): `docs/native/A11Y-AUDIT.md` (L4's task list; its note renamed to
+  `handoff/lanes/A11Y-AUDIT-codex.md`), `docs/native/FEATURE-GAPS.md` (L10, master backlog),
+  `docs/native/ENGINE-API.md` (K1, the spec for E0; transitive deps marked UNSURE).
+* L7 privacy manifest (`ios.privacyManifests` in app.json, reason codes from the deps' own
+  PrivacyInfo files; `npx expo config --type introspect` shows it; no iOS build yet).
+* L9 review entry R20 (7 BROWSER PREVIEW shots) + preview.mjs shots. R20's text describes the
+  grade card before L5 and the units line before L6: re-shoot after L5 lands.
+* L6 kg/lb switch with backup + 30-day undo (`lib/unitswitch.ts`, `lib/unitbackup.ts` (+`.web`
+  twin), `ui/settings/UnitSwitch.tsx`); parity spec `tests/specs/unitswitchparity.mjs` (now in
+  REQUIRED). Refuses while a workout is in progress (the phone keeps it outside the state).
+  The backup is wiped on sign-out by wipeLocal (same SQLite db).
+* L4a accessibility part 1 (`ui/a11y.ts` helpers; kit Label = heading by default, Row = one
+  element; Welcome/Today/Plan/History/Records/CycleStrip/tabs; Records blocker fixed in code).
+  It also added eslint + eslint-config-expo as devDependencies and `mobile/eslint.config.js` (outside
+  its files; accepted: dev tooling for `npx expo lint`, lockfile diff only ADDS packages, no
+  version changed). On-device check list in `handoff/lanes/L4a.md`.
+* Lead: History says "1 set" not "1 sets" (`mobile/__tests__/historywords.test.tsx`, fails on the
+  old code).
+Merge commits are local until the full suite passes on the merged tree (then pushed).
 
-**Verified (real numbers):** mobile jest 140/140 pass, `npx tsc --noEmit` clean (after replaceState).
-One cold first jest run showed 1 failure while the full suite started beside it; 5 reruns in a row
-passed 139-140/139-140, so treated as load flake (test name not captured).
-Full suite `node tests/run.js` on the merged tree: RUNNING since 18:28 UTC in the lead's container
-(slow: ~125 of 364 specs by 18:45). So far only `actionpref` failed, because the clone was shallow
-(fixed by unshallowing; rerun pending). NOT yet passed in full.
+**Verified (real numbers):** mobile jest 173/173 pass, tsc clean, on the merged tree (6a2255f).
+Full suite on the PRE-merge tree reached 324 of 364 with one failure, actionpref (shallow clone,
+not code), then was stopped because the tree moved on. Full suite on the merged tree: RUNNING
+since 18:48 UTC (log in the lead container). NOT yet passed in full.
 
-**Running now (Claude cloud sessions, started by this lead):**
+**Known bug, assigned:** creating an account on the phone never shows the "write these down"
+panel (ID + recovery key): adoptCredential sets mode "ready" and _layout's guard removes the
+welcome route first. Found by L4a, confirmed by the lead; sent to L5 (holds AppState/_layout).
+
+**Running now (Claude cloud sessions):**
 | Lane | Session | Model | Branch | Doing |
 |---|---|---|---|---|
-| L5 rest of finish: askConfirm sheet, end-of-cycle review screen, celebration, plan fields at Start (+parity spec) | `session_01XoKAngaZyZxrwoBdGFqyih` | Opus | `claude/native-finish2` | engine/index.html-side work, so Opus; it holds AppState, lib/workout, lib/coach, _layout, packages, extract-engine for this lane (granted before the owner's "lead owns shared files" rule; the lead reviews those diffs line by line) |
-| L6 kg/lb switching with backup + 30-day undo (+ unitswitchparity spec) | `session_01XoKAngoGDfndR7T1qnvW33` | Opus | `claude/native-units` | rewrites the whole stored state, so Opus; creates new lib/unitswitch.ts + lib/unitbackup.ts |
-| L7 Apple privacy manifest in app.json | `session_01XoKAneMFydxMVJyBaiy7gC` | Sonnet | `claude/native-privacy` | |
-| L9 review-center previews, entry R20 (BROWSER PREVIEW) | `session_01XoKAnde8xhbB2cjN473Eqp` | Sonnet | `claude/native-previews` | |
-| L4a accessibility, part 1 (shared UI, Welcome, Today, Plan, History, Records incl. 1 blocker) | `session_01XoKAneFnL1tNQUVRbvyKVt` | Sonnet | `claude/native-a11y` | |
-That is 5 at once (one over the owner's 2-4; all were already started when the rule arrived; no new
-lane starts until at most 3 remain). Each writes `handoff/lanes/L<n>.md` when done.
+| L5 rest of finish (askConfirm sheet, cycle review, celebration, plan fields at Start) + the account-creation bug | `session_01XoKAngaZyZxrwoBdGFqyih` | Opus | `claude/native-finish2` | holds AppState, lib/workout, lib/coach, _layout, packages, extract-engine, index.html (refactor only) |
+| L11 Research screens (feed, search, detail, saved/read, offline cache) | `session_01XoKAnfnVoWnVXCsqyyADmd` | Sonnet | `claude/native-research` | new files only; lead wires the tab |
+| L12 History session detail + filter component | `session_01XoKAndPd5X66VFbTZwkAAf` | Sonnet | `claude/native-history` | new files only; lead links it from history.tsx |
+Finished and merged (sessions may still be appending their own full-suite result to their notes;
+archive them after): L6 `session_01XoKAngoGDfndR7T1qnvW33`, L7 `session_01XoKAneMFydxMVJyBaiy7gC`,
+L9 `session_01XoKAnde8xhbB2cjN473Eqp`, L4a `session_01XoKAneFnL1tNQUVRbvyKVt`.
 
-**Codex:** L10 feature-gap inventory MERGED (e179fd5): `docs/native/FEATURE-GAPS.md` is the master
-backlog (lanes A-K + E0); PARALLEL.md "Wave 3 plan" maps it to our lane ids and start order.
-Codex job now: K1 engine API spec, branch `codex/engine-api`, new `docs/native/ENGINE-API.md` only
-(prompt given to the owner ~18:55 UTC; the text is in this file's git history and below in PARALLEL's
-Codex queue). It feeds E0, which the lead (Opus) does after L5 merges.
+**Codex:** idle. K1 (`codex/engine-api`) merged. Next Codex job (one at a time):
+`docs/native/DEVICE-CHECKS.md`, one iPhone check list from the audit + lane notes (after L5).
 
 **Next, in order:**
-1. When the full suite finishes: rerun its failures by name (`node tests/run.js actionpref ...`);
-   fix anything real; record numbers here.
-2. Check-in (scheduled 19:33 UTC): merge finished lanes per section 2 (only their files; no edited
-   assertions; diff against index.html), add L5/L6's new specs to REQUIRED in tests/run.js, jest +
-   full suite, push, do their follow-ups (L6: wipe the unit backup on sign-out, in AppState).
-3. After L5 and L6 merge: start L4b (Sonnet, `claude/native-a11y-2`: Workout incl. the set-row
-   blocker, Finished, Settings, Report a problem; reuses ui/a11y.ts from L4a).
-4. As lanes finish (keep 2-4 running): start L11 Research, then L12 History detail (new files
-   only), per PARALLEL.md "Wave 3 plan".
-5. After L5 merges: lead does E0 (engine extraction + parity specs), using Codex's ENGINE-API.md.
-6. Then B/C/E (Sonnet), A (Opus), H (Sonnet), G (Opus) as their files free up; L8 design last.
+1. Full suite on the merged tree passes (rerun failures by name; redesign5 alone) -> push.
+2. Check-in 19:33 UTC: L5/L11/L12. Merge per section 2; wire L11's tab and L12's link/filter
+   (lead files: (tabs)/_layout.tsx, history.tsx is free now).
+3. After L5 merges: start L4b (Sonnet; workout/finished/settings/ui/settings; reuse ui/a11y.ts);
+   re-shoot R20 (Sonnet, small); lead does E0 from docs/native/ENGINE-API.md (Opus).
+4. Then B/C/E (Sonnet), A (Opus), H (Sonnet), G (Opus) per PARALLEL "Wave 3 plan"; L8 design last.
 
 **Waiting on the owner:** trying the app on the iPhone (launcher option 2 to update, 6 to sign in to
 Expo, then 1); reviews R16-R19 (R20 coming from L9); the earlier list in START HERE section 4
