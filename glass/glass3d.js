@@ -180,6 +180,11 @@ void main(){
     vec3 g;
     if(uO>.5){
       // clear_shade(d, n1, tint, 1, back_reflection(...)), A-bubble: sheen .15, rim .85 ^3, film 2.2, body film .1, crescent .7
+      /* the box: its faces are flat, so the film's colour (set by the angle alone) would wash a
+         whole face purple or olive. On the box the film lives where the glass curves, its
+         rounded edges and corners, and the faces stay clear and smoky like the X's arms. */
+      float ed=1.;
+      if(TY==3){ vec3 v=max(abs(p)-.46,0.); ed=.12+.88*smoothstep(0.,.1,v.x+v.y+v.z-max(v.x,max(v.y,v.z))); }
       vec3 d=fl(rd*M), n1=fl(n*M), tint=vec3(.94,.97,1.);
       float ci=clamp(-dot(d,n1),0.,1.), fo=.04+.96*pow(1.-ci,5.);
       vec3 R=d+2.*ci*n1, T=refract(d,n1,1./1.45);
@@ -188,12 +193,12 @@ void main(){
       vec3 c=envO(R)*fo*3.4*(.85+.15*fm)+cau*(1.-fo)*tint*.55;
       float rl=pow(1.-ci,3.)*(.5+1.2*lobeO(R,vec3(-.5,-.68,.53),.5))*.85;
       float lam=clamp(dot(n1,normalize(vec3(-.45,-.65,.62))),0.,1.);
-      c+=.15*(.2*lobeO(R,vec3(-.45,-.6,.65),.38)+.07*lam)*tint+rl*(.75+.25*fm)+pow(1.-ci,3.)*fm*.3*2.2+fm*.1*pow(1.-ci,1.3);
+      c+=.15*(.2*lobeO(R,vec3(-.45,-.6,.65),.38)+.07*lam)*tint+rl*(.75+.25*mix(vec3(1.),fm,ed))+ed*(pow(1.-ci,3.)*fm*.3*2.2+fm*.1*pow(1.-ci,1.3));
       vec3 hv=normalize(normalize(vec3(-.5,-.7,.5))-d);
       c+=vec3(pow(clamp(dot(n1,hv),0.,1.),500.)*2.2);
       vec3 di=fl(ri*M), n2=fl(ne*M);                          // the inside of the back wall (ne points in)
       float c2=clamp(-dot(di,n2),0.,1.);
-      c+=envO(di+2.*c2*n2)*(.04+.96*pow(1.-c2,5.))*3.6;
+      c+=(TY==3?.45:1.)*envO(di+2.*c2*n2)*(.04+.96*pow(1.-c2,5.))*3.6;   // the box's flat back wall mirrors the studio whole: kept faint
       c=1.-exp(-c*1.1);                                        // the filmic roll-off
       float bx=((1.-ci)-.62)/.13, band=exp(-bx*bx);            // the darker band inside the rim
       // render_clear_hero(): what is seen through it, thinly tinted, under the reflections

@@ -295,6 +295,7 @@ window.E26_REVIEWS = [
     {label:"History", src:"shots/R19-history.webp", caption:"BROWSER PREVIEW. The count is the hero; the ring crosses only the corner of the 4, as on the web"},
     {label:"Workout", src:"shots/R19-workout.webp", caption:"BROWSER PREVIEW. The clock counts up every second; the ring sits low and right"},
     {label:"History, after a drag", src:"shots/R19-history-dragged.webp", caption:"BROWSER PREVIEW. The same ring after a short drag across it"},
+    {label:"The box, fixed", src:"shots/R19-box-fix.webp", caption:"BROWSER PREVIEW, not an iPhone screenshot. Left: before, each flat face washed purple or olive. Right: now, faces clear and smoky, the rainbow film only on the rounded edges"},
     {label:"Shading: original against live", src:"shots/R19-shading.webp", caption:"Left: the original renderer (the one that drew the X). Middle: the live glass before. Right: the live glass now. Same shape, size, tilt and word in each row"},
     {label:"Web against phone shader", src:"shots/R19-web-vs-phone.webp", caption:"Left: the web app's glass (WebGL). Right: the phone's shader (Skia). Test image, not a screen"}
   ],
