@@ -175,5 +175,23 @@ window.E26_REVIEWS = [
     {label:"You", href:"../design/directions/ac.html?s=settings"}
   ],
   recommendation:"Approve, and I'll build it into the app one screen at a time, starting with Today. Each screen keeps every calculation and all your data. Each one comes back here as a before/after before the next starts, and the old screen stays one switch away until you approve the new one. The move to three tabs is the biggest change; if you'd rather keep five tabs, say so in the box below."
+},
+{
+  id:"R12", num:"12", area:"Whole app", kind:"visual", beginner:"low",
+  title:"The glass shapes, brought up to the original X",
+  what:"Your note on review 11: <b>'the shapes have to be very high quality and satisfying looking like the original X in the Today tab, also bring back the original X in the Today tab'</b>.<br>• <b>Today has the original X back</b> (and the rest day its original art), on every phone.<br>• <b>The other tabs keep live glass</b> you can drag and spin, but the lighting is redone to look like the X's studio: grey studio walls, a big window light with glazing bars reflected in the glass, a broad white band along the top, a wider rainbow split at the edges and a stronger rainbow rim.",
+  problem:"The first picture shows Today with the original X and the five other screens with the new glass. The second shows the glass before (left) and after (right) on Body and Plan.<br><br>Honest limits: the X is a pre-rendered film made with a full ray tracer, so a live shape that turns in your hand will never match it pixel for pixel. These pictures come from a software renderer, not a phone.",
+  shots:[
+    {label:"All tabs", src:"shots/R12-tabs.webp", caption:"Today (original X), Body, History · Plan, Research, Settings (new live glass)", wide:true},
+    {label:"Before / after", src:"shots/R12-before-after.webp", caption:"Live glass before (left) and after (right)", wide:true}
+  ],
+  links:[{label:"Shape lab: drag the shapes yourself", href:"../design/shapes/index.html"}],
+  options:[
+    {key:"A", title:"Good: keep live glass on the other tabs", desc:"The original X on Today, live shapes with the new lighting everywhere else.", pros:["Shapes you can play with", "Each tab has its own object"], cons:["Still not quite the X's film quality"]},
+    {key:"B", title:"Use pre-rendered film for every tab, like the X", desc:"Each tab gets a pre-rendered clip made the same way as the X. Highest quality, but the shapes stop reacting to your finger.", pros:["Same quality as the X everywhere"], cons:["No drag or spin", "New renders needed, and bigger downloads"]},
+    {key:"C", title:"Keep tuning the live glass", desc:"Say in the box what still looks wrong (shape, colour, shine, size).", pros:[], cons:[]}
+  ],
+  recommend:"A",
+  recommendation:"<b>A</b>, if the second picture now looks good enough to you. The live shapes are the part people play with. If only film quality will do, B is the honest way to get it."
 }
 ];

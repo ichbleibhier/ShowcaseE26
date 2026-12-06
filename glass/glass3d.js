@@ -68,8 +68,13 @@ vec3 nrm(vec3 p){vec2 e=vec2(.0012,0.);return normalize(vec3(shape(p+e.xyy)-shap
 float rect(vec3 d,vec3 c,vec3 u,vec3 v,vec2 s,float soft){vec3 n=normalize(c);float k=dot(d,n);if(k<=0.)return 0.;vec3 q=d/k-n;
   vec2 uv=vec2(dot(q,u),dot(q,v));vec2 a=abs(uv)-s;return (1.-smoothstep(0.,soft,max(a.x,a.y)))*k;}
 vec3 env(vec3 d){
-  vec3 c=mix(vec3(.02),vec3(.16,.16,.18),smoothstep(-.2,1.,d.y));                                   // a soft sky
-  c+=vec3(1.)*rect(d,vec3(-.55,.75,.6),vec3(.8,.6,0.),vec3(0.,0.,1.),vec2(.42,.6),.18)*2.6;        // big key, top-left
+  vec3 c=mix(vec3(.05),vec3(.30,.30,.32),smoothstep(-.35,1.,d.y));                                  // a grey studio, as in the X's render
+  c+=vec3(.5)*smoothstep(.1,0.,abs(d.y-.05))*smoothstep(-.2,.6,-d.z);                                // a horizon line behind
+  float key=rect(d,vec3(-.5,.7,.7),vec3(.8,.6,0.),vec3(0.,0.,1.),vec2(.55,.7),.12);                  // big key: a window, top-left
+  { vec3 n=normalize(vec3(-.5,.7,.7)); float k=max(dot(d,n),1e-3); vec3 q=d/k-n;
+    vec2 g=abs(fract(vec2(dot(q,vec3(.8,.6,0.)),q.z)*2.2)-.5);                                       // its glazing bars
+    key*=1.-.75*(1.-smoothstep(.0,.04,min(g.x,g.y))); }
+  c+=vec3(1.)*key*3.2;
   c+=vec3(.95,.97,1.)*rect(d,vec3(-.95,.05,.3),vec3(0.,1.,0.),vec3(0.,0.,1.),vec2(1.2,.06),.05)*2.; // tall strip, left
   c+=vec3(.92,.96,1.)*rect(d,vec3(.95,.1,.35),vec3(0.,1.,0.),vec3(0.,0.,1.),vec2(1.2,.05),.05)*1.7; // tall strip, right
   c+=vec3(1.,.93,.85)*rect(d,vec3(-.2,-.25,1.),vec3(1.,0.,0.),vec3(0.,1.,0.),vec2(.25,.05),.05)*1.;  // small front bar
@@ -98,8 +103,8 @@ void main(){
     vec3 p=ro+rd*(hit?t:mt), n=nrm(p);
     vec3 MT=vec3(0.); // world-space versions for the background offset
     float cosi=clamp(dot(-rd,n),0.,1.);
-    float fr=.04+.96*pow(1.-cosi,5.);
-    vec3 rfl=env(reflect(rd,n)*M);            // reflections in world (studio) space
+    float fr=.07+.93*pow(1.-cosi,4.);
+    vec3 rfl=env(reflect(rd,n)*M)*1.35;            // reflections in world (studio) space
     // into the glass, through it, out again
     vec3 ri=refract(rd,n,1./1.5);
     vec3 q=p-n*.004; float th=0.;
@@ -108,21 +113,22 @@ void main(){
     vec3 trans=vec3(0.);
     // dispersion: each colour leaves at its own angle
     for(int ch=0;ch<3;ch++){
-      float ior=1.5-.035+.035*float(ch);     // red bends least, blue most
+      float ior=1.5-.07+.07*float(ch);     // red bends least, blue most
       vec3 ro2=refract(ri,ne,ior);
       vec3 b;
       if(dot(ro2,ro2)<.01){ b=env(reflect(ri,ne)*M)*.85; }   // trapped inside: only the studio, never a far-off scrap of page
       else{
         vec3 w=ro2*M; // to world
         vec2 off=clamp(w.xy*vec2(1.,-1.)*S*(.5+th*.45),-S*.8,S*.8);
-        b=bg(frag+off)*.92+env(w)*.55;
+        b=bg(frag+off)*.92+env(w)*.8;
       }
       trans[ch]=b[ch];
     }
     trans*=mix(vec3(1.),vec3(.86,.92,1.),clamp(th*.6,0.,1.));   // a cool tint where it's thick
     vec3 g=mix(trans,rfl,fr);
-    g+=film(fr*1.6+p.y*.25+uT*.03)*pow(1.-cosi,2.5)*.55;          // the rainbow rim
+    g+=film(fr*1.6+p.y*.25+uT*.03)*pow(1.-cosi,2.)*.8;          // the rainbow rim
     g+=vec3(1.)*pow(max(dot(reflect(rd,n)*M,normalize(vec3(-.4,.7,.6))),0.),120.)*1.6; // hot spot
+    g+=vec3(.9,.93,1.)*smoothstep(.55,.95,dot(reflect(rd,n)*M,normalize(vec3(-.3,.9,.3))))*.35; // broad top band
     col=mix(col,g,a); al=max(al,a);
   }
   gl_FragColor=vec4(col,al);   // premultiplied: in transparent mode col already carries a
