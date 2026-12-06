@@ -41,9 +41,48 @@ While wave 2 runs, the lead (L0) owns only: `handoff/*`, `tests/run.js`, `START_
 | L7 Apple privacy manifest | Claude session (Sonnet) | `claude/native-privacy` | `mobile/app.json` (the `ios.privacyManifests` block and nothing else), `store/privacy-manifest-notes.md`, `store/app-privacy-answers.md`, `store/README.md`, new `mobile/__tests__/privacy*.test.ts` |
 | L9 browser previews for the review center (finished, records, cycle strip, report a problem) | Claude session (Sonnet) | `claude/native-previews` | `review/*` (new entry R20 in `review/data/reviews.js` and its images), `tools/native/preview.mjs` |
 
-Wave 3 (start only after L5 and L6 are merged, because they touch every screen):
-* L4 accessibility pass (VoiceOver labels, larger text, contrast), Sonnet, `claude/native-a11y`.
-* L8 design pass (N5), Sonnet, `claude/native-design`, after L4.
+### L4 accessibility: the task list is `docs/native/A11Y-AUDIT.md` (Codex audit, 25 findings,
+merged 6 Dec). Split in two so part of it runs now without touching L5/L6 files:
+
+| Lane | Who | Branch | Owns these files |
+|---|---|---|---|
+| L4a accessibility: shared UI + screens no other lane owns | Claude session (Sonnet) | `claude/native-a11y` | `mobile/src/ui/kit.tsx`, `mobile/src/ui/Hero.tsx`, `mobile/src/ui/glass/GlassHero.tsx`, `mobile/src/ui/glass/GlassCanvas.tsx`, `mobile/src/app/welcome.tsx`, `mobile/src/app/(tabs)/index.tsx`, `mobile/src/app/(tabs)/plan.tsx`, `mobile/src/app/(tabs)/history.tsx`, `mobile/src/app/(tabs)/_layout.tsx`, `mobile/src/ui/today/*`, `mobile/src/ui/records/*`, new `mobile/src/ui/a11y.ts`, new `mobile/__tests__/a11y*.test.tsx` |
+| L4b accessibility: Workout (incl. the set-row BLOCKER), Finished, Settings, Report a problem | Claude session (Sonnet) | `claude/native-a11y-2` | starts only after L5 and L6 are merged; owns `workout.tsx`, `finished.tsx`, `(tabs)/settings.tsx`, `ui/settings/*` then, uses `ui/a11y.ts` from L4a |
+
+Then L8 design pass (N5), Sonnet, `claude/native-design`, after L4a and L4b.
+
+### Codex (owner pastes the lead's prompt; one job at a time)
+| Lane | Branch | Owns | Status |
+|---|---|---|---|
+| L10 feature-gap inventory (web vs native) | `codex/feature-gaps` | new `docs/native/FEATURE-GAPS.md` (+ its lane note) only | DONE, merged e179fd5 |
+
+L10 DONE and merged (e179fd5): `docs/native/FEATURE-GAPS.md` groups the remaining web features
+into lanes A-K. That is the master backlog. Our lane ids for them, in start order:
+
+### Wave 3 plan (start each when running lanes drop to 3 or fewer; never two owners per file)
+| Order | Lane (gaps doc) | Who | Branch | Owns | Can start when |
+|---|---|---|---|---|---|
+| 1 | L11 = F Research: feed, topics, search, paper detail, saved/read, offline copy | Sonnet | `claude/native-research` | new `mobile/src/app/research*.tsx`, new `mobile/src/ui/research/**` (its Worker client lives here, NOT in lib/), new `mobile/__tests__/research*.test.tsx` | now-ish (new files only). Lead wires the tab after L4a frees `(tabs)/_layout.tsx` |
+| 2 | L12 = D History: session detail, filter/search | Sonnet | `claude/native-history` | new `mobile/src/app/session*.tsx`, new `mobile/src/ui/history/**`, new tests | new files only; lead adds the link in history.tsx after L4a merges |
+| 3 | L4b accessibility part 2 (see above) | Sonnet | `claude/native-a11y-2` | workout.tsx, finished.tsx, settings.tsx, ui/settings/* | after L5 + L6 merge |
+| 4 | E0 shared engine extraction (gaps doc "E0"): rest/check-in, session edit/side pairs/swaps, plan edit, Body analysis, share snapshot, each with a web-vs-engine parity spec | LEAD (Opus) | `claude/native-mobile` | index.html, extract-engine, packages/*, lib/*, state/* | after L5 merges (it holds those files). Codex K1 writes the API spec first (below) |
+| 5 | B Today: rest-day choice, check-ins, advice stack | Sonnet | `claude/native-today2` | `(tabs)/index.tsx`, `ui/today/**` | after E0 (rest rules) and L4a |
+| 5 | C Plan: split picker, exercise editor, plan quality/history | Sonnet | `claude/native-plan` | `(tabs)/plan.tsx`, new `ui/plan/**` | after E0 (plan edits) and L4a |
+| 5 | E Body tab | Sonnet | `claude/native-body` | new `app/body*.tsx`, new `ui/body/**` | after E0 (Body analysis) |
+| 6 | A Workout depth: side pairs, supersets, wave targets, swaps, notes, plates, rest alarm | Opus (session semantics) | `claude/native-workout2` | workout.tsx, new `ui/workout/**` (lib/workout.ts changes go through the lead) | after L5, L4b, E0 |
+| 6 | H Settings: gyms/equipment, training prefs, haptics/text prefs | Sonnet | `claude/native-settings2` | settings.tsx, ui/settings/**, new `app/data*.tsx` | after L6, L4b, E0 |
+| 7 | G first run: onboarding (Opus) | Opus | `claude/native-onboarding` | welcome.tsx, new `app/onboarding*.tsx`, new `ui/onboarding/**` | after E0 (buildPlan) and L4a |
+| later | I coach sharing, J reminders/push, AI/PDF import, profiles, JSON/CSV/gist data tools, move notice | — | — | — | need owner decisions (privacy, Worker changes/deploy, legacy sync); ask one at a time |
+
+### Codex queue (one at a time)
+1. K1 E0 engine API spec — `codex/engine-api`, new `docs/native/ENGINE-API.md` only. Prompt given to the owner 6 Dec ~18:55 UTC.
+2. Then: a single on-iPhone check list (`docs/native/DEVICE-CHECKS.md`) gathering every "check on device" item from the audit and lane notes, once L4a/L5 notes exist.
+
+### Shared files (owner's rule, 6 Dec evening)
+index.html, packages/core, the generator, mobile/src/state, mobile/src/lib and
+mobile/src/app/_layout.tsx belong to the lead. Exception already granted before the rule: L5 holds
+AppState.tsx, lib/workout.ts, lib/coach.ts, _layout.tsx, packages/*, extract-engine and index.html
+(refactor only) until it is merged; L6 creates two NEW files in lib/. New lanes get none of these.
 
 ## Shared code
 Records, cycle and units maths already exist in the generated engine (see HANDOFF,
@@ -62,3 +101,25 @@ period not set in code), write `[OWNER TO FILL: ...]`; never invent it. Include
 categories with the code location that justifies each answer. No code changes.
 Done when the five documents exist, each claim cites a file, and the README lists
 every `[OWNER TO FILL]` item.
+
+## K1 (Codex) brief, in full — engine API spec for E0
+You are lane K1 of a parallel effort on the ELEMENT 26 native iPhone app. Work on branch
+codex/engine-api, started from claude/native-mobile. 1. Read handoff/PARALLEL.md, handoff/HANDOFF.md
+section 0 (the owner's rules bind you) and its N3 section (how packages/core is generated from
+index.html by tools/native/extract-engine.mjs: roots, cuts, host callbacks), docs/native/FEATURE-GAPS.md
+(section "E0") and mobile/AGENTS.md. 2. Task: write docs/native/ENGINE-API.md, a spec for extracting
+the next web rules into the generated engine. For each feature family in FEATURE-GAPS "E0" and
+lanes A-E (rest days and check-ins: takeRestDay, releaseRestDay, restOwedNow, scheduledRestToday,
+sleepWindow, energyDue; session editing, side pairs, swaps, supersets: openSessionEditor,
+applyPairsPlan, pairSidesOf, applySwap, supersetPair, supersetRounds, planEntry, setPrescription;
+plan editing: buildPlan, buildCustomSplit, switchSplit, setSplitLayout, planOrderFix, planRevert;
+Body: bodyAnalysis, computeBodyAnalysis, landmarkCalibration; share snapshot: shareSnapshot), list:
+the pure core function(s) to root (file line in index.html), what each reads and writes in the
+state S, every global, DOM, localStorage, Date.now, fetch or UI call it reaches (with line numbers),
+which of those are already cut in extract-engine.mjs and which need a new cut or host callback
+(propose its name, signature and safe default), whether a UI function must first be split into a
+pure part (name the split, as settleSession was split out of finishWorkout), and the inputs and
+outputs a parity spec should compare. Mark anything you are unsure of as UNSURE with the reason.
+Order the families by how many native lanes they unblock. 3. Change no code, no tests, no existing
+file. Only add docs/native/ENGINE-API.md and handoff/lanes/K1.md (what you read, limits). 4. No
+deploys, no paid services, no real user data. Commit and push only to codex/engine-api.
