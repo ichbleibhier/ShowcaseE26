@@ -1,6 +1,6 @@
 # Element 26 — handover prompt (for Codex or any other AI developer)
 
-_Last updated: 6 Dec 2026. This file is kept up to date as work goes on; read it from the top
+_Last updated: 6 Dec 2026 (afternoon, after the owner's review). This file is kept up to date as work goes on; read it from the top
 of the `claude/magical-clarke-exdk0l` branch, not from an old copy._
 
 Paste everything below the line into the new tool as its first message.
@@ -9,6 +9,33 @@ Paste everything below the line into the new tool as its first message.
 
 You are taking over development of **Element 26**, a workout-tracking PWA, in the GitHub repo
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
+
+## UPDATE — 6 Dec 2026, after the owner's review (read this first)
+
+* **The announcement IS LIVE on `main`** (release 2026.12.06.1, commit fe67790; full suite 350/350
+  passed before the push). §3 below is history now. `MOVE_BY` "2026-12-14" was confirmed by the owner.
+* Owner's review answers (feedback.json, recorded as D-017 and D-018 in `review/data/decisions.js`):
+  R01, R02, R04, R09 approved as built; R03 A (as built); R06 A (keep the day artwork);
+  **R07 A — add a publish step**; **R08 A — Body: summary first**; **R05 B — convert units
+  properly**; R10 A+C; **R11 revise: "the shapes have to be very high quality and satisfying
+  looking like the original X in the Today tab, also bring back the original X in the Today tab"**.
+* Done since:
+  - Today (and a rest day) show the ORIGINAL pre-rendered X again, even with live glass on
+    (`glassSync` in index.html skips live glass for `today:*` and `rest`; `dgHeroHTML` always uses
+    the art). `tests/specs/live3d.mjs` asserts this both ways.
+  - Live glass shader (`glass/glass3d.js` `env()` and shading) relit to look like the X's studio.
+    Review **R12** (`review/data/reviews.js`, shots `review/shots/R12-*.webp`) asks the owner if it
+    is good enough: A keep live / B pre-rendered film everywhere / C keep tuning.
+  - **R07 publish step**: `tools/build/build.mjs` → `dist/` (minified; 1.43 → 0.67 MB gzipped).
+    `E26_APP_ROOT=dist node tests/run.js` drives the built copy. NOT wired to deployment — that
+    is a production change needing owner approval. See `docs/PUBLISHING.md`.
+    (A full-suite run against dist was started; check/redo it.)
+* Next, in order: **R08 Body summary-first** (verdict, muscle map, at most three "things to know"
+  cards, everything else behind "See all details"; build as before/after for review, don't delete
+  the old layout until approved) → **R05 unit conversion** (each session stores the unit it was
+  logged in; display converts to the current unit; automatic backup + undo before any data change;
+  never rewrite stored numbers silently; must not change what existing metrics mean) → wait for R12
+  answer → Task #12 A+C screens (5 tabs, prism rim).
 
 ## 0. Rules from the owner (non-negotiable)
 
