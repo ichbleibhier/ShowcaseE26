@@ -18,7 +18,7 @@
    Making, listing and revoking a link (network) are not in the engine and not here. */
 import { ck, finish, diffs, runWeb, runEngine, compareAll } from "./_e0parity.mjs";
 
-const NAMES = ["buildShareSnapshot", "shareOpts", "computeBodyAnalysisAt"];
+const NAMES = ["buildShareSnapshot", "shareOpts", "setShareOpt", "computeBodyAnalysisAt"];
 const EXTRAS = ["body", "sleep", "injuries", "notes"];
 const OPTS = [
   ["all off", {body: false, sleep: false, injuries: false, notes: false}],
@@ -64,8 +64,11 @@ const STEPS = [
     S.shareOpts = {days: 400, body: true, sleep: 1, injuries: 0, notes: false};
     S.setup.name = "";
   `)},
+  {at: T("2026-11-21T09:00:00Z"), src: step(`
+    E.setShareOpt("notes", true);
+  `)},
 ];
-const LABELS = ["planted private data", "stored options, no setup name"];
+const LABELS = ["planted private data", "stored options, no setup name", "notes switched on with setShareOpt"];
 
 const web = await runWeb(NAMES, STEPS);
 const eng = runEngine(web.migrated, STEPS);
@@ -82,7 +85,7 @@ console.log("\n3 - THE ALLOWLIST");
 const FORBIDDEN = [/\bE26-[0-9A-Z]{4}-[0-9A-Z]{4}\b/, /\b[a-f0-9]{32,}\b/i, /"key"/i, /"token"/i,
   /"keyHash"/i, /"endpoint"/i, /\bghp_/, /BEARER/i];
 const BASE = ["v", "at", "app", "unit", "of", "who", "plan", "volume", "lifts", "records", "grades", "streak", "quality"];
-const [a, b] = outs;
+const [a, b, c] = outs;
 for(const [o, at, lab] of [[a, STEPS[0].at, LABELS[0]], [b, STEPS[1].at, LABELS[1]]]){
   for(const [k, snap] of o.snaps){
     const opt = (OPTS.find((x)=> x[0] === k) || [])[1] || o.opts;
@@ -109,6 +112,7 @@ for(const [o, at, lab] of [[a, STEPS[0].at, LABELS[0]], [b, STEPS[1].at, LABELS[
 }
 ck(`the setup name is used first ("${a.snaps[0][1].who.name}"), the display name only without one ("${b.snaps[0][1].who.name}")`,
    a.snaps[0][1].who.name === "Phineas" && b.snaps[0][1].who.name === "Sam");
+ck("setShareOpt stores the option and asks the host to save and sync", c.opts.notes === true && c.effects.slice(0, 2).join() === "save,queueSync" && c.snaps.find((x)=> x[0] === "stored options")[1].of.notes === true, JSON.stringify(c.effects));
 ck(`stored options are filled and clamped (days ${b.opts.days}, sleep ${b.opts.sleep})`, b.opts.days === 90 && b.opts.sleep === true && b.opts.injuries === false && a.opts.days === 30);
 ck("the snapshot carries the plan, the volume against landmarks, records and grades",
    a.snaps[0][1].plan.days.length > 0 && a.snaps[0][1].volume && Object.keys(a.snaps[0][1].volume.weekly).length >= 10 && a.snaps[0][1].records.length > 0 && a.snaps[0][1].grades.length > 0);

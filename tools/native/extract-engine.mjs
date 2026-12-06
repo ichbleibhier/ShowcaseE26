@@ -91,7 +91,7 @@ export const ROOTS = [
   "readinessToday", "activeHurts", "hurtLog", "planWeekNow", "unitWord",
   // E0 family 5, sharing: the snapshot a coach link carries, built from the allowlist,
   // with the time, display name and analysis handed in (making the link stays outside)
-  "buildShareSnapshot", "shareOpts",
+  "buildShareSnapshot", "shareOpts", "setShareOpt",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {

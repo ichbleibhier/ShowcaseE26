@@ -263,6 +263,8 @@ export interface Engine {
      Only the snapshot. Making, listing and revoking a link stay outside the engine. */
   /* The share options in force (S.shareOpts, defaults filled): days and each extra. */
   shareOpts(): ShareOpts;
+  /* Store one option (S.shareOpts[k] = v; the host saves and syncs: save/queueSync cuts). */
+  setShareOpt(k: keyof ShareOpts, v: boolean | number): void;
   /* What a coach link carries, built from the allowlist. opts override shareOpts();
      displayName is used only when S.setup.name is empty (never an account id); analysis
      is a computeBodyAnalysisAt result, a function returning one, or null (then read at

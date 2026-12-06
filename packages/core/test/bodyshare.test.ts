@@ -47,4 +47,10 @@ test("the share snapshot: extras only when asked, the display name only without 
   (st as any).setup.name = "";
   assert.equal(e.buildShareSnapshot(null, AT, "Sam").who.name, "Sam");
   assert.equal(e.shareOpts().days, 30);
+  const saved: string[] = [];
+  const e2 = createEngine({ save: () => saved.push("save"), queueSync: () => saved.push("sync") }, { nowMs: () => AT });
+  e2.setState(st);
+  e2.setShareOpt("body", true);
+  assert.equal(e2.shareOpts().body, true);
+  assert.deepEqual(saved, ["save", "sync"]);
 });
