@@ -78,6 +78,7 @@ into lanes A-K. That is the master backlog. Our lane ids for them, in start orde
 ### Codex queue (one at a time)
 1. K1 E0 engine API spec — DONE, merged.
 2. K2 iPhone check list — DONE, merged: `docs/native/DEVICE-CHECKS.md` (31 items; lead adds L5 items and ticks off item 16 "1 sets" / item 1 account bug once fixes are pushed).
+3. K3 App Store listing draft — `codex/store-listing`, new `store/app-store-listing.md` (+1 line in store/README.md, + handoff/lanes/K3.md). Prompt given to the owner ~19:00 UTC.
 
 ### Shared files (owner's rule, 6 Dec evening)
 index.html, packages/core, the generator, mobile/src/state, mobile/src/lib and
