@@ -307,4 +307,27 @@ window.E26_REVIEWS = [
   recommend:"A",
   recommendation:"<b>A</b>, then try it on your iPhone in Expo Go: drag the ring on History, flick it, tap it, scroll the list from beside it, and start a workout to see the clock under the ring."
 }
+,{
+  id:"R20", num:"20", area:"Phone app: grade, Record Book, cycle, settings", kind:"implemented", beginner:"high",
+  title:"The phone now grades a workout, has a Record Book, and shows your cycle",
+  what:"Five things were added to the phone app since the glass work. Each picture below is a browser preview of the phone's own code, run on a test copy of data (the 17 Nov 2026 fixture), never your real data.<br><br><b>1. The grade after Finish.</b> Tap Finish and a card opens with the grade in big type (an F in the picture, because only one set was logged), the points out of the total, the one thing that cost the most points, the grade part by part, any records you set, and what to do next time on each lift. The numbers come from the web app's own scoring code, so the phone and the web give the same grade for the same workout.<br><br><b>2. The Record Book.</b> On History, the Records button opens your best set on every lift, with a search box. At the top is a short list of lifts you are close to beating next session.<br><br><b>3. The cycle strip on Today.</b> A row of days (P1, B1, L1, Rest, P2 and so on) with a tick on each one done, and a line under it that says how far through the cycle you are.<br><br><b>4. The units line in Settings.</b> It says what the app shows now and what one real number would read after a switch (the heaviest set, 195 lb, would read 88.5 kg).<br><br><b>5. Report a problem.</b> A card in Settings with one button. History now also shows \"Graded\" and the letter on each finished workout.",
+  problem:"<b>Looks wrong or unfinished in the browser, so you know:</b><br>• The History picture shows \"1 sets\" for the workout I just finished. The word needs a singular. That is a bug to fix, not a browser quirk.<br>• In the Today picture the strip is cut off at the right edge. It scrolls sideways on the phone; the browser just shows where it stops. The big glass letter behind the card is the Today clip and sits partly under the cards.<br>• The units line still says \"Change units in the web app for now\". That is correct today. It goes when units switching on the phone is built.<br>• The Report a problem picture shows the closed card. Sending was not tried here, because it needs an account and a network.<br>• The grade is an F in the picture only because I logged one set. The fixture's older workouts show real grades (a B on 16 Nov).<br>• The browser logs one harmless error about a video being removed when a screen changes. It does not happen on the phone.<br><b>Not checked, needs your iPhone:</b> fonts, spacing, scrolling feel and the glass. Every picture here is drawn by the browser, not iOS.",
+  shots:[
+    {label:"Grade after Finish", src:"shots/R20-finished.webp", caption:"BROWSER PREVIEW, not an iPhone screenshot. One set logged, so the grade is an F."},
+    {label:"Grade card, lower half", src:"shots/R20-finished-more.webp", caption:"BROWSER PREVIEW, not an iPhone screenshot. Scrolled down: records today, next time, and the Done button."},
+    {label:"Record Book", src:"shots/R20-records.webp", caption:"BROWSER PREVIEW, not an iPhone screenshot. Reached from History. Lifts in reach next session are on top."},
+    {label:"Today, cycle strip", src:"shots/R20-today-cycle.webp", caption:"BROWSER PREVIEW, not an iPhone screenshot. The strip scrolls sideways on the phone."},
+    {label:"Settings, units line", src:"shots/R20-settings-units.webp", caption:"BROWSER PREVIEW, not an iPhone screenshot."},
+    {label:"Settings, Report a problem", src:"shots/R20-settings-report.webp", caption:"BROWSER PREVIEW, not an iPhone screenshot. The card is closed here."},
+    {label:"History, Graded lines", src:"shots/R20-history-graded.webp", caption:"BROWSER PREVIEW, not an iPhone screenshot. The top workout is the one just finished: note \"1 sets\", a wording bug."}
+  ],
+  links:[],
+  options:[
+    {key:"A", title:"Keep these screens", desc:"Look is judged properly in the design step (N5).", pros:["Same facts as the web app"], cons:[]},
+    {key:"B", title:"Change something", desc:"Say which screen and what to change in the box.", pros:[], cons:[]}
+  ],
+  recommend:"A",
+  recommendation:"<b>A</b>. Try Finish on your iPhone and tell me if the grade card reads clearly. Fix \"1 sets\" first."
+}
+
 ];
