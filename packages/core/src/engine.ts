@@ -152,6 +152,42 @@ export interface Engine {
   planOrderFix(session: Any, planRows: Any[], news: Any[], catchUp?: boolean): boolean;
   /* The stored session the web's editor opens (the same object, edited in place), or null. */
   sessionForEditor(id: string): Session | null;
+
+  /* ---- E0 family 2: rest days and check-ins (tests/specs/restparity.mjs) ----
+     "Today" is the engine clock's local day (setClock). Dates are "YYYY-MM-DD". */
+  /* Spend one of this cycle's rest credits on a date (S.restDays, S.restLog; lifts a
+     tombstone). false when already a rest or no credit is left. */
+  takeRestDay(date: string): boolean;
+  /* Give the credit back; alsoUnlog: "I did not rest that day" (also out of S.restLog,
+     tombstoned in S.restDeleted so a sync does not bring it back). */
+  releaseRestDay(date: string, alsoUnlog?: boolean): void;
+  /* A training day nobody trained (S.skipLog), and taking that back. */
+  takeSkipDay(date: string): boolean;
+  releaseSkipDay(date: string): void;
+  /* Is one of the cycle's rests owed right now? (floating plan: any credit left) */
+  restOwedNow(): boolean;
+  /* Does the plan put a rest on today (pinned week or the rotation), not trained yet? */
+  scheduledRestToday(): boolean;
+  /* a rest taken today, or one scheduled */
+  isRestToday(): boolean;
+  /* a rest is due but today is already trained: it is due tomorrow */
+  restDueNotToday(): boolean;
+  restCreditsLeft(): number;
+  restDaysThisCycle(): string[];
+  /* rests are credits to spend any day (prefs.restMode "floating") rather than positions */
+  restsFloat(): boolean;
+  /* Tonight against a fixed wake time (S.wakeTime, S.sleepTarget): times are ms. startAt
+     defaults to the clock. Needs S.wakeTime (else see sleepProjection). */
+  sleepWindow(workoutId: string, startAt?: number): {
+    wake: number; bedtime: number; latestEnd: number; latestStart: number; dur: number; fits: boolean; overBy: number };
+  /* Is it the hour to ask about sleep (prefs.sleepTime to 04:00, unless turned off)? */
+  sleepWindowNow(): boolean;
+  /* No wake time: when you would get up if you started now (or at startAt). */
+  sleepProjection(workoutId: string, startAt?: number): Any;
+  /* What to drop, from the end, so a session fits the window. */
+  trimForSleep(workoutId: string, win: Any): { keep: Any[]; drop: Any[] };
+  /* No energy check-in for today yet. */
+  energyDue(): boolean;
 }
 export const ENGINE_ROOTS: readonly string[] = ROOTS;
 export function createEngine(host: EngineHost = {}, clock: EngineClock = {}): Engine { return create(host, clock); }

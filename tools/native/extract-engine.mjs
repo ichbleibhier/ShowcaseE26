@@ -68,6 +68,12 @@ export const ROOTS = [
   "planEntry", "setPrescription", "entryPerSide", "pairSidesOf", "pairsConvertDue",
   "convertPairsPlan", "applyPairsPlan", "undoPairsPlan", "applySwap", "supersetInfo",
   "supersetPair", "supersetRounds", "planSnapOf", "planOrderFix", "sessionForEditor",
+  // E0 family 2, rest days and check-ins: taking and giving back a rest (or a skip), what
+  // is owed or scheduled today, tonight's sleep window, whether to ask for energy
+  "takeRestDay", "releaseRestDay", "takeSkipDay", "releaseSkipDay", "restOwedNow",
+  "scheduledRestToday", "isRestToday", "restDueNotToday", "restCreditsLeft",
+  "restDaysThisCycle", "restsFloat", "sleepWindow", "sleepWindowNow", "sleepProjection",
+  "trimForSleep", "energyDue",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
