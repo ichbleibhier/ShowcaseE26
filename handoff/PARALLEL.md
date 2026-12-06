@@ -146,3 +146,13 @@ file and `Stack.Screen`/`Tabs.Screen` the lead must add (as L12 did). State writ
 Next when one finishes: E Body (Sonnet, after E0b; new `ui/body/**`, lead adds the tab between
 History and Plan), H Settings (Sonnet, after A frees nothing it needs: settings.tsx, ui/settings/**),
 G onboarding (Opus, after A releases state/), L13b previews R21+R22 (Sonnet), L8 design last.
+
+Batch 1 (E0b, A, B, C) DONE and merged into staging 1aea994 (6 Dec ~21:20 UTC).
+
+### Wave 3, batch 2 (started 6 Dec ~21:25 UTC; base `claude/native-staging` at the commit adding this table)
+| Lane | Who | Branch | Owns these files (nothing else) |
+|---|---|---|---|
+| E0c engine roots the lanes copied or lacked (A.md, C.md, B.md lists): side/superset helpers, plate maths, swap options, exercise notes, plan-change log, Today note builders; then switch the phone's copies to the engine | Opus session | `claude/native-engine3` | `index.html` (pure refactors), `tools/native/extract-engine.mjs`, `packages/**`, `mobile/src/lib/workout.ts`, `mobile/src/ui/plan/planops.ts`, new `tests/specs/*parity.mjs` it creates, new `mobile/__tests__/engine3*.test.ts` |
+| E Body tab: verdict, muscle map/volume bands, facts and things to know, muscle detail, weigh-ins and measurements, injuries | Sonnet session | `claude/native-body` | new `mobile/src/ui/body/**`, new `mobile/__tests__/body2*.test.tsx`. The lead adds `(tabs)/body.tsx` between History and Plan |
+| H Settings: gyms and equipment, training preferences, rest timer/sound, haptics, licence/help | Sonnet session | `claude/native-settings2` | `mobile/src/app/(tabs)/settings.tsx`, `mobile/src/ui/settings/**`, new `mobile/__tests__/settings2*.test.tsx` |
+| G first run: guided onboarding (goal, split, equipment, units, plan start) | Opus session | `claude/native-onboarding` | `mobile/src/app/welcome.tsx`, new `mobile/src/ui/onboarding/**`, `mobile/src/state/AppState.tsx` (granted to this lane only), new `mobile/__tests__/onboarding*.test.tsx`. Route files: the lead adds them |
