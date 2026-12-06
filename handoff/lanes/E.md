@@ -19,7 +19,7 @@ The web's Body tab on the phone. Default export `mobile/src/ui/body/BodyScreen.t
 ## Checks (real numbers, this container)
 * `cd mobile && npx jest`: 34 suites, 306 tests pass (9 new in body2). `npx tsc --noEmit` clean.
 * body2 compares every tile, recovery tile, fact row, band range and sheet number with the engine on `state-2026-11-17.json` at 2026-11-17 12:00; checks the weigh-in record written and deleted in the store; the empty state; niggles; the web's copy lint (tools/copy/tells.mjs) over the rendered words.
-* Full suite `node tests/run.js` (root): started, NOT finished when this note was pushed. The lead should rerun it on this branch.
+* Full suite `node tests/run.js` (root): 371 specs passed, 0 failures.
 
 ## What the lead must wire
 * `mobile/src/app/(tabs)/body.tsx`: `export { default } from "../../ui/body/BodyScreen";` and the tab between History and Plan. No new route.
