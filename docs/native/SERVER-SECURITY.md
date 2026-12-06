@@ -1,9 +1,9 @@
 # Account service: security audit and the web + native design
 
 Scope: `proxy/accountworker.js` (Cloudflare Worker, KV namespace `E26_ACCOUNTS`), audited
-6 Dec 2026 for the native brief, part 5. **Nothing here is deployed.** The changes are on
-branch `claude/native-mobile` and were tested only against an in-memory store
-(`tests/specs/accountworker.mjs`, `tests/share-worker.mjs`). Production is untouched.
+6 Dec 2026 for the native brief, part 5. The fixes were tested against an in-memory store
+(`tests/specs/accountworker.mjs`, `tests/share-worker.mjs`) and **deployed on 6 Dec 2026
+with the owner's approval** (see "Deployed" below).
 
 ## How it works (unchanged)
 
@@ -43,14 +43,36 @@ share expiry and revocation, rate limits on share reads, creation and reports.
   from the real app. App Attest needs the paid Apple Developer membership and a signed build,
   so it waits for that decision.
 
-## To deploy (needs your approval)
+## Deployed (6 Dec 2026, owner approved)
 
-1. Deploy `proxy/accountworker.js` with `wrangler deploy -c wrangler.accounts.toml`. This
-   is a production server change, so it needs your go-ahead. Free on the Workers free plan.
-2. After it is live, remove the copied Origin from the native app (`mobile/src/lib/config.ts`,
-   `E26_ORIGIN`) and its test assertion. Doing that before deploying would break sign-in.
-3. Existing problem reports have no account in their metadata. Deletion reads them to check,
-   which is fine at the current volume.
+* Before deploying, the live script was downloaded and compared with `main`: same routes,
+  limits and storage keys, and none of the new limits. So the deploy changed only what
+  this audit fixed.
+* Deployed with `wrangler deploy -c wrangler.accounts.toml` (wrangler 3.114) on the free
+  Workers plan. Version `81cdfcf8-a3ff-4dbe-8c57-94c61a8cf9f1`, cron `* * * * *` unchanged.
+* Live check, with one throwaway account (`zz-test-delete-me`), deleted at the end. No real
+  account was read or touched:
+
+  | Request | Expected | Got |
+  |---|---|---|
+  | Create account (web Origin) | 201 | 201 |
+  | Save data (web Origin) | 200 | 200 |
+  | Read data, no Origin (native app) | 200 | 200, data matched |
+  | Read data, another site's Origin | 403 | 403 |
+  | Read data, no credential | 401 | 401 |
+  | Sign-in check, right key | 200 | 200 |
+  | Problem report | 201 | 201 |
+  | 100 KB problem report | 413 | 413 |
+  | Delete account | 200 | 200, `{"ok":true,"shares":0,"reports":1}` |
+  | Read data after delete | 401 | 401 |
+  | Sign-in check after delete | 401 | 401 |
+
+* The native app no longer sends the website's Origin (`E26_ORIGIN` removed). Its tests now
+  require that no request carries an Origin. Putting it back fails 2 tests (checked).
+* Existing problem reports have no account in their metadata. Deletion reads them to check,
+  which is fine at the current volume.
+* To roll back: `wrangler rollback` to the previous version in the Cloudflare dashboard
+  (Workers › element26-accounts › Deployments), or deploy `proxy/accountworker.js` from `main`.
 
 ## Tests
 

@@ -45,7 +45,9 @@ test("first run offers sign-in; an existing account's plan and history come down
   expect(kv.get("e26.state")).toContain(FX.sessions[0].id);
   // the key is in the keychain and nowhere in the training store
   expect([...kv.values()].join("")).not.toContain(CRED.key);
-  expect(calls.every((c) => c.init.headers.Origin === "https://ichbleibhier.github.io")).toBe(true);
+  // the app never claims to be the website: no request carries an Origin
+  expect(calls.length).toBeGreaterThan(0);
+  expect(calls.every((c) => !("Origin" in (c.init.headers || {})))).toBe(true);
 });
 
 test("a wrong key is refused with the Worker's answer, and nothing is stored", async () => {

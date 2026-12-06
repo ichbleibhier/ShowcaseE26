@@ -20,6 +20,18 @@ announcement, fe67790) sat on `main` unpublished until 2026-12-06, when the owne
 fast-forward; that Pages build succeeded. Owner approval is required for every such push. Long term
 the owner may switch Settings › Pages › Branch to `main`.
 
+## SERVER FIX DEPLOYED — 6 Dec 2026, late night (owner approved)
+
+The account service (`element26-accounts`) now runs `proxy/accountworker.js` from
+`claude/native-mobile`: full account deletion, Origin is no longer used as identity (the
+native app sends none), sign-in check and global sign-up limits, report size cap. Deployed
+version `81cdfcf8-a3ff-4dbe-8c57-94c61a8cf9f1`, live-checked with a throwaway account
+that was then deleted. Details, results and rollback: `docs/native/SERVER-SECURITY.md`.
+**`main` still has the old `proxy/accountworker.js`.** It will reach `main` when the native
+branch is merged. Until then, never deploy the account worker from `main`: that would undo the fix.
+Cloudflare access for deploys: environment "Element 26 (Cloudflare deploys)", with a network
+secret for `api.cloudflare.com` (use `CLOUDFLARE_API_TOKEN=proxy-injected`).
+
 ## NATIVE APP — 6 Dec 2026, evening (branch `claude/native-mobile`)
 
 The owner asked for a real native app: React Native/Expo, built from Windows with no Mac,

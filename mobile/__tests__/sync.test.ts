@@ -1,5 +1,5 @@
 /* THE SYNC QUEUE: merge rules, the offline path, retries, the in-flight edit, and what
-   goes over the wire (the Worker's header format, the web's Origin, no GitHub token). */
+   goes over the wire (the Worker's header format, no Origin of its own, no GitHub token). */
 import { reconcile, SyncQueue, BACKOFF_MS, DEBOUNCE_MS } from "../src/lib/sync";
 import * as api from "../src/lib/api";
 import type { SyncMeta } from "../src/lib/storage";
@@ -41,7 +41,7 @@ describe("reconcile", () => {
 describe("the wire format", () => {
   const realFetch = global.fetch;
   afterEach(() => { global.fetch = realFetch; });
-  test("pushData sends the Worker's auth header and the web Origin, and never the GitHub token", async () => {
+  test("pushData sends the Worker's auth header, no borrowed Origin, and never the GitHub token", async () => {
     const calls: any[] = [];
     global.fetch = jest.fn(async (url: any, init: any) => { calls.push({ url, init }); return { ok: true, status: 200, json: async () => ({ ok: true }) } as any; }) as any;
     await api.pushData(cred, 123, { sessions: [], sync: { token: "ghp_secret", gistId: "g" } });
@@ -49,7 +49,7 @@ describe("the wire format", () => {
     expect(url).toBe("https://element26-accounts.ferbyablon.workers.dev/data");
     expect(init.method).toBe("PUT");
     expect(init.headers.Authorization).toBe("Bearer E26-AB2C-XY9Z." + "a".repeat(32));
-    expect(init.headers.Origin).toBe("https://ichbleibhier.github.io");
+    expect(init.headers.Origin).toBeUndefined();
     expect(init.body).not.toContain("ghp_secret");
     expect(JSON.parse(init.body)).toEqual({ savedAt: 123, data: { sessions: [], sync: { token: "", gistId: "g" } } });
   });

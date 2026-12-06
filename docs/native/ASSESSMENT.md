@@ -252,6 +252,6 @@ Bugs the tests found and that were fixed in this work:
 |---|---|---|
 | N-01 | Will you buy the Apple Developer membership (and in whose name)? | Nothing iPhone-side is built in the cloud |
 | N-02 | What legal name, support contact and privacy-policy home should the stores show? | Nothing is invented; listings wait |
-| N-03 | Keep sending the web Origin, or approve a Worker change and deploy it? | Keep sending the web Origin |
+| N-03 | Keep sending the web Origin, or approve a Worker change and deploy it? | Decided: Worker change deployed 6 Dec 2026; the app sends no Origin |
 | N-04 | Bundle ID `io.github.ichbleibhier.element26` (from the GitHub Pages address), or your own domain? | The GitHub-based ID. Easy to change before the first store upload, permanent after |
 | N-05 | Monetization | None |

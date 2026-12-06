@@ -1,7 +1,7 @@
 /* The account service client. Same Worker, same routes, same payloads as the web app
    (index.html apiFetch / createAccount / accountPull / accountPush / deleteAccount). */
 import { authHeader, type AccountCredential, type State } from "@element26/core";
-import { E26_API, E26_ORIGIN, API_TIMEOUT_MS } from "./config";
+import { E26_API, API_TIMEOUT_MS } from "./config";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -12,7 +12,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
   try {
     return await fetch(E26_API.replace(/\/+$/, "") + path, {
       ...init, signal: ac.signal,
-      headers: { Origin: E26_ORIGIN, ...(init.headers as Record<string, string> || {}) },
+      headers: { ...(init.headers as Record<string, string> || {}) },
     });
   } finally { clearTimeout(t); }
 }
