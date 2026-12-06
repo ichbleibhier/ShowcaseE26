@@ -81,6 +81,17 @@ export const ROOTS = [
   // split, switching split, the rotation's layout, putting back a change from the log
   "buildPlan", "adoptBuiltPlan", "buildCustomSplit", "currentSplit", "splitName",
   "switchSplit", "setSplitLayout", "clearSplitLayout", "planRevert",
+  // E0 family 4, Body: the Body tab's whole reading at a named time (the web keeps its
+  // per-draw cache in bodyAnalysis), each muscle's calibration and how far to trust it,
+  // the verdict, the tiles, the fact rows and the three to know, weigh-ins, check-ins
+  // and niggles as the tab reads them
+  "computeBodyAnalysisAt", "landmarkCalibration", "landmarkConfidence", "bodyStatus",
+  "bodyStatusNow", "bodyTiles", "bodyRecoveryTiles", "bodyFactRows", "bodyKnowRows",
+  "bodyWeightNow", "bodyLogList", "weightTrend", "checkinsOver", "recoveryModifier",
+  "readinessToday", "activeHurts", "hurtLog", "planWeekNow", "unitWord",
+  // E0 family 5, sharing: the snapshot a coach link carries, built from the allowlist,
+  // with the time, display name and analysis handed in (making the link stays outside)
+  "buildShareSnapshot", "shareOpts", "setShareOpt",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {

@@ -28168,8 +28168,10 @@ function bodyAnalysis(){
   if(!draw) return computeBodyAnalysis();
   return draw.body ?? (draw.body = computeBodyAnalysis());
 }
-function computeBodyAnalysis(){
-  const now = analysisTime();
+function computeBodyAnalysis(){ return computeBodyAnalysisAt(analysisTime()); }
+/* The same reading at a time the caller names (the native app passes its own clock), with
+   no draw cache of its own: bodyAnalysis() above keeps the web's per-draw memo. */
+function computeBodyAnalysisAt(now){
   const win    = volWindowInfo(now);
   const wk     = windowStats(win.from, win.to);
   const prevWk = windowStats(win.prevFrom, win.prevTo);
@@ -43111,6 +43113,26 @@ function bodyKnowRows(rows, notices){
   ["load", "trend", "cycle"].forEach(k=>{ const r = by(k); if(r && pick.length < 3 && pick.indexOf(r) < 0) pick.push(r); });
   return pick.slice(0, 3);
 }
+/* The Body tab's fact rows (what bodyKnowRows picks from), from one analysis. */
+function bodyFactRows(A){
+  const cyc = A.cyc, t = A.totals, win = A.win;
+  const weightChange = weightTrend();
+  const week = planWeekNow();
+  const openNiggles = activeHurts().length;
+  const signed = n=> (n > 0 ? "+" : "") + r1(n);
+  return [
+    {label:"cycle", section:"cycle", value:week && week.week
+      ? "Week " + week.week + (week.of ? " of " + week.of : "")
+      : cyc.done + " of " + cyc.total + " workouts"},
+    {label:"trend", section:weightChange ? "you" : "trend", value:weightChange
+      ? signed(weightChange.delta) + " " + unitWord() + " across weekly readings" : "Last 7 days"},
+    {label:"load", section:"load", value:t.setsWk + " working sets " + win.short},
+    {label:"priority", section:"priority", value:"Training focus"},
+    {label:"niggles", section:"niggles", value:openNiggles ? openNiggles + " open" : "None open"},
+    {label:"sides", section:"sides", value:"Side balance"},
+    {label:"patterns", section:"patterns", value:"What moves your numbers"}
+  ];
+}
 function bodySectionOrder(h, facts){
   const at = h.indexOf("<!--SEC:");
   if(at < 0) return h;
@@ -43865,22 +43887,7 @@ function viewBodyBody(){
   h += SECM("patterns");
   h += patternsCardHTML();
 
-  const weightChange = weightTrend();
-  const week = planWeekNow();
-  const openNiggles = activeHurts().length;
-  const signed = n=> (n > 0 ? "+" : "") + r1(n);
-  h = bodySectionOrder(h, [
-    {label:"cycle", section:"cycle", value:week && week.week
-      ? "Week " + week.week + (week.of ? " of " + week.of : "")
-      : cyc.done + " of " + cyc.total + " workouts"},
-    {label:"trend", section:weightChange ? "you" : "trend", value:weightChange
-      ? signed(weightChange.delta) + " " + unitWord() + " across weekly readings" : "Last 7 days"},
-    {label:"load", section:"load", value:t.setsWk + " working sets " + win.short},
-    {label:"priority", section:"priority", value:"Training focus"},
-    {label:"niggles", section:"niggles", value:openNiggles ? openNiggles + " open" : "None open"},
-    {label:"sides", section:"sides", value:"Side balance"},
-    {label:"patterns", section:"patterns", value:"What moves your numbers"}
-  ]);
+  h = bodySectionOrder(h, bodyFactRows(A));
   /* THE CREDIT MOVED TO SETTINGS -> LICENSING. It sat at the foot of the Body tab, which
      is where the anatomy it credits is drawn and also the one screen somebody opens to
      read about their own training. A licence is not a caption; it is a term of use, and a
@@ -67037,12 +67044,19 @@ function setShareOpt(k, v){
    Built field by field. Every number here is one the app already computes for its own
    screens — the point is to hand over the readings, not a second opinion. */
 function shareSnapshot(opts){
+  return buildShareSnapshot(opts, Date.now(), accountName(), bodyAnalysis);
+}
+/* The snapshot itself, with what the page reads from outside the log handed in: the time
+   (`at`), the account's display name (only used when the setup has no name) and the Body
+   analysis (an object, or a function that returns one; when absent it is read at `at`).
+   The native app builds the same snapshot through this. */
+function buildShareSnapshot(opts, at, displayName, analysis){
   const o = Object.assign({}, shareOpts(), opts || {});
-  const out = {v: 1, at: Date.now(), app: APP_VERSION, unit: unitWord(), of: {}};
+  const out = {v: 1, at: at, app: APP_VERSION, unit: unitWord(), of: {}};
   /* WHO, as little of it as will do. A first name if there is one, because a page with
      nobody's name on it is hard to file; never the account id, which is a credential's
      other half. */
-  out.who = {name: String((S.setup && S.setup.name) || accountName() || "").slice(0, 32),
+  out.who = {name: String((S.setup && S.setup.name) || displayName || "").slice(0, 32),
              level: (()=>{ try{ return inferExperience(); }catch(e){ return null; } })(),
              goal: (S.setup && S.setup.goal) || null,
              weeks: (()=>{ try{ return Math.round(trainingAgeWeeks()); }catch(e){ return null; } })()};
@@ -67069,7 +67083,8 @@ function shareSnapshot(opts){
       /* The Body tab's own reading, under its own names: `lm` is the personalised
          landmark set, `vol` the weekly-equivalent effective volume, `state` the band it
          falls in. Read from one call so the page and the app can never disagree. */
-      const A = bodyAnalysis();
+      const A = typeof analysis === "function" ? analysis()
+        : (analysis || computeBodyAnalysisAt(at));
       const rows = {};
       MKEYS.forEach(m=>{
         const L = (A.lm && A.lm[m]) || {};
