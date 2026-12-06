@@ -18,7 +18,10 @@ export type ReviewDue = "cycle" | "held" | null;
 interface Ctx {
   mode: Mode; state: State; active: ActiveWorkout | null; cred: AccountCredential | null; meta: store.SyncMeta; localOnly: boolean;
   signIn(id: string, key: string): Promise<void>;
+  /* Creates the account and signs this phone in, but leaves the welcome screen up so the
+     new ID and key can be shown; enter() then opens the app. */
   createAccount(name: string): Promise<{ id: string; key: string }>;
+  enter(): void;
   useOnThisPhone(): Promise<void>;
   begin(workoutId: string): Promise<void>;
   setSet(ei: number, si: number, patch: Partial<ActiveSet>): Promise<void>;
@@ -108,7 +111,9 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     if (cRef.current) await queue.markDirty();
   }, [setState, queue, now]);
 
-  const adoptCredential = useCallback(async (c: AccountCredential, name?: string) => {
+  /* stay: keep the welcome screen up (a new account's ID and key are shown there first;
+     enter() opens the app once they are written down). Signing in goes straight in. */
+  const adoptCredential = useCallback(async (c: AccountCredential, name?: string, stay?: boolean) => {
     await saveCredential(c); cRef.current = c; setCred(c);
     await setMeta({ ...mRef.current, name: name || mRef.current.name, localOnly: false });
     queue.start();
@@ -116,7 +121,7 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     /* A new account starts empty; one being signed into brings its data down. Either way
        anything already on this phone is merged, never thrown away. */
     if (!r.ok && !("offline" in r && r.offline)) throw new Error(r.why);
-    setMode("ready");
+    if (!stay) setMode("ready");
   }, [queue, setMeta]);
 
   const ctx: Ctx = {
@@ -130,10 +135,13 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     async createAccount(name) {
       const j = await api.createAccount(name);
       const c = normaliseCredential(j.id, j.key)!;
-      await adoptCredential(c, j.name);
+      /* The welcome screen stays up to show the new ID and key: the "ready" switch would
+         take its route away before it could (Stack.Protected in app/_layout.tsx). */
+      await adoptCredential(c, j.name, true);
       if (sRef.current.sessions || sRef.current.program) await commit(sRef.current);     // push what this phone already had
       return { id: c.id, key: c.key };
     },
+    enter() { if (cRef.current || mRef.current.localOnly) setMode("ready"); },
     async useOnThisPhone() { await setMeta({ ...mRef.current, localOnly: true }); setMode("ready"); },
     async begin(workoutId) { await putActive(startWorkout(sRef.current, workoutId, now())); },
     async setSet(ei, si, patch) {
