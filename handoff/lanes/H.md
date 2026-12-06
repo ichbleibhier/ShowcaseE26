@@ -73,3 +73,5 @@ useEdit.ts, TrainingPrefs.tsx, RestTimer.tsx, Gyms.tsx, LicenceHelp.tsx; new
    a dumbbell gap, "Use my usual kit"; Forget asks first.
 5. Licensing: "Show the licence" shows the full MIT text; links open.
 6. Largest accessibility text: every chip stays 44 pt and nothing is cut off.
+
+* `node tests/run.js` from the root: 371 specs passed, 0 failed (6 Dec 2026, on f748444; no timing flakes hit).
