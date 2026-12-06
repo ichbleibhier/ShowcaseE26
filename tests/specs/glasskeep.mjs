@@ -41,7 +41,10 @@ const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshad
 let bad = 0;
 const ck = (what, ok, got)=>{ console.log((ok ? "  ok   " : "  BROKEN ") + what + (got === undefined ? "" : "  [" + got + "]")); if(!ok) bad++; };
 const p = await b.newPage({viewport: {width: 390, height: 844}});
-await p.addInitScript(()=>{ localStorage.clear();
+await p.addInitScript(()=>{
+  /* THE PRE-RENDERED GLASS PATH. Live glass (D-016) is checked by live3d; this spec keeps
+     guarding the layer that still ships wherever WebGL is missing. */
+  window.E26_NO_LIVE3D = true; localStorage.clear();
   localStorage.setItem('e26.account', JSON.stringify({id:'E26-X',key:'k'.repeat(32),name:'Fer',createdAt:1,cloud:false,ns:''}));
   localStorage.setItem('e26.ns0','E26-X'); });
 await p.goto(BASE + 'index.html');

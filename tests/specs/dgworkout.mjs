@@ -26,6 +26,9 @@ try{
   page.on('pageerror', error=> errors.push(error.message));
   await page.route(/^https?:/, route=> route.request().url().startsWith(url) ? route.continue() : route.abort());
   await page.addInitScript(()=>{
+  /* THE PRE-RENDERED GLASS PATH. Live glass (D-016) is checked by live3d; this spec keeps
+     guarding the layer that still ships wherever WebGL is missing. */
+  window.E26_NO_LIVE3D = true;
     localStorage.setItem('e26.account', JSON.stringify({id:'E26-X',key:'k'.repeat(32),name:'Test',createdAt:1,cloud:false,ns:''}));
     localStorage.setItem('e26.ns0', 'E26-X');
   });

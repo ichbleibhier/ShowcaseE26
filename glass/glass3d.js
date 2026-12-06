@@ -219,28 +219,46 @@ function create(canvas, opts){
   };
   target.addEventListener('pointerup', up); target.addEventListener('pointercancel', up);
   /* the loop */
-  let raf = 0, last = performance.now(), t0 = last, slow = 0, visible = true;
+  let raf = 0, last = performance.now(), t0 = last, visible = true;
+  /* HOW HARD IT MAY WORK. The frame interval is the honest measure of what a device can
+     afford (the draw call returns before the GPU has done anything). Averaged over a
+     few dozen frames, a device that cannot keep about 36 fps steps down: fewer pixels
+     first, then every second and third frame, and finally no idle turning at all — the
+     shape is then still until touched, and touching it still turns it. */
+  let avg = 16, seen = 0, skip = 0, tick = 0, calm = false;
+  function degrade(){
+    if(px > 1){ px = Math.max(1, px - .25); size(); }
+    else if(skip < 2) skip++;
+    else calm = true;
+    avg = 16; seen = 0;
+  }
   function frame(now, once){
+    const paused = !once && opts.paused && opts.paused();
     const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if(!once && !paused && opts.adapt !== false){
+      avg = avg * .9 + dt * 1000 * .1; seen++;
+      if(seen > 40 && avg > 28 * (skip + 1)) degrade();
+    }
+    const still = reduce || calm;
     for(const s of shapes){
       if(!drag || shapes[drag.i] !== s){
         const sp = Math.hypot(...s.vel);
         if(sp > .001){ s.q = qnorm(qmul(qaxis(s.vel[0], s.vel[1], s.vel[2], sp * dt), s.q)); s.vel = s.vel.map(v=> v * Math.pow(.18, dt)); }
-        if(!reduce){ const ia = Math.hypot(...s.idle); s.q = qnorm(qmul(qaxis(...s.idle, ia * dt), s.q)); }
+        if(!still){ const ia = Math.hypot(...s.idle); s.q = qnorm(qmul(qaxis(...s.idle, ia * dt), s.q)); }
       }
       s.wob *= Math.pow(.06, dt); s.wph += dt * 22;
     }
-    gl.uniform1f(u.tr, tr ? 1 : 0); gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.t, (now - t0) / 1000); gl.uniform1f(u.px, px);
-    gl.uniform1i(u.n, shapes.length);
-    const C = new Float32Array(12), M = new Float32Array(27), W = new Float32Array(12);
-    shapes.forEach((s, i)=>{ C.set([s.x, s.y, s.size, s.type], i*4); M.set(qmat(s.q), i*9); W.set([s.wob * .045, s.wph, 0, 0], i*4); });
-    gl.uniform4fv(u.c, C); gl.uniformMatrix3fv(u.m, false, M); gl.uniform4fv(u.w, W);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-    const a = performance.now();
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    /* if frames are slow three times running, render fewer pixels */
-    if(!once && opts.adapt !== false){ const cost = performance.now() - a; slow = cost > 14 ? slow + 1 : 0;
-      if(slow > 3 && px > 1){ px = Math.max(1, px - .25); slow = 0; size(); } }
+    const moving = drag || shapes.some(s=> s.wob > .01 || Math.hypot(...s.vel) > .001);
+    const draw = once || (!paused && (tick++ % (skip + 1) === 0) && (!calm || moving));
+    if(draw){
+      gl.uniform1f(u.tr, tr ? 1 : 0); gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.t, (now - t0) / 1000); gl.uniform1f(u.px, px);
+      gl.uniform1i(u.n, shapes.length);
+      const C = new Float32Array(12), M = new Float32Array(27), W = new Float32Array(12);
+      shapes.forEach((s, i)=>{ C.set([s.x, s.y, s.size, s.type], i*4); M.set(qmat(s.q), i*9); W.set([s.wob * .045, s.wph, 0, 0], i*4); });
+      gl.uniform4fv(u.c, C); gl.uniformMatrix3fv(u.m, false, M); gl.uniform4fv(u.w, W);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
     if(!once && !reduce && visible) raf = requestAnimationFrame(frame);
     else if(!once && reduce && drag) raf = requestAnimationFrame(frame);
   }
@@ -258,7 +276,8 @@ function create(canvas, opts){
       target.removeEventListener('pointerdown', down); target.removeEventListener('pointermove', move); target.removeEventListener('pointerup', up); target.removeEventListener('pointercancel', up);
       const lose = gl.getExtension('WEBGL_lose_context'); if(lose) lose.loseContext(); },
     get shapes(){ return shapes; },
-    get pixelRatio(){ return px; }
+    get pixelRatio(){ return px; },
+    get load(){ return {px, skip, calm, avg: Math.round(avg)}; }
   };
 }
 window.Glass3D = {create, TYPES: Object.keys(TYPES)};

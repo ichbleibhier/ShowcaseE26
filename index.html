@@ -8311,6 +8311,8 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    section defining one — the same trap as is-now and is-on. */
 .dg-hero.dg-live{display:flex;align-items:center}
 .dg-hero.dg-live .hero-word{position:static;transform:none}
+/* Live glass: sideways drags on the hero turn the glass; vertical ones still scroll. */
+.dg-hero{touch-action:pan-y}
 /* THE CLOSE: TWO COLUMNS, NOT TWO ROWS.
 
    The reference page draws the read line at y=610 and the start button at 684 on the
@@ -8458,7 +8460,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
 /* The live glass canvas: over the page, under nothing, touching nothing. Sideways drags
    on a hero turn the glass; vertical ones still scroll. */
 #stage > .live3d-canvas{position:absolute;left:0;top:0;width:100%;z-index:2;pointer-events:none}
-body.live3d .dg-hero,body.live3d .dg-ghero{touch-action:pan-y}
+.dg-ghero{touch-action:pan-y}
 .dg-ghero.dg-noart{display:none}
 [data-dg-screen="workout"] .dg-ghero{margin-bottom:clamp(-62px,-10.25vw,-32px)}
 [data-dg-screen="workout"] .dg-num{
@@ -36763,7 +36765,10 @@ function live3dSync(stage, key){
     try{
       LIVE3D.g = Glass3D.create(cv, {transparent: true, pointerTarget: stage,
         ground: getComputedStyle(stage).backgroundColor || "#0A0A0A",
-        bg: ctx=> live3dDrawWord(ctx), shapes: []});
+        bg: ctx=> live3dDrawWord(ctx), shapes: [],
+        /* The splash and the intro are animations over the whole screen: the glass waits
+           for them rather than compete with them for the GPU. */
+        paused: ()=> INTRO_RUNNING || !!document.getElementById("splash")});
     }catch(e){ console.error("Element 26: live glass failed, using the pre-rendered heroes", e); LIVE3D.g = null; }
     if(!LIVE3D.g){
       LIVE3D.on = false; document.body.classList.remove("live3d");
@@ -78804,6 +78809,9 @@ function selfTestOpen(){
 function glassWarm(onProgress){
   const L = window.GLASS_LAYOUT;
   if(!L) return Promise.resolve();
+  /* LIVE GLASS NEEDS NONE OF IT. The posters, stills and clips are the fallback's; with
+     live glass on they would be downloaded and decoded for screens that never show them. */
+  if(live3dOn()){ try{ onProgress && onProgress(1); }catch(e){} return Promise.resolve(); }
   const images = new Set(), turns = new Set();
   /* Only what a screen still draws (window.GLASS_LIVE_SCREENS): since redesign decision 1
      the splash was decoding Program's, Body's, Research's and Workout's art, and asking

@@ -46,7 +46,9 @@ const state = page=> page.evaluate(()=>{
     shape: sh[0] ? {x: sh[0].x, y: sh[0].y, r: sh[0].size * .42} : null,
     word: w ? w.textContent : null, wordVisible: w ? getComputedStyle(w).visibility === 'visible' && wr.width > 0 : false,
     wordBox: wr ? {l: wr.left - sr.left, t: wr.top - sr.top, r: wr.right - sr.left, b: wr.bottom - sr.top} : null,
-    pe: cv ? getComputedStyle(cv).pointerEvents : null};
+    pe: cv ? getComputedStyle(cv).pointerEvents : null,
+    heroBottom: (()=>{ const h = document.querySelector('#app .dg-hero, #app .dg-ghero:not(.dg-noart)'); return h ? h.getBoundingClientRect().bottom - sr.top : null; })(),
+    canvasBottom: cv ? cv.getBoundingClientRect().bottom - sr.top : null};
 });
 
 try{
@@ -61,6 +63,11 @@ try{
     ok(s.layers === 0, `${tab}: no pre-rendered layer underneath as well`);
     ok(s.wordVisible, `${tab}: the hero word "${s.word}" is real, visible text`);
     ok(s.pe === 'none', `${tab}: the canvas takes no taps itself`);
+    /* THE GLASS STAYS IN THE HERO. The page's content (Body's verdict, the cards, the
+       buttons) starts under the hero band; the canvas ends 24px past it, so no glass can
+       land on what those screens exist to show. */
+    ok(s.canvasBottom <= s.heroBottom + 25 && s.shape.y + s.shape.r * .8 <= s.heroBottom + 24,
+      `${tab}: the glass stays in the hero band (shape to ${Math.round(s.shape.y + s.shape.r * .8)}, band ends ${Math.round(s.heroBottom)})`);
     /* A NUMBER IS NEVER UNDER THE GLASS: the shape's hit circle may touch the last digit's
        corner, but the middle of the figure stays clear. */
     if(/^\d|:/.test(String(s.word))){
@@ -68,6 +75,18 @@ try{
       ok(Math.hypot(s.shape.x - cx, s.shape.y - cy) > s.shape.r, `${tab}: the number's centre is not under the glass`);
     }
   }
+  /* A REST DAY gets its own glass over the word "rest", and the move announcement its own. */
+  await page.evaluate(()=>{ __go('today'); S.restDays = [todayStr()]; render(); });
+  await page.waitForTimeout(400);
+  const rs = await state(page);
+  ok(rs.key === 'rest' && rs.type === 'blob' && rs.word === 'rest' && rs.wordVisible, `rest day: live blob over the word "rest" (${rs.key} ${rs.type} "${rs.word}")`);
+  ok(rs.shape.y + rs.shape.r * .8 <= rs.heroBottom + 24, 'rest day: the glass stays in the hero band');
+  await page.evaluate(()=>{ __go('today'); openMoveNotice(); });
+  await page.waitForTimeout(400);
+  const ms = await state(page);
+  ok(ms.key === 'move' && ms.type === 'blob' && ms.word === 'moving.' && ms.wordVisible, `move notice: live blob over "moving." (${ms.key} ${ms.type} "${ms.word}")`);
+  ok(ms.shape.y + ms.shape.r * .8 <= ms.heroBottom + 24, 'move notice: the glass stays in the hero band');
+  await page.evaluate(()=>{ try{ closeMoveNotice(); }catch(e){} });
   /* Today's word is the day's real name, as text, because no clip paints it any more. */
   await page.evaluate(()=> __go('today'));
   const todayWord = await page.evaluate(()=> [document.querySelector('.dg-hero .hero-word')?.textContent, dayMeta(todaysWorkoutId()).name.toLowerCase()]);

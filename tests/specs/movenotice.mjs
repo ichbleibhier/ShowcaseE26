@@ -39,7 +39,10 @@ await p.evaluate(()=>{ localStorage.clear();
   localStorage.setItem('e26.ns0','E26-X'); });
 
 const boot = async (force)=>{
-  if(force) await p.addInitScript(()=>{ window.__E26_MOVE_TEST = true; });
+  if(force) await p.addInitScript(()=>{
+  /* THE PRE-RENDERED GLASS PATH. Live glass (D-016) is checked by live3d; this spec keeps
+     guarding the layer that still ships wherever WebGL is missing. */
+  window.E26_NO_LIVE3D = true; window.__E26_MOVE_TEST = true; });
   await p.goto(APP_URL, {waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=> typeof S !== 'undefined' && !!S);
   await p.evaluate(fx=>{

@@ -54,7 +54,10 @@ const p = await b.newPage({viewport:{width:390,height:844}});
 p.on('dialog', d=> d.accept());
 p.on('pageerror', e=> pageErr.push(e.message));
 p.on('response', rs=>{ if(rs.status() >= 400) httpErr.push(rs.status()+' '+rs.url().replace(BASE,'')); });
-await p.addInitScript(()=>{ localStorage.clear();
+await p.addInitScript(()=>{
+  /* THE PRE-RENDERED GLASS PATH. Live glass (D-016) is checked by live3d; this spec keeps
+     guarding the layer that still ships wherever WebGL is missing. */
+  window.E26_NO_LIVE3D = true; localStorage.clear();
   localStorage.setItem('e26.account', JSON.stringify({id:'E26-X',key:'k'.repeat(32),name:'Fer',createdAt:1,cloud:false,ns:''}));
   localStorage.setItem('e26.ns0','E26-X'); });
 await p.goto(BASE, {waitUntil:'domcontentloaded'});

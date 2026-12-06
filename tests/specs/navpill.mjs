@@ -34,13 +34,18 @@ await p.evaluate(()=>{
   document.querySelector('.chk[data-e="0"][data-s="0"]').click();
 });
 await p.waitForTimeout(400);
-const meas = ()=> p.evaluate(()=>{
+/* MEASURED AT REST, NOT MID-FLIGHT. The pill slides in; read 400ms after the tap on a
+   busy machine it was still on its way, and the "gap" was the distance left to travel.
+   Every measurement below waits for the pill's own animations to finish first. */
+const settle = ()=> p.waitForFunction(()=>{ const q = document.getElementById('restUI');
+  return !q || q.getAnimations({subtree:true}).every(a=> a.playState !== 'running'); }, null, {timeout: 10000}).catch(()=>{});
+const meas = async ()=>{ await settle(); return p.evaluate(()=>{
   const nav=document.querySelector('nav'), pill=document.getElementById('restUI');
   if(!nav || !pill) return {none:true};
   const n=nav.getBoundingClientRect(), q=pill.getBoundingClientRect();
   return {gap: Math.round(n.top - q.bottom), pillBottom: Math.round(q.bottom),
           navTop: Math.round(n.top)};
-});
+}); };
 
 console.log("1 - THE PILL IS ON SCREEN AND ABOVE THE BAR");
 const flat = await meas();
