@@ -19,7 +19,7 @@ A new Claude lead took over from Codex's handover below (same rules, same plan).
   L4b accessibility part 2, L12 History detail + filter (wired: History rows open `/session?id=`,
   `app/session.tsx`, `Stack.Screen "session"`, test `historywire`), L5's note, DEVICE-CHECKS L5
   section. OWNER: update the iPhone with launcher option 2.
-* **STAGING (`claude/native-staging` = e30be06, suite RUNNING in the lead container):** + E0
+* **ALSO TESTED (native-mobile fast-forwarded to 178bc2f, 20:40 UTC): full suite 368/368 on e30be06 (178bc2f adds only handoff docs).** Includes E0
   families 1-3 (session rules, rest/check-ins, plan editing) merged from `claude/native-engine`; the
   E0 session had stopped without a note, so the lead wrote `handoff/lanes/E0.md`; sessionparity,
   restparity, planparity added to REQUIRED; `createEngine` casts to `Engine` (tsc). Checked: the
