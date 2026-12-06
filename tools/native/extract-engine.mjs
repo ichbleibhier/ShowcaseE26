@@ -1,0 +1,193 @@
+/* THE NATIVE APP'S TRAINING ENGINE IS THE WEB APP'S OWN CODE.
+
+   Writes packages/core/src/engine.generated.js: the web app's top-level functions and
+   constants, copied character for character out of index.html, for every function the
+   native app calls (ROOTS) and everything they call in turn. Nothing is re-typed by hand,
+   so a rule changed in index.html is changed in the app the next time this runs, and
+   packages/core/test/engine.test.ts fails until it has been run.
+
+   Three things are not copied:
+   * CUTS: side effects the web does while it computes (save to localStorage, a toast, a
+     re-render, a sync). Each becomes a call to the host's function of the same name if
+     the host gave one, and nothing otherwise. The phone saves and syncs its own way.
+   * S, the state: the host hands it over with setState(), which then does what the web
+     does on load and on an account pull (renames live, name caches cleared, split applied).
+   * Anything that would touch the browser. If the copied code reaches document, window,
+     localStorage and the like, or a global the page defines in another script, this
+     stops with the call path that got there, instead of writing an engine that breaks on
+     the phone. The fix is a new CUT or a smaller ROOT, chosen by a person.
+
+   Run: node tools/native/extract-engine.mjs        (writes the file)
+        node tools/native/extract-engine.mjs --check (exit 1 if the file is stale) */
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+const ROOT = new URL("../../", import.meta.url);
+const OUT = new URL("packages/core/src/engine.generated.js", ROOT);
+const acorn = createRequire(new URL("packages/core/package.json", ROOT))("acorn");
+
+/* What the native app needs (native brief part 2 and the migration inventory). */
+export const ROOTS = [
+  // today and the cycle
+  "todaysWorkoutId", "cycleSlots", "cycleProgress",
+  // targets, load suggestions, RPE
+  "overloadTarget", "rpeTargetFor",
+  // warm-ups
+  "entryWarmups", "setIsWarmup", "warmupKindFor", "warmupPlan",
+  // records and personal records
+  "buildRecordBook", "recordsInReach", "bestEverFor", "detectPR", "sessionPRs",
+  // grades
+  "lastGradedFor", "gradeFor", "gradeBand",
+  // stalls, deloads, rest
+  "stallVerdict", "deloadActive", "deloadDue", "restTargetFor",
+];
+/* Side effects reached while computing. Name → why it is cut. */
+export const CUTS = {
+  load: "reads localStorage; the host supplies the state through setState()",
+  persist: "writes localStorage; the phone saves through its own store",
+  save: "persist plus sync; same",
+  saveQuiet: "persist without a toast; same",
+  toast: "a web notice; the host may show its own",
+  render: "redraws the web page",
+  queueSync: "the web's sync timer; the phone has its own sync queue",
+};
+/* What the web does when its state is replaced (an account pull, index.html "USER_ALIASES
+   = S.exAliases; invalidateTableOrigin();") and on load (applySplit), so setState() does it
+   too: your own exercise renames go live and the name caches are cleared. */
+const SET_STATE_USES = ["USER_ALIASES", "invalidateTableOrigin", "applySplit"];
+const BROWSER = new Set(["document", "window", "localStorage", "sessionStorage", "navigator",
+  "location", "requestAnimationFrame", "cancelAnimationFrame", "fetch", "alert", "confirm",
+  "prompt", "Notification", "history", "matchMedia", "getComputedStyle", "innerWidth",
+  "innerHeight", "scrollTo", "scrollY", "indexedDB", "caches", "addEventListener",
+  "removeEventListener", "setTimeout", "setInterval", "clearTimeout", "clearInterval",
+  "HTMLElement", "Element", "Event", "CustomEvent", "Image", "Audio", "AudioContext",
+  "XMLHttpRequest", "FileReader", "Blob", "URL", "atob", "btoa", "self", "globalThis"]);
+/* Plain JavaScript the engine may use. Anything outside this, the page's top level and
+   the code's own locals is a global from another script, and stops the generator. */
+const LANGUAGE = new Set(["Math", "Date", "JSON", "Object", "Array", "String", "Number",
+  "Boolean", "Map", "Set", "WeakMap", "WeakSet", "RegExp", "Error", "TypeError",
+  "RangeError", "Symbol", "Promise", "Infinity", "NaN", "undefined", "parseInt",
+  "parseFloat", "isNaN", "isFinite", "Intl", "encodeURIComponent", "decodeURIComponent",
+  "arguments", "console", "Reflect", "BigInt", "structuredClone"]);
+
+function mainScript(html){
+  const all = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m)=> m[1]);
+  return all.sort((a, b)=> b.length - a.length)[0];
+}
+/* Every node under n, with its parent, iteratively (some functions are deep). */
+function each(n, cb){
+  const st = [[n, null, null]];
+  while(st.length){
+    const [x, parent, key] = st.pop();
+    if(!x || typeof x !== "object") continue;
+    if(Array.isArray(x)){ for(const y of x) st.push([y, parent, key]); continue; }
+    if(typeof x.type === "string") cb(x, parent, key);
+    for(const k in x){ if(k === "start" || k === "end" || k === "loc") continue;
+      const v = x[k]; if(v && typeof v === "object") st.push([v, x, k]); }
+  }
+}
+/* Identifiers that name a variable (not a property, a key or a label). */
+function isReference(node, parent, key){
+  if(!parent) return true;
+  if((parent.type === "MemberExpression") && key === "property" && !parent.computed) return false;
+  if((parent.type === "Property" || parent.type === "MethodDefinition" || parent.type === "PropertyDefinition")
+     && key === "key" && !parent.computed && !parent.shorthand) return false;
+  if(parent.type === "LabeledStatement" || parent.type === "BreakStatement" || parent.type === "ContinueStatement") return false;
+  return true;
+}
+function declaredInside(node){
+  const names = new Set();
+  const pat = (p)=> each(p, (x, par, k)=>{ if(x.type === "Identifier" && isReference(x, par, k)
+    && !(par && par.type === "AssignmentPattern" && k === "right")) names.add(x.name); });
+  each(node, (x)=>{
+    if(x.type === "VariableDeclarator") pat(x.id);
+    else if(x.type === "FunctionDeclaration" || x.type === "FunctionExpression" || x.type === "ArrowFunctionExpression"){
+      if(x.id) names.add(x.id.name); x.params.forEach(pat); }
+    else if(x.type === "CatchClause" && x.param) pat(x.param);
+    else if(x.type === "ClassDeclaration" && x.id) names.add(x.id.name);
+  });
+  return names;
+}
+
+export function generate(html){
+  const src = mainScript(html);
+  const ast = acorn.parse(src, {ecmaVersion: "latest", sourceType: "script"});
+  const top = new Map();                                  // name -> {stmt, refs, browser, free}
+  const stmtNames = new Map();
+  for(const stmt of ast.body){
+    const names = stmt.type === "FunctionDeclaration" || stmt.type === "ClassDeclaration" ? [stmt.id.name]
+      : stmt.type === "VariableDeclaration" ? stmt.declarations.flatMap((d)=> d.id.type === "Identifier" ? [d.id.name] : [...declaredInside(d.id)])
+      : [];
+    stmtNames.set(stmt, names);
+    for(const name of names) top.set(name, {stmt});
+  }
+  for(const [name, d] of top){
+    if(d.refs) continue;
+    const refs = new Set(), browser = new Set(), used = new Set();
+    each(d.stmt, (x, parent, key)=>{ if(x.type === "Identifier" && isReference(x, parent, key)) used.add(x.name); });
+    const local = declaredInside(d.stmt);
+    for(const u of used){
+      if(top.has(u)) refs.add(u);
+      else if(BROWSER.has(u)) browser.add(u);
+      else if(!local.has(u) && !LANGUAGE.has(u)) browser.add(u + " (not defined in this script)");
+    }
+    for(const n of stmtNames.get(d.stmt)) Object.assign(top.get(n), {refs, browser});
+  }
+  /* The closure, breadth first, remembering who pulled each name in. */
+  const via = new Map(); const queue = [...ROOTS, ...SET_STATE_USES].map((r)=> [r, null]);
+  while(queue.length){
+    const [x, from] = queue.shift();
+    if(via.has(x)) continue;
+    if(!top.has(x)) throw new Error("index.html has no top-level " + x + (from ? " (needed by " + from + ")" : ""));
+    via.set(x, from);
+    if(x in CUTS || x === "S") continue;
+    for(const r of top.get(x).refs) queue.push([r, x]);
+  }
+  const path = (x)=>{ const a = []; while(x){ a.unshift(x); x = via.get(x); } return a.join(" > "); };
+  const problems = [...via.keys()].filter((x)=> !(x in CUTS) && x !== "S" && top.get(x).browser.size)
+    .map((x)=> path(x) + "  uses  " + [...top.get(x).browser].join(", "));
+  if(problems.length) throw new Error("the engine would reach the browser:\n  " + problems.join("\n  "));
+
+  /* Source order, whole statements, each once. */
+  const parts = [];
+  for(const stmt of ast.body){
+    const names = stmtNames.get(stmt);
+    if(!names.some((n)=> via.has(n) && !(n in CUTS))) continue;
+    if(names.includes("S")){
+      if(names.length !== 1) throw new Error("S is declared together with other names; update the generator");
+      parts.push("let S = null;   // the host's state, set by setState()"); continue;
+    }
+    parts.push(src.slice(stmt.start, stmt.end));
+  }
+  const cuts = Object.keys(CUTS).filter((c)=> via.has(c));
+  const lines = parts.join("\n").split("\n").length;
+  const body = [
+    "/* GENERATED by tools/native/extract-engine.mjs from index.html. Do not edit: change",
+    "   index.html and run the generator. " + via.size + " names, " + lines + " lines of the web app's code. */",
+    "/* eslint-disable */",
+    "export const ENGINE_ROOTS = " + JSON.stringify(ROOTS) + ";",
+    "export function createEngine(host = {}){",
+    "  const cut = (name)=> (...args)=> (typeof host[name] === \"function\" ? host[name](...args) : undefined);",
+    ...cuts.map((c)=> "  const " + c + " = cut(\"" + c + "\");   // " + CUTS[c]),
+    parts.join("\n"),
+    "  return {",
+    "    setState(state){ S = state; USER_ALIASES = S.exAliases; invalidateTableOrigin(); applySplit(); },",
+    "    getState(){ return S; },",
+    "    " + ROOTS.join(", "),
+    "  };",
+    "}",
+    "",
+  ].join("\n");
+  return {code: body, names: via.size, lines, cuts};
+}
+
+if(import.meta.url === "file://" + process.argv[1]){
+  const {code, names, lines} = generate(readFileSync(new URL("index.html", ROOT), "utf8"));
+  if(process.argv.includes("--check")){
+    let have = ""; try{ have = readFileSync(OUT, "utf8"); }catch(e){}
+    if(have !== code){ console.error("engine.generated.js is stale: run node tools/native/extract-engine.mjs"); process.exit(1); }
+    console.log("engine.generated.js is current"); process.exit(0);
+  }
+  writeFileSync(OUT, code);
+  console.log("wrote packages/core/src/engine.generated.js:", names, "names,", lines, "lines");
+}

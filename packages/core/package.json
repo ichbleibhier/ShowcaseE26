@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "acorn": "^8.19.0",
     "typescript": "~6.0.3"
   }
 }

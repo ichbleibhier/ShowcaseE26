@@ -20,6 +20,15 @@ announcement, fe67790) sat on `main` unpublished until 2026-12-06, when the owne
 fast-forward; that Pages build succeeded. Owner approval is required for every such push. Long term
 the owner may switch Settings › Pages › Branch to `main`.
 
+## N3 DONE — THE NATIVE ENGINE IS THE WEB APP'S OWN CODE (6 Dec 2026)
+
+`node tools/native/extract-engine.mjs` writes `packages/core/src/engine.generated.js` from
+`index.html` (targets, warm-ups, rest, records, PRs, grades, stalls, deloads, today, cycle).
+**Never edit the generated file.** After changing `index.html`, rerun the generator. If answers
+changed on purpose, rerun `node tests/specs/engineparity.mjs` with `E26_WRITE_GOLDEN=1`.
+Proof chain and limits: `docs/native/ASSESSMENT.md` section 3.1. N4 screens should call
+`createEngine()` from `@element26/core` instead of porting logic by hand.
+
 ## SERVER FIX DEPLOYED — 6 Dec 2026, late night (owner approved)
 
 The account service (`element26-accounts`) now runs `proxy/accountworker.js` from

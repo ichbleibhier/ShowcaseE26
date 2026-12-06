@@ -60,7 +60,7 @@ The web code cannot be imported as-is. It is one inline script full of globals a
 
 If someone changes a rule in `index.html` and not in the port, the parity tests fail. That is the mechanism that keeps the two apps' numbers identical.
 
-**Ported so far:**
+**Ported by hand** (small pure helpers the app already used):
 
 * strength arithmetic;
 * the side adapter;
@@ -70,7 +70,43 @@ If someone changes a rule in `index.html` and not in the port, the parity tests 
 * schedule (today's workout);
 * the account contract.
 
-**Not ported yet** (section 5): grading and load suggestions, warm-ups, stalls, the cycle strip, records with implement weight, Body and Research.
+**Generated: the training engine (N3, 6 Dec 2026).** Everything else the web app *decides*
+is not re-typed at all. `tools/native/extract-engine.mjs` parses `index.html`, starts from the
+functions the native app calls and follows every call and constant they use, then copies
+those declarations character for character into `packages/core/src/engine.generated.js`
+(425 names, about 5,700 lines). `packages/core/src/engine.ts` adds types.
+
+* **Covered:** today's workout, the cycle strip and progress, load targets (`overloadTarget`),
+  RPE targets, warm-ups, rest windows, the Record Book, records in reach, personal records,
+  grades, stalls and deloads.
+* **Side effects are cut, not copied.** Where the web saves, shows a toast, re-renders or
+  syncs while it computes (`persist`, `save`, `saveQuiet`, `toast`, `render`, `queueSync`),
+  the engine calls the app's own function of that name if it gave one, and does nothing
+  otherwise. The state comes in through `setState()`, which does what the web does on load
+  and on an account pull: your exercise renames go live, name caches are cleared, the split
+  is applied.
+* **The generator refuses to write a broken engine.** If the code it would copy reaches
+  `document`, `window`, `localStorage`, timers or a global from another script, it stops and
+  prints the call path. A person then adds a cut or narrows the list.
+* **The proof, in three links:**
+  1. `tests/specs/engineparity.mjs` (in REQUIRED): the real web app in Chromium and the engine
+     in plain Node, given the same loaded state and the same frozen clock (UTC, two moments),
+     answer every question in `tools/native/engine-probe.mjs` about all 74 sessions and 1,267
+     sets. The answers must be identical, and they are. It also checks the engine is current,
+     that no cut side effect fires, and that the engine tidies the state exactly as the web does.
+  2. The same spec records a SHA-256 fingerprint of the engine's answers
+     (`packages/core/test/engine-answers.json`).
+  3. `mobile/__tests__/engine.test.ts` compiles the engine with Expo's Babel preset, as the
+     phone build does, and must reproduce those fingerprints.
+  Mutation checks: a grade boundary changed in `index.html` only, in the engine only, and the
+  alias line removed from `setState()` are each caught.
+* **Built for iPhone:** `npx expo export --platform ios` produced a Hermes bytecode bundle with
+  the engine in it. It has not yet been run on a device or under the Hermes VM itself.
+* **After changing `index.html`:** run `node tools/native/extract-engine.mjs`. If the answers
+  changed on purpose, rerun the spec with `E26_WRITE_GOLDEN=1` to refresh the fingerprints.
+* **Not in the engine yet:** Body and Research (their screens come in N4), and `migrate()`,
+  which reaches the whole app. The phone receives state the web has already migrated; a state
+  first created on the phone gets the same fields from `mobile/src/lib/workout.ts`.
 
 ### 3.2 Data and accounts: unchanged, so existing accounts just work
 
@@ -98,11 +134,9 @@ All of this is tested in `mobile/__tests__/sync.test.ts`.
 * **No secret is compiled into the app.** The Gemini key stays in its Worker, and the app does not call it yet.
 * **The optional GitHub token is stripped before upload**, a port of the web's `syncSafeState`. This is tested.
 * **Signing material is git-ignored** (`*.p8`, `*.p12`, `*.jks`, `*.keystore`, `credentials.json`, Google service-account files). EAS-managed credentials are the plan.
-* **The Origin header (decision N-03).**
-  * The account Worker only accepts requests that carry an allowed browser Origin.
-  * Native apps send none, so the app sends the web app's Origin.
-  * That Origin check is not a real barrier for a non-browser client. The real protections are the key on every private route and the per-address sign-up limit.
-  * The cleaner fix is a Worker change that accepts the native client by name. That is a production deploy, so it waits for your approval.
+* **The Origin header (decision N-03, done).** The account service no longer treats Origin as
+  identity: a browser page from another site is refused, and the native app sends no Origin
+  and is accepted on its credential. Deployed 6 Dec 2026; see `SERVER-SECURITY.md`.
 
 ### 3.5 The liquid identity on the phone
 

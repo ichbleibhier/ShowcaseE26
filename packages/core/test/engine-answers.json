@@ -1,0 +1,19 @@
+{
+ "note": "Written by tests/specs/engineparity.mjs with E26_WRITE_GOLDEN=1. Do not edit.",
+ "prints": [
+  {
+   "at": "2026-11-17T09:30:00.000Z",
+   "sha256": "7c89a0d86e1f4e7b5b985f52332c90bd3015a56d61036f2ffff41443f3ca2c76",
+   "today": null,
+   "records": 48,
+   "sessions": 74
+  },
+  {
+   "at": "2026-11-21T18:45:00.000Z",
+   "sha256": "2704d44fa77261306257e1d5358d4c7bb35449a29d101afdc75de6043ccad97e",
+   "today": null,
+   "records": 48,
+   "sessions": 74
+  }
+ ]
+}
