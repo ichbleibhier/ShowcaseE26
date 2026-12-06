@@ -14,7 +14,7 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 
 ## >>> LEAD STATUS (6 Dec 2026, ~21:25 UTC, lead session `session_014aeDUxBkp3gsryYU5nhi82`, Opus) — READ FIRST <<<
 Same rules and plan as the handovers below; this section is the current state.
-* **TESTED (`claude/native-mobile` = 178bc2f):** full suite 368/368 (on e30be06; 178bc2f adds docs
+* **TESTED (`claude/native-mobile` = 9ea35a4, 21:50 UTC): wave 3 batch 1 too; full suite 371/371 on 1aea994 (later commits docs only).** Before that 178bc2f: full suite 368/368 (on e30be06; 178bc2f adds docs
   only), jest 242/242, tsc clean. Holds L4b, L12 (+ lead wiring: History rows open `/session`), E0
   families 1-3, everything earlier. OWNER: launcher option 2 to update the iPhone.
 * **STAGING (`claude/native-staging`, merges at 1aea994; full suite RUNNING in the lead container):**
