@@ -15,6 +15,7 @@ window.E26_DECISIONS = {
   "preferences": {
     "identity": [
       {"rule": "Keep the liquid-glass identity: refracting 3D glass shapes over oversized lowercase type, prism rim on the one primary action, dark ground, cream ink.", "source": "owner brief, 2026-12-06", "by": "owner"},
+      {"rule": "Every new screen, sheet or announcement uses the liquid-glass theme (glass shapes + oversized lowercase word), never a flat panel.", "source": "owner, 2026-12-06 (move announcement)", "by": "owner"},
       {"rule": "Glass shapes must never cover words a person needs to read.", "source": "owner brief §5 ('shapes that obstruct text')", "by": "owner"},
       {"rule": "Muscle codes styled like element symbols (Ch, LB, Ob…) are part of the brand (Element 26 = iron); always show them beside the full name.", "source": "observed in the design; kept", "by": "claude"}
     ],
@@ -43,12 +44,12 @@ window.E26_DECISIONS = {
     {"id": "D-008", "topic": "Small body text 13 -> 14px", "by": "claude", "status": "done, owner review R04"},
     {"id": "D-009", "topic": "Rest timer: no disabled 'Use automatic rest' button; plain explanation instead", "by": "claude", "status": "done"},
     {"id": "D-010", "topic": "Plan: row label 'Session' -> 'Packed day'", "by": "claude", "status": "done"},
-    {"id": "D-011", "topic": "Announce the move to the App Store and Google Play: full-screen notice at launch for every user, with Download my data and a support form", "by": "owner", "status": "done (deadline MOVE_BY = 2026-12-14, chosen by Claude from 'the next week or so')",
+    {"id": "D-011", "topic": "Announce the move to the App Store and Google Play: glass screen ('moving.') at launch for every user, with Download my data and a support form", "by": "owner", "status": "done (deadline MOVE_BY = 2026-12-14, chosen by Claude from 'the next week or so')",
      "why": "Owner request 2026-12-06. Reopens daily until the data is downloaded; 'Remind me later' holds it for the day; always in Settings -> Help and support."},
     {"id": "D-012", "topic": "'Report a problem' becomes 'Contact support' with an 'I need help' option, at the top of Help and support", "by": "owner", "status": "done",
      "why": "Owner asked that support be reachable from Settings. Questions are filed as 'other' because the account service maps unknown kinds to 'bug'."}
   ],
   "rejected": [],
   "requested_changes": [],
-  "open_questions": ["R05 units", "R06 hero word under glass", "R07 faster loading", "R08 Body screen direction"]
+  "open_questions": ["Glass shapes on Workout/Body/Plan/Research/Settings (an earlier calm-instrument decision limited them to Today and History)", "R05 units", "R06 hero word under glass", "R07 faster loading", "R08 Body screen direction"]
 };
