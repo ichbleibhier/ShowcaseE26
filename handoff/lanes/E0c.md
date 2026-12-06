@@ -150,35 +150,7 @@ on the copy (id, at, date from the clock; S.exNotes, the record the Body tab and
   planops keeps the name read-only as lane C built it. A later Plan lane can allow it by passing
   the new name through.
 
-## On-iPhone checks for docs/native/DEVICE-* `node tools/native/extract-engine.mjs --check`: current (1065 names, 15970 lines; was 1004).
-* New parity specs (web in Chromium vs engine in Node, fixed clock, Date poisoned, whole state
-  compared after every step, control with the clock moved differs):
-  * engine3parity: 29 ok, 0 broken. Rows of all six days at Start (19 paired sets, 3 one-side
-    sets, superset A1/A2, governors "weaker" and "rebuild"); a live pair refusing its tick ("L
-    effort, R reps") then allowing it, the rest starting only after the second side; effort off;
-    plate lines under bar + plates without and with a bar weight, plates only, no plates named,
-    kg, a gym's own plates; the gap sentence; shortlists for 19 movements; a gym swap remembered;
-    notes added on a session and a set, then removed.
-  * planlogparity: 32 ok, 0 broken. The log row (double tap and no-op dropped, a setting's taps
-    folded, a run back to the start removed, the rule stamped), the 500 cap, planDiff with the
-    alternating partner, the photographs. THE WEB'S REAL EDITOR FORM is filled in and its Save
-    pressed (an edit with "75%", an add with a superset, a rename that swept 16 sessions and wrote
-    an alias, a Save with nothing changed); the exercise the form built is handed to the engine's
-    commitExEdit. Remove, move, and each change put back with planRevert.
-  * notesparity: 19 ok, 0 broken. Deload due, running (day 3 of 7), just finished; too late for
-    the night (and nothing with the guard off); the re-test card; easing in and the weaker-side
-    rule; every day's grade row; readiness for 19 muscles; todayNotes in the web's order.
-* Existing engine specs on the final engine: engineparity 12, sessionparity 16, planparity 19,
-  restparity 18, bodyparity 24, shareparity 112, finishparity 7, finish2parity 17,
-  workout2parity 26 checks, all ok.
-* packages/core: `npm test` 17/17, typecheck clean.
-* mobile: `npx jest` 34 suites, 310/310 (new engine3.test.ts: 13 tests; lane A's copies kept in
-  the test as the reference, 18 seeded random workouts over all six days, every set of every
-  state compared: the engine answers exactly as the copies did). `npx tsc --noEmit` clean.
-  eslint on my files: 0 errors (two old unused-disable warnings were already there).
-* Full suite `node tests/run.js` on 1a669c7 (before the last change, the todayNotes
-  root): **374 specs passed**, exit 0, no flake reruns. After it only todayNotes was added; the 12
-  engine parity specs above, core and mobile were rerun on the final tree and pass..md
+## On-iPhone checks for docs/native/DEVICE-CHECKS.md
 * E0c-a: a pair on the phone still refuses its tick with "Needs L reps, R reps before this set is
   done", and the rest starts after the second side, not the first (now the web's own code).
 * E0c-b: Plan > edit an exercise, then "What changed your plan": the row reads as on the web, and
