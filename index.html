@@ -59066,8 +59066,14 @@ function allExerciseNames(){
   (S.sessions || []).forEach(s=> (s && s.entries || []).forEach(e=> e && set.add(e.name)));
   return [...set].filter(n=>n && !/round 2/i.test(n)).sort((a,b)=>a.localeCompare(b));
 }
+/* The session the editor opens, or null. The lookup is apart from the drawing so the
+   native app can ask the same question (the generated engine roots this, never the
+   renderer). It is the stored session itself, as the editor edits it in place. */
+function sessionForEditor(id){
+  return S.sessions.find(x=>x.id===id) || null;
+}
 function openSessionEditor(id){
-  const s = S.sessions.find(x=>x.id===id);
+  const s = sessionForEditor(id);
   if(s) renderSessEditor(s);
 }
 /* ======================================================================

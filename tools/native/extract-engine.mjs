@@ -6,6 +6,9 @@
    so a rule changed in index.html is changed in the app the next time this runs, and
    packages/core/test/engine.test.ts fails until it has been run.
 
+   Load-time statements that finish building a table the engine uses (the catalogue
+   merges into EX_LIBRARY) are copied too, in their place: see generate().
+
    Three things are not copied:
    * CUTS: side effects the web does while it computes (save to localStorage, a toast, a
      re-render, a sync). Each becomes a call to the host's function of the same name if
@@ -16,6 +19,16 @@
      localStorage and the like, or a global the page defines in another script, this
      stops with the call path that got there, instead of writing an engine that breaks on
      the phone. The fix is a new CUT or a smaller ROOT, chosen by a person.
+
+   One more thing the host supplies: THE CLOCK. Every Date.now() and new Date() in the
+   copied code (weeks since the plan started, today's day key, a stamp on an undo) asks
+   the host's clock, createEngine(host, {nowMs}) or engine.setClock(nowMs), so the phone
+   and the parity specs decide what "now" is and the answer is repeatable. It is not one
+   of the host's cut functions: hosts that answer every name (the parity specs' proxies)
+   must not become clocks by accident. Without a clock the engine reads the device clock,
+   which is what the web app does on the same device. new Date(x) with an argument and the
+   rest of Date are untouched. The local day follows the runtime's own time zone, as the
+   web's todayStr() does.
 
    Run: node tools/native/extract-engine.mjs        (writes the file)
         node tools/native/extract-engine.mjs --check (exit 1 if the file is stale) */
@@ -52,6 +65,22 @@ export const ROOTS = [
   "applyProgression",
   // the end-of-cycle review's words: loads, dates, hours, niggles, as the web writes them
   "fmtLoad", "fmtDateShort", "fmtHours", "hurtDays", "hurtAreaName", "aiTrim", "tracksWeight",
+  // E0 family 1, session rules: a row's plan and each set's target, left/right pairs (and
+  // turning plain sets into pairs afterwards), swaps, supersets, the plan's order, the
+  // session the editor opens
+  "planEntry", "setPrescription", "entryPerSide", "pairSidesOf", "pairsConvertDue",
+  "convertPairsPlan", "applyPairsPlan", "undoPairsPlan", "applySwap", "supersetInfo",
+  "supersetPair", "supersetRounds", "planSnapOf", "planOrderFix", "sessionForEditor",
+  // E0 family 2, rest days and check-ins: taking and giving back a rest (or a skip), what
+  // is owed or scheduled today, tonight's sleep window, whether to ask for energy
+  "takeRestDay", "releaseRestDay", "takeSkipDay", "releaseSkipDay", "restOwedNow",
+  "scheduledRestToday", "isRestToday", "restDueNotToday", "restCreditsLeft",
+  "restDaysThisCycle", "restsFloat", "sleepWindow", "sleepWindowNow", "sleepProjection",
+  "trimForSleep", "energyDue",
+  // E0 family 3, plan editing: the plan builder and adopting what it built, a custom
+  // split, switching split, the rotation's layout, putting back a change from the log
+  "buildPlan", "adoptBuiltPlan", "buildCustomSplit", "currentSplit", "splitName",
+  "switchSplit", "setSplitLayout", "clearSplitLayout", "planRevert",
 ];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
@@ -151,24 +180,61 @@ export function generate(html){
     for(const n of stmtNames.get(d.stmt)) Object.assign(top.get(n), {refs, browser});
   }
   /* The closure, breadth first, remembering who pulled each name in. */
+  /* LOAD-TIME STATEMENTS THAT BUILD A TABLE. A few top-level statements are not
+     declarations but finish one at load: the catalogue merges into EX_LIBRARY
+     ("EX_CATALOG.forEach(row=> ...)"). Copying only the declaration would give the engine
+     a different catalogue from the web's (found by planparity: the plan builder picked
+     other exercises). So a top-level expression statement that assigns into a name the
+     engine uses is copied too, in its place, with whatever it needs. A statement that
+     only calls something (migrate(), a listener) assigns nothing at its top and is not. */
+  const loadStmts = [];
+  for(const stmt of ast.body){
+    if(stmt.type !== "ExpressionStatement" || stmt.directive) continue;
+    const used = new Set(), writes = new Set();
+    each(stmt, (x, parent, key)=>{ if(x.type === "Identifier" && isReference(x, parent, key)) used.add(x.name); });
+    const local = declaredInside(stmt);
+    const rootOf = (n)=>{ while(n && n.type === "MemberExpression") n = n.object; return n && n.type === "Identifier" ? n.name : null; };
+    each(stmt, (x)=>{
+      const t = x.type === "AssignmentExpression" ? rootOf(x.left) : x.type === "UpdateExpression" ? rootOf(x.argument) : null;
+      if(t && top.has(t) && !local.has(t)) writes.add(t);
+    });
+    if(!writes.size) continue;
+    const refs = new Set(), browser = new Set();
+    for(const u of used){
+      if(top.has(u)) refs.add(u);
+      else if(BROWSER.has(u)) browser.add(u);
+      else if(!local.has(u) && !LANGUAGE.has(u)) browser.add(u + " (not defined in this script)");
+    }
+    const line = src.slice(0, stmt.start).split("\n").length;
+    loadStmts.push({stmt, writes, refs, browser, label: "the load-time statement at script line " + line + " (writes " + [...writes].join(", ") + ")"});
+  }
   const via = new Map(); const queue = [...ROOTS, ...SET_STATE_USES].map((r)=> [r, null]);
-  while(queue.length){
-    const [x, from] = queue.shift();
-    if(via.has(x)) continue;
-    if(!top.has(x)) throw new Error("index.html has no top-level " + x + (from ? " (needed by " + from + ")" : ""));
-    via.set(x, from);
-    if(x in CUTS || x === "S") continue;
-    for(const r of top.get(x).refs) queue.push([r, x]);
+  const taken = new Set();
+  for(;;){
+    while(queue.length){
+      const [x, from] = queue.shift();
+      if(via.has(x)) continue;
+      if(!top.has(x)) throw new Error("index.html has no top-level " + x + (from ? " (needed by " + from + ")" : ""));
+      if(x === "Date") throw new Error("index.html declares a top-level Date; the engine's clock port would shadow it");
+      via.set(x, from);
+      if(x in CUTS || x === "S") continue;
+      for(const r of top.get(x).refs) queue.push([r, x]);
+    }
+    const more = loadStmts.filter((l)=> !taken.has(l) && [...l.writes].some((w)=> via.has(w) && !(w in CUTS) && w !== "S"));
+    if(!more.length) break;
+    for(const l of more){ taken.add(l); for(const r of l.refs) queue.push([r, [...l.writes].find((w)=> via.has(w))]); }
   }
   const path = (x)=>{ const a = []; while(x){ a.unshift(x); x = via.get(x); } return a.join(" > "); };
   const problems = [...via.keys()].filter((x)=> !(x in CUTS) && x !== "S" && top.get(x).browser.size)
-    .map((x)=> path(x) + "  uses  " + [...top.get(x).browser].join(", "));
+    .map((x)=> path(x) + "  uses  " + [...top.get(x).browser].join(", "))
+    .concat([...taken].filter((l)=> l.browser.size).map((l)=> l.label + "  uses  " + [...l.browser].join(", ")));
   if(problems.length) throw new Error("the engine would reach the browser:\n  " + problems.join("\n  "));
 
   /* Source order, whole statements, each once. */
   const parts = [];
   for(const stmt of ast.body){
     const names = stmtNames.get(stmt);
+    if(loadStmts.some((l)=> l.stmt === stmt && taken.has(l))){ parts.push(src.slice(stmt.start, stmt.end)); continue; }
     if(!names.some((n)=> via.has(n) && !(n in CUTS))) continue;
     if(names.includes("S")){
       if(names.length !== 1) throw new Error("S is declared together with other names; update the generator");
@@ -183,7 +249,18 @@ export function generate(html){
     "   index.html and run the generator. " + via.size + " names, " + lines + " lines of the web app's code. */",
     "/* eslint-disable */",
     "export const ENGINE_ROOTS = " + JSON.stringify(ROOTS) + ";",
-    "export function createEngine(host = {}){",
+    "/* The engine's Date: the real one, except that \"now\" is the host's clock when it gave one. */",
+    "function hostClock(clock){",
+    "  const now = ()=> (typeof clock.nowMs === \"function\" ? clock.nowMs() : globalThis.Date.now());",
+    "  return new Proxy(globalThis.Date, {",
+    "    construct(_, args){ const D = globalThis.Date; return args.length ? new D(...args) : new D(now()); },",
+    "    apply(){ return new globalThis.Date(now()).toString(); },",
+    "    get(t, k){ const D = globalThis.Date; if(k === \"now\") return now; if(k === \"prototype\") return t.prototype; const v = Reflect.get(D, k); return typeof v === \"function\" ? v.bind(D) : v; },",
+    "  });",
+    "}",
+    "export function createEngine(host = {}, clock = {}){",
+    "  clock = {nowMs: clock && clock.nowMs};",
+    "  const Date = hostClock(clock);   // the host's clock, see the generator",
     "  const cut = (name)=> (...args)=> (typeof host[name] === \"function\" ? host[name](...args) : undefined);",
     ...cuts.map((c)=> "  const " + c + " = " + (CUT_DEFAULTS[c]
       ? "(...args)=> (typeof host." + c + " === \"function\" ? host." + c + "(...args) : " + CUT_DEFAULTS[c] + ");"
@@ -192,6 +269,7 @@ export function generate(html){
     "  return {",
     "    setState(state){ S = state; USER_ALIASES = S.exAliases; invalidateTableOrigin(); applySplit(); },",
     "    getState(){ return S; },",
+    "    setClock(nowMs){ clock.nowMs = typeof nowMs === \"function\" ? nowMs : null; },",
     "    " + ROOTS.join(", "),
     "  };",
     "}",
