@@ -1,7 +1,8 @@
 # Element 26 — handover prompt (for Codex or any other AI developer)
 
-_Last updated: 6 Dec 2026 (evening: native app started on `claude/native-mobile`). This file is kept up to date as work goes on; read it from the top
-of the `claude/magical-clarke-exdk0l` branch, not from an old copy._
+_Last updated: 6 Dec 2026, 18:00 UTC. Kept up to date as work goes on. For the NATIVE APP work read it
+from the top of the `claude/native-mobile` branch (newest); for the web app the dev branch is
+`claude/magical-clarke-exdk0l`. Never trust an old copy._
 
 Paste everything below the line into the new tool as its first message.
 
@@ -9,6 +10,74 @@ Paste everything below the line into the new tool as its first message.
 
 You are taking over development of **Element 26**, a workout-tracking PWA, in the GitHub repo
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
+
+
+## >>> START HERE: WHAT IS HAPPENING RIGHT NOW (6 Dec 2026, 18:00 UTC) <<<
+
+If the previous agent ran out of usage, you continue as the LEAD (lane L0). Do these in order.
+
+### 0. Orient (10 minutes, no changes)
+* `git fetch origin && git checkout claude/native-mobile` (newest: a9d7ba5 or later). Native app
+  in `mobile/` (Expo SDK 58, Expo Go on the owner's iPhone, no paid Apple membership yet).
+  The web app is the single `index.html` (+ `glass/`, `sw.js`). The shared engine (`packages/core`)
+  is GENERATED from index.html (see "N3" below); never hand-edit generated files.
+* Read section 0 below (the owner's rules). They are absolute. The two that matter most:
+  no deploy/merge to production and no paid action without the owner's explicit yes;
+  never claim something is tested unless you ran the test and saw it pass.
+* Read `handoff/PARALLEL.md`: the work is split into lanes run by different agents.
+
+### 1. Who is doing what (parallel lanes, see handoff/PARALLEL.md)
+| Lane | Agent | Branch | Status at handover |
+|---|---|---|---|
+| L0 lead: end-of-workout finish + grade, glass, merging | lead Claude session (Opus) | `claude/native-mobile` | finish + grade not started (next task, below) |
+| L1 Record Book screen | Claude cloud session `session_014aeDUvfcogxPccby1xTXNh` (Sonnet) | `claude/native-records` | started 17:56 UTC |
+| L2 Today cycle strip, Settings units line, report a problem | Claude cloud session `session_014aeDUxWj5EVSHShpV5paWC` (Sonnet) | `claude/native-today-settings` | started 17:56 UTC |
+| L3 store documents (privacy, terms, deletion, Apple privacy answers) | Codex, started by the owner | `codex/store-docs` | owner to start it |
+
+Each lane writes `handoff/lanes/L<n>.md` on its branch when done. A check-in was scheduled for
+18:57 UTC to review them. If you cannot reach those sessions, just look at the branches on GitHub.
+
+### 2. How to merge a lane (lead only)
+1. `git fetch origin <lane-branch>`; `git diff claude/native-mobile...FETCH_HEAD --stat`. Reject
+   (ask the lane to fix) any change outside the lane's files in PARALLEL.md, any edited assertion
+   in an existing test, any secret, any invented business detail.
+2. Read the diff properly: does it match the web app (index.html is the source of truth)?
+   Does it use `packages/core` rather than copying maths?
+3. `git merge --no-ff FETCH_HEAD` into `claude/native-mobile`; then `cd mobile && npx jest`
+   (121 tests passed before the lanes) and `node tests/run.js` from the root (362 specs passed
+   at a9d7ba5; takes ~10 min, run it in the background). Only push if both pass.
+4. Add the lane's result to this file and to the review center (`review/data/reviews.js`, next id
+   after R19, with BROWSER PREVIEW shots made by `tools/native/preview.mjs`; never call a browser
+   shot an iPhone screenshot).
+
+### 3. Your own next task (L0): the end-of-workout finish and grade on the phone
+* Now: `mobile/src/lib/workout.ts` `finishWorkout()` builds and stores the session (same object as
+  the web's), `mobile/src/state/AppState.tsx` `finish()` saves and syncs it, `workout.tsx` has the
+  Finish button. What the phone does NOT yet do, and the web does in `index.html` `finishWorkout()`
+  (search `function finishWorkout(){`, ~line 56806): `sweepSessionPRs(sess)` (~17929, new personal
+  records), `updateStalls(sess)` (~63354), `buildProgression(sess)` (~64484, next weights: auto raises
+  and cuts), and the finish screen with the session's grade.
+* Approach: these must come from the shared engine, not be rewritten. Check whether the generator
+  (`tools/native/` and the N3 section below) already extracts them into `packages/core`; if not, add
+  them to the extraction list, regenerate, and add a parity test (same inputs through the web
+  function and the package give identical output) next to the existing parity specs.
+* Then call them from `AppState.finish()` in the web's order, store their results where the web does,
+  and show the finish/grade screen. Jest tests: a session with a new PR, a stalled lift, a raise and
+  a cut, and a second Finish tap doing nothing. Do not change what any existing figure means.
+
+### 4. After that (in order)
+1. Merge L1, L2, L3 as above.
+2. Accessibility pass over every screen (VoiceOver labels, larger text, contrast) once lanes are in.
+3. N5 design pass; N6 compliance (privacy manifest in app.json, review of Codex's documents).
+4. Waiting on the OWNER, not you: reviews R16-R19 in the review center; whether the new glass
+   shading (box fix included) goes to the web dev branch and later the live site; the Apple
+   Developer membership ($99/yr, needed for TestFlight/App Store); rolling over the Cloudflare key;
+   the research-worker deploy. Ask one question at a time, with a picture.
+
+### 5. Latest finished work (for context)
+* a9d7ba5: the box's flat faces no longer get a purple/olive wash (film weighted by curvature, box
+  only); glassoriginal box colour range 0.25-0.6x with the reason in the spec. See "Fourth pass" below.
+* 34fdad1 / e47c457: live GPU glass on History, Settings, Workout, shaded like the original X.
 
 
 ## LIVE SITE: WHICH BRANCH GITHUB PAGES PUBLISHES (read before any release)
