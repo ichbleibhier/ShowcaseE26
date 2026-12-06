@@ -1,13 +1,15 @@
 /* RECORD BOOK, as the web's History > Records: a count, "in reach next session", a search once
    there are more than four lifts, one line per lift (best in its main rep range, a dot when
    beaten in the last month), and a page per lift with the rest. Empty: "Nothing to record yet". */
-import { useMemo, useState } from "react";
+import type React from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
 import { Button, Card, Label } from "../kit";
 import { C, T } from "../theme";
+import { announce, useFocusOnChange, useLargeText } from "../a11y";
 import { isFresh, loadBook, plural, rbDays, rbSince, rbVal, shortDate, trendText, type Unit } from "./model";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,13 +23,25 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const total = book.reduce((t: number, r: Any) => t + r.records.length, 0);
+  /* going into a lift, or back, moves VoiceOver to the new page's heading and says where it is */
+  const head = useFocusOnChange(open);
+  useEffect(() => { if (open !== null) announce(`${book.find((r: Any) => r.key === open)?.name ?? "Lift"}, record page`, { queue: true }); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useMemo(() => book.filter((r: Any) => r.name.toLowerCase().includes(q.trim().toLowerCase())).filter((r: Any) => { const b = r.mainBand ? r.bands[r.mainBand.k] : null; return !!(b && b.best); }), [book, q]);
+  /* after a pause in typing, say how many movements match */
+  const firstQ = useRef(true);
+  useEffect(() => {
+    if (firstQ.current) { firstQ.current = false; return; }
+    if (!q.trim()) return;
+    const t = setTimeout(() => announce(shown.length ? `${shown.length} ${shown.length === 1 ? "movement" : "movements"}` : "No matching movements", { queue: true }), 700);
+    return () => clearTimeout(t);
+  }, [q, shown.length]);
   const one = open ? book.find((r: Any) => r.key === open) : null;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 40 }}
       keyboardShouldPersistTaps="handled" testID="records-screen">
-      {one ? <Lift r={one} unit={unit} onBack={() => setOpen(null)} /> : (<>
-        <View style={{ paddingHorizontal: 20, marginBottom: 12, flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
-          <Text style={T.h2} accessibilityRole="header">Record book</Text>
+      {one ? <Lift r={one} unit={unit} onBack={() => setOpen(null)} head={head} /> : (<>
+        <View style={{ paddingHorizontal: 20, marginBottom: 12, flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between" }}>
+          <Text ref={head} style={[T.h2, { marginRight: 12 }]} accessibilityRole="header">Record book</Text>
           <Text style={T.small} testID="records-count">{plural(total, "record")}</Text>
         </View>
         {onBack ? <View style={{ paddingHorizontal: 16 }}><Button kind="quiet" title="‹ History" onPress={onBack} /></View> : null}
@@ -51,9 +65,9 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
               style={{ marginHorizontal: 16, marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: C.card2, color: C.text, fontSize: 16 }} />) : null}
           <View style={{ paddingHorizontal: 20 }}><Label>Your best on each lift</Label></View>
           <Card style={{ paddingVertical: 6 }}>
-            {book.filter((r: Any) => r.name.toLowerCase().includes(q.trim().toLowerCase())).map((r: Any) => {
-              const b = r.mainBand ? r.bands[r.mainBand.k] : null;
-              if (!b || !b.best) return null;
+            {q.trim() && !shown.length ? <Text testID="records-no-match" style={[T.body, { paddingVertical: 14, paddingHorizontal: 4 }]}>No matching movements</Text> : null}
+            {shown.map((r: Any) => {
+              const b = r.bands[r.mainBand.k];
               const fresh = isFresh(r), val = rbVal(r, b.best, unit);
               return (
                 <Pressable key={r.key} testID={`records-row-${r.key}`} onPress={() => setOpen(r.key)} accessibilityRole="button"
@@ -73,7 +87,8 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
   );
 }
 
-function Lift({ r, unit, onBack }: { r: Any; unit: Unit; onBack: () => void }) {
+function Lift({ r, unit, onBack, head }: { r: Any; unit: Unit; onBack: () => void; head: React.Ref<any> }) {
+  const large = useLargeText();
   const main = r.mainBand, b = main ? r.bands[main.k] : null, best = b && b.best;
   if (!best) return null;
   const t = trendText(r, unit);
@@ -83,7 +98,7 @@ function Lift({ r, unit, onBack }: { r: Any; unit: Unit; onBack: () => void }) {
   const rest = r.records.filter((x: Any) => !isRec || x.at !== best.at);
   return (<>
     <View style={{ paddingHorizontal: 20, marginBottom: 8 }}>
-      <Text style={T.h2} accessibilityRole="header" testID="lift-name">{r.name}</Text>
+      <Text ref={head} style={T.h2} accessibilityRole="header" testID="lift-name">{r.name}</Text>
       <Text style={T.small}>{plural(r.records.length, "record")} · {plural(r.sessions, "session")}</Text>
     </View>
     <View style={{ paddingHorizontal: 16 }}><Button kind="quiet" title="‹ Record book" onPress={onBack} testID="lift-back" /></View>
@@ -97,10 +112,10 @@ function Lift({ r, unit, onBack }: { r: Any; unit: Unit; onBack: () => void }) {
       <Text style={[T.small, { marginTop: 6, color: t.up ? C.ok : C.dim }]} testID="lift-trend">{t.text}</Text>
     </Card>
     {others.length ? <Card>{others.map((o: Any) => (
-      <View key={o.band.k} style={{ flexDirection: "row", paddingVertical: 6 }} accessible
+      <View key={o.band.k} style={{ flexDirection: large ? "column" : "row", paddingVertical: 6 }} accessible
         accessibilityLabel={`${o.band.t} reps, best ${rbVal(r, o.best, unit)}, ${shortDate(o.best.date)}`}>
-        <Text style={[T.small, { width: 56 }]}>{o.band.t}</Text>
-        <Text style={[T.body, { flex: 1 }]}>{rbVal(r, o.best, unit)}</Text>
+        <Text style={[T.small, large ? { marginBottom: 2 } : { minWidth: 56, marginRight: 8 }]}>{o.band.t}</Text>
+        <Text style={[T.body, large ? null : { flex: 1 }]}>{rbVal(r, o.best, unit)}</Text>
         <Text style={T.small}>{shortDate(o.best.date)}</Text>
       </View>))}</Card> : null}
     {best.add > 0 ? <Text style={[T.small, { marginHorizontal: 20, marginBottom: 8 }]}>Every figure here includes the {best.add} {unit} bar. A set on a different bar is kept apart, and never compared.</Text> : null}

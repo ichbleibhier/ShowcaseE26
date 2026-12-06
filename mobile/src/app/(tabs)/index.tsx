@@ -1,7 +1,8 @@
 /* TODAY. The day's workout from the shared schedule (core.todaysWorkoutId, the web's own
    rule), under the original pre-rendered glass for that day (D-017). */
 import { ScrollView, Text, View } from "react-native";
-import { router } from "expo-router";
+import { useRef, useCallback } from "react";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName, todayStr, todaysWorkoutId } from "@element26/core";
 import { useApp } from "../../state/AppState";
@@ -11,6 +12,7 @@ import { GLASS_DAY } from "../../ui/heroes";
 import { CycleStrip } from "../../ui/today/CycleStrip";
 import { Button, Card, Label, Row } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
+import { announce, joinLabel, repsSpoken } from "../../ui/a11y";
 
 export default function Today() {
   const { state, active, begin } = useApp();
@@ -20,6 +22,13 @@ export default function Today() {
   const done = (state.sessions || []).find((s) => s.date === todayStr() && (!wid || s.workoutId === wid));
   const plan = wid ? planFor(state, wid) : [];
   const name = wid ? dayName(state as any, wid) : "";
+  const status = done ? "Done today" : active ? "In progress" : "Today";
+  /* back from Workout the card's state may have changed: say it once (not the exercise list) */
+  const seen = useRef<string | null>(null);
+  useFocusEffect(useCallback(() => {
+    if (hasPlan && seen.current !== null && seen.current !== status) announce(joinLabel([status, name]), { queue: true });
+    seen.current = status;
+  }, [status, hasPlan, name]));
   const word = wid ? name.toLowerCase() + "." : "today.";
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
@@ -35,11 +44,12 @@ export default function Today() {
         </Card>
       ) : (
         <Card>
-          <Label>{done ? "Done today" : active ? "In progress" : "Today"}</Label>
+          <Label>{status}</Label>
           <Text style={T.h2} testID="today-day">{name}</Text>
           <Text style={[T.small, { marginBottom: 8 }]}>{plan.length} exercises</Text>
           {plan.slice(0, 8).map((e, i) => (
-            <Row key={i} left={e.name} right={[e.sets && e.sets + " sets", e.reps].filter(Boolean).join(" · ")} />
+            <Row key={i} left={e.name} right={[e.sets && e.sets + " sets", e.reps].filter(Boolean).join(" · ")}
+              label={joinLabel([e.name, e.sets && `${e.sets} sets`, repsSpoken(e.reps)])} />
           ))}
           <Button testID="start" title={active ? "Carry on" : done ? "Train again" : "Start workout"}
             onPress={async () => { if (!active && wid) await begin(wid); router.push("/workout"); }} />

@@ -10,6 +10,7 @@ import { unitsOf } from "../../lib/workout";
 import { GlassHero } from "../../ui/glass/GlassHero";
 import { Button, Card, Label } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
+import { joinLabel } from "../../ui/a11y";
 
 export default function History() {
   const { state } = useApp();
@@ -35,10 +36,13 @@ export default function History() {
       ListEmptyComponent={<Card><Text style={T.body}>Nothing logged yet.</Text></Card>}
       renderItem={({ item: s }) => (
         <Card>
-          <Label>{s.date}{s.by === "native" ? "  ·  logged on this phone" : ""}</Label>
+          <View accessible accessibilityLabel={joinLabel([s.date, s.workoutId ? dayName(state as any, s.workoutId as string) : "Workout",
+            (s as any).quality?.grade && `graded ${(s as any).quality.grade}`, `${sessSets(s)} sets`, `${fmt(sessVolume(s))} ${unit === "kg" ? "kilograms" : "pounds"} moved`])}>
+          <Label header={false}>{s.date}{s.by === "native" ? "  ·  logged on this phone" : ""}</Label>
           <Text style={T.h2}>{s.workoutId ? dayName(state as any, s.workoutId as string) : "Workout"}</Text>
           {(s as any).quality?.grade ? <Text testID="history-grade" style={T.small}>Graded {(s as any).quality.grade}</Text> : null}
           <Text style={T.small} testID="history-figures">{sessSets(s)} sets · {fmt(sessVolume(s))} {unit} moved</Text>
+          </View>
         </Card>
       )}
     />

@@ -9,6 +9,9 @@ export default function TabsLayout() {
       tabBarStyle: { backgroundColor: C.bg, borderTopColor: C.line },
       tabBarActiveTintColor: C.text, tabBarInactiveTintColor: C.faint,
       tabBarLabelStyle: { fontFamily: FONT, fontSize: 12, fontWeight: "600" },
+      /* labels follow Dynamic Type; the bar grows with them (no fixed height); each tab reads as
+      "Today, tab, 1 of 4" from the navigator */
+      tabBarAllowFontScaling: true,
       tabBarIcon: () => null, tabBarIconStyle: { display: "none" },
     }}>
       <Tabs.Screen name="index" options={{ title: "Today" }} />
