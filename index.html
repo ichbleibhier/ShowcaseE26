@@ -6514,6 +6514,12 @@ body.news-open{overscroll-behavior:contain}
 }
 .news-cta-t{font-family:var(--disp);font-size:var(--fs-5);margin:0 0 6px}
 .news-again{font-size:var(--fs-3);color:var(--faint);line-height:1.4;max-width:60%}
+/* The move notice (see MOVE_BY): the same page, plus a form and a confirmation line. */
+.mv-ok{margin:10px 0 0;padding:10px 12px;border-radius:var(--r);border:1px solid var(--line);
+  background:var(--card2);font-size:var(--fs-4);line-height:1.5;color:var(--text)}
+.mv-topics{margin:0 0 12px}
+.mv-text{width:100%;padding:13px;border-radius:var(--r);border:1px solid var(--line);
+  background:var(--card2);color:var(--text);font:inherit;font-size:var(--fs-5);resize:vertical}
 @media (prefers-reduced-motion:reduce){ .news-sec{animation:none} }
 /* The builder's preview: the plan as a document, before it is one. */
 .bld-sum{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font-size:var(--fs-4)}
@@ -29866,27 +29872,35 @@ function reportDiag(){
   };
 }
 let REPORT_BUSY = false;
+/* CONTACT SUPPORT, NOT ONLY "REPORT A BUG". People with a question had nowhere to go:
+   the sheet only asked "What happened?". "I need help" is filed as "other", because the
+   account service stores exactly three kinds and turns anything else into "bug" — the
+   admin console's Reports page shows it as such, and no deploy is needed for it. */
 const REPORT_KINDS = [
-  {k:"bug",   t:"Something's broken"},
-  {k:"idea",  t:"An idea"},
-  {k:"other", t:"Something else"}
+  {k:"help",  send:"other", t:"I need help",
+   q:"How can we help?", ph:"e.g. I can't find where to download my data"},
+  {k:"bug",   send:"bug",   t:"Something's broken",
+   q:"What happened?", ph:"e.g. Tapped finish on Upper A and the grade screen came up blank"},
+  {k:"idea",  send:"idea",  t:"An idea",
+   q:"What's your idea?", ph:"e.g. Let me reorder exercises during a workout"}
 ];
-function openReportSheet(){
-  let kind = "bug";
+function openReportSheet(start){
+  let kind = REPORT_KINDS.some(o=> o.k === start) ? start : "help";
   const errs = errLog();
   const draw = ()=>{
     const d = reportDiag();
     const blocked = reportBlocker();
-    showModal(`<h3>Report a problem</h3>
+    const ko = REPORT_KINDS.find(o=> o.k === kind) || REPORT_KINDS[0];
+    showModal(`<h3>Contact support</h3>
       <div class="sub" style="margin:6px 0 12px;text-transform:none;letter-spacing:0">Goes straight to
-        whoever maintains Element 26. The more specific the better — what you tapped, what you expected,
+        the Element 26 team. The more specific the better \u2014 what you tapped, what you expected,
         what happened instead.</div>
       ${blocked ? `<div class="sync-warn" style="margin:0 0 12px">${REPORT_WHY[blocked] || REPORT_WHY.server}</div>
       ${blocked === "account" ? `<button class="btn small" id="repConnect" style="margin:0 0 12px">Take me to my account</button>` : ""}` : ""}
       <div class="seg" style="margin:0 0 12px">${REPORT_KINDS.map(o=>
         `<button class="${kind===o.k?"on":""}" data-repkind="${esc(o.k)}">${esc(o.t)}</button>`).join("")}</div>
-      <div class="field"><label>What happened?</label>
-        <textarea id="repText" rows="5" placeholder="e.g. Tapped finish on Upper A and the grade screen came up blank"
+      <div class="field"><label for="repText">${esc(ko.q)}</label>
+        <textarea id="repText" rows="5" placeholder="${esc(ko.ph)}"
           style="width:100%;padding:13px;border-radius:var(--r);border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:var(--fs-5);resize:vertical"></textarea></div>
       <div class="rep-diag">
         <div class="rep-diag-h">Sent with it</div>
@@ -29896,7 +29910,7 @@ function openReportSheet(){
         <div class="rep-diag-b" style="color:var(--faint)">Your Element 26 ID, so a reply can reach you.
           No workouts, loads or notes are sent.</div>
       </div>
-      <button class="btn" id="repSend" style="margin-top:14px">Send report</button>
+      <button class="btn" id="repSend" style="margin-top:14px">Send to support</button>
       <button class="btn ghost small" id="closeModal" style="margin-top:8px">Cancel</button>`);
     const m = $("#modal");
     const ta = m.querySelector("#repText");
@@ -29910,17 +29924,17 @@ function openReportSheet(){
       if(text.length < 5){ toast("Tell us a bit more first"); return; }
       const btn = m.querySelector("#repSend");
       btn.disabled = true; btn.textContent = "Sending\u2026";
-      const r = await sendReport({kind, text});
+      const r = await sendReport({kind: ko.send, text});
       REPORT_DRAFT = r.ok ? "" : text;
       if(r.ok){
         hideModal();
-        toast("Report sent \u2014 thank you");
+        toast("Sent to support \u2014 thank you");
         return;
       }
       /* NOT A TOAST. A report that did not go is the one moment where the reason matters
          more than the fact, and a two-second line at the bottom of the screen is where a
          reason goes to be missed. */
-      btn.disabled = false; btn.textContent = "Send report";
+      btn.disabled = false; btn.textContent = "Send to support";
       showModal(`<h3>Couldn't send that</h3>
         <div class="sync-warn" style="margin:8px 0 14px">${REPORT_WHY[r.why] || REPORT_WHY.server}</div>
         <div class="sub" style="margin:0 0 14px;text-transform:none;letter-spacing:0">Nothing is lost \u2014 what
@@ -29936,7 +29950,7 @@ function openReportSheet(){
       REPORT_DRAFT = (m.querySelector("#repText") || {}).value || "";
       hideModal(); TAB = "sync"; SET_PAGE = "acct"; render(); window.scrollTo(0,0);
     };
-    MODAL_REOPEN = openReportSheet;
+    MODAL_REOPEN = ()=> openReportSheet(kind);
   };
   draw();
 }
@@ -49965,7 +49979,7 @@ function setGroups(){
     {k:"data", icon:"disc", title:"Your data", sub:"Export a backup, bring one in, or erase what's on this device.",
      val: S.sessions.length + (S.sessions.length === 1 ? " session" : " sessions"),
      body: settingsDataHTML},
-    {k:"help", icon:"life", title:"Help", sub:"The tour, and telling somebody when the app misbehaves.",
+    {k:"help", icon:"life", title:"Help and support", sub:"Contact support, the tour, and what changed.",
      val: "v" + verLabel(),
      body: settingsHelpHTML},
     /* ITS OWN ROW, because a licence is a term of use and not a caption. The anatomy
@@ -50216,7 +50230,18 @@ function settingsHelpHTML(){
 
      EVERY BUTTON ID IS THE ONE THAT WAS HERE BEFORE: newsOpen, replayTour, repOpen. */
   return sdHero("Element 26", "v" + verLabel(), null,
-      "What changed, how the app works, and how to tell somebody when it misbehaves.")
+      "Ask the Element 26 team for help, take the tour, or read what changed.")
+    + sdSec("Get help")
+    + sdGroup(
+        sdItem("Element 26 is moving",
+          "To the App Store and Google Play. Download your data by " + esc(moveByLabel())
+          + " \u2014 this web version is being switched off.",
+          `<div class="btn-row" style="margin:0"><button class="btn small" id="moveOpen" style="flex:1">Read the announcement</button></div>`)
+      + sdItem("Contact support",
+          "A question, something broken, or an idea \u2014 it goes to the Element 26 team "
+          + "with the version you\u2019re on and any errors the app caught.",
+          `<div class="btn-row" style="margin:0"><button class="btn ghost small" id="repOpen" style="flex:1">Contact support</button></div>`,
+          "<b>Never your workouts.</b>"))
     + sdSec("Reading")
     + sdGroup(
         sdItem("What changed in v" + esc(NEWS_FOR),
@@ -50228,14 +50253,7 @@ function settingsHelpHTML(){
           TOUR_STEPS.length + " steps on how the app works \u2014 cycles, logging a set, "
           + "resting, and where everything lives. About a minute, and it changes nothing.",
           `<div class="btn-row" style="margin:0"><button class="btn ghost small" id="replayTour" style="flex:1">${
-            S.tourDone ? "Show the tour again" : "Take the tour"}</button></div>`))
-    + sdSec("Something\u2019s wrong")
-    + sdGroup(
-        sdItem("Report a problem",
-          "If the app does something it shouldn\u2019t, say so. It goes to whoever maintains "
-          + "Element 26 with the version you\u2019re on and any errors the app caught.",
-          `<div class="btn-row" style="margin:0"><button class="btn ghost small" id="repOpen" style="flex:1">Report a problem</button></div>`,
-          "<b>Never your workouts.</b>"));
+            S.tourDone ? "Show the tour again" : "Take the tour"}</button></div>`));
 }
 // The account group's body: the identity, the key, the cloud state, and the way out.
 function settingsAccountHTML(){
@@ -54657,6 +54675,8 @@ function bind(){
   };
   const repBtn = $("#repOpen");
   if(repBtn) repBtn.onclick = ()=> openReportSheet();
+  const mvBtn = $("#moveOpen");
+  if(mvBtn) mvBtn.onclick = ()=> openMoveNotice();
   const nwBtn = $("#newsOpen");
   if(nwBtn) nwBtn.onclick = ()=> openWhatsNew();
   const pon = $("#pushOnBtn");
@@ -69387,6 +69407,185 @@ function whatsNewHTML(){
 }
 
 /* =====================================================================
+   THE MOVE NOTICE — Element 26 is leaving the web for the App Store and Google Play.
+
+   Shown to everybody, full screen, at launch: the one thing every user has to do is
+   download their data before this web version is switched off, and a line in Settings
+   is a line nobody reads in time. It comes back every day until the data has been
+   downloaded (or "Remind me later" was pressed today), and is always one tap away in
+   Settings -> Help and support.
+
+   The support form on it is the same pipe as Contact support: sendReport() to the
+   account service's /report, which the admin center (ADMINE26, Support -> Reports) reads.
+   Filed as "other" with a "[Moving]" prefix so it can be told apart there with no
+   deploy. A message that cannot go is kept and retried, exactly like any report.
+
+   MOVE_BY is the one date in the copy. Change it here and nowhere else.
+
+   Not opened automatically under automation (navigator.webdriver): the test suite drives
+   hundreds of launches and a full-screen panel over every one of them would intercept
+   every tap. tests/specs/movenotice.mjs sets window.__E26_MOVE_TEST to see it anyway. */
+const MOVE_BY = "2026-12-14";
+const MOVE_KEY = "e26.moveNotice";
+const MOVE_TOPICS = ["Downloading my data", "The new app", "Something else"];
+let MOVE_TOPIC = 0, MOVE_DRAFT = "", MOVE_STATUS = null;
+function moveState(){
+  try{ return JSON.parse(localStorage.getItem(MOVE_KEY) || "{}") || {}; }catch(e){ return {}; }
+}
+function setMoveState(o){
+  try{ localStorage.setItem(MOVE_KEY, JSON.stringify(Object.assign(moveState(), o))); }catch(e){}
+}
+function moveByLabel(){
+  const d = new Date(MOVE_BY + "T12:00:00");
+  return d.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"});
+}
+function moveDaysLeft(){
+  const end = new Date(MOVE_BY + "T23:59:59").getTime();
+  return Math.ceil((end - Date.now()) / 86400000);
+}
+function moveNoticeDue(){
+  const st = moveState();
+  if(st.saved) return false;
+  return st.later !== todayStr();
+}
+/* Never on top of something you are in the middle of: a workout, the intro, sign-up,
+   another full-screen panel or a dialog. It waits and tries again. */
+function moveNoticeCanOpen(){
+  if(navigator.webdriver && !window.__E26_MOVE_TEST) return false;
+  if(document.body.classList.contains("share-view")) return false;
+  if(typeof INTRO_RUNNING !== "undefined" && INTRO_RUNNING) return false;
+  if(OB || PF || ACCT_UI || (S && S.active)) return false;
+  if(document.getElementById("splash") || document.getElementById("preflight")) return false;
+  const bg = document.getElementById("modalBg");
+  if(bg && bg.classList.contains("show")) return false;
+  return !["aiFull","specFull","buildFull","newsFull"].some(id=>{
+    const el = document.getElementById(id); return el && !el.hidden; });
+}
+function moveNoticeAuto(tries){
+  if(!moveNoticeDue()) return;
+  if(moveNoticeCanOpen()){ openMoveNotice(); return; }
+  if((tries || 0) < 40) setTimeout(()=> moveNoticeAuto((tries || 0) + 1), 1500);
+}
+function openMoveNotice(){
+  const w = document.getElementById("newsFull");
+  const host = newsHost();
+  if(!w || !host) return;
+  try{ hideModal(); }catch(e){}
+  MOVE_STATUS = null;
+  w.dataset.panel = "move";
+  host.innerHTML = moveNoticeHTML();
+  w.hidden = false;
+  w.scrollTop = 0;
+  document.body.classList.add("news-open");
+  try{ closeDropdown(); }catch(e){}
+  wireMoveNotice();
+  const h = host.querySelector("h2");
+  if(h){ h.setAttribute("tabindex", "-1"); try{ h.focus({preventScroll:true}); }catch(e){} }
+}
+function closeMoveNotice(later){
+  const w = document.getElementById("newsFull");
+  if(w){ w.hidden = true; delete w.dataset.panel; }
+  document.body.classList.remove("news-open");
+  if(later) setMoveState({later: todayStr()});
+  render();
+}
+function redrawMoveNotice(){
+  const host = newsHost();
+  if(!host) return;
+  const ta = host.querySelector("#mvText");
+  if(ta) MOVE_DRAFT = ta.value;
+  const y = document.getElementById("newsFull").scrollTop;
+  host.innerHTML = moveNoticeHTML();
+  document.getElementById("newsFull").scrollTop = y;
+  wireMoveNotice();
+}
+function moveNoticeHTML(){
+  const left = moveDaysLeft();
+  const st = moveState();
+  const n = (S.sessions || []).length;
+  const when = left > 1 ? left + " days left" : left === 1 ? "1 day left" : "the deadline has passed — download it now";
+  const blocked = reportBlocker();
+  const stat = MOVE_STATUS;
+  return `<div class="spec-top">
+      <button class="spec-x" data-mvclose aria-label="Close and remind me later">${ICON.close}</button>
+      <div class="spec-steps">Announcement</div>
+    </div>
+    <h2 class="spec-h">Element 26 is moving</h2>
+    <p class="spec-sub">Element 26 is moving to the <b>App Store</b> and <b>Google Play</b>.
+      This web version, hosted on GitHub, is being switched off — after that it will
+      no longer open.</p>
+    <div class="news-safe">
+      <b>Download your data by ${esc(moveByLabel())}</b> (${esc(when)}).
+      Your workouts live on this device, so keep your own copy of every session, plan and
+      note before this version goes away.
+    </div>
+    <section class="news-sec" style="--i:0">
+      <div class="news-n">1</div>
+      <h3 class="news-h">Download your data</h3>
+      <p class="news-p">${n
+        ? `One file with all <b>${n} session${n === 1 ? "" : "s"}</b>, your plan and your settings.`
+        : `Nothing is logged on this device yet, but the file still keeps your plan and settings.`}
+        Save it somewhere you won’t lose it — Files, Google Drive, or email it to yourself.</p>
+      <button class="btn" id="mvSave" style="width:100%">Download my data</button>
+      ${st.saved ? `<p class="mv-ok" role="status">Downloaded ${esc(new Date(st.saved).toLocaleDateString("en-GB", {day:"numeric", month:"short"}))}.
+        Check it’s in your downloads — you can download it again any time.</p>` : ""}
+    </section>
+    <section class="news-sec" style="--i:1">
+      <div class="news-n">2</div>
+      <h3 class="news-h">Having trouble? Contact support</h3>
+      <p class="news-p">Tell us what’s going wrong and it goes straight to the Element 26
+        team, with your Element 26 ID so we can get back to you. No workouts are sent.</p>
+      ${blocked ? `<div class="sync-warn" style="margin:0 0 12px">${REPORT_WHY[blocked] || REPORT_WHY.server}</div>
+        ${blocked === "account" ? `<button class="btn ghost small" id="mvAcct" style="margin:0 0 12px">Take me to my account</button>` : ""}` : ""}
+      <div class="seg mv-topics" role="group" aria-label="What it's about">${MOVE_TOPICS.map((t, i)=>
+        `<button type="button" class="${i === MOVE_TOPIC ? "on" : ""}" aria-pressed="${i === MOVE_TOPIC}" data-mvtopic="${i}">${esc(t)}</button>`).join("")}</div>
+      <div class="field"><label for="mvText">Your message</label>
+        <textarea id="mvText" class="mv-text" rows="4" maxlength="1900"
+          placeholder="e.g. The download button doesn't do anything on my phone"></textarea></div>
+      <button class="btn ghost" id="mvSend" style="width:100%">Send to support</button>
+      ${stat ? `<div class="${stat.ok ? "mv-ok" : "sync-warn"}" role="status" style="margin-top:12px">${stat.html}</div>` : ""}
+    </section>
+    <div class="spec-foot">
+      <span class="news-again">You can open this again from Settings → Help and support.</span>
+      <button class="btn ghost" data-mvclose>Remind me later</button>
+    </div>`;
+}
+function wireMoveNotice(){
+  const host = newsHost();
+  if(!host) return;
+  const ta = host.querySelector("#mvText");
+  if(ta){ ta.value = MOVE_DRAFT; ta.oninput = ()=>{ MOVE_DRAFT = ta.value; }; }
+  host.querySelectorAll("[data-mvclose]").forEach(b=> b.onclick = ()=> closeMoveNotice(true));
+  host.querySelectorAll("[data-mvtopic]").forEach(b=> b.onclick = ()=>{
+    MOVE_TOPIC = Number(b.dataset.mvtopic) || 0; redrawMoveNotice();
+  });
+  const save = host.querySelector("#mvSave");
+  if(save) save.onclick = ()=>{
+    try{ exportJSON(); }catch(e){ toast("Couldn't make the file — try Settings → Your data"); return; }
+    setMoveState({saved: Date.now()});
+    toast("Your data is downloading");
+    redrawMoveNotice();
+  };
+  const acct = host.querySelector("#mvAcct");
+  if(acct) acct.onclick = ()=>{ closeMoveNotice(false); TAB = "sync"; SET_PAGE = "acct"; render(); window.scrollTo(0,0); };
+  const send = host.querySelector("#mvSend");
+  if(send) send.onclick = async ()=>{
+    const text = (MOVE_DRAFT || "").trim();
+    if(text.length < 5){ toast("Tell us a bit more first"); return; }
+    send.disabled = true; send.textContent = "Sending…";
+    const r = await sendReport({kind: "other",
+      text: "[Moving · " + MOVE_TOPICS[MOVE_TOPIC] + "] " + text});
+    if(r.ok){
+      MOVE_DRAFT = "";
+      MOVE_STATUS = {ok: true, html: "<b>Sent.</b> The Element 26 team has your message."};
+    }else{
+      MOVE_STATUS = {ok: false, html: (REPORT_WHY[r.why] || REPORT_WHY.server)};
+    }
+    redrawMoveNotice();
+  };
+}
+
+/* =====================================================================
    D4 · THE SLEEP WINDOW
 
        wake - 8 h        = bedtime
@@ -78647,6 +78846,8 @@ if(hasAccount() && accountAuth()) accountPull().then(ok=>{ if(ok) render(); });
 if(S.pushOn) setTimeout(pushSyncSchedule, 1500);
 /* A report that could not be sent last time goes now, quietly. */
 setTimeout(flushReports, 2500);
+/* Element 26 is moving off the web: the notice opens by itself until the data is saved. */
+setTimeout(()=>{ try{ moveNoticeAuto(0); }catch(e){} }, 1800);
 /* Coming back to the app after a while: pull the account's copy, in case the last
    session was logged on another device. */
 document.addEventListener("visibilitychange", ()=>{

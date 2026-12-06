@@ -42,7 +42,11 @@ window.E26_DECISIONS = {
     {"id": "D-007", "topic": "Settings pages share one header and one back control; one icon per tile", "by": "claude", "status": "done, owner review R01"},
     {"id": "D-008", "topic": "Small body text 13 -> 14px", "by": "claude", "status": "done, owner review R04"},
     {"id": "D-009", "topic": "Rest timer: no disabled 'Use automatic rest' button; plain explanation instead", "by": "claude", "status": "done"},
-    {"id": "D-010", "topic": "Plan: row label 'Session' -> 'Packed day'", "by": "claude", "status": "done"}
+    {"id": "D-010", "topic": "Plan: row label 'Session' -> 'Packed day'", "by": "claude", "status": "done"},
+    {"id": "D-011", "topic": "Announce the move to the App Store and Google Play: full-screen notice at launch for every user, with Download my data and a support form", "by": "owner", "status": "done (deadline MOVE_BY = 2026-12-14, chosen by Claude from 'the next week or so')",
+     "why": "Owner request 2026-12-06. Reopens daily until the data is downloaded; 'Remind me later' holds it for the day; always in Settings -> Help and support."},
+    {"id": "D-012", "topic": "'Report a problem' becomes 'Contact support' with an 'I need help' option, at the top of Help and support", "by": "owner", "status": "done",
+     "why": "Owner asked that support be reachable from Settings. Questions are filed as 'other' because the account service maps unknown kinds to 'bug'."}
   ],
   "rejected": [],
   "requested_changes": [],
