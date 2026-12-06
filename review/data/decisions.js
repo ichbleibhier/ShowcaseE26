@@ -63,7 +63,8 @@ window.E26_DECISIONS = {
     {"id": "D-019", "topic": "Glass look: GREY SMOKE (look 11 in design/shapes/looks.html) on every live shape; Today keeps the original pre-rendered X", "by": "owner", "status": "revised by D-020",
      "why": "Owner, 2026-12-06, after the 12-look picker (R14): 'i like the gray smoke and original'."},
     {"id": "D-020", "topic": "Original pre-rendered glass on Today (X), Plan (pills), Research (torus) and Body (torus); live shapes elsewhere (History, Settings, Workout, the move notice) in the 'xmatch' look, built to match the original X's shading. Config: GLASS_CONFIG.prerendered and GLASS_CONFIG.live3dLook in glass/glass-config.js", "by": "owner", "status": "done",
-     "why": "Owner, 2026-12-06: 'I like the original better' then 'I meant original shade not shapes... I like the pills on the plan tab and torus on the lab tab better and the torus'."}
+     "why": "Owner, 2026-12-06: 'I like the original better' then 'I meant original shade not shapes... I like the pills on the plan tab and torus on the lab tab better and the torus'."},
+    {"id": "D-021", "topic": "App text must not read as AI-written, web and native. Checklist: the humanizer skill (blader/humanizer v4.0.0, MIT), mechanical rules in tools/copy/tells.mjs. Rolled out screen by screen with before/after review; cleaned screens are guarded by tests/specs/copytells.mjs (web) and mobile/__tests__/copy.test.tsx (native)", "by": "owner", "status": "pass 1 approved by owner (R15 A, 2026-12-06); next History, Plan, Body, Research, Settings", "why": "Owner, 2026-12-06: find an anti-slop skill so no text in the app sounds or reads as AI; apply to the current web app and the upcoming native app; screen by screen (A)."}
   ],
   "rejected": ["R03 B/C", "R05 A (relabel only)", "R06 B/C", "R08 B/C"],
   "requested_changes": ["R11: original X back on Today; all shapes to the X's quality"],

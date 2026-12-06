@@ -174,8 +174,14 @@ console.log("\n3 - AND THE DECLARED EXCEPTIONS ARE WHAT THEY CLAIM TO BE");
      exchanges the two side objects the adapter already reads, whole — and redesign6.mjs
      swaps one and asserts the app reads the result back as a pair with the numbers on
      the other side. */
-  ck("the hand-written sides are the flip handler, the patch op and Swap sides, and nothing else",
-     (kinds.write || []).length === 10, String((kinds.write || []).length));
+  /* RAISED FROM 10 TO 11 for unit conversion (convertLoads, review R05 B). Switching
+     pounds and kilos rewrites every stored load, and a set logged one limb at a time
+     keeps its loads on the sides, so the conversion has to write each side's weight. It
+     changes the number only, never the shape, and unitconvert.mjs walks the whole state
+     before and after: every sides.L/R.weight must be converted exactly and every other
+     value must not move by a byte, on a fixture with paired sets in it. */
+  ck("the hand-written sides are the flip handler, the patch op, Swap sides and unit conversion, and nothing else",
+     (kinds.write || []).length === 11, String((kinds.write || []).length));
   /* This was pinned at exactly one while the report and CSV still numbered rows by set.
      That table now reads through the adapter, so the allowance is gone: any new tracked
      gap has to be argued for by changing this line. */

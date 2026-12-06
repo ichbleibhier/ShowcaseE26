@@ -1,8 +1,9 @@
 # Pull every user-facing string out of index.html.
 # Two passes: (1) JS string literals, (2) text inside HTML template literals.
-import io, re, json, sys
+import io, re, json, sys, os
 
-SRC = "/home/user/ShowcaseE26/index.html"
+# The app next to this file, so it runs from any clone (it used to name one machine's path).
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "index.html")
 src = io.open(SRC, encoding="utf-8").read()
 lines = src.split("\n")
 

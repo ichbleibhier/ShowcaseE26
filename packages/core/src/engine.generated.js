@@ -823,7 +823,7 @@ const EX_LIBRARY = {
        a suspension trainer or two sliders give the real pattern, and without one of them
        the plan check reported "nothing covering a chest fly with a stretch" at a
        bodyweight gym for ever, with nothing in the library able to answer it. */
-    {name:"Ring Chest Fly",           gear:"bodyweight",cue:"Rings or sliders. Arms wide, chest low, squeeze back together \u2014 keep the elbows soft and the hips in line."}
+    {name:"Ring Chest Fly",           gear:"bodyweight",cue:"Rings or sliders. Arms wide, chest low, squeeze back together. Keep the elbows soft and the hips in line."}
   ],
   press_overhead: [
     {name:"Barbell Overhead Press",   gear:"barbell",  cue:"Squeeze the glutes so the lower back does not arch."},
@@ -903,7 +903,7 @@ const EX_LIBRARY = {
        the top, which is the opposite of what the muscle wants. A ring or strap curl holds
        tension through the whole range and is loaded by how far you walk your feet
        forward, so it progresses without buying anything. */
-    {name:"Ring Curl",             gear:"bodyweight",cue:"Rings or a strap at waist height. Lean back, elbows high and still, curl yourself up \u2014 walk the feet forward to make it harder."}
+    {name:"Ring Curl",             gear:"bodyweight",cue:"Rings or a strap at waist height. Lean back, elbows high and still, curl yourself up. Walk the feet forward to make it harder."}
   ],
   triceps: [
     {name:"Tricep Pushdown",          gear:"cable",    cue:"Elbows at the sides, full lockout."},
@@ -1327,7 +1327,7 @@ function isQuiet(w){
 const DECLINE_CASE = {
   neck: {
     head: "Before you turn this off",
-    body: "Neck training has better evidence behind it than almost anything else in this app, and it is not about how it looks. Neck strength is one of the few things that reliably changes how much force reaches your head: stronger necks take more of the hit before your skull moves, which is why contact sports train it and why it keeps showing up in concussion research. It also carries your head over a desk all day, and it is the one muscle group that no other lift in your programme trains even slightly \u2014 pressing and rowing and shrugging all miss it completely.",
+    body: "Neck training has better evidence behind it than almost anything else in this app, and it is not about how it looks. Neck strength is one of the few things that reliably changes how much force reaches your head: stronger necks take more of the hit before your skull moves, which is why contact sports train it and why it keeps showing up in concussion research. It also carries your head over a desk all day, and it is the one muscle group that no other lift in your programme trains even slightly. Pressing, rowing and shrugging all miss it completely.",
     cost: "Two movements, one flexion and one extension, two sets each, twice a week. Four minutes. Start with your own hand for resistance before you put a plate anywhere near your head.",
     keep: "Show me neck movements",
     drop: "I don't train neck"
@@ -1343,7 +1343,7 @@ const DECLINE_CASE = {
 function declineCase(g){
   return DECLINE_CASE[g] || {
     head: "Before you turn this off",
-    body: gName(g) + " is marked optional because no ordinary programme trains it directly \u2014 not because it does not matter. Nothing else in your plan covers it.",
+    body: gName(g) + " is marked optional because no ordinary programme trains it directly, not because it doesn't matter. Nothing else in your plan covers it.",
     cost: "One movement, two or three sets, twice a week.",
     keep: "Show me " + gName(g).toLowerCase() + " movements",
     drop: "I don't train " + gName(g).toLowerCase()
@@ -2748,7 +2748,7 @@ function adjustedLandmarks(A, g){
      weekly volume is held equal. RECOVERY is a different claim and the evidence for it
      is not in that finding, so the MRV adjustments stay. */
   const freq = o.effDays != null ? o.effDays : (o.days || 0);
-  if(freq >= 3){ rAdj *= 1.15; why.push({k:"Frequency", v:freq+" days", note:"spreading volume over 3+ sessions raises what you can recover from. It does not raise how much you grow \u2014 with weekly volume equal, frequency has no consistent effect on growth"}); }
+  if(freq >= 3){ rAdj *= 1.15; why.push({k:"Frequency", v:freq+" days", note:"spreading volume over 3+ sessions raises what you can recover from. It does not raise how much you grow. With weekly volume equal, frequency has no consistent effect on growth"}); }
   else if(freq === 1 && o.eff > 0){ rAdj *= 0.90; why.push({k:"Frequency", v:"1 day", note:"one big session a week is harder to recover from than the same volume split up"}); }
   else if(freq === 2){ why.push({k:"Frequency", v:"2 days", note:"a solid default, no adjustment"}); }
 
@@ -2759,7 +2759,7 @@ function adjustedLandmarks(A, g){
      credit does NOT make — that sets taken to the edge cost more to recover from. */
   const rpe = o.rpeAvg;
   if(rpe > 0){
-    if(rpe >= 9.2){ rAdj *= 0.85; why.push({k:"Intensity", v:"RPE "+r1(rpe), note:"training this close to failure costs a lot more recovery. It does not change the floor \u2014 effort is already counted set by set"}); }
+    if(rpe >= 9.2){ rAdj *= 0.85; why.push({k:"Intensity", v:"RPE "+r1(rpe), note:"training this close to failure costs a lot more recovery. It does not change the floor. Effort is already counted set by set"}); }
     else why.push({k:"Intensity", v:"RPE "+r1(rpe), note:"no adjustment; effort is counted per set instead"});
   }
 
@@ -2897,7 +2897,7 @@ function adjustedLandmarks(A, g){
     why.push({k:"Held for this block", v:"the estimate you started on",
       note:"the app\u2019s figures were updated while this block was running, so it "
         + "finishes on the estimate it was planned against. The new estimate takes over "
-        + "at the next block. Your own settings below still move these targets \u2014 it "
+        + "at the next block. Your own settings below still move these targets. It "
         + "is only the app\u2019s guess that is held"});
   }
 
@@ -3005,7 +3005,7 @@ function volState(m, sets, L, ctx){
   const flat = sets >= WEEKLY_SETS_FLAT
     ? " — past about " + WEEKLY_SETS_FLAT + " weekly sets the research stops finding more growth for more sets"
     : "";
-  if(b.k === "under")   return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, under the "+fmtLandmark(L.mev)+" it takes to grow — enough to hold the muscle, not to add to it"};
+  if(b.k === "under")   return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, under the "+fmtLandmark(L.mev)+" it takes to grow. Enough to hold the muscle, not to add to it"};
   if(b.k === "optimal") return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, inside your productive "+fmtLandmark(L.mev)+" to "+fmtLandmark(L.mav)+" window"};
   if(b.k === "high")    return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, above your target of "+fmtLandmark(L.mav)+": more growth is still on the table here, and it costs more recovery"+flat};
   return                       {k:b.k, label:b.label, txt:r1(sets)+" sets a week, above the "+fmtLandmark(L.mrv)+" this app estimates you recover from"+flat};
@@ -3235,7 +3235,7 @@ function weakPoints(A){
       M.name+" "+mIs(m)+" under-stimulated",
       "Add about "+need+" more hard sets of direct "+mMovement(m)+".",
       (onDeload
-        ? "your programme prescribes about "+r1(s)+" of the "+r1(lm.mev)+" sets it takes to grow — read from the plan, since a deload week's log is meant to be light."
+        ? "your programme prescribes about "+r1(s)+" of the "+r1(lm.mev)+" sets it takes to grow, read from the plan, since a deload week's log is meant to be light."
         : r1(s)+" of the "+r1(lm.mev)+" sets it takes to grow, "+win.short+
           (pend(m) > 0 ? ", and only "+r1(pend(m))+" more scheduled before the cycle ends" : "")+"."),
       /* WHAT THIS MEANS DEPENDS ON WHAT YOU ARE TRAINING FOR. The same shortfall is a
@@ -3247,10 +3247,10 @@ function weakPoints(A){
       (trainingGoal() === "lean"
         ? "In a deficit this is the volume that tells your body to keep the muscle it has. Under the floor, a cut costs you tissue as well as fat, and no amount of protein makes up for work you did not do. "
         : trainingGoal() === "strength"
-          ? "Even training for strength, a muscle has to be fed enough to hold its size — and cross-sectional area is most of what you are expressing when you lift heavy. "
+          ? "Even training for strength, a muscle has to be fed enough to hold its size, and cross-sectional area is most of what you are expressing when you lift heavy. "
           : "A muscle needs a certain amount of total work before it has any reason to adapt, and effort doesn't substitute for it. ")+
       (onDeload
-        ? "This is judged on your programme rather than this week's log, because you are deloading and the log is supposed to be light. Nothing here is asking you to train more this week — it is the plan that comes back after it that falls short. "
+        ? "This is judged on your programme rather than this week's log, because you are deloading and the log is supposed to be light. Nothing here is asking you to train more this week. The plan that comes back after it is what falls short. "
         : pend(m) > 0
         ? "The rest of this cycle is already counted here: even once "+dayList(pendingDayNames(cyc, m))+
           " "+(pendingDayNames(cyc, m).length===1?"is":"are")+" done, it still lands short. "
@@ -3289,7 +3289,7 @@ function weakPoints(A){
         "Run the days that carry your "+MUSCLES[m].lc+" work, or move it onto a day you actually do.",
         "The rotation prescribes about "+r1(planned)+" sets a cycle, and none have been logged in 3 weeks.",
         "A prescription only counts once it's performed. Either those days are the ones getting dropped, in which case the work belongs on a day you reliably train, or the log is behind reality." +
-        (onDeload ? " This week is a deload, so it is not the week that caused this — the gap is older than that." : ""));
+        (onDeload ? " This week is a deload, so it is not the week that caused this. The gap is older than that." : ""));
       return;
     }
     /* (c) genuinely nothing in the programme touches it.
@@ -3300,7 +3300,7 @@ function weakPoints(A){
     const opt = !!MUSCLES[m].optional;
     push(opt ? 34 : 92, m, "none",
       "Nothing in your program trains "+MUSCLES[m].name.toLowerCase(),
-      opt ? "Worth adding one direct "+MUSCLES[m].lc+" movement \u2014 or say it's not for you."
+      opt ? "Worth adding one direct "+MUSCLES[m].lc+" movement, or say it's not for you."
           : "Add one direct "+MUSCLES[m].lc+" movement to your rotation.",
       "No logged sets at all in the last 3 weeks, and nothing across a full pass of the rotation prescribes any.",
       /* An optional group has a floor of zero, so the usual closing line came out as
@@ -3309,7 +3309,7 @@ function weakPoints(A){
          starting something, not a report that you fell below a target. */
       opt
         ? declineCase(m).body + " " + declineCase(m).cost +
-          " Nothing in this app will nag you about it twice \u2014 if it is not for you, say so on this card and it stops."
+          " Nothing in this app will nag you about it twice. If it's not for you, say so on this card and it stops."
         : "With no direct work, "+MUSCLES[m].lc+"s can only fall behind everything around them. Even "+
           r1(L(m).mev)+" sets is the difference between holding ground and losing it, and assisting on other lifts is not the same as being trained.",
       opt ? {optional: true} : null);
@@ -3365,7 +3365,7 @@ function weakPoints(A){
         : "Swap the main movement, slow the lowering phase to about 3 seconds, or take the top set one RPE closer to failure. Any of the three changes what the muscle is being asked to adapt to.")+
       (shadow
         ? " Your deload finished " + (shadow.days <= 0 ? "today" : shadow.days === 1 ? "yesterday" : shadow.days + " days ago")
-          + ", and its own sessions are left out of this comparison \u2014 so a lighter week is not the answer here. You have just had one."
+          + ", and its own sessions are left out of this comparison, so a lighter week is not the answer here. You have just had one."
         : ""));
   });
 
@@ -3390,7 +3390,7 @@ function weakPoints(A){
         "No "+R.bn+" volume at all",
         R.actHigh,
         (onDeload
-          ? "your programme runs "+r1(sa)+" sets of "+R.an+" work with nothing balancing it — read from the plan, not from this deload week."
+          ? "your programme runs "+r1(sa)+" sets of "+R.an+" work with nothing balancing it. Read from the plan, not from this deload week."
           : r1(sa)+" sets of "+R.an+" work with nothing balancing it, "+win.short+
             ", and nothing left in this cycle trains it."),
         R.whyHigh);
@@ -3515,13 +3515,13 @@ function weakPoints(A){
       /* The one finding a deload is the answer TO. Saying "cut your sets" to somebody
          already in the middle of cutting their sets reads as the app not noticing. */
       onDeload
-        ? "You are already deloading, which is exactly the right response — keep the week light."
+        ? "You are already deloading, which is the right response. Keep the week light."
         : "Cut "+MUSCLES[m].name.toLowerCase()+" sets by about a third, keep the loads.",
       i.flags.slice(0,2).map(f=>f.t).join("; ")+".",
       (onDeload
-        ? "This is what the deload is for. The reading is from the work you did BEFORE this week, and it is the reason the week exists — there is nothing to do about it beyond finishing the week as prescribed. If it is still saying this a fortnight after the deload, the ceiling itself is the thing to look at."
+        ? "This is what the deload is for. The reading is from the work you did BEFORE this week, and it is the reason the week exists. There is nothing to do about it beyond finishing the week as prescribed. If it is still saying this a fortnight after the deload, the ceiling itself is the thing to look at."
         : trainingGoal() === "lean"
-        ? "Volume you can't recover from is volume you don't grow from — and in a deficit the line sits lower than it does when you are eating enough, which is why this fires sooner now. Hold the weights where they are: the load is what preserves the muscle, and the sets are what you can afford to lose."
+        ? "Volume you can't recover from is volume you don't grow from. In a deficit the line sits lower than it does when you are eating enough, which is why this fires sooner now. Hold the weights where they are: the load is what preserves the muscle, and the sets are what you can afford to lose."
         : "Volume you can't recover from is volume you don't grow from: past this point the sets cost fatigue without buying adaptation, and connective tissue takes the strain. Hold the weights where they are, because dropping the load is what costs you the strength."));
   });
 

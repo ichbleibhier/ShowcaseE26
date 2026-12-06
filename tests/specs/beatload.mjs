@@ -67,7 +67,7 @@ console.log("2 - WITH THE LOAD UNCHANGED, NOTHING ABOUT IT CHANGES");
   const r = await tip(140, 11, 140);
   console.log("    " + r.text);
   ck("one more rep at the same load is still the answer",
-     /one more rep at the same load/.test(r.text), r.text.slice(0, 160));
+     /one more rep at the same load/i.test(r.text), r.text.slice(0, 160));
   ck("naming it", /140 lb × 12/.test(r.text), r.text.slice(0, 160));
   ck("and the volume line keeps its claim",
      /adding a rep anywhere beats that too/.test(r.text), r.text.slice(-120));
