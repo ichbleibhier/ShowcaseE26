@@ -4,6 +4,8 @@
 import { FlatList, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const setsWord = (n: number) => n + (n === 1 ? " set" : " sets");
 import { dayName, sessSets, sessVolume, type Session } from "@element26/core";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
@@ -37,11 +39,11 @@ export default function History() {
       renderItem={({ item: s }) => (
         <Card>
           <View accessible accessibilityLabel={joinLabel([s.date, s.workoutId ? dayName(state as any, s.workoutId as string) : "Workout",
-            (s as any).quality?.grade && `graded ${(s as any).quality.grade}`, `${sessSets(s)} sets`, `${fmt(sessVolume(s))} ${unit === "kg" ? "kilograms" : "pounds"} moved`])}>
+            (s as any).quality?.grade && `graded ${(s as any).quality.grade}`, setsWord(sessSets(s)), `${fmt(sessVolume(s))} ${unit === "kg" ? "kilograms" : "pounds"} moved`])}>
           <Label header={false}>{s.date}{s.by === "native" ? "  ·  logged on this phone" : ""}</Label>
           <Text style={T.h2}>{s.workoutId ? dayName(state as any, s.workoutId as string) : "Workout"}</Text>
           {(s as any).quality?.grade ? <Text testID="history-grade" style={T.small}>Graded {(s as any).quality.grade}</Text> : null}
-          <Text style={T.small} testID="history-figures">{sessSets(s)} sets · {fmt(sessVolume(s))} {unit} moved</Text>
+          <Text style={T.small} testID="history-figures">{setsWord(sessSets(s))} · {fmt(sessVolume(s))} {unit} moved</Text>
           </View>
         </Card>
       )}
