@@ -53,5 +53,5 @@ window.E26_DECISIONS = {
   ],
   "rejected": [],
   "requested_changes": [],
-  "open_questions": ["R05 units", "R06 hero word under glass", "R07 faster loading", "R08 Body screen direction"]
+  "open_questions": ["R05 units", "R06 hero word under glass", "R07 faster loading", "R08 Body screen direction", "R10 creative direction for the redesign"]
 };

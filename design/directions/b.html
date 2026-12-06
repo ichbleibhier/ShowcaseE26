@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Element 26 — Direction B · Liquid (prototype)</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* DIRECTION B — LIQUID. The theme stops being objects on a page and becomes the page.
+   Groupings are soft organic forms instead of rectangles; sequences flow as a stream;
+   the primary control is a drop; the tab bar's selection is a droplet that moves like one
+   (SVG goo). Today's centrepiece is a live, procedural glass form built from your cycle.
+   Restraint rule: organic edges carry grouping, never text — every word sits on solid
+   ground with full contrast. */
+:root{--pad:22px;--glow:rgba(160,190,255,.10)}
+body{padding-bottom:170px;background:
+  radial-gradient(120% 60% at 50% -10%, rgba(120,140,200,.16), transparent 60%),
+  radial-gradient(80% 50% at 110% 60%, rgba(200,150,220,.07), transparent 60%), var(--bg)}
+.b-top{display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad) 0;font-size:13px;color:var(--ink2)}
+.b-top b{color:var(--ink);font-weight:600}
+.b-sculpt{display:block;width:330px;height:300px;margin:-6px auto 0}
+.b-name{text-align:center;font-size:86px;font-weight:700;letter-spacing:-.075em;line-height:.85;margin-top:-18px}
+.b-for{text-align:center;color:var(--ink2);font-size:17px;margin-top:10px}
+.b-legend{text-align:center;color:var(--ink3);font-size:12px;margin-top:8px}
+.pebbles{display:flex;justify-content:center;gap:10px;margin:22px var(--pad) 0}
+.peb{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.09);
+  padding:14px 16px 12px;text-align:center;min-width:92px}
+.peb b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em}
+.peb span{font-size:12px;color:var(--ink2)}
+.peb:nth-child(1){border-radius:46% 54% 50% 50% / 55% 48% 52% 45%}
+.peb:nth-child(2){border-radius:52% 48% 44% 56% / 46% 54% 46% 54%}
+.peb:nth-child(3){border-radius:50% 50% 56% 44% / 52% 46% 54% 48%}
+.b-mood{margin:22px var(--pad) 0;padding:16px 20px;border-radius:30px 34px 30px 38px;display:flex;gap:14px;align-items:center;
+  background:radial-gradient(140% 120% at 0% 0%, rgba(242,196,107,.16), rgba(255,255,255,.03) 60%);border:1px solid rgba(242,196,107,.18)}
+.b-mood i{width:38px;height:38px;flex:none;border-radius:50% 46% 54% 50%;background:radial-gradient(circle at 35% 30%,#fff6dd,#f2c46b 45%,#a6772a);box-shadow:0 0 22px rgba(242,196,107,.35)}
+.b-mood b{font-size:17px;font-weight:600}
+.b-mood p{font-size:14px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.b-h{margin:34px var(--pad) 10px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between}
+.b-h b{color:var(--ink);font-weight:600;font-size:17px}
+/* the session as a stream: one liquid line, one drop per exercise */
+.stream{position:relative;margin:0 var(--pad);padding-left:34px}
+.stream::before{content:"";position:absolute;left:11px;top:16px;bottom:16px;width:3px;border-radius:3px;
+  background:linear-gradient(rgba(233,230,225,.55),rgba(233,230,225,.08))}
+.st{position:relative;padding:11px 0 13px}
+.st::before{content:"";position:absolute;left:-30px;top:15px;width:15px;height:15px;border-radius:50% 50% 50% 50% / 58% 58% 42% 42%;
+  background:radial-gradient(circle at 35% 30%,#fff,#cfcac2 45%,#6d6a66);box-shadow:0 0 14px rgba(233,230,225,.25)}
+.st b{font-size:17px;font-weight:500;display:block}
+.st span{font-size:14px;color:var(--ink2)}
+.st em{font-style:normal;color:var(--ink3)}
+/* the drop: the primary action */
+.drop{position:fixed;left:50%;bottom:calc(62px + var(--safe-b));transform:translateX(-50%);width:92px;height:92px;z-index:7;
+  border-radius:50% 50% 50% 50% / 54% 54% 46% 46%;background:radial-gradient(circle at 34% 28%,#fff 0,#efebe5 22%,#cfc9c0 60%,#9e978d);
+  box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 6px rgba(10,10,10,.9),inset 0 -6px 14px rgba(0,0,0,.18);color:#0a0a0a;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;line-height:1.05}
+.drop small{font-weight:500;font-size:11px;opacity:.65}
+/* liquid nav: the selection is a droplet that the bar's surface pulls toward it */
+.lnav{position:fixed;left:0;right:0;bottom:0;height:calc(86px + var(--safe-b));z-index:6}
+.lnav svg.goo{position:absolute;inset:0;width:100%;height:100%}
+.lnav .items{position:absolute;left:0;right:0;bottom:var(--safe-b);height:66px;display:grid;grid-template-columns:1fr 1fr 110px 1fr 1fr}
+.lnav button{font-size:11px;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.lnav button.on{color:#0a0a0a;font-weight:600}
+.lnav svg.i{width:22px;height:22px}
+/* ---------- workout ---------- */
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:18px 40px 0}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(233,230,225,.16)}
+.dots i.d{background:var(--ink)}
+.dots i.n{box-shadow:0 0 0 2px rgba(233,230,225,.6);background:transparent}
+.w-of{text-align:center;color:var(--ink2);font-size:13px;margin-top:10px}
+.w-lift{text-align:center;margin-top:18px;padding:0 var(--pad)}
+.w-lift small{color:var(--ink3);font-size:13px}
+.w-lift h1{font-size:28px;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+.bigdrop{position:relative;display:block;width:270px;height:270px;margin:20px auto 0;border-radius:50% 50% 50% 50% / 52% 52% 48% 48%;overflow:hidden;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.22),rgba(255,255,255,.04) 45%,rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 0 60px rgba(160,190,255,.08),0 30px 60px rgba(0,0,0,.5)}
+.bigdrop .lvl{position:absolute;left:-10%;right:-10%;bottom:0;height:var(--lvl,38%);transition:height 1s cubic-bezier(.2,.9,.25,1)}
+.bigdrop .lvl svg{position:absolute;left:0;top:-14px;width:240%;height:16px;animation:wave 4s linear infinite}
+.bigdrop .lvl div{position:absolute;inset:0;background:linear-gradient(rgba(190,205,255,.24),rgba(120,140,210,.10))}
+@keyframes wave{to{transform:translateX(-50%)}}
+.bigdrop .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bigdrop .in b{font-size:64px;font-weight:700;letter-spacing:-.05em;line-height:.9}
+.bigdrop .in span{font-size:28px;font-weight:500;color:var(--ink2)}
+.bigdrop .in small{font-size:13px;color:var(--ink3);margin-top:8px}
+.adj{display:flex;justify-content:center;gap:14px;margin-top:20px}
+.adj div{display:flex;align-items:center;gap:4px;padding:6px;border-radius:30px 34px 30px 34px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.adj button{width:44px;height:44px;border-radius:50%;font-size:20px;color:var(--ink)}
+.adj span{font-size:12px;color:var(--ink2);min-width:48px;text-align:center}
+.coach{text-align:center;color:var(--ink2);font-size:15px;margin:18px 40px 0;line-height:1.45}
+.coach b{color:var(--ink);font-weight:500}
+.resting .bigdrop .in b{font-size:72px}
+/* ---------- records ---------- */
+.lens{position:relative;width:250px;height:250px;margin:18px auto 0;border-radius:50% 48% 52% 50% / 50% 52% 48% 50%;
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.18),rgba(255,255,255,.03) 50%,rgba(255,255,255,.01));
+  border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 50px rgba(200,180,255,.07)}
+.lens b{font-size:104px;font-weight:700;letter-spacing:-.07em;line-height:.85}
+.lens span{font-size:14px;color:var(--ink2);margin-top:6px}
+.r-cap{text-align:center;color:var(--ink2);font-size:16px;margin:16px 40px 0;line-height:1.45}
+.r-cap b{color:var(--ink);font-weight:500}
+.cluster{position:relative;height:300px;margin:26px var(--pad) 0}
+.pebble{position:absolute;border-radius:50% 48% 52% 50% / 52% 50% 50% 48%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;
+  background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.24),rgba(255,255,255,.05) 48%,rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.pebble b{font-size:15px;font-weight:600;line-height:1.1}
+.pebble span{font-size:11px;color:var(--ink2);margin-top:3px}
+.flow{margin:30px var(--pad) 0}
+.flow h3{font-size:17px;font-weight:600}
+.flow p{color:var(--ink2);font-size:14px;margin-top:4px}
+.flow svg{width:100%;height:150px;margin-top:10px;overflow:visible}
+/* ---------- settings: pools ---------- */
+.s-h{padding:20px var(--pad) 0}
+.s-h h1{font-size:60px;font-weight:700;letter-spacing:-.07em;line-height:.9}
+.s-h p{color:var(--ink2);font-size:15px;margin-top:10px;line-height:1.45}
+.pool{margin:20px 14px 0;padding:8px 8px 8px;background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.08)}
+.pool:nth-of-type(1){border-radius:36px 30px 34px 40px}
+.pool:nth-of-type(2){border-radius:30px 40px 36px 30px}
+.pool:nth-of-type(3){border-radius:40px 34px 30px 36px}
+.pool h2{font-size:13px;color:var(--ink2);font-weight:600;padding:12px 14px 6px;letter-spacing:.02em}
+.pr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border-radius:22px;min-height:54px}
+.pr+.pr{border-top:1px solid rgba(255,255,255,.05)}
+.pr b{font-weight:500;font-size:16px;display:block}
+.pr span{font-size:13px;color:var(--ink2)}
+.pr .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.pr>span:first-child{flex:1;min-width:0}
+.tog{width:50px;height:30px;border-radius:15px;background:rgba(255,255,255,.12);position:relative;flex:none}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:transform .3s}
+.tog.on{background:rgba(143,211,168,.55)}.tog.on::after{transform:translateX(20px)}
+.chip{font-size:13px;color:var(--ink);padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.08);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></svg>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="liquid.js"></script>
+<script>
+const {D, U, fmt, kfmt, w, esc, lower, MUSCLE, dayWords, route, navHTML} = P;
+const T = D.today;
+const IC = {
+  today:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>',
+  progress:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18c3-1 4-8 7-8s3 5 5 5 3-6 4-9"/></svg>',
+  plan:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+  me:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>'
+};
+function nav(on){
+  const slots = {today:0, progress:1, plan:3, me:4};
+  const cx = [0.1, 0.3, 0.5, 0.7, 0.9][slots[on]];
+  return `<div class="lnav"><svg class="goo" viewBox="0 0 393 92" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#goo)">
+    <rect x="0" y="30" width="393" height="70" fill="#1b1b1d"/><circle cx="196.5" cy="30" r="46" fill="#1b1b1d"/>
+    <circle cx="${393*cx}" cy="22" r="13" fill="#1b1b1d"/><circle cx="${393*cx}" cy="61" r="23" fill="#e9e6e1"/></g></svg>
+    <div class="items">${[['today','Today'],['progress','Progress'],null,['plan','Plan'],['me','You']].map(x=> x ? `<button class="${x[0]===on?'on':''}">${IC[x[0]]}${x[1]}</button>` : '<span></span>').join('')}</div></div>`;
+}
+function today(){
+  return navHTML() + `<header class="b-top"><span><b>Sunday</b> 6 Dec</span><span>day ${T.index} of ${T.of}</span></header>
+  <canvas class="b-sculpt" id="sculpt" role="img" aria-label="Your cycle as liquid: ${T.of} drops, today's leaving the centre"></canvas>
+  <h1 class="b-name">${esc(lower(T.name))}.</h1>
+  <p class="b-for">${esc(dayWords(T.id))}</p>
+  <p class="b-legend">each drop is a day of your cycle · today's is leaving the centre</p>
+  <div class="pebbles"><div class="peb"><b class="num">${T.lifts.length}</b><span>exercises</span></div><div class="peb"><b class="num">${T.est}</b><span>minutes</span></div><div class="peb"><b class="num">${T.lifts.reduce((t,l)=>t+l.sets,0)}</b><span>sets</span></div></div>
+  <div class="b-mood"><i aria-hidden="true"></i><div><b>${esc(D.body.verdict)}</b><p>${esc(D.body.line)}</p></div></div>
+  <div class="b-h"><b>The flow</b><span>tap one to see how it's done</span></div>
+  <div class="stream">${T.lifts.map(l=> `<div class="st"><b>${esc(l.name)}</b><span class="num">${l.sets} sets of ${esc(l.reps).replace('-','–')} · ${esc(MUSCLE[l.name]||'')} <em>${l.lastTop ? '· last ' + w(l.lastTop.w) + ' × ' + l.lastTop.r : ''}</em></span></div>`).join('')}</div>
+  <button class="drop" type="button" aria-label="Start ${esc(T.name)}">Start<small>${esc(T.name)}</small></button>
+  ${nav('today')}`;
+}
+let SET = {w:35, r:12};
+function workout(){
+  const total = T.lifts.reduce((t,x)=> t + x.sets, 0), done = T.lifts[0].sets + 1;
+  return navHTML() + `<header class="b-top"><span><b>push a.</b></span><span class="num">18:42</span></header>
+  <div class="dots" aria-label="${done} of ${total} sets done">${Array.from({length: total}, (_, i)=> `<i class="${i < done ? 'd' : i === done ? 'n' : ''}"></i>`).join('')}</div>
+  <div class="w-of num">${done} of ${total} sets · about 52 min left</div>
+  <div class="w-lift"><small>2 of 6 · ${esc(MUSCLE[T.lifts[1].name])}</small><h1>${esc(T.lifts[1].name)}</h1></div>
+  <button class="bigdrop" id="drop" style="--lvl:33%" aria-label="Log set 2: ${SET.w} ${U} for ${SET.r} reps">
+    <div class="lvl"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M0 8 Q25 0 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8 V16 H0Z" fill="rgba(190,205,255,.24)"/></svg><div></div></div>
+    <div class="in" id="dropIn"><b class="num" id="vw">${SET.w}</b><span class="num">× <i id="vr" style="font-style:normal">${SET.r}</i></span></div></button>
+  <p class="w-of" style="margin-top:12px">set 2 of 3 · tap the drop to log it</p>
+  <div class="adj"><div><button data-d="w-" aria-label="Less weight">−</button><span>${U}</span><button data-d="w+" aria-label="More weight">+</button></div>
+    <div><button data-d="r-" aria-label="Fewer reps">−</button><span>reps</span><button data-d="r+" aria-label="More reps">+</button></div></div>
+  <p class="coach">Last time: <b class="num">35 × 10</b>. Stop with two or three reps still in you.</p>
+  ${nav('today')}`;
+}
+function records(){
+  const R = D.records, f = R.feature, h = f.hist;
+  const lo = Math.min(...h.map(x=>x.score)), hi = Math.max(...h.map(x=>x.score));
+  const W = 349, H = 130;
+  const X = i=> i * W / (h.length - 1), Y = v=> H - 10 - (v - lo) / ((hi - lo) || 1) * (H - 30);
+  let d = `M0,${Y(h[0].score)}`; h.forEach((p,i)=>{ if(i){ const x0 = X(i-1), x1 = X(i); d += ` C${(x0+x1)/2},${Y(h[i-1].score)} ${(x0+x1)/2},${Y(p.score)} ${x1},${Y(p.score)}`; } });
+  const top = R.top.slice(0, 6);
+  const pos = [[8,10,120],[150,0,96],[250,40,92],[40,150,92],[150,120,112],[262,160,86]];
+  return navHTML() + `<header class="b-top"><span><b>Progress</b> · records</span><span>since ${esc(D.firstDate)}</span></header>
+  <div class="lens"><b class="num">${R.total}</b><span>personal records</span></div>
+  <p class="r-cap">Across <b>${R.lifts} lifts</b>. <b>${R.last30}</b> of them in the last month — you're still climbing.</p>
+  <div class="b-h"><b>Lately</b><span>bigger = more records</span></div>
+  <div class="cluster">${top.map((t,i)=>{ const [x,y,s] = pos[i]; return `<div class="pebble" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px"><b>${esc(t.name.replace(/\(.*\)/,'').split(' ').slice(-2).join(' '))}</b><span class="num">${t.records} records</span></div>`; }).join('')}</div>
+  <div class="flow"><h3>${esc(f.name)}</h3><p class="num">${h[0].score} → ${h[h.length-1].score} ${U} for ${esc(f.band)} reps · +${Math.round((h[h.length-1].score-h[0].score)/h[0].score*100)}%</p>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.name)} rising from ${h[0].score} to ${h[h.length-1].score} ${U}"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(190,205,255,.45)"/><stop offset="1" stop-color="rgba(190,205,255,0)"/></linearGradient></defs>
+      <path d="${d} L${W},${H} L0,${H}Z" fill="url(#lf)"/><path d="${d}" fill="none" stroke="#e9e6e1" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="${W}" cy="${Y(h[h.length-1].score)}" r="7" fill="#e9e6e1"/></svg></div>
+  ${nav('progress')}`;
+}
+function settings(){
+  const by = k=> D.settings.find(s=> s.k === k);
+  const pools = [['How you train',['sess','rest','gym','where','plan','targets']],['Your day',['day','remind','screen']],['You and the app',['acct','share','data','help']]];
+  const ctl = s=> s.k === 'remind' ? `<span class="tog" role="switch" aria-checked="false" aria-label="Reminders"></span>` : s.k === 'gym' ? `<span class="chip">lb · kg</span>` : `<span class="chip">${esc(s.val.split(' · ')[0])}</span>`;
+  return navHTML() + `<div class="s-h"><h1>you.</h1><p>Your account, how training is run, and the app itself. Sensible defaults are already set.</p></div>
+  ${pools.map(([t, keys])=> `<section class="pool"><h2>${t}</h2>${keys.map(k=>{ const s = by(k); return `<button class="pr"><span><b>${esc(s.title)}</b><span class="sub">${esc(s.sub || '')}</span></span>${ctl(s)}</button>`; }).join('')}</section>`).join('')}
+  ${nav('me')}`;
+}
+route({today, workout, records, settings, after(s){
+  if(s === 'today' && window.Liquid){
+    const days = T.cycle.map((d,i)=> ({done: false, now: d.now}));
+    // trained days of this cycle so far merge into the mass; here the cycle has just begun
+    Liquid.make(document.getElementById('sculpt'), {blobs: Liquid.cycleBlobs(days), k: .34});
+  }
+  if(s === 'workout'){
+    document.querySelectorAll('[data-d]').forEach(b=> b.onclick = ()=>{ const d = b.dataset.d;
+      if(d==='w+') SET.w += 5; if(d==='w-') SET.w -= 5; if(d==='r+') SET.r++; if(d==='r-') SET.r--;
+      document.getElementById('vw').textContent = SET.w; document.getElementById('vr').textContent = SET.r; });
+    const drop = document.getElementById('drop');
+    drop.onclick = ()=>{ drop.style.setProperty('--lvl', '100%'); document.body.classList.add('resting'); let t = 150;
+      const inn = document.getElementById('dropIn');
+      setTimeout(()=>{ const tick = ()=>{ inn.innerHTML = `<b class="num">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b><span>rest, then set 3</span>`;
+        drop.style.setProperty('--lvl', Math.max(4, t/150*100) + '%'); if(t-- > 0) setTimeout(tick, 1000); }; tick(); }, 900); };
+  }
+}});
+</script>
+</body>
+</html>

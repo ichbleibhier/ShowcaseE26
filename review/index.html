@@ -168,6 +168,8 @@ function reviewHTML(r){
     ${r.shots && r.shots.length ? `<div class="sec"><h3>Screens <span style="text-transform:none;letter-spacing:0;font-weight:400">— click any spot on a picture to leave a note about it</span></h3>
       <div class="shots">${r.shots.map((s, i)=> shotHTML(r, s, i)).join('')}</div>
       ${a.pins.length ? `<ul class="pins">${a.pins.map((p, i)=> `<li><b>${i+1}.</b> ${esc(p.note)} <button data-unpin="${i}" title="Remove">✕</button></li>`).join('')}</ul>` : ''}</div>` : ''}
+    ${r.links && r.links.length ? `<div class="sec"><h3>Try them yourself</h3><div class="row">${r.links.map(l=> `<a class="btn" target="_blank" rel="noopener" href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div>
+      ${location.protocol === 'file:' ? '<p class="note">These open best through Start-Review.bat.</p>' : ''}</div>` : ''}
     ${choices ? `<div class="sec"><h3>Options</h3><div class="opts">${choices}</div></div>` : ''}
     ${r.recommendation ? `<div class="sec"><h3>My recommendation</h3><div class="reco">${r.recommendation}</div></div>` : ''}
     <div class="sec"><h3>Anything to add? (optional)</h3>

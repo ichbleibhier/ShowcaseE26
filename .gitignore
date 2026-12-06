@@ -12,3 +12,5 @@ ad-kit/ad-kit.zip
 /ad-kit.zip
 # zip writes its archive under a temporary name and renames it at the end
 /zi[A-Za-z0-9]*
+design/directions/shots/[abc]-*.png
+review/feedback/

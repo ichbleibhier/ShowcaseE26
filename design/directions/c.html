@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Element 26 — Direction C · Coach (prototype)</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* DIRECTION C — COACH. Beginner-first. The app talks in sentences and shows one thing
+   at a time. Three tabs (Today, Progress, You). The glass is a companion: one shape that
+   belongs to the day (the X for push, the links for pull, the star for legs) and greets you.
+   Jargon is translated, not explained: effort is asked as "how many more could you have
+   done?" and stored as RPE underneath. Experts keep everything one tap down. */
+:root{--pad:22px}
+body{padding-bottom:120px}
+.c-top{display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad) 0;font-size:14px;color:var(--ink2)}
+.c-me{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--ink);font-size:14px}
+.c-buddy{display:flex;align-items:center;gap:6px;padding:4px var(--pad) 0;height:190px;position:relative}
+.c-buddy img{width:180px;margin-left:-14px}
+.c-buddy .halo{position:absolute;left:10px;top:20px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(160,190,255,.16),transparent 65%)}
+.c-say{padding:0 var(--pad);font-size:34px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
+.term{border-bottom:2px dotted rgba(233,230,225,.45);cursor:help}
+.c-sub{padding:12px var(--pad) 0;font-size:18px;line-height:1.4;color:var(--ink2)}
+.c-ready{margin:22px var(--pad) 0;display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.45;color:var(--ink2)}
+.c-ready i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;color:#0a0a0a;margin-top:1px}
+.c-ready b{color:var(--ink);font-weight:600}
+.c-start{display:flex;align-items:center;justify-content:center;gap:10px;margin:26px var(--pad) 0;height:64px;width:calc(100% - 2*var(--pad));
+  border-radius:32px;background:var(--ink);color:#0a0a0a;font-size:19px;font-weight:600;position:relative}
+.c-start::before{content:"";position:absolute;inset:-2px;border-radius:34px;padding:2px;
+  background:conic-gradient(from 200deg,#ff9a8b,#ffd36e,#9df0c0,#8ec5ff,#c6a7ff,#ff9a8b);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.c-steps{margin:34px var(--pad) 0}
+.c-steps h2,.c-h{font-size:15px;color:var(--ink2);font-weight:500;margin-bottom:12px}
+.c-step{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:10px 0;position:relative}
+.c-step:not(:last-child)::after{content:"";position:absolute;left:19px;top:48px;bottom:-8px;width:2px;background:rgba(233,230,225,.12)}
+.c-step span{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(233,230,225,.3);display:grid;place-items:center;font-size:15px;font-weight:600}
+.c-step b{font-size:17px;font-weight:600;display:block;margin-top:1px}
+.c-step p{font-size:15px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.c-next{margin:28px var(--pad) 0;padding:18px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.45;color:var(--ink2)}
+.c-next b{color:var(--ink);font-weight:600}
+details.c-more{margin:0 var(--pad);border-top:1px solid var(--line)}
+details.c-more summary{list-style:none;padding:16px 0;font-size:16px;display:flex;justify-content:space-between;cursor:pointer}
+details.c-more summary::after{content:"+";color:var(--ink3);font-size:20px}
+details.c-more[open] summary::after{content:"–"}
+.c-ex{padding:10px 0;border-top:1px solid rgba(233,230,225,.06);display:flex;justify-content:space-between;font-size:15px}
+.c-ex span{color:var(--ink3)}
+.c-nav{position:fixed;left:0;right:0;bottom:0;height:calc(78px + var(--safe-b));padding-bottom:var(--safe-b);display:grid;grid-template-columns:repeat(3,1fr);z-index:6;
+  background:rgba(14,14,14,.72);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-top:1px solid rgba(255,255,255,.08)}
+.c-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--ink3)}
+.c-nav button.on{color:var(--ink)}
+.c-nav svg{width:24px;height:24px}
+/* glossary sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#161616;border-radius:28px 28px 0 0;padding:12px var(--pad) calc(28px + var(--safe-b));
+  transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1);box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+.sheet.show{transform:none}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 16px}
+.sheet h3{font-size:22px;font-weight:600}
+.sheet p{font-size:16px;line-height:1.5;color:var(--ink2);margin-top:8px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s;z-index:19}
+.scrim.show{opacity:1;pointer-events:auto}
+/* ---------- workout: one set at a time ---------- */
+.w-bar{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;padding:14px var(--pad) 0;font-size:14px;color:var(--ink2)}
+.w-bar .mid{text-align:center}
+.w-bar .r{text-align:right}
+.w-line{height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin:12px var(--pad) 0;overflow:hidden}
+.w-line i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.w-ex{padding:26px var(--pad) 0}
+.w-ex small{font-size:14px;color:var(--ink3)}
+.w-ex h1{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-top:4px}
+.w-ex p{font-size:15px;color:var(--ink2);margin-top:6px}
+.w-ex a{color:var(--ink)}
+.w-set{text-align:center;margin-top:26px;font-size:15px;color:var(--ink2);font-weight:500}
+.big{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;margin:14px var(--pad) 0}
+.big button{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.08);font-size:30px;color:var(--ink)}
+.big div{text-align:center}
+.big b{display:block;font-size:72px;font-weight:700;letter-spacing:-.05em;line-height:.95}
+.big span{font-size:14px;color:var(--ink2)}
+.w-tip{margin:22px var(--pad) 0;padding:14px 16px;border-radius:20px;background:rgba(143,211,168,.08);color:var(--ink2);font-size:15px;line-height:1.45}
+.w-tip b{color:var(--ink);font-weight:600}
+.w-done{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(20px + var(--safe-b));height:72px;border-radius:36px;background:var(--ink);color:#0a0a0a;
+  font-size:21px;font-weight:700;z-index:8}
+.eff{display:grid;gap:10px;margin-top:16px}
+.eff button{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.06);text-align:left;font-size:17px;font-weight:600}
+.eff button span{font-size:14px;color:var(--ink2);font-weight:400}
+.rest{position:fixed;inset:0;background:var(--bg);z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.rest.show{display:flex}
+.rest svg{width:250px;height:250px;transform:rotate(-90deg)}
+.rest .t{position:absolute;top:calc(50% - 150px);width:250px;height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rest .t b{font-size:66px;font-weight:700;letter-spacing:-.04em}
+.rest .t span{color:var(--ink2);font-size:15px}
+.rest p{margin-top:28px;font-size:17px;color:var(--ink2);line-height:1.5}
+.rest p b{color:var(--ink)}
+.rest button{margin-top:22px;padding:14px 26px;border-radius:26px;background:rgba(255,255,255,.08);font-size:16px}
+/* ---------- progress: a story ---------- */
+.p-h{padding:20px var(--pad) 0;font-size:15px;color:var(--ink2)}
+.p-big{padding:8px var(--pad) 0;font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
+.p-big em{font-style:normal;font-size:1.3em;letter-spacing:-.05em}
+.p-chips{display:flex;gap:8px;flex-wrap:wrap;padding:14px var(--pad) 0}
+.p-chips button{padding:9px 14px;border-radius:18px;background:rgba(255,255,255,.07);font-size:14px;color:var(--ink)}
+.p-sec{margin:34px var(--pad) 0}
+.p-sec h2{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.p-sec p{font-size:16px;line-height:1.45;color:var(--ink2);margin-top:6px}
+.p-sec p b{color:var(--ink);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:5px;height:90px;margin-top:16px}
+.bars i{flex:1;border-radius:4px 4px 2px 2px;background:rgba(233,230,225,.22)}
+.bars i.hi{background:var(--ink)}
+.bars-l{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px}
+.win{margin:34px var(--pad) 0;padding:22px 20px;border-radius:28px;position:relative;overflow:hidden;
+  background:radial-gradient(130% 120% at 100% 0%, rgba(160,190,255,.16), rgba(255,255,255,.03) 60%)}
+.win small{font-size:13px;color:var(--ink2)}
+.win h3{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.win .g{font-size:54px;font-weight:700;letter-spacing:-.05em;margin-top:8px;line-height:1}
+.win p{font-size:15px;color:var(--ink2);line-height:1.45;margin-top:8px;max-width:240px}
+.win img{position:absolute;right:-30px;top:30px;width:150px}
+.best{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.best b{font-size:16px;font-weight:600}
+.best span{font-size:14px;color:var(--ink2);grid-column:1/3}
+.best em{font-style:normal;font-size:15px;color:var(--ok)}
+.p-all{display:block;margin:18px var(--pad) 0;color:var(--ink);font-size:16px}
+/* ---------- you: questions, not tiles ---------- */
+.q{margin:26px var(--pad) 0}
+.q h2{font-size:18px;font-weight:600}
+.q p{font-size:14px;color:var(--ink2);margin-top:4px;line-height:1.4}
+.seg{display:flex;margin-top:12px;background:rgba(255,255,255,.06);border-radius:16px;padding:4px}
+.seg button{flex:1;padding:11px 6px;border-radius:12px;font-size:15px;color:var(--ink2)}
+.seg button.on{background:var(--ink);color:#0a0a0a;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;margin:0 var(--pad);padding:16px 0;border-top:1px solid var(--line);font-size:17px;width:calc(100% - 2*var(--pad));text-align:left}
+.row span{color:var(--ink2);font-size:15px}
+.tog{width:52px;height:32px;border-radius:16px;background:rgba(255,255,255,.14);position:relative}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shH"><h3 id="shH"></h3><p id="shP"></p></div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+const {D, U, fmt, kfmt, w, esc, lower, MUSCLE, dayWords, route, navHTML} = P;
+const T = D.today;
+const GLOSS = {
+  day:['Push A', 'Your plan takes turns: push days work the muscles that push (chest, shoulders, triceps), pull days the ones that pull (back, biceps), and legs days your legs. "A" and "B" are two versions of each, so nothing gets repetitive.'],
+  pb:['Personal best', 'The most you have ever lifted for a number of reps. Doing 50 lb for 15 when your best was 45 lb for 15 is a personal best — so is 45 lb for 16.'],
+  effort:['How hard was that?', 'Stopping a couple of reps before you can’t do any more builds muscle almost as well as going all the way, and you recover faster. The app uses your answer to choose next time’s weight.']
+};
+const IC = {
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg>',
+  progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V11M10 19V6M16 19v-9M22 19H2"/></svg>',
+  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>'
+};
+const nav = on=> `<nav class="c-nav" aria-label="Main">${[['today','Today'],['progress','Progress'],['me','You']].map(([k,t])=> `<button class="${k===on?'on':''}" aria-current="${k===on?'page':'false'}">${IC[k]}${t}</button>`).join('')}</nav>`;
+const dot = {caution:['var(--bad)','!'], ok:['var(--warn)','✓'], good:['var(--ok)','✓']}[D.body.level] || ['var(--warn)','✓'];
+function today(){
+  const nxt = T.cycle.slice(1, 4).map(d=> d.name);
+  return navHTML() + `<header class="c-top"><span>Sunday evening</span><span class="c-me">A</span></header>
+  <div class="c-buddy"><span class="halo"></span><img src="../../assets/glass-turns/jack.avif" alt=""></div>
+  <h1 class="c-say">Today is <span class="term" data-g="day" tabindex="0" role="button">${esc(T.name)}</span>.</h1>
+  <p class="c-sub">${esc(dayWords(T.id).replace(/^./, c=> c.toUpperCase()))}. ${T.lifts.length} exercises, about ${T.est} minutes.</p>
+  <div class="c-ready"><i style="background:${dot[0]}">${dot[1]}</i><p><b>You're good to train normally.</b> ${esc(D.body.line)}</p></div>
+  <button class="c-start" type="button">Start workout</button>
+  <section class="c-steps"><h2>How today goes</h2>
+    <div class="c-step"><span>1</span><div><b>Warm up · 5 min</b><p>A few light sets first. The app shows you which.</p></div></div>
+    <div class="c-step"><span>2</span><div><b>${T.lifts.length} exercises</b><p>Do a set, tap Done, rest. The app times your rest and tells you what's next.</p></div></div>
+    <div class="c-step"><span>3</span><div><b>See what improved</b><p>Any new personal bests show up the moment you finish.</p></div></div></section>
+  <p class="c-next">Tomorrow is <b>${esc(nxt[0])}</b> — ${esc(dayWords('pull'))}. Then ${esc(nxt[1])}, then a rest day.</p>
+  <details class="c-more"><summary>Today's exercises</summary>${T.lifts.map(l=> `<div class="c-ex"><b style="font-weight:500">${esc(l.name)}</b><span class="num">${l.sets} × ${esc(l.reps).replace('-','–')}</span></div>`).join('')}</details>
+  ${nav('today')}`;
+}
+let SET = {w:35, r:12};
+function workout(){
+  const total = T.lifts.reduce((t,x)=> t + x.sets, 0), done = T.lifts[0].sets + 1;
+  const l = T.lifts[1];
+  return navHTML() + `<div class="w-bar"><span>✕ End</span><span class="mid num">Set ${done + 1} of ${total}</span><span class="r num">18:42</span></div>
+  <div class="w-line"><i style="width:${done/total*100}%"></i></div>
+  <section class="w-ex"><small>Exercise 2 of ${T.lifts.length}</small><h1>${esc(l.name)}</h1><p>Works your ${esc(MUSCLE[l.name])}. <a href="#">How to do it ›</a></p></section>
+  <div class="w-set">Set 2 of ${l.sets}</div>
+  <div class="big"><button data-d="w-" aria-label="Less weight">−</button><div><b class="num" id="vw">${SET.w}</b><span>${U} in each hand</span></div><button data-d="w+" aria-label="More weight">+</button></div>
+  <div class="big"><button data-d="r-" aria-label="Fewer reps">−</button><div><b class="num" id="vr">${SET.r}</b><span>reps</span></div><button data-d="r+" aria-label="More reps">+</button></div>
+  <div class="w-tip">Last time you did <b class="num">35 ${U} × 10</b>. Try for <b>11 or more</b> — that's how you get stronger.</div>
+  <button class="w-done" id="done" type="button">Done ✓</button>
+  <div class="rest" id="rest" role="timer" aria-live="polite"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/>
+    <circle id="ring" cx="50" cy="50" r="45" fill="none" stroke="#e9e6e1" stroke-width="5" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/></svg>
+    <div class="t"><b class="num" id="rt">2:30</b><span>rest</span></div>
+    <p>Next: <b>set 3 of 3</b><br><span class="num">${SET.w} ${U} × 12</span></p><button>Skip rest</button></div>`;
+}
+function records(){
+  const R = D.records, f = R.feature, h = f.hist;
+  const gain = Math.round((h[h.length-1].score - h[0].score) / h[0].score * 100);
+  const mx = Math.max(...D.weeks);
+  const plain = x=> x.beat ? (x.w > x.beat.w ? `${w(x.w - x.beat.w)} ${U} more than your best` : `${x.reps - x.beat.reps} more rep${x.reps - x.beat.reps === 1 ? '' : 's'} than your best`) : 'a first';
+  return navHTML() + `<p class="p-h">Your progress</p>
+  <h1 class="p-big">You've set <em class="num">${R.total}</em> <span class="term" data-g="pb" tabindex="0" role="button">personal bests</span> since July.</h1>
+  <div class="p-chips"><button>${R.last30} this month</button><button>${D.sessions} workouts</button><button>${R.lifts} exercises</button></div>
+  <section class="p-sec"><h2>How often you train</h2><p>You trained <b>3 or more times</b> in <b class="num">${D.weeks.filter(n=> n >= 3).length} of the last ${D.weeks.length} weeks</b>. Turning up regularly is what builds results.</p>
+    <div class="bars" role="img" aria-label="Workouts per week, last 18 weeks">${D.weeks.map(n=> `<i class="${n >= 3 ? 'hi' : ''}" style="height:${Math.max(4, n / mx * 100)}%"></i>`).join('')}</div>
+    <div class="bars-l"><span>18 weeks ago</span><span>this week</span></div></section>
+  <div class="win"><small>Your biggest win</small><h3>${esc(f.name)}</h3><div class="g num">+${gain}%</div>
+    <p>You now lift <b style="color:var(--ink)">${h[h.length-1].score} ${U}</b> where you started at ${h[0].score} — same number of reps, more weight. That's the muscle getting stronger.</p>
+    <img src="../../assets/glass-turns/capsule-m.avif" alt=""></div>
+  <section class="p-sec"><h2>Recent bests</h2>${R.recent.slice(0,4).map(x=> `<div class="best"><b>${esc(x.name)}</b><em class="num">${w(x.w)} × ${x.reps}</em><span>${plain(x)} · ${esc(x.date)}</span></div>`).join('')}</section>
+  <a class="p-all" href="#">Every exercise, every record ›</a>
+  ${nav('progress')}`;
+}
+function settings(){
+  return navHTML() + `<p class="p-h">You</p><h1 class="p-big" style="font-size:30px">Make Element 26 work the way you like.</h1>
+  <div class="q"><h2>How should weights be shown?</h2><p>Changing this converts everything you've logged.</p><div class="seg"><button class="on">Pounds (lb)</button><button>Kilos (kg)</button></div></div>
+  <div class="q"><h2>How long should you rest?</h2><p>Automatic gives heavy lifts more rest and light ones less.</p><div class="seg"><button class="on">Automatic</button><button>Always 2 min</button><button>Choose…</button></div></div>
+  <div class="q"><h2>When you're ready for more weight…</h2><p>After you hit the top of your rep range.</p><div class="seg"><button class="on">Ask me first</button><button>Add it for me</button></div></div>
+  <div class="q" style="margin-bottom:8px"><h2>Remind me to train</h2></div>
+  <button class="row">Reminders <span class="tog" role="switch" aria-checked="false" aria-label="Reminders"></span></button>
+  <p class="c-h" style="margin:30px var(--pad) 0">More</p>
+  ${['acct','share','data','targets','where','help'].map(k=>{ const s = D.settings.find(x=> x.k === k); return `<button class="row">${esc(s.title)} <span>${esc(s.val)} ›</span></button>`; }).join('')}
+  ${nav('me')}`;
+}
+route({today, workout, records, settings, after(s){
+  const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+  document.querySelectorAll('[data-g]').forEach(el=> el.onclick = ()=>{ const g = GLOSS[el.dataset.g];
+    document.getElementById('shH').textContent = g[0]; document.getElementById('shP').textContent = g[1]; sheet.classList.add('show'); scrim.classList.add('show'); });
+  scrim.onclick = ()=>{ sheet.classList.remove('show'); scrim.classList.remove('show'); };
+  if(s !== 'workout') return;
+  document.querySelectorAll('[data-d]').forEach(b=> b.onclick = ()=>{ const d = b.dataset.d;
+    if(d==='w+') SET.w += 5; if(d==='w-') SET.w -= 5; if(d==='r+') SET.r++; if(d==='r-') SET.r--;
+    document.getElementById('vw').textContent = SET.w; document.getElementById('vr').textContent = SET.r; });
+  document.getElementById('done').onclick = ()=>{
+    document.getElementById('shH').textContent = 'How many more could you have done?';
+    document.getElementById('shP').innerHTML = `<span class="eff">${[['4 or more','felt easy'],['2 or 3','just right'],['1','hard'],['None','all-out']].map(([a,b])=> `<button data-e>${a}<span>${b}</span></button>`).join('')}</span>`;
+    sheet.classList.add('show'); scrim.classList.add('show');
+    sheet.querySelectorAll('[data-e]').forEach(b=> b.onclick = ()=>{ sheet.classList.remove('show'); scrim.classList.remove('show');
+      document.getElementById('rest').classList.add('show'); let t = 150;
+      const tick = ()=>{ t--; document.getElementById('rt').textContent = Math.floor(t/60) + ':' + String(t%60).padStart(2,'0');
+        document.getElementById('ring').style.strokeDashoffset = 283 * (1 - t/150); if(t > 0) setTimeout(tick, 1000); }; setTimeout(tick, 1000); });
+  };
+}});
+</script>
+</body>
+</html>

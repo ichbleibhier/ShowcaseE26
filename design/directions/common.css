@@ -1,0 +1,27 @@
+/* Shared ground for the three direction prototypes. Brand constants only: the font, the
+   ink, the ground. Everything that makes a direction a direction lives in its own file.
+   These pages are PROTOTYPES, isolated from the app: nothing here is loaded by index.html. */
+@font-face{font-family:'Instrument Sans';src:url(../../assets/fonts/InstrumentSans.ttf) format('truetype');
+  font-weight:400 700;font-display:block}
+:root{
+  --bg:#0A0A0A; --ink:#E9E6E1; --ink2:#A9A9A9; --ink3:#7d7d7d; --line:rgba(233,230,225,.12);
+  --ok:#8fd3a8; --warn:#f2c46b; --bad:#ef8a7a;
+  --font:'Instrument Sans', system-ui, sans-serif;
+  --mono:ui-monospace, 'SF Mono', Menlo, monospace;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The screen switcher the review center hides; kept for opening a prototype on its own. */
+.proto-nav{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99;display:flex;gap:4px;
+  background:rgba(0,0,0,.7);border:1px solid var(--line);border-radius:99px;padding:3px;font-size:11px}
+.proto-nav a{color:var(--ink2);text-decoration:none;padding:4px 9px;border-radius:99px}
+.proto-nav a.on{background:var(--ink);color:#000}
+html.embed .proto-nav{display:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

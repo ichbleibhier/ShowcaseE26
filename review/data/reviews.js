@@ -129,5 +129,30 @@ window.E26_REVIEWS = [
     {label:"After", src:"shots/R09-after.webp", caption:"“Packed day”"}
   ],
   recommendation:"Approve."
+},
+{
+  id:"R10", num:"10", area:"Whole app", kind:"question", beginner:"high",
+  title:"Choose the creative direction for the redesign",
+  what:"Three complete, working prototypes of a new Element 26 — not tweaks of the current screens. Each one redraws Today, the live Workout, Progress (Record Book) and Settings. All three use the same 74-session test data, the same phone size and the app's own calculations, so only the design differs. <b>These are concepts in a separate folder — nothing in the real app has changed.</b>",
+  problem:"Most of what has changed in the app so far was <b>refinement</b> — better labels, one back button, glass returned to every tab — not a redesign. The screens are still stacks of boxes, and a first-week user still meets words like RPE, volume and deload before being told what to do. You asked for a clean-slate redesign that keeps the liquid glass. These are three genuinely different answers.",
+  shots:[
+    {label:"Today", src:"shots/R10-today.webp", caption:"A Gallery · B Liquid · C Coach", wide:true},
+    {label:"Workout", src:"shots/R10-workout.webp", caption:"Logging set 2 of the second exercise", wide:true},
+    {label:"Progress", src:"shots/R10-records.webp", caption:"The Record Book", wide:true},
+    {label:"Settings", src:"shots/R10-settings.webp", caption:"The secondary page", wide:true}
+  ],
+  links:[
+    {label:"Open A — Gallery", href:"../design/directions/a.html"},
+    {label:"Open B — Liquid", href:"../design/directions/b.html"},
+    {label:"Open C — Coach", href:"../design/directions/c.html"}
+  ],
+  options:[
+    {key:"A", title:"Gallery — editorial", desc:"Huge type, no cards, thin lines. One rendered glass piece per screen, shown like an object in a museum. Glass also forms the floating navigation.", pros:["Calmest and most premium; the glass gets room to be striking","Dense data still reads well (the workout 'score sheet')","Cheapest to run — no live 3D"], cons:["Least hand-holding for a beginner","Big type pushes content down"]},
+    {key:"B", title:"Liquid — the glass is the interface", desc:"A live, real-time 3D liquid sculpture (your cycle, one drop per day), round 'pebble' stats, a drop that fills as you log sets, a navigation bar that melts.", pros:["The most original and memorable; nothing else looks like it","The art carries meaning (the cycle, your progress through a workout)"], cons:["Heaviest on battery and older phones (live WebGL)","Round shapes fit less text; easiest to become 'decoration'","Most work to build and keep accessible"]},
+    {key:"C", title:"Coach — one thing at a time", desc:"The app talks in plain sentences ('Today is Push A'), shows one set at a time with huge buttons, asks effort as 'how many more could you have done?', and tells progress as a story. Three tabs. One glass companion that belongs to the day.", pros:["By far the easiest for a beginner — every screen says what, why and what next","Big, thumb-friendly controls mid-workout","Jargon is translated, not removed — experts keep it one tap down"], cons:["Less glass on screen than A or B","Experienced lifters may find one-set-at-a-time slower (a 'show all sets' switch fixes this)"]},
+    {key:"A+C", title:"Combine: Coach's structure, Gallery's look", desc:"C's plain sentences, three tabs and one-set-at-a-time workout, drawn in A's editorial style with its larger glass pieces and glass navigation. B's live liquid used once, for the finish-workout moment.", pros:["Beginner clarity of C with the visual ambition of A","Keeps the live 3D where it matters and saves battery everywhere else"], cons:["Needs one more prototype round before building"]}
+  ],
+  recommend:"A+C",
+  recommendation:"<b>A+C.</b> C is the only direction that really fixes the beginner problem, and that's the biggest weakness of the current app. On its own it's the least striking, though, and you've been clear the shapes have to look stunning. A's layout gives the glass room to be the star without boxes. B is the most original, but live 3D on every screen costs battery and accessibility for not much clarity — better kept for one moment, like finishing a workout. If you pick this, I'll prototype the combined version on the same four screens before touching the real app."
 }
 ];
