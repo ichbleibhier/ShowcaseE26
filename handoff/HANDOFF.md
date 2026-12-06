@@ -12,6 +12,19 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
+## >>> NEWEST (6 Dec 2026, evening, second lead session) — read this, then LATEST below <<<
+* The previous lead's session ran out; a new lead session (Claude cloud) took over as L0.
+* Container setup a fresh session needs before the full suite means anything: `git fetch
+  --unshallow origin` (actionpref/daypref read old commits), `cd packages/core && npm install`
+  (engineparity needs acorn), `cd mobile && npm ci` (jest). Without them those specs fail for the
+  container, not the code.
+* Lead change: `AppState.replaceState(fn)` (whole-state rewrite, saved and synced) + test
+  `mobile/__tests__/replacestate.test.tsx`, so lane L6 can switch units without editing AppState.
+  Jest 140/140 pass, tsc clean.
+* Full suite on the merged tree: RUNNING (results added here when done).
+* Wave 2 lanes L5, L6, L7, L9 started as parallel Claude sessions: see handoff/PARALLEL.md
+  (files each owns, models chosen). Wave 3 (L4 accessibility, then L8 design) waits for L5+L6.
+
 ## >>> LATEST (6 Dec 2026, ~19:30 UTC) — READ THIS FIRST, then the START HERE section below <<<
 The previous lead ran out of usage mid-task. State of `claude/native-mobile` at this commit:
 * MERGED: L1 Record Book, L2 Today cycle strip / Settings units line / Report a problem, L3 Codex

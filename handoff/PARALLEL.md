@@ -28,8 +28,22 @@ Each has ONE lane, its own branch, and its own files. Read `handoff/HANDOFF.md` 
 | L2 Today cycle strip, Settings units line, report a problem | Claude session | `claude/native-today-settings` | `mobile/src/app/(tabs)/index.tsx`, `mobile/src/app/(tabs)/settings.tsx`, new `mobile/src/ui/today/*`, new `mobile/src/ui/settings/*`, new tests. Reads `mobile/src/state/AppState.tsx`, does not change it |
 | L3 Store documents | Codex | `codex/store-docs` | new `store/` folder only: `store/privacy-policy.md`, `store/terms.md`, `store/account-deletion.md`, `store/app-privacy-answers.md` (Apple's App Privacy questions), `store/privacy-manifest-notes.md`, `store/README.md` |
 
-Not yet assigned (needs the lanes above done first, because it touches every screen):
-accessibility pass (VoiceOver labels, larger text, contrast), design pass (N5).
+L0-L3 are DONE and merged into `claude/native-mobile` (6 Dec, ~19:30 UTC).
+
+### Wave 2 (started 6 Dec 2026, evening, by the second lead session)
+While wave 2 runs, the lead (L0) owns only: `handoff/*`, `tests/run.js`, `START_HERE.bat`,
+`docs/native/*`, and merging. Everything else below belongs to exactly one lane.
+
+| Lane | Who | Branch | Owns these files |
+|---|---|---|---|
+| L5 rest of finish: celebration, end-of-cycle review, askConfirm sheet, plan fields copied at Start | Claude session (Opus: touches the engine and index.html) | `claude/native-finish2` | `mobile/src/app/workout.tsx`, `mobile/src/app/finished.tsx`, `mobile/src/app/_layout.tsx`, `mobile/src/state/AppState.tsx`, `mobile/src/lib/workout.ts`, `mobile/src/lib/coach.ts`, new `mobile/src/app/cycle-review.tsx`, new `mobile/src/ui/finish/*`, `tools/native/extract-engine.mjs`, `packages/*`, `index.html` (pure refactors only, like settleSession), new `tests/specs/*.mjs` it creates, new `mobile/__tests__/finish2*.test.tsx` |
+| L6 switching units on the phone, with backup and undo | Claude session (Opus: rewrites the whole stored state) | `claude/native-units` | `mobile/src/app/(tabs)/settings.tsx`, `mobile/src/ui/settings/*`, new `mobile/src/lib/unitswitch.ts`, new `mobile/src/lib/unitbackup.ts` (its own SQLite key, not `lib/storage.ts`), new `tests/specs/unitswitchparity.mjs`, new `mobile/__tests__/units*.test.tsx`. Uses `AppState.replaceState(fn)` (added by the lead for this); does not edit AppState |
+| L7 Apple privacy manifest | Claude session (Sonnet) | `claude/native-privacy` | `mobile/app.json` (the `ios.privacyManifests` block and nothing else), `store/privacy-manifest-notes.md`, `store/app-privacy-answers.md`, `store/README.md`, new `mobile/__tests__/privacy*.test.ts` |
+| L9 browser previews for the review center (finished, records, cycle strip, report a problem) | Claude session (Sonnet) | `claude/native-previews` | `review/*` (new entry R20 in `review/data/reviews.js` and its images), `tools/native/preview.mjs` |
+
+Wave 3 (start only after L5 and L6 are merged, because they touch every screen):
+* L4 accessibility pass (VoiceOver labels, larger text, contrast), Sonnet, `claude/native-a11y`.
+* L8 design pass (N5), Sonnet, `claude/native-design`, after L4.
 
 ## Shared code
 Records, cycle and units maths already exist in the generated engine (see HANDOFF,

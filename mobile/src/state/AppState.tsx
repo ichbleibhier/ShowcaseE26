@@ -20,6 +20,10 @@ interface Ctx {
   /* the finished session's id (its grade is on it), or null if nothing was open */
   finish(): Promise<string | null>;
   discard(): Promise<void>;
+  /* Replace the whole training state with fn(current) and save it (synced like any change).
+     For whole-state operations that live outside this file, e.g. switching units with its
+     backup and undo. fn gets the live state: it must return a new object, not mutate it. */
+  replaceState(fn: (s: State) => State): Promise<void>;
   syncNow(): Promise<SyncResult>;
   signOut(): Promise<void>;
   deleteAccount(): Promise<void>;
@@ -135,6 +139,7 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
       return sess.id as string;
     },
     async discard() { await putActive(null); },
+    async replaceState(fn) { await commit(fn(sRef.current)); },
     syncNow: () => queue.flush(),
     async signOut() {
       queue.stop(); await clearCredential(); await store.wipeLocal();
