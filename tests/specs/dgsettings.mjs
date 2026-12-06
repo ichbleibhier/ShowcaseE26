@@ -81,12 +81,13 @@ let r = await p.evaluate(()=> ({
 }));
 ck("the tab is drawn as a dark glass screen", r.dg === true);
 ck("under its own lowercase title", r.title === "settings", r.title);
-ck("with no hero (redesign decision 1)", r.hero === false);
+ck("with its glass hero (owner, 2026-12-06: glass on every tab, reversing redesign decision 1)", r.hero === true);
 ck("CONTROL: it really is a list of rows", r.rows >= 12, String(r.rows));
 ck("each row says its current value", r.valued === true);
 ck("in three groups", r.secs.join(" | ") === "Training | Day to day | You and the app", r.secs.join(" | "));
 ck("expert pages sit in Advanced, closed (decision 5)", !!r.adv && r.adv.open === false && r.adv.keys.join(",") === "patch,storage", JSON.stringify(r.adv));
-ck("the first setting is on the first screen", r.firstTop < 300, String(r.firstTop));
+/* The hero is back, so the rows start lower; still well inside the first screen. */
+ck("the first setting is on the first screen", r.firstTop < 600, String(r.firstTop));
 
 console.log("\n2. THE WAY BACK IS IN FRONT OF THE NAME, AND IT STILL WORKS");
 r = await p.evaluate(async ()=>{

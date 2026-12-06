@@ -88,11 +88,12 @@ try{
   const elapsed = await clock.textContent();
   assert.match(elapsed, /^18:4[2-9]$/, 'CONTROL: the fixture seeded a clock with elapsed seconds');
 
-  /* REDESIGN DECISION 1: the workout screen has a compact title, not a glass hero. The
-     elapsed clock rides in the header beside the day and is still the live element. */
-  assert.equal(await page.locator('#stage .glass-layer').count(), 0, 'no glass layer on the workout screen');
-  assert.equal(await clock.evaluate(c=> !!c.closest('.dg-top')), true, 'the clock sits in the header');
-  assert.equal(await page.locator('[data-dg-screen="workout"] .dg-ghero.dg-noart').count(), 1, 'and no hero band is reserved');
+  /* GLASS ON EVERY TAB (owner, 2026-12-06, reversing redesign decision 1): the elapsed
+     clock is the hero again, under the turning glass, and is still the live element. */
+  assert.equal(await page.locator('#stage .glass-layer').count(), 1, 'a glass layer on the workout screen');
+  assert.equal(await clock.evaluate(c=> !!c.closest('.dg-ghero')), true, 'the clock is the hero');
+  assert.equal(await page.locator('[data-dg-screen="workout"] .dg-ghero:not(.dg-noart)').count(), 1, 'over a reserved hero band');
+  assert.equal(await page.locator('#workoutElapsed').count(), 1, 'and there is exactly one live clock');
   await page.evaluate(()=> document.fonts.ready);
   assert.equal(await page.locator('body').evaluate(body=> body.classList.contains('modal-live')), false);
   await page.screenshot({path:shot('dgworkout.png'),fullPage:true});

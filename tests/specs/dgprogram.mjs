@@ -121,7 +121,7 @@ let r = await newP.evaluate(()=> ({
 }));
 ck("the Program tab is drawn as a dark glass screen", r.dg === true);
 ck("under its own lowercase title, plan", (r.title || "").trim() === "plan", r.title);
-ck("with a compact title and no glass hero (redesign decision 1)", r.hero === false);
+ck("with its glass hero (owner, 2026-12-06: glass on every tab, reversing redesign decision 1)", r.hero === true);
 ck("CONTROL: the old day cards and exercise rows are gone from it",
    r.oldCards === 0, String(r.oldCards));
 

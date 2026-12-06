@@ -88,13 +88,26 @@ ck("and the header states it", r.right === "week " + r.week + (r.of ? " of " + r
    to turn, and the owner's answer to both was that this screen should use the same clear
    glass as every other one. It does, so the subject is the same and only the source
    moved. The three real rules are asserted off whatever art the screen actually mounts. */
-console.log("\n1b. BODY HAS A COMPACT TITLE AND NO GLASS (redesign decision 1)");
-r = await p.evaluate(()=> ({layer: !!document.querySelector('#stage .glass-layer .glass'),
-  band: !!document.querySelector('[data-dg-screen="body"] .dg-ghero.dg-noart'),
-  map: !!document.querySelector('.nb-map .bm-fig')}));
+console.log("\n1b. BODY HAS ITS GLASS HERO (owner, 2026-12-06: glass on every tab, reversing redesign decision 1)");
+await p.waitForTimeout(600);
+r = await p.evaluate(()=>{
+  const shapes = [...document.querySelectorAll('#stage .glass-layer .glass')]
+    .filter(g=> getComputedStyle(g).visibility !== 'hidden').map(g=> g.getBoundingClientRect());
+  const verdict = [...document.querySelectorAll('[data-dg-screen="body"] *')]
+    .find(el=> el.children.length <= 1 && /^(Ease off|Train as normal|Doing well)/.test((el.textContent || '').trim()));
+  const v = verdict ? verdict.getBoundingClientRect() : null;
+  const hit = v ? shapes.some(g=> g.right > v.left + 4 && g.left < v.right - 4 && g.bottom > v.top + 4 && g.top < v.bottom - 4) : null;
+  return {layer: shapes.length,
+    band: !!document.querySelector('[data-dg-screen="body"] .dg-ghero:not(.dg-noart)'),
+    word: ((document.querySelector('[data-dg-screen="body"] .hero-word') || {}).textContent || ''),
+    verdict: !!v, hit,
+    map: !!document.querySelector('.nb-map .bm-fig')};
+});
 ck("CONTROL: the seeded Body still renders its anatomy map", r.map);
-ck("no glass shapes are mounted on Body", r.layer === false);
-ck("and no hero band is reserved above the content", r.band === true);
+ck("glass shapes are mounted on Body", r.layer > 0, String(r.layer));
+ck("over a hero band with the word body.", r.band === true && r.word === 'body.', r.word);
+ck("CONTROL: the verdict headline was found", r.verdict);
+ck("and no shape sits on the verdict headline", r.hit === false);
 
 console.log("\n2. THE ANATOMICAL FIGURE IS STILL THE ANATOMICAL FIGURE");
 r = await p.evaluate(()=>{

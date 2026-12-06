@@ -759,7 +759,7 @@ await phone.evaluate(()=>{
   GLASS_CONFIG.stillHeroOnDenseTouch = false;
   boot(window.REST);
 });
-/* Plan and Settings have no glass since redesign decision 1; rest keeps its video. */
+/* Plan and Settings have their glass heroes (owner, 2026-12-06: glass on every tab, reversing redesign decision 1). */
 const noGlass = await phone.evaluate(()=>{
   const out = {};
   for(const key of ["program", "sync"]){
@@ -770,7 +770,7 @@ const noGlass = await phone.evaluate(()=>{
   boot(window.REST);
   return out;
 });
-ck("Plan and Settings mount no glass", noGlass.program.at === "" && !noGlass.program.layer && noGlass.sync.at === "" && !noGlass.sync.layer, JSON.stringify(noGlass));
+ck("Plan and Settings mount their glass heroes", noGlass.program.at === "program" && noGlass.program.layer && noGlass.sync.at === "settings" && noGlass.sync.layer, JSON.stringify(noGlass));
 for(const [screen, expectedHeight] of [["rest",1560]]){
   if(screen !== "rest") await phone.evaluate(key=>{
     boot(S2=>{ S2.splitId = "ppl6"; S2.customSplit = null; });

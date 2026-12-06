@@ -95,20 +95,23 @@ ck("paper cards paint without waiting for intersection or an entrance transition
    await full.locator('.rs-card').evaluateAll(cards=> cards.every(card=> Number(getComputedStyle(card).opacity) > 0)));
 ck("and the header states the count", r.right === r.n + " papers", r.right);
 
-console.log("\n2. RESEARCH HAS A COMPACT TITLE AND NO GLASS (redesign decision 1)");
+console.log("\n2. RESEARCH HAS ITS GLASS HERO (owner, 2026-12-06: glass on every tab, reversing redesign decision 1)");
 {
   const look = pg=> pg.evaluate(()=>{
     const band = document.querySelector('.dg-ghero');
     return {papers: (researchCacheRead() || {papers:[]}).papers.length,
             noart: !!band && band.classList.contains('dg-noart'),
             glass: document.querySelectorAll('#stage .glass-layer .glass, #stage .hero-media').length,
+            word: ((document.querySelector('[data-dg-screen="research"] .hero-word') || {}).textContent || ""),
             right: ((document.querySelector('.dg-top-r') || {}).textContent || "").trim()};
   });
   const e = await look(empty), f = await look(full);
   ck("CONTROL: with no connection this screen really has no papers", e.papers === 0, String(e.papers));
   ck("CONTROL: with the feed it has papers", f.papers > 1, String(f.papers));
-  ck("neither state mounts glass", e.glass === 0 && f.glass === 0, e.glass + " / " + f.glass);
-  ck("neither reserves a hero band", e.noart === true && f.noart === true);
+  ck("both states mount glass", e.glass > 0 && f.glass > 0, e.glass + " / " + f.glass);
+  ck("both reserve a hero band", e.noart === false && f.noart === false);
+  ck("with no papers the hero says lab., never a made-up count", e.word === "lab.", e.word);
+  ck("with papers it is the count", f.word === String(f.papers), f.word);
   ck("the count is still stated, in the header", f.right === f.papers + " papers", f.right);
 }
 

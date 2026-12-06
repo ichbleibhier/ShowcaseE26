@@ -8437,7 +8437,13 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
   line-height:.9;letter-spacing:-.03em;padding:0;margin:96px 0 0 -10px}
 /* The move announcement: a word, not a count, so it is sized to fit seven letters on
    one line with the glass floating in the band below it. */
-[data-dg-screen="move"] .dg-ghero{align-items:flex-start}
+[data-dg-screen="move"] .dg-ghero,
+[data-dg-screen="body"] .dg-ghero{align-items:flex-start}
+[data-dg-screen="research"] .dg-num[data-word]{margin-left:8px;
+  font-size:min(190px, calc((100vw - 24px) / 2.2))}
+[data-dg-screen="body"] .dg-num{
+  font-size:min(190px, calc((100vw - 24px) / 2.6));line-height:.9;letter-spacing:-.04em;
+  padding:0;margin:80px 0 0 8px;white-space:nowrap}
 [data-dg-screen="move"] .dg-num{
   font-size:min(150px, calc((100vw - 24px) / 4.1));line-height:.9;letter-spacing:-.04em;
   padding:0;margin:92px 0 0 8px;white-space:nowrap}
@@ -8455,6 +8461,7 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    reader; the eye gets it from the header. */
 [data-dg-screen="workout"] .dg-num-say,
 [data-dg-screen="history"] .dg-num-say,
+[data-dg-screen="body"] .dg-num-say,
 [data-dg-screen="move"] .dg-num-say{
   width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
 }
@@ -36554,7 +36561,8 @@ let GLASS_AT = null;
    "hero" = the hero only, because layout.js places that screen's shapes against content
    that is not there yet and they would land on text. */
 /* The screens that still draw glass (redesign decision 1). scene.js warms only their art. */
-window.GLASS_LIVE_SCREENS = ["today", "rest", "history", "intro"];
+window.GLASS_LIVE_SCREENS = ["today", "rest", "history", "intro", "body", "program", "research",
+  "research-paper", "settings", "workout", "move"];
 const GLASS_READY = {today: 1, rest: 1, history: 1, body: 1, program: 1,
                      research: 1, "research-paper": 1, workout: 1,
                      settings: 1, "settings-rest-timer": 1};
@@ -36568,6 +36576,23 @@ function glassSceneFor(){
   /* The record book is a list to read, and the History shapes landed on its "in reach"
      card. Glass belongs to the tab's own front page, not the pages under it. */
   if(TAB === "history") return GLASS_READY.history && !RECORDS_OPEN ? "history" : "";
+  /* GLASS ON EVERY TAB AGAIN (owner, 2026-12-06: "I want the overall theme to have the
+     shapes"). Each tab's front page gets its designed hero back; pages under a tab (a
+     settings page, the day editor, the record book) stay plain, because there the
+     shapes landed on the values those pages exist to show. */
+  if(TAB === "workout") return GLASS_READY.workout ? "workout" : "";
+  if(TAB === "body")    return GLASS_READY.body && S.sessions.length ? "body" : "";
+  /* THE PROGRAM HERO SAYS "ppl.", PAINTED IN. True of the six- and three-day
+     push/pull/legs splits and of nothing else — an upper/lower lifter would be told
+     they are running a split they are not. So any other split gets the live hero. */
+  if(TAB === "program"){
+    if(!GLASS_READY.program || DAY_EDIT) return "";
+    return dgSplitIsPPL() ? "program" : "program:live";
+  }
+  if(TAB === "research") return RESEARCH_PAPER
+    ? (GLASS_READY["research-paper"] ? "research-paper" : "")
+    : (GLASS_READY.research ? "research" : "");
+  if(TAB === "sync") return !SET_PAGE && GLASS_READY.settings ? "settings" : "";
   if(TAB !== "today") return "";
   if(TAB === "today"){
     /* isRestToday(), NOT the workout id. todaysWorkoutId() names the day the rotation is
@@ -39303,7 +39328,8 @@ function dgScreenHTML(o, inner){
   const show = o.heroH && (o.heroWord || !o.live);
   const hero = show
     ? `<div class="dg-ghero" style="--dg-hero-h:${o.heroH}">${o.heroWord
-        ? `<p class="hero-word dg-num"${o.screen === "workout" ? ' id="workoutElapsed"' : ""
+        ? `<p class="hero-word dg-num"${o.screen === "workout" ? ' id="workoutElapsed"' : ""}${
+          /^\d+$/.test(String(o.heroWord)) ? "" : " data-word"
           } style="--dg-num-len:${String(o.heroWord).length}">${esc(o.heroWord)}</p>` : ""}${o.heroSays
         ? `<span class="dg-num-say">${esc(o.heroSays)}</span>` : ""}</div>`
     : `<div class="dg-ghero dg-noart"></div>`;
@@ -39874,12 +39900,13 @@ function viewWorkoutTab(){
      plan edits, and the right place for knowing there is one. It stays until seen. */
   const body = sessionBarHTML() + changesNoteHTML(a.workoutId)
     + (S.viewMode === "focus" ? "" : planEditsCardHTML(a)) + viewActiveSession();
-  /* A COMPACT TITLE, NOT A HERO (redesign decision 1). The elapsed clock moves into the
-     header beside the day, where it is still live (it keeps the id the ticker updates),
-     and the sets start a screen higher. */
-  void started;
+  /* THE CLOCK IS THE HERO AGAIN, under the turning glass sheet (owner, 2026-12-06: glass
+     on every tab). It keeps the id the ticker updates, so it stays live. */
   return dgScreenHTML({title: "workout", screen: "workout",
-    right: `<span>${esc(m.name.toLowerCase())} \u00b7 <b class="num" id="workoutElapsed">${esc(clock)}</b></span>`}, body);
+    right: `<span>${esc(m.name.toLowerCase())}</span>`,
+    heroH: dgHeroH("workout"), live: true,
+    heroWord: clock,
+    heroSays: "since " + started}, body);
 }
 /* THE ONE SET THE WHOLE SESSION IS ON: the first not-done set of the first movement
    with work left in it. Both things that mean "here" — the live row and the rest
@@ -42799,7 +42826,10 @@ function viewBody(){
      about a muscle is a reading taken inside a block, and which week it is changes what
      the reading means. */
   const w = (()=>{ try{ return planWeekNow(); }catch(e){ return null; } })();
-  return dgScreenHTML({title: "body", screen: "body",
+  /* A hero band of its own, so the glass has somewhere to turn that is not the verdict
+     underneath it (the layout's torus sat across "Train as normal"). */
+  return dgScreenHTML({title: "body", screen: "body", heroH: 380, heroWord: "body.",
+      heroSays: "Your body",
       right: w && w.week ? `<span>week ${w.week}${w.of ? " of " + w.of : ""}</span>` : ""},
     viewBodyBody());
 }
@@ -48836,7 +48866,12 @@ function viewResearch(){
      composition \u2014 so the figure is half-read by design. The header states it in words
      for anybody who wants to actually know. */
   return dgScreenHTML({title: "research", screen: "research",
-    right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : ""},
+    heroH: dgHeroH("research"),
+    live: true,
+    right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : "",
+    /* No papers yet (offline, or before the first fetch): the lab's name instead of a
+       count, so the glass is still there rather than a blank screen top. */
+    heroWord: n ? String(n) : "lab."},
     viewResearchBody(cache));
 }
 function viewResearchBody(cache = researchCacheRead()){
@@ -49496,7 +49531,8 @@ function viewProgram(){
   /* "Plan", not "Program": the word a beginner uses (redesign decision 4). The tab key
      stays `program`, so saved state and deep links are unaffected. */
   return dgScreenHTML({title: "plan", screen: "program",
-    right: `<span>${esc(progTopRight())}</span>`}, viewProgramBody());
+    right: `<span>${esc(progTopRight())}</span>`,
+    heroH: dgHeroH("program")}, viewProgramBody());
 }
 /* "6 days \u00b7 week 2 of 6". The rotation's length is the one fact this header always
    has. The week is the one somebody opening the tab in the middle of a block actually
@@ -50179,7 +50215,8 @@ function viewSync(){
   return dgScreenHTML({title: "settings", screen: "settings",
     left: `<button type="button" class="fx-back hdr-back" id="setToToday"
       aria-label="Back to Today">\u2039</button>`,
-    right: `<span>v${esc(verLabel())}</span>`}, h);
+    right: `<span>v${esc(verLabel())}</span>`,
+    heroH: dgHeroH("settings")}, h);
 }
 /* Advanced stays open on the way back from one of its pages. */
 var SET_PAGE_ADV_OPEN = false;

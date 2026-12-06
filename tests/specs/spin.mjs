@@ -66,14 +66,8 @@ console.log("\n1. NOT ONE SPRITE ATLAS, AND NOT ONE BACKDROP FILTER");
    art. A single backdrop-filter is the most expensive thing on an iOS page and
    glass-motion.js builds one for every shape drawn from an atlas, so the two are
    really one assertion. */
-/* Glass lives on Today and History only since redesign decision 1; the others are checked
-   to carry none at all, which is the strongest form of "no atlas, no blur". */
-{
-  const none = await p.evaluate(()=> ["research", "sync", "body", "program"].map(t=>{
-    boot(t); return t + ":" + document.querySelectorAll('#stage .glass').length; }));
-  ck("Research, Settings, Body and Plan mount no glass", none.every(x=> x.endsWith(":0")), none.join(","));
-}
-for(const tab of ["history"]){
+/* Glass is on every tab again (owner, 2026-12-06: glass on every tab, reversing redesign decision 1), so every tab is held to "no atlas, no blur". */
+for(const tab of ["history", "research", "sync", "body", "program"]){
   const r = await p.evaluate(t=>{
     boot(t);
     const g = [...document.querySelectorAll('#stage .glass')];
@@ -97,8 +91,10 @@ await p.waitForFunction(()=> performance.getEntriesByType("resource").some(entry
    entry.name.endsWith("/assets/hero-overlays/overlay-history.webp") && entry.responseEnd > 0));
 await p.waitForTimeout(1500);
 ck("CONTROL: History's still was fetched", true);
-ck("Workout's overlay, which no screen draws any more, was not",
-   await p.evaluate(()=> !performance.getEntriesByType("resource").some(e=> e.name.endsWith("/assets/hero-overlays/overlay-workout.webp"))));
+/* Workout draws its overlay again, so it is no longer the negative example. Nothing a
+   screen does not draw is warmed: the old splash still, which no screen uses, is not. */
+ck("a still no screen draws (the old History mockup) was not",
+   await p.evaluate(()=> !performance.getEntriesByType("resource").some(e=> e.name.endsWith("/assets/heroes/hero-history.webp"))));
 console.log("\n1b. ALL LIVE GLASS PLACEMENTS HAVE RENDERED TRANSPARENT TURNS");
 {
   const r = await p.evaluate(()=>{
