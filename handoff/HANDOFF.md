@@ -17,6 +17,22 @@ Read this first, then "LATEST (~19:30 UTC)" below (an older section; its clock l
 hour), then START HERE, section 0 (the owner's rules: absolute), handoff/PARALLEL.md (the single
 plan: every lane, model, branch and the files it owns) and mobile/AGENTS.md.
 
+**BRANCHES: STAGING vs TESTED (owner's rule, 6 Dec ~19:10 UTC). Read before any push.**
+* `claude/native-mobile` = TESTED ONLY. The owner's iPhone (launcher option 2) downloads from it.
+  It moves only by FAST-FORWARD to a `claude/native-staging` commit whose full suite
+  (`node tests/run.js`) has passed, plus mobile jest + tsc. Never push untested merges to it.
+* `claude/native-staging` = merged but UNVERIFIED until the suite passes. Lanes merge here; new
+  lanes start from here and are told it is their base.
+* Pushed to staging at the commit that adds this note (merges of L4a, L5, L6, L7, L9, L11, K1-K3,
+  Research tab, '1 set' fix). Full suite on that tree: RUNNING (lead container, started ~19:05 UTC).
+* If it passes: `git push origin claude/native-staging:claude/native-mobile` (fast-forward only,
+  no merge commit), update this note. If a real failure: fix on staging, push staging,
+  send_message each running lane to `git fetch origin claude/native-staging && git merge
+  FETCH_HEAD`, rerun the suite, then fast-forward.
+* Known flakes (count only if a failure passes when its spec is rerun alone): `redesign5`
+  (History animation timing), `altadd` (seen once in L6's run: "the fixture reached storage" /
+  "the movement survived the reload"; passed alone). A flake that fails alone is a real failure.
+
 **How the owner wants this run (6 Dec, evening):** the lead (Opus) coordinates and owns shared files
 (index.html, packages/core, the generator, mobile/src/state, mobile/src/lib, mobile/src/app/_layout.tsx);
 Sonnet cloud sessions do screens/UI and their tests; Codex (the owner pastes the lead's prompt) does
@@ -85,8 +101,8 @@ earlier runs were stopped because the tree moved: 324/364 and 153/364 with 0 rea
 result; archive after). Codex: idle (K1, K2, K3 merged).
 
 **Next, in order:**
-1. Full suite passes on the merged tree -> push claude/native-mobile.
-2. Right after the push (they need the merged base): start L4b accessibility part 2 (Sonnet;
+1. Full suite passes on staging -> fast-forward claude/native-mobile (see BRANCHES above).
+2. Started from staging (see Running now): L4b accessibility part 2 (Sonnet;
    workout/finished/settings/ui/settings), an R20 re-shoot + new shots of the celebration,
    cycle review and Research (Sonnet, small, review/* + preview.mjs), and E0 engine extraction
    from docs/native/ENGINE-API.md (Opus; lead or one Opus session holding index.html,
