@@ -143,6 +143,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/FEATURE-GAPS.md:120–122` notes one native credential/state and no picker. `index.html:37822–37843` shows web profiles and blocks switching during a workout. **Web today:** a local profile picker separates people's workouts and history. **SUGGESTED, owner decides:** one profile per phone until the account namespace and deletion design are reviewed.
 
 ## 10. Legacy files, CSV and GitHub gist/repo backup
+**DECIDED (owner, 8 Dec 2026, ~00:10 UTC): "Save a backup file and export a CSV from the phone, plus a careful 'restore from file'. No GitHub."** The phone gets: save a backup file (the web's JSON format, so files move between web and phone), export the history CSV, and restore from a backup file with a preview, a safety copy of the current data first, and an undo. No GitHub token on the phone.
+
 
 **Question:** Which older backup and export methods should be available in the phone app?
 
