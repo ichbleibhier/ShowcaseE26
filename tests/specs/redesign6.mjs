@@ -146,12 +146,17 @@ const ui = await p.evaluate(()=>{
   return {rows: rows.length, radius: r0 && r0.borderTopLeftRadius, grid,
     allParts: rows.length > 0 && rows.every(parts),
     withoutParts: rows.filter(r => !parts(r)).length,
-    flat: !!stops && stops[1] === stops[2], fill: stops ? stops[1] : (r0 && r0.backgroundImage.slice(0, 30)),
+    flat: !!stops && stops[1] === stops[2], stops: (r0 ? r0.backgroundImage : "").match(/^linear-gradient\((?:180deg, )?(rgba?\([^)]*\))[^,]*, (rgba?\([^)]*\))/) ? (r0.backgroundImage.match(/^linear-gradient\((?:180deg, )?(rgba?\([^)]*\))[^,]*, (rgba?\([^)]*\))/) || []).slice(1, 3) : null, fill: stops ? stops[1] : (r0 && r0.backgroundImage.slice(0, 30)),
     symbols: document.querySelectorAll('#app .set-row-sym').length};
 });
 ck("every setting is a card with an icon, its name and its value", ui.rows >= 12 && ui.allParts,
    ui.rows + " cards, " + ui.withoutParts + " missing a part");
-ck("the cards are 12px and flat, not the rejected glowing slab", ui.radius === "12px" && ui.flat,
+/* PHASE E2 (OWNER-DECISIONS #17): the owner now WANTS the glass cards on the web. The
+   check is the same two measurements, now asking for the new values: the 24px liquid
+   corner, and a fill lit from above (the first stop brighter than the second) where it
+   used to ask for two equal stops. */
+const alphaOf = c=> { const m = /rgba?\(([^)]*)\)/.exec(c || ""); if(!m) return NaN; const v = m[1].split(",").map(Number); return v.length > 3 ? v[3] : 1; };
+ck("the cards are 24px glass lit from the top (decision #17), not the flat cell", ui.radius === "24px" && ui.stops && alphaOf(ui.stops[0]) > alphaOf(ui.stops[1]),
    ui.radius + " / " + ui.fill);
 ck("the rejected element symbols are gone", ui.symbols === 0, ui.symbols);
 ck("two across", ui.grid === 2, ui.grid);

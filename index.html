@@ -439,6 +439,9 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:none;letter-spac
 .hdr h1{font-size:22px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
 .hdr .date{color:var(--dim);font-family:var(--mono);font-size:var(--fs-3)}
 
+
+.hdr .date{font:500 13px var(--e26-font);color:var(--ds-ink-2);padding:6px 12px;border-radius:var(--ds-r-pill);
+  background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
 /* =====================================================================
    THE ROTATION STRIP
 
@@ -780,6 +783,17 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 /* THE SETTINGS GRID. Two across, each tile carrying its own value and a drawing of it.
    A button, not a div: it is the only thing on the screen you can press, and it should
    answer to a keyboard and a screen reader as one. */
+
+/* PHASE E2, HISTORY. The two views are a glass track whose chosen half is lit glass (the
+   accent bloom from below, the specular top), so the screen's one cream thing is nobody's
+   but the hero numeral's. */
+.seg.hist-seg button.on{color:var(--ds-ink);border:1px solid var(--ds-acc-line);border-top-color:rgba(214,224,255,.6);
+  background:radial-gradient(120% 100% at 50% 130%,rgba(124,147,255,.5),rgba(124,147,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 60%),rgba(124,147,255,.10);
+  box-shadow:0 8px 22px -8px rgba(124,147,255,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+.seg.hist-seg{min-height:58px;padding:5px;margin:4px 0 22px;border-radius:var(--ds-r-pill);
+  background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.18));border-color:rgba(255,255,255,.08);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.06)}
+.seg.hist-seg button{min-height:48px;font:600 16px var(--e26-font);text-transform:none;letter-spacing:-.01em}
 /* =====================================================================
    THE SETTINGS FRONT PAGE
 
@@ -1455,6 +1469,24 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 /* cards */
 [data-today-extra] > .card{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:18px 18px;margin:0 0 12px;color:var(--e26-ink)}
 .card{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:20px 18px 22px;margin:0 0 12px}
+
+/* THE NEW RECORD IS THE SCREEN'S FEATURE: accent glass, the lift as a headline and the
+   record itself as a display figure on its own line. */
+.rb-teaser{border-radius:var(--ds-r-panel);padding:22px 52px 22px 22px;margin:0 0 18px;gap:6px;
+  background:radial-gradient(130% 120% at 0% 0%,rgba(124,147,255,.34),rgba(124,147,255,0) 60%) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03)) padding-box,
+    linear-gradient(160deg,rgba(214,224,255,.7),rgba(169,188,255,.18) 40%,rgba(255,255,255,.06)) border-box;
+  box-shadow:0 26px 50px -24px rgba(60,80,220,.65),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 30px rgba(150,170,255,.10);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
+.rb-teaser:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
+.rb-t-k{font:600 12px/16px var(--e26-font);letter-spacing:.07em;text-transform:uppercase;color:var(--ds-acc)}
+.rb-t-v{flex-direction:column;align-items:flex-start;gap:2px;font:600 21px/26px var(--e26-font);letter-spacing:-.015em}
+.rb-t-v i{order:2;font:600 44px/48px var(--e26-font);letter-spacing:-.04em;color:var(--ds-ink);
+  text-shadow:0 0 28px rgba(169,188,255,.35);overflow:visible}
+.rb-t-reach{font-size:14px;color:var(--ds-ink-2);margin-top:4px}
+.rb-t-go{right:20px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--ds-acc);background:rgba(124,147,255,.16);box-shadow:inset 0 0 0 1px var(--ds-acc-line);font-size:20px}
 /* =====================================================================
    RESEARCH LAB
 
@@ -2929,6 +2961,10 @@ button.side-chip.sc-set::after{
 /* The card is a tab stop now, so it has to show when it holds focus. :focus-visible, so
    this appears for the keyboard and never after a tap. */
 .sess:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.sess .row1{align-items:flex-start;padding-right:0;min-height:0}
+.sess .row1 b{font-size:20px;line-height:26px;letter-spacing:-.015em}
+.sess .row1 > span{flex-direction:column;align-items:flex-end !important;gap:6px !important}
 /* ---------- history: the heat grid, week headers and notables ---------- */
 .hx-card{padding:12px 13px 11px}
 .hx-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 9px}
@@ -3020,6 +3056,24 @@ button.side-chip.sc-set::after{
      for anything fixed inside it, and the frost is already on the backdrop behind it. */
   padding:24px 20px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;
   touch-action:pan-y;overscroll-behavior:contain}
+
+/* The heat grid: a glass panel with a display count, lit cells and soft legend. */
+.hx-card{padding:20px 18px 18px}
+.hx-head{margin:0 0 14px;align-items:center}
+.hx-k{font:600 12px/16px var(--e26-font);letter-spacing:.07em;text-transform:uppercase;color:var(--ds-ink-3)}
+.hx-n{font:600 15px var(--e26-font);color:var(--ds-ink);padding:5px 12px;border-radius:var(--ds-r-pill);
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.hx-legend{margin-top:14px;gap:8px}
+.hist-count{margin:6px 6px 0;font-size:13px;color:var(--ds-ink-3)}
+/* THE WEEK IS A CHAPTER HEADING: the week as a headline, its totals as a quiet chip. */
+.hw{margin:34px 4px 12px;align-items:center}
+.hw-k{font:600 22px/26px var(--e26-font);letter-spacing:-.02em;text-transform:none;color:var(--ds-ink)}
+.hw-n{font:500 12.5px var(--e26-font);color:var(--ds-ink-2);padding:5px 11px;border-radius:var(--ds-r-pill);
+  background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.hn{gap:8px;margin-top:12px}
+.hn-b{font:600 12.5px var(--e26-font);padding:5px 12px;display:inline-flex;align-items:center;gap:5px}
+.hn-pr{box-shadow:0 0 16px -4px var(--ds-acc-glow)}
+.hn-best{box-shadow:0 0 16px -4px var(--ds-good-glow)}
 /* ===================================================================================
    H — THREE SIZES OF SHEET, AND THE SIZE IS INFORMATION.
 
@@ -3141,6 +3195,14 @@ button.side-chip.sc-set::after{
 .togglerow input[type="checkbox"]:checked::before{opacity:1;transform:rotate(42deg) scale(1)}
 .togglerow input[type="checkbox"]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
+
+/* PHASE E2: fields are recessed wells, darker than the glass around them, a hairline,
+   16 radius, the accent ring on focus. */
+.field input,.field textarea,.field select{
+  background:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.14));border:1px solid rgba(255,255,255,.08);border-radius:var(--ds-r-inner);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.05);color:var(--ds-ink);min-height:52px;padding:14px 16px}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--ds-acc-line);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 4px var(--ds-acc-soft)}
 /* ================= ONBOARDING =================
    Full-screen, one question per card, nothing else competing for attention. The tab bar
    is hidden while it runs (body.onboarding) because a half-configured app behind the
@@ -4535,9 +4597,16 @@ nav .nav-ic{
 /* THE WHOLE SEGMENT IS THE HIGHLIGHT NOW. It used to be a soft accent circle behind
    the icon alone; the design fills the segment with the ink colour and inverts the
    text, which is legible on glass in a way a tinted circle is not. */
-nav button.on{border:1.5px solid transparent;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%) padding-box,linear-gradient(var(--e26-ink),var(--e26-ink)) padding-box,var(--prism) border-box;color:var(--e26-bg);
-  box-shadow:0 0 18px rgba(233,230,225,.18)}
-nav button.on .nav-ic{background:transparent}
+/* PHASE E2: THE SELECTED TAB IS A DROP OF LIT GLASS, NOT A CREAM PILL. The cream fill
+   was a second primary on every screen, beside each screen's own one cream action. Now
+   the tab is an accent-lit glass lozenge: a cool bloom rising from its foot, a specular
+   top edge, the icon lit in the accent with a soft halo and the label in full ink. */
+nav button.on{border:1px solid var(--ds-acc-line);border-top-color:rgba(214,224,255,.62);color:var(--ds-ink);
+  background:radial-gradient(120% 90% at 50% 120%,rgba(124,147,255,.55),rgba(124,147,255,0) 72%),
+    linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 55%),rgba(124,147,255,.10);
+  box-shadow:0 6px 18px -4px rgba(124,147,255,.55),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -6px 14px rgba(124,147,255,.18)}
+nav button.on .nav-lbl{font-weight:600;color:var(--ds-ink)}
+nav button.on .nav-ic{background:transparent;color:var(--ds-acc);filter:drop-shadow(0 0 6px rgba(169,188,255,.75))}
 nav button:active{transform:scale(.94);transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
 nav button:not(.on):active{background:var(--ds-glass-pressed)}
 /* The live dot on the Workout tab. It is the only moving thing in the bar, which is
@@ -5349,6 +5418,38 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
    its headline takes the design's face there, like every other heading on the screen. */
 [data-dg-screen] .lc-h{font-family:var(--e26-font);font-weight:600;letter-spacing:-.01em}
 
+
+/* PHASE E2, RECORDS. In reach: an accent glass panel whose gap is a lit display figure. */
+.rb-reach{border-radius:var(--ds-r-panel);padding:22px 20px;margin:0 0 20px;border:1px solid transparent;
+  background:radial-gradient(130% 120% at 0% 0%,rgba(124,147,255,.30),rgba(124,147,255,0) 62%) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025)) padding-box,
+    linear-gradient(160deg,rgba(214,224,255,.65),rgba(169,188,255,.16) 40%,rgba(255,255,255,.06)) border-box;
+  box-shadow:0 26px 50px -24px rgba(60,80,220,.6),inset 0 1px 0 rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+.rb-reach-k{font:600 12px/16px var(--e26-font);letter-spacing:.07em;text-transform:uppercase;color:var(--ds-acc);margin-bottom:16px}
+.rb-reach-k i{box-shadow:0 0 10px var(--ds-acc-glow)}
+.rb-rr{gap:16px;align-items:center;padding:14px 0;border-top-color:rgba(255,255,255,.08)}
+.rb-gap{flex:0 0 76px;padding:10px 0;border-radius:20px;font-family:var(--e26-font);border-color:var(--ds-acc-line);
+  background:radial-gradient(100% 100% at 50% 0%,rgba(169,188,255,.28),rgba(124,147,255,.06));box-shadow:0 0 24px -6px var(--ds-acc-glow),inset 0 1px 0 rgba(255,255,255,.2)}
+.rb-gap b{font:600 30px/32px var(--e26-font);letter-spacing:-.03em;color:var(--ds-ink)}
+.rb-gap i{font:600 11px var(--e26-font);letter-spacing:.06em;text-transform:uppercase;color:var(--ds-acc)}
+.rb-rr-n{font:600 18px/23px var(--e26-font);letter-spacing:-.01em}
+.rb-rr-w{font-size:14px;color:var(--ds-ink-2);margin-top:5px}
+.rb-rr-w b{font-family:var(--e26-font);font-weight:600}
+.rb-sec{margin:30px 4px 12px;font:600 12px/16px var(--e26-font);letter-spacing:.07em;text-transform:uppercase;color:var(--ds-ink-3)}
+/* The list is ONE grouped glass panel, rows divided by hairlines inset past the mark, the
+   best set as a right-aligned figure. */
+.rb-list{border-radius:var(--ds-r-glass);border:1px solid transparent;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 30%,rgba(255,255,255,.08)) border-box;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 26px 50px -26px rgba(0,0,0,.85)}
+.rb-row{min-height:60px;padding:12px 18px;gap:14px;border-top:1px solid rgba(255,255,255,.07);
+  transition:background var(--ds-dur-fast),transform var(--ds-dur-slow) var(--ds-spring-snap)}
+.rb-row:active{background:rgba(255,255,255,.06);transform:scale(.99)}
+.rb-n{font:600 16px/21px var(--e26-font);letter-spacing:-.01em}
+.rb-v{font:600 17px var(--e26-font);letter-spacing:-.01em;color:var(--ds-ink)}
+.rb-go{color:var(--ds-ink-3);font-size:20px}
+.rb-mark{flex:0 0 8px;height:8px;background:var(--ds-acc);box-shadow:0 0 10px var(--ds-acc-glow)}
 /* ================= INLINE TERMS =================
    Every piece of jargon is a dotted-underlined word: tap for the full entry, hover for
    a one-line gloss. The hover card is CSS-only off `data-tip`, so it costs no JS and
@@ -8352,11 +8453,8 @@ body[class~="nav-flush"] [data-dg-screen="today"]{
   height:100dvh;min-height:0;display:flex;flex-direction:column;
   padding-bottom:calc(104px + env(safe-area-inset-bottom))
 }
-[data-dg-screen]:not([data-dg-screen="today"]):not([data-dg-screen="rest"]){
-  background:radial-gradient(ellipse 190px 230px at 14% 360px,#3358bf28,transparent),
-    radial-gradient(ellipse 200px 230px at 86% 660px,#744abf25,transparent),
-    radial-gradient(ellipse 200px 190px at 44% 950px,#38898622,transparent)
-}
+/* (Phase E2: the other screens' ambient light moved to .dg-e2, below, where it repeats
+   down the whole screen instead of stopping at 950px.) */
 .dg-top-r{display:flex;align-items:center;gap:10px}
 /* THE SCRIM IS BACK, ON REQUEST, AND IT IS WHAT IT WAS.
 
@@ -8763,6 +8861,90 @@ select, textarea{ font-size:max(16px, 1em) }
 .dg-screen .btn.ghost.danger{color:var(--bad)}
 .dg-screen .nb-link,.dg-screen .linklike{font-family:var(--e26-font)}
 
+/* PHASE E2: THE COMPLETE REDESIGN (docs/native/OWNER-DECISIONS.md #17).
+
+   Every screen but Today is redrawn here. Today is not a dgScreenHTML() screen, so the
+   one class the shell adds (.dg-e2) reaches every other screen and never Today: its
+   markup, its rules and its cards stay exactly as they were.
+
+   THE CELL BECOMES GLASS AGAIN, ON PURPOSE. #17 lifts "web cards stay flat": the owner
+   wants the glass cards. Redefining the three --slab tokens on .dg-e2 is the one switch,
+   so the hundreds of rules that read them change together and Today, which sits outside
+   .dg-e2, keeps its cell. The card is a layered material: a lit top-to-bottom fill, a
+   specular top edge (the border-box gradient is brightest at the top), a soft inner
+   light, and two shadows (a long soft drop and a short contact one). */
+.dg-e2{
+  --slab:linear-gradient(180deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.04) 42%,rgba(255,255,255,.028) 100%) padding-box,
+         linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 34%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.12)) border-box;
+  --slab-r:var(--ds-r-glass);
+  --slab-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 28px var(--ds-inner-glow),
+                0 26px 50px -26px rgba(0,0,0,.85),0 3px 10px -2px rgba(0,0,0,.45);
+  --e2-well:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.14));
+  --e2-well-line:rgba(255,255,255,.07);
+  --e2-label:600 12px/16px var(--e26-font);
+  --e2-gap:28px;
+}
+/* AMBIENT LIGHT FOR THE GLASS TO CATCH. A frosted card over flat black is a grey card;
+   over a field of soft colour it is glass. Three blooms (indigo, violet, teal) repeat
+   down every 1,500px of a long screen so the material reads the same at the bottom of
+   History as it does under the hero. Behind everything, painted once with the screen. */
+.dg-e2{background:
+    radial-gradient(ellipse 260px 300px at 6% 520px,rgba(84,108,255,.34),transparent 70%),
+    radial-gradient(ellipse 240px 280px at 100% 900px,rgba(160,92,255,.26),transparent 70%),
+    radial-gradient(ellipse 260px 240px at 30% 1320px,rgba(56,186,170,.18),transparent 70%);
+  background-size:100% 1500px;background-repeat:repeat-y}
+/* Frosting on the panels that sit alone; the long repeating lists (session rows) take the
+   same fill without the blur so a 70-card History scrolls as smoothly as it did. */
+.dg-e2 .card:not(.sess),.dg-e2 .e2-glass{
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+.dg-e2 .card{padding:22px 20px;margin:0 0 14px}
+/* Section labels: one voice for every "your muscles", "week of", "training" on every
+   screen. Sentence case, semibold, tracked open, ink-3 with a small lit lead dash. */
+.e2-k{font:var(--e2-label);letter-spacing:.06em;text-transform:uppercase;color:var(--ds-ink-3)}
+/* THE BUTTONS ARE LIQUID. One cream primary per screen keeps its pill and gains depth
+   (specular top, warm under-glow); every secondary is a glass pill with a lit top edge. */
+.dg-e2 .btn{border-radius:var(--ds-r-pill);min-height:var(--ds-btn-h);
+  background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),var(--e26-ink);
+  box-shadow:0 10px 26px -8px rgba(233,230,225,.32),0 2px 6px rgba(0,0,0,.4),inset 0 -2px 0 rgba(0,0,0,.10)}
+.dg-e2 .btn.ghost{color:var(--ds-ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 60%),rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.28);
+  box-shadow:0 8px 20px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:var(--ds-blur-thin);backdrop-filter:var(--ds-blur-thin)}
+.dg-e2 .btn.small{min-height:44px;padding:10px 18px;font-size:15px}
+.dg-e2 .btn.danger,.dg-e2 .btn.ghost.danger{color:var(--ds-bad);border-color:var(--ds-bad-line)}
+.dg-e2 .btn{transition:transform var(--ds-dur-slow) var(--ds-spring-snap),background var(--ds-dur-fast),border-color var(--ds-dur-fast)}
+.dg-e2 .btn:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
+/* The type steps up a size: headings are headlines, supporting copy is callout. */
+.dg-e2 h3{font:var(--ds-headline);letter-spacing:var(--ds-track-headline)}
+.dg-e2 .sub{font-size:14.5px;line-height:1.5;color:var(--ds-ink-2)}
+/* STAGGERED ARRIVAL, then still. The body's first panels rise in order on the render that
+   changed tab (replayViewIn adds .view-in for exactly one render). Transform and opacity
+   only; the global Reduce Motion switch stops it. */
+#app.view-in .dg-e2 .dg-body > *{animation:e2Rise var(--ds-dur-slow) var(--ds-ease-out) backwards}
+#app.view-in .dg-e2 .dg-body > :nth-child(2){animation-delay:40ms}
+#app.view-in .dg-e2 .dg-body > :nth-child(3){animation-delay:80ms}
+#app.view-in .dg-e2 .dg-body > :nth-child(4){animation-delay:120ms}
+#app.view-in .dg-e2 .dg-body > :nth-child(5){animation-delay:160ms}
+#app.view-in .dg-e2 .dg-body > :nth-child(n+6){animation-delay:200ms}
+@keyframes e2Rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+
+/* A SESSION IS A GLASS TILE: the name as a headline, its grade a lit badge pinned top
+   right over the date, the volume as a figure, the notables as lit chips. */
+.sess{padding:20px 20px 18px;border-radius:var(--ds-r-glass);margin:0 0 12px;
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
+.sess:active{transform:scale(.985);transition-duration:var(--ds-dur-press)}
+.sess > .sub.num{margin-top:10px !important;font:600 26px/30px var(--e26-font);letter-spacing:-.03em;color:var(--ds-ink);
+  display:flex;align-items:center;gap:6px}
+.sess > .sub.num .ico{width:18px;height:18px;opacity:.8}
+.sess::after{top:auto;bottom:24px;right:22px}
+.sess .detail{border-top-color:rgba(255,255,255,.08);margin-top:16px;padding-top:16px}
+
+/* PHASE E2: a plain page's header is a large title, the way the hero screens are titled:
+   display weight, tight tracking, its count a quiet glass chip. */
+.hdr{margin:14px 2px 22px;align-items:center}
+.hdr h1{font:700 34px/38px var(--e26-font);letter-spacing:-.035em}
 /* ---- DARK GLASS: PROGRAM ----------------------------------------------------------- */
 /* Everything here is this screen's own. The one thing it reaches outside for is the
    plan-check card, whose bars are restyled where they are defined, not from here. */
@@ -39855,7 +40037,8 @@ function dgScreenHTML(o, inner){
           } style="--dg-num-len:${String(o.heroWord).length}">${esc(o.heroWord)}</p>` : ""}${o.heroSays
         ? `<span class="dg-num-say">${esc(o.heroSays)}</span>` : ""}</div>`
     : `<div class="dg-ghero dg-noart"></div>`;
-  return `<div class="dg dg-screen${show ? "" : " dg-nohero"}" data-dg-screen="${esc(o.screen || "")}">
+  /* .dg-e2: the complete redesign's scope. Today does not come through here. */
+  return `<div class="dg dg-screen dg-e2${show ? "" : " dg-nohero"}" data-dg-screen="${esc(o.screen || "")}">
     ${show ? `<div class="dg-scrim" aria-hidden="true"></div>` : ""}
     <div class="dg-top">${
       /* A way back belongs in front of the name of the place you are in, which is where
@@ -49618,7 +49801,7 @@ function researchNoteHTML(title, body, retry){
 function researchDetailHTML(id){
   const p = researchById(id);
   const back = `<button type="button" class="rs-paper-back" id="rsBack" aria-label="Back to Research">‹ research</button>`;
-  const shell = `<article class="dg dg-screen dg-nohero" data-dg-screen="research-paper">`;
+  const shell = `<article class="dg dg-screen dg-e2 dg-nohero" data-dg-screen="research-paper">`;
   if(!p) return shell + `<div class="rs-paper-head">${back}</div>` +
     researchNoteHTML("That paper isn't on this device",
       "Open it again from the feed when you have a connection.", false) + "</article>";
