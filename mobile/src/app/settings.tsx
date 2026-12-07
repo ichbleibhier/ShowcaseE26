@@ -5,21 +5,22 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useApp } from "../../state/AppState";
-import { unitsOf } from "../../lib/workout";
-import { GlassHero } from "../../ui/glass/GlassHero";
-import { ReportProblem, type Sender } from "../../ui/settings/ReportProblem";
-import { REPORT_WHY, sendReport } from "../../lib/api";
-import { clearProblems, problems } from "../../lib/diagnostics";
-import { unitsLine } from "../../ui/settings/units";
-import { UnitSwitch } from "../../ui/settings/UnitSwitch";
-import { Button, Card, Label, Row } from "../../ui/kit";
-import { TrainingPrefs } from "../../ui/settings/TrainingPrefs";
-import { RestTimer } from "../../ui/settings/RestTimer";
-import { Gyms } from "../../ui/settings/Gyms";
-import { Help, Licensing } from "../../ui/settings/LicenceHelp";
-import { C, FONT, T } from "../../ui/theme";
-import { announce, useFocusNow } from "../../ui/a11y";
+import { useApp } from "../state/AppState";
+import { unitsOf } from "../lib/workout";
+import { GlassHero } from "../ui/glass/GlassHero";
+import { ReportProblem, type Sender } from "../ui/settings/ReportProblem";
+import { REPORT_WHY, sendReport } from "../lib/api";
+import { clearProblems, problems } from "../lib/diagnostics";
+import { unitsLine } from "../ui/settings/units";
+import { UnitSwitch } from "../ui/settings/UnitSwitch";
+import { Button, Card, Label, Row } from "../ui/kit";
+import { router } from "expo-router";
+import { TrainingPrefs } from "../ui/settings/TrainingPrefs";
+import { RestTimer } from "../ui/settings/RestTimer";
+import { Gyms } from "../ui/settings/Gyms";
+import { Help, Licensing } from "../ui/settings/LicenceHelp";
+import { C, FONT, T } from "../ui/theme";
+import { announce, useFocusNow } from "../ui/a11y";
 
 const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just now" : d < 3600e3 ? Math.round(d / 60e3) + " min ago" : d < 864e5 ? Math.round(d / 3600e3) + "h ago" : Math.round(d / 864e5) + " days ago"; };
 
@@ -103,6 +104,10 @@ export default function Settings() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={{ paddingTop: insets.top }}><GlassHero scene="settings" text="settings." label="settings" /></View>
+      {/* a screen of its own now (opened from Today's gear), so it needs its own way back */}
+      <View style={{ paddingHorizontal: 16 }}>
+        <Button testID="settings-back" kind="quiet" title="‹ Today" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+      </View>
       <Card>
         <Label>Account</Label>
         {app.cred ? (<>

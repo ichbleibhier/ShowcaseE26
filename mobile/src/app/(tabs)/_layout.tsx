@@ -21,7 +21,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="body" options={{ title: "Body" }} />
       <Tabs.Screen name="plan" options={{ title: "Plan" }} />
       <Tabs.Screen name="research" options={{ title: "Research" }} />
-      <Tabs.Screen name="settings" options={{ title: "Settings" }} />
     </Tabs>
   );
 }

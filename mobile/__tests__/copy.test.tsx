@@ -71,15 +71,20 @@ test("signed in: every tab, the workout, and the delete-account warning", async 
   await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));
   clean("today");
-  for (const tab of ["Plan", "History", "Settings"]) {
+  for (const tab of ["Plan", "History"]) {
     await act(async () => { await fireEvent.press(screen.getByText(tab)); });
     await waitFor(() => expect(words()).toContain(tab));
     clean(tab.toLowerCase());
   }
+  /* Settings is not a tab any more (owner, 7 Dec): it opens from the gear on Today */
+  await act(async () => { await fireEvent.press(screen.getByText("Today")); });
+  await act(async () => { await fireEvent.press(screen.getByTestId("open-settings")); });
+  await waitFor(() => screen.getByTestId("delete-account"));
+  clean("settings");
   await act(async () => { await fireEvent.press(screen.getByTestId("delete-account")); });
   expect(alerts.length).toBeGreaterThan(0);
   alerts.forEach((a) => expect(lint(a).map((f: any) => around(a, f.at))).toEqual([]));
-  await act(async () => { await fireEvent.press(screen.getByText("Today")); });
+  await act(async () => { await fireEvent.press(screen.getByTestId("settings-back")); });
   await waitFor(() => screen.getByTestId("start"));
   await act(async () => { await fireEvent.press(screen.getByTestId("start")); });
   await waitFor(() => screen.getByTestId("finish"));

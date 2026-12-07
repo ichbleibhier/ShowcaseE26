@@ -103,7 +103,7 @@ test("delete account: DELETE goes to the Worker with the credential, this phone 
   });
   await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));
-  await act(async () => { await fireEvent.press(screen.getByText("Settings")); });
+  await act(async () => { await fireEvent.press(screen.getByTestId("open-settings")); });
   await waitFor(() => screen.getByTestId("delete-account"));
   // D-020: Settings wears the live glass (the rounded box), not the old clip
   expect(screen.getByTestId("glass-settings").props.accessibilityLabel).toBe("settings");

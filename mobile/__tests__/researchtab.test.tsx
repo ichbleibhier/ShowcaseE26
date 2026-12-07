@@ -29,7 +29,10 @@ test("tabs are in the web's order", async () => {
   await renderRouter("./src/app");
   await waitFor(() => screen.getByText("Research"));
   /* each tab button is labelled "<name>, tab, <n> of <total>" by the navigator */
-  /* six tabs since the Body tab landed (owner decision 5: the web's order, Body between History and Plan) */
-  const pos = (name: string) => screen.getByLabelText(new RegExp("^" + name + ", tab, \\d+ of 6$")).props.accessibilityLabel.match(/(\d+) of 6$/)[1];
-  expect(["Today", "History", "Body", "Plan", "Research", "Settings"].map(pos)).toEqual(["1", "2", "3", "4", "5", "6"]);
+  /* the web's five tabs (owner decision 5; Body between History and Plan). Settings is not in
+     the bar (owner, 7 Dec): it opens from the gear on Today, as on the web. */
+  const pos = (name: string) => screen.getByLabelText(new RegExp("^" + name + ", tab, \\d+ of 5$")).props.accessibilityLabel.match(/(\d+) of 5$/)[1];
+  expect(["Today", "History", "Body", "Plan", "Research"].map(pos)).toEqual(["1", "2", "3", "4", "5"]);
+  expect(screen.queryByLabelText(/^Settings, tab/)).toBeNull();
+  screen.getByTestId("open-settings");
 });

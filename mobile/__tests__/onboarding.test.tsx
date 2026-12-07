@@ -18,7 +18,6 @@ import Today from "../src/app/(tabs)/index";
 import History from "../src/app/(tabs)/history";
 import Plan from "../src/app/(tabs)/plan";
 import Research from "../src/app/(tabs)/research";
-import Settings from "../src/app/(tabs)/settings";
 import Onboarding from "../src/ui/onboarding/Onboarding";
 import { build, freshAnswers, setUnits, workState } from "../src/ui/onboarding/flow";
 
@@ -66,7 +65,7 @@ const Root = () => <AppProvider><Gate /></AppProvider>;
 const tree = () => renderRouter({
   _layout: Root, welcome: Welcome, onboarding: () => <Onboarding />,
   "(tabs)/_layout": TabsLayout, "(tabs)/index": Today, "(tabs)/history": History, "(tabs)/plan": Plan,
-  "(tabs)/research": Research, "(tabs)/settings": Settings,
+  "(tabs)/research": Research,
 });
 const stored = () => JSON.parse(kv.get("e26.state") || "{}");
 const words = (): string => {

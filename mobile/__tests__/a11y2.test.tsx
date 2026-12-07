@@ -174,7 +174,7 @@ describe("Settings", () => {
     }) as any;
     await renderRouter("./src/app");
     await waitFor(() => screen.getByTestId("start"));
-    await act(async () => { await fireEvent.press(screen.getByText("Settings")); });
+    await act(async () => { await fireEvent.press(screen.getByTestId("open-settings")); });
     await waitFor(() => screen.getByTestId("key-toggle"));
   }
   it("the recovery key row says hidden/shown as one element, and the toggle exposes its state and a warning", async () => {
@@ -236,7 +236,7 @@ describe("units switch (L6) keeps its radio roles", () => {
     kv.set("e26.state", JSON.stringify(FX)); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
     await renderRouter("./src/app");
     await waitFor(() => screen.getByTestId("start"));
-    await act(async () => { await fireEvent.press(screen.getByText("Settings")); });
+    await act(async () => { await fireEvent.press(screen.getByTestId("open-settings")); });
     await waitFor(() => screen.getByTestId("units-lb"));
     expect(screen.getByLabelText("Units").props.accessibilityRole).toBe("radiogroup");
     const lb = screen.getByTestId("units-lb"), kg = screen.getByTestId("units-kg");

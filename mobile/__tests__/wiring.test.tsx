@@ -46,8 +46,8 @@ async function signedIn(){
 
 test("Settings sends a report as the web does: help is 'other', settings and no training data", async () => {
   const r = await signedIn();
-  await waitFor(() => screen.getByText("Settings"));
-  await act(async () => { await fireEvent.press(screen.getByText("Settings")); });
+  await waitFor(() => screen.getByTestId("open-settings"));
+  await act(async () => { await fireEvent.press(screen.getByTestId("open-settings")); });
   await waitFor(() => expect(r.getPathname()).toBe("/settings"));
   await fireEvent.press(screen.getByTestId("report-open"));
   await fireEvent.changeText(screen.getByTestId("report-text"), "how do I export my data?");
@@ -68,8 +68,8 @@ test("phone only: Send explains a report needs an account, and nothing leaves th
   kv.set("e26.state", JSON.stringify(FX));
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
-  await waitFor(() => screen.getByText("Settings"));
-  await act(async () => { await fireEvent.press(screen.getByText("Settings")); });
+  await waitFor(() => screen.getByTestId("open-settings"));
+  await act(async () => { await fireEvent.press(screen.getByTestId("open-settings")); });
   await waitFor(() => expect(r.getPathname()).toBe("/settings"));
   await fireEvent.press(screen.getByTestId("report-open"));
   await fireEvent.changeText(screen.getByTestId("report-text"), "it broke here");

@@ -91,8 +91,8 @@ async function openSettings(state: any) {
   kv.set("e26.state", JSON.stringify(state));
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
-  await waitFor(() => screen.getByText("Settings"));
-  await act(async () => { await fireEvent.press(screen.getByText("Settings")); });
+  await waitFor(() => screen.getByTestId("open-settings"));
+  await act(async () => { await fireEvent.press(screen.getByTestId("open-settings")); });
   await waitFor(() => expect(r.getPathname()).toBe("/settings"));
   return r;
 }

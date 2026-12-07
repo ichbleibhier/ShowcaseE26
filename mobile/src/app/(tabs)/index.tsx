@@ -66,6 +66,14 @@ export default function Today() {
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={{ paddingTop: insets.top }}>
         <Hero art={wid ? GLASS_DAY[wid] : null} word={word} height={wid && GLASS_DAY[wid] ? 520 : 220} />
+        {/* Settings lives here, not in the tab bar: the web's gear in Today's header
+            (index.html todaySettings, "SETTINGS LIVES HERE NOW"). 44-pt target. */}
+        <Pressable testID="open-settings" accessibilityRole="button" accessibilityLabel="Settings"
+          onPress={() => router.push("/settings")} hitSlop={6}
+          style={{ position: "absolute", top: insets.top + 8, right: 12, width: 44, height: 44, borderRadius: 22,
+            alignItems: "center", justifyContent: "center", backgroundColor: C.card2 }}>
+          <Text style={[T.body, { color: C.text, fontSize: 20 }]} accessible={false}>⚙</Text>
+        </Pressable>
       </View>
       {night || running ? (
         <Pressable testID="today-moon" accessibilityRole="button" onPress={() => setSheet(running ? "running" : "sleep")}

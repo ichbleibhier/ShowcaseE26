@@ -39,6 +39,8 @@ function Gate() {
         <Stack.Screen name="finished" options={{ presentation: "fullScreenModal" }} />
         <Stack.Screen name="records" />
         <Stack.Screen name="session" />
+        {/* Settings: opened from the gear on Today, as on the web; not a tab (owner, 7 Dec) */}
+        <Stack.Screen name="settings" />
         <Stack.Screen name="cycle-review" options={{ presentation: "fullScreenModal" }} />
       </Stack.Protected>
     </Stack>
