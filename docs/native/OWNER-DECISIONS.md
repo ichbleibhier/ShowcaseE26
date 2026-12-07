@@ -95,6 +95,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/FEATURE-GAPS.md:126–131` says the native route is missing and universal links need a choice. `index.html:67001–67027,67169–67180,67199–67229` shows expiry, extras off by default, credential checks and create/list/revoke calls. `proxy/accountworker.js:614–715` has share routes. **Web today:** signed-in users can make expiring, revocable read-only links; the usual window is 30 days (`index.html:67001–67021`). **SUGGESTED, owner decides:** browser-opening links first, with web privacy defaults and explicit review before adding app links.
 
 ## 7. Reminders: on-phone alerts or server push
+**DECIDED (owner, 8 Dec 2026, ~00:00 UTC): "Yes phone only".** Opt-in reminders scheduled on the phone (local notifications); no server push, no Worker change, in this release.
+
 
 **Question:** Should the first phone release schedule reminders on the device, add server push, or wait?
 
