@@ -270,7 +270,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
           <View testID="band-legend" accessible accessibilityLabel={`Colours: ${BAND_LEGEND.map((l) => l.label).join(", ")}`}
             style={{ flexDirection: "row", flexWrap: "wrap", columnGap: SP.lg, rowGap: SP.xs, marginBottom: SP.sm }}>
             {BAND_LEGEND.map((l) => (
-              <View key={l.band} style={{ flexDirection: "row", alignItems: "center", gap: SP.xs + 2 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+              <View key={l.band} style={{ flexDirection: "row", alignItems: "center", gap: SP.sm }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: bandInk(l.band), boxShadow: ELEV.glow(toneOf(BAND_TONE[l.band]).glow) }} />
                 <Text style={TYPE.caption}>{l.label}</Text>
               </View>))}

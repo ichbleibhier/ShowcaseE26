@@ -37,3 +37,18 @@ Mean across screens: 2.7.
 ## After Phase A (kit only, browser previews in docs/native/redesign/after-a/)
 
 Plan, History, Body and Workout panels turned to glass with no screen edits, and the tab bar is glass. Not re-scored: scores are for the finished screens in Phase B, from device screenshots.
+
+
+## After Phase B, lane RB2 (History, Session, Body, Plan, Plan editors)
+
+Source: browser previews in docs/native/redesign/after-b/ (they cannot draw the real blur, the hero shader or motion). Lines 6 and 7 are scored from the code and need the phone. Columns as above.
+
+| Screen | Source | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Avg | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| History | after-b/history-top.png, history-tall.png | 5 | 4 | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 5 | 4.4 | Title row in the flow (no overlap with the count); lit heat grid with halo, dim rest, dashed missed, legend; glass record teaser; frosted week-grouped rows with luminous grade chips; one scrolling chip row. The count and its caption are drawn inside the locked glass and were not touched. |
+| Session detail | code, same kit parts | 4 | 4 | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.2 | Grade is a lit panel with a bar; Stats on glass; sets as rows in frosted panels; grade sections with ProgressTrack; missing-session state kept. |
+| Body | after-b/body-top.png, body-tall.png | 5 | 4 | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.3 | Lit verdict orb and display title; muscle bands are mint, amber, coral on soft zone washes with a legend; recovery tiles use ProgressTrack; sheets are the kit Sheet. |
+| Plan | after-b/plan-top.png, plan-tall.png | 5 | 4 | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.3 | One cream primary (change schedule), history a quiet second; day panels are glass, today's lit in the accent; edit buttons quiet. |
+| Plan editors | code only | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 4 | 4 | 4.1 | Kit Field, glass Mini pills, accent-selected split rows, Segmented plan history filter, tab inset on every editor. |
+
+Mean for these rows: 4.3. The 4.5 average is not reached: motion (6) and touch feel (7) stay at 4 until the phone confirms them, and states (9) are at 4 because History and Body have no loading state to show (state loads before the tabs mount).

@@ -94,8 +94,8 @@ export function HeatGrid({ state }: { state: any }) {
               {HEAT_STEPS.map((a) => { const l = heatLit(a); return <View key={a}>{sw(l.bg, l.edge, false, l.glow)}</View>; })}
               <Text style={lab}>more</Text>
             </View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>{sw(HEAT.rest.bg, HEAT.rest.edge)}<Text style={lab}>rest</Text></View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>{sw(HEAT.missed.bg, HEAT.missed.edge, true)}<Text style={lab}>missed</Text></View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: SP.xs }}>{sw(HEAT.rest.bg, HEAT.rest.edge)}<Text style={lab}>rest</Text></View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: SP.xs }}>{sw(HEAT.missed.bg, HEAT.missed.edge, true)}<Text style={lab}>missed</Text></View>
           </View>
         </View>
       </View>
