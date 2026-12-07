@@ -1,86 +1,88 @@
-/* PLAN. The split's days and their exercises, under the original pre-rendered glass (D-020).
-   Redesign RB2: one primary action (change the schedule) with the history a quiet second, the days as frosted
-   panels (today's lit in the accent), each day's one edit action quiet. */
+/* PLAN, Editorial + liquid shapes (lane RP2). A top line (plan / week 3 of 6), the split's name as the big lowercase word with a slot
+   for the glass shape, today's workout as a display line with a one-line summary and the ONE cream Start workout, then the week as
+   hairline rows (day, name, lifts · sets). The split and its history are quiet text buttons. No card per day, no glow.
+   The day, split and history editors live inside this tab (lane C): no extra routes. */
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { currentSplit, todaysWorkoutId } from "@element26/core";
 import { useApp } from "../../state/AppState";
 import { planFor, unitsOf } from "../../lib/workout";
-import { Hero } from "../../ui/Hero";
-import { Button, Chip, GlassCard, Row } from "../../ui/kit";
-import { C, INK, TYPE } from "../../ui/theme";
-import { DAY_COLORS } from "../../ui/look2/parts";
-import { Reveal, stagger } from "../../ui/reveal";
+import { Button, Rise } from "../../ui/kit";
+import { E, ETYPE } from "../../ui/theme";
+import { DisplayWord, HairlineRow, PrimaryButton, ScreenHead, SectionLabel } from "../../ui/editorial";
+import { eDelay } from "../../ui/anim";
 import { engineFor } from "../../ui/history/model";
 import { DayEditor } from "../../ui/plan/DayEditor";
 import { SplitEditor } from "../../ui/plan/SplitEditor";
 import { PlanHistory } from "../../ui/plan/PlanHistory";
-import { joinLabel, repsSpoken } from "../../ui/a11y";
-
-import { GUTTER, SP } from "../../ui/tokens";
+import { joinLabel, repsSpoken, useLargeText } from "../../ui/a11y";
+import { ED, SP } from "../../ui/tokens";
 import { useTabInset } from "../../ui/inset";
+
+const lifts = (n: number) => `${n} ${n === 1 ? "lift" : "lifts"}`;
 export default function Plan() {
   const tabInset = useTabInset();
-  const { state } = useApp();
+  const { state, active, begin } = useApp();
   const insets = useSafeAreaInsets();
+  const large = useLargeText();
   const unit = unitsOf(state);
   const sp = currentSplit(state as any);
   const today = state.program ? todaysWorkoutId(state as any) : undefined;
-  /* plan editing lives inside this tab: no extra routes (lane C) */
   const [view, setView] = useState<{ k: "main" } | { k: "day"; wid: string; name: string } | { k: "split" } | { k: "history" }>({ k: "main" });
   const home = () => setView({ k: "main" });
-  /* the web's top row over the hero: "plan" and "6 days · week 18" */
-  const wk = useMemo(() => { try { return (engineFor(state as any) as any).planWeekNow() as { week?: number }; } catch { return null; } }, [state]);
-  if (view.k === "day") return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}><DayEditor wid={view.wid} dayName={view.name} onBack={home} /></View>;
-  if (view.k === "split") return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}><SplitEditor onBack={home} /></View>;
-  if (view.k === "history") return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}><PlanHistory onBack={home} /></View>;
+  /* the top row's "week 3 of 6" */
+  const wk = useMemo(() => { try { return (engineFor(state as any) as any).planWeekNow() as { week?: number; of?: number }; } catch { return null; } }, [state]);
+  if (view.k === "day") return <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top }}><DayEditor wid={view.wid} dayName={view.name} onBack={home} /></View>;
+  if (view.k === "split") return <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top }}><SplitEditor onBack={home} /></View>;
+  if (view.k === "history") return <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top }}><PlanHistory onBack={home} /></View>;
   const finisher = state.program && Array.isArray((state.program as any).finisher) && (state.program as any).finisher.length;
+  const meta = wk && wk.week ? `week ${wk.week}${wk.of ? ` of ${wk.of}` : ""}` : `${sp.days.length} days`;
+  const todayDay = sp.days.find((d) => d.id === today);
+  const todayList = todayDay ? planFor(state, todayDay.id) : [];
+  const todaySets = todayList.reduce((a, e) => a + (Number(e.sets) || 0), 0);
+  const go = async () => { if (!active && today) await begin(today); router.push("/workout"); };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
-      <View style={{ paddingTop: insets.top }}>
-        <Hero art="program" word="plan." height={440} />
-        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: insets.top + 12, paddingHorizontal: GUTTER + SP.xs, flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-          <Text style={TYPE.headline}>plan</Text>
-          <Text style={[TYPE.callout, { color: C.dim }]}>{sp.days.length} days{wk && wk.week ? ` · week ${wk.week}` : ""}</Text>
+    <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
+      <View style={{ paddingTop: insets.top + SP.sm }}>
+        <View style={{ flexDirection: large ? "column" : "row", justifyContent: "space-between", alignItems: large ? "flex-start" : "baseline", paddingHorizontal: ED.gutter, minHeight: 44 }}>
+          <Text accessibilityRole="header" style={ETYPE.title}>plan</Text>
+          <Text testID="plan-meta" style={ETYPE.meta}>{meta}</Text>
         </View>
       </View>
-      <Reveal delay={60}>
-        <GlassCard pad={SP.xl}>
-          <Text style={TYPE.caption} accessibilityRole="header">Your split</Text>
-          <Text style={[TYPE.title, { marginTop: SP.xs }]}>{sp.name || "Custom"}</Text>
-          {sp.tag ? <Text style={[TYPE.callout, { marginTop: SP.xs }]}>{sp.tag}</Text> : null}
-          <View style={{ marginTop: SP.md }}>
-            <Button title="Change your schedule" testID="plan-split" onPress={() => setView({ k: "split" })} />
-            <Button title="What changed your plan" kind="quiet" testID="plan-history" onPress={() => setView({ k: "history" })} />
-          </View>
-        </GlassCard>
-      </Reveal>
-      {sp.days.length === 0 ? <GlassCard blur={false}><Text style={TYPE.callout}>No training days in this schedule yet. Change your schedule to add some.</Text></GlassCard> : null}
+      {/* GLASS SLOT: the shapes lane's render for Plan goes in `glass` (behind the split word) */}
+      <ScreenHead word={sp.name || "custom"} size="xl" height={190} />
+      <Rise delay={eDelay(2)}>
+        <View style={{ paddingHorizontal: ED.gutter }}>
+          {sp.tag ? <Text style={ETYPE.callout}>{sp.tag}</Text> : null}
+          {todayDay ? <>
+            <Text style={[ETYPE.label, { marginTop: SP.xl }]}>Today</Text>
+            <DisplayWord word={todayDay.name} size="m" label={`${todayDay.name}, today`} style={{ marginTop: SP.xs }} />
+            <Text style={[ETYPE.callout, { marginTop: SP.md }]}>{todayList.length ? `${lifts(todayList.length)}, ${todaySets} sets.` : "Nothing on this day yet."}</Text>
+            <View style={{ marginTop: SP.lg }}><PrimaryButton title={active ? "Carry on" : "Start workout"} arrow block testID="plan-start" onPress={go} /></View>
+          </> : null}
+        </View>
+      </Rise>
+      <SectionLabel>The week</SectionLabel>
+      {sp.days.length === 0 ? <Text style={[ETYPE.callout, { marginHorizontal: ED.gutter }]}>No training days in this schedule yet. Change your schedule to add some.</Text> : null}
       {sp.days.map((d, di) => {
         const isToday = d.id === today, list = planFor(state, d.id);
-        const dot = DAY_COLORS[di % DAY_COLORS.length];
-        const card = (
-          <GlassCard blur={false} tone={isToday ? "accent" : "neutral"} pad={SP.lg}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: SP.sm, marginBottom: SP.sm }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot, boxShadow: `0 0 8px ${dot}` }} importantForAccessibility="no" />
-              <Chip tone={isToday ? "accent" : "neutral"}>{isToday ? "Today" : d.short}</Chip>
-            </View>
-            {/* the day's name is the heading, and says "today" when it is */}
-            <Text style={TYPE.title} accessibilityRole="header" accessibilityLabel={isToday ? `${d.name}, today` : d.name}>{d.name}</Text>
-            {list.length === 0 ? <Text style={[TYPE.callout, { marginTop: SP.sm }]}>Nothing on this day yet.</Text> : null}
-            {list.map((e, i) => (
-              <Row key={i} left={e.name} sub={e.note} last={i === list.length - 1}
-                label={joinLabel([e.name, e.sets && (repsSpoken(e.reps) ? `${e.sets} sets of ${repsSpoken(e.reps)}` : `${e.sets} sets`),
-                  e.weight != null && e.weight !== "" ? (/^[\d.]+$/.test(String(e.weight)) ? `${e.weight} ${unit === "kg" ? "kilograms" : "pounds"}` : String(e.weight)) : "", e.note], ". ")}
-                right={[e.sets && e.sets + "×" + (e.reps || ""), e.weight != null && e.weight !== "" ? String(e.weight) : ""].filter(Boolean).join("  ")} />
-            ))}
-            <Button title={`Edit ${d.name}`} kind="quiet" testID={`plan-edit-${d.id}`} onPress={() => setView({ k: "day", wid: d.id, name: d.name })} />
-          </GlassCard>);
-        return di < 5 ? <Reveal key={d.id} delay={120 + stagger(di)}>{card}</Reveal> : <View key={d.id}>{card}</View>;
+        const sets = list.reduce((a, e) => a + (Number(e.sets) || 0), 0);
+        const detail = list.length ? `${lifts(list.length)} · ${sets} sets` : "nothing yet";
+        const loads = list.map((e) => joinLabel([e.name, e.sets && (repsSpoken(e.reps) ? `${e.sets} sets of ${repsSpoken(e.reps)}` : `${e.sets} sets`),
+          e.weight != null && e.weight !== "" ? (/^[\d.]+$/.test(String(e.weight)) ? `${e.weight} ${unit === "kg" ? "kilograms" : "pounds"}` : String(e.weight)) : ""], " "));
+        return (
+          <HairlineRow key={d.id} index={di < 6 ? di + 3 : undefined} testID={`plan-edit-${d.id}`} onPress={() => setView({ k: "day", wid: d.id, name: d.name })}
+            label={`${isToday ? "Today · " : ""}${d.name}`} value={d.short} right={detail}
+            spoken={joinLabel([isToday ? `${d.name}, today` : d.name, detail, ...loads.slice(0, 8)], ". ") + ". Opens the day to edit it"} />
+        );
       })}
-      {finisher ? <GlassCard blur={false} pad={SP.lg}><Text style={TYPE.caption} accessibilityRole="header">Finisher</Text>
-        <Button title="Edit the finisher" kind="quiet" testID="plan-edit-finisher" onPress={() => setView({ k: "day", wid: "finisher", name: "Finisher" })} /></GlassCard> : null}
+      {finisher ? <HairlineRow testID="plan-edit-finisher" label="Finisher" right={`${lifts(finisher)}`} onPress={() => setView({ k: "day", wid: "finisher", name: "Finisher" })} spoken="Finisher. Edit the finisher" /> : null}
+      <View style={{ marginTop: SP.xl, paddingHorizontal: ED.gutter, flexDirection: "row", flexWrap: "wrap", gap: SP.sm }}>
+        <Button title="Change your schedule" kind="secondary" testID="plan-split" onPress={() => setView({ k: "split" })} />
+        <Button title="What changed your plan" kind="quiet" testID="plan-history" onPress={() => setView({ k: "history" })} />
+      </View>
     </ScrollView>
   );
 }
