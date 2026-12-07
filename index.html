@@ -2929,12 +2929,12 @@ button.side-chip.sc-set::after{
 .hx-col{display:flex;flex-direction:column;gap:3px}
 .hx{width:13px;height:13px;border-radius:5px;background:rgba(255,255,255,.05);display:block;
   border:1px solid transparent}
-.hx-on{cursor:pointer}
+.hx-on{cursor:pointer;box-shadow:0 0 6px var(--ds-acc-glow)}
 .hx-on:active{outline:2px solid var(--acc);outline-offset:1px}
 /* A logged rest has to be visibly different from a day nothing happened on — they are
    opposite facts, and at 13px a five-per-cent difference in grey is no difference. */
-.hx-rest{background:rgba(233,230,225,.22)}
-.hx-skip{background:transparent;border:1px dashed var(--line)}
+.hx-rest{background:rgba(233,230,225,.16)}
+.hx-skip{background:transparent;border:1px dashed rgba(255,138,126,.28)}
 .hx-ahead{background:transparent;border:1px solid rgba(40,40,47,.55)}
 .hx-legend{display:flex;align-items:center;gap:6px;margin-top:10px;
   font-family:var(--e26-font);font-size:12px;color:var(--e26-ink-3);letter-spacing:0}
@@ -2962,8 +2962,8 @@ button.side-chip.sc-set::after{
 .hn-b{font-family:var(--e26-font);font-size:12px;letter-spacing:0;color:var(--e26-ink-2);
   border:1px solid var(--e26-card-line);border-radius:var(--e26-radius-pill);
   padding:3px 10px;background:rgba(255,255,255,.04)}
-.hn-pr{color:var(--acc);border-color:var(--acc-line);background:var(--acc-soft)}
-.hn-best{color:var(--ok);border-color:rgba(74,147,88,.4);background:rgba(74,147,88,.09)}
+.hn-pr{color:var(--ds-acc);border-color:var(--ds-acc-line);background:var(--ds-acc-soft)}
+.hn-best{color:var(--ds-good);border-color:var(--ds-good-line);background:var(--ds-good-fill)}
 .hn-plain,.hn-top{color:var(--faint)}
 .hn-off{color:var(--faint);border-style:dashed}
 .sess .detail .exline{margin-bottom:8px;font-size:var(--fs-4)}
@@ -7981,6 +7981,12 @@ body.move-open nav{display:none}
   font-family:var(--e26-font);font-size:12px;font-variant-numeric:tabular-nums;
   border-radius:var(--e26-radius-pill);padding:3px 9px;flex-shrink:0;
 }
+/* PHASE E: the badge in the phone's luminous tones, picked by the nearest end of the same
+   ramp gradeColor() draws (bad to .6, warn at .75, good from .9): a bright ink, a faint
+   fill and a rim, instead of the muddy hex at 13% alpha. */
+.sc-badge.sc-badge-good{color:var(--ds-good) !important;background:var(--ds-good-fill) !important;box-shadow:inset 0 0 0 1px var(--ds-good-line)}
+.sc-badge.sc-badge-warn{color:var(--ds-warn) !important;background:var(--ds-warn-fill) !important;box-shadow:inset 0 0 0 1px var(--ds-warn-line)}
+.sc-badge.sc-badge-bad{color:var(--ds-bad) !important;background:var(--ds-bad-fill) !important;box-shadow:inset 0 0 0 1px var(--ds-bad-line)}
 
 /* ================= GLOSSARY =================
    The entries themselves, reached by tapping any dotted-underlined term. The chip grid
@@ -48576,7 +48582,7 @@ function histHeatHTML(ctx){
            which split the day belonged to. The day is named on the row below; this is
            the shape of the months. Volume still sets the strength, so a heavy week is
            still visibly heavier. */
-        st = `background:var(--e26-ink);opacity:${(0.3 + a * 0.7).toFixed(2)}`;
+        st = `background:var(--ds-acc);opacity:${(0.3 + a * 0.7).toFixed(2)}`;
         title += ": " + (m.name || "session") + ", " + Math.round(v).toLocaleString() + " " + unitWord();
       }
       else if(rest.has(ds)){ cls += " hx-rest"; title += ": rest day"; }
@@ -48598,7 +48604,7 @@ function histHeatHTML(ctx){
       <div class="hx-months">${months}</div>
       <div class="hx-grid">${cols}</div>
     </div></div>
-    <div class="hx-legend"><i class="hx hx-on" style="background:var(--acc);opacity:.85"></i>trained
+    <div class="hx-legend"><i class="hx hx-on" style="background:var(--ds-acc);opacity:.85"></i>trained
       <i class="hx hx-rest"></i>rest<i class="hx hx-skip"></i>missed</div>
   </div>`;
 }
@@ -48763,7 +48769,7 @@ function viewHistoryBody(){
           <span class="dot" style="background:${m.color}"></span><b>${esc(m.name)}</b>
         </div>
         <span style="display:flex;align-items:center;gap:8px">
-          ${q?`<span class="sc-badge" style="color:${qc};background:${qc}22">${q.grade} · ${Math.round(q.pct*100)}%</span>`:""}
+          ${q?`<span class="sc-badge sc-badge-${q.pct >= .825 ? "good" : q.pct >= .675 ? "warn" : "bad"}" style="color:${qc};background:${qc}22">${q.grade} · ${Math.round(q.pct*100)}%</span>`:""}
           <span class="sub num">${fmtDate(s.date)}</span>
         </span>
       </div>
