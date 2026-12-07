@@ -169,3 +169,10 @@ lanes cover the rest. No other lane runs, so the copy lane may touch strings in 
 | Lane | Who | Branch | Owns these files (nothing else) |
 |---|---|---|---|
 | L13b browser previews R21: every screen added since R20 (finish/celebration/ask sheet/cycle review, Research, units, History detail+filter, Today rest/check-ins, Plan editing, Workout pairs/supersets/swap/notes/rest, Body tab, Settings pages + gear, onboarding) | Sonnet session | `claude/native-previews3` | `tools/native/preview.mjs`, `review/shots/R21-*`, new `review/r21.html` if needed, the R21 entry in `review/data/reviews.js` (lane CP adds R22 there; the lead resolves the merge) |
+
+### Web copy escapes lane (started 7 Dec ~01:30 UTC)
+Lane CP found that tools/copy/extract.py (copystatic) does not decode \uXXXX escapes, so web
+strings written with "—" (and other escaped dashes/quotes) were never checked or rewritten.
+| Lane | Who | Branch | Owns these files (nothing else) |
+|---|---|---|---|
+| CE web copy, escaped strings: fix the extractor, rewrite every user-facing string it now finds, regenerate the engine and any golden whose words changed | Opus session | `claude/web-copy-escapes` | `index.html` (user-facing words only), `tools/copy/*`, `tests/specs/copystatic.mjs`, `tests/specs/copytells.mjs` (checks may only get stricter), `tools/native/extract-engine.mjs` (regenerate only), `packages/core/src/engine.generated.js` (regenerated), golden fixtures whose words change (with UPDATE_GOLDEN / E26_WRITE_GOLDEN, each listed), `mobile/src/ui/finish/review.ts` (keep the phone's copy of the cycle-review words equal to the web), new `review/copy-escapes.html`, the R23 entry in `review/data/reviews.js` |
