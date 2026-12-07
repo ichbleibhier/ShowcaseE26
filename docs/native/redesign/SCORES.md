@@ -37,3 +37,22 @@ Mean across screens: 2.7.
 ## After Phase A (kit only, browser previews in docs/native/redesign/after-a/)
 
 Plan, History, Body and Workout panels turned to glass with no screen edits, and the tab bar is glass. Not re-scored: scores are for the finished screens in Phase B, from device screenshots.
+
+## After Phase B, lane B1 (Today below the hero, Workout, Finished, Cycle review, Records)
+
+Scored from browser previews in docs/native/redesign/after-b/ (they cannot draw the real blur or the hero), plus the code. The before-scores above stand (Today rest day is from the owner's device screenshot; Workout, Finished, Cycle review, Records were provisional). Lines 6 and 7 (motion, touch feel) are scored from the code and need the owner's phone. Columns as above.
+
+| Screen | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Avg | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Today, rest day (below the hero) | 4 | 5 | 4 | 4 | 4 | 4 | 4 | 5 | 4 | 4 | 4.2 | after-b/today-rest-day.png: the streak is a real mint figure beside one sentence, the rest card is accent glass, the missed offer is an amber rim, buttons are kit. Panels stagger in. |
+| Today, training day (below the hero) | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 4 | 4 | 4.2 | after-b/today.png, today-cycle.png: brief is one glass panel, Start pill follows, workout list in a glass card, cycle strip plates glow mint when done and cream when current, with a progress track. |
+| Workout | 5 | 4 | 4 | 5 | 4 | 5 | 5 | 5 | 4 | 5 | 4.6 | after-b/workout-logged.png, workout-superset.png: set tiles light up for the live set and turn mint when done, the tick squashes and pops with a ring of light, 48-pt wells light up on focus, a per-exercise progress track, a finished exercise lights mint. |
+| Rest (floating timer) | 5 | 4 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | 5 | 4.8 | after-b/workout-rest-controls.png, workout-logged.png: a floating thick-glass dock that springs up and drops away, the clock in display type that turns mint in the rest window and amber over, a progress track, glass +30s and -30s, one cream I'm ready pill. |
+| Finished | 5 | 4 | 5 | 4 | 4 | 4 | 4 | 5 | 4 | 5 | 4.4 | after-b/finished.png, finished-more.png: the grade is a 96-pt lit letter, four counting figures, a track per grade section, record chips, staggered landing; the ask sheet is glass. |
+| Celebration | 4 | 4 | 5 | 4 | 4 | 4 | 4 | 5 | 4 | 5 | 4.3 | code only (it has no still): void with a violet bloom, Instrument Sans figures, the cycle plate is a prism-rimmed disc. Timing and words untouched. |
+| Cycle review | 4 | 4 | 5 | 4 | 4 | 4 | 4 | 5 | 4 | 4 | 4.2 | after-b/r21-review-plain.png (the wrapped slides draw only with motion on): glass chips, rows in glass, luminous progress segments, accent glow on the big figure, kit Field and pills for the questions. |
+| Records | 5 | 4 | 5 | 4 | 4 | 4 | 4 | 5 | 4 | 4 | 4.3 | after-b/records.png: glass in-reach panel with a closeness track per lift, kit Field search, rounded glass rows with a lit dot for fresh records, the lift page leads with the one lit best figure. |
+
+Mean for B1: 4.4. Not at 4.5 on Today (both rows) and Cycle review: their delight and motion lines are held at 4 until the owner has seen them on the phone, and the Today hero (locked) is not part of the score.
+
+Known gaps, honestly: the wrapped slides' day colours (review.ts DAY_HEX: muted red, tan, sage) are data the lane left alone because a test pins them; the celebration's confetti colours (celebration.ts CONFETTI) are the same. Loading states do not apply (everything is local state); Skeleton is not used on these screens.

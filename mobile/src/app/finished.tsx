@@ -148,7 +148,7 @@ export default function Finished() {
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + SP.lg, paddingBottom: insets.bottom + SP.xxl }}>
       {/* THE MOMENT: the grade, large, lit in its own colour, on a glass panel that lands with the rest */}
       <Rise index={at++}>
-        <GlassCard blur={false} tone={tone} pad={SP.xxl} style={{ marginBottom: GAP.group }}>
+        <GlassCard blur={false} pad={SP.xxl} style={{ marginBottom: GAP.group }}>
           <View accessible accessibilityRole="header" accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}>
             <Text style={[TYPE.callout, { marginBottom: SP.xs }]}>{dayName(state as Any, s.workoutId)} · {when}</Text>
             <Text style={TYPE.caption}>workout done</Text>
@@ -177,7 +177,7 @@ export default function Finished() {
         </Rise>
       ) : null}
 
-      {advice ? <Rise index={at++}><GlassCard blur={false} tone="warn"><Text style={[TYPE.caption, { marginBottom: SP.sm }]}>what cost the most</Text><Text testID="advice" style={TYPE.body}>{advice.text}</Text></GlassCard></Rise> : null}
+      {advice ? <Rise index={at++}><GlassCard blur={false}><Text style={[TYPE.caption, { marginBottom: SP.sm, color: SEM.warn.ink }]}>what cost the most</Text><Text testID="advice" style={TYPE.body}>{advice.text}</Text></GlassCard></Rise> : null}
 
       {q && Array.isArray(q.sections) ? (
         <Rise index={at++}>
@@ -198,7 +198,7 @@ export default function Finished() {
 
       {prs.length ? (
         <Rise index={at++}>
-          <GlassCard blur={false} tone="warn">
+          <GlassCard blur={false}>
             <RecordBuzz />
             <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>records today</Text>
             {prs.map((r, i) => (
