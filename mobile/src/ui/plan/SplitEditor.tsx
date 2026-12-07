@@ -3,6 +3,7 @@
    engine's (switchSplit, buildCustomSplit, setSplitLayout, clearSplitLayout) run on a copy and
    stored with replaceState. Logged workouts are never touched. */
 import { useState } from "react";
+import * as buzz from "../../lib/haptics";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SPLITS } from "@element26/core";
 import { useApp } from "../../state/AppState";
@@ -44,7 +45,7 @@ export function SplitEditor({ onBack }: { onBack: () => void }) {
           const on = cur === id;
           return (
             <Pressable key={id} testID={`split-${id}`} accessibilityRole="button" accessibilityState={{ selected: on }}
-              accessibilityLabel={`${s.name}, ${s.tag}${on ? ", selected" : ""}`} onPress={() => choose(id)}
+              accessibilityLabel={`${s.name}, ${s.tag}${on ? ", selected" : ""}`} onPress={buzz.withSelect(() => choose(id))}
               style={{ minHeight: 56, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.rule }}>
               <Text style={T.body}>{s.name}{on ? "  ✓" : ""}</Text>
               <Text style={T.small}>{s.tag}</Text>

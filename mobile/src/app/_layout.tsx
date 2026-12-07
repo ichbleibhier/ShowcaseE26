@@ -1,3 +1,4 @@
+import * as buzz from "../lib/haptics";
 import { useEffect } from "react";
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -10,7 +11,9 @@ import { C } from "../ui/theme";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Gate() {
-  const { mode, reviewDue, clearReviewDue, news, onboarding } = useApp();
+  const { mode, reviewDue, clearReviewDue, news, onboarding, state } = useApp();
+  /* every haptic in the app follows Settings > Buzz (lib/haptics) */
+  useEffect(() => { buzz.setHaptics((state as any)?.prefs); }, [state]);
   const [fonts, fontErr] = useFonts({ InstrumentSans: require("../../assets/fonts/InstrumentSans.ttf") });
   /* The navigator is always mounted (Expo Router needs it); the splash screen covers it
      until the stored data and the font are in. While loading, the welcome route is the

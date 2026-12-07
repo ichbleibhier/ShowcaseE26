@@ -2,6 +2,7 @@
    with it, and a Send button. Settings passes `onSend` (lib/api.ts sendReport, the web's
    POST /report); without it Send checks the text and nothing leaves the phone. */
 import { useEffect, useRef, useState } from "react";
+import * as buzz from "../../lib/haptics";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Card, Label } from "../kit";
 import { C, FONT, T } from "../theme";
@@ -47,7 +48,7 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
             const on = o.k === kind;
             return (
               <Pressable key={o.k} testID={"kind-" + o.k} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
-                accessibilityLabel={o.t} onPress={() => setKind(o.k)}
+                accessibilityLabel={o.t} onPress={buzz.withSelect(() => setKind(o.k))}
                 style={[s.btn, on ? s.primary : s.quiet]}>
                 <Text style={[s.btnText, on && { color: C.bg }]}>{o.t}</Text>
               </Pressable>);

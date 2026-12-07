@@ -36,7 +36,7 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
   const tick = (
     <Pressable testID={`pd-${ei}-${si}`} accessibilityRole="checkbox" accessibilityState={{ checked: done }}
       accessibilityLabel={`${name} set ${n} done, both sides`} accessibilityHint={done ? undefined : facts.ready ? undefined : "Needs both sides logged first"}
-      hitSlop={8} onPress={() => { if (!done && facts.ready) buzz.light(); onTick(); }}
+      hitSlop={8} onPress={() => { if (!done && facts.ready) buzz.success(); else buzz.tap(); onTick(); }}
       style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
         backgroundColor: done ? C.ok : C.card2, borderWidth: 1, borderColor: done ? C.ok : facts.ready ? C.text : C.line }}>
       <Text style={{ color: C.text, fontSize: 18 }}>{done ? "✓" : ""}</Text>

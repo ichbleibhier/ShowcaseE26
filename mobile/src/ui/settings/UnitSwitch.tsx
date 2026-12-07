@@ -4,6 +4,7 @@
    if the backup cannot be saved nothing is changed. For 30 days "Undo the switch to ..." puts
    the old state back, keeping workouts logged since. Applied through AppState.replaceState. */
 import { useCallback, useEffect, useState } from "react";
+import * as buzz from "../../lib/haptics";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import type { State, Units } from "@element26/core";
 import { useApp } from "../../state/AppState";
@@ -105,7 +106,7 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
     const on = units === v;
     return (
       <Pressable key={v} testID={"units-" + v} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on, disabled: busy }}
-        accessibilityLabel={title + ". " + sub} disabled={busy} onPress={() => { pick(v); }}
+        accessibilityLabel={title + ". " + sub} disabled={busy} onPress={buzz.withSelect(() => { pick(v); })}
         style={[s.opt, on && s.optOn]}>
         <Text style={[s.optT, on && { color: C.bg }]}>{title}</Text>
         <Text style={[T.small, on && { color: C.bg }]}>{sub}</Text>

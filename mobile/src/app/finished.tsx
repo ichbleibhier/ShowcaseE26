@@ -22,6 +22,7 @@ import { unitsOf } from "../lib/workout";
 import { Celebration } from "../ui/finish/Celebration";
 import { celeContent, type CeleContent } from "../ui/finish/celebration";
 import { useApp } from "../state/AppState";
+import * as buzz from "../lib/haptics";
 import { Button, Card, Label } from "../ui/kit";
 import { C, FONT, T } from "../ui/theme";
 import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
@@ -34,6 +35,9 @@ export function records(s: Session): { name: string; pr: string; weight: string;
     if (st && st.pr) out.push({ name: e.name, pr: String(st.pr), weight: String(st.weight ?? ""), reps: String(st.reps ?? "") });
   return out;
 }
+
+/* A record is felt when its card first shows: the rising roll (lib/haptics record), once. */
+function RecordBuzz() { useEffect(() => { const t = setTimeout(() => buzz.record(), 400); return () => clearTimeout(t); }, []); return null; }
 
 /* What the celebration says, worked out by the web's own code on the settled state. */
 export function celebrationFor(state: Any, s: Any, cycle: boolean): CeleContent | null {
@@ -146,6 +150,7 @@ export default function Finished() {
 
       {prs.length ? (
         <Card>
+          <RecordBuzz />
           <Label>records today</Label>
           {prs.map((r, i) => (
             <View key={i} testID={`record-${i}`} style={{ paddingVertical: 6 }} accessible accessibilityLabel={`${r.pr}, ${r.name}, ${r.weight} for ${r.reps}`}>

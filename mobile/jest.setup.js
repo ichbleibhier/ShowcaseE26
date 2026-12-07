@@ -32,8 +32,9 @@ jest.mock('@react-native-community/netinfo', () => {
     __set: (s) => { state = s; listeners.forEach((fn) => fn(s)); },
   };
 });
-jest.mock('expo-haptics', () => ({ impactAsync: jest.fn(), notificationAsync: jest.fn(),
-  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' }, NotificationFeedbackType: { Success: 'success' } }));
+jest.mock('expo-haptics', () => ({ impactAsync: jest.fn(), notificationAsync: jest.fn(), selectionAsync: jest.fn(),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' },
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' } }));
 jest.mock('expo-video', () => {
   const React = require('react');
   const { View } = require('react-native');

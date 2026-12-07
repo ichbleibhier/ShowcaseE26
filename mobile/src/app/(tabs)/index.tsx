@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
+import * as buzz from "../../lib/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName, todayStr, todaysWorkoutId } from "@element26/core";
 import { useApp } from "../../state/AppState";
@@ -69,7 +70,7 @@ export default function Today() {
         {/* Settings lives here, not in the tab bar: the web's gear in Today's header
             (index.html todaySettings, "SETTINGS LIVES HERE NOW"). 44-pt target. */}
         <Pressable testID="open-settings" accessibilityRole="button" accessibilityLabel="Settings"
-          onPress={() => router.push("/settings")} hitSlop={6}
+          onPress={() => { buzz.tap(); router.push("/settings"); }} hitSlop={6}
           style={{ position: "absolute", top: insets.top + 8, right: 12, width: 44, height: 44, borderRadius: 22,
             alignItems: "center", justifyContent: "center", backgroundColor: C.card2 }}>
           <Text style={[T.body, { color: C.text, fontSize: 20 }]} accessible={false}>⚙</Text>
@@ -101,7 +102,7 @@ export default function Today() {
             <Row key={i} left={e.name} right={[e.sets && e.sets + " sets", e.reps].filter(Boolean).join(" · ")}
               label={joinLabel([e.name, e.sets && `${e.sets} sets`, repsSpoken(e.reps)])} />
           ))}
-          <Button testID="start" title={active ? "Carry on" : done ? "Train again" : "Start workout"}
+          <Button testID="start" haptic="press" title={active ? "Carry on" : done ? "Train again" : "Start workout"}
             onPress={go} />
         </Card>
       )}

@@ -1,3 +1,4 @@
+import * as buzz from "../lib/haptics";
 import type { ReactNode, Ref } from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { C, FONT, T } from "./theme";
@@ -6,10 +7,14 @@ import { joinLabel, useLargeText } from "./a11y";
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[s.card, style]}>{children}</View>;
 }
-export function Button({ title, onPress, kind = "primary", disabled, testID }:
-  { title: string; onPress: () => void; kind?: "primary" | "quiet" | "danger"; disabled?: boolean; testID?: string }) {
+/* haptic: what the press feels like (lib/haptics). Default: a soft tap; "danger" warns. */
+export function Button({ title, onPress, kind = "primary", disabled, testID, haptic }:
+  { title: string; onPress: () => void; kind?: "primary" | "quiet" | "danger"; disabled?: boolean; testID?: string;
+    haptic?: "tap" | "press" | "warn" | "none" }) {
+  const feel = haptic ?? (kind === "danger" ? "warn" : "tap");
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled}
+      onPress={() => { if (feel === "tap") buzz.tap(); else if (feel === "press") buzz.press(); else if (feel === "warn") buzz.warn(); onPress(); }}
       style={({ pressed }) => [s.btn, kind === "primary" ? s.primary : kind === "danger" ? s.danger : s.quiet,
         (pressed || disabled) && { opacity: 0.6 }]}>
       <Text style={[s.btnText, kind === "primary" && { color: C.bg }]}>{title}</Text>

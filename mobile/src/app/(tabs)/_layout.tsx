@@ -1,9 +1,10 @@
+import * as buzz from "../../lib/haptics";
 import { Tabs } from "expo-router/tabs";
 import { C, FONT } from "../../ui/theme";
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{
+    <Tabs screenListeners={{ tabPress: () => buzz.select() }} screenOptions={{
       headerShown: false,
       sceneStyle: { backgroundColor: C.bg },
       tabBarStyle: { backgroundColor: C.bg, borderTopColor: C.line },

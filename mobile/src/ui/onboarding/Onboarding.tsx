@@ -18,6 +18,7 @@
 
    Route: app/onboarding.tsx re-exports this (the lead adds it with its Stack.Screen). */
 import { useState } from "react";
+import * as buzz from "../../lib/haptics";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
@@ -63,7 +64,7 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
           {UNITS.map((u) => (
             <Pressable key={u.v} testID={`ob-units-${u.v}`} accessibilityRole="radio" accessibilityState={{ selected: units === u.v }}
               accessibilityLabel={joinLabel([u.name, u.sub])}
-              onPress={() => { if (units !== u.v) app.replaceState((s) => setUnits(s, u.v)); }}
+              onPress={buzz.withSelect(() => { if (units !== u.v) app.replaceState((s) => setUnits(s, u.v)); })}
               style={({ pressed }) => [s.unit, units === u.v && s.unitOn, pressed && { opacity: 0.7 }]}>
               <Text style={[T.h2, { fontSize: 28 }]}>{u.big}</Text>
               <Text style={[T.body, { fontWeight: "700" }]}>{u.name}</Text>

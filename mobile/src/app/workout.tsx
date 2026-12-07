@@ -153,7 +153,7 @@ function SetRow({ e, ei, s, si, unit, hint, pr, onSet }: { e: Any; ei: number; s
     onChangeText={(v) => onSet({ rpe: v.replace(",", ".") })} />;
   const tick = (
     <Pressable testID={`d-${ei}-${si}`} accessibilityRole="checkbox" accessibilityState={{ checked: s.done }} accessibilityLabel={`${e.name} set ${n} done`}
-      hitSlop={8} onPress={() => { if (!s.done) buzz.light(); onSet({ done: !s.done }); }}
+      hitSlop={8} onPress={() => { if (!s.done) buzz.success(); else buzz.tap(); onSet({ done: !s.done }); }}
       style={{ width: SET_TICK, height: SET_TICK, borderRadius: 22, alignItems: "center", justifyContent: "center",
         backgroundColor: s.done ? C.ok : C.card2, borderWidth: 1, borderColor: s.done ? C.ok : C.line }}>
       <Text style={{ color: C.text, fontSize: 18 }}>{s.done ? "✓" : ""}</Text>
@@ -341,7 +341,7 @@ export default function Workout() {
         <View style={{ paddingHorizontal: 16 }}>
           <Button testID="finish" title="Finish workout" onPress={async () => {
             const id = await app.finish();
-            buzz.success();
+            buzz.finish();
             /* the grade card, in place of the workout */
             if (id) router.replace({ pathname: "/finished", params: { id } }); else router.back();
           }} />

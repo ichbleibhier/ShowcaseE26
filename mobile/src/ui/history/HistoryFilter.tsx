@@ -3,6 +3,7 @@
      <FlatList data={f.shown} ListHeaderComponent={<>…<HistoryFilter {...f.props} /></>} />
    The web hides the search box until there are 10 sessions (viewHistoryBody); the same rule here. */
 import { useMemo, useState } from "react";
+import * as buzz from "../../lib/haptics";
 import { Pressable, Text, TextInput, View } from "react-native";
 import type { Session, State } from "@element26/core";
 import { C, FONT, T } from "../theme";
@@ -41,7 +42,7 @@ export function HistoryFilter({ query, workout, onQuery, onWorkout, total, shown
           {[{ id: "", name: "All" }, ...workouts].map((w) => {
             const on = workout === w.id;
             return (
-              <Pressable key={w.id || "all"} testID={`history-chip-${w.id || "all"}`} onPress={() => onWorkout(w.id)}
+              <Pressable key={w.id || "all"} testID={`history-chip-${w.id || "all"}`} onPress={buzz.withSelect(() => onWorkout(w.id))}
                 accessibilityRole="button" accessibilityState={{ selected: on }}
                 accessibilityLabel={w.id ? `Show only ${w.name}` : "Show every workout"}
                 style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: "center",

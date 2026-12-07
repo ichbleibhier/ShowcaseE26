@@ -27,7 +27,7 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
   useEffect(() => {
     if (mode === "off" || !up || fired.current) return;
     fired.current = true;
-    buzz.success();
+    buzz.restUp();
     announce(restUpWords(name), { queue: true });
     onAlerted();
   }, [up, mode, name, onAlerted]);

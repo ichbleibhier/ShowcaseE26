@@ -4,6 +4,7 @@
    next, the left for the one before, ✕ to close), or with Reduce Motion the plain review.
    The figures are the web's own S.lastReview (lib/workout.ts settle); see ui/finish/review.ts. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import * as buzz from "../lib/haptics";
 import { AccessibilityInfo, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -71,7 +72,7 @@ function SlideView({ sl, rec, onPlan, onNote, onFocus, onDone }: { sl: Slide; re
             {PLAN_ANSWERS.map(([k, label]) => {
               const on = rec?.plan === k;
               return (
-                <Pressable key={k} testID={`wr-plan-${k}`} onPress={() => onPlan(k)} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
+                <Pressable key={k} testID={`wr-plan-${k}`} onPress={buzz.withSelect(() => onPlan(k))} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
                   style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 999, borderWidth: 1,
                     borderColor: on ? C.text : C.line, backgroundColor: on ? C.card2 : "transparent" }}>
                   <Text style={T.body}>{label}</Text>

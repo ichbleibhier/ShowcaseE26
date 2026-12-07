@@ -2,6 +2,7 @@
    one) and sdTog (a switch with its explanation), as phone controls. Each choice is a 44 pt target
    read by VoiceOver as "name, selected". */
 import type { ReactNode } from "react";
+import * as buzz from "../../lib/haptics";
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { C, FONT, T } from "../theme";
 
@@ -16,7 +17,7 @@ export function Seg({ label, opts, value, onPick, testID }: { label: string; opt
           const on = o.v === value;
           return (
             <Pressable key={o.v} testID={(testID || "seg") + "-" + o.v} accessibilityRole="radio" accessibilityState={{ selected: on }}
-              accessibilityLabel={o.t} onPress={() => { if (!on) onPick(o.v); }}
+              accessibilityLabel={o.t} onPress={buzz.withSelect(() => { if (!on) onPick(o.v); })}
               style={[s.opt, on && { backgroundColor: C.text }]}>
               <Text style={[s.optText, on && { color: C.bg }]}>{o.t}</Text>
             </Pressable>
@@ -35,7 +36,7 @@ export function Tog({ title, say, on, onChange, testID }: { title: string; say?:
         <Text style={T.body}>{title}</Text>
         {say ? <Text style={T.small}>{say}</Text> : null}
       </View>
-      <Switch testID={testID} value={on} onValueChange={onChange} accessibilityLabel={title} accessibilityHint={say}
+      <Switch testID={testID} value={on} onValueChange={buzz.withSelect(onChange)} accessibilityLabel={title} accessibilityHint={say}
         trackColor={{ true: C.text, false: C.card2 }} />
     </View>
   );
@@ -55,7 +56,7 @@ export function Item({ title, children, say }: { title: string; children?: React
 export function Chip({ title, on, onPress, label, testID, disabled }: { title: string; on?: boolean; onPress: () => void; label?: string; testID?: string; disabled?: boolean }) {
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label || title} accessibilityState={{ selected: !!on, disabled: !!disabled }}
-      disabled={disabled} onPress={onPress} style={[s.chip, on && { backgroundColor: C.text }, disabled && { opacity: 0.5 }]}>
+      disabled={disabled} onPress={buzz.withSelect(onPress)} style={[s.chip, on && { backgroundColor: C.text }, disabled && { opacity: 0.5 }]}>
       <Text style={[s.optText, on && { color: C.bg }]}>{title}</Text>
     </Pressable>
   );
