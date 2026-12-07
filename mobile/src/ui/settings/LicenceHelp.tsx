@@ -1,0 +1,59 @@
+/* SETTINGS > LICENSING and HELP (lane H): the web's settingsLicensingHTML and settingsHelpHTML,
+   as text. The MIT notice travels with the work, in full, offline. Contact support is the report
+   card on the Settings page itself. */
+import { useState } from "react";
+import { Linking, Text } from "react-native";
+import Constants from "expo-constants";
+import { Card, Label } from "../kit";
+import { T } from "../theme";
+import { Chip } from "./controls";
+import { MIT_MUSCLEMAP } from "./prefs";
+
+const link = (url: string) => () => { Linking.openURL(url).catch(() => {}); };
+
+export function Licensing() {
+  const [open, setOpen] = useState(false);
+  return (<>
+    <Card>
+      <Label>Licensing</Label>
+      <Text style={T.body}>Open source</Text>
+      <Text style={T.small}>The work Element 26 uses, who made it, and under what terms.</Text>
+    </Card>
+    <Card>
+      <Label>What Element 26 is built on</Label>
+      <Text style={[T.body, { fontWeight: "700" }]}>The anatomy drawings</Text>
+      <Text style={T.small}>MuscleMap by Melih Colpan: the anatomical paths behind the body map, adapted so that each muscle head is its own shape.</Text>
+      <Text accessibilityRole="link" style={[T.small, { textDecorationLine: "underline", marginBottom: 4 }]} onPress={link("https://github.com/melihcolpan/MuscleMap")}>github.com/melihcolpan/MuscleMap</Text>
+      <Text style={T.small}>Used under the MIT licence, which has one obligation and this screen is it: its copyright and permission notice travel with the work, carried rather than linked.</Text>
+      <Text style={[T.body, { fontWeight: "700", marginTop: 10 }]}>Typefaces</Text>
+      <Text style={T.small}>Instrument Sans by Rodrigo Fuenzalida and Jordan Egstad, used under the SIL Open Font License 1.1 and carried with the app.</Text>
+      <Text accessibilityRole="link" style={[T.small, { textDecorationLine: "underline", marginBottom: 4 }]} onPress={link("https://github.com/Instrument/instrument-sans")}>github.com/Instrument/instrument-sans</Text>
+      <Text style={[T.body, { fontWeight: "700", marginTop: 10 }]}>Research papers</Text>
+      <Text style={T.small}>The Research tab lists real papers from PubMed, a service of the US National Library of Medicine, with each publisher's own title, journal, date and link.</Text>
+      <Text style={T.small}>No abstract is republished: the plain-English part of every card is written by Element 26 and checked against the paper, and the paper itself is always one tap away, so you read the original on its publisher's terms rather than ours.</Text>
+      <Text style={[T.body, { fontWeight: "700", marginTop: 10 }]}>Element 26</Text>
+      <Text style={T.small}>Everything else, the training model, the volume targets and their sources, the plan builder, the grades and the app itself, is Element 26's own work.</Text>
+    </Card>
+    <Card>
+      <Label>The MIT licence in full</Label>
+      <Chip testID="mit-toggle" title={open ? "Hide the licence" : "Show the licence"} onPress={() => setOpen(!open)} />
+      {open ? <Text testID="mit-text" selectable style={T.small}>{MIT_MUSCLEMAP}</Text> : null}
+    </Card>
+  </>);
+}
+
+export function Help() {
+  return (<>
+    <Card>
+      <Label>Element 26</Label>
+      <Text style={T.body}>v{String(Constants.expoConfig?.version || "")}</Text>
+      <Text style={T.small}>Ask the Element 26 team for help, or report something that is wrong.</Text>
+    </Card>
+    <Card>
+      <Label>Get help</Label>
+      <Text style={[T.body, { fontWeight: "700" }]}>Contact support</Text>
+      <Text style={T.small}>A question, something broken, or an idea. It goes to the Element 26 team with the version you are on and any errors the app caught. Use "Report a problem" on the Settings page.</Text>
+      <Text style={[T.small, { marginTop: 4, fontWeight: "700" }]}>Never your workouts.</Text>
+    </Card>
+  </>);
+}

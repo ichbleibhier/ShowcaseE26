@@ -14,10 +14,25 @@ import { clearProblems, problems } from "../../lib/diagnostics";
 import { unitsLine } from "../../ui/settings/units";
 import { UnitSwitch } from "../../ui/settings/UnitSwitch";
 import { Button, Card, Label, Row } from "../../ui/kit";
+import { TrainingPrefs } from "../../ui/settings/TrainingPrefs";
+import { RestTimer } from "../../ui/settings/RestTimer";
+import { Gyms } from "../../ui/settings/Gyms";
+import { Help, Licensing } from "../../ui/settings/LicenceHelp";
 import { C, FONT, T } from "../../ui/theme";
 import { announce, useFocusNow } from "../../ui/a11y";
 
 const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just now" : d < 3600e3 ? Math.round(d / 60e3) + " min ago" : d < 864e5 ? Math.round(d / 3600e3) + "h ago" : Math.round(d / 864e5) + " days ago"; };
+
+/* The pages behind Settings, in the web's order and words (index.html setGroups). Shown in this
+   screen with a way back, so no route is added. */
+type Page = "training" | "rest" | "gyms" | "licence" | "help";
+const PAGES: { k: Page; title: string; sub: string }[] = [
+  { k: "training", title: "Training preferences", sub: "Your goal, progression, warm-ups and how sets are rated." },
+  { k: "rest", title: "Rest timer", sub: "How long to rest, the alert when it is up, and the buzz." },
+  { k: "gyms", title: "Gyms and equipment", sub: "Where you train, and the bar, plates and machines there." },
+  { k: "licence", title: "Licensing", sub: "What Element 26 is built on, and under what terms." },
+  { k: "help", title: "Help", sub: "Contact support and the version." },
+];
 
 export default function Settings() {
   const app = useApp();
@@ -25,6 +40,7 @@ export default function Settings() {
   const [showKey, setShowKey] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState<Page | null>(null);
   const m = app.meta;
   const { ref: msgRef, focus: focusMsg } = useFocusNow();
   /* a result is said once, when it appears: "Synced." / a failure (focused) / a deletion error */
@@ -68,6 +84,22 @@ export default function Settings() {
              : "Everything on this phone is erased. It is not backed up anywhere.",
     [{ text: "Cancel", style: "cancel" }, { text: app.cred ? "Sign out" : "Erase", style: "destructive", onPress: () => app.signOut() }]);
 
+  const open = page ? PAGES.find((x) => x.k === page)! : null;
+  if (open) return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }} testID={"page-" + open.k}>
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+        <Pressable testID="page-back" accessibilityRole="button" accessibilityLabel="Back to Settings" onPress={() => { setPage(null); announce("Settings", { queue: true }); }}
+          style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
+          <Text style={{ fontFamily: FONT, fontSize: 17, fontWeight: "600", color: C.text }}>‹ Settings</Text>
+        </Pressable>
+        <Text accessibilityRole="header" style={[T.h2, { marginTop: 4 }]}>{open.title}</Text>
+        <Text style={T.small}>{open.sub}</Text>
+      </View>
+      {open.k === "training" ? <TrainingPrefs /> : open.k === "rest" ? <RestTimer /> : open.k === "gyms" ? <Gyms />
+        : open.k === "licence" ? <Licensing /> : <Help />}
+    </ScrollView>
+  );
+
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={{ paddingTop: insets.top }}><GlassHero scene="settings" text="settings." label="settings" /></View>
@@ -100,6 +132,15 @@ export default function Settings() {
         <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Switching converts everything you have logged." />
         <Text style={[T.small, { marginTop: 6 }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
         <UnitSwitch />
+      </Card>
+      <Card>
+        <Label>More settings</Label>
+        {PAGES.map((x) => (
+          <Pressable key={x.k} testID={"open-" + x.k} accessibilityRole="button" accessibilityLabel={x.title} accessibilityHint={x.sub} onPress={() => setPage(x.k)}
+            style={{ minHeight: 56, justifyContent: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule }}>
+            <Text style={T.body}>{x.title} ›</Text>
+            <Text style={T.small}>{x.sub}</Text>
+          </Pressable>))}
       </Card>
       <ReportProblem onSend={report} />
       <Card>
