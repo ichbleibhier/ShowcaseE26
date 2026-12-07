@@ -9611,6 +9611,19 @@ body:has(#app .ed3[data-dg-screen="history"]) #stage > .glass-layer .glass[data-
 /* sentence case where the old design lowered labels (the mockup: "Push B", "Your muscles") */
 #app .ed3 :is(.pg-n,.nb-sec-k,.nb-adv,.nb-know-k,.hw-k,.set-sec,.sd-sec,.pv-lab){text-transform:none}
 #app .ed3 :is(.pg-n,.nb-sec-k,.nb-adv,.nb-know-k)::first-letter{text-transform:uppercase}
+/* Finished, one row of three (lead fix c): sets, lb moved, records as the mockup's triplet;
+   the score (the tile that counts up, gradeup) is a quiet line under it, once */
+.scf.ed3 .sc-tiles{grid-template-columns:repeat(3,minmax(0,auto));justify-content:space-between;border-top:0;
+  border-bottom:1px solid var(--ed-line);margin:26px 0 0;column-gap:12px}
+.scf.ed3 .sc-tile, .scf.ed3 .sc-tile:first-child{border-bottom:0;padding:0 0 18px}
+.scf.ed3 .sc-tile:nth-child(3){text-align:center}
+.scf.ed3 .sc-tile:nth-child(4){text-align:right}
+.scf.ed3 .sc-tile:first-child{grid-column:1 / -1;grid-row:2;display:flex;align-items:baseline;gap:6px;
+  padding:14px 0 16px;border-top:1px solid var(--ed-line)}
+.scf.ed3 .sc-tile:first-child b{font:700 17px var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink2)}
+.scf.ed3 .sc-tile:first-child span{margin:0;font-size:15px}
+.scf.ed3 .sc-tile:first-child::before{content:"Score";font:400 15px var(--ed-body);color:var(--ed-mute);margin-right:4px}
+.scf.ed3 .sc-tile.is-good:first-child b{color:var(--ed-ok)}
 </style>
 <!-- ==================================================================
      FRAMING
