@@ -19,4 +19,13 @@ get vercel-react-native-skills $R/vercel-labs/agent-skills/main/skills/react-nat
 get expo-animation             $R/expo/skills/main/plugins/expo/skills/expo-animation/SKILL.md
 get expo-native-ui             $R/expo/skills/main/plugins/expo/skills/expo-native-ui/SKILL.md
 get mobile-ios-design          $R/wshobson/agents/main/plugins/ui-design/skills/mobile-ios-design/SKILL.md
+
+# ui-ux-pro-max (nextlevelbuilder): SKILL.md plus its local search scripts and data (no network
+# calls in the scripts). Run: python3 -I .design-skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system
+U=$R/nextlevelbuilder/ui-ux-pro-max-skill/main/.claude/skills/ui-ux-pro-max
+for f in SKILL.md data/app-interface.csv data/charts.csv data/colors.csv data/google-fonts.csv data/icons.csv data/landing.csv data/motion.csv data/products.csv data/react-performance.csv data/stacks/angular.csv data/stacks/astro.csv data/stacks/avalonia.csv data/stacks/flutter.csv data/stacks/html-tailwind.csv data/stacks/javafx.csv data/stacks/jetpack-compose.csv data/stacks/laravel.csv data/stacks/nextjs.csv data/stacks/nuxt-ui.csv data/stacks/nuxtjs.csv data/stacks/pyside6-qss.csv data/stacks/react-native.csv data/stacks/react.csv data/stacks/shadcn.csv data/stacks/svelte.csv data/stacks/swiftui.csv data/stacks/threejs.csv data/stacks/uno.csv data/stacks/uwp.csv data/stacks/vue.csv data/stacks/winui.csv data/stacks/wpf.csv data/styles.csv data/typography.csv data/ui-reasoning.csv data/ux-guidelines.csv references/pro-rules.md references/quick-reference.md scripts/core.py scripts/design_system.py scripts/reasoning_contract.py scripts/search.py; do
+  mkdir -p "$OUT/ui-ux-pro-max/$(dirname "$f")"
+  curl -fsS "$U/$f" -o "$OUT/ui-ux-pro-max/$f" || echo "MISS ui-ux-pro-max/$f"
+done
+echo "ok   ui-ux-pro-max ($(find "$OUT/ui-ux-pro-max" -type f | wc -l) files)"
 ls "$OUT"

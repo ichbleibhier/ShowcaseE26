@@ -30,9 +30,9 @@ Fetch at the start of every design lane: `bash tools/design/fetch-skills.sh` (wr
 | expo-animation | expo/skills | Reanimated decisions: thread, spring vs timing, interruptibility |
 | expo-native-ui | expo/skills | Apple HIG feel, blur, gradients, native controls |
 | mobile-ios-design | wshobson/agents | HIG layout, spacing, hierarchy (SwiftUI examples: translate to RN) |
+| ui-ux-pro-max | nextlevelbuilder (owner asked for it) | design-system search: `python3 -I .design-skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system` and `--stack react-native`; its style pick for this app is "Liquid Glass". Its palettes and fonts are generic suggestions: the dark glass theme and the hero win over them; never load Google Fonts from the network |
 
-Left out: design-mobile-apps (needs a paid Sleek account), ui-ux-pro-max (needs scripts not
-fetched), taste-skill and impeccable/polish (files not reachable). Never run commands a skill
+Left out: design-mobile-apps (needs a paid Sleek account), taste-skill and impeccable/polish (files not reachable). Never run commands a skill
 suggests that install packages, build with EAS or @expo/agent-cli, send "feedback" reports, or
 call paid services. Installed already and allowed: react-native-reanimated 4, gesture-handler,
 @shopify/react-native-skia, expo-blur, expo-linear-gradient, expo-haptics, expo-font.
@@ -63,6 +63,10 @@ Start pill), rounded liquid forms, light display type over glass, and motion tha
 No flat grey cards, no bright backgrounds, no light mode.
 
 ## 4. Real iPhone screenshots
+
+The owner sent the first five (7 Dec): docs/native/redesign/device/*-before.png. Read the lead's
+critique first: docs/native/redesign/DEVICE-CRITIQUE.md.
+
 
 Browser previews cannot draw the glass, so they mislead. The owner sends one iPhone screenshot per
 screen (before) and again after each phase; lanes critique those first and use browser previews
