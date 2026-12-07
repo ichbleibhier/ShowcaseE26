@@ -16,8 +16,9 @@ export default function TabsLayout() {
     }}>
       <Tabs.Screen name="index" options={{ title: "Today" }} />
       {/* The web's order (index.html nav): Today, History, Body, Plan, Research; Settings last.
-          Owner decision 5, 6 Dec 2026. Body goes between History and Plan when it lands. */}
+          Owner decision 5, 6 Dec 2026. Body sits between History and Plan. */}
       <Tabs.Screen name="history" options={{ title: "History" }} />
+      <Tabs.Screen name="body" options={{ title: "Body" }} />
       <Tabs.Screen name="plan" options={{ title: "Plan" }} />
       <Tabs.Screen name="research" options={{ title: "Research" }} />
       <Tabs.Screen name="settings" options={{ title: "Settings" }} />

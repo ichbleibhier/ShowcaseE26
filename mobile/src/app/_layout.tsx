@@ -10,7 +10,7 @@ import { C } from "../ui/theme";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Gate() {
-  const { mode, reviewDue, clearReviewDue, news } = useApp();
+  const { mode, reviewDue, clearReviewDue, news, onboarding } = useApp();
   const [fonts, fontErr] = useFonts({ InstrumentSans: require("../../assets/fonts/InstrumentSans.ttf") });
   /* The navigator is always mounted (Expo Router needs it); the splash screen covers it
      until the stored data and the font are in. While loading, the welcome route is the
@@ -20,16 +20,20 @@ function Gate() {
   /* A review held for the cycle's last rest day, released on open (AppState): shown as the
      web shows it when it opens. One that comes from a Finish waits for the grade card. */
   useEffect(() => {
-    if (!ready || mode !== "ready" || reviewDue !== "held" || news) return;
+    if (!ready || mode !== "ready" || onboarding || reviewDue !== "held" || news) return;
     clearReviewDue();
     router.push({ pathname: "/cycle-review", params: { held: "1" } });
-  }, [ready, mode, reviewDue, news, clearReviewDue]);
+  }, [ready, mode, onboarding, reviewDue, news, clearReviewDue]);
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
       <Stack.Protected guard={mode !== "ready"}>
         <Stack.Screen name="welcome" />
       </Stack.Protected>
-      <Stack.Protected guard={mode === "ready"}>
+      {/* a brand-new user (no profile, nothing logged) goes through the first run (lane G) */}
+      <Stack.Protected guard={mode === "ready" && onboarding}>
+        <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={mode === "ready" && !onboarding}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
         <Stack.Screen name="finished" options={{ presentation: "fullScreenModal" }} />

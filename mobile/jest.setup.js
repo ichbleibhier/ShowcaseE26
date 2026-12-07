@@ -51,3 +51,21 @@ jest.mock('./src/ui/glass/GlassCanvas', () => {
     GlassCanvas: (p) => React.createElement(View, { testID: 'glass-' + p.scene, accessible: true, accessibilityRole: 'header', accessibilityLabel: p.label },
       React.createElement(Text, { testID: 'glass-figure-' + p.scene }, p.figure.text)) };
 });
+
+/* A FIXED DEFAULT CLOCK (lead, 7 Dec 2026). Screens read the device clock (Today's morning
+   sheet before noon, rest days by weekday, the night window), so the same tests passed on a
+   Sunday afternoon and failed after midnight. Every test now starts at Sun 6 Dec 2026, 16:00
+   UTC and the clock runs on in real time from there; timers stay real. A test that needs
+   another moment still sets it (jest.useFakeTimers/setSystemTime or a now prop). */
+{
+  const RealDate = Date;
+  const BASE = RealDate.UTC(2026, 11, 6, 16, 0, 0);
+  const t0 = RealDate.now();
+  const fakeNow = () => BASE + (RealDate.now() - t0);
+  class PinnedDate extends RealDate {
+    constructor(...a) { if (a.length === 0) super(fakeNow()); else super(...a); }
+    static now() { return fakeNow(); }
+  }
+  PinnedDate.UTC = RealDate.UTC; PinnedDate.parse = RealDate.parse;
+  global.Date = PinnedDate;
+}

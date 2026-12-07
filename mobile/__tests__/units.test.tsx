@@ -135,7 +135,7 @@ test("Settings: if the backup cannot be saved, nothing is switched", async () =>
 });
 
 test("Settings: with nothing logged it switches straight away, without asking or a backup", async () => {
-  await openSettings({ sessions: [], program: {}, prefs: { units: "lb" } });
+  await openSettings({ setup: { name: "Me" }, sessions: [], program: {}, prefs: { units: "lb" } });
   await act(async () => { await fireEvent.press(screen.getByTestId("units-kg")); });
   await waitFor(() => expect(screen.getByTestId("units-msg").props.children).toBe("Loads shown in kilos"));
   expect(alerts.length).toBe(0);
