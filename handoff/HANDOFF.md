@@ -60,6 +60,11 @@ STATE RIGHT NOW
   on claude/native-look1: Today, Settings, then Workout, Finished, Cycle review.
 * 05:55 UTC: native-mobile FAST-FORWARDED to 03a73f4 (376 specs, jest 358, tsc clean). V1 + V2 merged
   and archived; hero lock test added (105ce15). Gate running on 105ce15 (suite12.log).
+* 06:20 UTC: native-mobile FAST-FORWARDED to 105ce15 (376 specs, jest 370, tsc). RA (Phase A design
+  system) MERGED 6cbaf22 (kit/tokens/theme/anim/inset, glass tab bar overlay + useTabInset, dev
+  StyleGuide not yet mounted: see handoff/lanes/RA.md; motion untestable in Jest, phone check needed).
+  PHASE B RUNNING: RB1, RB2, RB3 (see PARALLEL). Gate running on 6cbaf22 (suite13.log). After B:
+  Phase C smoothness lane, then D (screenshot lock, review entries), then E (web).
 * W1 MERGED (8f5ddcc): web first-run "Use this plan" now lands on Today; firstrunadopt in REQUIRED;
   onboardparity leaves out streak/introSeen (written by Today's first render). Gate next on 8f5ddcc.
 * REDESIGN PHASE A RUNNING: RA `session_014aeDUuHm8yVjvhZWsoGUqk` (Sonnet, claude/redesign-a). Owner's

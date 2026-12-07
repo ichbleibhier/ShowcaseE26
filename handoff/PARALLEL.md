@@ -194,3 +194,10 @@ strings written with "—" (and other escaped dashes/quotes) were never checked 
 |---|---|---|---|
 | RA `session_014aeDUuHm8yVjvhZWsoGUqk` dark glass design system: DIRECTION.md, tokens, theme, kit rebuild (+ V2's look2/parts moved in), tab bar glass + shared bottom inset, dev StyleGuide, before-SCORES | Sonnet | `claude/redesign-a` | mobile/src/ui/tokens.ts, theme.ts, kit.tsx, look2/parts.tsx, NavIcons.tsx, (tabs)/_layout.tsx, new ui/dev/*, docs/native/redesign/*, ds* tests. NOT the hero (herolock) |
 | W1 web first-run adopt bug: MERGED 8f5ddcc, archived | Opus | `claude/web-firstrun-adopt` | done |
+
+### Redesign Phase B (started 7 Dec ~06:20 UTC). RA merged (6cbaf22): kit, tokens, theme, anim, inset, tab bar are FROZEN for B lanes
+| Lane | Who | Branch | Owns |
+|---|---|---|---|
+| RB1 `session_014aeDUwqk3JqBuHL4pArovz` Today (not the hero), Workout, Finished, Cycle review, Records | Sonnet | `claude/redesign-b1` | (tabs)/index.tsx minus hero, ui/today, workout.tsx, ui/workout, finished.tsx, cycle-review.tsx, ui/finish, records.tsx, ui/records, rb1 tests |
+| RB2 `session_014aeDUyPRKVnVZSWi31cnkS` History, Session, Body, Plan | Sonnet | `claude/redesign-b2` | (tabs)/history.tsx, ui/history, session.tsx, (tabs)/body.tsx, ui/body, (tabs)/plan.tsx, ui/plan, ui/look2/parts.tsx, new ui/scales.ts, rb2 tests |
+| RB3 `session_014aeDUx6KtUTRRdWgQwXWHk` Research, Settings, Onboarding (styles), Welcome | Sonnet | `claude/redesign-b3` | (tabs)/research.tsx, ui/research, settings.tsx, ui/settings, onboarding.tsx, ui/onboarding (styles), welcome.tsx, rb3 tests |
