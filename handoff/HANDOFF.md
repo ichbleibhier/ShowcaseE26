@@ -37,7 +37,7 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
   version = 92c2de69-1fa3-4634-9c0a-d35aae484c69 (`npx wrangler rollback 92c2de69-... --name
   element26-research`). The backfill route `/research/restyle?token=ADMIN_TOKEN` needs the owner's
   admin token (a query param; agents never see it): steps in docs/native/RESEARCH-COPY.md.
-* RUNNING: CE web escaped strings (Opus, `claude/web-copy-escapes`, R23), L13b previews (Sonnet,
+* RUNNING: L8 design pass `session_014aeDUwxmU6GdW5s8vVKTK9` (Sonnet, `claude/native-design`); CE web escaped strings (Opus, `claude/web-copy-escapes`, R23), L13b previews (Sonnet,
   `claude/native-previews3`, R21).
 
 ## >>> LEAD STATUS (7 Dec 2026, ~00:50 UTC, lead `session_014aeDUxBkp3gsryYU5nhi82`) — READ FIRST <<<

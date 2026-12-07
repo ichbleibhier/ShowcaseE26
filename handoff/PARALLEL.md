@@ -176,3 +176,8 @@ strings written with "—" (and other escaped dashes/quotes) were never checked 
 | Lane | Who | Branch | Owns these files (nothing else) |
 |---|---|---|---|
 | CE web copy, escaped strings: fix the extractor, rewrite every user-facing string it now finds, regenerate the engine and any golden whose words changed | Opus session | `claude/web-copy-escapes` | `index.html` (user-facing words only), `tools/copy/*`, `tests/specs/copystatic.mjs`, `tests/specs/copytells.mjs` (checks may only get stricter), `tools/native/extract-engine.mjs` (regenerate only), `packages/core/src/engine.generated.js` (regenerated), golden fixtures whose words change (with UPDATE_GOLDEN / E26_WRITE_GOLDEN, each listed), `mobile/src/ui/finish/review.ts` (keep the phone's copy of the cycle-review words equal to the web), new `review/copy-escapes.html`, the R23 entry in `review/data/reviews.js` |
+
+### Lane L8 design pass (started 7 Dec ~01:22 UTC)
+| Lane | Who | Branch | Owns |
+|---|---|---|---|
+| L8 `session_014aeDUwxmU6GdW5s8vVKTK9` phone design pass (looks only, tokens in one place, before/after previews) | Sonnet session | `claude/native-design` | `mobile/src/ui/**` and `mobile/src/app/**` styling only, new `mobile/src/ui/tokens.ts`, new `mobile/__tests__/design*.test.tsx`, new `docs/native/DESIGN-PASS.md` + `docs/native/design/`. NOT index.html, packages, state, lib, review/, tests/ |
