@@ -33,10 +33,14 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
   - RP1 phone (`session_01DDE6rcRFTU93K6KqEwaUDm`): Gym mode as the only workout layout (#20).
   - RP2 phone History/Session/Body/Plan (`session_01DDE6rdLaCfrf1UyaFzuHKJ`): resumed to finish
     previews/scores/note (code commits up to c7b3792 pushed, not merged yet).
+  - RP2 done, merged 39f7b0d (phone gate green: jest 57 suites 442/442, tsc clean; no testID/label removed).
   - RP3 done (merged). RK, RA2 done (merged).
+  - PI AI plan import on the phone, Opus, `session_01DDE6reAPo3TBFQeWSqRTPF`, `claude/native-import` (owner decision #8 = yes; NO deploy: a Worker origin change, if needed, waits for the owner's yes).
+  - PB manual plan builder on the phone, Sonnet, `session_01DDE6re5b5juWz1j2udmBkE`, `claude/native-builder` (decision #8). The lead wires both into plan.tsx after they land.
 * Honest phone numbers (browser previews, full frame, >24 grey levels): workout 23%, finished 13%,
   records 22%, research 21%, settings 15%, welcome 13%. Mostly black frames, so low shares; the
   structure did change (cards -> hairline rows, display words). Sent to the owner.
+* OWNER QUESTIONS: #8 answered (both import and manual builder). Ask next, one at a time: #6 coach sharing, #7 reminders, #9 profiles, #10 legacy files/CSV, #11 release news; then #3 scope, #1/#2/#4/#15 store.
 * NEXT: Phase D (baselines + review-center entries) once heads are wired; then features from
   FEATURE-GAPS.md (owner decisions #6-#11, one question at a time).
 * Lead merge worktree: `/home/user/wt` on `stage-merge` (push `stage-merge:claude/native-staging`).
