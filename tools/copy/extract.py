@@ -299,6 +299,9 @@ seen = set()
 for pos, q, raw in literals:
     ln = line_of(pos)
     if CATALOG[0] <= pos <= CATALOG[1]: continue
+    # A message for the browser console is for whoever has dev tools open, not the person
+    # using the app (the self-test line "Element 26 self-test \u2014 n movements").
+    if re.search(r"console\.(log|warn|error|info|debug)\(\s*$", src[max(0, pos-40):pos]): continue
     k = key_of(pos)
     inlib = (LIB1[0] <= pos <= LIB1[1]) or (LIB2[0] <= pos <= LIB2[1])
     if inlib and k != "cue": continue
@@ -321,8 +324,11 @@ for pos, q, raw in literals:
                     seen.add(key); rows.append(dict(line=ln, kind="tpl", text=v, fn=fn, sec=sec, key=k))
     else:
         v = unescape(raw)
-        v = " ".join(v.split())
-        if looks_code(v): continue
+        # " \u2014 " on its own joins two runtime values (home.name + " \u2014 " + said):
+        # no words, so looks_code would drop it, but a person reads it as a dash joint.
+        joint = bool(re.fullmatch(r"\s*[\u2014\u2013]\s*", v)) and v.strip() != v
+        v = " ".join(v.split()) if not joint else v
+        if looks_code(v) and not joint: continue
         key = (v, ln)
         if key in seen: continue
         seen.add(key)

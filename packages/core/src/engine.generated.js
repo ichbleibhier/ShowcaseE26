@@ -2362,7 +2362,7 @@ function buildFit(program, dayIds, targets, a){
           first.e.superset = true;
           moved.superset = true;
           moved.supersetEnd = true;
-          notes.push(first.e.name + " and " + moved.name + " are paired to save time \u2014 "
+          notes.push(first.e.name + " and " + moved.name + " are paired to save time: "
             + "they share no muscle, so neither one is worse for it.");
           return true;
         }
@@ -2390,7 +2390,7 @@ function buildFit(program, dayIds, targets, a){
     if(Array.isArray(cand.e.rpes) && cand.e.rpes.length > 1) cand.e.rpes.pop();
     cand.e.tech = (Array.isArray(cand.e.tech) ? cand.e.tech.slice() : []).concat([
       {k: "myoreps", detail: MYO_MINIS + " mini-sets of 3-5, " + MYO_PAUSE + " s between"}]);
-    notes.push(cand.e.name + " runs its last set as myo-reps to save time \u2014 "
+    notes.push(cand.e.name + " runs its last set as myo-reps to save time: "
       + MYO_MINIS + " mini-sets after the hard one, which is worth about the set it replaces.");
     return true;
   };
@@ -3121,7 +3121,7 @@ function planQuality(program, split, opts){
       const tf = soft ? fitFloorFor(g, given, "time") : 0;
       if(soft && v + 0.05 >= tf){
         add(warn, "maintenance", G.name + " gets " + r1(v) + " sets a week against a growth "
-          + "floor of " + r1(L.mev) + " — maintenance volume, to fit the time you have. That "
+          + "floor of " + r1(L.mev) + ": maintenance volume, to fit the time you have. That "
           + "holds the muscle you have and still adds to it slowly, which is most of the "
           + "benefit when the alternative is a session you cannot finish."
           + (isBigMuscle(g) ? "" : " It also takes real indirect work from the compounds in "
@@ -3679,7 +3679,7 @@ function normalizeSessions(list, label){
       rep.moved += move.length;
       rep.sessions++;
       move.forEach(m=> rep.notes.push((label||"session") + " " + (s.id || i)
-        + ": an entry was set aside — " + m.why));
+        + ": an entry was set aside (" + m.why + ")"));
     }
   });
   return rep;
@@ -6075,7 +6075,7 @@ function decideForMuscle(g, cycle){
                     + " that was still working"
                   : "over the limit at " + r1(V) + " sets, so back to " + r1(backTo)
                     + ", a fifth less, with no earlier working volume to aim at"),
-            say:"Overreached — " + why + " at about " + r1(V) + " sets a week"};
+            say:"Overreached: " + why + " at about " + r1(V) + " sets a week"};
   }
   if(trendPct != null && trendPct >= UP && soreOk && !jointBad){
     /* THE STEP GROWS WITH THE RUN OF RESPONDING CYCLES. `climb` is passed in rather than
@@ -6260,7 +6260,7 @@ function volClimbDecide(g, cycle){
                 logSay: "adding sets stopped helping at " + r1(V) + " sets, so back to "
                         + r1(Math.max(VOL_BANDS.floor, est))
                         + ", which was still improving",
-                say:"Past its best — " + r1(V) + " sets a week is not beating "
+                say:"Past its best: " + r1(V) + " sets a week is not beating "
                     + r1(est) + " any more"},
             next};
   }
@@ -6587,7 +6587,7 @@ function specRunCycle(endMs){
           + "still on " + SPEC_SETTING_LABEL[set] + ". Progression is frozen until that changes."});
       } else {
         b.pendingSetting = down;
-        notes.push({k:"suggest", say:"Worth dropping to " + SPEC_SETTING_LABEL[down.to] + " — "
+        notes.push({k:"suggest", say:"Worth dropping to " + SPEC_SETTING_LABEL[down.to] + ": "
           + gf.why.join(", ") + ".", to: down.to});
       }
       b.log.push({at: stamp, k:"fatigue", why: gf.why.join(", ")});
@@ -6595,7 +6595,7 @@ function specRunCycle(endMs){
     }
     /* Freeze everything for a cycle and say why. Twice running ends the block. */
     b.freeze++;
-    notes.push({k:"global", say:"Progression frozen this cycle — " + gf.why.join(", ") + "."});
+    notes.push({k:"global", say:"Progression frozen this cycle: " + gf.why.join(", ") + "."});
     if(b.freeze >= 2){
       specEnd("whole-body fatigue did not settle after a frozen cycle");
       return {done:true, ended:true, notes};
@@ -6636,7 +6636,7 @@ function specRunCycle(endMs){
                      to: st.target, why: d.why});
     const line = gName(m) + " " + specChangeWord(cur.V, st.target) + ": " + d.why
       + (res.capped ? " (held at " + r1(st.target) + " by " + res.capped + ")" : "")
-      + (res.needSession ? " — needs another session for it" : "");
+      + (res.needSession ? ". It needs another session for it" : "");
     notes.push({k: d.k, m, say: line, need: !!res.needSession});
     b.log.push({at: stamp, m, k: d.k, V: cur.V, to: st.target, why: d.why});
   });
@@ -6665,7 +6665,7 @@ function specRunCycle(endMs){
   if(up){
     b.pendingSetting = up;
     notes.push({k:"suggest", say:"Room to move up to " + SPEC_SETTING_LABEL[up.to]
-      + " — " + up.why + ".", to: up.to});
+      + ": " + up.why + ".", to: up.to});
   }
   if(b.cyclesDone >= b.cyclesPlanned){
     specEnd("the block ran its length");
@@ -7367,7 +7367,7 @@ function volState(m, sets, L, ctx){
     const pb = band(ctx.projected);
     return {k:"proj", proj:true, band:pb.k, label:"on track",
             txt:"on track for about "+r1(ctx.projected)+" sets a week, which is "+pb.label+
-                (ctx.pending > 0 ? " \u2014 "+r1(ctx.pending)+" still prescribed this cycle" : ""),
+                (ctx.pending > 0 ? ", with "+r1(ctx.pending)+" still prescribed this cycle" : ""),
             now:sets, projected:ctx.projected};
   }
   const b = band(sets);
@@ -7375,7 +7375,7 @@ function volState(m, sets, L, ctx){
      growth for more sets at all — whatever your own ceiling says. Worth one sentence
      wherever the number is that high, and worth saying only there. */
   const flat = sets >= WEEKLY_SETS_FLAT
-    ? " — past about " + WEEKLY_SETS_FLAT + " weekly sets the research stops finding more growth for more sets"
+    ? ". Past about " + WEEKLY_SETS_FLAT + " weekly sets the research stops finding more growth for more sets"
     : "";
   if(b.k === "under")   return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, under the "+fmtLandmark(L.mev)+" it takes to grow. Enough to hold the muscle, not to add to it"};
   if(b.k === "optimal") return {k:b.k, label:b.label, txt:r1(sets)+" sets a week, inside your productive "+fmtLandmark(L.mev)+" to "+fmtLandmark(L.mav)+" window"};
@@ -7854,7 +7854,7 @@ function weakPoints(A){
       push(Math.min(62, Math.round(30 + over*60)), keys[0], "balance",
         title,
         rm.sideFull
-          ? "Add "+gName(rm.lag).toLowerCase()+" work that misses "+joinList(rm.tight.map(x=>gName(x).toLowerCase()))+" — those are full, "+gName(rm.lag).toLowerCase()+" is not."
+          ? "Add "+gName(rm.lag).toLowerCase()+" work that misses "+joinList(rm.tight.map(x=>gName(x).toLowerCase()))+". Those are full, "+gName(rm.lag).toLowerCase()+" is not."
           : act,
         detail,
         /* OVER A FULL CYCLE, AND IT HAS TO SAY SO. These two numbers come from
@@ -8339,7 +8339,7 @@ function deloadNote(){
               : "Full sets and normal targets from here.",
       body:`<div class="nt-p">Everything the week was holding is live again: load increases
         the grades had earned, volume changes you parked, and the normal set counts. Nothing was
-        made up for the sets you did not do — that is what the week was for.</div>`};
+        made up for the sets you did not do. That is what the week was for.</div>`};
   }
   const due = deloadDue();
   if(!due) return null;
@@ -8896,7 +8896,7 @@ const REST_ADVICE = {
   caution: "It's a rest day, which is exactly what your body is asking for. Nothing to train "
          + "today, and taking it now is what stops this turning into a niggle.",
   ok:      "It's a rest day, so there's nothing to train. The tiredness you're carrying is "
-         + "what today is for — it drains off on its own from here.",
+         + "what today is for. It drains off on its own from here.",
   good:    "It's a rest day, so there's nothing to train. You'll go into the next session "
          + "recovered, which is the whole point of taking it."
 };
@@ -8904,7 +8904,7 @@ const DONE_ADVICE = {
   caution: "You've already trained today, so there's nothing to change now. Keep the rest "
          + "of the day easy, and if this is still here next time round, that's the session to take light.",
   ok:      "You've already trained today, so that's the session done. Nothing more is needed "
-         + "from you now \u2014 food and sleep are what turn it into progress.",
+         + "from you now. Food and sleep are what turn it into progress.",
   good:    "You've already trained today, and you went into it recovered. The rest of today "
          + "is for eating and sleeping on top of it."
 };
@@ -8923,7 +8923,7 @@ function bodyStatus(A){
               : t.fat >= 65 ? "you're carrying a lot of tiredness right now"
               : "you've stepped your training up quickly and it's starting to show";
     return {level:"caution", dot:C_BAD, title:"Ease off",
-      line: "Your body is asking for a lighter day \u2014 " + why + ".",
+      line: "Your body is asking for a lighter day: " + why + ".",
       advice: "Train light today, or take it off. Backing off for one session costs nothing; training through this is how niggles start."};
   }
   if(t.fat >= 40 || t.rec < 65 || hardFindings > 0 || rampedFast){
@@ -9009,7 +9009,7 @@ function bodyRecoveryTiles(A){
     color: load==null ? C_FLAT : (load>1.5||load<0.8) ? C_WARN : C_OK,
     note: load==null ? "A few more weeks of training and this starts tracking your pace."
         : load>1.5 ? "You've been training a lot more than usual."
-        : load<0.8 ? "Lighter than your usual \u2014 fine for an easy spell."
+        : load<0.8 ? "Lighter than your usual. Fine for an easy spell."
         : "Your recent training is manageable.",
     sub: t.setsWk+" sets "+A.win.short, term:"acwr"});
   const sleep = recentSleep();
@@ -9067,7 +9067,7 @@ const HURT_AREAS = [
 const HURT_AREA_BY = HURT_AREAS.reduce((o,a)=>{ o[a.k]=a; return o; }, {});
 const HURT_LEVELS = [
   {k:"niggle", t:"Noticed it",   d:"Finished the set. It is there but it is not stopping me.", sev:1},
-  {k:"sore",   t:"Held me back", d:"I changed what I did — lighter, fewer, or a different angle.", sev:2},
+  {k:"sore",   t:"Held me back", d:"I changed what I did: lighter, fewer, or a different angle.", sev:2},
   {k:"sharp",  t:"Sharp",        d:"It stopped me. Or it is the kind of pain you do not train through.", sev:3}
 ];
 const HURT_LEVEL_BY = HURT_LEVELS.reduce((o,l)=>{ o[l.k]=l; return o; }, {});
@@ -9755,7 +9755,7 @@ function recomputeCycle(announce){
     const owed = wrappedRestOwed();
     if(owed){
       S.reviewPending = true;                 // the review is written, just not shown yet
-      if(announce) toast("Last session of the cycle done \u2014 rest day next");
+      if(announce) toast("Last session of the cycle done. Rest day next");
     } else if(announce){
       toast("Cycle complete, starting a fresh one");
     }
@@ -10241,7 +10241,7 @@ function convertPairsPlan(en, mode, startSide){
       rows.push({pair: out.length, from: [i + 1], L: fmtPreviewSide(v), R: fmtPreviewSide(v), both: true});
     });
     if(sets.length) notes.push("Both sides of every pair carry the same numbers, so these "
-      + "sessions are left out of the left-against-right comparison \u2014 copied sides are "
+      + "sessions are left out of the left-against-right comparison. Copied sides are "
       + "not a measurement of balance.");
   } else {
     sets.forEach((st, i)=>{
@@ -10266,7 +10266,7 @@ function convertPairsPlan(en, mode, startSide){
     });
     if(sets.length % 2 === 1){
       notes.push("The last set becomes a " + (first === "L" ? "left" : "right")
-        + "-only half set, which is a real thing the app already understands \u2014 one more "
+        + "-only half set, which is a real thing the app already understands: one more "
         + "set on the side that had more in it.");
     }
   }
@@ -10522,15 +10522,15 @@ function downContext(sess, entry, idx, prior){
   // 5, you wrote something down about this movement at the time
   const nc = noteContextFor(entry.name);
   if(nc && nc.kind.weight === "hold"){
-    excuses.push("you noted it at the time \u2014 " + nc.kind.grade);
+    excuses.push("you noted it at the time: " + nc.kind.grade);
   } else if(nc && nc.kind.weight === "watch"){
     context.push("you noted that " + nc.kind.grade);
   }
 
   // 6, you had been away: detraining is not regression, and is not graded as it
   const lay = layoffBefore(sess);
-  if(lay) excuses.push("you came back from a break \u2014 " + layoffPhrase(lay) +
-    ", and strength dips over time off without anything having gone wrong");
+  if(lay) excuses.push("you came back from a break (" + layoffPhrase(lay) +
+    "), and strength dips over time off without anything having gone wrong");
 
   // 7, you said at the time that the set did what it was supposed to
   const codes = [...new Set((entry.sets||[]).map(st=>st.why && st.why.code).filter(Boolean))];
@@ -10650,8 +10650,8 @@ function scoreWorkout(sess){
     const skipped = plan.length - entries.length;
     if(skipped > 0) why.push(skipped+" exercise"+(skipped>1?"s":"")+" from the plan didn't get logged.");
     if(ratio >= 1) why.push("Everything on the card got done.");
-    if(inDeload) why.push("Judged against the deload card — about half the sets, capped at RPE "
-      + DELOAD_RPE_CAP + " — rather than your full programme.");
+    if(inDeload) why.push("Judged against the deload card (about half the sets, capped at RPE "
+      + DELOAD_RPE_CAP + ") rather than your full programme.");
     add("completion","Completion",14,earned,why,
       ratio < 1 ? "Unfinished sets are the cheapest points on this card. If time is the constraint, superset the accessories rather than dropping them."
                 : null);
@@ -10736,14 +10736,14 @@ function scoreWorkout(sess){
       why.push(band.up >= 0.01
         ? "At your training age the bar for \u201cwent up\u201d is about 1%: loads still move session to session, so matching your best is standing still."
         : band.up <= 0
-        ? "At your training age matching your recent best counts as going up, and anything within 3% of it counts as holding \u2014 advanced lifts move in fractions of a percent."
+        ? "At your training age matching your recent best counts as going up, and anything within 3% of it counts as holding. Advanced lifts move in fractions of a percent."
         : "Anything within about 1.5% of your recent best counts as holding.");
     }
     /* Named explicitly rather than left inside the per-lift excuses, because it applies
        to the whole session and it is the thing somebody most wants to hear on the day
        they come back. */
     const layoff = layoffBefore(sess);
-    if(layoff) why.push("You'd been away \u2014 " + layoffPhrase(layoff) +
+    if(layoff) why.push("You'd been away: " + layoffPhrase(layoff) +
       ". Lifts that came in under where you left them are scored as holding, not as going backwards.");
     if(prs.length) why.push("Personal record"+(prs.length>1?"s":"")+" today: "+
       [...new Set(prs.map(p=>p.name))].join(", ")+".");
@@ -10770,7 +10770,7 @@ function scoreWorkout(sess){
         ? "The lifts that came in lower all had a reason on record, so nothing here is treated as regression. Next time round, run "+
           excused[0].name+" under the same conditions as before and you get a comparison worth reading."
         : up.length === 0 && down.length > 0
-        ? "Nothing moved up and some lifts went backwards. That is usually accumulated fatigue rather than effort, and a lighter week often unlocks the next jump."
+        ? "Nothing moved up and some lifts went backwards. That is usually accumulated fatigue rather than effort, and a lighter week often makes room for the next jump."
         : up.length === 0
           ? "Holding is not failing, but pick one lift next session and add either " + stepInUnits(2.5) + "-" + stepInUnits(5) + " " + unitWord() + " or a single rep. Overload only needs one variable to move."
           : down.length > up.length
@@ -10823,7 +10823,7 @@ function scoreWorkout(sess){
         govOut.length ? null
           : "RPE is the most informative number you can log: weight and reps say what you lifted, RPE says whether it was hard enough to grow anything.",
         {na:true, unlock: govOut.length
-          ? "Nothing to do — this section comes back when a set is yours to push."
+          ? "Nothing to do. This section comes back when a set is yours to push."
           : "Score even the last set of each exercise and this starts counting."});
       return;
     }
@@ -10885,7 +10885,7 @@ function scoreWorkout(sess){
 
     add("intensity","Effective intensity",16,earned,why,
       over > targeted.length*0.35
-        ? "You are consistently training past the prescribed RPE. The ramp exists so the last set is the hard one — going all-out on every set buys fatigue, not growth."
+        ? "You are consistently training past the prescribed RPE. The ramp exists so the last set is the hard one. Going all-out on every set buys fatigue, not growth."
       : under > targeted.length*0.4
         ? "Most sets are stopping short of their target. The early ramp sets are meant to be easy, but the last set of each exercise should be genuinely close to failure."
       : null,
@@ -11022,10 +11022,10 @@ function scoreWorkout(sess){
     add("fatigue","Fatigue management",10,earned,why,
       costly
         ? "On " + costly.name + " the last set came in under the " + costly.range[0]
-          + " reps it asks for. More rest is the usual fix — it buys the reps back at the "
+          + " reps it asks for. More rest is the usual fix: it buys the reps back at the "
           + "same load; taking the weight down does it the other way round."
       : steep.length
-        ? "Every set still landed inside its rep range, so there is nothing to fix here — "
+        ? "Every set still landed inside its rep range, so there is nothing to fix here: "
           + "a first set taken close to failure is supposed to be followed by smaller ones."
       : null,
       {ex: costly ? costly.name : (steep.length ? steep[0].name : null)});
@@ -11074,7 +11074,7 @@ function scoreWorkout(sess){
           + over + " over."
         : mins < budget * 0.75
           ? "Well inside the " + budget + " minutes your plan is built for. Nothing is deducted "
-            + "for finishing early — if sets were missed, that is counted in Completion."
+            + "for finishing early. If sets were missed, that is counted in Completion."
           : "Inside the " + budget + " minutes your plan is built for.");
     } else {
       why.push(mins < 40 ? "Short session, so there's room for more volume before quality suffers."
@@ -11084,8 +11084,8 @@ function scoreWorkout(sess){
     add("efficiency","Session efficiency",8,earned,why,
       density < 12 ? "Around "+r1(density)+" sets an hour means a lot of standing around. Supersetting unrelated accessories is free time."
       : (budget && mins > budget * 1.3) ? "This is running well past the " + budget
-        + " minutes the plan was built around. Either the budget has changed — rebuild the "
-        + "plan and say so — or the rests are longer than the card asks for."
+        + " minutes the plan was built around. Either the budget has changed (rebuild the "
+        + "plan and say so) or the rests are longer than the card asks for."
       : mins > 95 ? "Split this into two shorter sessions if you can: two 50-minute workouts beat one 100-minute one."
       : null);
   })();
@@ -11123,8 +11123,8 @@ function scoreWorkout(sess){
     /* Asked for without being scored, so somebody who reads this list does not conclude
        the app has stopped caring about either. */
     if(!(sess.note || "").trim() || !((S.checkins || {})[sess.date] || {}).sleep)
-      why.push("A session note and the day's check-in are not part of this score \u2014 they "
-        + "are not facts about the workout \u2014 but both feed what the app can tell you later.");
+      why.push("A session note and the day's check-in are not part of this score, because they "
+        + "are not facts about the workout, but both feed what the app can tell you later.");
     add("logquality","Log quality",10,earned,why,
       missing.length ? "Each missing field is a place the analysis has to guess. RPE and rest are the two that matter most."
       : null);
@@ -11782,7 +11782,7 @@ function ceilingStartNote(start, range, oldName, newName){
   if(!(start > 0)) return "Rebuild from " + range[0] + " reps on it.";
   const basisMoved = heldInBothHands(oldName) !== heldInBothHands(newName);
   return "Start it around " + fmtLoad(start)
-       + (basisMoved ? " \u2014 the whole bar or carriage, not one hand \u2014" : " \u2014")
+       + (basisMoved ? " (the whole bar or carriage, not one hand)," : ",")
        + " which should be about " + range[1] + " reps on a movement you have not done "
        + "before, and let double progression take it from there.";
 }
@@ -11838,7 +11838,7 @@ function progressionFor(sess, entry){
       out.msg = "Training max comes down: " + fmtLoad(tm.w) + " → " + fmtLoad(out.to);
       out.sub = "The week-" + r.waveWeek + " top set wanted at least " + r.min + " and got "
               + r.amrap + ". 5/3/1 answers that by resetting the training max to 90% of "
-              + "itself — the number was ahead of you, and every load in the block is "
+              + "itself. The number was ahead of you, and every load in the block is "
               + "worked out from it.";
     } else if(r.amrap != null){
       out.msg = "Top set: " + r.amrap + " rep" + (r.amrap === 1 ? "" : "s")
@@ -11972,7 +11972,7 @@ function progressionFor(sess, entry){
     name: entry.name, kind: "hold",
     msg: "Logged without your bodyweight",
     sub: "These sets are recorded at 0, which on " + exNounFor(entry.name).toLowerCase()
-       + " is the load missing rather than a load of nothing — so there is nothing to "
+       + " is the load missing rather than a load of nothing, so there is nothing to "
        + "add weight to. Settings → Your data can put your bodyweight back into them, "
        + "and the raise becomes a real number."
   };
@@ -12015,7 +12015,7 @@ function progressionFor(sess, entry){
          + ". A raise wants it in two of the last three sessions on this day, so one "
          + "good last set cannot move the plan on its own"
          + (topRepeat && topRepeat.of > 1
-            ? " — " + topRepeat.hits + " of the last " + topRepeat.of + " so far." : ".")
+            ? ". " + topRepeat.hits + " of the last " + topRepeat.of + " so far." : ".")
     };
   }
   if(earnedRaise){
@@ -12116,14 +12116,14 @@ function progressionFor(sess, entry){
         msg: "Move to " + opts[0].name,
         sub: "You cleared " + range[1] + " reps at " + fmtLoad(from) + " and there is no "
            + "heavier one" + (isFinite(mx) && mx > 0
-               ? " — " + (rk.gym ? "the rack at " + rk.gym : "your rack") + " ends at " + fmtLoad(mx)
+               ? ": " + (rk.gym ? "the rack at " + rk.gym : "your rack") + " ends at " + fmtLoad(mx)
                : "")
            + ". " + opts[0].name + " is the same pattern with room above it: "
            + opts[0].why + ". " + ceilingStartNote(startOn, range, entry.name, opts[0].name)
       };
       return {
         name: entry.name, kind: "hold",
-        msg: "Hold this load — the rack stops here",
+        msg: "Hold this load. The rack stops here",
         sub: "You earned the next weight up, and " + fmtLoad(from) + " is the heaviest "
            + (isFinite(mx) && mx > 0
               ? "(" + (rk.gym ? "the rack at " + esc(rk.gym) : "your rack") + " ends at "
@@ -12204,7 +12204,7 @@ function progressionFor(sess, entry){
         pct: Math.round(pctJump * 1000) / 10,
         msg: "Take the reps up instead: " + range[0] + "-" + range[1] + " \u2192 " + newReps,
         sub: "You earned more, and the smallest step you can load is " + fmtLoad(step.amount)
-           + " \u2014 " + (Math.round(pctJump * 1000) / 10)
+           + ", " + (Math.round(pctJump * 1000) / 10)
            + "% on " + fmtLoad(jumpFrom) + ", past the " + Math.round(cap * 100)
            + "% this " + (isCompound(entry.name) ? "compound" : "isolation") + " should jump by. "
            + "Keep " + fmtLoad(jumpFrom) + " and work up to " + top
@@ -12249,7 +12249,7 @@ function progressionFor(sess, entry){
                   ? ". That is " + (Math.round(sizedPct * 1000) / 10) + "%, past the "
                     + Math.round(sizedCap * 100) + "% a "
                     + (isCompound(entry.name) ? "compound" : "isolation")
-                    + " normally jumps by — deliberately, because the load is that far out"
+                    + " normally jumps by. That is deliberate, because the load is that far out"
                   : "")
              : "") +
            (sizedPast ? "" : atSets.length > 1
@@ -12268,8 +12268,8 @@ function progressionFor(sess, entry){
       name: entry.name, kind: "hold",
       msg: "Hold this load one more session",
       sub: "You reached " + range[1] + " reps, but " + atWord + " was not at the prescribed "
-         + "effort \u2014 " + atSets.map(x=> "RPE " + (x.st.rpe || "?")).join(", ")
-         + " against a target of " + tRpe +
+         + "effort (" + atSets.map(x=> "RPE " + (x.st.rpe || "?")).join(", ")
+         + ") against a target of " + tRpe +
            ". Get the top of the range at the prescribed effort before adding weight."
     };
   }
@@ -12340,7 +12340,7 @@ function progressionFor(sess, entry){
         sub: "You beat " + range[1] + " reps at " + fmtLoad(load) + " in your last "
            + CEILING_BEAT_SESSIONS + " sessions and there is nothing heavier"
            + (isFinite(rk.max) && rk.max > 0
-               ? " \u2014 " + (rk.gym ? "the rack at " + rk.gym : "your rack")
+               ? ": " + (rk.gym ? "the rack at " + rk.gym : "your rack")
                  + " ends at " + fmtLoad(rk.max)
                : "")
            + ". " + opts[0].name + " is the same pattern with room above it: " + opts[0].why
@@ -12696,7 +12696,7 @@ function restLengthenRefusal(sess, ei, d){
      the one after the round. A drop inside one is the partner's work showing up. */
   if(typeof supersetInfo === "function" && supersetInfo(entries, ei)) return {
     code: "superset",
-    say: "This is done as a superset, so the gap between these sets is not rest — the "
+    say: "This is done as a superset, so the gap between these sets is not rest: the "
        + "drop is the work either side of it. Lengthening the window would not describe "
        + "what happened here."};
   /* A set somebody stopped on purpose, or stopped because the weight was wrong, did not
@@ -12706,9 +12706,9 @@ function restLengthenRefusal(sess, ei, d){
   const code = last && last.why && last.why.code;
   if(code === "deliberate" || code === "heavy") return {
     code: "answered",
-    say: "You already said why that set ended — "
+    say: "You already said why that set ended ("
        + ((REASON_BY_CODE[code] || {}).short || code)
-       + " — so the rest is not what cut it short."};
+       + "), so the rest is not what cut it short."};
   /* A session that was not ordinary training says nothing about the rest window — see
      sessionNotEvidence(), which every automated consequence now asks. */
   const odd = sessionNotEvidence(sess);
@@ -12744,7 +12744,7 @@ function restLengthenRefusal(sess, ei, d){
   if(alsoBad < 1) return {
     code: "once",
     say: "This is the first of the last three times here that the reps fell out of range. "
-       + "One session is not a pattern — if it happens again the window is worth changing."};
+       + "One session is not a pattern. If it happens again the window is worth changing."};
   return null;
 }
 const FADE_REST_ADD = 30;
@@ -13840,7 +13840,7 @@ function mesoVolumeStep(){
       {note: (volClimbMode() === "off"
             ? "Your block adds a set a week to whatever is still responding. "
             : "Your block adds sets to whatever is still responding, and adds them faster "
-              + "the longer it keeps responding \u2014 up to three a week. One flat week puts "
+              + "the longer it keeps responding, up to three a week. One flat week puts "
               + "it back to one. ")
            + due.map(x=> x.name).join(", ") + " "
            + (due.length === 1 ? "was" : "were") + " still going up, so "
@@ -14171,7 +14171,7 @@ function syncWaveState(){
       logPlanChange("programme", null, e.name,
         ["Training max " + fmtLoad(rec.w) + " → " + fmtLoad(to)],
         {note: "A 5/3/1 cycle is done, so the training max goes up "
-             + fmtLoad(step) + " — " + (tmIsLower(e.name) ? "a lower-body" : "an upper-body")
+             + fmtLoad(step) + " for " + (tmIsLower(e.name) ? "a lower-body" : "an upper-body")
              + " lift. Every percentage this week is worked out from the new number."});
       rec.w = to; rec.at = Date.now(); rec.cycle = cycle; rec.src = "set";
       n++;
@@ -14869,7 +14869,7 @@ function plateGapSay(gap, total, name){
     known.push((gap.eq === "smith" ? "carriage" : "bar") + " " + fmtLoad(implementWeight(name)));
   if(!needPlates) known.push("plates from " + fmtLoad(smallestPlate()));
   return "No plate count for " + fmtLoad(total) + " yet" + (
-      known.length ? " \u2014 " + joinList(known) + " " + (known.length > 1 ? "are" : "is")
+      known.length ? ": " + joinList(known) + " " + (known.length > 1 ? "are" : "is")
                      + " set, but Element 26 still needs " + joinList(gap.miss) : "") + ".";
 }
 function plateLine(total, name){
@@ -15405,7 +15405,7 @@ function asymSampleText(st){
   return "Median of " + n + " session" + (n === 1 ? "" : "s") + " with both sides at the same load"
     + (st.dropped ? ", of " + (n + st.dropped) + " logged" : "")
     + (n < ASYM_WINDOW
-        ? " \u2014 under " + ASYM_WINDOW + ", so nothing retires yet"
+        ? ", under " + ASYM_WINDOW + ", so nothing retires yet"
         : ", gap inside " + Math.round(ASYM_SMALL * 100) + "% in " + st.smallOf + " of them");
 }
 function asymCap(exName, st){
@@ -15891,7 +15891,7 @@ function revWeight(cov, r){
     : "Up " + fmtLoad(Math.abs(d)) + " with " + (moved ? "only " + moved + " lift" + (moved === 1 ? "" : "s") : "nothing") +
       " moving. Worth knowing before you add more food.";
   else verdict = moved
-    ? "Down " + fmtLoad(Math.abs(d)) + " and still adding weight on " + moved + " lift" + (moved === 1 ? "" : "s") + " — the good version of losing."
+    ? "Down " + fmtLoad(Math.abs(d)) + " and still adding weight on " + moved + " lift" + (moved === 1 ? "" : "s") + ": the good version of losing."
     : "Down " + fmtLoad(Math.abs(d)) + ", and the bar came down too.";
   return {n: w.length, from: first, to: last, delta: d, verdict,
           points: w.map(x=> x.w)};
