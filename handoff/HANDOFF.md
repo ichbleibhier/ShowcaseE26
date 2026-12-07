@@ -26,7 +26,7 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
 * NEXT: when RK merges, start RP1-RP3 (phone screen groups, Sonnet). When RS's contact sheet lands,
   show it to the owner, relay the picks to RS, then the file list to RW and RP*.
 * Lead merge worktree: `/home/user/wt` on `stage-merge` (push `stage-merge:claude/native-staging`).
-  A baseline full gate on 6bf87a8 was started at ~13:45 UTC; result recorded here when done.
+  Baseline full gate on 6bf87a8 (run by this lead, ~13:45 UTC): GREEN. node tests/run.js 378 specs passed; jest 53 suites, 420/420; tsc clean; extract-engine --check current.
 
 ## >>> MASTER PROMPT FOR THE NEXT CLAUDE LEAD (7 Dec 2026, ~14:10 UTC) — READ THIS FIRST <<<
 
