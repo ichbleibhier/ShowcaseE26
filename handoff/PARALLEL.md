@@ -180,4 +180,4 @@ strings written with "—" (and other escaped dashes/quotes) were never checked 
 ### Lane L8 design pass (started 7 Dec ~01:22 UTC)
 | Lane | Who | Branch | Owns |
 |---|---|---|---|
-| L8 `session_014aeDUwxmU6GdW5s8vVKTK9` phone design pass (looks only, tokens in one place, before/after previews) | Sonnet session | `claude/native-design` | `mobile/src/ui/**` and `mobile/src/app/**` styling only, new `mobile/src/ui/tokens.ts`, new `mobile/__tests__/design*.test.tsx`, new `docs/native/DESIGN-PASS.md` + `docs/native/design/`. NOT index.html, packages, state, lib, review/, tests/ |
+| L8 `session_014aeDUwxmU6GdW5s8vVKTK9` phone design pass (looks only, tokens in one place, before/after previews) | Sonnet session | `claude/native-design` | `mobile/src/ui/**` and `mobile/src/app/**` styling only, new `mobile/src/ui/tokens.ts`, new `mobile/__tests__/design*.test.tsx`, new `docs/native/DESIGN-PASS.md` + `docs/native/design/`. Owner, 7 Dec: must first use find-skills to find design-critique and design-fix skills, use them before and after each screen, and list them in DESIGN-PASS.md. NOT index.html, packages, state, lib, review/, tests/ |
