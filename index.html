@@ -6746,8 +6746,9 @@ body.move-open nav{display:none}
   color:var(--e26-ink-2);text-transform:lowercase;letter-spacing:0}
 [data-dg-screen="program"] .pv-lab{margin:2px 0 0;font:500 13px var(--e26-font);
   color:var(--e26-ink-2)}
-[data-dg-screen="program"] .card.pv-under{
-  background:linear-gradient(160deg, rgba(150,104,38,.26), rgba(32,26,18,.5) 62%)}
+/* PHASE E: a neutral glass panel (the amber-to-brown wash read as mud on black, the
+   owner's own note); the state lives in the bars, which are lit. */
+[data-dg-screen="program"] .card.pv-under{background:var(--slab)}
 [data-dg-screen="program"] .pv{gap:0;margin:8px 0 0}
 [data-dg-screen="program"] .pv-r{display:grid;grid-template-columns:auto 1fr auto;
   align-items:baseline;gap:4px 10px;padding:11px 0;background:none;border:0;border-radius:0}
@@ -6775,8 +6776,9 @@ body.move-open nav{display:none}
 /* A bar that ends in light: the fill runs from the accent into ink and its tip glows,
    so the eye lands on how far each muscle got rather than on the empty track. */
 [data-dg-screen="program"] .pv-f{border-radius:999px}
-[data-dg-screen="program"] .pv-r.is-ok .pv-f{background:var(--e26-ink)}
-[data-dg-screen="program"] .pv-r.is-under .pv-f{background:var(--bad)}
+[data-dg-screen="program"] .pv-r.is-ok .pv-f{background:var(--e26-ink);box-shadow:0 0 10px rgba(233,230,225,.3)}
+[data-dg-screen="program"] .pv-r.is-under .pv-f{background:linear-gradient(90deg,rgba(255,138,126,.55),var(--ds-bad));box-shadow:0 0 10px var(--ds-bad-glow)}
+[data-dg-screen="program"] .pv-t{background:var(--ds-track);box-shadow:inset 0 0 0 1px var(--ds-track-line),inset 0 1px 2px rgba(0,0,0,.5)}
 [data-dg-screen="program"] .pv-more{margin:6px 0 0}
 [data-dg-screen="program"] .pv-say{margin:14px 0 0;font-size:13px;color:var(--e26-ink-2)}
 [data-dg-screen="program"] .pv-how{margin:10px 0 2px;font-size:13px;color:var(--e26-ink-2)}
@@ -6866,9 +6868,9 @@ body.move-open nav{display:none}
   border-top:1px solid var(--line);padding:8px 0}
 .st-row>b{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;
   min-width:92px;flex-shrink:0}
-.st-bad>b{color:var(--bad)}
-.st-warn>b{color:var(--warn)}
-.st-good>b{color:var(--ok)}
+.st-bad>b{color:var(--ds-bad)}
+.st-warn>b{color:var(--ds-warn)}
+.st-good>b{color:var(--ds-good)}
 /* The same, for the finding rows. The label keeps its verdict colour, which is what it
    is for; it loses the uppercase mono, which the dark glass screens do not speak. */
 [data-dg-screen] .st-row{font-size:14px;border-color:var(--e26-card-line)}
@@ -8730,6 +8732,14 @@ select, textarea{ font-size:max(16px, 1em) }
 /* Everything here is this screen's own. The one thing it reaches outside for is the
    plan-check card, whose bars are restyled where they are defined, not from here. */
 [data-dg-screen="program"] .pg-acts{margin:0 0 12px}
+/* PHASE E: ONE PRIMARY. Four equal outlined pills fought each other (the owner's note on
+   Plan). The plan document is the screen's one cream pill; the other three are quiet thin
+   glass, and the change count is a soft neutral figure, not an alarm. */
+[data-dg-screen="program"] #planBtn{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),var(--e26-ink);
+  color:var(--e26-bg);border-color:var(--e26-ink);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+[data-dg-screen="program"] #buildPlanBtn,[data-dg-screen="program"] #aiImportBtn,[data-dg-screen="program"] #planHistBtn{
+  background:var(--ds-glass-thin);border-color:var(--ds-glass-thin-line);color:var(--ds-ink)}
+[data-dg-screen="program"] #planHistBtn .nb-count{background:rgba(255,255,255,.08);color:var(--ds-ink-2);font-weight:500}
 .pg-say{margin:0 2px 6px;font:400 17px/1.35 var(--e26-font);
   color:var(--e26-ink);letter-spacing:-.01em}
 [data-dg-screen="program"] .pg-doc{margin:0 2px 16px;font-size:13px;
