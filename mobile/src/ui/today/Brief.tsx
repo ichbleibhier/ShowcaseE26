@@ -7,8 +7,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { createEngine, type State } from "@element26/core";
 import { cycleOf } from "./cycle";
 import { C, FONT, GLASS, TYPE, T } from "../theme";
-import { GlassCard } from "../kit";
-import { Rise } from "../rb1/motion";
+import { GlassCard, Rise } from "../kit";
 import { FS, GAP, R, SP } from "../tokens";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any

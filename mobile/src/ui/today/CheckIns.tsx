@@ -5,9 +5,8 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { State } from "@element26/core";
-import { Button, Field, GlassCard, PressableScale } from "../kit";
+import { Button, Field, GlassCard, PressableScale, Rise } from "../kit";
 import { ACCENT, C, GLASS, SEM, TYPE } from "../theme";
-import { Rise } from "../rb1/motion";
 import { Sheet } from "./Sheet";
 import {
   cancelSleep, CI_ENERGY, dontAskAtNight, energyWord, fmtClock, fmtHours, fmtHrs, goodNight, hhmm, logEnergy,

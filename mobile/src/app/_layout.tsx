@@ -27,23 +27,26 @@ function Gate() {
     clearReviewDue();
     router.push({ pathname: "/cycle-review", params: { held: "1" } });
   }, [ready, mode, onboarding, reviewDue, news, clearReviewDue]);
+  /* Screen motion (Phase C): pushes and full-screen modals keep the platform's own spring (native iOS push and sheet; the back swipe works from anywhere
+            on Records, Session and Settings), and the first-run screens cross-fade, since they replace each other rather than stack. Reduce Motion:
+            iOS swaps the slides for a cross-fade by itself. */
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
       <Stack.Protected guard={mode !== "ready"}>
-        <Stack.Screen name="welcome" />
+        <Stack.Screen name="welcome" options={{ animation: "fade" }} />
       </Stack.Protected>
       {/* a brand-new user (no profile, nothing logged) goes through the first run (lane G) */}
       <Stack.Protected guard={mode === "ready" && onboarding}>
-        <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: "fade" }} />
       </Stack.Protected>
       <Stack.Protected guard={mode === "ready" && !onboarding}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
-        <Stack.Screen name="finished" options={{ presentation: "fullScreenModal" }} />
-        <Stack.Screen name="records" />
-        <Stack.Screen name="session" />
+        <Stack.Screen name="finished" options={{ presentation: "fullScreenModal", animation: "fade" }} />
+        <Stack.Screen name="records" options={{ fullScreenGestureEnabled: true }} />
+        <Stack.Screen name="session" options={{ fullScreenGestureEnabled: true }} />
         {/* Settings: opened from the gear on Today, as on the web; not a tab (owner, 7 Dec) */}
-        <Stack.Screen name="settings" />
+        <Stack.Screen name="settings" options={{ fullScreenGestureEnabled: true }} />
         <Stack.Screen name="cycle-review" options={{ presentation: "fullScreenModal" }} />
       </Stack.Protected>
     </Stack>

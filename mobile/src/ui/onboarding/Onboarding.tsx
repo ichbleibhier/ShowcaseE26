@@ -24,27 +24,19 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { Hero } from "../Hero";
-import { Button, GlassCard as Card, PressableScale } from "../kit";
+import { Button, GlassCard as Card, PressableScale, Rise } from "../kit";
 import { ACCENT, C, ELEV, FONT, GLASS, T, TYPE } from "../theme";
 import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import { Builder } from "./Builder";
 import { adoptOnto, setUnits, unitsOf, type Preview } from "./flow";
 
 import { DANGER_INK, GAP, GUTTER, R, SP } from "../tokens";
-import { AView, useEnter, useReduceMotion } from "../anim";
 /* index.html viewAccount "units" */
 const UNITS = [
   { v: "lb" as const, big: "lb", name: "Pounds", sub: "45 lb bar, 5 lb jumps" },
   { v: "kg" as const, big: "kg", name: "Kilos", sub: "20 kg bar, 2.5 kg jumps" },
 ];
 
-/* the panel rises in once (spring; fade only under Reduce Motion) */
-function Rise({ children }: { children: React.ReactNode }) {
-  const reduce = useReduceMotion();
-  const [on, setOn] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setOn(true), 30); return () => clearTimeout(t); }, []);
-  return <AView style={useEnter(on, 16, "liquid", reduce)}>{children}</AView>;
-}
 
 export default function Onboarding({ now = Date.now }: { now?: () => number }) {
   const app = useApp();
