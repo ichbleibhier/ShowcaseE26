@@ -180,19 +180,20 @@ export function BuildPlanSheet({ visible, onClose, onAdopted, now = Date.now }: 
 
   /* ---------------------------------------------------------------- review */
   const jump = (p: Problem) => { if (p.day != null) setDay(p.day); go("lifts"); };
+  const nLifts = draft.days.reduce((t, d) => t + d.lifts.length, 0);
   const review = (
     <>
       {head("week.", `${planName(draft)}. This is the week as it will run. Using it replaces your current schedule and the lifts on every day. Logged workouts are kept.`, "Review the week")}
       <View style={{ paddingHorizontal: ED.gutter }}>
-        <StatTriplet testID="pb-stats" items={[{ value: draft.days.length, caption: "days" }, { value: draft.days.reduce((t, d) => t + d.lifts.length, 0), caption: "lifts" }, { value: setsOfWeek(draft), caption: "sets a week" }]} />
+        <StatTriplet testID="pb-stats" items={[{ value: draft.days.length, caption: "days" }, { value: nLifts, caption: nLifts === 1 ? "lift" : "lifts" }, { value: setsOfWeek(draft), caption: "sets a week" }]} />
       </View>
       {problems.length ? (
         <>
           <SectionLabel>{problems.length === 1 ? "One thing to fix" : `${problems.length} things to fix`}</SectionLabel>
           <View style={{ marginHorizontal: ED.gutter }} testID="pb-problems">
             {problems.map((p, i) => (
-              <HairlineRow key={i} label={p.msg} testID={`pb-problem-${i}`} index={undefined as any} last={i === problems.length - 1}
-                onPress={() => jump(p)} spoken={`${p.msg} Go and fix it.`} />
+              <HairlineRow key={i} label={p.msg} testID={`pb-problem-${i}`} sub={p.day != null ? "Tap to go to that day" : undefined} last={i === problems.length - 1}
+                onPress={() => jump(p)} spoken={`${p.msg} Double tap to go to that day.`} />
             ))}
           </View>
         </>
@@ -204,7 +205,7 @@ export function BuildPlanSheet({ visible, onClose, onAdopted, now = Date.now }: 
             accessibilityLabel={joinLabel([dayLabel(d, i), `${d.lifts.length} lifts`, `${setsOfDay(d)} sets`, `about ${minutesOfDay(d)} minutes`, d.lifts.map((l) => `${l.name} ${l.sets} by ${l.reps}`).join(", ")], ". ")}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap" }}>
               <Text style={ETYPE.bodyStrong}>{dayLabel(d, i)}</Text>
-              <Text style={ETYPE.meta}>{`${setsOfDay(d)} sets · about ${minutesOfDay(d)} min`}</Text>
+              <Text style={ETYPE.meta}>{d.lifts.length ? `${setsOfDay(d)} sets · about ${minutesOfDay(d)} min` : "empty"}</Text>
             </View>
             {d.lifts.length === 0 ? <Text style={[ETYPE.callout, { color: E.danger }]}>No lifts yet</Text> : d.lifts.map((l) => (
               <Text key={l.name} style={ETYPE.callout}>{`${l.name}  ${l.sets} × ${l.reps}${l.rpe ? " @ " + l.rpe : ""}`}</Text>
