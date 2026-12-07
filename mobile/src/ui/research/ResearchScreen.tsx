@@ -22,9 +22,6 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => <Text acce
 const CardLabel = ({ children }: { children: string }) => <Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.xs }]}>{children}</Text>;
 type View_ = { v: "feed" } | { v: "saved" } | { v: "paper"; id: string };
 
-/* the evidence level: only the strongest designs read green (a done-grade finding); the rest stay quiet */
-const evidence = (t?: string) => (t === "meta" || t === "systematic" ? "good" : "neutral") as "good" | "neutral";
-
 /* a plain note: a hairline above and below, no card */
 function Note({ title, body, onRetry }: { title: string; body: string; onRetry?: () => void }) {
   return (
@@ -52,7 +49,7 @@ const PaperCard = memo(function PaperCard({ p, saved, read, isNew, open, save, i
           <Text style={s.pt}>{p.title}</Text>
           {p.quickTakeaway ? <Text style={[ETYPE.callout, { marginTop: SP.xs }]} numberOfLines={2}>{p.quickTakeaway}</Text> : null}
           {hasSum ? null : <Text style={[ETYPE.label, { marginTop: SP.xs }]}>Summary in progress. The paper itself is inside.</Text>}
-          <Text style={[ETYPE.label, { marginTop: SP.sm }, evidence(p.type) === "good" && { color: E.green }]} numberOfLines={1}>{src}{isNew ? "  ·  new" : ""}</Text>
+          <Text style={[ETYPE.label, { marginTop: SP.sm }]} numberOfLines={1}>{src}{isNew ? "  ·  new" : ""}</Text>
         </PressableScale>
         <PressableScale testID={`research-save-${p.id}`} onPress={onSave} accessibilityRole="button" accessibilityLabel={saved ? "Saved, tap to remove" : "Save this paper"}
           accessibilityState={{ selected: saved }} hitSlop={8} feel="select" style={s.save}>
@@ -126,7 +123,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const url = safeUrl(p.url);
     return body(
       <View style={{ paddingHorizontal: ED.gutter }}>
-        <Rise><Text style={[ETYPE.label, evidence(p.type) === "good" && { color: E.green }]}>{typeLabel(p.type).toLowerCase()}</Text>
+        <Rise><Text style={ETYPE.label}>{typeLabel(p.type).toLowerCase()}</Text>
           <Text style={s.dt} accessibilityRole="header">{p.title}</Text>
           {by ? <Text style={ETYPE.callout}>{by}</Text> : null}
           {meta ? <Text style={[ETYPE.label, { marginTop: SP.xs }]}>{meta}</Text> : null}</Rise>
@@ -262,7 +259,7 @@ const s = StyleSheet.create({
   pt: { fontFamily: EFONT.display, fontSize: 22, lineHeight: 26, letterSpacing: -0.9, color: E.ink },
   save: { width: HIT + SP.xs, minHeight: HIT, alignItems: "flex-end", justifyContent: "flex-start", paddingTop: SP.lg },
   read: { ...ETYPE.body, lineHeight: 26, color: E.ink },
-  dt: { fontFamily: EFONT.display, fontSize: 38, lineHeight: 38, letterSpacing: -2.2, color: E.ink, marginTop: SP.sm, marginBottom: SP.md },
+  dt: { fontFamily: EFONT.display, fontSize: 32, lineHeight: 34, letterSpacing: -1.8, color: E.ink, marginTop: SP.sm, marginBottom: SP.md },
   sec: { marginTop: SP.xl, paddingTop: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair },
   take: { marginTop: SP.xl, paddingTop: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair },
   takeText: { fontFamily: EFONT.display, fontSize: 24, lineHeight: 29, letterSpacing: -0.9, color: E.ink },

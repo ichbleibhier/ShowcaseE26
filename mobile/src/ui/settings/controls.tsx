@@ -21,7 +21,7 @@ export function Seg({ label, opts, value, onPick, testID }: { label: string; opt
             <PressableScale key={o.v} testID={(testID || "seg") + "-" + o.v} accessibilityRole="radio" accessibilityState={{ selected: on }} feel="none"
               accessibilityLabel={o.t} onPress={buzz.withSelect(() => { if (!on) onPick(o.v); })}
               contentStyle={[s.opt, on && s.on]}>
-              <Text style={[s.optText, on && { color: E.bg }]}>{o.t}</Text>
+              <Text style={[s.optText, on && { color: E.ink }]}>{o.t}</Text>
             </PressableScale>
           );
         })}
@@ -59,7 +59,7 @@ export function Chip({ title, on, onPress, label, testID, disabled }: { title: s
   return (
     <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={label || title} accessibilityState={{ selected: !!on, disabled: !!disabled }} feel="none"
       disabled={disabled} onPress={buzz.withSelect(onPress)} style={disabled ? { opacity: 0.5 } : undefined} contentStyle={[s.chip, on && s.on]}>
-      <Text style={[s.optText, on && { color: E.bg }]}>{title}</Text>
+      <Text style={[s.optText, on && { color: E.ink }]}>{title}</Text>
     </PressableScale>
   );
 }
@@ -69,7 +69,7 @@ const s = StyleSheet.create({
   seg: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm },
   opt: { minHeight: HIT, borderRadius: R.pill, borderCurve: "continuous", paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: "transparent", borderWidth: 1, borderColor: E.hair },
   chip: { minHeight: HIT, minWidth: 52, borderRadius: R.pill, borderCurve: "continuous", paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: "transparent", borderWidth: 1, borderColor: E.hair },
-  on: { backgroundColor: E.ink, borderColor: E.ink },
+  on: { backgroundColor: E.raise, borderColor: E.ink },
   optText: { fontFamily: EFONT.body, fontSize: FS.body, fontWeight: "600", color: E.ink },
   tog: { flexDirection: "row", alignItems: "center", paddingVertical: SP.md, minHeight: 56 },
 });

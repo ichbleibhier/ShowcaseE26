@@ -48,7 +48,7 @@ const STEP: Record<Question, { head: string; sub: string; skip: string }> = {
     skip: "Skip: use feeler sets" },
 };
 /* the big word of each step: decoration, so the step's one header stays its question (VoiceOver reads the question) */
-const StepWord = ({ word }: { word: string }) => <Text accessible={false} importantForAccessibility="no" maxFontSizeMultiplier={1.15} adjustsFontSizeToFit numberOfLines={1} style={ETYPE.displayM}>{displayText(word)}</Text>;
+const StepWord = ({ word }: { word: string }) => <Text accessible={false} importantForAccessibility="no" maxFontSizeMultiplier={1.15} adjustsFontSizeToFit numberOfLines={1} style={[ETYPE.displayM, { paddingBottom: 8 }]}>{displayText(word)}</Text>;
 /* the big word of each step */
 const WORD: Record<Question, string> = { goal: "goal", eat: "fuel", age: "years", days: "days", minutes: "time", gear: "kit", focus: "focus", you: "loads" };
 const PROTECT_Q = "Anywhere that needs keeping clear?";

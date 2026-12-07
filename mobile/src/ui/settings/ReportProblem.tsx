@@ -52,7 +52,7 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
               <PressableScale key={o.k} testID={"kind-" + o.k} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} feel="none"
                 accessibilityLabel={o.t} onPress={buzz.withSelect(() => setKind(o.k))}
                 style={{ marginVertical: SP.xs }} contentStyle={[s.btn, on ? s.primary : s.quiet]}>
-                <Text style={[s.btnText, on && { color: E.bg }]}>{o.t}</Text>
+                <Text style={[s.btnText, on && { color: E.ink }]}>{o.t}</Text>
               </PressableScale>);
           })}
         </View>
@@ -70,7 +70,7 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
 }
 const s = StyleSheet.create({
   btn: { minHeight: BTN_HEIGHT, borderRadius: R.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl },
-  primary: { backgroundColor: E.ink, borderWidth: 1, borderColor: E.ink },
+  primary: { backgroundColor: E.raise, borderWidth: 1, borderColor: E.ink },
   quiet: { backgroundColor: "transparent", borderWidth: 1, borderColor: E.hair },
   btnText: { fontFamily: EFONT.body, fontSize: FS.body, fontWeight: "600", color: E.ink },
 });

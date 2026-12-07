@@ -190,7 +190,7 @@ export default function Settings() {
 const s = StyleSheet.create({
   backPill: { minHeight: HIT, minWidth: HIT, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: SP.sm, paddingHorizontal: SP.md, borderRadius: HIT, borderCurve: "continuous", borderWidth: 1, borderColor: E.hair },
   backChev: { ...ETYPE.title, fontSize: 24, lineHeight: 26, marginTop: -2 },
-  band: { height: 170, justifyContent: "flex-end", paddingTop: SP.sm, paddingBottom: ED.headGap },
+  band: { height: 260, justifyContent: "flex-end", paddingTop: SP.sm, paddingBottom: ED.headGap },
   pad: { paddingHorizontal: ED.gutter },
   keyBtn: { minHeight: HIT, borderRadius: HIT, borderCurve: "continuous", alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, borderWidth: 1, borderColor: E.hair },
 });

@@ -109,8 +109,8 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
       <PressableScale key={v} testID={"units-" + v} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on, disabled: busy }} feel="none"
         accessibilityLabel={title + ". " + sub} disabled={busy} onPress={buzz.withSelect(() => { pick(v); })}
         style={{ flex: 1 }} contentStyle={[s.opt, on && s.optOn]}>
-        <Text style={[s.optT, on && { color: E.bg }]}>{title}</Text>
-        <Text style={[ETYPE.label, { marginTop: SP.xs }, on && { color: E.bg }]}>{sub}</Text>
+        <Text style={[s.optT, on && { color: E.ink }]}>{title}</Text>
+        <Text style={[ETYPE.label, { marginTop: SP.xs }, on && { color: E.ink }]}>{sub}</Text>
       </PressableScale>
     );
   };
@@ -128,6 +128,6 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
 const s = StyleSheet.create({
   seg: { flexDirection: "row", gap: SP.sm, marginTop: SP.sm },
   opt: { minHeight: 72, borderRadius: R.inner, borderCurve: "continuous", padding: SP.md, backgroundColor: "transparent", borderWidth: 1, borderColor: E.hair },
-  optOn: { backgroundColor: E.ink, borderColor: E.ink },
+  optOn: { backgroundColor: E.raise, borderColor: E.ink },
   optT: { fontFamily: EFONT.body, fontSize: FS.strong, fontWeight: "600", color: E.ink },
 });
