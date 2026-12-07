@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { Button, Chip, Field } from "../kit";
-import { TYPE } from "../theme";
+import { ETYPE } from "../theme";
 import { Sheet } from "./Sheet";
 
 import { SP } from "../tokens";
@@ -25,7 +25,7 @@ export function NoteSheet({ name, sets, exNote, setNotes, start, onSave, onClose
   return (
     <Sheet testID="note-sheet" title={name} onClose={onClose}
       sub="Anything worth knowing about this one today? It's kept with the session.">
-      <Text style={[TYPE.caption, { marginBottom: SP.sm }]} accessibilityRole="header">This note is about</Text>
+      <Text style={[ETYPE.label, { marginBottom: SP.sm }]} accessibilityRole="header">This note is about</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginBottom: SP.lg }}>
         {chip(null, "Exercise", "The whole exercise")}
         {Array.from({ length: sets }, (_, i) => chip(i, String(i + 1), `Set ${i + 1}`))}

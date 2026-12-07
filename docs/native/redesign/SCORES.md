@@ -138,3 +138,13 @@ Scored from the web app in Chromium at 390x844 against `docs/native/redesign/edi
 | Today | locked | | | | | | | | | | | not scored | 2.0% / 6.1% (rest 0.0%, below 4.0%) | Unchanged. The only differing pixels are the hero video's frame (y 102-536) and the live "done by" clock (y 609-620), checked with a difference box. |
 
 Mean before 4.2, after 4.5. Every line is 4 or more. Under 4.5: Session, Body, Plan, Day editor, Research, Settings, A lift's records, Cycle review, Tab bar (4.5 exactly). **The plain changed-pixel share is under 20% on most screens**: on a near-black design almost the whole frame is black in both builds and cannot change, so the second figure (changed pixels as a share of the inked area, new in diff.py) is the one that says whether a screen was redrawn; it is 45-97% on every redesigned screen except Settings (34%), Sheets (26%) and Toasts (36%), where an unchanged hero video or the page behind fills most of the frame.
+
+## Phase P (RP1)
+Self-scored from browser previews (docs/native/redesign/phone/rp1/after/), not an iPhone. Dimensions as in REDESIGN.md section 2.
+
+| Screen | Screenshot | Avg | Note |
+|---|---|---|---|
+| Workout and rest dock | after/workout.png, workout-logged.png | 4.1 | Clock as the big figure with the live ring, lifts line with segments, hairline set rows, flat dock with one cream "I'm ready". Motion and touch feel unverified on a phone; 23.6% of pixels changed. |
+| Finished | after/finished.png, finished-more.png | 4.2 | Grade as display word, verdict, stat triplet, green new-best rows, one cream Done. Glass slot still empty; 12.3% changed. |
+| Cycle review | code only (slideshow preview step timed out) | 3.8 | Same tokens and structure as Finished; not seen rendered. |
+| Records | after/records.png | 4.2 | "records." display word, hairline rows; glass slot empty; 19.7% changed. |

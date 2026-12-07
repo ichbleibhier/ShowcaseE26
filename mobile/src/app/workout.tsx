@@ -22,8 +22,10 @@ import { isPair, pairFacts, pairWanted, rpeTracked, sessionOrder, setIsDone, set
   type ActiveEntry, type SupersetGroup } from "../lib/workout";
 import { Coach, clock, type CardView, type RestWindow } from "../lib/coach";
 import type { Run } from "../lib/richtext";
-import { Button, Cell, DOCK_SPACE, Empty, GlassCard, Landed, PressableScale, ProgressTrack, RestDock, Rise, Tick, TICK, Toast } from "../ui/kit";
-import { ACCENT, C, GLASS, SEM, TYPE } from "../ui/theme";
+import { Button, Cell, DOCK_SPACE, Empty, Landed, PressableScale, ProgressTrack, RestDock, Rise, Tick, TICK, Toast } from "../ui/kit";
+import { E, ETYPE } from "../ui/theme";
+import { PrimaryButton } from "../ui/editorial";
+import { ED } from "../ui/tokens";
 import { announce, joinLabel, useLargeText } from "../ui/a11y";
 import { GlassHero } from "../ui/glass/GlassHero";
 import { elapsed } from "../ui/glass/figure";
@@ -60,9 +62,9 @@ function Tip({ runs }: { runs: Run[] }) {
   const sub = runs.filter((r) => r.cls === "po-sub").map((r) => r.text).join("").trim();
   return (
     <View testID="tip" style={st.tip}>
-      {tag ? <Text style={[TYPE.caption, { color: ACCENT.ink, marginBottom: SP.xs }]}>{tag.text.trim()}</Text> : null}
-      <Text style={TYPE.body}>{main.map((r, i) => <Text key={i} style={r.bold ? { fontWeight: "700" } : null}>{r.text}</Text>)}</Text>
-      {sub ? <Text style={[TYPE.caption, { marginTop: SP.xs }]}>{sub}</Text> : null}
+      {tag ? <Text style={[ETYPE.label, { color: E.ink, marginBottom: SP.xs }]}>{tag.text.trim()}</Text> : null}
+      <Text style={ETYPE.body}>{main.map((r, i) => <Text key={i} style={r.bold ? { fontWeight: "700" } : null}>{r.text}</Text>)}</Text>
+      {sub ? <Text style={[ETYPE.label, { marginTop: SP.xs }]}>{sub}</Text> : null}
     </View>
   );
 }
@@ -71,7 +73,7 @@ function Warm({ v, done, onTick, name, ei }: { v: CardView; done: boolean[]; onT
   if (!v.warm.length) return null;
   return (
     <View testID="warm" style={{ marginBottom: SP.md }}>
-      <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>Warm-up{v.warmKind === "plan" ? " · from your plan" : ""}</Text>
+      <Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.sm }]}>Warm-up{v.warmKind === "plan" ? " · from your plan" : ""}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm }}>
         {v.warm.map((r, wi) => {
           const on = !!done[wi];
@@ -81,9 +83,9 @@ function Warm({ v, done, onTick, name, ei }: { v: CardView; done: boolean[]; onT
           return <PressableScale key={wi} testID={on ? `warmdone-${ei}-${wi}` : `warm-${ei}-${wi}`} onPress={() => { if (!on) onTick(wi); }} hitSlop={4}
               accessibilityRole="checkbox" accessibilityState={{ checked: on }} feel={on ? "none" : "tap"} style={{ minHeight: HIT, minWidth: HIT, justifyContent: "center" }}
               accessibilityLabel={`${name} warm-up ${face}${on ? ", done" : ""}`} accessibilityHint={on ? undefined : "Marks this warm-up step done"}
-              contentStyle={[st.rung, on && { backgroundColor: SEM.good.fill, borderColor: SEM.good.line }]}>
-              {on ? <Text style={[TYPE.caption, { color: SEM.good.ink }]}>✓</Text> : null}
-              <Text style={[TYPE.callout, { color: on ? C.dim : C.text }]}>{face}</Text>
+              contentStyle={[st.rung, on && { backgroundColor: E.greenFill, borderColor: E.greenLine }]}>
+              {on ? <Text style={[ETYPE.label, { color: E.green }]}>✓</Text> : null}
+              <Text style={[ETYPE.callout, { color: on ? E.ink3 : E.ink }]}>{face}</Text>
             </PressableScale>;
         })}
       </View>
@@ -130,21 +132,20 @@ export function RestBar({ since, w, name, down = false, target }: { since: numbe
   const face = restClockText(sec, tgt, down);
   const left = tgt - sec;
   const state = phase === "over" ? "Over the target" : phase === "in" ? "In the rest window" : "Still resting";
-  const ink = phase === "over" ? SEM.warn.ink : phase === "in" ? SEM.good.ink : C.text;
-  const tone = phase === "over" ? "warn" : phase === "in" ? "good" : "accent";
-  const glow = phase === "over" ? SEM.warn.glow : phase === "in" ? SEM.good.glow : "rgba(255,255,255,0)";
+  const ink = phase === "in" ? E.green : E.ink;
+  const tone = phase === "in" ? "good" : "accent";
   return (
     <View testID="rest" accessible accessibilityLabel={joinLabel([`Rest after ${name}`, down ? (left >= 0 ? `${spokenSecs(left)} left` : `${spokenSecs(-left)} over`) : spokenSecs(sec), state, `Target ${spokenSecs(w.lo)} to ${spokenSecs(w.hi)}`], ". ")}
       style={{ paddingHorizontal: SP.lg, paddingTop: SP.lg, paddingBottom: SP.md }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: SP.md }}>
-        <Text testID="rest-clock" maxFontSizeMultiplier={1.3} style={[TYPE.display, { color: ink, textShadowColor: glow, textShadowRadius: 18 }]}>{face.text}</Text>
-        <Text style={[TYPE.callout, { flexShrink: 1 }]}>{down ? (face.over ? "overtime, " : "left, ") : ""}rest after {name}</Text>
+        <Text testID="rest-clock" maxFontSizeMultiplier={1.3} style={[ETYPE.numXL, { color: ink }]}>{face.text}</Text>
+        <Text style={[ETYPE.callout, { flexShrink: 1 }]}>{down ? (face.over ? "overtime, " : "left, ") : ""}rest after {name}</Text>
       </View>
       <View style={{ marginTop: SP.md, marginBottom: SP.sm }}>
         <ProgressTrack value={tgt > 0 ? sec / tgt : 0} tone={tone} height={6} />
       </View>
       {/* the web's reason, which usually names the window; the bare window when it does not */}
-      <Text style={TYPE.caption}>{why}</Text>
+      <Text style={ETYPE.label}>{why}</Text>
     </View>
   );
 }
@@ -166,24 +167,40 @@ function SetRow({ e, ei, s, si, unit, hint, pr, live, onSet }: { e: Any; ei: num
     onChangeText={(v) => onSet({ rpe: v.replace(",", ".") })} />;
   const tick = <Tick testID={`d-${ei}-${si}`} done={!!s.done} label={`${e.name} set ${n} done`}
     onPress={() => { if (!s.done) buzz.success(); else buzz.tap(); onSet({ done: !s.done }); }} />;
-  const caption = (t: string) => <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[TYPE.caption, { marginBottom: 2, marginTop: SP.sm }]}>{t}</Text>;
+  const caption = (t: string) => <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[ETYPE.label, { marginBottom: 2, marginTop: SP.sm }]}>{t}</Text>;
   return (
     <View testID={`set-${ei}-${si}`} style={[st.tile, live && !s.done && st.live, s.done && st.done]}>
       {large ? (
         <View testID={`set-stacked-${ei}-${si}`}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <Text style={[TYPE.body, { color: C.faint }]}>Set {n}</Text>{tick}
+            <Text style={[ETYPE.body, { color: E.ink3 }]}>Set {n}</Text>{tick}
           </View>
           {caption(unit)}{load}{caption("reps")}{reps}{caption("RPE")}{rpe}
         </View>
       ) : (
         <View testID={`set-row-${ei}-${si}`} style={{ flexDirection: "row", alignItems: "center", gap: SET_GAP }}>
-          <Text style={[TYPE.bodyStrong, { width: SET_INDEX_W, textAlign: "center", color: s.done ? SEM.good.ink : live ? ACCENT.ink : C.faint }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{n}</Text>
+          <Text style={[ETYPE.bodyStrong, { width: SET_INDEX_W, textAlign: "center", color: s.done ? E.green : live ? E.ink : E.ink3 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{n}</Text>
           {load}{reps}{rpe}{tick}
         </View>
       )}
       {/* under the row, so the row keeps its columns */}
-      {pr ? <Text testID={`pr-${ei}-${si}`} style={[TYPE.caption, { color: SEM.warn.ink, marginLeft: large ? 0 : SET_INDEX_W + SET_GAP, marginTop: SP.xs, textShadowColor: SEM.warn.glow, textShadowRadius: 10 }]}>{pr}</Text> : null}
+      {pr ? <Text testID={`pr-${ei}-${si}`} style={[ETYPE.label, { color: E.green, marginLeft: large ? 0 : SET_INDEX_W + SET_GAP, marginTop: SP.xs }]}>{pr}</Text> : null}
+    </View>
+  );
+}
+
+/* "2 of 6 lifts · aim rpe 8" with one segment per lift: cream while open, green once every set of it is done. */
+function LiftsLine({ entries }: { entries: ActiveEntry[] }) {
+  const doneL = entries.map((e) => e.sets.length > 0 && e.sets.every((_, si) => setIsDone(e, si)));
+  const n = doneL.filter(Boolean).length;
+  const rpe = entries.map((e) => e.plan.rpe).find(Boolean);
+  const text = `${n} of ${entries.length} ${entries.length === 1 ? "lift" : "lifts"}${rpe ? ` · aim rpe ${rpe}` : ""}`;
+  return (
+    <View testID="lifts-line" style={{ paddingHorizontal: ED.gutter, marginBottom: SP.md }} accessible accessibilityLabel={text}>
+      <Text style={ETYPE.callout}>{text}</Text>
+      <View style={{ flexDirection: "row", gap: 4, marginTop: SP.sm }}>
+        {doneL.map((d, i) => <View key={i} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: d ? E.green : E.hair }} />)}
+      </View>
     </View>
   );
 }
@@ -213,10 +230,10 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
     {!pair && !large ? (
       /* the column captions of the row below; each input already has its full name */
       <View style={{ flexDirection: "row", gap: SET_GAP, marginBottom: SP.xs }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={[TYPE.micro, { width: SET_INDEX_W, textAlign: "center" }]}>#</Text>
-        <Text style={[TYPE.micro, { flex: 1, minWidth: 44, textAlign: "center" }]}>{unit}</Text>
-        <Text style={[TYPE.micro, { flex: 1, minWidth: 44, textAlign: "center" }]}>reps</Text>
-        <Text style={[TYPE.micro, { flex: 1, minWidth: 44, textAlign: "center" }]}>rpe</Text>
+        <Text style={[ETYPE.label, { width: SET_INDEX_W, textAlign: "center" }]}>#</Text>
+        <Text style={[ETYPE.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>{unit}</Text>
+        <Text style={[ETYPE.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>reps</Text>
+        <Text style={[ETYPE.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>rpe</Text>
         <View style={{ width: SET_TICK }} />
       </View>) : null}
     {sis.map((si) => {
@@ -231,7 +248,7 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
               onSide={(sd, patch) => onSide(si, sd, patch)} onTick={() => onTickPair(si)} onSwap={() => onSwapSides(si)} />
           : <SetRow e={e} ei={ei} s={s} si={si} unit={unit} hint={rx?.reps ?? setRepsHint(e, si)} pr={v?.prs[si] || undefined} live={si === liveSi}
               onSet={(patch) => onSet(si, patch)} />}
-        {s.unote ? <Text testID={`setnote-${ei}-${si}`} style={[TYPE.caption, { marginTop: -4, marginBottom: SP.sm, marginLeft: SP.sm }]}>Note: {s.unote}</Text> : null}
+        {s.unote ? <Text testID={`setnote-${ei}-${si}`} style={[ETYPE.label, { marginTop: -4, marginBottom: SP.sm, marginLeft: SP.sm }]}>Note: {s.unote}</Text> : null}
       </View>;
     })}
   </>;
@@ -246,20 +263,23 @@ function Head({ e, ei, v, tag, onTickWarm, onSwap, onNote }: { e: ActiveEntry; e
   const noted = !!(e.unote || e.sets.some((s) => s.unote));
   const total = e.sets.length, doneN = e.sets.filter((_, si) => setIsDone(e, si)).length;
   return <>
-    <Text style={[TYPE.caption, { marginBottom: SP.xs }]}>{[tag, target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Text>
-    <Text style={[TYPE.title, { marginBottom: SP.xs }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
-    {from ? <Text testID={`swapfrom-${ei}`} style={[TYPE.caption, { marginBottom: SP.xs }]}>Instead of {from} today</Text> : null}
-    {e.unote ? <Text testID={`exnote-${ei}`} style={[TYPE.caption, { marginBottom: SP.xs }]}>Note: {e.unote}</Text> : null}
+    <Text style={[ETYPE.label, { marginBottom: SP.xs }]}>{[tag, target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Text>
+    <View style={{ flexDirection: "row", alignItems: "baseline", marginBottom: SP.xs }}>
+      <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" numberOfLines={1} style={[ETYPE.numS, { color: E.ink3, flexShrink: 0 }]}>{tag ?? String(ei + 1).padStart(2, "0")} / </Text>
+      <Text style={[ETYPE.numS, { flexShrink: 1 }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
+    </View>
+    {from ? <Text testID={`swapfrom-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Instead of {from} today</Text> : null}
+    {e.unote ? <Text testID={`exnote-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Note: {e.unote}</Text> : null}
     {!tag && total > 0 ? <View style={{ marginTop: SP.xs, marginBottom: SP.md }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <ProgressTrack value={doneN / total} tone={doneN === total ? "good" : "accent"} height={6} />
     </View> : null}
     <View style={{ flexDirection: "row", gap: SP.sm, marginBottom: SP.md, flexWrap: "wrap" }}>
       <PressableScale testID={`swap-${ei}`} accessibilityRole="button" accessibilityLabel={`Switch ${e.name} for something else`} onPress={onSwap} contentStyle={st.pill}>
-        <Text style={TYPE.callout}>⇄ Switch exercise</Text>
+        <Text style={ETYPE.callout}>⇄ Switch exercise</Text>
       </PressableScale>
       <PressableScale testID={`note-${ei}`} accessibilityRole="button" accessibilityLabel={`${noted ? "Edit the note" : "Add a note"} about ${e.name}`}
         onPress={onNote} contentStyle={st.pill}>
-        <Text style={TYPE.callout}>{noted ? "Edit note" : "Add a note"}</Text>
+        <Text style={ETYPE.callout}>{noted ? "Edit note" : "Add a note"}</Text>
       </PressableScale>
     </View>
     {v ? <Tip runs={v.tip} /> : null}
@@ -288,7 +308,7 @@ export default function Workout() {
   }, [coach, app.state, a, rt, unitNow]);
   const onAlerted = useCallback(() => { app.restAlerted(); }, [app]);
   if (!a) return (
-    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 40 }}>
+    <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top + 40 }}>
       <Empty title="No workout in progress." action={<Button title="Back" onPress={() => router.back()} />} />
     </View>);
   const unit = unitNow;
@@ -313,46 +333,47 @@ export default function Workout() {
     const g = groupAt(ei);
     const allDone = e.sets.length > 0 && nextOf(e) === -1;
     if (!g) return (
-      <Rise key={ei} index={ei} reflow><GlassCard blur={false} tone={allDone ? "good" : "neutral"}>
+      <Rise key={ei} index={ei} reflow><View style={[st.block, allDone && { borderLeftColor: E.green }]}>
         {head(ei)}
         <Rows e={e} ei={ei} sis={e.sets.map((_, si) => si)} v={views[ei]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(e)} {...rowHandlers(ei)} />
-      </GlassCard></Rise>);
+      </View></Rise>);
     /* THE SUPERSET AS ONE CARD OF ROUNDS (index.html supersetGroupHTML) */
     const legs = [g.a, g.b];
     return (
-      <Rise key={ei} index={ei} reflow><GlassCard blur={false}>
+      <Rise key={ei} index={ei} reflow><View style={st.block}>
         <View testID={`superset-${g.a}`}>
-          <Text style={[TYPE.caption, { marginBottom: SP.md, color: ACCENT.ink }]} accessibilityRole="header">Superset {g.letter} · alternate, then rest</Text>
+          <Text style={[ETYPE.label, { marginBottom: SP.md, color: E.ink }]} accessibilityRole="header">Superset {g.letter} · alternate, then rest</Text>
           {legs.map((li, k) => <View key={li} style={{ marginBottom: SP.sm }}>{head(li, `${g.letter}${k + 1}`)}</View>)}
           {Array.from({ length: g.rounds }, (_, r) => {
             const closer = legs.filter((li) => a.entries[li].sets[r]).slice(-1)[0];
             const last = closer != null && lastOfSession(closer, r);
             return (
-              <View key={r} testID={`round-${g.a}-${r}`} style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border, paddingTop: SP.md, marginTop: SP.xs }}>
-                <Text style={[TYPE.caption, { marginBottom: SP.sm }]} accessibilityRole="header">Round {r + 1} of {g.rounds}</Text>
+              <View key={r} testID={`round-${g.a}-${r}`} style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: E.hair, paddingTop: SP.md, marginTop: SP.xs }}>
+                <Text style={[ETYPE.label, { marginBottom: SP.sm }]} accessibilityRole="header">Round {r + 1} of {g.rounds}</Text>
                 {legs.map((li, k) => {
                   const en = a.entries[li];
-                  if (!en.sets[r]) return <Text key={li} style={[TYPE.caption, { marginBottom: SP.sm }]}>{g.letter}{k + 1} {en.name}: no set this round</Text>;
+                  if (!en.sets[r]) return <Text key={li} style={[ETYPE.label, { marginBottom: SP.sm }]}>{g.letter}{k + 1} {en.name}: no set this round</Text>;
                   return <View key={li}>
-                    <Text style={[TYPE.bodyStrong, { marginBottom: SP.xs }]}>{g.letter}{k + 1} {en.name}</Text>
+                    <Text style={[ETYPE.bodyStrong, { marginBottom: SP.xs }]}>{g.letter}{k + 1} {en.name}</Text>
                     <Rows e={en} ei={li} sis={[r]} v={views[li]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(en)} {...rowHandlers(li)} />
                   </View>;
                 })}
-                <Text testID={`roundrest-${g.a}-${r}`} style={[TYPE.caption, { marginBottom: SP.sm }]}>{last ? "Last round of the session, no rest needed" : "Rest after this round"}</Text>
+                <Text testID={`roundrest-${g.a}-${r}`} style={[ETYPE.label, { marginBottom: SP.sm }]}>{last ? "Last round of the session, no rest needed" : "Rest after this round"}</Text>
               </View>);
           })}
         </View>
-      </GlassCard></Rise>);
+      </View></Rise>);
   });
   const noteE = noteFor ? a.entries[noteFor.ei] : null;
   const swapE = swapFor != null ? a.entries[swapFor] : null;
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: E.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: (rt ? DOCK_SPACE : SP.huge) + insets.bottom }} keyboardShouldPersistTaps="handled">
         <WorkoutHero startedAt={a.startedAt} day={dayName(app.state as any, a.workoutId).toLowerCase()} done={doneCount} />
+        <LiftsLine entries={a.entries} />
         {cards}
         <View style={{ paddingHorizontal: GUTTER, marginTop: GAP.group }}>
-          <Button testID="finish" title="Finish workout" onPress={async () => {
+          <PrimaryButton testID="finish" title="Finish workout" onPress={async () => {
             const id = await app.finish();
             buzz.finish();
             /* the grade card, in place of the workout */
@@ -394,12 +415,13 @@ export default function Workout() {
 
 /* the exercise card's own small parts: a set tile, the Beat tile, warm-up rungs and the glass pills (all from the kit's tokens) */
 const st = StyleSheet.create({
-  tile: { padding: SP.sm, marginBottom: SP.sm, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: "transparent" },
-  live: { backgroundColor: ACCENT.soft, borderColor: ACCENT.line },
-  done: { backgroundColor: SEM.good.fill, borderColor: SEM.good.line },
-  tip: { backgroundColor: ACCENT.soft, borderColor: ACCENT.line, borderWidth: StyleSheet.hairlineWidth, borderRadius: R.inner, borderCurve: "continuous", padding: SP.md, marginBottom: SP.md },
-  rung: { minHeight: HIT, minWidth: HIT, paddingHorizontal: SP.md, borderRadius: R.pill, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border,
-    backgroundColor: GLASS.thin.tint, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: SP.sm },
+  tile: { paddingVertical: SP.sm, borderBottomWidth: ED.hair, borderBottomColor: E.hair },
+  live: {},
+  done: {},
+  tip: { borderLeftWidth: 2, borderLeftColor: E.ink3, paddingLeft: SP.md, marginBottom: SP.md },
+  rung: { minHeight: HIT, minWidth: HIT, paddingHorizontal: SP.md, borderRadius: R.pill, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth, borderColor: E.hair,
+    backgroundColor: "transparent", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: SP.sm },
+  block: { marginHorizontal: ED.gutter, paddingTop: SP.xl, marginBottom: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair },
   pill: { minHeight: HIT, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.pill, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth,
-    borderColor: GLASS.regular.border, backgroundColor: GLASS.thin.tint },
+    borderColor: E.hair, backgroundColor: "transparent" },
 });
