@@ -209,3 +209,16 @@ strings written with "—" (and other escaped dashes/quotes) were never checked 
 | RE web port | session_014aeDUupdX13SWuW2KE81i1 | Opus | claude/redesign-e | index.html (not the hero), docs/native/redesign/web/, new tests/specs only, handoff/lanes/RE.md |
 
 Both append to docs/native/redesign/SCORES.md (append-only conflicts: keep both sides).
+
+## Wave R: Editorial + liquid redesign (lead `session_01DDE6raLf5KYzUg2gFbYPyB`, from 7 Dec ~14:40 UTC)
+All lanes start from `claude/native-staging`. Prompts: `handoff/lanes/_common.md` + `<LANE>-prompt.md`.
+The web lane starts from STAGING, not from `claude/redesign-e2` (that branch is the wrong direction;
+only its screenshot/diff tooling is reused).
+
+| Lane | Model | Branch | Owns | Status |
+|---|---|---|---|---|
+| RS glass shapes | Opus | `claude/redesign-shapes` | tools/glass/**, NEW files in mobile/assets/hero/ and assets/heroes/, docs/native/redesign/shapes/ | phase 1: contact sheet, then waits for the owner's pick |
+| RW web | Opus | `claude/redesign-web3` | index.html, tests/specs (new + decision-17 visual specs), assets/fonts/, docs/native/redesign/web3/, SCORES.md (append) | started |
+| RK phone kit | Sonnet | `claude/redesign-kit` | ui/tokens, theme, kit, anim, scales, reveal, inset, NavIcons, ui/dev, ui/editorial (new), (tabs)/_layout.tsx, the useFonts line, mobile/assets/fonts | started |
+| RP1-RP3 phone screens | Sonnet | `claude/redesign-p1..3` | screen groups (see HANDOFF "The plan to run now" 3) | after RK merges |
+| RA2 feature-gap re-audit | Sonnet | `claude/feature-gaps2` | docs/native/FEATURE-GAPS.md only | queued (Codex out of usage) |
