@@ -9,16 +9,15 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { State } from "@element26/core";
-import { Button } from "../kit";
-import { WebCard as Card } from "../look2/parts";
-import { C, FONT, T } from "../theme";
+import { Button, GlassCard as Card, PressableScale, ProgressTrack } from "../kit";
+import { ACCENT, C, ELEV, FONT, GLASS, SEM, T, TYPE } from "../theme";
 import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import {
   build, choiceWords, choose, dayMinutesOf, freshAnswers, pick, QUESTIONS, summary, unitsOf, volumeRows, withBodyweight, WORDS,
   workState, type Answers, type Choice, type Preview, type Question,
 } from "./flow";
 
-import { DANGER_INK, FS, R, SP } from "../tokens";
+import { DANGER_INK, FS, GAP, HIT, R, SP } from "../tokens";
 /* index.html buildStepHTML: each question's title, explanation and skip line. */
 const STEP: Record<Question, { head: string; sub: string; skip: string }> = {
   goal: { head: "What are you training for?",
@@ -70,23 +69,25 @@ const protectOpts = (a: Answers): Opt[] => WORDS.protect.map((g) =>
    several can be on. One VoiceOver element: "Build muscle, Get bigger...". */
 function Option({ o, onPress }: { o: Opt; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole={o.multi ? "checkbox" : "radio"}
+    <PressableScale onPress={onPress} accessibilityRole={o.multi ? "checkbox" : "radio"} feel="select"
       accessibilityState={o.multi ? { checked: o.on } : { selected: o.on }} accessibilityLabel={joinLabel([o.title, o.sub])}
-      testID={`opt-${String(o.key)}-${o.value}`}
-      style={({ pressed }) => [s.opt, o.on && s.optOn, pressed && { opacity: 0.7 }]}>
+      testID={`opt-${String(o.key)}-${o.value}`} style={{ marginBottom: SP.sm }}
+      contentStyle={[s.opt, o.on && s.optOn]}>
       <View style={{ flex: 1 }}>
-        <Text style={[T.body, { fontWeight: "700" }]}>{o.title}</Text>
-        {o.sub ? <Text style={T.small}>{o.sub}</Text> : null}
+        <Text style={TYPE.bodyStrong}>{o.title}</Text>
+        {o.sub ? <Text style={[TYPE.caption, { marginTop: 2 }]}>{o.sub}</Text> : null}
       </View>
-      <Text style={[s.tick, o.on && s.tickOn]} importantForAccessibility="no" accessibilityElementsHidden>{o.on ? "✓" : ""}</Text>
-    </Pressable>
+      <View style={[s.tickDisc, o.on && s.tickDiscOn]} importantForAccessibility="no" accessibilityElementsHidden>
+        <Text style={[s.tick, o.on && s.tickOn]}>{o.on ? "✓" : ""}</Text>
+      </View>
+    </PressableScale>
   );
 }
 function LinkButton({ title, onPress, testID }: { title: string; onPress: () => void; testID?: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} hitSlop={10} style={{ alignSelf: "center", paddingVertical: SP.md, minHeight: 44, justifyContent: "center" }}>
-      <Text style={[T.body, { color: C.dim, textDecorationLine: "underline" }]}>{title}</Text>
-    </Pressable>
+    <PressableScale onPress={onPress} accessibilityRole="button" testID={testID} hitSlop={10} style={{ alignSelf: "center" }} contentStyle={{ minHeight: HIT, justifyContent: "center", paddingHorizontal: SP.lg }}>
+      <Text style={[TYPE.callout, { color: C.dim }]}>{title}</Text>
+    </PressableScale>
   );
 }
 
@@ -142,9 +143,10 @@ export function Builder({ state, now, onClose, onAdopt }: BuilderProps) {
   if (q) {
     const st = STEP[q];
     body = <>
-      <Text style={T.small} accessibilityLabel={`Question ${step + 1} of ${n}`}>{`Question ${step + 1} of ${n}`}</Text>
-      <Text ref={head} accessibilityRole="header" style={[T.h2, { marginTop: SP.sm, marginBottom: SP.sm }]}>{st.head}</Text>
-      <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>{st.sub}</Text>
+      <ProgressTrack value={(step + 1) / n} height={6} />
+      <Text style={[TYPE.caption, { marginTop: SP.sm }]} accessibilityLabel={`Question ${step + 1} of ${n}`}>{`Question ${step + 1} of ${n}`}</Text>
+      <Text ref={head} accessibilityRole="header" style={[TYPE.title, { marginTop: SP.lg, marginBottom: SP.sm }]}>{st.head}</Text>
+      <Text style={[TYPE.callout, { marginBottom: SP.xl }]}>{st.sub}</Text>
       {q === "you" ? <>
         <Text style={[T.small, { marginBottom: SP.sm }]} importantForAccessibility="no">{`Bodyweight (${units})`}</Text>
         <TextInput testID="bld-bw" style={s.input} value={bw} onChangeText={setBw} keyboardType="decimal-pad" placeholder="optional"
@@ -173,10 +175,10 @@ export function Builder({ state, now, onClose, onAdopt }: BuilderProps) {
       <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: SP.lg }}
         keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" testID="bld-close" hitSlop={10}
-            style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}>
-            <Text style={[T.h2, { color: C.dim }]}>✕</Text>
-          </Pressable>
+          <PressableScale onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" testID="bld-close" hitSlop={10}
+            contentStyle={{ width: HIT, height: HIT, borderRadius: R.pill, alignItems: "center", justifyContent: "center", backgroundColor: GLASS.thin.tint, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border }}>
+            <Text style={[TYPE.bodyStrong, { color: C.dim }]}>✕</Text>
+          </PressableScale>
         </View>
         {body}
       </ScrollView>
@@ -192,9 +194,9 @@ function PreviewView({ p, head, busy, onChoice, onBack, onAdopt }: {
   const sum = summary(p);
   const ch = choiceWords(p);
   return <>
-    <Text ref={head} accessibilityRole="header" style={[T.h2, { marginBottom: SP.sm }]}>{sum.title}</Text>
+    <Text ref={head} accessibilityRole="header" style={[TYPE.title, { marginBottom: SP.sm }]}>{sum.title}</Text>
     <Text style={[T.body, { color: C.dim, marginBottom: SP.md }]}>Built from your answers, against the same volume targets the Body tab measures you by. Nothing is saved until you say so.</Text>
-    <Text style={[T.body, { fontWeight: "700", color: sum.fails.length ? C.bad : C.ok, marginBottom: SP.xs }]}>
+    <Text style={[TYPE.bodyStrong, { color: sum.fails.length ? SEM.bad.ink : SEM.good.ink, marginBottom: SP.xs }]}>
       {sum.fails.length ? `${sum.fails.length} problem${sum.fails.length === 1 ? "" : "s"}` : "No problems found"}
       {sum.warns ? <Text style={[T.body, { color: C.dim, fontWeight: "400" }]}>{`  ${sum.warns} note${sum.warns === 1 ? "" : "s"}`}</Text> : null}
     </Text>
@@ -206,7 +208,7 @@ function PreviewView({ p, head, busy, onChoice, onBack, onAdopt }: {
         <Card key={d.id} style={{ marginHorizontal: 0, marginTop: SP.md }}>
           <View accessible accessibilityRole="header" accessibilityLabel={joinLabel([d.name, `${m.sets} sets`, m.mins == null ? null : `${m.mins} minutes`])}
             style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: SP.sm }}>
-            <Text style={[T.body, { fontWeight: "700" }]}>{d.name}</Text>
+            <Text style={TYPE.bodyStrong}>{d.name}</Text>
             <Text style={[T.small]}>{`${m.sets} sets · ${m.mins} min`}</Text>
           </View>
           {list.map((e, i) => (
@@ -245,11 +247,13 @@ function PreviewView({ p, head, busy, onChoice, onBack, onAdopt }: {
 }
 
 const s = StyleSheet.create({
-  opt: { flexDirection: "row", alignItems: "center", backgroundColor: C.card, borderRadius: R.control, borderWidth: 1, borderColor: C.line,
-    paddingVertical: SP.md, paddingHorizontal: SP.lg, marginBottom: SP.sm, minHeight: 52 },
-  optOn: { borderColor: C.text, backgroundColor: C.card2 },
-  tick: { width: 24, textAlign: "center", fontFamily: FONT, fontSize: FS.strong, color: C.faint },
-  tickOn: { color: C.text },
-  input: { fontFamily: FONT, fontSize: FS.strong, color: C.text, backgroundColor: C.card2, borderRadius: R.control, padding: SP.lg, borderWidth: 1, borderColor: C.line },
+  opt: { flexDirection: "row", alignItems: "center", gap: SP.md, backgroundColor: GLASS.regular.tint, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border,
+    paddingVertical: SP.md, paddingHorizontal: SP.lg, minHeight: 56 },
+  optOn: { borderColor: ACCENT.line, backgroundColor: ACCENT.soft, boxShadow: ELEV.glow("rgba(124,147,255,.22)") },
+  tickDisc: { width: 28, height: 28, borderRadius: R.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: GLASS.regular.border },
+  tickDiscOn: { backgroundColor: C.text, borderColor: C.text },
+  tick: { textAlign: "center", fontFamily: FONT, fontSize: FS.meta, fontWeight: "700", color: C.faint },
+  tickOn: { color: C.bg },
+  input: { fontFamily: FONT, fontSize: FS.strong, color: C.text, backgroundColor: GLASS.thin.tint, borderRadius: R.inner, borderCurve: "continuous", paddingHorizontal: SP.lg, minHeight: 52, borderWidth: 1, borderColor: GLASS.regular.border },
   foot: { flexDirection: "row", gap: SP.md, marginTop: SP.lg },
 });

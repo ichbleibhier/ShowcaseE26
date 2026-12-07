@@ -19,23 +19,32 @@
    Route: app/onboarding.tsx re-exports this (the lead adds it with its Stack.Screen). */
 import { useState } from "react";
 import * as buzz from "../../lib/haptics";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { Hero } from "../Hero";
-import { Button } from "../kit";
-import { C, FONT, T } from "../theme";
-import { PillButton, WebCard as Card } from "../look2/parts";
+import { Button, GlassCard as Card, PressableScale } from "../kit";
+import { ACCENT, C, ELEV, FONT, GLASS, T, TYPE } from "../theme";
 import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import { Builder } from "./Builder";
 import { adoptOnto, setUnits, unitsOf, type Preview } from "./flow";
 
-import { DANGER_INK, R, SP } from "../tokens";
+import { DANGER_INK, GAP, GUTTER, R, SP } from "../tokens";
+import { AView, useEnter, useReduceMotion } from "../anim";
 /* index.html viewAccount "units" */
 const UNITS = [
   { v: "lb" as const, big: "lb", name: "Pounds", sub: "45 lb bar, 5 lb jumps" },
   { v: "kg" as const, big: "kg", name: "Kilos", sub: "20 kg bar, 2.5 kg jumps" },
 ];
+
+/* the panel rises in once (spring; fade only under Reduce Motion) */
+function Rise({ children }: { children: React.ReactNode }) {
+  const reduce = useReduceMotion();
+  const [on, setOn] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setOn(true), 30); return () => clearTimeout(t); }, []);
+  return <AView style={useEnter(on, 16, "liquid", reduce)}>{children}</AView>;
+}
 
 export default function Onboarding({ now = Date.now }: { now?: () => number }) {
   const app = useApp();
@@ -65,19 +74,19 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
           <Text style={{ fontFamily: FONT, fontSize: 14, color: C.dim }}>getting started</Text>
         </View>
       </View>
-      {step === "units" ? <Card>
-        <Text ref={head} accessibilityRole="header" style={[T.h2, { marginBottom: SP.sm }]}>Pounds or kilos?</Text>
-        <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>Whatever your gym labels its plates in. This is what Element 26 will call every load it shows you, and it decides how big a sensible jump looks.</Text>
+      {step === "units" ? <Rise key="units"><Card>
+        <Text ref={head} accessibilityRole="header" style={[TYPE.title, { marginBottom: SP.sm }]}>Pounds or kilos?</Text>
+        <Text style={[TYPE.callout, { marginBottom: SP.xl }]}>Whatever your gym labels its plates in. This is what Element 26 will call every load it shows you, and it decides how big a sensible jump looks.</Text>
         <View style={{ flexDirection: "row", gap: SP.md, marginBottom: SP.sm }}>
           {UNITS.map((u) => (
-            <Pressable key={u.v} testID={`ob-units-${u.v}`} accessibilityRole="radio" accessibilityState={{ selected: units === u.v }}
-              accessibilityLabel={joinLabel([u.name, u.sub])}
+            <PressableScale key={u.v} testID={`ob-units-${u.v}`} accessibilityRole="radio" accessibilityState={{ selected: units === u.v }} feel="none"
+              accessibilityLabel={joinLabel([u.name, u.sub])} style={{ flex: 1 }}
               onPress={buzz.withSelect(() => { if (units !== u.v) app.replaceState((s) => setUnits(s, u.v)); })}
-              style={({ pressed }) => [s.unit, units === u.v && s.unitOn, pressed && { opacity: 0.7 }]}>
-              <Text style={[T.h2, { fontSize: 28 }]}>{u.big}</Text>
-              <Text style={[T.body, { fontWeight: "700" }]}>{u.name}</Text>
-              <Text style={T.small}>{u.sub}</Text>
-            </Pressable>
+              contentStyle={[s.unit, units === u.v && s.unitOn]}>
+              <Text style={[TYPE.numeral, { fontSize: 44, lineHeight: 48 }, units === u.v && { color: ACCENT.ink }]} maxFontSizeMultiplier={1.3}>{u.big}</Text>
+              <Text style={[TYPE.bodyStrong, { marginTop: SP.sm }]}>{u.name}</Text>
+              <Text style={TYPE.caption}>{u.sub}</Text>
+            </PressableScale>
           ))}
         </View>
         <Button title="Continue" testID="ob-units-go" onPress={async () => {
@@ -85,22 +94,22 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
           if (!((app.state as any).prefs && (app.state as any).prefs.units)) await app.replaceState((s) => setUnits(s, units));
           setStep("plan");
         }} />
-        <Text style={[T.small, { marginTop: SP.sm }]}>Change it any time in Settings.</Text>
-      </Card> : <View style={{ paddingHorizontal: 20 }}>
-        <Text ref={head} accessibilityRole="header" style={[T.h2, { fontSize: 30, lineHeight: 34, marginBottom: SP.sm }]}>Bring in your plan</Text>
-        <Text style={[T.body, { fontSize: 17, lineHeight: 26, color: C.dim, marginBottom: SP.lg }]}>{"Element 26 runs the plan you already have: a coach's PDF, a spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup. No plan yet? It can write you one."}</Text>
-        <PillButton title="Build me a plan" testID="ob-build" onPress={() => setStep("build")} />
-        <Text style={[T.small, { marginTop: SP.sm, marginBottom: SP.md, marginHorizontal: SP.sm }]}>Eight short questions. No document needed.</Text>
-        <Text style={T.small}>{app.cred
+        <Text style={[TYPE.caption, { marginTop: SP.sm, textAlign: "center" }]}>Change it any time in Settings.</Text>
+      </Card></Rise> : <Rise key="plan"><View style={{ paddingHorizontal: 20 }}>
+        <Text ref={head} accessibilityRole="header" style={[TYPE.display, { marginBottom: SP.md }]}>Bring in your plan</Text>
+        <Text style={[TYPE.body, { color: C.dim, marginBottom: SP.xl }]}>{"Element 26 runs the plan you already have: a coach's PDF, a spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup. No plan yet? It can write you one."}</Text>
+        <Button hero block title="Build me a plan" testID="ob-build" onPress={() => setStep("build")} />
+        <Text style={[TYPE.caption, { marginBottom: SP.lg, marginHorizontal: SP.sm }]}>Eight short questions. No document needed.</Text>
+        <Text style={[TYPE.caption, { color: C.faint }]}>{app.cred
           ? "Bringing in a plan from a file is in the web app for now. Add it there, signed in to this account, and it comes across."
           : "Bringing in a plan from a file is in the web app for now."}</Text>
         {err ? <Text accessibilityRole="alert" style={[T.body, { color: DANGER_INK, marginTop: SP.md }]}>{err}</Text> : null}
-      </View>}
+      </View></Rise>}
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  unit: { flex: 1, backgroundColor: C.card2, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: SP.lg, minHeight: 110 },
-  unitOn: { borderColor: C.text },
+  unit: { backgroundColor: GLASS.thin.tint, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border, padding: SP.lg, minHeight: 132 },
+  unitOn: { borderColor: ACCENT.line, backgroundColor: ACCENT.soft, boxShadow: ELEV.glow("rgba(124,147,255,.25)") },
 });
