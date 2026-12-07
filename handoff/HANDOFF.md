@@ -23,8 +23,7 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
   tsc clean; testID/label sets: nothing removed) and owner decisions 19+20 = 940f44a on staging; full
   web suite on 940f44a running (log /tmp/.../gate5-web.log); fast-forward native-mobile when green.
 * OWNER DECISIONS TODAY: #19 glass shapes per screen; #20 GYM MODE ONLY; #8 phone gets AI import AND a
-  manual builder; #6 coach links on the phone, opening in a browser. Next to ask, one at a time: #7
-  reminders, #9 profiles, #10 legacy files/CSV, #11 release news; then #3 scope, store #1/#2/#4/#15.
+  manual builder; #6 coach links on the phone, opening in a browser. #7 phone-only reminders. Next to ask, one at a time: #9 profiles, #10 legacy files/CSV, #11 release news; then #3 scope, store #1/#2/#4/#15.
 * STATE (8 Dec ~00:00 UTC): staging 3a5cd93. Merged since fc0c8ce: RP1 (incl. phone Gym mode + polish,
   016e52b), RP2, RP3, PB manual builder + lead wiring (Plan tab "Build a plan by hand", Put back via the
   plan photograph; a19589f). Phone gate on a19589f GREEN (jest 459/459, tsc clean). Full web suite on
@@ -35,6 +34,7 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
   - PI AI import, `session_01DDE6reAPo3TBFQeWSqRTPF`: 76d93df; includes a proxy Worker change (9467809)
     that lets the phone through. NOT deployed; needs the owner's yes before any deploy.
   - CS coach sharing, Sonnet, `session_01DDE6rcisMguoE7aCB5ALfX`, `claude/native-share` (new).
+  - RM phone-only reminders (#7 answered: phone only), Opus, `session_01DDE6raFGsnN5TxPJYnFdjd`, `claude/native-reminders`. Lead adds its Settings row after merge.
   - Done: RK, RA2, RP1, RP2, RP3, PB.
 * Note for later: PB's library.ts builds ~133 names; the engine already exports `allExerciseNames`
   (packages/core ENGINE_ROOTS) - switch to it in a follow-up.
