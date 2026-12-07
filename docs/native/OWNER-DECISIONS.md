@@ -79,6 +79,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `index.html:8859–8895` puts web Today, History, Body, Plan and Research in its bar; `mobile/src/app/(tabs)/_layout.tsx:17–21` puts phone Today, Plan, History, Research, Settings. `docs/native/FEATURE-GAPS.md:84–89` still lists Body as native work. **Web today:** five tabs in that web order. **SUGGESTED, owner decides:** match the web once Body exists, subject to a real-phone tab-target check.
 
 ## 6. Native coach sharing and link behavior
+**DECIDED (owner, 7 Dec 2026, ~23:50 UTC): "Yes links open in browser".** Signed-in users can create, list and revoke expiring read-only coach links on the phone, with the web's privacy defaults (body, sleep, injury and notes off unless turned on). Links open in a browser; no universal links in this release.
+
 
 **Question:** Should the phone create coach links, and should links open inside the phone app?
 
