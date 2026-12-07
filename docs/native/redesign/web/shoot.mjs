@@ -10,6 +10,10 @@ import { extname, join, normalize } from 'node:path';
 const [phase = 'after', ...only] = process.argv.slice(2);
 const OUT = join(REPO, 'docs/native/redesign/web');
 const FX = JSON.parse(readFileSync(appFile('tests/fixtures/state-2026-11-17.json'), 'utf8'));
+/* the research feed, as dgresearch.mjs seeds it, so Research shows papers rather than the offline note */
+const FEED = JSON.parse(readFileSync(appFile('tests/fixtures/research-feed.json'), 'utf8'));
+const NOW = Date.now(), AUTH = [["Pelland","Remmert"], ["Schoenfeld"], ["Halperin","Wolf","Steele"], ["Morton"]];
+const SEEDED = {at: NOW, papers: FEED.papers.map((p, i)=> Object.assign({}, p, {authors: AUTH[i % AUTH.length], addedAt: NOW - i * 3600000}))};
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.webp':'image/webp', '.png':'image/png', '.mp4':'video/mp4', '.ttf':'font/ttf', '.svg':'image/svg+xml',
   '.mp3':'audio/mpeg', '.webmanifest':'application/manifest+json' };
@@ -25,9 +29,10 @@ const b = await chromium.launch();
 const page = await b.newPage({viewport:{width:390, height:844}, deviceScaleFactor:1, isMobile:true, hasTouch:true});
 page.on('dialog', d=> d.accept());
 page.on('pageerror', e=> console.log('  pageerror', e.message));
-await page.addInitScript(()=>{ window.E26_NO_LIVE3D = true; localStorage.clear();
+await page.addInitScript(seed=>{ window.E26_NO_LIVE3D = true; localStorage.clear();
+  localStorage.setItem('e26.research.v1', JSON.stringify(seed));
   localStorage.setItem('e26.account', JSON.stringify({id:'E26-X',key:'k'.repeat(32),name:'Fer',createdAt:1,cloud:false,ns:''}));
-  localStorage.setItem('e26.ns0','E26-X'); });
+  localStorage.setItem('e26.ns0','E26-X'); }, SEEDED);
 await page.goto(BASE, {waitUntil:'domcontentloaded'});
 await page.waitForFunction(()=> typeof S!=='undefined' && !!S, null, {timeout:20000});
 await page.evaluate(fx=>{

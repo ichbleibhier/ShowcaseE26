@@ -1500,6 +1500,12 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .rs-chip:active{transform:scale(.97)}
 .rs-more > summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;
   color:var(--dim);font-size:15px}
+/* PHASE E: the fold is a quiet glass pill, as the phone's "Filters" control, not a loose line. */
+[data-dg-screen="research"] .rs-more > summary{display:inline-flex;width:max-content;padding:0 16px;margin:2px 0 4px;
+  border-radius:var(--ds-r-pill);background:var(--ds-glass-thin);border:1px solid var(--ds-glass-thin-line);
+  color:var(--ds-ink);font:500 14px var(--e26-font);transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
+[data-dg-screen="research"] .rs-more > summary:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
+[data-dg-screen="research"] .rs-more > summary b{color:var(--ds-acc);font-weight:600}
 .rs-more > summary::-webkit-details-marker{display:none}
 .rs-more > summary::after{content:"\203a";transition:transform var(--t-fast)}
 .rs-more[open] > summary::after{transform:rotate(90deg)}
@@ -1507,6 +1513,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .rs-more .rs-chips{flex-wrap:wrap;overflow:visible}
 .rs-clear{background:none;border:0;color:var(--dim);font-size:var(--fs-3);cursor:pointer;
   padding:6px 2px;min-height:36px;text-decoration:underline}
+[data-dg-screen="research"] .rs-clear{text-decoration:none;padding:6px 14px;min-height:40px;border-radius:var(--ds-r-pill);
+  background:var(--ds-glass-thin);border:1px solid var(--ds-glass-thin-line);color:var(--ds-ink-2)}
 [data-dg-screen="research"] .rs-frow{gap:10px;margin-bottom:8px}
 [data-dg-screen="research"] .rs-flab{font:500 12px var(--e26-font);letter-spacing:0;
   text-transform:lowercase;color:var(--e26-ink-2);width:46px}
@@ -1515,7 +1523,9 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   border-radius:var(--e26-radius-pill);padding:8px 16px;min-height:44px;
   background:var(--e26-card);border:1px solid var(--e26-card-line);color:var(--e26-ink-2)}
 [data-dg-screen="research"] .rs-chip.on{background:var(--e26-ink);color:var(--e26-bg);
-  border-color:transparent}
+  border-color:transparent;box-shadow:0 0 18px rgba(233,230,225,.18)}
+[data-dg-screen="research"] .rs-chip{transition:transform var(--ds-dur-slow) var(--ds-spring-snap),background var(--ds-dur-fast) var(--ds-ease-out)}
+[data-dg-screen="research"] .rs-chip:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 [data-dg-screen="research"] .rs-clear{font-family:var(--e26-font)}
 
 /* ---- sections ---- */
@@ -1558,8 +1568,12 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .hdr-save{margin-left:2px}
 [data-dg-screen="research"] .rs-card{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);
   padding:20px 18px 18px;margin:0 0 12px}
-[data-dg-screen="research"] .rs-t{font:500 20px/1.28 var(--e26-font);
-  color:var(--e26-ink);margin:0 0 8px;letter-spacing:-.01em}
+[data-dg-screen="research"] .rs-t{font:600 20px/1.26 var(--e26-font);
+  color:var(--e26-ink);margin:0 0 8px;letter-spacing:-.018em;text-wrap:balance}
+/* an unread paper carries the accent rim (the phone's new-paper card) */
+[data-dg-screen="research"] .rs-card.is-new{box-shadow:var(--slab-shadow),inset 0 0 0 1px var(--ds-acc-line),0 0 24px rgba(124,147,255,.08)}
+[data-dg-screen="research"] .rs-card{transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
+[data-dg-screen="research"] .rs-card:active{transform:scale(.985);transition-duration:var(--ds-dur-press)}
 [data-dg-screen="research"] .rs-kick{display:block;font:400 13px/1.4 var(--e26-font);
   letter-spacing:0;text-transform:none;color:var(--e26-ink-2);margin:0}
 .rs-kk{text-transform:lowercase}
