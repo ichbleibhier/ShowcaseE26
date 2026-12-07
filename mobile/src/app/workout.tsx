@@ -27,7 +27,6 @@ import { E, ETYPE } from "../ui/theme";
 import { PrimaryButton } from "../ui/editorial";
 import { ED } from "../ui/tokens";
 import { announce, joinLabel, useLargeText } from "../ui/a11y";
-import { GlassHero } from "../ui/glass/GlassHero";
 import { elapsed } from "../ui/glass/figure";
 import { PairSet } from "../ui/workout/PairSet";
 import { SetTag } from "../ui/workout/SetTag";
@@ -38,6 +37,8 @@ import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
 import { LiftNav, LiftStrip, nextUnfinished, useSwipe, type GymUnit } from "../ui/workout/gym/Gym";
 
 import { GAP, GUTTER, HIT, R, SP } from "../ui/tokens";
+/* the compact rest dock's height, so the set you log next is never under it */
+const DOCK_H = 168;
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /* On a waved plan each set asks for its own reps (the web's frozen setReps, with "+" on
@@ -63,9 +64,9 @@ function Tip({ runs }: { runs: Run[] }) {
   const sub = runs.filter((r) => r.cls === "po-sub").map((r) => r.text).join("").trim();
   return (
     <View testID="tip" style={st.tip}>
-      {tag ? <Text style={[ETYPE.label, { color: E.ink, marginBottom: SP.xs }]}>{tag.text.trim()}</Text> : null}
-      <Text style={ETYPE.body}>{main.map((r, i) => <Text key={i} style={r.bold ? { fontWeight: "700" } : null}>{r.text}</Text>)}</Text>
-      {sub ? <Text style={[ETYPE.label, { marginTop: SP.xs }]}>{sub}</Text> : null}
+      {tag ? <Text style={[ETYPE.label, { color: E.ink, marginBottom: 2 }]}>{tag.text.trim()}</Text> : null}
+      <Text style={ETYPE.callout}>{main.map((r, i) => <Text key={i} style={r.bold ? { fontWeight: "700" } : null}>{r.text}</Text>)}</Text>
+      {sub ? <Text numberOfLines={1} style={[ETYPE.label, { marginTop: 2 }]}>{sub}</Text> : null}
     </View>
   );
 }
@@ -97,13 +98,24 @@ function Warm({ v, done, onTick, name, ei }: { v: CardView; done: boolean[]; onT
 /* THE WORKOUT HERO IS THE CLOCK (as on the web): this session's elapsed time, with the
    glass ring low and right over its last digit. Its own component, so the once-a-second
    tick redraws the clock and not the cards. */
-function WorkoutHero({ startedAt, day, done }: { startedAt: number; day: string; done: number }) {
+function WorkoutHero({ startedAt, day, done, topInset }: { startedAt: number; day: string; done: number; topInset: number }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const t = elapsed(startedAt, now);
   const since = new Date(startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  return <GlassHero scene="workout" text={t} label={`${t} elapsed, since ${since}`}
-    top={{ title: day, right: `${done} ${done === 1 ? "set" : "sets"} done` }} />;
+  /* GYM HEAD: the session name and the clock on one compact band (the sets you tap stay above the fold on a 390x844 phone).
+     GLASS SLOT: a small liquid shape from the shapes lane goes at the right of the clock (absoluteFill of the right half). */
+  return (
+    <View style={{ paddingTop: topInset + SP.sm, paddingHorizontal: ED.gutter }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
+        <Text accessibilityRole="header" style={ETYPE.title}>{day}</Text>
+        <Text testID="hero-top-right" style={ETYPE.meta}>{`${done} ${done === 1 ? "set" : "sets"} done`}</Text>
+      </View>
+      <View testID="glass-workout" accessible accessibilityRole="header" accessibilityLabel={`${t} elapsed, since ${since}`}>
+        <Text testID="glass-figure-workout" maxFontSizeMultiplier={1.15} style={[ETYPE.num, { fontSize: 52, lineHeight: 56 }]}>{t}</Text>
+      </View>
+    </View>
+  );
 }
 /* The clock runs as Settings > The rest clock says (prefs.restClock, the web's restClockNow):
    "down" (the web's default) counts from this rest's target to zero and on into overtime as
@@ -137,12 +149,12 @@ export function RestBar({ since, w, name, down = false, target }: { since: numbe
   const tone = phase === "in" ? "good" : "accent";
   return (
     <View testID="rest" accessible accessibilityLabel={joinLabel([`Rest after ${name}`, down ? (left >= 0 ? `${spokenSecs(left)} left` : `${spokenSecs(-left)} over`) : spokenSecs(sec), state, `Target ${spokenSecs(w.lo)} to ${spokenSecs(w.hi)}`], ". ")}
-      style={{ paddingHorizontal: SP.lg, paddingTop: SP.lg, paddingBottom: SP.md }}>
+      style={{ paddingHorizontal: SP.lg, paddingTop: SP.md, paddingBottom: SP.xs }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: SP.md }}>
-        <Text testID="rest-clock" maxFontSizeMultiplier={1.3} style={[ETYPE.numXL, { color: ink }]}>{face.text}</Text>
+        <Text testID="rest-clock" maxFontSizeMultiplier={1.3} style={[ETYPE.num, { color: ink }]}>{face.text}</Text>
         <Text style={[ETYPE.callout, { flexShrink: 1 }]}>{down ? (face.over ? "overtime, " : "left, ") : ""}rest after {name}</Text>
       </View>
-      <View style={{ marginTop: SP.md, marginBottom: SP.sm }}>
+      <View style={{ marginTop: SP.xs, marginBottom: SP.xs }}>
         <ProgressTrack value={tgt > 0 ? sec / tgt : 0} tone={tone} height={6} />
       </View>
       {/* the web's reason, which usually names the window; the bare window when it does not */}
@@ -158,12 +170,12 @@ function SetRow({ e, ei, s, si, unit, hint, pr, live, onSet }: { e: Any; ei: num
   onSet: (patch: Record<string, unknown>) => void }) {
   const large = useLargeText();
   const n = si + 1, unitWord = unit === "kg" ? "kilograms" : "pounds";
-  const load = <Cell testID={`w-${ei}-${si}`} stacked={large} style={{ fontSize: 26, lineHeight: 30 }} keyboardType="decimal-pad" value={s.weight}
+  const load = <Cell testID={`w-${ei}-${si}`} stacked={large} style={{ fontSize: 34, lineHeight: 38, minHeight: 56 }} keyboardType="decimal-pad" value={s.weight}
     accessibilityLabel={`${e.name} set ${n} load in ${unitWord}`} onChangeText={(v) => onSet({ weight: v.replace(",", ".") })} />;
-  const reps = <Cell testID={`r-${ei}-${si}`} stacked={large} style={{ fontSize: 26, lineHeight: 30 }} keyboardType="number-pad" value={s.reps}
+  const reps = <Cell testID={`r-${ei}-${si}`} stacked={large} style={{ fontSize: 34, lineHeight: 38, minHeight: 56 }} keyboardType="number-pad" value={s.reps}
     accessibilityLabel={`${e.name} set ${n} reps`} accessibilityHint={hint ? `Target ${hint}` : undefined}
     placeholder={hint} onChangeText={(v) => onSet({ reps: v.replace(/[^0-9]/g, "") })} />;
-  const rpe = <Cell testID={`p-${ei}-${si}`} stacked={large} keyboardType="decimal-pad" value={s.rpe}
+  const rpe = <Cell testID={`p-${ei}-${si}`} stacked={large} style={{ fontSize: 22, lineHeight: 26, minHeight: 56 }} keyboardType="decimal-pad" value={s.rpe}
     accessibilityLabel={`${e.name} set ${n} effort, RPE`} accessibilityHint="Rate of perceived exertion: 1 is very easy, 10 is nothing left in the tank."
     onChangeText={(v) => onSet({ rpe: v.replace(",", ".") })} />;
   const tick = <Tick testID={`d-${ei}-${si}`} done={!!s.done} label={`${e.name} set ${n} done`}
@@ -256,24 +268,28 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
 }
 /* what sits above an exercise's rows: its name (A1/A2 in a superset), the plan's target,
    a switch or a note, the Beat line, the warm-up */
-function Head({ e, ei, v, tag, onTickWarm, onSwap, onNote }: { e: ActiveEntry; ei: number; v?: CardView; tag?: string;
-  onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void }) {
+function Head({ e, ei, v, tag }: { e: ActiveEntry; ei: number; v?: CardView; tag?: string }) {
   const from = e.frozen && (e.frozen.swapFrom as string | undefined);
   const target = [e.plan.reps && e.plan.reps + " reps", e.plan.rpe && "RPE " + e.plan.rpe].filter(Boolean).join(" · ");
   const pair = isPair(e);
-  const noted = !!(e.unote || e.sets.some((s) => s.unote));
   const total = e.sets.length, doneN = e.sets.filter((_, si) => setIsDone(e, si)).length;
   return <>
-    <Text style={[ETYPE.label, { marginBottom: SP.xs }]}>{[tag, target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Text>
-    <View style={{ flexDirection: "row", alignItems: "baseline", marginBottom: SP.xs }}>
-      <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" numberOfLines={1} style={[ETYPE.numS, { color: E.ink3, flexShrink: 0 }]}>{tag ?? String(ei + 1).padStart(2, "0")} / </Text>
-      <Text style={[ETYPE.numS, { flexShrink: 1 }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
-    </View>
+    <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={ETYPE.label}>{tag ?? String(ei + 1).padStart(2, "0")}</Text>
+    <Text style={[ETYPE.numS, { marginBottom: SP.xs }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
+    <Text style={[ETYPE.label, { marginBottom: SP.xs }]}>{[target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Text>
     {from ? <Text testID={`swapfrom-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Instead of {from} today</Text> : null}
     {e.unote ? <Text testID={`exnote-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Note: {e.unote}</Text> : null}
-    {!tag && total > 0 ? <View style={{ marginTop: SP.xs, marginBottom: SP.md }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <ProgressTrack value={doneN / total} tone={doneN === total ? "good" : "accent"} height={6} />
+    {!tag && total > 0 ? <View style={{ marginTop: SP.xs, marginBottom: SP.sm }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ProgressTrack value={doneN / total} tone={doneN === total ? "good" : "accent"} height={4} />
     </View> : null}
+    {v ? <Tip runs={v.tip} /> : null}
+  </>;
+}
+/* below the sets: the warm-up ramp, switch and note (still one tap away, but not between you and the set you log) */
+function Tools({ e, ei, v, onTickWarm, onSwap, onNote }: { e: ActiveEntry; ei: number; v?: CardView; onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void }) {
+  const noted = !!(e.unote || e.sets.some((s) => s.unote));
+  return <View style={{ marginTop: SP.md }}>
+    {v ? <Warm v={v} ei={ei} done={e.warmDone || []} name={e.name} onTick={onTickWarm} /> : null}
     <View style={{ flexDirection: "row", gap: SP.sm, marginBottom: SP.md, flexWrap: "wrap" }}>
       <PressableScale testID={`swap-${ei}`} accessibilityRole="button" accessibilityLabel={`Switch ${e.name} for something else`} onPress={onSwap} contentStyle={st.pill}>
         <Text style={ETYPE.callout}>⇄ Switch exercise</Text>
@@ -283,9 +299,7 @@ function Head({ e, ei, v, tag, onTickWarm, onSwap, onNote }: { e: ActiveEntry; e
         <Text style={ETYPE.callout}>{noted ? "Edit note" : "Add a note"}</Text>
       </PressableScale>
     </View>
-    {v ? <Tip runs={v.tip} /> : null}
-    {v ? <Warm v={v} ei={ei} done={e.warmDone || []} name={e.name} onTick={onTickWarm} /> : null}
-  </>;
+  </View>;
 }
 
 export default function Workout() {
@@ -355,7 +369,8 @@ export default function Workout() {
     onTickPair: async (si: number) => say(await app.tickPair(ei, si)),
     onSwapSides: async (si: number) => { await app.swapSides(ei, si); say(`Set ${si + 1}: left and right swapped`); },
   });
-  const head = (ei: number, tag?: string) => <Head e={a.entries[ei]} ei={ei} v={views[ei]} tag={tag} onTickWarm={(wi) => app.tickWarm(ei, wi)}
+  const head = (ei: number, tag?: string) => <Head e={a.entries[ei]} ei={ei} v={views[ei]} tag={tag} />;
+  const tools = (ei: number) => <Tools e={a.entries[ei]} ei={ei} v={views[ei]} onTickWarm={(wi) => app.tickWarm(ei, wi)}
     onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} />;
   const order = sessionOrder(a);
   const lastOfSession = (ei: number, si: number) => { const o = order[order.length - 1]; return !!o && o.ei === ei && o.si === si; };
@@ -367,6 +382,7 @@ export default function Workout() {
       <View key={ei} style={[st.block, allDone && { borderLeftColor: E.green }]}>
         {head(ei)}
         <Rows e={e} ei={ei} sis={e.sets.map((_, si) => si)} v={views[ei]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(e)} {...rowHandlers(ei)} />
+        {tools(ei)}
       </View>);
     /* THE SUPERSET AS ONE CARD OF ROUNDS (index.html supersetGroupHTML) */
     const legs = [g.a, g.b];
@@ -392,6 +408,7 @@ export default function Workout() {
                 <Text testID={`roundrest-${g.a}-${r}`} style={[ETYPE.label, { marginBottom: SP.sm }]}>{last ? "Last round of the session, no rest needed" : "Rest after this round"}</Text>
               </View>);
           })}
+          {legs.map((li) => <View key={li}>{tools(li)}</View>)}
         </View>
       </View>);
   });
@@ -399,8 +416,8 @@ export default function Workout() {
   const swapE = swapFor != null ? a.entries[swapFor] : null;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: E.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: (rt ? DOCK_SPACE : SP.huge) + insets.bottom }} keyboardShouldPersistTaps="handled">
-        <WorkoutHero startedAt={a.startedAt} day={dayName(app.state as any, a.workoutId).toLowerCase()} done={doneCount} />
+      <ScrollView contentContainerStyle={{ paddingBottom: (rt ? DOCK_H : SP.huge) + insets.bottom }} keyboardShouldPersistTaps="handled">
+        <WorkoutHero startedAt={a.startedAt} day={dayName(app.state as any, a.workoutId).toLowerCase()} done={doneCount} topInset={insets.top} />
         <LiftsLine entries={a.entries} />
         <LiftStrip units={units} focus={cur} next={firstOpen} onPick={goTo} />
         <View testID="gym-focus" {...swipe}>
@@ -453,7 +470,7 @@ const st = StyleSheet.create({
   tile: { paddingVertical: SP.sm, borderBottomWidth: ED.hair, borderBottomColor: E.hair },
   live: {},
   done: {},
-  tip: { borderLeftWidth: 2, borderLeftColor: E.ink3, paddingLeft: SP.md, marginBottom: SP.md },
+  tip: { borderLeftWidth: 2, borderLeftColor: E.ink3, paddingLeft: SP.md, marginBottom: SP.sm },
   rung: { minHeight: HIT, minWidth: HIT, paddingHorizontal: SP.md, borderRadius: R.pill, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth, borderColor: E.hair,
     backgroundColor: "transparent", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: SP.sm },
   block: { marginHorizontal: ED.gutter, paddingTop: SP.xl, marginBottom: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair },
