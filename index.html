@@ -7588,20 +7588,28 @@ body.move-open nav{display:none}
    just watched count up on the screen before it — while taking the most space on the card.
    A sentence can say what the session WAS. */
 .sc-verdict{margin:2px 0 16px}
-.sc-lead{font:700 21px var(--sans);line-height:1.28;color:var(--text)}
-.sc-say{font-size:var(--fs-4);color:var(--dim);line-height:1.5;margin-top:9px}
+.sc-lead{font:600 24px/1.2 var(--sans);letter-spacing:-.022em;color:var(--text);text-wrap:balance}
+.sc-say{font-size:var(--fs-4);color:var(--dim);line-height:1.5;margin-top:9px;text-wrap:pretty}
 .sc-say b{color:var(--text);font-weight:600}
 /* Four figures, two up. Tabular so the columns do not jitter between sessions. */
-.sc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 14px}
+/* PHASE E: THE GRADE MOMENT. The score is the first tile and spans the row as the one
+   numeral on the screen; the other three are glass tiles with display figures. A good
+   figure is lit mint, a poor one coral, each with its own glow (the phone's Stat tone). */
+.sc-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 16px}
 .sc-tile{
-  background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;
+  background:var(--slab);border:1px solid transparent;border-radius:var(--ds-r-inner);padding:13px 14px 12px;
+  box-shadow:var(--slab-shadow);min-width:0;
 }
-.sc-tile b{display:block;font:400 23px var(--mono);color:var(--text);line-height:1.1;
-  font-variant-numeric:tabular-nums}
-.sc-tile span{display:block;font:var(--fs-1) var(--mono);letter-spacing:0;text-transform:none;
-  color:var(--faint);margin-top:4px}
-.sc-tile.is-good b{color:var(--ok)}
-.sc-tile.is-bad b{color:var(--bad)}
+.sc-tile:first-child{grid-column:1 / -1;padding:18px 18px 16px;border-radius:var(--ds-r-glass)}
+.sc-tile b{display:block;font:600 24px var(--mono);letter-spacing:-.02em;color:var(--text);line-height:1.1;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sc-tile:first-child b{font:var(--ds-numeral);letter-spacing:-.045em}
+.sc-tile span{display:block;font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;
+  color:var(--ds-ink-2);margin-top:5px}
+.sc-tile.is-good b{color:var(--ds-good);text-shadow:0 0 18px var(--ds-good-glow)}
+.sc-tile.is-bad b{color:var(--ds-bad);text-shadow:0 0 18px var(--ds-bad-glow)}
+.sc-tile.is-good:first-child{box-shadow:var(--slab-shadow),inset 0 0 0 1px var(--ds-good-line),0 0 26px rgba(123,232,192,.10)}
+.sc-tile.is-bad:first-child{box-shadow:var(--slab-shadow),inset 0 0 0 1px var(--ds-bad-line)}
 /* The eight sections, folded away. <details> so it works with no JS behind it and the
    open state survives a re-render of the panel. */
 .sc-more{border-top:1px solid var(--line);padding-top:12px}
@@ -7617,10 +7625,11 @@ body.move-open nav{display:none}
 .sc-bar{display:flex;align-items:center;gap:10px;margin:0 0 9px}
 .sc-bar-n{flex:1;min-width:0;font-size:var(--fs-3);color:var(--text);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc-bar-t{flex:0 0 76px;height:6px;border-radius:var(--r-xs);background:var(--line);overflow:hidden}
-.sc-bar-t i{display:block;height:100%;border-radius:var(--r-xs);background:var(--ok)}
-.sc-bar-t i.w{background:var(--warn)}
-.sc-bar-t i.b{background:var(--bad)}
+/* glass tracks with a luminous fill (the phone's ProgressTrack) */
+.sc-bar-t{flex:0 0 84px;height:6px;border-radius:var(--ds-r-pill);background:var(--ds-track);box-shadow:inset 0 0 0 1px var(--ds-track-line);overflow:hidden}
+.sc-bar-t i{display:block;height:100%;border-radius:var(--ds-r-pill);background:var(--ds-good);box-shadow:0 0 8px var(--ds-good-glow)}
+.sc-bar-t i.w{background:var(--ds-warn);box-shadow:0 0 8px var(--ds-warn-glow)}
+.sc-bar-t i.b{background:var(--ds-bad);box-shadow:0 0 8px var(--ds-bad-glow)}
 .sc-bar-v{flex:0 0 44px;text-align:right;font:var(--fs-3) var(--mono);color:var(--dim);
   font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){ .sc-more summary i{transition:none} }
