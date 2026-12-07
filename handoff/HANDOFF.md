@@ -58,6 +58,13 @@ STATE RIGHT NOW
   Lead compared web vs phone: Today and Settings still do NOT match (web: huge "push / a." headline,
   day pills, done-by line, Start pill; Settings = "you" headline + 2-column icon tile grid). V1 resumed
   on claude/native-look1: Today, Settings, then Workout, Finished, Cycle review.
+* OWNER 7 Dec ~06:00: FULL PHONE REDESIGN (everything except the Today hero, which is loved and
+  locked), premium/stunning/smooth, using design skills found with find-skills; "do all the ideas";
+  phone first, then web (OWNER-DECISIONS #16). PLAN: docs/native/REDESIGN.md (skills fetched by
+  tools/design/fetch-skills.sh, scorecard, phases A design system -> B three screen lanes -> C
+  smoothness -> D screenshot lock + review entries -> E web). V1/V2 told to wrap up (V1: no more hero
+  changes). Start Phase A as soon as V1 and V2 are merged; add herolock test first (hash of
+  ui/glass/*, Hero.tsx). Open owner asks: premium reference apps, iPhone screenshots per screen.
 * V2 (claude/native-look2) and W1 (claude/web-firstrun-adopt) hit the account's 5-hour usage limit at
   ~02:20-02:35 with nothing pushed; resumed 05:25 after the reset. Lanes are told to push after each
   screen. Merge V1 part 2 before V2.
