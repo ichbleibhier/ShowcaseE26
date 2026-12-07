@@ -16,9 +16,12 @@ import { C, T } from "../../ui/theme";
 import { RestDay, TakeRest } from "../../ui/today/RestDay";
 import { EnergyCard, MorningSheet, SleepRunningSheet, SleepSheet, type Commit } from "../../ui/today/CheckIns";
 import { energyDue, morningDue, restToday, sleepAskedToday, sleepNow, sleepRunning, markAsked, dropSleep } from "../../ui/today/rest";
+import { GearIcon } from "../../ui/NavIcons";
 import { announce, joinLabel, repsSpoken, useAnnounceOnReturn } from "../../ui/a11y";
 
-import { R, SP } from "../../ui/tokens";
+import { FS, R, SP } from "../../ui/tokens";
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 export default function Today() {
   const { state, active, begin, replaceState } = useApp();
   const [tick, setTick] = useState(0);            // the minute: moves the night window and the morning
@@ -72,10 +75,16 @@ export default function Today() {
             (index.html todaySettings, "SETTINGS LIVES HERE NOW"). 44-pt target. */}
         <Pressable testID="open-settings" accessibilityRole="button" accessibilityLabel="Settings"
           onPress={() => { buzz.tap(); router.push("/settings"); }} hitSlop={6}
-          style={{ position: "absolute", top: insets.top + 8, right: 12, width: 44, height: 44, borderRadius: R.pill,
-            alignItems: "center", justifyContent: "center", backgroundColor: C.card2 }}>
-          <Text style={[T.body, { color: C.text, fontSize: 20 }]} accessible={false}>⚙</Text>
+          style={{ position: "absolute", top: insets.top + SP.sm, right: SP.md, width: 44, height: 44, borderRadius: R.pill,
+            alignItems: "center", justifyContent: "center" }}>
+          <GearIcon color={C.text} />
         </Pressable>
+        {/* the web's header: the word "today" and the date, over the art */}
+        <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden pointerEvents="none"
+          style={{ position: "absolute", top: insets.top + SP.sm, left: SP.xl, right: 64, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Text style={[T.h2, { textTransform: "lowercase" }]}>today</Text>
+          <Text style={[T.small, { fontSize: FS.meta, color: C.dim, textTransform: "lowercase" }]}>{DAYS[now.getDay()]} {now.getDate()} {MONTHS[now.getMonth()]}</Text>
+        </View>
       </View>
       {night || running ? (
         <Pressable testID="today-moon" accessibilityRole="button" onPress={() => setSheet(running ? "running" : "sleep")}
@@ -103,7 +112,7 @@ export default function Today() {
             <Row key={i} left={e.name} right={[e.sets && e.sets + " sets", e.reps].filter(Boolean).join(" · ")}
               label={joinLabel([e.name, e.sets && `${e.sets} sets`, repsSpoken(e.reps)])} />
           ))}
-          <Button testID="start" haptic="press" title={active ? "Carry on" : done ? "Train again" : "Start workout"}
+          <Button testID="start" haptic="press" hero title={active ? "Carry on" : done ? "Train again" : "Start workout"}
             onPress={go} />
         </Card>
       )}
