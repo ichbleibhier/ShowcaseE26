@@ -156,3 +156,11 @@ Batch 1 (E0b, A, B, C) DONE and merged into staging 1aea994 (6 Dec ~21:20 UTC).
 | E Body tab: verdict, muscle map/volume bands, facts and things to know, muscle detail, weigh-ins and measurements, injuries | Sonnet session | `claude/native-body` | new `mobile/src/ui/body/**`, new `mobile/__tests__/body2*.test.tsx`. The lead adds `(tabs)/body.tsx` between History and Plan |
 | H Settings: gyms and equipment, training preferences, rest timer/sound, haptics, licence/help | Sonnet session | `claude/native-settings2` | `mobile/src/app/(tabs)/settings.tsx`, `mobile/src/ui/settings/**`, new `mobile/__tests__/settings2*.test.tsx` |
 | G first run: guided onboarding (goal, split, equipment, units, plan start) | Opus session | `claude/native-onboarding` | `mobile/src/app/welcome.tsx`, new `mobile/src/ui/onboarding/**`, `mobile/src/state/AppState.tsx` (granted to this lane only), new `mobile/__tests__/onboarding*.test.tsx`. Route files: the lead adds them |
+
+### Copy lanes (owner, 7 Dec: "humanize all written text and the AI-written paper summaries")
+Web copy: already done (passes 1-3, R15-R17; copystatic/copytells guard every string). These two
+lanes cover the rest. No other lane runs, so the copy lane may touch strings in any mobile file.
+| Lane | Who | Branch | Owns these files (nothing else) |
+|---|---|---|---|
+| CP phone copy pass: every user-facing string in the app, humanizer checklist, review page | Sonnet session | `claude/native-copy` | string literals in `mobile/src/**` (words only, no logic), `store/app-store-listing.md`, new `review/copy-native.html`, a new R22 entry in `review/data/reviews.js`, expectations of exact words it changed in `mobile/__tests__/*` (listed in its note), new `mobile/__tests__/copy2*.test.tsx` |
+| CW research summaries: the Worker's summary prompt gets the house voice + a tells check before a summary is stored; a re-summarise path for stored papers | Sonnet session | `claude/research-copy` | `proxy/research-worker.js`, new `tests/specs/researchcopy.mjs`, `tests/specs/researchworker.mjs` (add checks only), new `docs/native/RESEARCH-COPY.md` (sample before/after). NO deploy, NO backfill run: both wait for the owner's yes |
