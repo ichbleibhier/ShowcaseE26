@@ -160,7 +160,7 @@ export default function Finished() {
         </View>
         {/* the glass head has the grade letter baked in: the live grade is kept (testID, tests) but drawn invisible, never doubled */}
         {q && head ? <GlassHead testID="finished-head" head={head} label={`Workout graded ${q.grade}, ${q.total} of ${q.max}`}>
-          <Text testID="grade" maxFontSizeMultiplier={1.3} style={[ETYPE.displayXL, { textTransform: "lowercase" }]}>{q.grade}</Text>
+          <Text testID="grade" maxFontSizeMultiplier={1.3} style={[ETYPE.displayXL, large && { lineHeight: 132, letterSpacing: 0 }, { textTransform: "lowercase" }]}>{q.grade}</Text>
         </GlassHead> : null}
         <View accessible={!(q && head)} accessibilityRole={q && head ? undefined : "header"} accessibilityLabel={q && head ? undefined : q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}
           style={{ paddingHorizontal: ED.gutter, paddingTop: q && head ? 0 : SP.sm, paddingBottom: SP.md }}>

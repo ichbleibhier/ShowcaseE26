@@ -15,7 +15,7 @@ test("the screens read E / ETYPE, and keep the testIDs they had", () => {
   expect(src("app/finished.tsx")).toMatch(/testID="grade"/);
   expect(src("app/finished.tsx")).toMatch(/StatTriplet/);
   expect(src("app/finished.tsx")).toMatch(/testID="finished-done"/);
-  expect(src("ui/records/RecordBook.tsx")).toMatch(/DisplayWord word="records"/);
+  expect(src("ui/records/RecordBook.tsx")).toMatch(/GlassHead head="records"/);
   expect(src("app/workout.tsx")).toMatch(/testID="finish"/);
 });
 

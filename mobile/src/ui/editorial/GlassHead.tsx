@@ -4,12 +4,19 @@
    The word is baked into the art, so VoiceOver gets it as the header label (heads.ts `word`, or `label` where a screen says more)
    and the art itself is hidden from it. `children` are the screen's own live text for that word (a testID, a grade line):
    they stay in the tree for tests and screen readers' parent label, but are drawn invisible so the word is never doubled. */
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Image, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useNavigation } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useReduceMotion } from "../anim";
 import { HEADS, type HeadKey } from "./heads";
+
+type Nav = { isFocused: () => boolean; addListener: (e: "focus" | "blur", f: () => void) => () => void };
+/* The screen's navigator, or null without one (a bare render, as in a test). The hook throws, after reading its contexts, when there is
+   no navigator, so the hook count is the same on every render. */
+function useSafeNavigation(): Nav | null {
+  try { return useNavigation() as unknown as Nav; } catch { return null; }
+}
 
 /* The poster, and over it the loop. Positioned by its parent: it fills its own box (the whole canvas at the scale asked for). */
 export function GlassArt({ head, width, height }: { head: HeadKey; width: number; height: number }) {
@@ -17,7 +24,14 @@ export function GlassArt({ head, width, height }: { head: HeadKey; width: number
   const reduce = useReduceMotion();
   const [focused, setFocused] = useState(true);
   const [first, setFirst] = useState(false);
-  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
+  /* focus, read from the screen's navigator if there is one (a bare render, as in a test, is always focused) */
+  const nav = useSafeNavigation();
+  useEffect(() => {
+    if (!nav) return;
+    setFocused(nav.isFocused());
+    const a = nav.addListener("focus", () => setFocused(true)), b = nav.addListener("blur", () => setFocused(false));
+    return () => { a(); b(); };
+  }, [nav]);
   const play = !reduce && focused;
   const player = useVideoPlayer(art.video, (p) => { p.loop = true; p.muted = true; });
   useEffect(() => { try { play ? player.play() : player.pause(); } catch { /* the player is gone */ } }, [play, player]);

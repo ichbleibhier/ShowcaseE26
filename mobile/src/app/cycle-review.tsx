@@ -13,6 +13,7 @@ import { unitsOf } from "../lib/workout";
 import { Button, Chip, Field, PressableScale, ProgressTrack, Rise } from "../ui/kit";
 import { E, ETYPE } from "../ui/theme";
 import { PrimaryButton } from "../ui/editorial";
+import { GlassHead } from "../ui/editorial/GlassHead";
 import { ED } from "../ui/tokens";
 import { announce, focusElement, joinLabel } from "../ui/a11y";
 import { PLAN_ANSWERS, SLIDE_MS, simpleReview, wrappedSlides, type Slide } from "../ui/finish/review";
@@ -154,9 +155,11 @@ export default function CycleReview() {
       <ScrollView testID="review-simple" style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingTop: insets.top + SP.lg, paddingBottom: insets.bottom + SP.xxl }}>
         {heldLine}
         <Rise index={0}>
-          <View style={{ paddingHorizontal: ED.gutter, paddingBottom: SP.xl }}>
-            {/* GLASS SLOT: the shapes lane's render for this screen goes behind the figure */}
-            <Text style={[ETYPE.label, { marginBottom: SP.sm }]} accessibilityRole="header">Cycle review</Text>
+          {/* "cycle." is baked into the head (four domed discs); the live label is kept for tests but drawn invisible */}
+          <GlassHead head="cycle" label="Cycle review" testID="cycle-head">
+            <Text style={ETYPE.label}>Cycle review</Text>
+          </GlassHead>
+          <View style={{ paddingHorizontal: ED.gutter, paddingBottom: SP.xl, paddingTop: SP.md }}>
             <Text style={ETYPE.body}><Text style={ETYPE.num}>{v.vol}</Text> moved
               {v.pct != null ? <Text style={{ color: v.pct >= 0 ? E.green : E.ink2 }}>{"  "}{v.pct >= 0 ? "+" : ""}{v.pct}% vs last cycle</Text> : null}</Text>
             <Text style={[ETYPE.callout, { marginTop: SP.md }]}>{v.line}</Text>
