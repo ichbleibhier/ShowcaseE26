@@ -1,0 +1,146 @@
+# Lane RW: the web redesign into Editorial + liquid shapes (branch claude/redesign-web3)
+
+Started from `claude/native-staging` at fdc1da7 (index.html identical to 6bf87a8). Took only the
+screenshot tooling from `claude/redesign-e2` (shoot.mjs, diff.py, adapted into `docs/native/redesign/web3/`);
+nothing else from that branch. Every web screen except Today was redrawn toward
+`docs/native/redesign/editorial/editorial-liquid.png`.
+
+## How it is built
+
+* **One scope class, `.ed3`.** `dgScreenHTML()` adds it to every screen it draws (History, Workout,
+  Body, Plan, Research, Settings and its pages, the move notice). The screens it does not draw get it
+  on their own root: Records and a lift's page (`viewRecords()` / `viewRecordOne()` now wrap their old
+  bodies, `viewRecordsBody()` / `viewRecordOneBody()`), the day editor (`viewDayEdit()` wraps
+  `viewDayEditBody()`), the research paper's `<article>`, the score card's `.scf`, the account and
+  onboarding columns (`.ob-wrap`), the plan importer (`#aiFull`), every sheet (`showModal()` and the three
+  other places that reset `#modal`'s class now write `modal ed3 ...`) and `#toasts`. Today is drawn by
+  `viewToday()`/`dgHeroHTML()`, which were not touched, so it carries no `.ed3`.
+* **A second stylesheet, `<style id="ed3-css">`, right after the first.** A theme layer has to name
+  classes that thirty feature sections own; written into the first stylesheet it would cross every one
+  of them (cssdupe) and its rules on `.dg-top` / `.hero-word` would change the Today-lock hash
+  (webredesign). So it is its own sheet, after the first; cssdupe and webredesign still read the first,
+  which this lane did not change (both pass). **The condition is held by a new spec, `tests/specs/web3.mjs`:
+  every selector in the sheet must name `.ed3` and none may name Today** (with a planted control that
+  must be caught). Lead: if you would rather have the rules folded into the owning sections, say so; it
+  is mechanical but large.
+* **Tokens remapped inside the scope.** `.ed3` points the old names (`--e26-ink*`, `--text`, `--dim`,
+  `--faint`, `--acc*`, `--ds-acc*`, `--ok`, `--ds-good`, `--line`, `--slab*`, `--prism`) at the editorial
+  values: cream `#ebe6dc`, `#bdb7ac`, `#8c877e`, hairline `#262421`, green `#9fd8b8`, and `--slab`
+  transparent with no radius, so the hundreds of rules that read them became flat hairline rows at once.
+  The page is `#0a0a0a` on `html`/`body` (`:has(#app .ed3)`); the screen element itself stays transparent
+  because the hero art and the back glass shapes sit under `#app`.
+* **Inter Display**, OFL, from the official rsms/inter v4.1 release zip (`web/InterDisplay-Bold.woff2`,
+  `web/InterDisplay-ExtraBold.woff2`), self-hosted in `assets/fonts/` with `InterDisplay-LICENSE.txt`.
+  800 for display words (tracking -0.065em), 700 for figures. Instrument Sans stays for body.
+* **The display head for screens without a glass layer**: `edHeadHTML(word, slot)` draws the lowercase
+  word ending in a full stop and a glass shape over it. **The shapes are placeholders**: existing
+  cut-out stills from `assets/shapes/`, named per slot in `ED_SHAPES` (records: star, lift: x,
+  dayedit: capsule-xs, finished: capsule-m, review: torus-m). Swapping in the shapes lane's renders is one
+  line each in `ED_SHAPES`, plus a size/position line per `[data-ed-shape=...]` in the sheet. Screens with
+  the glass layer (History, Workout, Body, Plan, Research, Settings) keep it; their head words are now
+  Inter Display where they are live text (History 74, Workout clock, Body, Research 4). **Plan's ppl. and
+  Settings' settings. are baked into the videos in the old face** (shapes lane).
+* **The tab bar** on every screen but Today is the mockup's: smoked glass, words only (icons are kept in
+  the DOM, visually hidden), the selected tab a cream pill, the workout tab with a green live dot. On
+  Today the old bar stays, because the Today screenshot must not change. **Decision for the lead/owner**:
+  the bar changes look as you leave Today. Either accept that, or unlock the bar (it is not the hero) so
+  Today gets the same words-only bar.
+* **Motion**: the body's blocks rise in order on a tab change (520 ms, 40 ms apart, transform and
+  opacity); Reduce Motion turns that into a fade (and the global switch in the first sheet still stops
+  everything); buttons and rows press to .97 on a spring; the Sessions/Records and metric switches draw
+  their rule in; the placeholder glass floats slowly; new figures use the app's own `data-countup`.
+
+## Per screen (markup changes, not only paint)
+
+* **History**: `histStatsHTML()` (new) puts three figures under the count: sessions in the heat map's
+  span, sessions a week over the last eight weeks, records in the book. The session row was rebuilt: name
+  and the grade (34 px, the % under it) on one line, date / minutes / volume / feel as one quiet line, what
+  stood out as plain words (new bests green); the day-colour dot and the badge pill are gone. Every id,
+  data attribute, role, tabindex, aria label, `.card.sess`, `.row1`, `.hn`, `.detail` kept.
+* **Records**: display head, in-reach gap as a figure, rows. **A lift**: the best as an 80 px figure.
+* **Empty History**: `day one.` head.
+* **Workout**: `--lifts` on the progress rule so it is cut into one segment per lift; the "LAST/CUE/NOTES"
+  chip labels are sentence case ("Last time", "Cue", "Notes"). Rest dock restyled (body-scoped).
+* **Finished**: the grade is the display word; the kicker is the day and the date as the top line.
+* **Cycle review**: `cycle.` head (its h3 stays for screen readers), volume as a counting figure, figures
+  on a ruled row.
+* **Plan**: `planNextHTML()` (today's day as the display line + `dgBriefFor()`), `planDayMeta()` (lifts
+  and minutes per row) and `planRotationHTML()`, the rotation moved from the foot of the tab to the top.
+* **Day editor**, **Research**, **paper**, **Body**, **Settings (+pages)**, **Welcome/first run**,
+  **sheets**, **toasts**: restyled through the scope (rows on hairlines, words for switches, radio rows,
+  cream toggles, Inter Display heads). Body's long "see all details" panels are restyled by the shared
+  rules, not redrawn one by one.
+
+## Files changed
+
+`index.html`, `assets/fonts/InterDisplay-Bold.woff2`, `assets/fonts/InterDisplay-ExtraBold.woff2`,
+`assets/fonts/InterDisplay-LICENSE.txt`, `tests/specs/web3.mjs` (new), `tests/run.js` (lists web3),
+`tests/specs/{dgtoday,redesign2,redesign6,dgresearch,dgfirst}.mjs` (see below),
+`docs/native/redesign/web3/**`, `docs/native/redesign/SCORES.md` (appended), this note.
+
+**Outside my files, for the lead**: `sw.js` does not precache the two new font files (the app still
+starts offline; the display face falls back to Instrument Sans until they are fetched once). Add
+`"./assets/fonts/InterDisplay-Bold.woff2"` and `"./assets/fonts/InterDisplay-ExtraBold.woff2"` to its
+shell list.
+
+## Spec assertions changed (decision #17 visual specs that pinned the old look)
+
+Each keeps its measurement and asks for the new value.
+
+| Spec | Old | New |
+|---|---|---|
+| dgtoday (section 13) | a workout lift's radius >= 10 (the 12 px cell) | radius 0, a `1px solid` top rule and a transparent fill ("a hairline chapter"); measures two more properties of the same element |
+| redesign2 (section 2) | primary button background `rgb(233, 230, 225)` | `rgb(235, 230, 220)` (#ebe6dc, the editorial cream) |
+| redesign2 (section 3) | ordinary toast rail `rgb(233, 230, 225)` | `rgb(235, 230, 220)` |
+| redesign6 (section 4) | settings cards 12 px with a flat two-stop fill | radius `0px` and no fill (`none`) |
+| redesign6 (section 4) | "two across" (2 grid columns) | "one column of rows" (1) |
+| dgresearch (section 5) | the takeaway's radius `12px` (heading 30 px, rule 1 px) | radius `0px` (heading 30 px, rule 1 px unchanged) |
+| dgfirst | main action: cream gradient over the prism rim, padding/border-box clips, 2 px border | solid editorial cream fill, no prism stop anywhere in the paint, 1 px border; the arrow disc and case unchanged. The light-split rim is a rainbow accent, which the approved look rules out. |
+
+Behavioural specs that failed during the work were satisfied by changing the design, not the spec:
+logger ("every input is drawn as an input": the set fields keep a ruled line), polish P5 (the plan
+check's muscle mark stays, as quiet text, so it can fly into its sheet), dangerbtn (destructive buttons
+keep `--bad`).
+
+## New spec: tests/specs/web3.mjs
+
+Passes on this branch (all good); against staging (`E26_APP_ROOT` = a 6bf87a8 worktree) it fails 20
+checks, so it can tell the difference. Covers: the sheet's scope (every selector names `.ed3`, none names
+Today, planted control), the font files, licence and no font host, Today without `.ed3` and with its own
+face and tab bar, each other tab in cream on #0a0a0a with an Inter Display head, at most one cream
+button, hairline rows not boxes and a cream tab pill, Records' display word, sheets in the layer, and the
+motion rules.
+
+## How it was checked
+
+* Screenshots: `node docs/native/redesign/web3/shoot.mjs after` (and `WEB3_ROOT=<6bf87a8 worktree> ...
+  before`), 390x844, every screen and state: today, today-rest, today-below, workout, workout-rest,
+  finished, history, session, records, record-one, history-empty, body, plan, plan-edit, research, paper,
+  settings, settings-page, settings-units, cycle-review, welcome, sheet, toast.
+* Changed pixels: `python3 docs/native/redesign/web3/diff.py` (numbers in SCORES.md). The plain share is
+  under 20% on most screens because the frame is mostly black in both builds; diff.py now also prints the
+  share of the inked area, 45-97% on every redesigned screen except Settings (34%, the unchanged hero
+  video fills half the frame), Sheets (26%) and Toasts (36%).
+* **Today**: 2.0% (rest day 0.0%, scrolled 4.0%); the difference box is y 102-536 (the hero video's
+  frame) and y 609-620 (the live "done by" clock). Nothing else differs.
+* Layout (web-design-reviewer): no horizontal overflow on any editorial screen at 320 and 1440 wide.
+* design-critique / web-design-reviewer / the CAN'T-LOOK-AI list were applied per screen; their findings
+  are in the SCORES.md evidence column. Fixed on the way: the icon-tile settings grid (symmetric grid +
+  icons), the rainbow rim on the first-run pill, the coloured squares and coral bars on the plan check,
+  four cream buttons on Body, the day-colour dots on History rows, two display titles on the review sheet.
+* Tests: see "Test results".
+
+## Test results
+
+RESULTS_PLACEHOLDER
+
+## What is left
+
+1. **Wire in the shapes lane's renders** (ED_SHAPES and the per-slot size lines; the glass layer's own
+   scenes for the tab screens), and re-bake Plan's and Settings' videos with the Inter Display word.
+   Then line 5 (depth) can go above 4.
+2. The tab bar on Today (decision above).
+3. Body's long detail panels, the lift-history chart panel and the weigh-in row deserve their own
+   redraw rather than the shared restyle.
+4. A real-phone pass: iPhone Safari backdrop blur on the bar and sheets, press feel, Reduce Motion.
+5. `sw.js` precache for the fonts (not my file).
