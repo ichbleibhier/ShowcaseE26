@@ -159,7 +159,7 @@ export function DoneCheck({ done = true, size = 28, label, testID }: { done?: bo
 export function SectionLabel({ children, right, first, style }: { children: ReactNode; right?: ReactNode; first?: boolean; style?: StyleProp<ViewStyle> }) {
   const large = useLargeText();
   return (
-    <View style={[{ marginTop: first ? SP.lg : ED.section, marginBottom: SP.xs, flexDirection: large ? "column" : "row", justifyContent: "space-between", alignItems: large ? "flex-start" : "baseline" }, style]}>
+    <View style={[{ marginHorizontal: ED.gutter, marginTop: first ? SP.lg : ED.section, marginBottom: SP.xs, flexDirection: large ? "column" : "row", justifyContent: "space-between", alignItems: large ? "flex-start" : "baseline" }, style]}>
       <Text accessibilityRole="header" style={ETYPE.label}>{children}</Text>
       {right ? <Text style={ETYPE.meta}>{right}</Text> : null}
     </View>

@@ -76,7 +76,7 @@ export default function KitSheet() {
         </View>
       </Block>
       <Block title="Kit rows, stat, empty, sheet">
-        <Row left="Squat" right="225 lb" sub="Last week 215" />
+        <View style={{ paddingHorizontal: ED.gutter }}><Row left="Squat" right="225 lb" sub="Last week 215" last /></View>
         <View style={{ paddingHorizontal: ED.gutter, paddingVertical: SP.lg }}><Stat value={86} label="Recovery" unit="%" size="display" tone="good" /></View>
         <Empty title="Nothing logged yet." body="Your first session will show up here." />
         <View style={{ paddingHorizontal: ED.gutter }}><SecondaryButton title="Open a sheet" onPress={() => setSheet(true)} /></View>
