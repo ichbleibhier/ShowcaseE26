@@ -40,10 +40,10 @@ export function PressableScale({ children, style, contentStyle, feel, scale = tr
   const reduce = useReduceMotion();
   const p = usePress(scale, reduce);
   return (
-    <Pressable {...rest} disabled={disabled} style={style}
+    <Pressable {...rest} disabled={disabled} style={[style, disabled && { opacity: 0.45 }]}
       onPressIn={(e) => { p.onIn(); onPressIn?.(e); }} onPressOut={(e) => { p.onOut(); onPressOut?.(e); }}
       onPress={onPress ? (e) => { feelNow(feel); onPress(e); } : undefined}>
-      <AView style={[contentStyle, p.style, disabled && { opacity: 0.45 }]}>{children}</AView>
+      <AView style={[contentStyle, p.style]}>{children}</AView>
     </Pressable>
   );
 }

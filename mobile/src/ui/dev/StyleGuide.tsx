@@ -32,8 +32,8 @@ export default function StyleGuide() {
   const [text, setText] = useState("");
   return (
     <View style={{ flex: 1, backgroundColor: DEPTH.base }}>
-      <LinearGradient pointerEvents="none" colors={[DEPTH.bloomA, "rgba(0,0,0,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 0.5 }} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 520 }} />
-      <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", DEPTH.bloomB]} start={{ x: 0.2, y: 0.4 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", top: 380, left: 0, right: 0, height: 700 }} />
+      <LinearGradient pointerEvents="none" colors={[DEPTH.bloomA, "rgba(70,90,220,.05)", "rgba(70,90,220,0)"]} locations={[0, 0.6, 1]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 700 }} />
+      <LinearGradient pointerEvents="none" colors={["rgba(170,80,210,0)", DEPTH.bloomB, "rgba(170,80,210,0)"]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={{ position: "absolute", top: 380, left: 0, right: 0, height: 900 }} />
       <ScrollView testID="styleguide" contentContainerStyle={{ paddingTop: SP.huge + SP.xxxl, paddingBottom: inset }}>
         <Text style={[TYPE.display, { marginHorizontal: GUTTER + SP.xs }]}>style guide</Text>
         <Note>Dark glass system. Tokens in tokens.ts and theme.ts; direction in docs/native/redesign/DIRECTION.md.</Note>
