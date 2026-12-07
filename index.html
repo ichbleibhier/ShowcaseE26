@@ -41086,14 +41086,24 @@ function syncLiveJump(){
     && !document.body.classList.contains("ai-open")
     && !document.getElementById("preflight");
   const target = live ? liveJumpTarget() : null;
-  if(!target){ if(el) el.remove(); return; }
-  const r = target.getBoundingClientRect();
+  /* GYM MODE (decision #20): the set you are on can be on ANOTHER lift, one you left through
+     the lift index. Then the arrow points the way that lift lies in the session, and a tap
+     goes there. */
+  const away = live && !target ? (()=>{
+    const ls = sessionLiveSet();
+    if(ls.ei < 0) return null;
+    const ss = supersetInfo(a.entries, ls.ei);
+    const lift = ss && ss.role === "second" ? ls.ei - 1 : ls.ei;
+    return lift === a.focusIdx ? null : {lift, up: lift < (a.focusIdx || 0)};
+  })() : null;
+  if(!target && !away){ if(el) el.remove(); return; }
+  const r = target ? target.getBoundingClientRect() : null;
   const top = navGapTop();
   /* Out of sight is the whole condition: any part of the card on screen and there is
      nothing to go back to. The margins keep it from flickering on as the card's last
      few pixels leave under the tab bar. */
-  const below = r.top > window.innerHeight - 70;
-  const above = r.bottom < top + 56;
+  const below = away ? !away.up : r.top > window.innerHeight - 70;
+  const above = away ? away.up : r.bottom < top + 56;
   if(!below && !above){ if(el) el.remove(); return; }
   if(!el){
     el = document.createElement("button");
@@ -41101,7 +41111,15 @@ function syncLiveJump(){
     el.type = "button";
     el.className = "live-jump";
     el.onclick = ()=>{
-      const t = liveJumpTarget();
+      let t = liveJumpTarget();
+      if(!t && S.active){
+        const ls = sessionLiveSet();
+        if(ls.ei < 0) return;
+        const ss = supersetInfo(S.active.entries, ls.ei);
+        S.active.focusIdx = ss && ss.role === "second" ? ls.ei - 1 : ls.ei;
+        save(); render();
+        t = liveJumpTarget();
+      }
       if(!t) return;
       t.scrollIntoView({block: "center", behavior: "smooth"});
     };
@@ -41235,6 +41253,14 @@ function viewActiveSession(){
   const a = S.active;
   const m = dayMeta(a.workoutId);
   const fi = workoutFocusIndex(a);
+  /* THE SIDES OF EVERY PAIR, NOT ONLY THE ONE ON SCREEN. A one-limb set gets its L and R
+     objects from sideTarget() as its row is drawn; the long page drew every lift, so every
+     pair had them from the first render. Gym mode draws one lift, so the others are given
+     their sides here, the same way, and the stored session is the shape it always was. */
+  a.entries.forEach(en=>{
+    if(!en || !entryPerSide(en) || !Array.isArray(en.sets)) return;
+    en.sets.forEach((st, si)=> pairSidesWanted(en, si).forEach(sd=> sideTarget(en, si, sd)));
+  });
   /* The name and the start time are in the tab's own header now, so this says the one
      thing the header cannot: how the screen works. */
   /* F — the tools are a toolbar, so they are a row and not a card. See the container

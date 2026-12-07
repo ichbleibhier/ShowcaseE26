@@ -54,19 +54,40 @@ const setup = (doneSets)=> ev(async n=>{
   return true;
 }, doneSets);
 
+/* OWNER-DECISIONS #20: GYM MODE IS THE ONLY WORKOUT SCREEN, one lift at a time. The checks
+   below were written against the long page, where every lift was on screen at once; they
+   now step through the lifts (S.active.focusIdx, the index the Prev / Next / lift-index
+   controls move) and add up what each step draws. The measurements are the same ones. */
+const eachLift = (fnSrc)=> ev(async src=>{
+  const f = eval(src);
+  const out = [];
+  for(let i = 0; i < S.active.entries.length; i++){
+    S.active.focusIdx = i; render();
+    await new Promise(r=> setTimeout(r, 30));
+    out.push(f());
+  }
+  S.active.focusIdx = 0; render();
+  return out;
+}, fnSrc);
+const sum = (arr, k)=> arr.reduce((t, x)=> t + x[k], 0);
+
 console.log("1 - EVERY EXERCISE IS DRAWN IN FULL");
 {
   await setup(6);
-  const r = await ev(()=>({
+  const steps = await eachLift(`()=>({
     cards:  document.querySelectorAll(".card.ex").length,
     shut:   document.querySelectorAll(".card.ex.is-shut").length,
     states: document.querySelectorAll(".ex-now, .ex-done, .ex-ahead").length,
     bodies: document.querySelectorAll(".ex-body").length,
     tap:    document.querySelectorAll("[data-exopen]").length,
-    /* every card shows its sets, including the two that are behind and ahead of you */
     withRows: [...document.querySelectorAll(".card.ex")]
       .filter(c=> c.querySelectorAll(".set").length > 0).length
-  }));
+  })`);
+  /* #20: was one render of the long page; now the sum over the three gym-mode steps, each of
+     which draws exactly one card. */
+  const r = {cards: sum(steps, "cards"), shut: sum(steps, "shut"), states: sum(steps, "states"),
+             bodies: sum(steps, "bodies"), tap: sum(steps, "tap"), withRows: sum(steps, "withRows")};
+  ck("one card per step (gym mode)", steps.every(x=> x.cards === 1), steps.map(x=> x.cards).join(","));
   ck("three exercises, three cards", r.cards === 3, String(r.cards));
   ck("none of them collapsed", r.shut === 0, String(r.shut));
   ck("and none of them carries a stack state", r.states === 0, String(r.states));
@@ -77,7 +98,7 @@ console.log("1 - EVERY EXERCISE IS DRAWN IN FULL");
 
 console.log("2 - EVERY SET ROW IS A FORM, THE SAME SIZE, DONE OR NOT");
 {
-  const r = await ev(()=>{
+  const steps = await eachLift(`()=>{
     const inp = [...document.querySelectorAll(".set input")];
     const vis = i=>{
       const cs = getComputedStyle(i);
@@ -87,12 +108,15 @@ console.log("2 - EVERY SET ROW IS A FORM, THE SAME SIZE, DONE OR NOT");
       rows: document.querySelectorAll(".set").length,
       inputs: inp.length,
       bordered: inp.filter(vis).length,
-      heights: [...new Set(inp.map(i=> Math.round(i.getBoundingClientRect().height)))].sort((a,c)=>a-c),
+      heights: inp.map(i=> Math.round(i.getBoundingClientRect().height)),
       ahead: document.querySelectorAll(".set.is-ahead").length,
-      /* a logged row still fades back a little — that is M1 and it predates the stack */
       logged: document.querySelectorAll(".set.is-logged").length
     };
-  });
+  }`);
+  /* #20: summed over the three gym-mode steps (was one render of the long page). */
+  const r = {rows: sum(steps, "rows"), inputs: sum(steps, "inputs"), bordered: sum(steps, "bordered"),
+    heights: [...new Set(steps.flatMap(x=> x.heights))].sort((a,c)=>a-c),
+    ahead: sum(steps, "ahead"), logged: sum(steps, "logged")};
   ck("ten set rows", r.rows === 10, String(r.rows));
   ck("every input is drawn as an input", r.bordered === r.inputs, r.bordered + " of " + r.inputs);
   ck("all at one height, so no row looks disabled", r.heights.length === 1, r.heights.join("/"));
@@ -102,13 +126,15 @@ console.log("2 - EVERY SET ROW IS A FORM, THE SAME SIZE, DONE OR NOT");
 
 console.log("3 - ONE LIVE SET IN THE SESSION, NOT ONE PER EXERCISE");
 {
-  const r = await ev(()=>({
+  const steps = await eachLift(`()=>({
     live: document.querySelectorAll(".set.is-live").length,
     where: (()=>{
       const el = document.querySelector(".set.is-live .chk");
-      return el ? el.dataset.e + ":" + el.dataset.s : "none";
+      return el ? el.dataset.e + ":" + el.dataset.s : "";
     })()
-  }));
+  })`);
+  /* #20: counted across the three gym-mode steps (was one render of the long page). */
+  const r = {live: sum(steps, "live"), where: steps.map(x=> x.where).filter(Boolean).join(",") || "none"};
   ck("exactly one row says you are here", r.live === 1, String(r.live));
   ck("and it is the seventh set, which is the next one", r.where === "1:2", r.where);
 }
@@ -126,35 +152,39 @@ console.log("4 - THE BAR IS A PROGRESS FILL AGAIN");
 
 console.log("5 - THE CUE AND THE ONE-LINE SUMMARY ARE GONE");
 {
-  const r = await ev(()=>({
+  const steps = await eachLift(`()=>({
     cue: document.querySelectorAll(".ex-cue").length,
     sum: document.querySelectorAll(".ex-sum").length,
-    /* the target is back to being the thing in the header that says the prescription */
     target: document.querySelectorAll(".ex-target").length
-  }));
+  })`);
+  /* #20: summed over the three gym-mode steps. */
+  const r = {cue: sum(steps, "cue"), sum: sum(steps, "sum"), target: sum(steps, "target")};
   ck("no cue line", r.cue === 0, String(r.cue));
   ck("no done-in-one-line summary", r.sum === 0, String(r.sum));
   ck("the header still states the target", r.target >= 3, String(r.target));
 }
 
-console.log("6 - GYM MODE IS REACHABLE FROM THE SESSION");
+console.log("6 - GYM MODE IS THE WORKOUT SCREEN, WITH NO WAY BACK TO THE LONG PAGE (decision #20)");
 {
+  /* Was: a Gym mode / All lifts switch on the session that turned gym mode on and off.
+     Now: there is no switch, a stored "regular" still opens gym mode, and every lift is
+     reachable from the lift index. */
   const r = await ev(async ()=>{
-    const btn = document.getElementById("gymModeBtn");
-    if(!btn) return {btn:false};
-    btn.click();
-    await new Promise(r2=> setTimeout(r2, 200));
-    const mode = S.viewMode;
-    const back = document.getElementById("gymModeBtn");
-    const on = back && back.classList.contains("on");
-    if(back) back.click();
-    await new Promise(r2=> setTimeout(r2, 200));
-    return {btn:true, mode, on, backTo: S.viewMode};
+    const sw = document.getElementById("gymModeBtn");
+    S.viewMode = "regular"; save(); migrate(); render();
+    await new Promise(r2=> setTimeout(r2, 60));
+    const mode = S.viewMode, cards = document.querySelectorAll(".card.ex").length;
+    const jumps = [...document.querySelectorAll("[data-fjump]")];
+    const last = jumps[jumps.length - 1];
+    if(last) last.click();
+    await new Promise(r2=> setTimeout(r2, 60));
+    const there = (document.querySelector(".card.ex .ex-head b") || {textContent:""}).textContent;
+    return {sw: !!sw, mode, cards, jumps: jumps.length, there};
   });
-  ck("there is a switch on the session", r.btn === true, "");
-  ck("it turns gym mode on", r.mode === "focus", String(r.mode));
-  ck("and says so while it is on", r.on === true, String(r.on));
-  ck("and turns it off again", r.backTo === "regular", String(r.backTo));
+  ck("there is no layout switch on the session", r.sw === false, String(r.sw));
+  ck("a stored regular opens gym mode", r.mode === "focus" && r.cards === 1, r.mode + " / " + r.cards + " cards");
+  ck("the lift index offers every lift", r.jumps === 3, String(r.jumps));
+  ck("and a row takes you to that lift", /Cable Fly/.test(r.there), r.there);
 }
 
 console.log("7 - NOTHING THREW");

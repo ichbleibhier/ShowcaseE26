@@ -86,6 +86,10 @@ ck("the rungs are holdable", d.rungs > 0, JSON.stringify(d));
 ck("nothing open to begin with", d.panel==="", d.panel);
 {
   const el = await p.$('[data-warmpl]');
+  /* OWNER-DECISIONS #20: gym mode puts the lift index and the bar loader above the lift, so
+     the first rung can sit below the fold; it is scrolled into view before it is held, as a
+     thumb would. Was: held where the long page happened to draw it. */
+  await el.scrollIntoViewIfNeeded();
   const box = await el.boundingBox();
   await p.mouse.move(box.x+box.width/2, box.y+box.height/2);
   await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up();

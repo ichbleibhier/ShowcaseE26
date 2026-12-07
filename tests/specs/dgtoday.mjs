@@ -636,7 +636,8 @@ r = await newP.evaluate(()=>{
   boot();
   return out;
 });
-ck("CONTROL: the Workout screen rendered lifts to measure", r.lifts > 1, String(r.lifts));
+/* OWNER-DECISIONS #20: gym mode draws one lift at a time. Was: more than one lift (> 1). */
+ck("CONTROL: the Workout screen rendered a lift to measure", r.lifts === 1, String(r.lifts));
 /* PHASE W3 (owner decisions #16-#18, editorial): a lift is a chapter on a hairline, not a
    box. Was: radius >= 10 (the 12px cell). Now: no corner, no fill, one 1px rule above it. */
 ck("a lift is a hairline chapter, not a box (decision #18)",

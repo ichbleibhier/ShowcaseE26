@@ -51,7 +51,10 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   "dgtoday", "dgworkout", "dgprogram", "dgresearch", "dgbody", "dgsettings", "dgrest", "dgfirst", "spin",
   /* Phase W3, the editorial layer: its scope guard is what keeps a second stylesheet off
      the locked Today screen. */
-  "web3"
+  "web3",
+  /* Owner decision #20: gym mode is the only workout screen, and nothing the long page
+     offered is unreachable from it. */
+  "gymonly"
 ];
 
 const onDisk = existsSync(DIR)

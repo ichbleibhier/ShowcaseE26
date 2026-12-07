@@ -36,7 +36,11 @@ const start = async ()=> p.evaluate(()=>{
     || DAYS.find(w=> (S.program[w]||[]).some(e=> altStyle(e)));
   if(!wid) return 'no unilateral in default plan';
   const prog=(S.program[wid]||[]);
-  startWorkout(wid); render();
+  startWorkout(wid);
+  /* OWNER-DECISIONS #20: gym mode draws one lift; the one-limb movement is brought on screen
+     as the lift index does (was: already on the long page). */
+  S.active.focusIdx = Math.max(0, S.active.entries.findIndex(e=> altStyle(e)));
+  render();
   return {logged:(S.sessions||[]).length, hintsOn:coachHintsOn(),
           hint:!!document.querySelector('.coach-hint'),
           x:!!document.querySelector('.coach-x')};
