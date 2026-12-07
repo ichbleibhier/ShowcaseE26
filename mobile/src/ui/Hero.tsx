@@ -26,7 +26,7 @@ function Clip({ k, label, height }: { k: HeroKey; label: string; height: number 
       {/* the art is decorative: only the parent header is reachable, so VoiceOver says the word once */}
       <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {reduce
-          ? <Image source={HERO[k].poster} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
+          ? <Image source={HERO[k].poster} style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} resizeMode="cover" accessible={false} />
           : <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />}
       </View>
     </View>

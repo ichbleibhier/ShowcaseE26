@@ -3,6 +3,7 @@
 import Svg, { Circle, Path } from "react-native-svg";
 import { Pressable, Text, View } from "react-native";
 import { C } from "../theme";
+import { joinLabel } from "../a11y";
 import { FS, R, SP } from "../tokens";
 import { T } from "../theme";
 
@@ -19,9 +20,9 @@ export function SetGlyph({ name, color = C.text, size = 20 }: { name: SetIcon; c
     </Svg>
   );
 }
-export function Tile({ testID, icon, title, sub, wide, onPress }: { testID: string; icon: SetIcon; title: string; sub: string; wide?: boolean; onPress: () => void }) {
+export function Tile({ testID, icon, title, sub, hint, wide, onPress }: { testID: string; icon: SetIcon; title: string; sub: string; hint?: string; wide?: boolean; onPress: () => void }) {
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={title} accessibilityHint={sub} onPress={onPress}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={joinLabel([title, sub])} accessibilityHint={hint} onPress={onPress}
       style={({ pressed }) => ({ flexGrow: 1, flexBasis: wide ? "100%" : "45%", minHeight: 96, padding: SP.lg, borderRadius: R.card,
         backgroundColor: pressed ? C.card2 : C.slab, borderWidth: 1, borderColor: C.rule })}>
       <View accessible={false} style={{ marginBottom: SP.md }}><SetGlyph name={icon} /></View>
