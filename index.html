@@ -104,10 +104,18 @@
      rule that reads it changed at once; the frame shows through the 1px transparent
      border those rules set. */
   --slab-base:#101012;
-  --slab:linear-gradient(var(--slab-base), var(--slab-base)) padding-box,
-         linear-gradient(rgba(233,230,225,.13), rgba(233,230,225,.13)) border-box;
-  --slab-r:12px;
-  --slab-shadow:none;
+  /* PHASE E (web redesign): THE CELL BECOMES THE PHONE'S GLASS PANEL. Same token, so every
+     rule that reads it changed at once: a faint white tint with a sheen over the top third,
+     over the raised depth step, framed by a specular rim that is bright along the top and
+     fades to a faint edge at the bottom (the phone kit's GlassCard, mobile/src/ui/kit.tsx).
+     Opaque underneath on purpose: text contrast is measured on it and must not depend on
+     what scrolls behind. */
+  --slab:linear-gradient(180deg, var(--ds-sheen-a) 0%, var(--ds-sheen-b) 45%) padding-box,
+         linear-gradient(var(--ds-glass-tint), var(--ds-glass-tint)) padding-box,
+         linear-gradient(var(--ds-raised), var(--ds-raised)) padding-box,
+         linear-gradient(180deg, var(--ds-edge-top) 0%, var(--ds-glass-line) 38%, var(--ds-edge-bottom) 100%) border-box;
+  --slab-r:var(--ds-r-glass);
+  --slab-shadow:var(--ds-elev-card);
   --text:#E9E6E1; --dim:#A9A9A9;
   /* H2: was #6f6d69, which is 3.74:1 against --bg and 3.18:1 against --card2 — under the
      4.5:1 WCAG AA needs for body text, and this is the colour every screen uses for its
@@ -182,15 +190,15 @@
 
      Nothing moves more than 2px. The mapping was measured before it was applied. */
   --r-xs:3px;                       /* meters, tracks, progress bars — things 3-6px tall */
-  --r-sm:7px;                       /* controls: steppers, chips, small tiles */
-  --r:10px;                         /* cards. Rectilinear: this is a table, not a bubble */
-  --r-lg:14px;                      /* large surfaces: option rows, panels, big tiles */
+  --r-sm:10px;                      /* controls: steppers, chips, small tiles */
+  --r:14px;                         /* cards. Rectilinear: this is a table, not a bubble */
+  --r-lg:18px;                      /* large surfaces: option rows, panels, big tiles */
   /* The two surfaces that read as a SHAPE rather than as a softened box: the bottom
      sheet, whose top corners are the whole of its silhouette, and the account perk
      block. Both were 20px and both stay 20px — a sixth step beats moving them 6px to
      reach the fifth, and beats what happened when they were folded into --r-pill, which
      turned a 600px sheet into a dome. */
-  --r-xl:20px;
+  --r-xl:28px;
   --r-pill:999px;                   /* anything whose radius exceeds half its height */
 
   /* THE TYPE SCALE. Thirty-four distinct sizes were in use, from 8 to 54px, in half-pixel
@@ -272,6 +280,58 @@
                                                because going somewhere and becoming
                                                something are the same kind of move */
   --ease-conseq:cubic-bezier(.65,0,.35,1);  /* in-out: builds, then lands */
+}
+/* =====================================================================
+   PHASE E: THE PHONE'S DESIGN SYSTEM, AS CSS (docs/native/redesign/DIRECTION.md).
+   One block, read by every screen below. Values are mobile/src/ui/tokens.ts and theme.ts:
+   depth layers, three text tiers, one cool accent for focus and progress light, luminous
+   semantics (mint / amber / coral), glass layers, elevation, the type scale, radii and
+   motion. The cream ink stays the one primary; the accent is never a fill for a button.
+   ===================================================================== */
+:root{
+  /* depth: the void and the steps that lift from it */
+  --ds-void:#050506; --ds-base:#0A0A0A; --ds-raised:#101013; --ds-lifted:#17171B; --ds-top:#1F1F25;
+  --ds-bloom-a:rgba(70,90,220,.16); --ds-bloom-b:rgba(170,80,210,.10);
+  /* text tiers (13.5 / 7.1 / 5.1 : 1 on glass); four is decoration only */
+  --ds-ink:#E9E6E1; --ds-ink-2:#A9A9A9; --ds-ink-3:#8E8E8E; --ds-ink-4:#6A6A72; --ds-on-light:#0A0A0A;
+  /* the one accent family: the cool end of the prism rim */
+  --ds-acc:#A9BCFF; --ds-acc-solid:#7C93FF; --ds-acc-soft:rgba(124,147,255,.16);
+  --ds-acc-line:rgba(169,188,255,.42); --ds-acc-glow:rgba(124,147,255,.5);
+  /* semantics: luminous ink, faint fill, rim, glow */
+  --ds-good:#7BE8C0; --ds-good-fill:rgba(123,232,192,.12); --ds-good-line:rgba(123,232,192,.38); --ds-good-glow:rgba(123,232,192,.45);
+  --ds-warn:#FFD36B; --ds-warn-fill:rgba(255,211,107,.12); --ds-warn-line:rgba(255,211,107,.38); --ds-warn-glow:rgba(255,211,107,.42);
+  --ds-bad:#FF8A7E;  --ds-bad-fill:rgba(255,138,126,.12);  --ds-bad-line:rgba(255,138,126,.40);  --ds-bad-glow:rgba(255,138,126,.45);
+  /* glass: thin (chips, tracks) / regular (cards) / thick (tab bar, sheets) */
+  --ds-glass-thin:rgba(255,255,255,.04); --ds-glass-thin-line:rgba(255,255,255,.09);
+  --ds-glass-tint:rgba(255,255,255,.035); --ds-glass-line:rgba(255,255,255,.10);
+  --ds-glass-thick:rgba(24,24,30,.62); --ds-glass-thick-line:rgba(255,255,255,.16);
+  --ds-glass-pressed:rgba(255,255,255,.11);
+  --ds-edge-top:rgba(255,255,255,.24); --ds-edge-bottom:rgba(255,255,255,.04);
+  --ds-inner-glow:rgba(150,170,255,.07);
+  --ds-sheen-a:rgba(255,255,255,.055); --ds-sheen-b:rgba(255,255,255,0);
+  --ds-track:rgba(255,255,255,.07); --ds-track-line:rgba(255,255,255,.10);
+  --ds-blur-thin:blur(12px) saturate(140%); --ds-blur:blur(20px) saturate(150%); --ds-blur-thick:blur(28px) saturate(170%);
+  /* elevation: on black a shadow barely shows, so higher layers also carry a rim light */
+  --ds-elev-card:0 10px 28px rgba(0,0,0,.45), inset 0 0 24px var(--ds-inner-glow);
+  --ds-elev-sheet:0 -12px 40px rgba(0,0,0,.6);
+  --ds-elev-float:0 18px 44px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.08);
+  /* radii: liquid forms */
+  --ds-r-sm:8px; --ds-r-control:12px; --ds-r-inner:16px; --ds-r-glass:24px; --ds-r-panel:28px; --ds-r-sheet:32px; --ds-r-pill:999px;
+  /* spacing and rhythm */
+  --ds-sp-xs:4px; --ds-sp-sm:8px; --ds-sp-md:12px; --ds-sp-lg:16px; --ds-sp-xl:20px; --ds-sp-2xl:24px; --ds-sp-3xl:32px; --ds-sp-huge:40px;
+  --ds-gap-tight:8px; --ds-gap-group:16px; --ds-gap-section:32px;
+  /* type scale: size / line-height, weight 600 for display roles, 400+ under 18px */
+  --ds-display:600 44px/46px var(--e26-font); --ds-numeral:600 56px/56px var(--e26-font);
+  --ds-title:600 28px/32px var(--e26-font); --ds-headline:600 20px/26px var(--e26-font);
+  --ds-body:400 16px/22px var(--e26-font); --ds-callout:400 15px/20px var(--e26-font);
+  --ds-caption:500 13px/18px var(--e26-font); --ds-micro:500 11px/14px var(--e26-font);
+  --ds-track-display:-.04em; --ds-track-title:-.028em; --ds-track-headline:-.015em;
+  /* motion: durations, curves (cubic-bezier), and the liquid overshoot as a CSS curve */
+  --ds-dur-press:110ms; --ds-dur-fast:160ms; --ds-dur-base:220ms; --ds-dur-slow:320ms; --ds-dur-sheet:400ms;
+  --ds-ease-out:cubic-bezier(.23,1,.32,1); --ds-ease-inout:cubic-bezier(.77,0,.175,1); --ds-ease-sheet:cubic-bezier(.32,.72,0,1);
+  --ds-spring-liquid:cubic-bezier(.34,1.36,.64,1); --ds-spring-snap:cubic-bezier(.3,1.25,.6,1);
+  --ds-press:.97; --ds-stagger:40ms;
+  --ds-hit:44px; --ds-btn-h:48px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -578,17 +638,22 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:none;letter-spac
   font-size:var(--fs-3);padding:5px 2px;display:inline-block;min-height:24px}
 .restore-card{border:1px solid var(--acc-line);background:linear-gradient(180deg,var(--acc-soft),transparent)}
 .restore-card h3{color:var(--acc)}
-.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+/* PHASE E: the phone's Segmented. A thin-glass pill track, the chosen half a cream pill
+   with the prism on its rim (one of the three places the rim is allowed). */
+.seg{display:flex;gap:3px;padding:3px;border:1px solid var(--ds-glass-thin-line);border-radius:var(--ds-r-pill);overflow:hidden;
+  background:var(--ds-glass-thin)}
 .seg button{
-  flex:1;padding:14px;background:var(--card2);border:none;color:var(--dim);cursor:pointer;
-  font-family:var(--disp);font-size:var(--fs-3);font-weight:700;text-transform:none;letter-spacing:0;
+  flex:1;padding:12px 14px;min-height:var(--ds-hit);background:transparent;border:1.5px solid transparent;border-radius:var(--ds-r-pill);color:var(--dim);cursor:pointer;
+  font-family:var(--disp);font-size:var(--fs-3);font-weight:600;text-transform:none;letter-spacing:0;
+  transition:background var(--ds-dur-base) var(--ds-ease-out), color var(--ds-dur-base) var(--ds-ease-out), transform var(--ds-dur-slow) var(--ds-spring-snap);
 }
-.seg button.on{background:var(--text);color:var(--bg)}
+.seg button.on{background:linear-gradient(var(--text),var(--text)) padding-box,var(--prism) border-box;color:var(--bg);
+  box-shadow:0 0 18px rgba(233,230,225,.16)}
 /* The segmented control in a dark glass screen: the design's face, its case, and its
    cream-on-dark selection rather than the display face shouting. */
 [data-dg-screen] .seg button{font:500 14px var(--e26-font);text-transform:lowercase;
-  letter-spacing:0;background:var(--e26-card);color:var(--e26-ink-2)}
-[data-dg-screen] .seg button.on{background:var(--e26-ink);color:var(--e26-bg)}
+  letter-spacing:0;background:transparent;color:var(--e26-ink-2)}
+[data-dg-screen] .seg button.on{background:linear-gradient(var(--e26-ink),var(--e26-ink)) padding-box,var(--prism) border-box;color:var(--e26-bg)}
 /* History's two views (histSegHTML): a pill track with the selected half filled. */
 .seg.hist-seg{border-radius:24px;margin:0 0 14px;padding:3px;gap:3px;background:var(--card);border-color:var(--line)}
 .seg.hist-seg button{border-radius:20px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;text-transform:none;border:1.5px solid transparent}
@@ -1602,13 +1667,19 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 /* buttons */
 /* The primary action is the one place the accent is allowed to fill a shape. */
 .btn{
-  display:block;width:100%;min-height:48px;padding:13px 18px;border-radius:12px;border:1px solid var(--text);cursor:pointer;
-  font-family:var(--sans);font-size:16px;font-weight:600;text-transform:none;letter-spacing:0;line-height:1.25;
-  background:var(--text);color:var(--bg);transition:filter var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+  display:block;width:100%;min-height:var(--ds-btn-h);padding:13px 20px;border-radius:var(--ds-r-pill);border:1px solid var(--text);cursor:pointer;
+  font-family:var(--sans);font-size:16px;font-weight:600;text-transform:none;letter-spacing:-.005em;line-height:1.25;
+  /* PHASE E: the phone's primary, the ONE cream pill: a specular highlight over the top
+     half of the cream, a soft lift under it. */
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),var(--text);color:var(--bg);
+  box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 -1px 0 rgba(0,0,0,.08);
+  transition:filter var(--t-fast), border-color var(--t-fast), background var(--t-fast);
 }
-.btn:active{filter:brightness(1.12)}
-.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
-.btn.ghost:active{border-color:rgba(255,255,255,.22);background:#232327}
+.btn:active{filter:brightness(1.06)}
+/* secondary: regular glass, specular rim brighter along the top */
+.btn.ghost{background:linear-gradient(180deg,var(--ds-sheen-a),var(--ds-sheen-b) 60%),var(--ds-glass-tint);color:var(--text);
+  border:1px solid var(--ds-glass-line);border-top-color:var(--ds-edge-top);box-shadow:none}
+.btn.ghost:active{border-color:rgba(255,255,255,.22);background:var(--ds-glass-pressed)}
 /* A BUTTON THAT DESTROYS SOMETHING, inside a confirmation. Filled with the danger colour
    at low strength and lettered in it, so it reads as "careful" and never as the copper
    "go" that every ordinary confirm uses. askConfirm({danger:true}) puts it on Yes. */
@@ -4359,9 +4430,13 @@ nav{
      far apart that they stopped reading as one control. max() keeps the 16px inset on a
      phone and caps the bar at the column (minus that inset) everywhere wider. */
   position:fixed;left:max(16px, calc(50% - 284px));right:max(16px, calc(50% - 284px));height:64px;box-sizing:border-box;
-  border-radius:32px;background:rgba(255,255,255,.07);
-  border:1px solid rgba(255,255,255,.16);
-  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  /* PHASE E: the phone's thick glass (tokens GLASS.thick): a darker tint so the bar holds
+     over bright art, a heavier frost, a specular rim bright along the top, and the float
+     shadow with its rim light. */
+  border-radius:32px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--ds-glass-thick);
+  border:1px solid var(--ds-glass-thick-line);border-top-color:rgba(255,255,255,.26);
+  box-shadow:var(--ds-elev-float),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:var(--ds-blur-thick);backdrop-filter:var(--ds-blur-thick);
   display:flex;align-items:center;gap:2px;
   /* NOT 7px PLUS THE INSET. The home indicator's 34px is clearance the phone asks for,
      not a margin to build on top of — adding the bar's own 7px to it left a dead band
@@ -4390,7 +4465,7 @@ nav button{
   background:none;border:none;color:var(--e26-ink-3);cursor:pointer;flex:1 1 0;min-width:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   height:52px;padding:0 2px;border-radius:26px;
-  transition:color var(--t-fast), background var(--t-fast);
+  transition:color var(--t-fast), background var(--t-fast), transform var(--ds-dur-slow) var(--ds-spring-snap);
 }
 /* AND `hidden` HAS TO MEAN HIDDEN. `nav button{display:flex}` is an author rule and the
    `[hidden]{display:none}` it is fighting is the browser's own, so the attribute lost —
@@ -4420,9 +4495,11 @@ nav .nav-ic{
 /* THE WHOLE SEGMENT IS THE HIGHLIGHT NOW. It used to be a soft accent circle behind
    the icon alone; the design fills the segment with the ink colour and inverts the
    text, which is legible on glass in a way a tinted circle is not. */
-nav button.on{border:1.5px solid transparent;background:linear-gradient(var(--e26-ink),var(--e26-ink)) padding-box,var(--prism) border-box;color:var(--e26-bg)}
+nav button.on{border:1.5px solid transparent;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%) padding-box,linear-gradient(var(--e26-ink),var(--e26-ink)) padding-box,var(--prism) border-box;color:var(--e26-bg);
+  box-shadow:0 0 18px rgba(233,230,225,.18)}
 nav button.on .nav-ic{background:transparent}
-nav button:active{transform:scale(.94)}
+nav button:active{transform:scale(.94);transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
+nav button:not(.on):active{background:var(--ds-glass-pressed)}
 /* The live dot on the Workout tab. It is the only moving thing in the bar, which is
    the point: something is running and it is over here. */
 nav .nav-ic{position:relative}
@@ -5616,11 +5693,13 @@ button, summary{transition:transform var(--t-fast) var(--ease)}
    set in Helvetica or Roboto beside Instrument Sans. Inheriting closes that gap; rules
    that set a font still win. */
 button, input, select, textarea{font-family:inherit}
-button:active, summary:active{transform:scale(.99)}
+button:active, summary:active{transform:scale(.985)}
 button:disabled:active, button[aria-disabled="true"]:active,
 [aria-disabled="true"] button:active{transform:none}
-.btn{transition:transform var(--t-fast)}
-.btn:active{transform:scale(.96)}
+/* PRESS (phone kit PressableScale): in to .97 fast with a strong ease-out, out on a spring
+   with a little overshoot, so letting go feels physical. */
+.btn{transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
+.btn:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
 /* THE START BUTTON'S OWN MARK.
 
    It used to breathe — a soft white glow pulsing in and out — which draws the eye by
