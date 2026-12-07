@@ -42,7 +42,7 @@ export function ShareSheet({ visible, onClose }: { visible: boolean; onClose: ()
   const online = async () => { try { return (await NetInfo.fetch()).isConnected !== false; } catch { return true; } };
   const refresh = useCallback(async (quiet = false) => {
     if (!app.cred) { setLive(null); return; }
-    if (!(await online())) { setLive((l) => l || []); if (!quiet) setSay({ text: SAY.offline, bad: true }); return; }
+    if (!(await online())) { setLive((l) => l || []); setSay({ text: SAY.offline, bad: true }); return; }
     const r = await listShares(app.cred);
     if (r.ok) { setLive(r.shares); if (!quiet) setSay(null); }
     else { setLive((l) => l || []); setSay({ text: r.message, bad: true }); }
