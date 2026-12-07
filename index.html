@@ -8926,6 +8926,631 @@ select, textarea{ font-size:max(16px, 1em) }
 @keyframes dsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 </style>
+<style id="ed3-css">
+/* =====================================================================
+   PHASE W3: EDITORIAL + LIQUID SHAPES (OWNER-DECISIONS #16-#18)
+
+   The approved look is docs/native/redesign/editorial/editorial-liquid.png: one flat
+   near-black, cream ink, hairline rows instead of a card per item, heavy lowercase display
+   words in Inter Display, and the glass shapes as the only decoration.
+
+   WHY A SECOND STYLESHEET. This is a theme layer over every screen but Today, so it has to
+   name classes that thirty feature sections own (.sess, .card, .hw ...). Written into those
+   sections one by one it would be scattered over 9,000 lines; written as one section of the
+   first stylesheet it would cross every one of them, which cssdupe exists to stop. So it is
+   its own <style>, AFTER the first one (cssdupe and webredesign still read the first, which
+   is unchanged), and every selector in it is scoped under .ed3, the class dgScreenHTML()
+   puts on every screen it draws, or under a body that holds one. Today is not drawn by
+   dgScreenHTML(), so nothing here can reach it. tests/specs/web3.mjs holds both rules.
+   ===================================================================== */
+@font-face{font-family:'Inter Display';src:url(assets/fonts/InterDisplay-ExtraBold.woff2) format('woff2');
+  font-weight:800;font-display:swap}
+@font-face{font-family:'Inter Display';src:url(assets/fonts/InterDisplay-Bold.woff2) format('woff2');
+  font-weight:700;font-display:swap}
+
+/* ---- W3: tokens. The old names are pointed at the editorial values inside the scope, so
+   every rule that reads them follows without being touched. ---- */
+.ed3{
+  --ed-bg:#0a0a0a; --ed-ink:#ebe6dc; --ed-ink2:#bdb7ac; --ed-mute:#8c877e;
+  --ed-line:#262421; --ed-line2:#3a3733; --ed-ok:#9fd8b8; --ed-dim:#4a4641;
+  --ed-disp:'Inter Display','Instrument Sans',system-ui,sans-serif;
+  --ed-body:'Instrument Sans',system-ui,-apple-system,sans-serif;
+  --ed-spring:cubic-bezier(.34,1.36,.5,1); --ed-out:cubic-bezier(.23,1,.32,1);
+  --e26-ink:var(--ed-ink); --e26-ink-2:var(--ed-ink2); --e26-ink-3:var(--ed-mute);
+  --e26-accent:var(--ed-ink); --e26-card:transparent; --e26-card-line:var(--ed-line2);
+  --text:var(--ed-ink); --dim:var(--ed-ink2); --faint:var(--ed-mute);
+  --ds-ink:var(--ed-ink); --ds-ink-2:var(--ed-ink2); --ds-ink-3:var(--ed-mute);
+  --acc-rgb:235,230,220; --acc:var(--ed-ink); --ds-acc:var(--ed-ink); --ds-acc-solid:var(--ed-ink);
+  --ds-acc-soft:rgba(235,230,220,.08);
+  --ok:var(--ed-ok); --ds-good:var(--ed-ok);
+  --line:var(--ed-line); --rule-line:var(--ed-line);
+  --card:#121110; --card2:#161513;
+  --slab:transparent; --slab-r:0px; --slab-shadow:none;
+  --prism:linear-gradient(var(--ed-line2),var(--ed-line2));
+}
+/* ---- W3: the page. One flat black, the black the glass renders were made on. ---- */
+/* transparent, not black: the hero art and the back glass shapes sit UNDER #app */
+#app > .ed3, #app > .ed3[data-dg-screen]{background:transparent;color:var(--ed-ink);font-family:var(--ed-body)}
+html:has(#app .ed3), body:has(#app .ed3){background:#0a0a0a}
+#app > .ed3 .dg-scrim{display:none}
+
+/* ---- W3: the head. Name of the place, quiet count, then the display word. ---- */
+#app .ed3 .dg-top h1{font:600 15px/1.2 var(--ed-body);letter-spacing:0;color:var(--ed-ink)}
+#app .ed3 .dg-top-r{font:400 15px/1.2 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .dg-top-r :is(span,b){color:var(--ed-mute);font-weight:400}
+#app .ed3 .dg-num{font-family:var(--ed-disp);font-weight:700;letter-spacing:-.06em;color:var(--ed-ink)}
+#app .ed3 .dg-num[data-word]{font-weight:800;letter-spacing:-.065em}
+
+/* ---- W3: rows, not cards. A section is space and one hairline above it. ---- */
+#app .ed3 .card{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:18px 0;margin:0}
+#app .ed3 .sub{color:var(--ed-mute)}
+#app .ed3 b, #app .ed3 strong{font-weight:600}
+
+/* ---- W3: buttons. One cream pill per screen; everything else is a quiet outline. ---- */
+#app .ed3 .btn{border-radius:999px;font:600 16px/1.2 var(--ed-body);letter-spacing:-.005em;
+  background:var(--ed-ink);border:1px solid var(--ed-ink);color:var(--ed-bg);box-shadow:none;filter:none;
+  padding:16px 20px;transition:transform .42s var(--ed-spring), background .2s, border-color .2s}
+#app .ed3 .btn.ghost{background:transparent;color:var(--ed-ink);border-color:var(--ed-line2)}
+#app .ed3 .btn.small{padding:11px 16px;font-size:14px;min-height:44px}
+#app .ed3 .btn.danger{color:var(--bad)}
+#app .ed3 .btn.ghost.danger{border-color:rgba(var(--bad-rgb),.34)}
+#app .ed3 :is(.btn,button,[role=button]):active{transform:scale(.97);transition-duration:.08s}
+
+/* ---- W3: fields. A line to write on, not a box. ---- */
+#app .ed3 .field input, #app .ed3 input[type=search], #app .ed3 input[type=text]{
+  background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;
+  color:var(--ed-ink);font:400 17px var(--ed-body);padding:12px 0;box-shadow:none}
+#app .ed3 .field input:focus, #app .ed3 input[type=search]:focus{outline:none;border-bottom-color:var(--ed-ink)}
+#app .ed3 ::placeholder{color:var(--ed-mute)}
+
+/* ---- W3: entrances. The body's blocks rise in reading order, 40 ms apart, transform and
+   opacity only; the global reduce-motion switch in the first stylesheet stops all of it. ---- */
+@keyframes edRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#app.view-in > .ed3 .dg-body > *{animation:edRise .52s var(--ed-out) backwards}
+#app.view-in > .ed3 .dg-body > *:nth-child(2){animation-delay:.04s}
+#app.view-in > .ed3 .dg-body > *:nth-child(3){animation-delay:.08s}
+#app.view-in > .ed3 .dg-body > *:nth-child(4){animation-delay:.12s}
+#app.view-in > .ed3 .dg-body > *:nth-child(5){animation-delay:.16s}
+#app.view-in > .ed3 .dg-body > *:nth-child(n+6){animation-delay:.2s}
+@media (prefers-reduced-motion: reduce){
+  #app.view-in > .ed3 .dg-body > *{animation:edFade .3s linear backwards}
+  #app .ed3 :is(.btn,button,[role=button]):active{transform:none}
+}
+@keyframes edFade{from{opacity:0}to{opacity:1}}
+
+/* ---- W3: the tab bar, on every screen but Today. Smoked glass, words only, the selected
+   one a cream pill. Today keeps its own bar (it is locked); see handoff/lanes/RW.md. ---- */
+body:has(#app .ed3) nav{height:62px;border-radius:31px;background:rgba(24,23,21,.82);
+  border:1px solid #2c2a27;box-shadow:none;-webkit-backdrop-filter:blur(20px) saturate(120%);
+  backdrop-filter:blur(20px) saturate(120%);padding:0 8px;justify-content:space-around}
+body:has(#app .ed3) nav button{height:52px;gap:0;color:#8c877e;background:none;border:0;box-shadow:none}
+body:has(#app .ed3) nav button.on{background:none;border:0;box-shadow:none;color:#0a0a0a}
+body:has(#app .ed3) nav .nav-ic{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:has(#app .ed3) nav .nav-ic .nav-live{display:none}
+body:has(#app .ed3) nav .nav-lbl{font:500 12px/1 'Instrument Sans',system-ui,sans-serif;color:inherit;
+  padding:10px 12px;border-radius:20px;transition:background .3s var(--ed-out, ease), color .2s}
+body:has(#app .ed3) nav button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600}
+body:has(#app .ed3) nav #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
+  border-radius:50%;background:#9fd8b8;margin-left:6px;vertical-align:1px}
+body:has(#app .ed3) .nav-pair::before{display:none}
+/* =====================================================================
+   W3: HISTORY (and its Records half, which shares the switch)
+   ===================================================================== */
+#app .ed3 .ed-stats{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:60px 0 30px}
+#app .ed3 .ed-stats > div{display:flex;flex-direction:column;gap:4px}
+#app .ed3 .ed-stats > div:nth-child(2){align-items:center}
+#app .ed3 .ed-stats > div:nth-child(3){align-items:flex-end;text-align:right}
+#app .ed3 .ed-stat{font:700 32px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink);font-variant-numeric:tabular-nums}
+#app .ed3 .ed-stat-k{font:400 15px/1.2 var(--ed-body);color:var(--ed-mute)}
+/* the Sessions / Records switch: two words, the one you are on in ink with a short rule */
+#app .ed3 .seg.hist-seg{display:flex;justify-content:flex-start;gap:22px;padding:0;margin:0 0 4px;
+  background:none;border:0;border-radius:0;overflow:visible}
+#app .ed3 .seg.hist-seg button{flex:0 0 auto;min-height:44px;padding:0;border:0;border-radius:0;background:none;
+  color:var(--ed-mute);font:600 17px/1 var(--ed-body);letter-spacing:-.01em;box-shadow:none;position:relative}
+#app .ed3 .seg.hist-seg button.on{color:var(--ed-ink);background:none}
+#app .ed3 .seg.hist-seg button.on::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--ed-ink);
+  border-radius:2px;animation:edUnder .4s var(--ed-out) both}
+@keyframes edUnder{from{transform:scaleX(.2);transform-origin:left}to{transform:none}}
+/* the newest record: a row with the lift on the left and the figure on the right */
+#app .ed3 .rb-teaser{background:none;border:0;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);
+  border-radius:0;box-shadow:none;padding:16px 28px 16px 0;margin:0 0 30px;min-height:0;gap:4px}
+#app .ed3 .rb-teaser:active{background:none}
+#app .ed3 .rb-t-k{font:500 14px/1.2 var(--ed-body);color:var(--ed-ok);letter-spacing:0}
+#app .ed3 .rb-t-k svg{display:none}
+#app .ed3 .rb-t-v{font:600 18px/1.25 var(--ed-body);letter-spacing:-.01em;color:var(--ed-ink);justify-content:space-between}
+#app .ed3 .rb-t-v i{font:700 18px/1.25 var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink);font-variant-numeric:tabular-nums}
+#app .ed3 .rb-t-reach{font:400 14px/1.4 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .rb-t-go{right:0;color:var(--ed-mute)}
+/* the heat map: no panel, cream at strengths, the trained days cream */
+#app .ed3 .hx-card{padding:0 0 4px;border-top:0;margin:0 0 30px}
+#app .ed3 .hx-k{font:600 15px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .hx-n{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .hx-mo{font:400 12px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .hx{border-radius:50%;background:#171614}
+#app .ed3 .hx-on{background:var(--ed-ink)!important;box-shadow:none}
+#app .ed3 .hx-rest{background:#2d2a26}
+#app .ed3 .hx-skip{border:1px dashed #5a3d38;background:transparent}
+#app .ed3 .hx-ahead{border:1px solid #1d1b19;background:transparent}
+#app .ed3 .hx-legend{font:400 13px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 #histSearch{font-size:16px}
+#app .ed3 .hist-count{font:400 14px var(--ed-body);color:var(--ed-mute);margin:10px 0 22px}
+/* a week opens with its name in ink and its totals quiet on the right */
+#app .ed3 .hw{margin:26px 0 0;padding:0 0 12px;border:0}
+#app .ed3 .hw-k{font:600 16px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .hw-n{font:400 15px var(--ed-body);color:var(--ed-mute)}
+/* the session row */
+#app .ed3 .card.sess{padding:16px 0 17px;cursor:pointer;transition:background .2s}
+#app .ed3 .card.sess::after{display:none}
+#app .ed3 .card.sess .row1{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#app .ed3 .ed-sess-n{display:block;font:600 19px/1.2 var(--ed-body);letter-spacing:-.015em;color:var(--ed-ink)}
+#app .ed3 .ed-sess-m{margin-top:5px;font:400 15px/1.35 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .ed-grade{display:flex;flex-direction:column;align-items:flex-end;font:700 34px/.9 var(--ed-disp);
+  letter-spacing:-.04em;color:var(--ed-ink)}
+#app .ed3 .ed-grade i{font:400 13px/1 var(--ed-body);font-style:normal;letter-spacing:0;color:var(--ed-mute);margin-top:6px}
+#app .ed3 .hn{display:block;margin-top:6px;font:400 14px/1.45 var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .hn:empty{display:none}
+#app .ed3 .hn-b{display:inline;padding:0;border:0;background:none;font:inherit;color:var(--ed-ink2);border-radius:0}
+#app .ed3 .hn-b + .hn-b::before{content:" \00b7  ";color:var(--ed-mute)}
+#app .ed3 :is(.hn-pr,.hn-best){color:var(--ed-ok);background:none;border:0}
+#app .ed3 .card.sess.open{background:none}
+#app .ed3 .card.sess .detail{margin-top:12px}
+#app .ed3 .rl-chip{background:none;border:0;padding:0!important;color:var(--ed-ink2);font:400 15px var(--ed-body)}
+#app .ed3 .rl-list{display:flex;flex-wrap:wrap;gap:4px 14px}
+#app .ed3 #histMore{width:100%;margin:8px 0 26px}
+/* =====================================================================
+   W3: PAGES dgScreenHTML() DOES NOT DRAW (Records, a lift, the day editor), and the
+   display head they share
+   ===================================================================== */
+#app > .ed3.ed-page{margin:calc(-16px - env(safe-area-inset-top)) -14px -20px;
+  padding:calc(56px + env(safe-area-inset-top)) 20px 130px;min-height:100svh;position:relative}
+#app .ed3.ed-page > .hdr{margin:0;align-items:baseline}
+#app .ed3.ed-page > .hdr h1{font:600 15px/1.2 var(--ed-body);letter-spacing:0;color:var(--ed-ink)}
+#app .ed3.ed-page > .hdr :is(.hdr-right,.date){font:400 15px/1.2 var(--ed-body);color:var(--ed-mute)}
+/* the display head: the word, and the glass crossing it */
+.ed3 .ed-head{position:relative;margin:18px -20px 6px;padding:0 0 0 14px;height:168px;overflow:hidden;
+  pointer-events:none}
+.ed3 .ed-word{margin:0;font:800 clamp(72px,24vw,112px)/.82 var(--ed-disp);letter-spacing:-.065em;
+  color:var(--ed-ink);white-space:nowrap;position:absolute;left:12px;bottom:14px}
+.ed3 .ed-glass{position:absolute;width:164px;height:auto;right:6px;top:-6px;
+  transform:rotate(-14deg);animation:edFloat 9s ease-in-out infinite alternate;
+  filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+@keyframes edFloat{from{transform:rotate(-14deg) translateY(0)}to{transform:rotate(-6deg) translateY(8px)}}
+.ed3 [data-ed-shape="records"] .ed-glass{width:150px;right:2px;top:0}
+.ed3 [data-ed-shape="lift"] .ed-glass{width:120px;right:18px;top:8px}
+@media (prefers-reduced-motion: reduce){ .ed3 .ed-glass{animation:none} }
+
+/* ---- W3: Records ---- */
+#app .ed3 .rb-reach{border:0;border-top:1px solid var(--ed-line);background:none;padding:18px 0 6px;margin:26px 0 22px}
+#app .ed3 .rb-reach-k{font:600 16px var(--ed-body);color:var(--ed-ink);margin-bottom:4px}
+#app .ed3 .rb-reach-k i{display:none}
+#app .ed3 .rb-rr{gap:18px;align-items:baseline;padding:14px 0;border-top:0}
+#app .ed3 .rb-gap{flex:0 0 auto;min-width:74px;text-align:left;border:0;background:none;padding:0;border-radius:0}
+#app .ed3 .rb-gap b{display:inline;font:700 34px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink)}
+#app .ed3 .rb-gap i{display:inline;margin-left:4px;font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .rb-rr-n{font:600 17px/1.3 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .rb-rr-w{font:400 14px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .rb-rr-w b{font:600 14px var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .rb-sec{margin:28px 0 6px;font:600 16px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .rb-list{background:none;border:0;border-radius:0}
+#app .ed3 .rb-row{padding:15px 0;gap:12px;border-top:1px solid var(--ed-line);background:none;min-height:54px}
+#app .ed3 .rb-row:first-child{border-top:1px solid var(--ed-line)}
+#app .ed3 .rb-row:active{background:none}
+#app .ed3 .rb-n{font:400 17px/1.3 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .rb-v{font:700 18px/1 var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink)}
+#app .ed3 .rb-go{color:var(--ed-mute)}
+#app .ed3 .rb-mark{background:var(--ed-ok);flex-basis:6px}
+#app .ed3 .rb-mark.off{background:transparent;flex-basis:0;margin-right:-12px}
+#app .ed3 .rb-note{font:400 14px/1.5 var(--ed-body);color:var(--ed-mute);margin-top:14px}
+/* one lift's page: the best figure is the display number */
+#app .ed3 .rb-hs{font:400 15px var(--ed-body);color:var(--ed-mute);margin:2px 0 0}
+#app .ed3 #rbToList{margin:14px 0 4px}
+#app .ed3 .rb-hero{text-align:left;padding:22px 0 24px;border-bottom:1px solid var(--ed-line)}
+#app .ed3 .rb-hero-v{font:700 clamp(56px,17vw,80px)/.95 var(--ed-disp);letter-spacing:-.05em;color:var(--ed-ink)}
+#app .ed3 .rb-hero-k{font:500 15px var(--ed-body);color:var(--ed-ok);margin-top:12px}
+#app .ed3 .rb-hero-w{font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .rb-hero-bw{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 :is(.rb-alt,.rb-mv,.rb-foot,.rb-past,.rb-tot){border-color:var(--ed-line)}
+#app .ed3 .rb-tot{font:400 14px var(--ed-body);color:var(--ed-mute)}
+/* ---- W3: empty states: the head, then the sentence, then the one cream action ---- */
+.ed3 .ed-head[data-ed-shape="empty"]{margin-top:84px;height:200px}
+.ed3 [data-ed-shape="empty"] .ed-glass{width:150px;right:24px;top:6px}
+#app .ed3 .empty, #app .ed3 .nb-empty{text-align:left;max-width:none;padding:8px 0 0;margin:0;color:var(--ed-ink2)}
+#app .ed3 .nb-empty-t{font:600 24px/1.2 var(--ed-body);letter-spacing:-.02em;color:var(--ed-ink);margin:0 0 10px}
+#app .ed3 .nb-empty p{font:400 16px/1.5 var(--ed-body);color:var(--ed-ink2);margin:0 0 10px;max-width:34ch}
+#app .ed3 .nb-empty .nb-empty-w{color:var(--ed-mute);font-size:15px}
+#app .ed3 .nb-empty .btn{margin-top:22px}
+/* ---- W3: a session, opened: its lifts as plain lines under one hairline ---- */
+#app .ed3 .sess .detail{border-top:1px solid var(--ed-line);padding-top:14px}
+#app .ed3 .sess .detail .exline{font:500 16px/1.4 var(--ed-body);color:var(--ed-ink);margin-bottom:12px}
+#app .ed3 .sess .detail .exline .num{font:400 15px/1.5 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .sess .detail :is(.tech-tag,.ss-tag){background:none;border:0;padding:0 0 0 6px;color:var(--ed-mute);font:400 13px var(--ed-body)}
+#app .ed3 .sess .detail .icon-btns button{background:none;border:1px solid var(--ed-line2);color:var(--ed-ink2);border-radius:50%}
+#app .ed3 .sess .detail .btn-row{gap:8px;flex-wrap:wrap}
+/* =====================================================================
+   W3: WORKOUT (the clock is the display number; the lifts are chapters on hairlines)
+   ===================================================================== */
+#app .ed3[data-dg-screen="workout"] .dg-num{font-weight:700;letter-spacing:-.07em}
+/* the progress: one plain line of words, a rule cut into one segment per lift, Finish */
+#app .ed3 .sess-bar{background:var(--ed-bg);margin:0 -20px 14px;padding:10px 20px 8px;gap:10px 12px;
+  border-bottom:1px solid transparent}
+#app .ed3 .sb-chips{gap:0;font:400 15px/1.3 var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .sb-chips > span{padding:0;min-height:0;border:0;background:none;border-radius:0;font-weight:400}
+#app .ed3 .sb-chips > span + span:not([hidden])::before{content:"\00b7";margin:0 7px;color:var(--ed-mute)}
+#app .ed3 .sb-chips b{font-weight:600;color:var(--ed-ink)}
+#app .ed3 .sb-chips .term{text-decoration:underline dotted var(--ed-line2);text-underline-offset:4px}
+#app .ed3 .sb-p{height:2px;border-radius:0;background:#2c2a27;
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--lifts, 6) - 4px),transparent calc(100% / var(--lifts, 6) - 4px) calc(100% / var(--lifts, 6)));
+  mask:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--lifts, 6) - 4px),transparent calc(100% / var(--lifts, 6) - 4px) calc(100% / var(--lifts, 6)))}
+#app .ed3 .sb-p i{background:var(--ed-ink)}
+#app .ed3 .sb-t{background:none;padding:0;font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .sb-fin{font:600 14px var(--ed-body);color:var(--ed-ink);background:none;border:1px solid var(--ed-line2);
+  border-radius:999px;padding:9px 16px;min-height:38px}
+/* the four tools: words in a row, no tiles */
+#app .ed3 .ws-tools{gap:0;margin:0 0 6px;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line)}
+#app .ed3 .ws-tool{flex:1 1 0;flex-direction:row;gap:7px;justify-content:center;background:none;border:0;border-radius:0;
+  min-height:44px;color:var(--ed-ink2);box-shadow:none}
+#app .ed3 .ws-tool + .ws-tool{border-left:1px solid var(--ed-line)}
+#app .ed3 .ws-tool .ico{width:16px;height:16px;opacity:.7}
+#app .ed3 .ws-tool-l{font:500 14px var(--ed-body);color:inherit}
+#app .ed3 .ws-tool.on{background:none;color:var(--ed-ink)}
+/* a lift: a chapter. Numeral, name, last time, then the sets on hairlines */
+#app .ed3 [data-glass-lift]{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;
+  padding:18px 0 20px;margin:0}
+#app .ed3[data-dg-screen="workout"] [data-workout-lift] > :first-child::before{font:400 15px var(--ed-body);
+  letter-spacing:0;color:var(--ed-mute);margin-bottom:4px}
+#app .ed3[data-dg-screen="workout"] [data-workout-lift="superset"]{background:none}
+#app .ed3 [data-glass-lift] .ex-head b{font:600 25px/1.08 var(--ed-body);letter-spacing:-.025em;color:var(--ed-ink)}
+#app .ed3 [data-glass-lift] .ex-head{margin-bottom:8px}
+#app .ed3 .set-labels{font:400 13px var(--ed-body);color:var(--ed-mute);margin:6px 0 2px}
+#app .ed3 .set{margin:0;padding:7px 0}
+#app .ed3 .set .idx{font:400 15px var(--ed-body);color:var(--ed-mute)}
+/* a field to write on: one rule under the figure (logger holds that every input is drawn as one) */
+#app .ed3 .set input{background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;padding:8px 2px;text-align:left;
+  font:700 24px/1 var(--ed-disp);letter-spacing:-.03em;color:var(--ed-ink);font-variant-numeric:tabular-nums}
+#app .ed3 .set input::placeholder{color:var(--ed-dim)}
+#app .ed3 .set input:focus{outline:none;box-shadow:inset 0 -2px 0 var(--ed-ink)}
+#app .ed3 .set select{background:transparent;border:1px solid var(--ed-line2);border-radius:999px;color:var(--ed-ink2)}
+#app .ed3 [data-workout-lift] .set .chk, #app .ed3 .set .chk{width:48px;height:48px;border-radius:50%;justify-self:end;
+  background:transparent;border:1.5px solid var(--ed-line2);color:transparent;box-shadow:none}
+#app .ed3 [data-workout-lift] .set .chk.on, #app .ed3 .set .chk.on{background:var(--ed-ink);border-color:var(--ed-ink);color:var(--ed-bg);box-shadow:none}
+#app .ed3 .set.is-pr input{box-shadow:inset 0 -2px 0 var(--ed-ok)}
+#app .ed3 #workoutAddExercise{font:500 16px var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 [data-workout-finish]{background:var(--ed-ink);color:var(--ed-bg);border-radius:999px;box-shadow:none}
+#app .ed3 [data-workout-preview] > summary{border:0;border-top:1px solid var(--ed-line);border-radius:0;background:none;padding:16px 0}
+/* ---- W3: the rest dock, over every screen but Today: Rest and the clock on the left,
+   +30s quiet, the next action cream ---- */
+body:has(#app .ed3) .rest-mini{background:rgba(18,17,16,.9);border:1px solid #2c2a27;box-shadow:0 20px 40px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:7px 7px 7px 14px}
+/* the dock keeps the old height: the back-to-your-set arrow is stacked 66px above it (livejump) */
+body:has(#app .ed3) .rest-mini .rest-stack{flex-direction:row;align-items:baseline;gap:10px}
+body:has(#app .ed3) .rest-mini .rest-dot{display:none}
+body:has(#app .ed3) .rest-mini .rest-stack::before{content:"Rest";font:400 13px 'Instrument Sans',sans-serif;color:#8c877e}
+body:has(#app .ed3) .rest-mini .rest-time{font:700 30px/1 'Inter Display','Instrument Sans',sans-serif;letter-spacing:-.04em;color:#ebe6dc}
+body:has(#app .ed3) .rest-mini .rest-next{font:400 13px 'Instrument Sans',sans-serif;color:#8c877e;display:none}
+body:has(#app .ed3) .rest-mini-b{background:transparent;border:1px solid #3a3733;color:#ebe6dc;height:44px;padding:0 16px}
+body:has(#app .ed3) .rest-stop-mini{background:#ebe6dc;border:1px solid #ebe6dc;color:#0a0a0a;height:44px;padding:0 22px}
+body:has(#app .ed3) .rest-over .rest-time{color:#e9c98f;text-shadow:none}
+body:has(#app .ed3) .rest-mini.rest-over{border-color:#5a4a2c;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+/* the workout tab rides in the bar as one more word */
+body:has(#app .ed3) .nav-pair{flex:2 1 0;max-width:none;min-width:0}
+body:has(#app .ed3) .nav-pair > button{flex:1 1 auto}
+body:has(#app .ed3) nav button{flex:1 1 auto;min-width:0;padding:0}
+body:has(#app .ed3) .nav-pair{display:contents}
+#app .ed3 .ws-tool .ico{display:none}
+#app .ed3 [data-glass-lift] .ex-head b{flex:1 1 100%}
+#app .ed3 [data-glass-lift] .exc-chip, #app .ed3 [data-glass-lift] .exc-chip b{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 [data-glass-lift] .exc-chip b{color:var(--ed-mute);margin-right:2px}
+#app .ed3 [data-glass-lift] .exc-chip{color:var(--ed-ink2)}
+#app .ed3 .warm-set{background:none;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;color:var(--ed-ink2);padding:4px 2px}
+#app .ed3 .icon-btns>button, #app .ed3 .ex-more > summary{background:none;border:1px solid var(--ed-line2);box-shadow:none}
+/* =====================================================================
+   W3: FINISHED (the score card's first panel): the grade is the display word
+   ===================================================================== */
+.scf.ed3{background:var(--ed-bg)}
+.scf.ed3 .scf-p.scf-hero{justify-content:flex-start}
+.scf.ed3 .scf-p.scf-hero::before{display:none}
+.scf.ed3 .scf-p{padding:calc(var(--sat) + 58px) 22px calc(var(--sab) + 26px)}
+.scf.ed3 .scf-kicker{display:flex;justify-content:space-between;font:400 15px var(--ed-body);color:var(--ed-mute);margin:0}
+.scf.ed3 .scf-kicker b{font-weight:600;color:var(--ed-ink);text-transform:lowercase}
+.ed3 .ed-head.ed-head-grade{height:250px;margin:22px -22px 0;overflow:visible}
+.ed3 .ed-head-grade .ed-word{font-size:clamp(200px,68vw,300px);line-height:.8;bottom:-6px;left:4px}
+.ed3 [data-ed-shape="finished"] .ed-glass{width:220px;left:112px;right:auto;top:20px}
+.scf.ed3 .sc-verdict{margin:18px 0 0}
+.scf.ed3 .sc-lead{font:600 25px/1.2 var(--ed-body);letter-spacing:-.022em;color:var(--ed-ink)}
+.scf.ed3 .sc-say{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink2);margin-top:8px}
+.scf.ed3 .sc-tiles{grid-template-columns:1fr 1fr;gap:0;margin:26px 0 0;border-top:1px solid var(--ed-line)}
+.scf.ed3 .sc-tile, .scf.ed3 .sc-tile:first-child{grid-column:auto;background:none;border:0;border-radius:0;box-shadow:none;
+  padding:16px 0 14px;border-bottom:1px solid var(--ed-line)}
+.scf.ed3 .sc-tile b, .scf.ed3 .sc-tile:first-child b{font:700 34px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink);text-shadow:none}
+.scf.ed3 .sc-tile span{font:400 15px var(--ed-body);color:var(--ed-mute);margin-top:6px}
+.scf.ed3 .sc-tile.is-good b{color:var(--ed-ok)}
+.scf.ed3 .sc-tile.is-bad b{color:#e8a59c}
+.scf.ed3 .sc-more summary{font:400 15px var(--ed-body);color:var(--ed-ink2);padding:16px 0;border-bottom:1px solid var(--ed-line)}
+.scf.ed3 .scf-next{font:400 14px var(--ed-body);color:var(--ed-mute)}
+.scf.ed3 .scf-x{background:none;border:1px solid var(--ed-line2)}
+.scf.ed3 :is(.rev-head){font:600 16px var(--ed-body);color:var(--ed-ink);text-transform:none;letter-spacing:0}
+.scf.ed3 .rev-line{border-color:var(--ed-line)}
+.scf.ed3 .btn{border-radius:999px;font:600 16px var(--ed-body);box-shadow:none}
+.scf.ed3 .btn:not(.ghost){background:var(--ed-ink);color:var(--ed-bg);border-color:var(--ed-ink)}
+.scf.ed3 .btn.ghost{background:none;color:var(--ed-ink);border:1px solid var(--ed-line2)}
+/* =====================================================================
+   W3: PLAN: today's day as the display line, the week as hairline rows, then the rest
+   ===================================================================== */
+#app .ed3 .ed-next{margin:6px 0 26px}
+#app .ed3 .ed-next-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .ed-next-w{font:800 clamp(56px,17vw,72px)/.9 var(--ed-disp);letter-spacing:-.065em;color:var(--ed-ink);margin:6px 0 0 -3px}
+#app .ed3 .ed-next-s{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink2);margin:12px 0 0}
+#app .ed3 .pg-lab{margin:0 0 6px;font:600 16px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .pg-lab::first-letter{text-transform:uppercase}
+#app .ed3 .pg-rot{padding:0;margin:0 0 30px;border-top:0}
+#app .ed3 .pg-day{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:4px 14px;padding:16px 0;
+  border-top:1px solid var(--ed-line);background:none;align-items:baseline}
+#app .ed3 .pg-rot > .pg-day:first-child{border-top:1px solid var(--ed-line)}
+#app .ed3 .pg-rot > .pg-day:last-child{border-bottom:1px solid var(--ed-line)}
+#app .ed3 .pg-day.is-today{background:none}
+#app .ed3 .pg-day:active{background:none}
+#app .ed3 .pg-pill{display:none}
+#app .ed3 .pg-n{font:400 19px/1.2 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .pg-day.is-today .pg-n{font-weight:600}
+#app .ed3 .pg-s{grid-column:1 / -1;grid-row:2;font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pg-m{grid-column:2;grid-row:1;justify-self:end;font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pg-go{display:none}
+#app .ed3 .pg-dim .pg-n{color:var(--ed-mute)}
+#app .ed3 .pg-say{font:400 18px/1.4 var(--ed-body);color:var(--ed-ink);margin:24px 0 8px}
+#app .ed3 .pg-doc{font:400 15px/1.5 var(--ed-body);color:var(--ed-mute);margin:0 0 14px}
+#app .ed3 .pg-acts{gap:8px;margin:12px 0}
+#app .ed3 .pg-acts .btn .ico, #app .ed3 .pg-acts .btn svg{display:none}
+#app .ed3 .nb-count{background:none;color:var(--ed-mute);padding:0 0 0 4px;font-weight:400}
+#app .ed3 .pg-fold{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;margin:26px 0 0}
+#app .ed3 .pg-fold>summary{padding:16px 0}
+#app .ed3 .pg-fold-t{font:600 17px var(--ed-body)}
+#app .ed3 .pg-fold-s{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pg-fold-b{padding:0 0 10px}
+#app .ed3 .pg-facts{border-top:1px solid var(--ed-line);padding:18px 0;gap:14px 16px}
+#app .ed3 .pg-f-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pg-f-v{font:400 16px/1.4 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .dg-foot{padding:16px 0 0;font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .dg-foot :is(button,.btn){background:none;border:1px solid var(--ed-line2);color:var(--ed-ink2);border-radius:999px}
+#app .ed3 details > summary{color:var(--ed-ink2)}
+/* the plan check: one ink, no coloured squares; short of target is said by a muted coral figure */
+#app .ed3 .pv-lab{font:600 16px var(--ed-body);color:var(--ed-ink);margin:28px 0 4px}
+#app .ed3 .pv-lab::first-letter{text-transform:uppercase}
+#app .ed3 .pv-r{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;padding:14px 0;box-shadow:none}
+/* the muscle's two-letter mark stays (it flies into its sheet, polish P5), as quiet text */
+#app .ed3 .pv-r .pv-sq{width:28px;height:auto;background:none!important;border:0!important;box-shadow:none;font:500 13px var(--ed-body);color:var(--ed-mute)!important;justify-content:flex-start}
+#app .ed3 .pv-t{height:2px;background:var(--ed-line);border-radius:0;margin-top:8px}
+#app .ed3 .pv-r .pv-f, #app .ed3 .pv-r.is-under .pv-f, #app .ed3 .pv-r.is-over .pv-f, #app .ed3 .pv-r.is-ok .pv-f{background:var(--ed-ink);border-radius:0;box-shadow:none}
+#app .ed3 .pv-r.is-kept .pv-f{background:var(--ed-mute)}
+#app .ed3 .pv-k{background:var(--ed-mute)}
+#app .ed3 .pv-v{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pv-v b{font:700 17px var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink)}
+#app .ed3 .pv-r.is-under .pv-v b{color:#e8a59c}
+#app .ed3 .st-row{border-top:1px solid var(--ed-line);padding-top:14px}
+#app .ed3 .st-row>b{font:600 15px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .st-bad>b{color:#e8a59c}
+#app .ed3 .st-warn>b{color:#e9c98f}
+#app .ed3 .st-good>b{color:var(--ed-ok)}
+/* ---- W3: a day's editor: the day as the display word, each lift a numbered hairline row ---- */
+.ed3 [data-ed-shape="dayedit"] .ed-glass{width:130px;right:22px;top:4px}
+#app .ed3 .de-ex{border-top:1px solid var(--ed-line);border-radius:0}
+#app .ed3 .de-swipe .de-slide{background:var(--ed-bg);border-radius:0}
+#app .ed3 .de-main{padding:16px 4px 16px 0}
+#app .ed3 .de-n{width:auto;height:auto;background:none;border:0;border-radius:0;font:400 15px var(--ed-body);color:var(--ed-mute);min-width:22px}
+#app .ed3 .de-main b{font:600 18px/1.25 var(--ed-body);letter-spacing:-.01em;color:var(--ed-ink)}
+#app .ed3 .de-ex .meta{font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2);margin-top:4px}
+#app .ed3 .de-note, #app .ed3 .de-mus{font:400 14px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .de-mus-p{color:var(--ed-ink2)}
+#app .ed3 .de-pull{border-left:0;color:var(--ed-mute)}
+#app .ed3 .de-ss{border-left:0;box-shadow:inset 2px 0 0 var(--ed-line2)}
+#app .ed3 :is(.uni-badge,.alt-badge,.ss-badge,.tech-badge){background:none;border:0;color:var(--ed-mute);padding:0 0 0 6px;font:400 13px var(--ed-body)}
+/* =====================================================================
+   W3: BODY. The verdict is the display line; the metric switch is words; the facts, the
+   tiles and every panel sit on hairlines. The muscle figures keep their colour: they are
+   the data, not decoration.
+   ===================================================================== */
+#app .ed3[data-dg-screen="body"] .nb-hero{padding:14px 0 8px}
+#app .ed3[data-dg-screen="body"] .nb-hero-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3[data-dg-screen="body"] .nb-hero-row{margin-top:8px;gap:12px;align-items:baseline}
+#app .ed3[data-dg-screen="body"] .nb-hero-t{font:800 clamp(40px,12.5vw,54px)/.95 var(--ed-disp);letter-spacing:-.055em;
+  color:var(--ed-ink);text-transform:lowercase}
+#app .ed3[data-dg-screen="body"] .nb-hero-t::after{content:"."}
+#app .ed3[data-dg-screen="body"] .nb-pulse{width:12px;height:12px;filter:none;box-shadow:none;order:2;align-self:center}
+#app .ed3[data-dg-screen="body"] .nb-pulse::before, #app .ed3[data-dg-screen="body"] .nb-pulse::after{display:none}
+#app .ed3[data-dg-screen="body"] .nb-hero-l{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink2);margin-top:12px}
+#app .ed3[data-dg-screen="body"] .nb-map{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;
+  padding:20px 0 6px;margin-top:22px}
+#app .ed3[data-dg-screen="body"] .nb-sec-k, #app .ed3 .nb-know-k{font:600 16px var(--ed-body);color:var(--ed-ink);letter-spacing:0;margin:0 0 8px}
+#app .ed3 .nb-know-k{margin:30px 0 4px}
+#app .ed3[data-dg-screen="body"] .nb-metric{gap:18px;margin:6px 0 10px;flex-wrap:wrap;justify-content:flex-start}
+#app .ed3[data-dg-screen="body"] .nb-metric-b{flex:0 0 auto;padding:0;height:44px;background:none;border:0;border-radius:0;
+  font:500 16px var(--ed-body);color:var(--ed-mute);box-shadow:none;position:relative}
+#app .ed3[data-dg-screen="body"] .nb-metric-b.on{background:none;color:var(--ed-ink);box-shadow:none}
+#app .ed3[data-dg-screen="body"] .nb-metric-b.on::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;
+  background:var(--ed-ink);animation:edUnder .4s var(--ed-out) both}
+#app .ed3 .nb-map-say{font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3[data-dg-screen="body"] .bm-legend{border-top:1px solid var(--ed-line);justify-content:flex-start}
+#app .ed3[data-dg-screen="body"] .bm-lg{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .nb-adv{color:var(--ed-ink2)}
+#app .ed3 .nb-facts{border:0;border-radius:0;background:none;border-top:1px solid var(--ed-line)}
+#app .ed3 .nb-fact{grid-template-columns:86px minmax(0,1fr) 10px;padding:15px 0;min-height:54px;font:400 16px var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .nb-fact + .nb-fact{border-top:1px solid var(--ed-line)}
+#app .ed3 .nb-fact b{font-weight:400;color:var(--ed-mute)}
+#app .ed3 .nb-fact b::first-letter{text-transform:uppercase}
+#app .ed3 .nb-fact:last-child{border-bottom:1px solid var(--ed-line)}
+#app .ed3 .nb-all > summary{border:0;border-radius:0;justify-content:space-between;font:500 16px var(--ed-body);color:var(--ed-ink);
+  border-bottom:1px solid var(--ed-line);min-height:56px}
+#app .ed3[data-dg-screen="body"] .nb-tiles{gap:0;border-top:1px solid var(--ed-line)}
+#app .ed3[data-dg-screen="body"] .nb-tile{background:none;border:0;border-bottom:1px solid var(--ed-line);border-radius:0;box-shadow:none;padding:16px 0}
+#app .ed3[data-dg-screen="body"] .nb-tile-v{font:700 30px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink)}
+#app .ed3[data-dg-screen="body"] .nb-tile-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3[data-dg-screen="body"] :is(.nb-says,.nb-w){background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+#app .ed3 .nb-q{border:0;border-top:1px dashed var(--ed-line2);border-radius:0;padding:14px 0}
+#app .ed3[data-dg-screen="body"] [style*="border-left"]{border-left-color:var(--ed-line2)!important}
+/* =====================================================================
+   W3: RESEARCH and a paper. Papers are entries on hairlines, the filters are words.
+   ===================================================================== */
+#app .ed3[data-dg-screen="research"] .rs-line{font:400 15px/1.4 var(--ed-body);color:var(--ed-mute);margin:4px 0 10px}
+#app .ed3[data-dg-screen="research"] .rs-search input{background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;padding:12px 0;font:400 17px var(--ed-body)}
+#app .ed3[data-dg-screen="research"] .rs-flab{font:400 15px var(--ed-body);color:var(--ed-mute);min-width:52px}
+#app .ed3[data-dg-screen="research"] .rs-chips{gap:16px}
+#app .ed3[data-dg-screen="research"] .rs-chip{background:none;border:0;border-radius:0;padding:0;min-height:44px;font:500 16px var(--ed-body);
+  color:var(--ed-mute);box-shadow:none;position:relative}
+#app .ed3[data-dg-screen="research"] .rs-chip.on{background:none;color:var(--ed-ink);box-shadow:none}
+#app .ed3[data-dg-screen="research"] .rs-chip.on::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--ed-ink)}
+#app .ed3[data-dg-screen="research"] .rs-more > summary{background:none;border:0;padding:0;font:500 15px var(--ed-body);color:var(--ed-ink2);box-shadow:none}
+#app .ed3[data-dg-screen="research"] .rs-sec{font:600 16px var(--ed-body);color:var(--ed-ink);margin:30px 0 4px}
+#app .ed3[data-dg-screen="research"] .rs-why{font:400 14px/1.45 var(--ed-body);color:var(--ed-mute);margin:0 0 8px}
+#app .ed3[data-dg-screen="research"] .rs-card{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;
+  padding:20px 52px 20px 0;margin:0;position:relative}
+#app .ed3[data-dg-screen="research"] .rs-card.is-new{box-shadow:none}
+#app .ed3[data-dg-screen="research"] .rs-t{font:600 21px/1.25 var(--ed-body);letter-spacing:-.02em;color:var(--ed-ink);margin:0 0 8px;text-wrap:balance}
+#app .ed3 .rs-kick{font:400 14px/1.4 var(--ed-body);color:var(--ed-mute);letter-spacing:0}
+#app .ed3 .rs-kk{text-transform:lowercase}
+#app .ed3 .rs-new{background:var(--ed-ok)}
+#app .ed3[data-dg-screen="research"] .rs-foot{position:absolute;right:0;top:18px;margin:0}
+#app .ed3 .rs-save{color:var(--ed-mute)}
+#app .ed3 .rs-save.on{color:var(--ed-ink)}
+#app .ed3 .rs-pending{font:400 14px var(--ed-body);color:var(--ed-mute);font-style:normal}
+/* a paper: the title is the head, the takeaway one ruled block, sections on hairlines */
+#app .ed3[data-dg-screen="research-paper"]{background:transparent}
+#app .ed3[data-dg-screen="research-paper"] .rs-paper-back{font:400 15px var(--ed-body);color:var(--ed-ink2)}
+#app .ed3[data-dg-screen="research-paper"] .rs-save{border:1px solid var(--ed-line2);background:none}
+#app .ed3[data-dg-screen="research-paper"] .rs-dt{font:700 30px/1.1 var(--ed-disp);letter-spacing:-.035em;color:var(--ed-ink);text-wrap:balance}
+#app .ed3[data-dg-screen="research-paper"] :is(.rs-dmeta,.rs-dby){font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3[data-dg-screen="research-paper"] .rs-quick{border-top:1px solid var(--ed-ink);border-bottom:1px solid var(--ed-line);padding:18px 0 20px;margin:26px 0 8px}
+#app .ed3[data-dg-screen="research-paper"] .rs-quick p{font:400 19px/1.5 var(--ed-body);color:var(--ed-ink)}
+#app .ed3[data-dg-screen="research-paper"] .rs-dsec{border-top:1px solid var(--ed-line);padding:18px 0 4px;background:none}
+#app .ed3[data-dg-screen="research-paper"] .rs-dk{font:600 16px var(--ed-body);color:var(--ed-ink);letter-spacing:0;margin-bottom:8px}
+#app .ed3[data-dg-screen="research-paper"] .rs-dsec p, #app .ed3[data-dg-screen="research-paper"] .rs-lim li{font:400 16px/1.6 var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 :is(.rs-dk,.rs-sec,.rs-flab,.rs-line){text-transform:none}
+#app .ed3 :is(.rs-dk,.rs-sec,.rs-flab,.rs-line)::first-letter{text-transform:uppercase}
+/* =====================================================================
+   W3: SETTINGS. One column of rows, the name and what it is set to, no glyph tiles; a
+   settings page opens on its value as a figure or a sentence, its choices are rows.
+   ===================================================================== */
+#app .ed3[data-dg-screen="settings"] .set-sec{font:600 16px var(--ed-body);color:var(--ed-ink);margin:30px 0 6px}
+#app .ed3 .set-list{display:block;grid-template-columns:none;border-top:1px solid var(--ed-line)}
+#app .ed3 .set-row{flex-direction:row;align-items:baseline;gap:14px;min-height:58px;padding:17px 22px 17px 0;
+  background:none;border:0;border-bottom:1px solid var(--ed-line);border-radius:0;box-shadow:none}
+#app .ed3 .set-row:active{background:none}
+#app .ed3 .set-row-i{display:none}
+#app .ed3 .set-row-t{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}
+#app .ed3 .set-row-n{font:400 18px/1.25 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .set-row-v{font:400 15px/1.3 var(--ed-body);color:var(--ed-mute);text-align:right;-webkit-line-clamp:1;flex:0 1 auto;max-width:48%}
+#app .ed3 .set-row-c{top:50%;right:0;transform:translateY(-50%);color:var(--ed-mute)}
+#app .ed3 .set-adv > summary{border-bottom:1px solid var(--ed-line);padding:12px 0;font:400 18px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .set-adv > summary span{font-size:15px;color:var(--ed-mute)}
+/* a settings page */
+#app .ed3 .set-page-sub{font:400 17px/1.45 var(--ed-body);color:var(--ed-ink2);margin:6px 0 10px}
+#app .ed3 .sd-hero{text-align:left;padding:18px 0 22px}
+#app .ed3 .sd-hero-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .sd-hero-v{font:700 clamp(72px,24vw,104px)/.9 var(--ed-disp);letter-spacing:-.05em;color:var(--ed-ink);margin-top:10px}
+#app .ed3 .sd-hero-v i{font:400 20px var(--ed-body);letter-spacing:0;color:var(--ed-mute);margin-left:6px}
+#app .ed3 .sd-hero-w{font:800 clamp(32px,9.5vw,40px)/1 var(--ed-disp);letter-spacing:-.05em;color:var(--ed-ink);text-transform:lowercase;margin-top:10px}
+#app .ed3 .sd-hero-w::after{content:"."}
+#app .ed3 .sd-hero-s{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink2);margin:12px 0 0;max-width:none}
+#app .ed3 .sd-sec{font:600 16px var(--ed-body);color:var(--ed-ink);margin:30px 0 4px}
+#app .ed3 .sd-group{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0}
+#app .ed3 .sd-item{padding:16px 0;border-top:0;border-bottom:1px solid var(--ed-line)}
+#app .ed3 .sd-tog{border-bottom:1px solid var(--ed-line);background:none}
+#app .ed3 .sd-says{border-left:0;padding-left:0;font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .sd-seg{background:none;border:0;border-radius:0;padding:0;gap:0}
+#app .ed3 .sd-seg:not(.is-tall){gap:18px}
+#app .ed3 .sd-seg:not(.is-tall) button{flex:0 0 auto;background:none;border:0;border-radius:0;padding:0;min-height:44px;font:500 16px var(--ed-body);color:var(--ed-mute);box-shadow:none;position:relative}
+#app .ed3 .sd-seg:not(.is-tall) button[aria-pressed="true"]{background:none;color:var(--ed-ink)}
+#app .ed3 .sd-seg:not(.is-tall) button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--ed-ink)}
+#app .ed3 .sd-seg.is-tall{border-top:1px solid var(--ed-line)}
+#app .ed3 .sd-seg.is-tall button{background:none;border:0;border-bottom:1px solid var(--ed-line);border-radius:0;padding:16px 0 16px 34px;
+  position:relative;box-shadow:none;color:var(--ed-ink)}
+#app .ed3 .sd-seg.is-tall button::before{content:"";position:absolute;left:0;top:19px;width:18px;height:18px;border-radius:50%;
+  border:1.5px solid var(--ed-line2);box-sizing:border-box;transition:border-width .3s var(--ed-spring)}
+#app .ed3 .sd-seg.is-tall button[aria-pressed="true"]{background:none;color:var(--ed-ink)}
+#app .ed3 .sd-seg.is-tall button[aria-pressed="true"]::before{border:6px solid var(--ed-ink)}
+#app .ed3 .sd-seg.is-tall button > b{font:600 17px var(--ed-body)}
+#app .ed3 .sd-seg.is-tall button span{font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .sd-more > summary{border-bottom:1px solid var(--ed-line);padding:16px 0;font:400 15px var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .sd-tog{padding:16px 0}
+#app .ed3 .sd-tog-sw{background:#1c1a18;box-shadow:inset 0 0 0 1px var(--ed-line2)}
+#app .ed3 .sd-tog[aria-pressed="true"] .sd-tog-sw{background:var(--ed-ink);box-shadow:none}
+#app .ed3 .sd-tog[aria-pressed="true"] .sd-tog-sw::after{background:var(--ed-bg);box-shadow:none}
+#app .ed3 .sd-label{font:600 17px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .sd-sub{font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+/* =====================================================================
+   W3: WELCOME AND FIRST RUN (account, the onboarding steps, the plan importer)
+   ===================================================================== */
+.ed3[data-dg-first]{background:var(--ed-bg)}
+.ed3[data-dg-first] :is(.ob-grid,.ob-glow){display:none}
+.ed3[data-dg-first] .dgf-brand{font:600 15px var(--ed-body);color:var(--ed-ink)}
+.ed3[data-dg-first] .dgf-brand em{color:var(--ed-ink)}
+.ed3[data-dg-first] .dgf-tag{font:400 15px var(--ed-body);color:var(--ed-mute)}
+.ed3[data-dg-first] .dgf-word{font-family:var(--ed-disp);font-weight:800;letter-spacing:-.065em;color:var(--ed-ink)}
+.ed3[data-dg-first] .dgf-glass{top:34px;right:26px}
+.ed3[data-dg-first] .ai-hero{text-align:left;margin:0}
+.ed3[data-dg-first] .ai-hero-h, .ed3[data-dg-first] .ob-hero-h{font:600 26px/1.15 var(--ed-body);letter-spacing:-.022em;color:var(--ed-ink);text-align:left;margin:34px 0 8px}
+.ed3[data-dg-first] .ai-hero-p, .ed3[data-dg-first] .ob-hero-p{font:400 16px/1.5 var(--ed-body);color:var(--ed-ink2);text-align:left;margin:0;max-width:none}
+.ed3[data-dg-first] .btn{box-shadow:none;font-family:var(--ed-body)}
+.ed3[data-dg-first] .btn:not(.ghost){background:var(--ed-ink);border-color:var(--ed-ink);color:var(--ed-bg)}
+.ed3[data-dg-first] .btn.ghost{background:transparent;border:1px solid var(--ed-line2);color:var(--ed-ink)}
+.ed3[data-dg-first] .btn.dgf-go{border:1px solid var(--ed-ink);background:var(--ed-ink)}
+.ed3[data-dg-first] .ai-sub-cta{text-align:left;font:400 15px var(--ed-body);color:var(--ed-mute)}
+.ed3[data-dg-first] .ai-reassure{background:none;border:0;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);border-radius:0;
+  padding:14px 0;font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2)}
+.ed3[data-dg-first] .ai-re-ic{color:var(--ed-ok)}
+.ed3[data-dg-first] :is(.ai-paste summary,.ai-restore,.linklike,.ob-skip){text-align:left;font:400 15px var(--ed-body);color:var(--ed-ink2)}
+.ed3[data-dg-first] .acct-perks{border:0;border-top:1px solid var(--ed-line);border-radius:0;background:none;box-shadow:none}
+.ed3[data-dg-first] .acct-perk{border-color:var(--ed-line)}
+.ed3[data-dg-first] :is(.ob-card,.ob-opt,.ob-choice){background:none;box-shadow:none}
+/* =====================================================================
+   W3: SHEETS AND TOASTS (every sheet and toast carries .ed3 now). Smoked glass, one
+   hairline rim, the title in the display face, the one cream action.
+   ===================================================================== */
+.modal.ed3{background:rgba(18,17,16,.97);border:1px solid #2c2a27;border-bottom:0;box-shadow:0 -24px 60px rgba(0,0,0,.55);
+  color:var(--ed-ink);font-family:var(--ed-body)}
+.modal.ed3::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:#3a3733;margin:-12px auto 16px}
+.modal.ed3.scf-m::before{display:none}
+.modal.ed3 > h3, .modal.ed3 .sh-h, .modal.ed3 > .sh-head h3{font:700 26px/1.12 var(--ed-disp);letter-spacing:-.035em;color:var(--ed-ink)}
+.modal.ed3 p, .modal.ed3 .sub{color:var(--ed-ink2)}
+.modal.ed3 .btn{border-radius:999px;font:600 16px var(--ed-body);box-shadow:none;filter:none}
+.modal.ed3 .btn:not(.ghost):not(.btn-destroy){background:var(--ed-ink);border:1px solid var(--ed-ink);color:var(--ed-bg)}
+.modal.ed3 .btn.ghost{background:transparent;border:1px solid var(--ed-line2);color:var(--ed-ink)}
+.modal.ed3 .btn.ghost.danger{color:var(--bad);border-color:rgba(var(--bad-rgb),.34)}
+.modal.ed3 .card{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.modal.ed3 :is(input,textarea,select){background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;color:var(--ed-ink)}
+.modal-bg:has(.modal.ed3){background:rgba(5,5,5,.66)}
+#toasts.ed3 .tst{background:rgba(22,21,19,.92);border:1px solid #2c2a27;border-left:3px solid var(--ed-ink);border-radius:18px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);font:400 15px/1.4 var(--ed-body);color:var(--ed-ink)}
+#toasts.ed3 .tst.tst-good{border-left-color:var(--ed-ok)}
+#toasts.ed3 .tst.tst-warn{border-left-color:#e8a59c}
+#toasts.ed3 .tst-ico{background:none;color:var(--ed-ink2)}
+#toasts.ed3 .tst-good .tst-ico{color:var(--ed-ok);background:none}
+#toasts.ed3 .tst-h{font:600 14px var(--ed-body);color:var(--ed-ink)}
+/* Body has no primary action of its own: its advice buttons are all quiet outlines */
+#app .ed3[data-dg-screen="body"] .btn:not(.danger){background:transparent;border-color:var(--ed-line2);color:var(--ed-ink)}
+/* ---- W3: the cycle review sheet ---- */
+.ed3 .ed-head.ed-head-sheet{margin:4px -20px 0;height:132px}
+.ed3 .ed-head-sheet .ed-word{font-size:clamp(84px,27vw,120px);left:14px;bottom:6px}
+.ed3 [data-ed-shape="review"] .ed-glass{width:150px;right:20px;top:-14px}
+.modal.ed3 .ed-rev-vol{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:14px 0 4px}
+.modal.ed3 .ed-rev-n{font:700 48px/1 var(--ed-disp);letter-spacing:-.045em;color:var(--ed-ink)}
+.modal.ed3 .ed-rev-u{font:400 16px var(--ed-body);color:var(--ed-mute)}
+.modal.ed3 .ed-rev-pct{flex:1 0 100%;font:500 15px var(--ed-body)}
+.modal.ed3 .ed-rev-days{font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2);margin:6px 0 0}
+.modal.ed3 .ed-rev-figs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);margin:18px 0 6px}
+.modal.ed3 .ed-rev-figs .rev-stat{display:flex;flex-direction:column;gap:4px;padding:14px 0}
+.modal.ed3 .ed-rev-figs .num{font:700 30px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink)}
+.modal.ed3 .ed-rev-figs .num i{font:400 15px var(--ed-body);font-style:normal;color:var(--ed-mute)}
+.modal.ed3 .ed-rev-figs span:not(.num){font:400 14px var(--ed-body);color:var(--ed-mute)}
+.modal.ed3 .rev-head{font:600 16px var(--ed-body);color:var(--ed-ink);margin:22px 0 2px;text-transform:none;letter-spacing:0}
+.modal.ed3 .rev-line{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--ed-line)}
+.modal.ed3 .rev-line b{font:400 16px var(--ed-body);color:var(--ed-ink)}
+.modal.ed3 .rev-line .num{font:700 16px var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink2);white-space:nowrap}
+/* the sheet's own title stays for screen readers; the eye reads the display word under it */
+.modal.ed3 > h3:has(+ .ed-head){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* a warm-up rung is press-and-hold; a scale under a still pointer sends Chromium a synthetic
+   move, which cancels the hold (plategap), so the rung does not press-scale */
+#app .ed3 [data-warmpl]:active{transform:none}
+</style>
 <!-- ==================================================================
      FRAMING
 
@@ -9112,7 +9737,7 @@ select, textarea{ font-size:max(16px, 1em) }
      screens, not a dialog, and half of them are things you read rather than answer.
      Under the confirm/glossary modals (z-index 50) on purpose, so a term tapped inside
      the flow still opens over it. -->
-<div class="ai-full" id="aiFull" data-dg-first hidden><div class="ai-full-in" id="aiFullIn"></div></div>
+<div class="ai-full ed3" id="aiFull" data-dg-first hidden><div class="ai-full-in" id="aiFullIn"></div></div>
 <!-- The priority block's own full page. Same shape as the importer's: a real page, not a
      sheet, because setting one up is six decisions with numbers to read at each. -->
 <div class="ai-full spec-full" id="specFull" hidden><div class="ai-full-in" id="specFullIn"></div></div>
@@ -9124,8 +9749,8 @@ select, textarea{ font-size:max(16px, 1em) }
      because it is a lot, and because a sheet with eighteen things in it is a sheet nobody
      scrolls to the bottom of. Shown once, stamped, and reachable again from Settings. -->
 <div class="ai-full spec-full" id="newsFull" hidden><div class="ai-full-in" id="newsFullIn"></div></div>
-<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
-<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+<div class="modal-bg" id="modalBg"><div class="modal ed3" id="modal"></div></div>
+<div id="toasts" class="ed3" aria-live="polite" aria-atomic="false"></div>
 <script>
 "use strict";
 /* Bumped by 0.1 on every round of edits to this file. It is shown on the splash, in
@@ -19305,7 +19930,7 @@ function askSetReason(entry, st, miss){
 
        It says which kind of sheet it is now. hideModal() also clears the class, so a
        size cannot outlive the sheet that asked for it whatever opens next. */
-    $("#modal").className = "modal";
+    $("#modal").className = "modal ed3";
     $("#modal").innerHTML = `
       <h3>What happened there?</h3>
       <div class="sub" style="margin:-4px 0 4px">
@@ -29420,7 +30045,7 @@ function dgFirstHead(tag, word, shape, compact){
 }
 function viewAccount(){
   const a = ACCT_UI;
-  let h = `<div class="ob-wrap ob-first" data-dg-first>`;
+  let h = `<div class="ob-wrap ob-first ed3" data-dg-first>`;
   h += `<div class="ob-grid" aria-hidden="true"></div><div class="ob-glow" aria-hidden="true"></div>`;
 
   if(a.step === "id"){
@@ -31423,7 +32048,7 @@ function viewOnboarding(){
      comfortably and does not fit a 320px one or a phone held sideways. Both get a real
      scroll container. The fixed-copy steps stay clipped, as designed. */
   const scrolls = step === "plan" || step === "remind";
-  let h = `<div class="ob-wrap ob-first${scrolls ? " ob-scroll" : ""}" data-dg-first>`;
+  let h = `<div class="ob-wrap ob-first ed3${scrolls ? " ob-scroll" : ""}" data-dg-first>`;
   const HEAD = {plan:["your plan","check."], where:["your plan","where."], weight:["your body","weigh."],
                 remind:["reminders","nudge."], done:["all set","ready."]}[step];
   if(HEAD) h += dgFirstHead(HEAD[0], HEAD[1], step === "plan" ? "check" : step === "done" ? "ready" : step);
@@ -39855,7 +40480,9 @@ function dgScreenHTML(o, inner){
           } style="--dg-num-len:${String(o.heroWord).length}">${esc(o.heroWord)}</p>` : ""}${o.heroSays
         ? `<span class="dg-num-say">${esc(o.heroSays)}</span>` : ""}</div>`
     : `<div class="dg-ghero dg-noart"></div>`;
-  return `<div class="dg dg-screen${show ? "" : " dg-nohero"}" data-dg-screen="${esc(o.screen || "")}">
+  /* ed3: the editorial layer (Phase W3). One class on every screen this shell draws, which
+     is every screen but Today; the second stylesheet scopes every rule it has under it. */
+  return `<div class="dg dg-screen ed3${show ? "" : " dg-nohero"}" data-dg-screen="${esc(o.screen || "")}">
     ${show ? `<div class="dg-scrim" aria-hidden="true"></div>` : ""}
     <div class="dg-top">${
       /* A way back belongs in front of the name of the place you are in, which is where
@@ -40295,7 +40922,7 @@ function sessionBarHTML(){
            now and opens the RPE explainer on a tap, like every other glossary term. */""}<span id="sbTarget" class="term" data-term="rpe" role="button" tabindex="0"
         aria-label="Target effort, ${target ? esc(rpeTxt(target)) : ""}. What this means"${target ? "" : " hidden"}>${target ? "aim " + esc(rpeTxt(target)) : ""}</span>
     </div>
-    <span class="sb-p"><i id="sbFill" style="width:${percent}%"></i></span>
+    <span class="sb-p" style="--lifts:${Math.max(1, a.entries.length)}"><i id="sbFill" style="width:${percent}%"></i></span>
     <span class="sb-t num" id="sbMins">${mins} min</span>
     <button class="sb-fin" id="sessBarFinish">Finish</button>
   </div>`;
@@ -48191,6 +48818,10 @@ function rbRowHTML(r){
    long. The implement is named once, at the bottom, because it is the same for every
    figure above it. */
 function viewRecordOne(r){
+  const h = viewRecordOneBody(r);
+  return h ? `<div class="ed3 ed-page" data-ed-page="lift">${h}</div>` : "";
+}
+function viewRecordOneBody(r){
   const main = r.mainBand, b = main ? r.bands[main.k] : null;
   const best = b && b.best;
   if(!best) return "";
@@ -48399,16 +49030,45 @@ function histSegHTML(on){
     <button type="button" role="tab" ${on === "records" ? 'class="on" aria-selected="true"' : 'data-histseg="records" aria-selected="false"'}>Records</button>
   </div>`;
 }
+/* W3: THE HEAD OF A SCREEN THAT dgScreenHTML() DOES NOT DRAW. A display word, heavy and
+   lower case and ending in a full stop, with a glass shape over it.
+
+   THE SHAPE IS A PLACEHOLDER until the shapes lane delivers this screen's own render: it is
+   one of the existing cut-out stills in assets/shapes/, named per screen in ED_SHAPES so the
+   swap is one line. data-ed-shape says which screen's slot it is. The word is decoration
+   (the screen's name is the <h1> above it), so a screen reader skips it. */
+const ED_SHAPES = {
+  records: "assets/shapes/glass-star.webp",
+  lift: "assets/shapes/glass-x-s.webp",
+  dayedit: "assets/shapes/glass-capsule-xs.webp",
+  finished: "assets/shapes/glass-capsule-m.webp",
+  review: "assets/shapes/glass-torus-m.webp",
+  welcome: "assets/shapes/glass-jack.webp",
+  /* empty History keeps the glass layer's own shapes, so its head is the word alone */
+  paper: "assets/shapes/glass-rbox-s.webp",
+  setting: "assets/shapes/glass-links.webp"
+};
+function edHeadHTML(word, slot, cls){
+  const src = ED_SHAPES[slot];
+  return `<div class="ed-head${cls ? " " + cls : ""}" data-ed-shape="${esc(slot)}">
+    <p class="ed-word" aria-hidden="true">${esc(word)}</p>${src
+      ? `<img class="ed-glass" src="${src}" alt="" aria-hidden="true" decoding="async">` : ""}</div>`;
+}
 function viewRecords(){
+  const body = viewRecordsBody();
+  return `<div class="ed3 ed-page" data-ed-page="${RB_EX ? "lift" : "records"}">${body}</div>`;
+}
+function viewRecordsBody(){
   const all = buildRecordBook();
   if(RB_EX){
     const one = all.filter(r=> r.key === RB_EX)[0];
-    if(one) return viewRecordOne(one);
+    if(one) return viewRecordOneBody(one);
     RB_EX = null;
   }
   const n = all.reduce((t,r)=> t + r.records.length, 0);
   let h = `<div class="hdr"><h1>Record book</h1>${hdrRight(
       `<span class="date num">${n} record${n === 1 ? "" : "s"}</span>`)}</div>
+    ${edHeadHTML("records.", "records")}
     ${histSegHTML("records")}`;
   if(!all.length){
     return h + `<div class="empty nb-empty"><div class="nb-empty-t">Nothing to record yet</div>
@@ -48707,15 +49367,39 @@ function showHistorySession(card){
   }
   card.classList.add("open");
 }
+/* W3: THREE FIGURES UNDER THE COUNT, as the editorial design opens History. Each is a fact
+   the screen already holds somewhere further down (the heat map's span, the week headers'
+   pace, the record book's total), lifted to where it is read first. */
+function histStatsHTML(){
+  try{
+    const today = todayStr();
+    const start = new Date(today + "T12:00:00");
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - (HEAT_WEEKS - 1) * 7);
+    const from = start.toLocaleDateString("en-CA");
+    const eight = new Date(today + "T12:00:00"); eight.setDate(eight.getDate() - 56);
+    const from8 = eight.toLocaleDateString("en-CA");
+    const inSpan = S.sessions.filter(x=> x && x.date >= from && x.date <= today).length;
+    const in8 = S.sessions.filter(x=> x && x.date > from8 && x.date <= today).length;
+    let recs = 0;
+    try{ recs = buildRecordBook().reduce((t,r)=> t + r.records.length, 0); }catch(e){}
+    const pace = (in8 / 8).toFixed(1);
+    return `<div class="ed-stats" role="group" aria-label="Your training at a glance">
+      <div><span class="ed-stat num" data-countup>${inSpan}</span><span class="ed-stat-k">in ${HEAT_WEEKS} weeks</span></div>
+      <div><span class="ed-stat num">${pace}</span><span class="ed-stat-k">a week lately</span></div>
+      <div><span class="ed-stat num" data-countup>${recs.toLocaleString()}</span><span class="ed-stat-k">records</span></div>
+    </div>`;
+  }catch(e){ return ""; }
+}
 function viewHistoryBody(){
   let h = "";
   h += liveStripHTML();
-  if(!S.sessions.length) return h + `<div class="empty nb-empty">
+  if(!S.sessions.length) return h + edHeadHTML("day one.", "empty") + `<div class="empty nb-empty">
       <div class="nb-empty-t">No workouts yet</div>
       <p>Every session you finish lands here: what you lifted, how it went, and how it compares to last time.</p>
       <p class="nb-empty-w">That history is what lets Element 26 tell you when to add weight.</p>
       <button class="btn" data-goto="today">Start your first workout</button>
     </div>`;
+  h += histStatsHTML();
   h += histSegHTML("sessions");
   h += recordTeaserHTML();
   /* THE WEEKS-ON-TARGET CARD IS NOT DRAWN HERE ANY MORE.
@@ -48801,7 +49485,6 @@ function viewHistoryBody(){
     const m = dayMeta(s.workoutId);
     const vol = HCTX.vol.get(s.id) || 0;
     const q = s.quality;
-    const qc = q ? gradeColor(q.pct) : null;
     const wk = weekStartStr(s.date);
     if(wk !== lastWeek){
       lastWeek = wk;
@@ -48819,22 +49502,22 @@ function viewHistoryBody(){
        role=button plus a tab stop plus aria-expanded makes it the control it already
        behaved as. The accessible name is the day and date rather than the card's whole
        text, which would otherwise be read out as one long run of numbers. */
+    /* W3: a hairline row, not a tile. The day's name and the grade are what the eye
+       goes looking for, so they get the size; date, time, volume and feel are one quiet
+       line; what stood out is a line of plain words, new bests in the one green. */
+    const mins = s.startedAt && s.finishedAt ? Math.round((s.finishedAt - s.startedAt)/60000) : 0;
     h += `<div class="card sess" id="sess-${esc(s.id)}" data-sess="${s.id}"
       role="button" tabindex="0" aria-expanded="false"
       aria-label="${esc(m.name)}, ${esc(fmtDate(s.date))}">
       <div class="row1">
-        <div style="display:flex;align-items:center;gap:9px">
-          <span class="dot" style="background:${m.color}"></span><b>${esc(m.name)}</b>
-        </div>
-        <span style="display:flex;align-items:center;gap:8px">
-          ${q?`<span class="sc-badge sc-badge-${q.pct >= .825 ? "good" : q.pct >= .675 ? "warn" : "bad"}" style="color:${qc};background:${qc}22">${q.grade} · ${Math.round(q.pct*100)}%</span>`:""}
-          <span class="sub num">${fmtDate(s.date)}</span>
-        </span>
+        <div class="ed-sess-l"><b class="ed-sess-n">${esc(m.name)}</b>
+          <div class="sub num ed-sess-m">${esc(fmtDate(s.date))}${mins > 0 && mins < 600 ? " \u00b7 " + mins + " min" : ""} \u00b7 ${
+            Math.round(vol).toLocaleString()} ${unitWord()}${
+            s.feel ? ' \u00b7 ' + esc(FEEL_WORDS[s.feel-1]).toLowerCase() : ''}</div></div>
+        ${q ? `<span class="ed-grade num" title="${attrSafe(Math.round(q.pct*100) + "% quality")}">${q.grade}<i>${Math.round(q.pct*100)}%</i></span>` : ""}
       </div>
-      <div class="sub num" style="margin-top:3px">${Math.round(vol).toLocaleString()} ${unitWord()}${
-        s.feel ? ' \u00b7 ' + feelIcon(s.feel) + ' ' + esc(FEEL_WORDS[s.feel-1]) : ''}</div>
       <div class="hn">${sessNotables(s, HCTX).map(n=>
-        `<span class="hn-b hn-${n.k}">${n.k === "pr" ? ICON.pr + " " : ""}${esc(n.t)}</span>`).join("")}</div>
+        `<span class="hn-b hn-${n.k}">${esc(n.t)}</span>`).join("")}</div>
       ${((lab)=> lab && gymList().length > 1
         ? `<div class="sub" style="margin-top:3px;color:var(--faint)">at ${esc(lab)}</div>` : ""
         )(sessionGymLabel(s))}
@@ -49618,7 +50301,7 @@ function researchNoteHTML(title, body, retry){
 function researchDetailHTML(id){
   const p = researchById(id);
   const back = `<button type="button" class="rs-paper-back" id="rsBack" aria-label="Back to Research">‹ research</button>`;
-  const shell = `<article class="dg dg-screen dg-nohero" data-dg-screen="research-paper">`;
+  const shell = `<article class="dg dg-screen ed3 dg-nohero" data-dg-screen="research-paper">`;
   if(!p) return shell + `<div class="rs-paper-head">${back}</div>` +
     researchNoteHTML("That paper isn't on this device",
       "Open it again from the feed when you have a connection.", false) + "</article>";
@@ -50177,6 +50860,71 @@ function progTopRight(){
   if(!w || !w.week) return d;
   return d + " \u00b7 week " + w.week + (w.of ? " of " + w.of : "");
 }
+/* W3: WHAT IS NEXT, AS THE PLAN'S DISPLAY LINE. The day the rotation lands on today, its
+   name set as the display word ("pull a."), and the brief Today already writes for it. */
+function planNextHTML(){
+  try{
+    const wid = todaysWorkoutId();
+    if(!wid || !S.program[wid]) return "";
+    const m = dayMeta(wid);
+    const brief = (()=>{ try{ return dgBriefFor(wid); }catch(e){ return ""; } })();
+    return `<div class="ed-next"><div class="ed-next-k">Today</div>
+      <div class="ed-next-w" aria-hidden="true">${esc(String(m.name || "").toLowerCase())}.</div>
+      ${brief ? `<p class="ed-next-s">${esc(brief.split(". ")[0].replace(/\.$/, ""))}.</p>` : ""}</div>`;
+  }catch(e){ return ""; }
+}
+/* the lifts and the time a day takes, for its row */
+function planDayMeta(wid){
+  try{
+    const n = (resolvedProgram(wid) || []).filter(x=> x && x.chosen && !x.isFinisher).length;
+    if(!n) return "";
+    const mins = (()=>{ try{ return projectedDuration(wid); }catch(e){ return 0; } })();
+    return n + (n === 1 ? " lift" : " lifts") + (mins ? " \u00b7 " + mins + " min" : "");
+  }catch(e){ return ""; }
+}
+/* THE ROTATION, moved to the top of the tab (W3): the week is what the editorial Plan
+   reads first. The rows, their data-dayedit and their labels are the ones it had. */
+function planRotationHTML(){
+  let h = `<div class="pg-lab">rotation</div><div class="card pg-rot">`;
+  const todayWid = (()=>{ try{ return todaysWorkoutId(); }catch(e){ return null; } })();
+  DAYS.forEach(wid=>{
+    const m = dayMeta(wid);
+    // `|| []` rather than a bare index: a day key can legitimately be missing for a
+    // moment after a sync restores an older plan, and a thrown Program tab is a much
+    // worse failure than an empty row.
+    const list = S.program[wid] || [];
+    const names = list.map(e=> e.name).filter(Boolean);
+    const sum = names.slice(0, 4).join(", ") + (names.length > 4 ? "\u2026" : "");
+    const here = wid === todayWid;
+    h += `<div class="pg-day${here ? " is-today" : ""}" data-dayedit="${esc(wid)}" role="button"
+            tabindex="0" aria-label="Open ${esc(m.name)}${here ? ", today" : ""}">
+      <span class="pg-pill" style="--pg-c:${m.color}"></span>
+      <span class="pg-n">${esc(m.name)}</span>
+      <span class="pg-s">${here ? "today \u00b7 " : ""}${esc(sum || "nothing in this day yet")}</span>
+      <span class="pg-m num">${esc(planDayMeta(wid))}</span>
+      <span class="pg-go" aria-hidden="true">\u203a</span>
+    </div>`;
+  });
+  /* The finisher runs at the end of every workout and is empty by default, because a
+     plan generally puts core work on specific days rather than taxing every one. It is
+     the same row as a day, dimmed when there is nothing in it \u2014 which keeps the way in
+     without leaving an empty panel on the screen. */
+  const fin = S.program.finisher || [];
+  const finNames = fin.map(e=> e.name).filter(Boolean);
+  h += `<div class="pg-day${fin.length ? "" : " pg-dim"}" data-dayedit="finisher" role="button"
+          tabindex="0" aria-label="Open the finisher">
+    <span class="pg-pill" style="--pg-c:var(--dim)"></span>
+    <span class="pg-n">finisher</span>
+    <span class="pg-s">${fin.length
+      ? esc(finNames.slice(0, 4).join(", ") + (finNames.length > 4 ? "\u2026" : "")) + " \u00b7 after every session"
+      : "none yet. Tap to add one"}</span>
+    <span class="pg-go" aria-hidden="true">\u203a</span>
+  </div></div>`;
+  /* THE CYCLE FOOTER, which came off Today with everything else below its button. How
+     far through the cycle you are, the last review and resetting the cycle are all
+     about the rotation, and this is the screen the rotation is on. */
+  return h;
+}
 function viewProgramBody(){
   /* THE ORDER THE MOCKUP PUTS THESE IN, and it is the better one: the two ways into the
      plan, then the sentence saying what you are running, then the two things you do to
@@ -50192,7 +50940,7 @@ function viewProgramBody(){
      cannot do, and it was deliberately moved under that button once already (progexport
      section 5 holds it there). It is shorter than it was and quieter than the sentence
      above it, which is the line the design puts in this slot. */
-  let h = liveStripHTML() + `
+  let h = liveStripHTML() + planNextHTML() + planRotationHTML() + `
   <div class="btn-row pg-acts">
     <button class="btn ghost small" id="planBtn" style="flex:1">${ICON.doc} Full plan</button>
     <button class="btn ghost small" id="buildPlanBtn" style="flex:1">Build a new plan</button>
@@ -50262,43 +51010,6 @@ function viewProgramBody(){
      in it, and today. THE EXERCISES ARE NOT GONE: tapping a row opens that day's editor,
      where every one of them is listed with everything this screen used to print and the
      controls to change it, and "Full plan" above prints the lot in one document. */
-  h += `<div class="pg-lab">rotation</div><div class="card pg-rot">`;
-  const todayWid = (()=>{ try{ return todaysWorkoutId(); }catch(e){ return null; } })();
-  DAYS.forEach(wid=>{
-    const m = dayMeta(wid);
-    // `|| []` rather than a bare index: a day key can legitimately be missing for a
-    // moment after a sync restores an older plan, and a thrown Program tab is a much
-    // worse failure than an empty row.
-    const list = S.program[wid] || [];
-    const names = list.map(e=> e.name).filter(Boolean);
-    const sum = names.slice(0, 4).join(", ") + (names.length > 4 ? "\u2026" : "");
-    const here = wid === todayWid;
-    h += `<div class="pg-day${here ? " is-today" : ""}" data-dayedit="${esc(wid)}" role="button"
-            tabindex="0" aria-label="Open ${esc(m.name)}${here ? ", today" : ""}">
-      <span class="pg-pill" style="--pg-c:${m.color}"></span>
-      <span class="pg-n">${esc(m.name)}</span>
-      <span class="pg-s">${here ? "today \u00b7 " : ""}${esc(sum || "nothing in this day yet")}</span>
-      <span class="pg-go" aria-hidden="true">\u203a</span>
-    </div>`;
-  });
-  /* The finisher runs at the end of every workout and is empty by default, because a
-     plan generally puts core work on specific days rather than taxing every one. It is
-     the same row as a day, dimmed when there is nothing in it \u2014 which keeps the way in
-     without leaving an empty panel on the screen. */
-  const fin = S.program.finisher || [];
-  const finNames = fin.map(e=> e.name).filter(Boolean);
-  h += `<div class="pg-day${fin.length ? "" : " pg-dim"}" data-dayedit="finisher" role="button"
-          tabindex="0" aria-label="Open the finisher">
-    <span class="pg-pill" style="--pg-c:var(--dim)"></span>
-    <span class="pg-n">finisher</span>
-    <span class="pg-s">${fin.length
-      ? esc(finNames.slice(0, 4).join(", ") + (finNames.length > 4 ? "\u2026" : "")) + " \u00b7 after every session"
-      : "none yet. Tap to add one"}</span>
-    <span class="pg-go" aria-hidden="true">\u203a</span>
-  </div></div>`;
-  /* THE CYCLE FOOTER, which came off Today with everything else below its button. How
-     far through the cycle you are, the last review and resetting the cycle are all
-     about the rotation, and this is the screen the rotation is on. */
   h += `<div class="dg-foot">${(()=>{
     try{ return cycleFootHTML(cycleSlots()); }catch(e){ return ""; } })()}</div>`;
   return h;
@@ -58410,10 +59121,14 @@ function exMuscleLineHTML(e){
   </div>`;
 }
 function viewDayEdit(wid){
+  return `<div class="ed3 ed-page" data-ed-page="dayedit">${viewDayEditBody(wid)}</div>`;
+}
+function viewDayEditBody(wid){
   const list = S.program[wid] || [];
   const m = dayMeta(wid);
   const label = wid === "finisher" ? "Finisher" : m.name;
   let h = `<div class="hdr"><h1>${esc(label)}</h1>${hdrRight()}</div>
+    ${edHeadHTML(String(label).toLowerCase() + ".", "dayedit")}
     <div class="btn-row" style="margin-bottom:12px">
       <button class="btn ghost small" id="deBack">‹ Program</button>${
       /* RENAME CAME WITH THE DAY. It used to sit on the day's card in the Program tab,
@@ -61283,7 +61998,10 @@ function scoreCardHTML(q, sess){
      same number arriving in a different place. */
   const tile = (v, k, tone, countUp)=> `<div class="sc-tile${tone ? " is-" + tone : ""}">
     <b class="num"${countUp ? ' data-countup="slow"' : ""}>${esc(String(v))}</b><span>${esc(k)}</span></div>`;
-  let p1 = `<div class="scf-kicker">${esc(m.name)} \u00b7 ${esc(fmtDate((sess&&sess.date)||todayStr()))}</div>
+  /* W3: the day and the date as the screen's top line, then the grade as the display word
+     ("a." / "b+."), the glass crossing it. */
+  let p1 = `<div class="scf-kicker"><b>${esc(m.name)}</b> <span>${esc(fmtDate((sess&&sess.date)||todayStr()))}</span></div>
+  ${edHeadHTML(String(q.grade || "").toLowerCase() + ".", "finished", "ed-head-grade")}
   <div class="sc-verdict" style="--scc:${col}">
     <div class="sc-lead">${esc(head ? head.title : lead)}</div>
     <div class="sc-say">${head
@@ -61451,7 +62169,7 @@ function scoreCardHTML(q, sess){
      card is never bouncing at you from two places at once. */
   const onward = (to, label)=> `<button type="button" class="scf-next" data-scfgo="${to}"
       aria-label="${attrSafe("Go to " + label)}"><i aria-hidden="true">${ICON.chevUp}</i><span>${esc(label)}</span></button>`;
-  return `<div class="scf" style="--day:${m.color}">
+  return `<div class="scf ed3" style="--day:${m.color}">
     <button type="button" class="scf-x" id="scfClose" aria-label="Close">${ICON.close}</button>
     ${scfPanel(0, NAMES[0], p1 + onward(1, NAMES[1]), "scf-hero")}
     ${scfPanel(1, NAMES[1], p2 + onward(2, NAMES[2]))}
@@ -74363,10 +75081,10 @@ function exContextHTML(en, ei, parts){
        a pattern that only knew the first turned the chip into the word "logged". */
     const m = String(parts.last).replace(/<[^>]*>/g, " ")
       .match(/((?:bw(?:[+\u2212-][\d.]+)?|\d[\d.]*)\s*×\s*\d+(?:\s*@\s*[\d.]+)?)/);
-    chips.push(`<span class="exc-chip"><b>LAST</b>${m ? esc(m[1].replace(/\s+/g,"")) : "logged"}</span>`);
+    chips.push(`<span class="exc-chip"><b>Last time</b>${m ? esc(m[1].replace(/\s+/g,"")) : "logged"}</span>`);
   }
-  if(!chips.length && parts.cue) chips.push(`<span class="exc-chip"><b>CUE</b>how to do it</span>`);
-  if(!chips.length) chips.push(`<span class="exc-chip"><b>NOTES</b>for this lift</span>`);
+  if(!chips.length && parts.cue) chips.push(`<span class="exc-chip"><b>Cue</b>how to do it</span>`);
+  if(!chips.length) chips.push(`<span class="exc-chip"><b>Notes</b>for this lift</span>`);
   return `<div class="exc" data-exctx="${esc(k)}">
     <button type="button" class="exc-sum" aria-expanded="${open}"
       aria-label="${open ? "Hide" : "Show"} notes for ${esc(en.name)}">
@@ -74814,12 +75532,17 @@ function openCycleReviewSimple(r){
   if(!r || !r.cur) return;
   const pct = (r.prevVol && r.prevVol>0) ? Math.round((r.cur.vol - r.prevVol)/r.prevVol*100) : null;
   const dayLine = Object.keys(r.cur.perDay||{}).filter(k=>r.cur.perDay[k]).map(k=>dayName(k)+" ×"+r.cur.perDay[k]).join(" · ");
+  /* W3: the review opens on its display word and the cycle's volume as the big figure;
+     the counts are figures on a ruled row; what moved and what held are hairline rows. */
   let h = `<h3>Cycle review</h3>
-  <div class="rev-stat"><span class="num" style="font-size:var(--fs-9);font-weight:600">${r.cur.vol.toLocaleString()} ${unitWord()}</span> moved
-    ${pct!=null?`<span class="num" style="color:${pct>=0?"var(--ok)":"var(--bad)"};margin-left:8px">${pct>=0?"+":""}${pct}% vs last cycle</span>`:""}</div>
-  <div class="rev-stat">${r.cur.n} workouts, ${esc(dayLine)}</div>
-  ${r.cur.avgDurMin?`<div class="rev-stat">Average workout: <span class="num">${r.cur.avgDurMin} min</span></div>`:""}
-  ${r.cur.avgFeel?`<div class="rev-stat">Average feel: ${feelIcon(Math.round(r.cur.avgFeel))} <span class="num">${r.cur.avgFeel}/5</span></div>`:""}`;
+  ${edHeadHTML("cycle.", "review", "ed-head-sheet")}
+  <div class="rev-stat ed-rev-vol"><span class="num ed-rev-n" data-countup>${r.cur.vol.toLocaleString()}</span> <span class="ed-rev-u">${unitWord()} moved</span>
+    ${pct!=null?`<span class="num ed-rev-pct" style="color:${pct>=0?"var(--ok)":"var(--bad)"}">${pct>=0?"+":""}${pct}% vs last cycle</span>`:""}</div>
+  <div class="rev-stat ed-rev-days">${r.cur.n} workouts, ${esc(dayLine)}</div>
+  <div class="ed-rev-figs">
+    ${r.cur.avgDurMin?`<div class="rev-stat"><span class="num">${r.cur.avgDurMin}</span><span>min, an average workout</span></div>`:""}
+    ${r.cur.avgFeel?`<div class="rev-stat"><span class="num">${r.cur.avgFeel}<i>/5</i></span><span>average feel ${feelIcon(Math.round(r.cur.avgFeel))}</span></div>`:""}
+  </div>`;
   if(r.moved.length){
     h += `<div class="rev-head">Moved up</div>`;
     r.moved.forEach(m=>{ h += `<div class="rev-line"><b>${esc(m.name)}</b><span class="num">${m.from} → ${m.to} ${unitWord()}</span></div>`; });
@@ -75191,7 +75914,8 @@ function showModal(html, variant){
      would have had to learn about it — the sheet itself takes a variant class and the
      CSS makes it full-bleed. Same element, same lookups, same dismissal path. */
   $("#modalBg").className = "modal-bg" + (variant ? " " + variant + "-bg" : "");
-  $("#modal").className = "modal" + (variant ? " " + variant : "");
+  /* ed3: every sheet takes the editorial layer (Phase W3) */
+  $("#modal").className = "modal ed3" + (variant ? " " + variant : "");
   $("#modal").innerHTML = html;
   $("#modal").scrollTop = 0;
   // any previous sheet's mode is cleared; the tour re-adds its own after this returns
@@ -75269,7 +75993,7 @@ function askConfirm(opts){
          leaving mo-prompt on the element was leaving "no maximum height" lying about for
          whatever opened next. See the note on askSetReason(), which is what inherited it
          and opened with its heading above the top of the screen. */
-      $("#modal").className = "modal";
+      $("#modal").className = "modal ed3";
       document.body.classList.remove("modal-live");   // see askSetReason()
       resolve(v);
     };
@@ -75283,7 +76007,7 @@ function askConfirm(opts){
     /* H — a confirm is a prompt by definition: one question, two answers, nothing to
        scroll. It rises 14px rather than 26, which is the sheet system saying "this is
        small" before you have read it. */
-    $("#modal").className = "modal mo-prompt";
+    $("#modal").className = "modal ed3 mo-prompt";
     $("#modalBg").className = "modal-bg";
     $("#modal").scrollTop = 0;
     $("#modalBg").classList.add("show");

@@ -628,6 +628,8 @@ r = await newP.evaluate(()=>{
   const out = {
     lifts: document.querySelectorAll('[data-workout-lift]').length,
     radius: lift ? cs(lift).borderRadius : "",
+    rule: lift ? cs(lift).borderTopWidth + " " + cs(lift).borderTopStyle : "",
+    fill: lift ? cs(lift).backgroundColor : "",
     face: head ? cs(head).fontFamily : "",
     noticeRadius: notice ? cs(notice).borderRadius : "",
     noticeFace: notice ? cs(notice).fontFamily : ""};
@@ -635,10 +637,11 @@ r = await newP.evaluate(()=>{
   return out;
 });
 ck("CONTROL: the Workout screen rendered lifts to measure", r.lifts > 1, String(r.lifts));
-/* A lift is a cell (12px), the shared surface since the glow cards were retired: rounded,
-   not a square-cornered box, and not the 26px lozenge it was before. */
-ck("a lift is the design's surface, not a square card",
-   parseFloat(r.radius) >= 10, r.radius);
+/* PHASE W3 (owner decisions #16-#18, editorial): a lift is a chapter on a hairline, not a
+   box. Was: radius >= 10 (the 12px cell). Now: no corner, no fill, one 1px rule above it. */
+ck("a lift is a hairline chapter, not a box (decision #18)",
+   parseFloat(r.radius) === 0 && r.rule === "1px solid" && /rgba\(0, 0, 0, 0\)|transparent/.test(r.fill),
+   r.radius + " / " + r.rule + " / " + r.fill);
 ck("and its heading is the design's face",
    /Instrument Sans/.test(r.face), r.face);
 ck("CONTROL: an action notice rendered beside them", !!r.noticeFace, r.noticeFace);
