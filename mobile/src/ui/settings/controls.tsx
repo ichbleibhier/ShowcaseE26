@@ -3,10 +3,11 @@
    read by VoiceOver as "name, selected". */
 import type { ReactNode } from "react";
 import * as buzz from "../../lib/haptics";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
-import { C, FONT, T } from "../theme";
+import { StyleSheet, Switch, Text, View } from "react-native";
+import { ACCENT, C, ELEV, FONT, GLASS, T, TYPE } from "../theme";
+import { PressableScale } from "../kit";
 
-import { FS, R, SP } from "../tokens";
+import { FS, HIT, R, SP } from "../tokens";
 export interface Opt { v: string; t: string; d?: string }
 
 export function Seg({ label, opts, value, onPick, testID }: { label: string; opts: Opt[]; value: string; onPick: (v: string) => void; testID?: string }) {
@@ -17,15 +18,15 @@ export function Seg({ label, opts, value, onPick, testID }: { label: string; opt
         {opts.map((o) => {
           const on = o.v === value;
           return (
-            <Pressable key={o.v} testID={(testID || "seg") + "-" + o.v} accessibilityRole="radio" accessibilityState={{ selected: on }}
+            <PressableScale key={o.v} testID={(testID || "seg") + "-" + o.v} accessibilityRole="radio" accessibilityState={{ selected: on }} feel="none"
               accessibilityLabel={o.t} onPress={buzz.withSelect(() => { if (!on) onPick(o.v); })}
-              style={[s.opt, on && { backgroundColor: C.text }]}>
+              contentStyle={[s.opt, on && s.on]}>
               <Text style={[s.optText, on && { color: C.bg }]}>{o.t}</Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
-      {cur && cur.d ? <Text style={[T.small, { marginTop: SP.sm }]}>{cur.d}</Text> : null}
+      {cur && cur.d ? <Text style={[TYPE.callout, { marginTop: SP.sm }]}>{cur.d}</Text> : null}
     </View>
   );
 }
@@ -34,11 +35,11 @@ export function Tog({ title, say, on, onChange, testID }: { title: string; say?:
   return (
     <View style={s.tog}>
       <View style={{ flex: 1, paddingRight: SP.md }}>
-        <Text style={T.body}>{title}</Text>
-        {say ? <Text style={T.small}>{say}</Text> : null}
+        <Text style={TYPE.bodyStrong}>{title}</Text>
+        {say ? <Text style={[TYPE.callout, { marginTop: 2 }]}>{say}</Text> : null}
       </View>
       <Switch testID={testID} value={on} onValueChange={buzz.withSelect(onChange)} accessibilityLabel={title} accessibilityHint={say}
-        trackColor={{ true: C.text, false: C.card2 }} />
+        trackColor={{ true: ACCENT.solid, false: GLASS.trackFill }} ios_backgroundColor={GLASS.trackFill} thumbColor={C.text} />
     </View>
   );
 }
@@ -47,27 +48,28 @@ export function Tog({ title, say, on, onChange, testID }: { title: string; say?:
 export function Item({ title, children, say }: { title: string; children?: ReactNode; say?: string }) {
   return (
     <View style={{ paddingVertical: SP.sm }}>
-      <Text accessibilityRole="header" style={[T.body, { fontWeight: "700", marginBottom: SP.xs }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[TYPE.bodyStrong, { marginBottom: SP.xs }]}>{title}</Text>
       {children}
-      {say ? <Text style={[T.small, { marginTop: SP.xs }]}>{say}</Text> : null}
+      {say ? <Text style={[TYPE.callout, { marginTop: SP.xs }]}>{say}</Text> : null}
     </View>
   );
 }
 /* a small round-cornered button, 44 pt high */
 export function Chip({ title, on, onPress, label, testID, disabled }: { title: string; on?: boolean; onPress: () => void; label?: string; testID?: string; disabled?: boolean }) {
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label || title} accessibilityState={{ selected: !!on, disabled: !!disabled }}
-      disabled={disabled} onPress={buzz.withSelect(onPress)} style={[s.chip, on && { backgroundColor: C.text }, disabled && { opacity: 0.5 }]}>
+    <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={label || title} accessibilityState={{ selected: !!on, disabled: !!disabled }} feel="none"
+      disabled={disabled} onPress={buzz.withSelect(onPress)} style={disabled ? { opacity: 0.5 } : undefined} contentStyle={[s.chip, on && s.on]}>
       <Text style={[s.optText, on && { color: C.bg }]}>{title}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 export const ChipRow = ({ children }: { children: ReactNode }) => <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginVertical: SP.sm }}>{children}</View>;
 
 const s = StyleSheet.create({
   seg: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm },
-  opt: { minHeight: 44, borderRadius: R.pill, paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
-  chip: { minHeight: 44, minWidth: 52, borderRadius: R.pill, paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  opt: { minHeight: HIT, borderRadius: R.pill, borderCurve: "continuous", paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
+  chip: { minHeight: HIT, minWidth: 52, borderRadius: R.pill, borderCurve: "continuous", paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
+  on: { backgroundColor: C.text, borderColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") },
   optText: { fontFamily: FONT, fontSize: FS.body, fontWeight: "600", color: C.text },
   tog: { flexDirection: "row", alignItems: "center", paddingVertical: SP.md, minHeight: 56 },
 });
