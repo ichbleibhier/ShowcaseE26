@@ -149,8 +149,8 @@ export function ShareSheet({ visible, onClose }: { visible: boolean; onClose: ()
             : live.length === 0 ? <Text style={[ETYPE.callout, { marginHorizontal: ED.gutter }]} testID="share-none">No live links. Nothing of yours is being shared.</Text>
             : live.map((x, i) => (
               <View key={x.token} testID={"share-live-" + i}>
-                <HairlineRow label={"Made " + new Date(x.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })} sub={expiryWord(x.expiresAt)} last={i === live.length - 1} />
-                <View style={{ marginHorizontal: ED.gutter, flexDirection: "row", gap: SP.md, flexWrap: "wrap" }}>
+                <HairlineRow label={"Made " + new Date(x.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })} sub={expiryWord(x.expiresAt)} last />
+                <View style={[st.liveBtns, i < live.length - 1 && { borderBottomWidth: ED.hair, borderBottomColor: E.hair }]}>
                   <SecondaryButton testID={"share-copy-" + i} title="Send or copy" onPress={() => send(shareUrl(x.token))} />
                   <PressableScale testID={"share-revoke-" + i} accessibilityRole="button" accessibilityLabel={"Revoke the link. " + expiryWord(x.expiresAt)} feel="warn" disabled={busy}
                     onPress={() => revoke(x)} contentStyle={st.revoke}>
@@ -173,6 +173,7 @@ const st = StyleSheet.create({
   wins: { flexDirection: "row", gap: SP.sm, marginHorizontal: ED.gutter, marginTop: SP.sm },
   win: { minHeight: HIT, borderRadius: R.pill, borderCurve: "continuous", borderWidth: 1, borderColor: E.hair, alignItems: "center", justifyContent: "center", paddingHorizontal: SP.lg },
   extra: { flexDirection: "row", alignItems: "center", paddingVertical: ED.rowPad, borderBottomWidth: ED.hair, borderBottomColor: E.hair, marginHorizontal: ED.gutter },
+  liveBtns: { marginHorizontal: ED.gutter, flexDirection: "row", gap: SP.md, flexWrap: "wrap" },
   url: { marginTop: SP.sm, paddingVertical: SP.md, paddingHorizontal: SP.lg, borderRadius: R.inner, borderWidth: 1, borderColor: E.hair, backgroundColor: E.raise },
   revoke: { minHeight: HIT, justifyContent: "center", paddingHorizontal: SP.lg, borderRadius: R.pill, borderWidth: 1, borderColor: E.danger, alignItems: "center", marginVertical: SP.sm },
 });
