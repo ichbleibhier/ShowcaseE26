@@ -329,7 +329,7 @@ export function ImportPlanSheet({ visible, onClose, onAdopted }: { visible: bool
             const on = val === o.v;
             const isRec = !!(q.rec && q.rec.v === o.v);
             const why = isRec && q.rec && q.rec.why ? "Because " + q.rec.why + "." : "";
-            const sub = [plainText(String(o.s || "")), isRec ? "Recommended" : "", why].filter(Boolean).join(" ");
+            const sub = [plainText(String(o.s || "")), isRec ? (q.rec && q.rec.why ? "Recommended, because " + q.rec.why + "." : "Recommended.") : ""].filter(Boolean).join(" ");
             return (
               <PressableScale key={String(o.v)} testID={`import-opt-${String(o.v)}`} accessibilityRole="radio" accessibilityState={{ checked: on }}
                 accessibilityLabel={[o.t, isRec ? "recommended" : "", plainText(String(o.s || "")), why].filter(Boolean).join(". ")}
@@ -358,6 +358,7 @@ export function ImportPlanSheet({ visible, onClose, onAdopted }: { visible: bool
     const days = r.customSplit.days;
     const all: Any[] = days.reduce((t: Any[], d) => t.concat(r.program[d.id] || []), []);
     const ask = confirmWords(r);
+    const unit = (app.state as Any).prefs && (app.state as Any).prefs.units === "kg" ? "kg" : "lb";
     const rules: Array<[string, string]> = [];
     if ((m.progression || []).length) rules.push(["Progression", m.progression.map((x: Any) => (x.applies ? x.applies + ": " : "") + x.rule).join(" · ")]);
     if ((m.deloadWeeks || []).length) rules.push(["Deload", m.deloadWeeks.map((x: Any) => "Week " + x.week + (x.instruction ? ": " + x.instruction : "")).join(" · ")]);
@@ -386,7 +387,7 @@ export function ImportPlanSheet({ visible, onClose, onAdopted }: { visible: bool
                 if ((e.warmups || []).length) bits.push("warm-ups");
                 if (e.sideMode === "both") bits.push("both sides per set");
                 if (Array.isArray(e.rest)) bits.push(restWord(e.rest[0]) + " rest");
-                if (e.weight != null) bits.push(String(e.weight));
+                if (e.weight != null) bits.push(e.weight + " " + unit);
                 else if (e.pct > 0) bits.push(Math.round(e.pct * 100) + "%" + (e.pctOf === "tm" ? " of training max" : ""));
                 return <HairlineRow key={d.id + i} label={e.name} value={`${e.sets}×${e.reps}${e.rpe && !e.rpeAssumed ? " @" + e.rpe : ""}`}
                   sub={bits.join(" · ") || undefined} last={i === list.length - 1} />;
