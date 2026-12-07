@@ -8926,6 +8926,181 @@ select, textarea{ font-size:max(16px, 1em) }
 @keyframes dsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 </style>
+<style id="ed3-css">
+/* =====================================================================
+   PHASE W3: EDITORIAL + LIQUID SHAPES (OWNER-DECISIONS #16-#18)
+
+   The approved look is docs/native/redesign/editorial/editorial-liquid.png: one flat
+   near-black, cream ink, hairline rows instead of a card per item, heavy lowercase display
+   words in Inter Display, and the glass shapes as the only decoration.
+
+   WHY A SECOND STYLESHEET. This is a theme layer over every screen but Today, so it has to
+   name classes that thirty feature sections own (.sess, .card, .hw ...). Written into those
+   sections one by one it would be scattered over 9,000 lines; written as one section of the
+   first stylesheet it would cross every one of them, which cssdupe exists to stop. So it is
+   its own <style>, AFTER the first one (cssdupe and webredesign still read the first, which
+   is unchanged), and every selector in it is scoped under .ed3, the class dgScreenHTML()
+   puts on every screen it draws, or under a body that holds one. Today is not drawn by
+   dgScreenHTML(), so nothing here can reach it. tests/specs/web3.mjs holds both rules.
+   ===================================================================== */
+@font-face{font-family:'Inter Display';src:url(assets/fonts/InterDisplay-ExtraBold.woff2) format('woff2');
+  font-weight:800;font-display:swap}
+@font-face{font-family:'Inter Display';src:url(assets/fonts/InterDisplay-Bold.woff2) format('woff2');
+  font-weight:700;font-display:swap}
+
+/* ---- W3: tokens. The old names are pointed at the editorial values inside the scope, so
+   every rule that reads them follows without being touched. ---- */
+.ed3{
+  --ed-bg:#0a0a0a; --ed-ink:#ebe6dc; --ed-ink2:#bdb7ac; --ed-mute:#8c877e;
+  --ed-line:#262421; --ed-line2:#3a3733; --ed-ok:#9fd8b8; --ed-dim:#4a4641;
+  --ed-disp:'Inter Display','Instrument Sans',system-ui,sans-serif;
+  --ed-body:'Instrument Sans',system-ui,-apple-system,sans-serif;
+  --ed-spring:cubic-bezier(.34,1.36,.5,1); --ed-out:cubic-bezier(.23,1,.32,1);
+  --e26-ink:var(--ed-ink); --e26-ink-2:var(--ed-ink2); --e26-ink-3:var(--ed-mute);
+  --e26-accent:var(--ed-ink); --e26-card:transparent; --e26-card-line:var(--ed-line2);
+  --text:var(--ed-ink); --dim:var(--ed-ink2); --faint:var(--ed-mute);
+  --ds-ink:var(--ed-ink); --ds-ink-2:var(--ed-ink2); --ds-ink-3:var(--ed-mute);
+  --acc-rgb:235,230,220; --acc:var(--ed-ink); --ds-acc:var(--ed-ink); --ds-acc-solid:var(--ed-ink);
+  --ds-acc-soft:rgba(235,230,220,.08);
+  --ok:var(--ed-ok); --ds-good:var(--ed-ok);
+  --line:var(--ed-line); --rule-line:var(--ed-line);
+  --card:#121110; --card2:#161513;
+  --slab:transparent; --slab-r:0px; --slab-shadow:none;
+  --prism:linear-gradient(var(--ed-line2),var(--ed-line2));
+}
+/* ---- W3: the page. One flat black, the black the glass renders were made on. ---- */
+/* transparent, not black: the hero art and the back glass shapes sit UNDER #app */
+#app > .ed3, #app > .ed3[data-dg-screen]{background:transparent;color:var(--ed-ink);font-family:var(--ed-body)}
+html:has(#app > .ed3), body:has(#app > .ed3){background:#0a0a0a}
+#app > .ed3 .dg-scrim{display:none}
+/* every label in sentence case: no tiny tracked capitals anywhere in the scope */
+#app .ed3 *:not(.dg-num){text-transform:none}
+
+/* ---- W3: the head. Name of the place, quiet count, then the display word. ---- */
+#app .ed3 .dg-top h1{font:600 15px/1.2 var(--ed-body);letter-spacing:0;color:var(--ed-ink)}
+#app .ed3 .dg-top-r{font:400 15px/1.2 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .dg-top-r :is(span,b){color:var(--ed-mute);font-weight:400}
+#app .ed3 .dg-num{font-family:var(--ed-disp);font-weight:700;letter-spacing:-.06em;color:var(--ed-ink)}
+#app .ed3 .dg-num[data-word]{font-weight:800;letter-spacing:-.065em}
+
+/* ---- W3: rows, not cards. A section is space and one hairline above it. ---- */
+#app .ed3 .card{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:18px 0;margin:0}
+#app .ed3 .sub{color:var(--ed-mute)}
+#app .ed3 b, #app .ed3 strong{font-weight:600}
+
+/* ---- W3: buttons. One cream pill per screen; everything else is a quiet outline. ---- */
+#app .ed3 .btn{border-radius:999px;font:600 16px/1.2 var(--ed-body);letter-spacing:-.005em;
+  background:var(--ed-ink);border:1px solid var(--ed-ink);color:var(--ed-bg);box-shadow:none;filter:none;
+  padding:16px 20px;transition:transform .42s var(--ed-spring), background .2s, border-color .2s}
+#app .ed3 .btn.ghost{background:transparent;color:var(--ed-ink);border-color:var(--ed-line2)}
+#app .ed3 .btn.small{padding:11px 16px;font-size:14px;min-height:44px}
+#app .ed3 .btn.danger{color:#e8a59c}
+#app .ed3 .btn.ghost.danger{border-color:#4a302c}
+#app .ed3 :is(.btn,button,[role=button]):active{transform:scale(.97);transition-duration:.08s}
+
+/* ---- W3: fields. A line to write on, not a box. ---- */
+#app .ed3 .field input, #app .ed3 input[type=search], #app .ed3 input[type=text]{
+  background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;
+  color:var(--ed-ink);font:400 17px var(--ed-body);padding:12px 0;box-shadow:none}
+#app .ed3 .field input:focus, #app .ed3 input[type=search]:focus{outline:none;border-bottom-color:var(--ed-ink)}
+#app .ed3 ::placeholder{color:var(--ed-mute)}
+
+/* ---- W3: entrances. The body's blocks rise in reading order, 40 ms apart, transform and
+   opacity only; the global reduce-motion switch in the first stylesheet stops all of it. ---- */
+@keyframes edRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#app.view-in > .ed3 .dg-body > *{animation:edRise .52s var(--ed-out) backwards}
+#app.view-in > .ed3 .dg-body > *:nth-child(2){animation-delay:.04s}
+#app.view-in > .ed3 .dg-body > *:nth-child(3){animation-delay:.08s}
+#app.view-in > .ed3 .dg-body > *:nth-child(4){animation-delay:.12s}
+#app.view-in > .ed3 .dg-body > *:nth-child(5){animation-delay:.16s}
+#app.view-in > .ed3 .dg-body > *:nth-child(n+6){animation-delay:.2s}
+@media (prefers-reduced-motion: reduce){
+  #app.view-in > .ed3 .dg-body > *{animation:edFade .3s linear backwards}
+  #app .ed3 :is(.btn,button,[role=button]):active{transform:none}
+}
+@keyframes edFade{from{opacity:0}to{opacity:1}}
+
+/* ---- W3: the tab bar, on every screen but Today. Smoked glass, words only, the selected
+   one a cream pill. Today keeps its own bar (it is locked); see handoff/lanes/RW.md. ---- */
+body:has(#app > .ed3) nav{height:62px;border-radius:31px;background:rgba(24,23,21,.82);
+  border:1px solid #2c2a27;box-shadow:none;-webkit-backdrop-filter:blur(20px) saturate(120%);
+  backdrop-filter:blur(20px) saturate(120%);padding:0 8px;justify-content:space-around}
+body:has(#app > .ed3) nav button{height:52px;gap:0;color:#8c877e;background:none;border:0;box-shadow:none}
+body:has(#app > .ed3) nav button.on{background:none;border:0;box-shadow:none;color:#0a0a0a}
+body:has(#app > .ed3) nav .nav-ic{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:has(#app > .ed3) nav .nav-ic .nav-live{display:none}
+body:has(#app > .ed3) nav .nav-lbl{font:500 12px/1 'Instrument Sans',system-ui,sans-serif;color:inherit;
+  padding:10px 12px;border-radius:20px;transition:background .3s var(--ed-out, ease), color .2s}
+body:has(#app > .ed3) nav button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600}
+body:has(#app > .ed3) nav #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
+  border-radius:50%;background:#9fd8b8;margin-left:6px;vertical-align:1px}
+body:has(#app > .ed3) .nav-pair::before{display:none}
+/* =====================================================================
+   W3: HISTORY (and its Records half, which shares the switch)
+   ===================================================================== */
+#app .ed3 .ed-stats{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:34px 0 30px}
+#app .ed3 .ed-stats > div{display:flex;flex-direction:column;gap:4px}
+#app .ed3 .ed-stats > div:nth-child(2){align-items:center}
+#app .ed3 .ed-stats > div:nth-child(3){align-items:flex-end;text-align:right}
+#app .ed3 .ed-stat{font:700 32px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink);font-variant-numeric:tabular-nums}
+#app .ed3 .ed-stat-k{font:400 15px/1.2 var(--ed-body);color:var(--ed-mute)}
+/* the Sessions / Records switch: two words, the one you are on in ink with a short rule */
+#app .ed3 .seg.hist-seg{display:flex;justify-content:flex-start;gap:22px;padding:0;margin:0 0 4px;
+  background:none;border:0;border-radius:0;overflow:visible}
+#app .ed3 .seg.hist-seg button{flex:0 0 auto;min-height:44px;padding:0;border:0;border-radius:0;background:none;
+  color:var(--ed-mute);font:600 17px/1 var(--ed-body);letter-spacing:-.01em;box-shadow:none;position:relative}
+#app .ed3 .seg.hist-seg button.on{color:var(--ed-ink);background:none}
+#app .ed3 .seg.hist-seg button.on::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--ed-ink);
+  border-radius:2px;animation:edUnder .4s var(--ed-out) both}
+@keyframes edUnder{from{transform:scaleX(.2);transform-origin:left}to{transform:none}}
+/* the newest record: a row with the lift on the left and the figure on the right */
+#app .ed3 .rb-teaser{background:none;border:0;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);
+  border-radius:0;box-shadow:none;padding:16px 28px 16px 0;margin:0 0 30px;min-height:0;gap:4px}
+#app .ed3 .rb-teaser:active{background:none}
+#app .ed3 .rb-t-k{font:500 14px/1.2 var(--ed-body);color:var(--ed-ok);letter-spacing:0}
+#app .ed3 .rb-t-k svg{display:none}
+#app .ed3 .rb-t-v{font:600 18px/1.25 var(--ed-body);letter-spacing:-.01em;color:var(--ed-ink);justify-content:space-between}
+#app .ed3 .rb-t-v i{font:700 18px/1.25 var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink);font-variant-numeric:tabular-nums}
+#app .ed3 .rb-t-reach{font:400 14px/1.4 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .rb-t-go{right:0;color:var(--ed-mute)}
+/* the heat map: no panel, cream at strengths, the trained days cream */
+#app .ed3 .hx-card{padding:0 0 4px;border-top:0;margin:0 0 30px}
+#app .ed3 .hx-k{font:600 15px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .hx-n{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .hx-mo{font:400 12px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .hx{border-radius:50%;background:#171614}
+#app .ed3 .hx-on{background:var(--ed-ink)!important;box-shadow:none}
+#app .ed3 .hx-rest{background:#2d2a26}
+#app .ed3 .hx-skip{border:1px dashed #5a3d38;background:transparent}
+#app .ed3 .hx-ahead{border:1px solid #1d1b19;background:transparent}
+#app .ed3 .hx-legend{font:400 13px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 #histSearch{font-size:16px}
+#app .ed3 .hist-count{font:400 14px var(--ed-body);color:var(--ed-mute);margin:10px 0 22px}
+/* a week opens with its name in ink and its totals quiet on the right */
+#app .ed3 .hw{margin:26px 0 0;padding:0 0 12px;border:0}
+#app .ed3 .hw-k{font:600 16px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .hw-n{font:400 15px var(--ed-body);color:var(--ed-mute)}
+/* the session row */
+#app .ed3 .card.sess{padding:16px 0 17px;cursor:pointer;transition:background .2s}
+#app .ed3 .card.sess::after{display:none}
+#app .ed3 .card.sess .row1{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#app .ed3 .ed-sess-n{display:block;font:600 19px/1.2 var(--ed-body);letter-spacing:-.015em;color:var(--ed-ink)}
+#app .ed3 .ed-sess-m{margin-top:5px;font:400 15px/1.35 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .ed-grade{display:flex;flex-direction:column;align-items:flex-end;font:700 34px/.9 var(--ed-disp);
+  letter-spacing:-.04em;color:var(--ed-ink)}
+#app .ed3 .ed-grade i{font:400 13px/1 var(--ed-body);font-style:normal;letter-spacing:0;color:var(--ed-mute);margin-top:6px}
+#app .ed3 .hn{display:block;margin-top:6px;font:400 14px/1.45 var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .hn:empty{display:none}
+#app .ed3 .hn-b{display:inline;padding:0;border:0;background:none;font:inherit;color:var(--ed-ink2);border-radius:0}
+#app .ed3 .hn-b + .hn-b::before{content:" \00b7  ";color:var(--ed-mute)}
+#app .ed3 :is(.hn-pr,.hn-best){color:var(--ed-ok);background:none;border:0}
+#app .ed3 .card.sess.open{background:none}
+#app .ed3 .card.sess .detail{margin-top:12px}
+#app .ed3 .rl-chip{background:none;border:0;padding:0!important;color:var(--ed-ink2);font:400 15px var(--ed-body)}
+#app .ed3 .rl-list{display:flex;flex-wrap:wrap;gap:4px 14px}
+#app .ed3 #histMore{width:100%;margin:8px 0 26px}
+</style>
 <!-- ==================================================================
      FRAMING
 
@@ -39855,7 +40030,9 @@ function dgScreenHTML(o, inner){
           } style="--dg-num-len:${String(o.heroWord).length}">${esc(o.heroWord)}</p>` : ""}${o.heroSays
         ? `<span class="dg-num-say">${esc(o.heroSays)}</span>` : ""}</div>`
     : `<div class="dg-ghero dg-noart"></div>`;
-  return `<div class="dg dg-screen${show ? "" : " dg-nohero"}" data-dg-screen="${esc(o.screen || "")}">
+  /* ed3: the editorial layer (Phase W3). One class on every screen this shell draws, which
+     is every screen but Today; the second stylesheet scopes every rule it has under it. */
+  return `<div class="dg dg-screen ed3${show ? "" : " dg-nohero"}" data-dg-screen="${esc(o.screen || "")}">
     ${show ? `<div class="dg-scrim" aria-hidden="true"></div>` : ""}
     <div class="dg-top">${
       /* A way back belongs in front of the name of the place you are in, which is where
@@ -48707,6 +48884,29 @@ function showHistorySession(card){
   }
   card.classList.add("open");
 }
+/* W3: THREE FIGURES UNDER THE COUNT, as the editorial design opens History. Each is a fact
+   the screen already holds somewhere further down (the heat map's span, the week headers'
+   pace, the record book's total), lifted to where it is read first. */
+function histStatsHTML(){
+  try{
+    const today = todayStr();
+    const start = new Date(today + "T12:00:00");
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - (HEAT_WEEKS - 1) * 7);
+    const from = start.toLocaleDateString("en-CA");
+    const eight = new Date(today + "T12:00:00"); eight.setDate(eight.getDate() - 56);
+    const from8 = eight.toLocaleDateString("en-CA");
+    const inSpan = S.sessions.filter(x=> x && x.date >= from && x.date <= today).length;
+    const in8 = S.sessions.filter(x=> x && x.date > from8 && x.date <= today).length;
+    let recs = 0;
+    try{ recs = buildRecordBook().reduce((t,r)=> t + r.records.length, 0); }catch(e){}
+    const pace = (in8 / 8).toFixed(1);
+    return `<div class="ed-stats" role="group" aria-label="Your training at a glance">
+      <div><span class="ed-stat num" data-countup>${inSpan}</span><span class="ed-stat-k">in ${HEAT_WEEKS} weeks</span></div>
+      <div><span class="ed-stat num">${pace}</span><span class="ed-stat-k">a week lately</span></div>
+      <div><span class="ed-stat num" data-countup>${recs.toLocaleString()}</span><span class="ed-stat-k">records</span></div>
+    </div>`;
+  }catch(e){ return ""; }
+}
 function viewHistoryBody(){
   let h = "";
   h += liveStripHTML();
@@ -48716,6 +48916,7 @@ function viewHistoryBody(){
       <p class="nb-empty-w">That history is what lets Element 26 tell you when to add weight.</p>
       <button class="btn" data-goto="today">Start your first workout</button>
     </div>`;
+  h += histStatsHTML();
   h += histSegHTML("sessions");
   h += recordTeaserHTML();
   /* THE WEEKS-ON-TARGET CARD IS NOT DRAWN HERE ANY MORE.
@@ -48801,7 +49002,6 @@ function viewHistoryBody(){
     const m = dayMeta(s.workoutId);
     const vol = HCTX.vol.get(s.id) || 0;
     const q = s.quality;
-    const qc = q ? gradeColor(q.pct) : null;
     const wk = weekStartStr(s.date);
     if(wk !== lastWeek){
       lastWeek = wk;
@@ -48819,22 +49019,22 @@ function viewHistoryBody(){
        role=button plus a tab stop plus aria-expanded makes it the control it already
        behaved as. The accessible name is the day and date rather than the card's whole
        text, which would otherwise be read out as one long run of numbers. */
+    /* W3: a hairline row, not a tile. The day's name and the grade are what the eye
+       goes looking for, so they get the size; date, time, volume and feel are one quiet
+       line; what stood out is a line of plain words, new bests in the one green. */
+    const mins = s.startedAt && s.finishedAt ? Math.round((s.finishedAt - s.startedAt)/60000) : 0;
     h += `<div class="card sess" id="sess-${esc(s.id)}" data-sess="${s.id}"
       role="button" tabindex="0" aria-expanded="false"
       aria-label="${esc(m.name)}, ${esc(fmtDate(s.date))}">
       <div class="row1">
-        <div style="display:flex;align-items:center;gap:9px">
-          <span class="dot" style="background:${m.color}"></span><b>${esc(m.name)}</b>
-        </div>
-        <span style="display:flex;align-items:center;gap:8px">
-          ${q?`<span class="sc-badge sc-badge-${q.pct >= .825 ? "good" : q.pct >= .675 ? "warn" : "bad"}" style="color:${qc};background:${qc}22">${q.grade} · ${Math.round(q.pct*100)}%</span>`:""}
-          <span class="sub num">${fmtDate(s.date)}</span>
-        </span>
+        <div class="ed-sess-l"><b class="ed-sess-n">${esc(m.name)}</b>
+          <div class="sub num ed-sess-m">${esc(fmtDate(s.date))}${mins > 0 && mins < 600 ? " \u00b7 " + mins + " min" : ""} \u00b7 ${
+            Math.round(vol).toLocaleString()} ${unitWord()}${
+            s.feel ? ' \u00b7 ' + esc(FEEL_WORDS[s.feel-1]).toLowerCase() : ''}</div></div>
+        ${q ? `<span class="ed-grade num" title="${attrSafe(Math.round(q.pct*100) + "% quality")}">${q.grade}<i>${Math.round(q.pct*100)}%</i></span>` : ""}
       </div>
-      <div class="sub num" style="margin-top:3px">${Math.round(vol).toLocaleString()} ${unitWord()}${
-        s.feel ? ' \u00b7 ' + feelIcon(s.feel) + ' ' + esc(FEEL_WORDS[s.feel-1]) : ''}</div>
       <div class="hn">${sessNotables(s, HCTX).map(n=>
-        `<span class="hn-b hn-${n.k}">${n.k === "pr" ? ICON.pr + " " : ""}${esc(n.t)}</span>`).join("")}</div>
+        `<span class="hn-b hn-${n.k}">${esc(n.t)}</span>`).join("")}</div>
       ${((lab)=> lab && gymList().length > 1
         ? `<div class="sub" style="margin-top:3px;color:var(--faint)">at ${esc(lab)}</div>` : ""
         )(sessionGymLabel(s))}
