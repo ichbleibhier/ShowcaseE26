@@ -12,6 +12,8 @@ import {
   search, sortFeed, typeLabel, waitWords, type Paper,
 } from "./model";
 import { useResearch } from "./useResearch";
+import { GlassHero } from "../glass/GlassHero";
+import { WebCard, W } from "../look2/parts";
 
 import { FS, R, SP } from "../tokens";
 type View_ = { v: "feed" } | { v: "saved" } | { v: "paper"; id: string };
@@ -35,19 +37,19 @@ function PaperCard({ p, saved, read, isNew, onOpen, onSave }: { p: Paper; saved:
   const hasSum = !!(p.whatTheyStudied && p.whatTheyFound);
   const who = byline(p);
   return (
-    <View style={[s.paper, read && { opacity: 0.7 }]}>
+    <WebCard pad={false} style={StyleSheet.flatten([s.paper, read ? { opacity: 0.7 } : {}]) as object}>
       <Pressable testID={`research-paper-${p.id}`} onPress={onOpen} accessibilityRole="button"
         accessibilityLabel={`${p.title}. ${who ? who + ". " : ""}${typeLabel(p.type).toLowerCase()}.${isNew ? " New." : ""}${read ? " Read." : ""}`}
         style={{ flex: 1 }}>
         <Text style={s.pt}>{p.title}</Text>
-        <Text style={T.small}>{who ? who + " · " : ""}{typeLabel(p.type)}{isNew ? " · NEW" : ""}</Text>
+        <Text style={[T.small, s.meta]}>{who ? who + " · " : ""}{typeLabel(p.type)}{isNew ? " · NEW" : ""}</Text>
         {hasSum ? null : <Text style={[T.small, { marginTop: SP.sm }]}>Summary in progress. The paper itself is inside.</Text>}
       </Pressable>
       <Pressable testID={`research-save-${p.id}`} onPress={onSave} accessibilityRole="button" accessibilityLabel={saved ? "Saved, tap to remove" : "Save this paper"}
         accessibilityState={{ selected: saved }} hitSlop={8} style={s.save}>
         <Text style={{ color: saved ? C.warn : C.dim, fontSize: FS.title }}>{saved ? "★" : "☆"}</Text>
       </Pressable>
-    </View>
+    </WebCard>
   );
 }
 
@@ -61,19 +63,22 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
   const [moreOpen, setMoreOpen] = useState(false);
   const [scroll, setScroll] = useState(0);
   const papers = R.cache?.papers || [];
+  const heroN = R.loaded ? papers.length : 0;
   const f = R.rs.filters;
   useEffect(() => { setShown(RESEARCH_PAGE); }, [q, f.topics.length, f.types.length, f.recency]);
 
   const body = (children: React.ReactNode, title: string, back = true) => (
     <ScrollView testID="research-screen" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32 }}
       keyboardShouldPersistTaps="handled" contentOffset={{ x: 0, y: view.v === "feed" ? scroll : 0 }} onScrollEndDrag={(e) => view.v === "feed" && setScroll(e.nativeEvent.contentOffset.y)}>
-      <View style={s.head}>
+      {view.v === "feed" && heroN > 0 ? <View style={{ marginTop: -(insets.top + 8) }}><View style={{ paddingTop: insets.top }}>
+        <GlassHero scene="history" text={String(heroN)} label={`Research, ${heroN} ${heroN === 1 ? "paper" : "papers"}`} top={{ title: "research", right: `${heroN} ${heroN === 1 ? "paper" : "papers"}` }} /></View></View> : null}
+      {view.v === "feed" && heroN > 0 ? null : <View style={s.head}>
         {back && (onBack || view.v !== "feed") ? (
           <Pressable testID="research-back" accessibilityRole="button" accessibilityLabel={view.v === "paper" ? "Back to Research" : view.v === "saved" ? "Back to Research" : "Back"} hitSlop={10}
             onPress={() => (view.v === "feed" ? onBack?.() : setView({ v: "feed" }))}><Text style={s.back}>‹</Text></Pressable>
         ) : null}
         <Text style={s.title} accessibilityRole="header">{title}</Text>
-      </View>
+      </View>}
       {children}
     </ScrollView>
   );
@@ -174,13 +179,16 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const any = f.topics.length || f.types.length || f.recency !== "latest";
     const tog = (arr: string[], k: string) => { const i = arr.indexOf(k); if (i > -1) arr.splice(i, 1); else arr.push(k); };
     content = (<>
-      <Text style={[T.small, { paddingHorizontal: SP.lg }]}>Research Lab · New science for better training.</Text>
+      <Text style={[T.small, { paddingHorizontal: SP.lg + 4, textTransform: "lowercase", fontSize: 14 }]}>Research Lab · New science for better training.</Text>
       <TextInput testID="research-search" value={q} onChangeText={setQ} placeholder="training to failure, protein, rest periods…" placeholderTextColor={C.faint}
         accessibilityLabel="Search research" returnKeyType="search" autoCorrect={false} autoCapitalize="none" style={s.input} />
-      <Text style={[T.label, s.flab]}>Topic</Text>
-      <View style={s.chips}>{RESEARCH_TOPICS.map((x) => <Chip key={x.k} id={`research-topic-${x.k}`} label={x.t} on={f.topics.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.topics, x.k))} />)}</View>
-      <Pressable testID="research-more-filters" accessibilityRole="button" accessibilityState={{ expanded: moreOpen || moreOn > 0 }} onPress={() => setMoreOpen(!moreOpen)} style={{ paddingHorizontal: SP.lg, paddingVertical: SP.md }}>
-        <Text style={T.body}>More filters{moreOn ? ` · ${moreOn} on` : ""}</Text></Pressable>
+      <View style={{ flexDirection: "row", alignItems: "center", marginBottom: SP.sm }}>
+        <Text style={[T.label, s.flab, { marginTop: 0, marginBottom: 0, paddingRight: 0 }]}>Topic</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: SP.sm, paddingHorizontal: SP.md }}>
+          {RESEARCH_TOPICS.map((x) => <Chip key={x.k} id={`research-topic-${x.k}`} label={x.t} on={f.topics.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.topics, x.k))} />)}</ScrollView>
+      </View>
+      <Pressable testID="research-more-filters" accessibilityRole="button" accessibilityState={{ expanded: moreOpen || moreOn > 0 }} onPress={() => setMoreOpen(!moreOpen)} style={{ paddingHorizontal: SP.lg + 4, paddingVertical: SP.md }}>
+        <Text style={[T.body, { color: W.ink2 }]}>More filters{moreOn ? ` · ${moreOn} on` : ""}  ›</Text></Pressable>
       {moreOpen || moreOn ? (<>
         <Text style={[T.label, s.flab]}>Type</Text>
         <View style={s.chips}>{RESEARCH_TYPES.map((x) => <Chip key={x.k} id={`research-type-${x.k}`} label={x.t} on={f.types.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.types, x.k))} />)}</View>
@@ -203,15 +211,16 @@ const s = StyleSheet.create({
   back: { fontFamily: FONT, fontSize: 34, color: C.text, lineHeight: 36, paddingRight: SP.sm },
   title: { fontFamily: FONT, fontSize: 34, fontWeight: "700", letterSpacing: -1, color: C.text, flexShrink: 1 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, paddingHorizontal: SP.lg, marginBottom: SP.sm },
-  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: SP.lg, borderRadius: R.pill, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
+  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: SP.lg, borderRadius: R.pill, borderWidth: 1, borderColor: W.line, backgroundColor: C.card },
   chipOn: { backgroundColor: C.text, borderColor: C.text },
   chipT: { fontFamily: FONT, fontSize: FS.meta, color: C.text },
-  flab: { paddingHorizontal: SP.lg, marginTop: SP.sm, marginBottom: SP.sm },
-  input: { fontFamily: FONT, fontSize: FS.body, color: C.text, backgroundColor: C.card, borderRadius: R.control, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, marginHorizontal: SP.lg, marginVertical: SP.md, paddingHorizontal: SP.lg, minHeight: 48 },
-  paper: { flexDirection: "row", backgroundColor: C.card, borderRadius: R.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: SP.lg, marginHorizontal: SP.lg, marginBottom: SP.md },
+  flab: { paddingHorizontal: SP.lg + 4, marginTop: SP.sm, marginBottom: SP.sm, textTransform: "lowercase", fontSize: 13, fontWeight: "500", letterSpacing: 0, color: W.ink2 },
+  input: { fontFamily: FONT, fontSize: 16, color: C.text, backgroundColor: C.card, borderRadius: 28, borderWidth: 1, borderColor: W.line, marginHorizontal: SP.lg, marginVertical: SP.md, paddingHorizontal: SP.lg, minHeight: 48 },
+  paper: { flexDirection: "row", padding: SP.lg, marginHorizontal: SP.lg, marginBottom: SP.md },
+  meta: { textTransform: "uppercase", letterSpacing: 0.3, color: W.ink2 },
   pt: { fontFamily: FONT, fontSize: FS.strong, fontWeight: "700", color: C.text, marginBottom: SP.sm, lineHeight: 22 },
   save: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  secH: { paddingHorizontal: SP.lg, marginTop: SP.lg, marginBottom: SP.sm },
+  secH: { paddingHorizontal: SP.lg + 4, marginTop: SP.lg, marginBottom: SP.sm, textTransform: "lowercase", fontSize: 13, fontWeight: "500", letterSpacing: 0, color: W.ink2 },
   sec: { marginTop: SP.lg },
   dt: { fontFamily: FONT, fontSize: FS.big, fontWeight: "700", letterSpacing: -0.6, color: C.text, marginBottom: SP.sm, lineHeight: 31 },
   savedLink: { flexDirection: "row", justifyContent: "space-between", minHeight: 48, alignItems: "center", marginHorizontal: SP.lg, marginTop: SP.sm },

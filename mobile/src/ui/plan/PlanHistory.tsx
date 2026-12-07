@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useApp } from "../../state/AppState";
-import { Card } from "../kit";
+import { WebCard as Card } from "../look2/parts";
 import { C, T } from "../theme";
 import { announce, joinLabel } from "../a11y";
 import { BackBar, Mini, Note } from "./parts";

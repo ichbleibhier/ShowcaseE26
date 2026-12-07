@@ -9,7 +9,8 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { State } from "@element26/core";
-import { Button, Card } from "../kit";
+import { Button } from "../kit";
+import { WebCard as Card } from "../look2/parts";
 import { C, FONT, T } from "../theme";
 import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import {

@@ -23,8 +23,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { Hero } from "../Hero";
-import { Button, Card } from "../kit";
-import { C, T } from "../theme";
+import { Button } from "../kit";
+import { C, FONT, T } from "../theme";
+import { PillButton, WebCard as Card } from "../look2/parts";
 import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import { Builder } from "./Builder";
 import { adoptOnto, setUnits, unitsOf, type Preview } from "./flow";
@@ -57,7 +58,13 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
   const units = unitsOf(app.state);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 40 }}>
-      <Hero word={step === "units" ? "units." : "plan."} height={200} />
+      <View>
+        <Hero word={step === "units" ? "units." : "plan."} height={200} />
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 12, paddingHorizontal: 20, flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
+          <Text style={{ fontFamily: FONT, fontSize: 17, fontWeight: "600", color: C.text }}>element 26</Text>
+          <Text style={{ fontFamily: FONT, fontSize: 14, color: C.dim }}>getting started</Text>
+        </View>
+      </View>
       {step === "units" ? <Card>
         <Text ref={head} accessibilityRole="header" style={[T.h2, { marginBottom: SP.sm }]}>Pounds or kilos?</Text>
         <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>Whatever your gym labels its plates in. This is what Element 26 will call every load it shows you, and it decides how big a sensible jump looks.</Text>
@@ -79,16 +86,16 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
           setStep("plan");
         }} />
         <Text style={[T.small, { marginTop: SP.sm }]}>Change it any time in Settings.</Text>
-      </Card> : <Card>
-        <Text ref={head} accessibilityRole="header" style={[T.h2, { marginBottom: SP.sm }]}>Bring in your plan</Text>
-        <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>{"Element 26 runs the plan you already have: a coach's PDF, a spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup. No plan yet? It can write you one."}</Text>
-        <Button title="Build me a plan" testID="ob-build" onPress={() => setStep("build")} />
-        <Text style={[T.small, { textAlign: "center", marginBottom: SP.md }]}>Eight short questions. No document needed.</Text>
+      </Card> : <View style={{ paddingHorizontal: 20 }}>
+        <Text ref={head} accessibilityRole="header" style={[T.h2, { fontSize: 30, lineHeight: 34, marginBottom: SP.sm }]}>Bring in your plan</Text>
+        <Text style={[T.body, { fontSize: 17, lineHeight: 26, color: C.dim, marginBottom: SP.lg }]}>{"Element 26 runs the plan you already have: a coach's PDF, a spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup. No plan yet? It can write you one."}</Text>
+        <PillButton title="Build me a plan" testID="ob-build" onPress={() => setStep("build")} />
+        <Text style={[T.small, { marginTop: SP.sm, marginBottom: SP.md, marginHorizontal: SP.sm }]}>Eight short questions. No document needed.</Text>
         <Text style={T.small}>{app.cred
           ? "Bringing in a plan from a file is in the web app for now. Add it there, signed in to this account, and it comes across."
           : "Bringing in a plan from a file is in the web app for now."}</Text>
         {err ? <Text accessibilityRole="alert" style={[T.body, { color: DANGER_INK, marginTop: SP.md }]}>{err}</Text> : null}
-      </Card>}
+      </View>}
     </ScrollView>
   );
 }

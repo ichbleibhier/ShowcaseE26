@@ -11,7 +11,9 @@ import Svg, { Polyline } from "react-native-svg";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
-import { Button, Card, Label } from "../kit";
+import { Button } from "../kit";
+import { WebCard as Card, CardLabel as Label, W } from "../look2/parts";
+import { GlassHero } from "../glass/GlassHero";
 import { C, T } from "../theme";
 import { joinLabel, useLargeText } from "../a11y";
 import { MuscleSheet, WeighSheet } from "./BodySheets";
@@ -136,22 +138,19 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 48 }} testID="body-scroll">
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginHorizontal: GUTTER, marginTop: SP.md }}>
-          <Text style={[T.hero, { fontSize: 56 }]} accessibilityRole="header">body.</Text>
-          {wk && wk.week ? <Text style={T.small}>{`week ${wk.week}${wk.of ? ` of ${wk.of}` : ""}`}</Text> : null}
-        </View>
+        <GlassHero scene="history" text="body." label="body" top={{ title: "body", right: wk && wk.week ? `week ${wk.week}${wk.of ? ` of ${wk.of}` : ""}` : undefined }} />
 
         {/* 1. AM I OK? */}
-        <Card>
+        <View style={{ marginHorizontal: 20, marginBottom: SP.lg }}>
           <View testID="body-verdict" accessible accessibilityLabel={joinLabel([`Your body: ${status.title}`, plain(status.line)], ". ")}>
-            <Label header={false}>Your body</Label>
+            <Text style={[T.small, { color: W.ink2, marginBottom: SP.xs, textTransform: "lowercase" }]}>your body</Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: SP.md }}>
               <View style={[s.dot, { backgroundColor: status.dot }]} />
-              <Text style={[T.h2, { flexShrink: 1 }]}>{status.title}</Text>
+              <Text style={[T.h2, { fontSize: 32, lineHeight: 38, flexShrink: 1 }]}>{status.title}</Text>
             </View>
-            <Text style={[T.body, { marginTop: SP.sm }]}>{plain(status.line)}</Text>
+            <Text style={[T.body, { marginTop: SP.sm, fontSize: 17, lineHeight: 24, color: W.ink2 }]}>{plain(status.line)}</Text>
           </View>
-        </Card>
+        </View>
 
         {/* Things to know: the three rows the web picks, then every fact behind one door */}
         {know.length ? <Card>
@@ -342,7 +341,7 @@ function WeighBlock({ state, view, onAdd, onOpen }: { state: Any; view: BodyView
 const s = StyleSheet.create({
   dot: { width: 12, height: 12, borderRadius: 6 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginHorizontal: SP.lg, marginBottom: SP.md },
-  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: C.card, borderRadius: R.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: SP.lg },
+  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: W.slab, borderRadius: R.card, borderWidth: 1, borderColor: W.frame, padding: SP.lg },
   meter: { height: 4, borderRadius: 2, backgroundColor: C.card2, marginVertical: SP.sm },
   link: { minHeight: 44, justifyContent: "center" },
   fact: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: SP.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },

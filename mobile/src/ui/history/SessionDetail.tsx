@@ -6,7 +6,8 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
-import { Button, Card, Label } from "../kit";
+import { Button } from "../kit";
+import { WebCard as Card, CardLabel as Label } from "../look2/parts";
 import { C, T } from "../theme";
 import { FEEL_WORDS, TECH, dayLabel, engineFor, figures, fmtDate, setLines, supersetMap } from "./model";
 

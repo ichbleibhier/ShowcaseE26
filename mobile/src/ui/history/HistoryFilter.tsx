@@ -31,12 +31,12 @@ export function HistoryFilter({ query, workout, onQuery, onWorkout, total, shown
   if (!total) return null;
   const filtering = !!(query.trim() || workout);
   return (
-    <View testID="history-filter" style={{ paddingHorizontal: SP.lg, marginBottom: SP.sm }}>
+    <View testID="history-filter" style={{ paddingHorizontal: SP.lg, marginBottom: 0 }}>
       {total >= SEARCH_MIN_SESSIONS ? (
         <TextInput testID="history-search" value={query} onChangeText={onQuery} accessibilityLabel="Find a session"
           placeholder="Find a session by day, date or exercise" placeholderTextColor={C.faint}
           autoCorrect={false} autoCapitalize="none" returnKeyType="search" clearButtonMode="while-editing"
-          style={{ fontFamily: FONT, fontSize: FS.body, color: C.text, backgroundColor: C.card2, borderRadius: R.control, paddingHorizontal: SP.lg, minHeight: 44, marginBottom: SP.sm }} />
+          style={{ fontFamily: FONT, fontSize: 16, color: C.text, backgroundColor: C.card2, borderRadius: 12, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingVertical: 12, minHeight: 48, marginBottom: SP.sm }} />
       ) : null}
       {workouts.length > 1 ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginBottom: SP.sm }}>
@@ -46,9 +46,9 @@ export function HistoryFilter({ query, workout, onQuery, onWorkout, total, shown
               <Pressable key={w.id || "all"} testID={`history-chip-${w.id || "all"}`} onPress={buzz.withSelect(() => onWorkout(w.id))}
                 accessibilityRole="button" accessibilityState={{ selected: on }}
                 accessibilityLabel={w.id ? `Show only ${w.name}` : "Show every workout"}
-                style={{ minHeight: 44, paddingHorizontal: SP.lg, borderRadius: R.pill, justifyContent: "center",
-                  backgroundColor: on ? C.text : C.card2, borderWidth: 1, borderColor: on ? C.text : C.line }}>
-                <Text style={[T.small, { color: on ? C.bg : C.text }]}>{w.name}</Text>
+                style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: R.pill, justifyContent: "center",
+                  backgroundColor: on ? C.text : "rgba(255,255,255,.04)", borderWidth: 1, borderColor: on ? C.text : "rgba(255,255,255,.10)" }}>
+                <Text style={[T.small, { fontSize: 14, color: on ? C.bg : C.dim }]}>{w.name}</Text>
               </Pressable>
             );
           })}
@@ -57,7 +57,7 @@ export function HistoryFilter({ query, workout, onQuery, onWorkout, total, shown
       {filtering && !shownCount ? (
         <Text testID="history-nomatch" style={T.small}>{query.trim() ? `Nothing matching “${query}”.` : "No sessions for that workout."}</Text>
       ) : (
-        <Text testID="history-count" style={T.small}>{shownCount} of {total} session{total === 1 ? "" : "s"}</Text>
+        <Text testID="history-count" style={[T.small, { marginHorizontal: 4 }]}>{shownCount} of {total} session{total === 1 ? "" : "s"}</Text>
       )}
     </View>
   );
