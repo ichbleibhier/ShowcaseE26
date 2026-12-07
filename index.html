@@ -8114,8 +8114,8 @@ body.move-open nav{display:none}
 [data-dg-first] .btn{border-radius:var(--e26-radius-pill);font-family:var(--e26-font);
   font-weight:600;font-size:16px;letter-spacing:0;text-transform:none;
   background:var(--e26-ink);border-color:var(--e26-ink);color:var(--e26-bg)}
-[data-dg-first] .btn.ghost{background:var(--e26-card);color:var(--e26-ink);
-  border-color:var(--e26-card-line)}
+[data-dg-first] .btn.ghost{background:linear-gradient(180deg,var(--ds-sheen-a),var(--ds-sheen-b) 60%),var(--ds-glass-tint);color:var(--e26-ink);
+  border-color:var(--ds-glass-line);border-top-color:var(--ds-edge-top)}
 [data-dg-first] .btn.small{font-size:14px}
 [data-dg-first] .btn.dgf-go{display:flex;align-items:center;justify-content:space-between;
   min-height:56px;padding:8px 8px 8px 24px;text-align:left;font-size:17px;
@@ -8141,13 +8141,17 @@ body.move-open nav{display:none}
 [data-dg-first] .acct-warn b{font-family:var(--e26-font);text-transform:none;letter-spacing:0;
   font-size:inherit;color:var(--e26-ink)}
 [data-dg-first] .acct-check input{accent-color:var(--e26-accent)}
-[data-dg-first] .ai-reassure{border-color:var(--e26-card-line);background:var(--e26-card);
-  border-radius:16px;color:var(--e26-ink-2)}
+[data-dg-first] .ai-reassure{border-color:var(--ds-good-line);background:var(--ds-good-fill);
+  border-radius:var(--ds-r-inner);color:var(--e26-ink-2)}
 [data-dg-first] .ob-chip{font-family:var(--e26-font);border-color:var(--e26-card-line);background:var(--e26-card)}
 [data-dg-first] .ob-card{font-family:var(--e26-font)}
-[data-dg-first] .ob-opt{border-radius:var(--e26-radius-card);background:var(--e26-card);
-  border:1px solid var(--e26-card-line)}
-[data-dg-first] .ob-opt.on{border-color:var(--e26-accent);background:rgba(var(--acc-rgb),.10)}
+/* PHASE E: answers are glass rows that press; the chosen one is lit in the accent */
+[data-dg-first] .ob-opt{border-radius:var(--e26-radius-card);background:var(--slab);
+  border:1px solid transparent;box-shadow:var(--slab-shadow);
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap),box-shadow var(--ds-dur-base) var(--ds-ease-out)}
+[data-dg-first] .ob-opt:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
+[data-dg-first] .ob-opt.on{border-color:transparent;background:linear-gradient(var(--ds-acc-soft),var(--ds-acc-soft)) padding-box,var(--slab);
+  box-shadow:var(--slab-shadow),inset 0 0 0 1px var(--ds-acc-line),0 0 22px rgba(124,147,255,.12)}
 [data-dg-first] .ob-opt-t{font-family:var(--e26-font);text-transform:none;letter-spacing:-.01em;font-size:17px}
 [data-dg-first] .ob-opt-s{color:var(--e26-ink-2)}
 [data-dg-first] .ob-tick{background:var(--e26-accent);color:#160f22}
