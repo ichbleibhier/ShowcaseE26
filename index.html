@@ -3004,13 +3004,23 @@ button.side-chip.sc-set::after{
    appear from off-screen and pop in at random" — you were watching a sheet arrive
    through a black wash. It also meant tapping the note button while a rest was running
    opened a sheet nobody could see. Toasts and PR floats stay above it. */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:160;
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;
+  /* PHASE E: the page behind a sheet frosts a little as well as dimming */
+  -webkit-backdrop-filter:blur(6px) saturate(120%);backdrop-filter:blur(6px) saturate(120%);align-items:flex-end;justify-content:center;z-index:160;
   /* The backdrop is the only part of a sheet you can touch that is not the sheet, so it
      is where a drag would otherwise scroll the page behind. touch-action is not
      inherited, so the sheet below keeps its own scrolling. */
   touch-action:none;overscroll-behavior:contain}
 .modal-bg.show{display:flex;animation:fadeIn .18s ease both}
-.modal{background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:22px 20px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;
+/* PHASE E: the phone's Sheet. Thick glass with the specular rim along the top and a sheen
+   over the first third, the liquid 32 top corners, and the sheet shadow. Opaque enough
+   underneath that long text holds its contrast over anything. */
+.modal{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%),linear-gradient(rgba(23,23,27,.94),rgba(16,16,19,.96));
+  border:1px solid var(--ds-glass-thick-line);border-top-color:rgba(255,255,255,.24);border-bottom:0;border-radius:var(--ds-r-sheet) var(--ds-r-sheet) 0 0;
+  box-shadow:var(--ds-elev-sheet),inset 0 1px 0 rgba(255,255,255,.06);
+  /* No backdrop-filter on the sheet itself: it would make the sheet the containing block
+     for anything fixed inside it, and the frost is already on the backdrop behind it. */
+  padding:24px 20px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;
   touch-action:pan-y;overscroll-behavior:contain}
 /* ===================================================================================
    H — THREE SIZES OF SHEET, AND THE SIZE IS INFORMATION.
@@ -3028,7 +3038,7 @@ button.side-chip.sc-set::after{
 .modal.mo-prompt{max-height:none;padding:22px 20px 20px}
 .modal-bg.show .modal.mo-prompt{animation:sheetUpS var(--t-reveal) var(--ease-reveal) both}
 @keyframes sheetUpS{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.modal.mo-page{max-height:94vh;border-radius:28px 28px 0 0}
+.modal.mo-page{max-height:94vh;border-radius:var(--ds-r-sheet) var(--ds-r-sheet) 0 0}
 .modal-bg.show .modal.mo-page{animation:sheetUpL var(--t-reveal) var(--ease-reveal) both}
 @keyframes sheetUpL{from{transform:translateY(64px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){
@@ -3037,7 +3047,7 @@ button.side-chip.sc-set::after{
 /* A sheet that arrives from the edge it is attached to. Without this the score card was
    simply present on one frame and absent the next, which on top of a fading celebration
    is indistinguishable from a glitch. */
-.modal-bg.show .modal{animation:sheetUp var(--t-reveal) var(--ease-reveal) both}   /* REVEAL */
+.modal-bg.show .modal{animation:sheetUp var(--ds-dur-sheet) var(--ds-ease-sheet) both}   /* REVEAL, on the phone's sheet curve */
 @keyframes sheetUp{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
 /* Blocks of a long card revealed in the order they are read, on a fixed schedule set by
    --d, rather than all at once. Deterministic: same order, same timing, every time. */
@@ -5411,28 +5421,30 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
    fact for a look. */
 .tst{
   display:flex;align-items:flex-start;gap:10px;pointer-events:auto;cursor:pointer;
-  padding:11px 12px;border-radius:var(--r-lg);
-  background:var(--card2);color:var(--text);
-  border:1px solid rgba(255,255,255,.14);border-left:3px solid var(--e26-accent);
-  box-shadow:0 14px 34px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.3);
+  /* PHASE E: a floating thick-glass toast, the rail kept (it carries the meaning) */
+  padding:12px 14px;border-radius:var(--ds-r-inner);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(28,28,33,.86);color:var(--text);
+  -webkit-backdrop-filter:var(--ds-blur-thick);backdrop-filter:var(--ds-blur-thick);
+  border:1px solid var(--ds-glass-thick-line);border-left:3px solid var(--e26-accent);
+  box-shadow:var(--ds-elev-float);
   font-size:var(--fs-4);line-height:1.45;
   animation:tstIn .34s cubic-bezier(.18,.9,.28,1.16) both;
 }
-.tst.tst-good{border-left-color:var(--ok)}
-.tst.tst-warn{border-left-color:var(--bad)}
+.tst.tst-good{border-left-color:var(--ds-good)}
+.tst.tst-warn{border-left-color:var(--ds-bad)}
 .tst.tst-update{border-left-color:var(--e26-accent);background-color:var(--card2);
   background-image:linear-gradient(180deg,var(--acc-soft),rgba(0,0,0,0))}
 .tst-ico{
   flex:0 0 auto;width:22px;height:22px;border-radius:var(--r-sm);display:flex;align-items:center;
   justify-content:center;background:rgba(var(--acc-rgb),.14);color:var(--e26-accent);margin-top:1px;
 }
-.tst-good .tst-ico{background:rgba(74,147,88,.16);color:var(--ok)}
-.tst-warn .tst-ico{background:rgba(var(--bad-rgb),.16);color:var(--bad)}
+.tst-good .tst-ico{background:var(--ds-good-fill);color:var(--ds-good)}
+.tst-warn .tst-ico{background:var(--ds-bad-fill);color:var(--ds-bad)}
 .tst-ico svg{width:14px;height:14px}
 .tst-body{flex:1 1 auto;min-width:0}
 .tst-h{display:block;font:var(--fs-1) var(--mono);letter-spacing:0;text-transform:none;color:var(--acc);margin-bottom:3px}
-.tst-warn .tst-h{color:var(--bad)}
-.tst-good .tst-h{color:var(--ok)}
+.tst-warn .tst-h{color:var(--ds-bad)}
+.tst-good .tst-h{color:var(--ds-good)}
 .tst-x{flex:0 0 auto;color:var(--faint);font-size:var(--fs-5);line-height:1;padding:2px 2px 2px 6px}
 .tst.out{animation:tstOut .2s ease-in forwards}
 @keyframes tstIn{
