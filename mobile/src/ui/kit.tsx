@@ -9,19 +9,34 @@
    Section, SectionLabel (Label), PageLabel, CardLabel, Row, Stat
    Sheet, Toast, Empty, Skeleton, ProgressTrack
    Tick, Cell, RestDock (floating glass dock), Rise, Landed          (promoted from the B lanes in Phase C)
-   Tab screens take their bottom inset from useTabInset() (inset.ts). */
+   Tab screens take their bottom inset from useTabInset() (inset.ts).
+
+   TWO LOOKS (redesign, owner decisions 16-18). Every primitive is drawn in the approved EDITORIAL look by default (flat near-black,
+   cream ink, hairlines, Inter Display figures, glass only on sheet, toast and dock). The Today page is exempt (decision 17): the
+   tab layout wraps it in <LitLook>, and inside it each primitive keeps the "lit glass" values it always had. Same names, props,
+   testIDs, roles and labels in both looks. */
 import * as buzz from "../lib/haptics";
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type PressableProps, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
-import { ACCENT, C, DEPTH, ELEV, FONT, GLASS, SEM, T, TYPE, toneOf, type GlassLevel, type Tone } from "./theme";
+import { ACCENT, C, DEPTH, E, ELEV, ETYPE, FONT, GLASS, SEM, T, TYPE, toneOf, type GlassLevel, type Tone } from "./theme";
 import { ArrowIcon } from "./NavIcons";
-import { BLUR, BTN_HEIGHT, DANGER_INK, FS, GAP, GUTTER, HAPTIC_FOR, HIT, MOTION, NUM, R, SP, type FeelKind } from "./tokens";
+import { BLUR, BTN_HEIGHT, DANGER_INK, ED, FS, GAP, GUTTER, HAPTIC_FOR, HIT, MOTION, NUM, R, SP, type FeelKind } from "./tokens";
 import { focusElement, joinLabel, useLargeText } from "./a11y";
 import { AView, RAM, hasMotion, useEnter, useLanded, usePop, usePress, useReduceMotion, useRing, useShimmer, useSlide, useTicker } from "./anim";
 
 const CONT = { borderCurve: "continuous" } as const;
+
+/* THE LOOK. "editorial" everywhere; "lit" inside the Today page (wrapped by (tabs)/_layout.tsx). */
+const LookCtx = createContext<"editorial" | "lit">("editorial");
+export function LitLook({ children }: { children?: ReactNode }) { return <LookCtx.Provider value="lit">{children}</LookCtx.Provider>; }
+export const useLit = (): boolean => useContext(LookCtx) === "lit";
+/* a tone in the editorial look: ink, a faint fill and a line. Only "good" is coloured (done, new best); danger keeps the web's coral;
+   warn and accent are cream, so nothing becomes a rainbow. */
+export const etone = (t: Tone): { ink: string; fill: string; line: string; glow?: string } => t === "good" ? { ink: E.green, fill: E.greenFill, line: E.greenLine }
+  : t === "bad" ? { ink: E.danger, fill: "rgba(255,122,110,.10)", line: "rgba(255,122,110,.4)" }
+    : t === "neutral" ? { ink: E.ink, fill: "transparent", line: E.hair } : { ink: E.ink, fill: "rgba(235,230,220,.08)", line: E.ink3 };
 const PRISM_AT = [0, 0.22, 0.4, 0.66, 0.86, 1] as const;
 
 /* the buzz for a kind of press (lib/haptics) */
@@ -39,7 +54,8 @@ export type PressableScaleProps = Omit<PressableProps, "style" | "children"> & {
 };
 export function PressableScale({ children, style, contentStyle, feel, scale = true, onPress, onPressIn, onPressOut, disabled, ...rest }: PressableScaleProps) {
   const reduce = useReduceMotion();
-  const p = usePress(scale, reduce);
+  const lit = useLit();
+  const p = usePress(scale, reduce, !lit);
   return (
     <Pressable {...rest} disabled={disabled} style={[style, disabled && { opacity: 0.45 }]}
       onPressIn={(e) => { p.onIn(); onPressIn?.(e); }} onPressOut={(e) => { p.onOut(); onPressOut?.(e); }}
@@ -54,8 +70,19 @@ export function PressableScale({ children, style, contentStyle, feel, scale = tr
    (tint and sheen only: the same look, much cheaper). `tone` lights the rim in a semantic colour. */
 export function GlassCard({ children, style, pad = true, level = "regular", blur = true, tone = "neutral", bare, testID }:
   { children?: ReactNode; style?: StyleProp<ViewStyle>; pad?: boolean | number; level?: GlassLevel; blur?: boolean; tone?: Tone; bare?: boolean; testID?: string }) {
+  const look = useLit();
   const g = GLASS[level], t = toneOf(tone);
   const lit = tone !== "neutral";
+  if (!look) {
+    /* editorial: a plain raised surface with a hairline, no blur, sheen or shadow. Lists should prefer hairline rows; this is for the few things that need a surface. */
+    const et = etone(tone);
+    return (
+      <View testID={testID} style={[{ borderRadius: R.inner, backgroundColor: E.raise, borderWidth: 1, borderColor: lit ? et.line : E.hair, overflow: "hidden" }, CONT,
+        !bare && { marginHorizontal: GUTTER, marginBottom: SP.md }, style]}>
+        <View style={pad ? { padding: pad === true ? SP.lg : pad } : undefined}>{children}</View>
+      </View>
+    );
+  }
   return (
     <View testID={testID} style={[s.cardOuter, !bare && { marginHorizontal: GUTTER, marginBottom: SP.md }, { boxShadow: lit ? `${ELEV.card}, ${ELEV.glow(t.glow)}` : ELEV.card }, style]}>
       <View style={[s.cardClip, { borderColor: lit ? t.line : g.border }]}>
@@ -88,6 +115,22 @@ export function Button({ title, onPress, kind = "primary", disabled, testID, hap
   { title: string; onPress: () => void; kind?: "primary" | "secondary" | "quiet" | "danger"; disabled?: boolean; testID?: string;
     haptic?: "tap" | "press" | "warn" | "none"; hero?: boolean; block?: boolean }) {
   const feel: FeelKind = haptic ?? (kind === "danger" ? HAPTIC_FOR.danger : HAPTIC_FOR.button);
+  const look = useLit();
+  if (!look) {
+    /* editorial: ONE cream pill per screen (primary); secondary is an outline; quiet is bare text; danger an outline in the coral. */
+    const cream = kind === "primary";
+    const ink = cream ? E.bg : kind === "danger" ? E.danger : kind === "quiet" ? E.ink2 : E.ink;
+    const isHero = hero && cream;
+    return (
+      <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={isHero ? title : undefined} accessibilityState={{ disabled: !!disabled }} disabled={disabled} feel={feel} onPress={onPress}
+        style={[{ marginVertical: SP.sm }, isHero && { alignSelf: block ? "stretch" : "flex-start" }]}
+        contentStyle={[es.btn, CONT, cream && { backgroundColor: E.ink }, kind === "secondary" && { borderWidth: 1, borderColor: E.ink3 },
+          kind === "danger" && { borderWidth: 1, borderColor: "rgba(255,122,110,.5)" }, isHero && { justifyContent: block ? "space-between" : "center", gap: SP.lg, paddingRight: SP.xs, paddingLeft: SP.xxl, flexDirection: "row" }]}>
+        <Text style={[ETYPE.button, { color: ink }]}>{title}</Text>
+        {isHero ? <View style={es.heroDisc}><ArrowIcon color={E.ink} /></View> : null}
+      </PressableScale>
+    );
+  }
   /* The web's Start pill: ink fill, prism rim, the label then a dark disc with an arrow. */
   if (hero && kind === "primary") return (
     <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} disabled={disabled} feel={feel} onPress={onPress}
@@ -117,6 +160,14 @@ export function Button({ title, onPress, kind = "primary", disabled, testID, hap
 /* .btn.ghost / the cream pill (look2 PillButton) */
 export function PillButton({ title, onPress, kind = "ghost", testID, haptic = "tap", small, icon, style }:
   { title: string; onPress: () => void; kind?: "ghost" | "primary"; testID?: string; haptic?: "tap" | "none"; small?: boolean; icon?: ReactNode; style?: ViewStyle }) {
+  const look = useLit();
+  if (!look) return (
+    <PressableScale testID={testID} accessibilityRole="button" feel={haptic === "tap" ? "tap" : "none"} onPress={onPress}
+      contentStyle={[es.pill, CONT, small && { minHeight: HIT, paddingHorizontal: SP.lg },
+        kind === "primary" ? { backgroundColor: E.ink } : { borderWidth: 1, borderColor: E.ink3 }, style]}>
+      {icon}<Text style={[ETYPE.button, small && { fontSize: FS.meta }, { color: kind === "primary" ? E.bg : E.ink }]}>{title}</Text>
+    </PressableScale>
+  );
   return (
     <PressableScale testID={testID} accessibilityRole="button" feel={haptic === "tap" ? "tap" : "none"} onPress={onPress}
       contentStyle={[s.pill, CONT, small && { minHeight: HIT, paddingHorizontal: SP.lg },
@@ -129,24 +180,30 @@ export function PillButton({ title, onPress, kind = "ghost", testID, haptic = "t
 /* ------------------------------------------------------------------------------------------ Labels, sections */
 /* A section title: a heading for VoiceOver's heading rotor. `header={false}` for the few labels
    that are a caption on a value rather than a title. */
-export const Label = ({ children, header = true, focusRef }: { children: ReactNode; header?: boolean; focusRef?: Ref<any> }) =>
-  <Text ref={focusRef} accessibilityRole={header ? "header" : undefined} style={[TYPE.caption, { marginBottom: SP.sm }]}>{children}</Text>;
+export const Label = ({ children, header = true, focusRef }: { children: ReactNode; header?: boolean; focusRef?: Ref<any> }) => {
+  const lit = useLit();
+  return <Text ref={focusRef} accessibilityRole={header ? "header" : undefined} style={[lit ? TYPE.caption : ETYPE.label, { marginBottom: SP.sm }]}>{children}</Text>;
+};
 export const SectionLabel = ({ children, right, style }: { children: ReactNode; right?: ReactNode; style?: ViewStyle }) => {
   const large = useLargeText();
+  const lit = useLit();
   return (
     <View style={[{ marginHorizontal: GUTTER + SP.xs, marginTop: GAP.section, marginBottom: SP.sm, flexDirection: large ? "column" : "row", justifyContent: "space-between", alignItems: large ? "flex-start" : "baseline" }, style]}>
-      <Text accessibilityRole="header" style={TYPE.caption}>{children}</Text>
-      {right ? <Text style={[TYPE.caption, { color: C.faint }]}>{right}</Text> : null}
+      <Text accessibilityRole="header" style={lit ? TYPE.caption : ETYPE.label}>{children}</Text>
+      {right ? <Text style={[lit ? TYPE.caption : ETYPE.label, lit && { color: C.faint }]}>{right}</Text> : null}
     </View>
   );
 };
 /* look2's page-level label (same thing, kept under its name) */
 export const PageLabel = SectionLabel;
 /* the label inside a card */
-export const CardLabel = ({ children, right, header = true }: { children: ReactNode; right?: ReactNode; header?: boolean }) => (
-  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: SP.sm }}>
-    <Text accessibilityRole={header ? "header" : undefined} style={TYPE.caption}>{children}</Text>{right ? <Text style={[TYPE.caption, { color: C.faint }]}>{right}</Text> : null}
-  </View>);
+export const CardLabel = ({ children, right, header = true }: { children: ReactNode; right?: ReactNode; header?: boolean }) => {
+  const lit = useLit();
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: SP.sm }}>
+      <Text accessibilityRole={header ? "header" : undefined} style={lit ? TYPE.caption : ETYPE.label}>{children}</Text>{right ? <Text style={[lit ? TYPE.caption : ETYPE.label, lit && { color: C.faint }]}>{right}</Text> : null}
+    </View>);
+};
 /* a label and what belongs to it, with the section rhythm between sections */
 export function Section({ title, right, children, first }: { title?: string; right?: ReactNode; children?: ReactNode; first?: boolean }) {
   return (
@@ -164,14 +221,15 @@ export function Section({ title, right, children, first }: { title?: string; rig
    `last` drops the divider under the final row of a panel. */
 export function Row({ left, right, sub, label, last }: { left: string; right?: string; sub?: string; label?: string; last?: boolean }) {
   const large = useLargeText();
+  const lit = useLit();
   const spoken = label ?? joinLabel([joinLabel([left, right]), sub], ". ");
   return (
-    <View style={[s.row, last && { borderBottomWidth: 0 }, large && { flexDirection: "column", alignItems: "flex-start" }]} accessible accessibilityLabel={spoken}>
+    <View style={[s.row, !lit && { paddingVertical: ED.rowPad, borderBottomColor: E.hair }, last && { borderBottomWidth: 0 }, large && { flexDirection: "column", alignItems: "flex-start" }]} accessible accessibilityLabel={spoken}>
       <View style={large ? undefined : { flex: 1 }}>
-        <Text style={T.body}>{left}</Text>
-        {sub ? <Text style={T.small}>{sub}</Text> : null}
+        <Text style={lit ? T.body : ETYPE.body}>{left}</Text>
+        {sub ? <Text style={lit ? T.small : ETYPE.label}>{sub}</Text> : null}
       </View>
-      {right ? <Text style={[T.body, NUM, { color: C.dim }, large && { marginTop: 2 }]}>{right}</Text> : null}
+      {right ? <Text style={[lit ? T.body : ETYPE.body, NUM, { color: lit ? C.dim : E.ink2 }, large && { marginTop: 2 }]}>{right}</Text> : null}
     </View>
   );
 }
@@ -185,16 +243,18 @@ export function Stat({ value, label, unit, tone = "neutral", size = "numeral", s
   const isNum = typeof value === "number";
   const live = useTicker(isNum ? value : 0, reduce);
   const shown = isNum ? (Number.isInteger(value) ? Math.round(live) : Math.round(live * 10) / 10) : value;
-  const ink = tone === "neutral" ? C.text : toneOf(tone).ink;
-  const face = size === "numeral" ? TYPE.numeral : size === "display" ? TYPE.display : { ...TYPE.title, ...NUM };
+  const lit = useLit();
+  const ink = tone === "neutral" ? (lit ? C.text : E.ink) : lit ? toneOf(tone).ink : etone(tone).ink;
+  const face = lit ? (size === "numeral" ? TYPE.numeral : size === "display" ? TYPE.display : { ...TYPE.title, ...NUM })
+    : (size === "numeral" ? ETYPE.num : size === "display" ? ETYPE.numXL : ETYPE.numS);
   return (
     <View testID={testID} accessible accessibilityLabel={joinLabel([`${label}: ${value}${unit ? " " + unit : ""}`, sub], ". ")} style={{ alignItems: align === "center" ? "center" : "flex-start" }}>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: SP.xs }}>
-        <Text style={[face, { color: ink }, tone !== "neutral" && { textShadowColor: toneOf(tone).glow, textShadowRadius: 14 }]} maxFontSizeMultiplier={1.4}>{String(shown)}</Text>
-        {unit ? <Text style={[TYPE.callout, { color: C.dim }]}>{unit}</Text> : null}
+        <Text style={[face, { color: ink }, lit && tone !== "neutral" && { textShadowColor: toneOf(tone).glow, textShadowRadius: 14 }]} maxFontSizeMultiplier={1.4}>{String(shown)}</Text>
+        {unit ? <Text style={[lit ? TYPE.callout : ETYPE.callout, lit && { color: C.dim }]}>{unit}</Text> : null}
       </View>
-      <Text style={[TYPE.caption, { marginTop: SP.xs }]}>{label}</Text>
-      {sub ? <Text style={[TYPE.caption, { color: C.faint }]}>{sub}</Text> : null}
+      <Text style={[lit ? TYPE.caption : ETYPE.label, { marginTop: SP.xs }]}>{label}</Text>
+      {sub ? <Text style={[lit ? TYPE.caption : ETYPE.label, lit && { color: C.faint }]}>{sub}</Text> : null}
     </View>
   );
 }
@@ -204,12 +264,20 @@ export function Stat({ value, label, unit, tone = "neutral", size = "numeral", s
    `lit` = the tone filled with its own light and dark ink (the done tick's look: a finished set, a record, a streak) */
 export function Chip({ children, on, tone, lit, onPress, testID, label, big }: { children: ReactNode; on?: boolean; tone?: "ok" | "plain" | Tone; lit?: boolean; onPress?: () => void; testID?: string; label?: string; big?: boolean }) {
   const t: Tone = tone === "ok" ? "good" : tone === "plain" || !tone ? "neutral" : tone;
-  const k = toneOf(t);
+  const look = useLit();
+  const k = look ? toneOf(t) : etone(t);
   const glowing = lit && t !== "neutral";
-  const body = (
+  const body = !look ? (
+    <View style={[es.chip, CONT, big && { minHeight: HIT, paddingHorizontal: SP.lg, justifyContent: "center" },
+      t !== "neutral" && { borderColor: k.line, backgroundColor: k.fill },
+      glowing && { borderColor: k.ink, backgroundColor: k.ink },
+      on && { backgroundColor: E.ink, borderColor: E.ink }]}>
+      <Text style={[es.chipText, big && { fontSize: 15, color: E.ink }, t !== "neutral" && { color: k.ink }, glowing && { color: E.bg }, on && { color: E.bg }]}>{children}</Text>
+    </View>
+  ) : (
     <View style={[s.chip, CONT, big && { minHeight: HIT, paddingHorizontal: SP.lg, justifyContent: "center" },
       t !== "neutral" && { borderColor: k.line, backgroundColor: k.fill },
-      glowing && { borderColor: k.ink, backgroundColor: k.ink, boxShadow: ELEV.glow(k.glow) },
+      glowing && { borderColor: k.ink, backgroundColor: k.ink, boxShadow: ELEV.glow(k.glow ?? "") },
       on && { backgroundColor: C.text, borderColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") }]}>
       <Text style={[s.chipText, big && { fontSize: 15, color: C.text }, t !== "neutral" && { color: k.ink }, glowing && { color: C.bg }, on && { color: C.bg }]}>{children}</Text>
     </View>);
@@ -229,9 +297,14 @@ export function Segmented({ items, value }: { items: { id: string; label: string
   const n = Math.max(1, items.length), idx = Math.max(0, items.findIndex((i) => i.id === value));
   const pad = 3, seg = w > 0 ? (w - pad * 2) / n : 0;
   const slide = useSlide(idx * seg, "liquid", reduce);
+  const lit = useLit();
   return (
-    <View accessibilityRole="tablist" style={[s.seg, CONT]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      {w > 0 ? (
+    <View accessibilityRole="tablist" style={[s.seg, CONT, !lit && { backgroundColor: "transparent", borderColor: E.hair, borderWidth: 1 }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {w > 0 && !lit ? (
+        <AView pointerEvents="none" style={[{ position: "absolute", top: pad, left: pad, width: seg, bottom: pad }, slide]}>
+          <View style={{ flex: 1, borderRadius: R.pill, backgroundColor: E.ink }} />
+        </AView>) : null}
+      {w > 0 && lit ? (
         <AView pointerEvents="none" style={[{ position: "absolute", top: pad, left: pad, width: seg, bottom: pad }, slide]}>
           <LinearGradient colors={C.prism as any} locations={PRISM_AT as any} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.7 }} style={{ flex: 1, borderRadius: R.pill, padding: 1.5 }}>
             <View style={{ flex: 1, borderRadius: R.pill, backgroundColor: C.text }} />
@@ -241,7 +314,7 @@ export function Segmented({ items, value }: { items: { id: string; label: string
         const on = it.id === value;
         return (
           <PressableScale key={it.id} testID={it.testID} accessibilityRole="tab" accessibilityState={{ selected: on }} scale={false} onPress={on ? undefined : buzz.withSelect(it.onPress)} style={{ flex: 1 }}>
-            <View style={s.segIn}><Text style={[s.segText, on && { color: C.bg }]}>{it.label}</Text></View>
+            <View style={s.segIn}><Text style={[s.segText, !lit && { color: E.ink2 }, on && { color: C.bg }]}>{it.label}</Text></View>
           </PressableScale>);
       })}
     </View>
@@ -253,11 +326,13 @@ export const Seg = Segmented;
 export function Toggle({ value, onValueChange, label, testID, disabled }: { value: boolean; onValueChange: (v: boolean) => void; label?: string; testID?: string; disabled?: boolean }) {
   const reduce = useReduceMotion();
   const slide = useSlide(value ? 20 : 0, "liquid", reduce);
+  const lit = useLit();
   return (
     <PressableScale testID={testID} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value, disabled: !!disabled }} disabled={disabled}
       hitSlop={{ top: SP.sm, bottom: SP.sm, left: SP.sm, right: SP.sm }} onPress={() => { buzz.select(); onValueChange(!value); }}
-      contentStyle={[s.toggle, CONT, value ? { backgroundColor: ACCENT.soft, borderColor: ACCENT.line, boxShadow: ELEV.glow("rgba(124,147,255,.25)") } : null]}>
-      <AView style={[s.thumb, slide]} />
+      contentStyle={[s.toggle, CONT, lit ? (value ? { backgroundColor: ACCENT.soft, borderColor: ACCENT.line, boxShadow: ELEV.glow("rgba(124,147,255,.25)") } : null)
+        : { backgroundColor: value ? E.ink : "transparent", borderColor: value ? E.ink : E.ink3 }]}>
+      <AView style={[s.thumb, !lit && { backgroundColor: value ? E.bg : E.ink3, boxShadow: "0 0 0 rgba(0,0,0,0)" }, slide]} />
     </PressableScale>
   );
 }
@@ -265,17 +340,19 @@ export function Toggle({ value, onValueChange, label, testID, disabled }: { valu
 /* ------------------------------------------------------------------------------------------ Field */
 export function Field({ label, error, helper, style, testID, ...rest }: TextInputProps & { label?: string; error?: string; helper?: string; style?: ViewStyle }) {
   const [focus, setFocus] = useState(false);
-  const line = error ? SEM.bad.line : focus ? ACCENT.line : GLASS.regular.border;
+  const lit = useLit();
+  const line = lit ? (error ? SEM.bad.line : focus ? ACCENT.line : GLASS.regular.border) : (error ? "rgba(255,122,110,.5)" : focus ? E.ink2 : E.hair);
+  const cap = lit ? TYPE.caption : ETYPE.label;
   return (
     <View style={[{ marginBottom: SP.md }, style]}>
-      {label ? <Text style={[TYPE.caption, { marginBottom: SP.xs }]}>{label}</Text> : null}
-      <View style={[s.field, CONT, { borderColor: line }, focus && { boxShadow: ELEV.glow("rgba(124,147,255,.22)") }]}>
-        <TextInput testID={testID} accessibilityLabel={rest.accessibilityLabel ?? label} placeholderTextColor={C.faint} selectionColor={ACCENT.solid} {...rest}
+      {label ? <Text style={[cap, { marginBottom: SP.xs }]}>{label}</Text> : null}
+      <View style={[s.field, CONT, { borderColor: line }, !lit && { backgroundColor: E.raise }, lit && focus && { boxShadow: ELEV.glow("rgba(124,147,255,.22)") }]}>
+        <TextInput testID={testID} accessibilityLabel={rest.accessibilityLabel ?? label} placeholderTextColor={lit ? C.faint : E.ink3} selectionColor={lit ? ACCENT.solid : E.ink2} {...rest}
           onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }} onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
-          style={[TYPE.body, { color: C.text, minHeight: HIT, paddingVertical: SP.sm }]} />
+          style={[lit ? TYPE.body : ETYPE.body, { color: lit ? C.text : E.ink, minHeight: HIT, paddingVertical: SP.sm }]} />
       </View>
-      {error ? <Text style={[TYPE.caption, { color: SEM.bad.ink, marginTop: SP.xs }]} accessibilityLiveRegion="polite">{error}</Text>
-        : helper ? <Text style={[TYPE.caption, { color: C.faint, marginTop: SP.xs }]}>{helper}</Text> : null}
+      {error ? <Text style={[cap, { color: lit ? SEM.bad.ink : E.danger, marginTop: SP.xs }]} accessibilityLiveRegion="polite">{error}</Text>
+        : helper ? <Text style={[cap, lit && { color: C.faint }, { marginTop: SP.xs }]}>{helper}</Text> : null}
     </View>
   );
 }
@@ -286,13 +363,14 @@ export function ProgressTrack({ value, mark, tone = "accent", height = 8, label,
   const reduce = useReduceMotion();
   const [w, setW] = useState(0);
   const v = Math.max(0, Math.min(1, isFinite(value) ? value : 0));
-  const k = toneOf(tone);
+  const lit = useLit();
+  const k = lit ? toneOf(tone) : { ...etone(tone === "accent" ? "neutral" : tone), glow: "" };
   const slide = useSlide(-(1 - v) * w, "settle", reduce);
   return (
     <View testID={testID} accessible={!!label} accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
-      onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[s.track, { height, borderRadius: height / 2 }]}>
-      {w > 0 ? <AView style={[{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, borderRadius: height / 2, backgroundColor: k.ink, boxShadow: ELEV.glow(k.glow) }, slide]} /> : null}
-      {mark != null && w > 0 ? <View style={{ position: "absolute", top: -2, bottom: -2, left: Math.max(0, Math.min(1, mark)) * w - 1, width: 2, borderRadius: 1, backgroundColor: "rgba(255,255,255,.5)" }} /> : null}
+      onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[s.track, !lit && { backgroundColor: E.hair, borderWidth: 0 }, { height, borderRadius: height / 2 }]}>
+      {w > 0 ? <AView style={[{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, borderRadius: height / 2, backgroundColor: k.ink }, lit && { boxShadow: ELEV.glow(k.glow ?? "") }, slide]} /> : null}
+      {mark != null && w > 0 ? <View style={{ position: "absolute", top: -2, bottom: -2, left: Math.max(0, Math.min(1, mark)) * w - 1, width: 2, borderRadius: 1, backgroundColor: lit ? "rgba(255,255,255,.5)" : E.ink2 }} /> : null}
     </View>
   );
 }
@@ -301,16 +379,18 @@ export function ProgressTrack({ value, mark, tone = "accent", height = 8, label,
 export function Skeleton({ width = "100%", height = 16, radius = R.sm, style }: { width?: number | `${number}%`; height?: number; radius?: number; style?: ViewStyle }) {
   const reduce = useReduceMotion();
   const pulse = useShimmer(reduce);
-  return <AView accessibilityElementsHidden importantForAccessibility="no" style={[{ width, height, borderRadius: radius, backgroundColor: GLASS.trackFill }, CONT, pulse, style]} />;
+  const lit = useLit();
+  return <AView accessibilityElementsHidden importantForAccessibility="no" style={[{ width, height, borderRadius: radius, backgroundColor: lit ? GLASS.trackFill : E.hair }, CONT, pulse, style]} />;
 }
 
 /* ------------------------------------------------------------------------------------------ Empty */
 /* An empty screen is an invitation to act: what is missing, then what to do. */
 export function Empty({ title, body, action, testID }: { title: string; body?: string; action?: ReactNode; testID?: string }) {
+  const lit = useLit();
   return (
     <GlassCard testID={testID} blur={false} style={{ alignItems: "stretch" }} pad={SP.xxl}>
-      <Text style={[TYPE.headline, { textAlign: "left" }]} accessibilityRole="header">{title}</Text>
-      {body ? <Text style={[TYPE.callout, { marginTop: SP.sm }]}>{body}</Text> : null}
+      <Text style={[lit ? TYPE.headline : ETYPE.title, { textAlign: "left" }]} accessibilityRole="header">{title}</Text>
+      {body ? <Text style={[lit ? TYPE.callout : ETYPE.callout, { marginTop: SP.sm }]}>{body}</Text> : null}
       {action ? <View style={{ marginTop: SP.lg }}>{action}</View> : null}
     </GlassCard>
   );
@@ -321,14 +401,15 @@ export function Empty({ title, body, action, testID }: { title: string; body?: s
 export function Toast({ message, visible, tone = "neutral", testID, bottom = SP.huge }: { message: string; visible: boolean; tone?: Tone; testID?: string; bottom?: number }) {
   const reduce = useReduceMotion();
   const style = useEnter(visible, 24, "sheet", reduce);
-  const k = toneOf(tone);
+  const lit = useLit();
+  const k = lit ? toneOf(tone) : etone(tone);
   return (
     <AView pointerEvents="none" testID={testID} accessibilityLiveRegion="polite" accessibilityRole="alert"
       style={[{ position: "absolute", left: GUTTER, right: GUTTER, bottom, alignItems: "center" }, style]}>
-      <View style={[s.toast, CONT, { borderColor: tone === "neutral" ? GLASS.thick.border : k.line, boxShadow: ELEV.float }]}>
+      <View style={[s.toast, CONT, { borderColor: tone === "neutral" ? (lit ? GLASS.thick.border : E.glassEdge) : k.line, boxShadow: ELEV.float }]}>
         <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.thick.tint }]} />
-        <Text style={[TYPE.callout, { color: tone === "neutral" ? C.text : k.ink }]}>{message}</Text>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: lit ? GLASS.thick.tint : E.glassTint }]} />
+        <Text style={[lit ? TYPE.callout : ETYPE.callout, { color: tone === "neutral" ? (lit ? C.text : E.ink) : k.ink }]}>{message}</Text>
       </View>
     </AView>
   );
@@ -359,13 +440,14 @@ export function Sheet({ visible, onClose, title, sub, children, testID, keyboard
   const head = useRef<any>(null);
   useEffect(() => (keyboard && visible && title ? focusElement(head.current, 250) : undefined), [keyboard, visible, title]);
   if (!mounted) return null;
-  const heading = title ? <Text ref={keyboard ? head : undefined} accessibilityRole="header" style={[TYPE.headline, { marginBottom: sub ? SP.xs : SP.md }]}>{title}</Text> : null;
-  const subline = sub ? <Text style={[TYPE.callout, { color: C.dim, marginBottom: SP.lg }]}>{sub}</Text> : null;
+  const lit = useLit();
+  const heading = title ? <Text ref={keyboard ? head : undefined} accessibilityRole="header" style={[lit ? TYPE.headline : ETYPE.displayS, { marginBottom: sub ? SP.xs : SP.md }]}>{title}</Text> : null;
+  const subline = sub ? <Text style={[TYPE.callout, { color: lit ? C.dim : E.ink2, marginBottom: SP.lg }, !lit && ETYPE.callout]}>{sub}</Text> : null;
   const panel = (
     <AView style={[s.sheet, CONT, { boxShadow: ELEV.sheet }, rise]}>
       <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.thick.tint }]} />
-      <LinearGradient pointerEvents="none" colors={GLASS.sheen as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.3 }} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: lit ? GLASS.thick.tint : E.glassTint }]} />
+      {lit ? <LinearGradient pointerEvents="none" colors={GLASS.sheen as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.3 }} style={StyleSheet.absoluteFill} /> : null}
       <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0)", GLASS.edgeTop, "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", top: 0, left: R.sheetTop, right: R.sheetTop, height: 1 }} />
       <View style={s.grab} accessibilityElementsHidden importantForAccessibility="no" />
       {keyboard ? (
@@ -457,13 +539,14 @@ export function Tick({ testID, done, label, hint, ready = false, onPress }:
   const reduce = useReduceMotion();
   const pop = usePop(done, reduce);
   const ring = useRing(done, reduce);
+  const lit = useLit();
   return (
     <PressableScale testID={testID} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={label}
       accessibilityHint={hint} hitSlop={8} onPress={onPress} style={{ width: TICK, height: TICK }}
       contentStyle={{ width: TICK, height: TICK }}>
-      <AView pointerEvents="none" style={[StyleSheet.absoluteFill, s.tickRing, ring]} />
-      <AView style={[s.tickDisc, pop, done ? s.tickOn : ready ? s.tickReady : s.tickOff]}>
-        {done ? <Text style={s.tickCheck}>{"\u2713"}</Text> : null}
+      <AView pointerEvents="none" style={[StyleSheet.absoluteFill, s.tickRing, !lit && { borderColor: E.green }, ring]} />
+      <AView style={[s.tickDisc, pop, lit ? (done ? s.tickOn : ready ? s.tickReady : s.tickOff) : (done ? es.tickOn : ready ? es.tickReady : es.tickOff)]}>
+        {done ? <Text style={[s.tickCheck, !lit && { color: E.bg }]}>{"\u2713"}</Text> : null}
       </AView>
     </PressableScale>
   );
@@ -474,13 +557,16 @@ export function Tick({ testID, done, label, hint, ready = false, onPress }:
    can grow it. The Field variant for a row of figures; same props as a TextInput. */
 export function Cell({ stacked, style, onFocus, onBlur, ...rest }: TextInputProps & { stacked?: boolean }) {
   const [on, setOn] = useState(false);
+  const lit = useLit();
   return (
-    <TextInput {...rest} placeholderTextColor={C.faint} selectionColor={ACCENT.solid}
+    <TextInput {...rest} placeholderTextColor={lit ? C.faint : E.ink3} selectionColor={lit ? ACCENT.solid : E.ink2}
       onFocus={(e) => { setOn(true); onFocus?.(e); }} onBlur={(e) => { setOn(false); onBlur?.(e); }}
       style={[{ ...TYPE.bodyStrong, backgroundColor: GLASS.trackFill, borderWidth: 1, borderColor: GLASS.trackLine, borderRadius: R.control,
         borderCurve: "continuous", minWidth: HIT, minHeight: BTN_HEIGHT, paddingVertical: SP.sm, paddingHorizontal: SP.xs, textAlign: "center", flex: 1 },
         stacked && { flex: 0, alignSelf: "stretch", textAlign: "left", paddingHorizontal: SP.md },
-        on && { borderColor: ACCENT.line, backgroundColor: ACCENT.soft, boxShadow: ELEV.glow("rgba(124,147,255,.22)") }, style]} />
+        !lit && { ...ETYPE.numXS, fontSize: 18, color: E.ink, backgroundColor: "transparent", borderColor: E.hair },
+        lit && on && { borderColor: ACCENT.line, backgroundColor: ACCENT.soft, boxShadow: ELEV.glow("rgba(124,147,255,.22)") },
+        !lit && on && { borderColor: E.ink2, backgroundColor: E.raise }, style]} />
   );
 }
 
@@ -491,6 +577,7 @@ export function Cell({ stacked, style, onFocus, onBlur, ...rest }: TextInputProp
 export const DOCK_SPACE = 236;
 export function Dock({ bottom, children, testID = "dock" }: { bottom: number; children: ReactNode; testID?: string }) {
   const reduce = useReduceMotion();
+  const lit = useLit();
   let entering: unknown, exiting: unknown;
   if (RAM) {
     entering = reduce ? RAM.FadeIn.duration(MOTION.dur.fast) : RAM.FadeInDown.springify().damping(15).stiffness(170).mass(0.9);
@@ -500,8 +587,8 @@ export function Dock({ bottom, children, testID = "dock" }: { bottom: number; ch
     <AView {...({ entering, exiting } as object)} testID={testID} style={[s.dockOuter, { bottom: bottom + SP.sm, boxShadow: ELEV.float }]}>
       <View style={s.dockClip}>
         <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.thick.tint }]} />
-        <LinearGradient pointerEvents="none" colors={GLASS.sheen as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.5 }} style={StyleSheet.absoluteFill} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: lit ? GLASS.thick.tint : E.glassTint }]} />
+        {lit ? <LinearGradient pointerEvents="none" colors={GLASS.sheen as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.5 }} style={StyleSheet.absoluteFill} /> : null}
         <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0)", GLASS.edgeTop, "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
           style={{ position: "absolute", top: 0, left: R.panel, right: R.panel, height: 1 }} />
         {children}
@@ -512,6 +599,17 @@ export function Dock({ bottom, children, testID = "dock" }: { bottom: number; ch
 /* the rest timer's dock keeps its testID */
 export const RestDock = ({ bottom, children }: { bottom: number; children: ReactNode }) => <Dock bottom={bottom} testID="rest-dock">{children}</Dock>;
 
+/* the editorial look's own static styles */
+const es = StyleSheet.create({
+  btn: { minHeight: BTN_HEIGHT, borderRadius: R.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, overflow: "hidden" },
+  heroDisc: { width: 44, height: 44, borderRadius: R.pill, backgroundColor: E.bg, alignItems: "center", justifyContent: "center" },
+  pill: { minHeight: BTN_HEIGHT, borderRadius: R.pill, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: SP.sm, paddingHorizontal: SP.xl - 2 },
+  chip: { borderWidth: 1, borderColor: E.hair, borderRadius: R.pill, paddingHorizontal: SP.md, paddingVertical: SP.xs, alignSelf: "flex-start" },
+  chipText: { fontFamily: FONT, fontSize: FS.caption, fontWeight: "500", color: E.ink2 },
+  tickOff: { borderColor: E.ink3, backgroundColor: "transparent" },
+  tickReady: { borderColor: E.ink, backgroundColor: "transparent" },
+  tickOn: { backgroundColor: E.green, borderColor: E.green },
+});
 const s = StyleSheet.create({
   cardOuter: { borderRadius: R.glass, ...CONT },
   cardClip: { borderRadius: R.glass, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", ...CONT },

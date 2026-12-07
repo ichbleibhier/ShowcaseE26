@@ -1,59 +1,59 @@
 import * as buzz from "../../lib/haptics";
 import { Tabs } from "expo-router/tabs";
 import type { BottomTabBarProps } from "expo-router/tabs";
-import { LinearGradient } from "expo-linear-gradient";
+import { useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { StyleSheet } from "react-native";
-import { C, DEPTH, ELEV, FONT, GLASS } from "../../ui/theme";
-import { PressableScale } from "../../ui/kit";
-import { BLUR, NAV } from "../../ui/tokens";
+import { C, E, FONT } from "../../ui/theme";
+import { LitLook, PressableScale } from "../../ui/kit";
+import { AView, useReduceMotion, useSlide } from "../../ui/anim";
+import { BLUR, ED, NAV } from "../../ui/tokens";
 import { NavIcon, type NavIconName } from "../../ui/NavIcons";
 
-/* THE WEB'S TAB BAR (index.html nav) in dark glass (redesign Phase A): a floating pill, 16 in from the sides, 64 tall,
-   fully round: thick blur, a faint tint, a soft specular top edge; each tab is an icon over a lower-case label; the selected
-   tab is an ink-filled segment with the prism edge and dark ink. It OVERLAYS the screen (content scrolls under the glass);
-   every tab screen pads its bottom with useTabInset() (ui/inset.ts). Looks only. */
-const PRISM = ["#ff4f4f", "#ffb13b", "#ffe86b", "#5fe0ff", "#6f7dff", "#c86bff"] as const;
+/* THE TAB BAR, editorial (redesign, owner decisions 16-18): ONE glass capsule floating at the bottom, 18 above the home indicator,
+   lowercase labels over the web's icons; the selected tab is a cream pill with dark text and a spring that slides between tabs.
+   No prism edge, no fade behind it. It OVERLAYS the screen (content scrolls under the glass); every tab screen pads its bottom
+   with useTabInset() (ui/inset.ts). Settings is not a tab (the gear on Today). Looks only. */
 function PillBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const pad = useSafeAreaInsets();
+  const reduce = useReduceMotion();
+  const [w, setW] = useState(0);
+  const n = Math.max(1, state.routes.length);
+  const inner = Math.max(0, w - ED.capsulePad * 2);
+  const seg = inner / n;
+  /* the cream pill slides under the selected tab on the liquid spring (a fade-free jump under Reduce Motion) */
+  const slide = useSlide(state.index * seg, "liquid", reduce);
   return (
-    <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: NAV.inset, paddingTop: NAV.top, paddingBottom: Math.max(pad.bottom, NAV.lift) }}>
-      {/* a soft fade so the last line of content never collides with the pill's edge */}
-      <LinearGradient pointerEvents="none" colors={["rgba(10,10,10,0)", DEPTH.base] as any} locations={[0, 0.7]} style={StyleSheet.absoluteFill} />
-      <View accessibilityRole="tablist" style={{ minHeight: NAV.height, borderRadius: NAV.radius, overflow: "hidden", borderCurve: "continuous",
-        borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.thick.border, boxShadow: ELEV.float, flexDirection: "row", alignItems: "center", paddingHorizontal: NAV.padX, gap: NAV.gap }}>
+    <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: NAV.inset, paddingBottom: Math.max(pad.bottom, ED.capsuleLift) }}>
+      <View accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ minHeight: ED.capsule, borderRadius: ED.capsuleRadius, overflow: "hidden", borderCurve: "continuous",
+        borderWidth: StyleSheet.hairlineWidth, borderColor: E.glassEdge, boxShadow: "0 14px 40px rgba(0,0,0,.55)", flexDirection: "row", alignItems: "center", padding: ED.capsulePad }}>
         <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.thick.tint }]} />
-        <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0)", GLASS.edgeTop, "rgba(255,255,255,0)"] as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-          style={{ position: "absolute", top: 0, left: NAV.radius, right: NAV.radius, height: 1 }} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: E.glassTint }]} />
+        {inner > 0 ? (
+          <AView pointerEvents="none" style={[{ position: "absolute", left: ED.capsulePad, top: ED.capsulePad, bottom: ED.capsulePad, width: seg, borderRadius: ED.capsuleRadius - ED.capsulePad, backgroundColor: E.ink }, slide]} />
+        ) : null}
         {state.routes.map((route, i) => {
           const focused = state.index === i;
           const o = descriptors[route.key].options;
           const label = typeof o.title === "string" ? o.title : route.name;
-          const ink = focused ? C.bg : C.faint;
+          const ink = focused ? E.bg : E.ink2;
           const press = () => {
             const e = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !e.defaultPrevented) navigateToTab(route.key);
           };
-          const inner = (
-            <View style={{ alignItems: "center", justifyContent: "center", gap: NAV.gap, minHeight: focused ? NAV.seg - NAV.edge * 2 : NAV.seg, paddingHorizontal: NAV.gap, borderRadius: NAV.segRadius - NAV.edge,
-              backgroundColor: focused ? C.text : "transparent" }}>
-              <NavIcon name={route.name as NavIconName} color={ink} />
-              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} allowFontScaling
-                style={{ fontFamily: FONT, fontSize: 10, fontWeight: "500", color: ink, textTransform: "lowercase", lineHeight: 12 }}>{label}</Text>
-            </View>
-          );
           return (
             <PressableScale key={route.key} testID={o.tabBarButtonTestID} accessibilityRole="tab"
               accessibilityLabel={Platform.OS === "ios" ? `${label}, tab, ${i + 1} of ${state.routes.length}` : label}
               accessibilityState={{ selected: focused }} onPress={press}
               onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
               style={{ flex: 1, minWidth: 0 }}>
-              {focused
-                ? <LinearGradient colors={PRISM as any} start={{ x: 0, y: 0.35 }} end={{ x: 1, y: 0.65 }} style={{ padding: NAV.edge, borderRadius: NAV.segRadius }}>{inner}</LinearGradient>
-                : inner}
+              <View style={{ alignItems: "center", justifyContent: "center", gap: 3, minHeight: ED.capsule - ED.capsulePad * 2, paddingHorizontal: 2 }}>
+                <NavIcon name={route.name as NavIconName} color={ink} size={19} />
+                <Text numberOfLines={1} maxFontSizeMultiplier={1.3} allowFontScaling
+                  style={{ fontFamily: FONT, fontSize: 11, fontWeight: focused ? "600" : "500", color: ink, textTransform: "lowercase", lineHeight: 13 }}>{label}</Text>
+              </View>
             </PressableScale>
           );
         })}
@@ -61,9 +61,10 @@ function PillBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarPro
     </View>
   );
 }
+/* The Today page keeps its own look (owner decision 17): inside it the kit draws the "lit" values it always had. */
 export default function TabsLayout() {
   return (
-    <Tabs tabBar={(p) => <PillBar {...p} />} screenListeners={{ tabPress: () => buzz.select() }} screenOptions={{
+    <Tabs tabBar={(p) => <PillBar {...p} />} screenLayout={({ route, children }) => route.name === "index" ? <LitLook>{children}</LitLook> : <>{children}</>} screenListeners={{ tabPress: () => buzz.select() }} screenOptions={{
       headerShown: false,
       sceneStyle: { backgroundColor: C.bg },
     }}>
