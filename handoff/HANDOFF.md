@@ -34,7 +34,9 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 * RUNNING (00:46 UTC, from staging d4cfe0a): CP phone copy pass `session_014aeDUuF7PfEwVKRgiDQ7Ma`
   (Sonnet, `claude/native-copy`, review R22) and CW research summaries voice
   `session_014aeDUvj4SByMsRDdkiiajb` (Sonnet, `claude/research-copy`; Worker deploy + re-summarise
-  backfill wait for the owner's yes). Web copy already done (R15-R17, guarded).
+  backfill APPROVED by the owner 7 Dec (OWNER-DECISIONS #14): after review + tests, deploy the
+  research Worker from the reviewed commit and run the re-summarise backfill; record version and
+  rollback). Web copy already done (R15-R17, guarded).
 * Lead TODO from lane notes: H -> follow prefs.restClock in the rest bar; E0c -> optional library rows in SwapSheet; G -> optional defaultProgram
   root. Then L13b previews, L8 design pass.
 

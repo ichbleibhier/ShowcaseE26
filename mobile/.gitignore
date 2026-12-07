@@ -2,6 +2,8 @@
 
 # dependencies
 node_modules/
+# also a node_modules LINK (a folder pattern with a slash does not match a symlink)
+node_modules
 
 # Expo
 .expo/

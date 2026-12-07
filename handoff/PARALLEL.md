@@ -164,3 +164,8 @@ lanes cover the rest. No other lane runs, so the copy lane may touch strings in 
 |---|---|---|---|
 | CP `session_014aeDUuF7PfEwVKRgiDQ7Ma` phone copy pass: every user-facing string in the app, humanizer checklist, review page | Sonnet session | `claude/native-copy` | string literals in `mobile/src/**` (words only, no logic), `store/app-store-listing.md`, new `review/copy-native.html`, a new R22 entry in `review/data/reviews.js`, expectations of exact words it changed in `mobile/__tests__/*` (listed in its note), new `mobile/__tests__/copy2*.test.tsx` |
 | CW `session_014aeDUvj4SByMsRDdkiiajb` research summaries: the Worker's summary prompt gets the house voice + a tells check before a summary is stored; a re-summarise path for stored papers | Sonnet session | `claude/research-copy` | `proxy/research-worker.js`, new `tests/specs/researchcopy.mjs`, `tests/specs/researchworker.mjs` (add checks only), new `docs/native/RESEARCH-COPY.md` (sample before/after). NO deploy, NO backfill run: both wait for the owner's yes |
+
+### Previews lane (started 7 Dec ~01:10 UTC)
+| Lane | Who | Branch | Owns these files (nothing else) |
+|---|---|---|---|
+| L13b browser previews R21: every screen added since R20 (finish/celebration/ask sheet/cycle review, Research, units, History detail+filter, Today rest/check-ins, Plan editing, Workout pairs/supersets/swap/notes/rest, Body tab, Settings pages + gear, onboarding) | Sonnet session | `claude/native-previews3` | `tools/native/preview.mjs`, `review/shots/R21-*`, new `review/r21.html` if needed, the R21 entry in `review/data/reviews.js` (lane CP adds R22 there; the lead resolves the merge) |
