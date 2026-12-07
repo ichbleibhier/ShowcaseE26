@@ -65,6 +65,12 @@ STATE RIGHT NOW
   StyleGuide not yet mounted: see handoff/lanes/RA.md; motion untestable in Jest, phone check needed).
   PHASE B RUNNING: RB1, RB2, RB3 (see PARALLEL). GATE GREEN on 6cbaf22 (377 specs, jest 392, tsc): native-mobile FAST-FORWARDED to 6cbaf22 (06:45). After B:
   Phase C smoothness lane, then D (screenshot lock, review entries), then E (web).
+* 08:05 UTC: GATE GREEN on 1274576 (377 specs, jest 409, tsc): native-mobile FAST-FORWARDED to
+  1274576. RB1/2/3 archived. PHASE C + E RUNNING in parallel (files do not overlap):
+  RC `session_014aeDUwzhJW77zZFy3oHF4W` (Sonnet, claude/redesign-c: kit promotion, motion audit,
+  springs, virtualised lists, Reduce Motion; all of mobile/ except the hero),
+  RE `session_014aeDUupdX13SWuW2KE81i1` (Opus, claude/redesign-e: web port of the design to
+  index.html, web hero locked). After both: Phase D (screenshot baselines + review entries).
 * 07:50 UTC: PHASE B MERGED into staging (1274576): RB1 (Today below hero, Workout, Finished, Cycle,
   Records), RB2 (History, Session, Body, Plan, editors), RB3 (Research, Settings, Onboarding, Welcome).
   Hero + kit/tokens/theme untouched, no existing test edited; SCORES.md conflicts were append-only (kept

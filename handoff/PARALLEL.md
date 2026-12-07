@@ -201,3 +201,11 @@ strings written with "—" (and other escaped dashes/quotes) were never checked 
 | RB1 `session_014aeDUwqk3JqBuHL4pArovz` Today (not the hero), Workout, Finished, Cycle review, Records | Sonnet | `claude/redesign-b1` | (tabs)/index.tsx minus hero, ui/today, workout.tsx, ui/workout, finished.tsx, cycle-review.tsx, ui/finish, records.tsx, ui/records, rb1 tests |
 | RB2 `session_014aeDUyPRKVnVZSWi31cnkS` History, Session, Body, Plan | Sonnet | `claude/redesign-b2` | (tabs)/history.tsx, ui/history, session.tsx, (tabs)/body.tsx, ui/body, (tabs)/plan.tsx, ui/plan, ui/look2/parts.tsx, new ui/scales.ts, rb2 tests |
 | RB3 `session_014aeDUx6KtUTRRdWgQwXWHk` Research, Settings, Onboarding (styles), Welcome | Sonnet | `claude/redesign-b3` | (tabs)/research.tsx, ui/research, settings.tsx, ui/settings, onboarding.tsx, ui/onboarding (styles), welcome.tsx, rb3 tests |
+
+### Redesign Phase C + E (started 7 Dec 08:04 UTC, from staging 3a531d9)
+| Lane | Session | Model | Branch | Owns |
+|---|---|---|---|---|
+| RC smoothness | session_014aeDUwzhJW77zZFy3oHF4W | Sonnet | claude/redesign-c | mobile/ (not ui/glass, Hero.tsx; no new routes), docs/native/redesign/MOTION-AUDIT.md, handoff/lanes/RC.md |
+| RE web port | session_014aeDUupdX13SWuW2KE81i1 | Opus | claude/redesign-e | index.html (not the hero), docs/native/redesign/web/, new tests/specs only, handoff/lanes/RE.md |
+
+Both append to docs/native/redesign/SCORES.md (append-only conflicts: keep both sides).
