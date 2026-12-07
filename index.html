@@ -14635,8 +14635,21 @@ function bindBuildPage(){
         body: "You have a workout in progress. It keeps running against the old plan; the new one starts next session.",
         yes: "Replace my plan", no: "Not now"}))) return;
     if(!adoptBuiltPlan(BUILD_UI.built)) return;
+    /* IN THE FIRST RUN THIS IS THE END OF ONBOARDING. adoptBuiltPlan has already written
+       the profile from the answers and started the cycle at day one, so the wizard is
+       simply closed: finishOnboarding() would lay its stock split over the built one and
+       has nothing else to add (the "where are you in it" step is about a plan somebody
+       was already running). Left open with nothing imported, render() would reopen the
+       importer — and it already has, underneath the builder, when "Build me a plan"
+       closed it (that is what the builder's own close returns to), so it is shut here
+       too. It ends as finishing onboarding does: on Today, then the tour. */
+    const firstRun = !!OB;
+    if(firstRun){ OB = null; TAB = "today"; if(AI_IMP) closeAIImport(); }
     closeBuildPage();
-    goTab("program");
+    if(firstRun){
+      pushSyncSchedule();
+      if(!tourSeen()) setTimeout(startTour, 420);
+    } else goTab("program");
     toast("Your plan is ready", "good");
   });
 }
