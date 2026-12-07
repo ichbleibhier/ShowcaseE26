@@ -1,12 +1,32 @@
 # Element 26 — handover prompt (for Codex or any other AI developer)
 
-_Last updated: 7 Dec 2026, 14:10 UTC. Kept up to date as work goes on. For the NATIVE APP work read it
+_Last updated: 7 Dec 2026, 14:55 UTC. Kept up to date as work goes on. For the NATIVE APP work read it
 from the top of the `claude/native-mobile` branch (newest); for the web app the dev branch is
 `claude/magical-clarke-exdk0l`. Never trust an old copy._
 
 Paste everything below the line into the new tool as its first message.
 
 ---
+
+## >>> CURRENT LEAD STATUS (7 Dec 2026, ~14:55 UTC, lead `session_01DDE6raLf5KYzUg2gFbYPyB`) — READ FIRST <<<
+
+The lead role passed to session `session_01DDE6raLf5KYzUg2gFbYPyB` (branch of record for its own
+notes: `claude/element26-leadership-v5rmmy`). The MASTER PROMPT below is still the full takeover
+prompt; this block only says what is running now. If this lead stops, the next lead reads this
+block, then the master prompt, then handoff/PARALLEL.md "Wave R".
+
+* Wave R lanes RUNNING (all from staging; prompts in handoff/lanes/_common.md + <LANE>-prompt.md):
+  - RS glass shapes, Opus, `session_01DDE6raxyNY6V8k1WWpViS7`, branch `claude/redesign-shapes`.
+    Phase 1 = contact sheet only, then it WAITS for the owner's pick (relay via send_message).
+  - RW web, Opus, `session_01DDE6rdyvkwCKKpuSaqXxXc`, branch `claude/redesign-web3` (from staging,
+    not from claude/redesign-e2; only that branch's shoot.mjs/diff.py are reused).
+  - RK phone kit, Sonnet, `session_01DDE6reL2jPb2gqrpkCk7VL`, branch `claude/redesign-kit`.
+  - RA2 feature-gap re-audit, Sonnet, `session_01DDE6rdCUnd43vRwMC2P4Dr`, branch `claude/feature-gaps2`
+    (Codex is out of usage, so this went to a Claude lane).
+* NEXT: when RK merges, start RP1-RP3 (phone screen groups, Sonnet). When RS's contact sheet lands,
+  show it to the owner, relay the picks to RS, then the file list to RW and RP*.
+* Lead merge worktree: `/home/user/wt` on `stage-merge` (push `stage-merge:claude/native-staging`).
+  A baseline full gate on 6bf87a8 was started at ~14:35 UTC; result recorded here when done.
 
 ## >>> MASTER PROMPT FOR THE NEXT CLAUDE LEAD (7 Dec 2026, ~14:10 UTC) — READ THIS FIRST <<<
 
