@@ -265,7 +265,7 @@ function Head({ e, ei, v, tag, onTickWarm, onSwap, onNote }: { e: ActiveEntry; e
   return <>
     <Text style={[ETYPE.label, { marginBottom: SP.xs }]}>{[tag, target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Text>
     <View style={{ flexDirection: "row", alignItems: "baseline", marginBottom: SP.xs }}>
-      <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[ETYPE.numS, { color: E.ink3 }]}>{tag ?? String(ei + 1).padStart(2, "0")} / </Text>
+      <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" numberOfLines={1} style={[ETYPE.numS, { color: E.ink3, flexShrink: 0 }]}>{tag ?? String(ei + 1).padStart(2, "0")} / </Text>
       <Text style={[ETYPE.numS, { flexShrink: 1 }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
     </View>
     {from ? <Text testID={`swapfrom-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Instead of {from} today</Text> : null}

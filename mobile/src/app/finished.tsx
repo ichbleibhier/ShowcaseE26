@@ -172,7 +172,7 @@ export default function Finished() {
         <Rise index={at++}>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <StatTriplet items={[
-              { value: mins != null && mins > 0 ? mins : "–", caption: "minutes" },
+              { value: mins != null && mins > 0 ? mins : "<1", caption: "minutes" },
               { value: setsDone, caption: setsDone === 1 ? "set" : "sets" },
               { value: moved.toLocaleString(), caption: `${unitsOf(state as Any)} lifted` }]} />
           </View>

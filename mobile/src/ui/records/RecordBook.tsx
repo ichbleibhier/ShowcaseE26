@@ -50,7 +50,7 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
           </View>
           <View style={{ paddingHorizontal: ED.gutter, paddingTop: SP.sm, paddingBottom: ED.headGap }}>
             {/* GLASS SLOT: the shapes lane's render for this screen goes behind this word */}
-            <DisplayWord word="records" size="xl" label="Records" />
+            <DisplayWord word="records" size="l" label="Records" />
           </View>
         </Rise>
         {onBack ? <Segmented value="records" items={[{ id: "sessions", label: "Sessions", onPress: onBack }, { id: "records", label: "Records", onPress: () => {} }]} /> : null}

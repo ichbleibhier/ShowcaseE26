@@ -108,3 +108,13 @@ Scored from the web app itself in Chromium at 390x844 (docs/native/redesign/web/
 | Sheets, alerts, toasts | before-sheet.png / after-sheet.png, after-toast.png | 3.3 | 4→4 | 3→4 | 4→4 | 3→4 | 2→5 | 3→4 | 4→4 | 3→5 | 4→4 | 3→4 | 4.2 | Sheets are glass with a specular rim, a sheen, 32 top corners, the sheet shadow and the phone's sheet curve (400 ms); the page behind frosts as it dims; toasts are floating thick glass with luminous mint/coral rails. |
 
 Mean before: 3.3. Mean after: 4.2. Every line is 4 or more after; the 4.5 average is reached on Workout and Rest only. What holds the rest at 4.0 to 4.4: motion and touch feel (6, 7) are not verified on a phone, Body's figure colours are engine data (C_OK / C_WARN / C_BAD live in the extracted engine and were not touched), the locked hero owns Today's delight, and the plan editors were not rendered.
+
+## Phase P (RP1)
+Self-scored from browser previews (docs/native/redesign/phone/rp1/after/), not an iPhone. Dimensions as in REDESIGN.md section 2.
+
+| Screen | Screenshot | Avg | Note |
+|---|---|---|---|
+| Workout and rest dock | after/workout.png, workout-logged.png | 4.1 | Clock as the big figure with the live ring, lifts line with segments, hairline set rows, flat dock with one cream "I'm ready". Motion and touch feel unverified on a phone; 23.6% of pixels changed. |
+| Finished | after/finished.png, finished-more.png | 4.2 | Grade as display word, verdict, stat triplet, green new-best rows, one cream Done. Glass slot still empty; 12.3% changed. |
+| Cycle review | code only (slideshow preview step timed out) | 3.8 | Same tokens and structure as Finished; not seen rendered. |
+| Records | after/records.png | 4.2 | "records." display word, hairline rows; glass slot empty; 19.7% changed. |
