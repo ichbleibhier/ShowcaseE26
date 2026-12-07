@@ -2571,21 +2571,31 @@ button.side-chip.sc-set::after{
 [data-workout-lift] .set-labels{font-size:12px;font-weight:600;color:var(--faint)}
 [data-workout-lift] .set-labels span:last-child{text-align:center}
 [data-workout-lift] .set-labels span{text-align:left}
+/* PHASE E: the phone's input wells (ui/workout/Cell): a recessed glass well, 48 tall,
+   the liquid inner radius, a faint top shadow so it reads as pressed into the panel. */
 [data-workout-lift] .set input,[data-workout-lift] .set select{
-  min-width:0;height:48px;border-radius:12px;background:rgba(255,255,255,.05);
-  border-color:rgba(255,255,255,.20);font-family:var(--e26-font)
+  min-width:0;height:48px;border-radius:var(--ds-r-inner);background:rgba(255,255,255,.045);
+  border-color:var(--ds-glass-line);font-family:var(--e26-font);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.35);
+  transition:border-color var(--ds-dur-fast) var(--ds-ease-out),background var(--ds-dur-fast) var(--ds-ease-out),box-shadow var(--ds-dur-base) var(--ds-ease-out)
 }
 [data-workout-lift] .set input{padding:0 10px;text-align:left;font-size:18px;font-weight:600}
 /* 16px: anything smaller and iOS Safari zooms the whole page when the picker is tapped. */
 [data-workout-lift] .set select{padding:0 3px;font-size:16px;text-align:center}
+/* focus lights the well in the one accent, as on the phone */
 [data-workout-lift] .set input:focus,[data-workout-lift] .set select:focus{
-  border-color:rgba(233,230,225,.7);background:rgba(255,255,255,.10)
+  border-color:var(--ds-acc-line);background:rgba(255,255,255,.08);outline:none;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.3),0 0 0 3px var(--ds-acc-soft),0 0 16px var(--ds-acc-soft)
 }
 [data-workout-lift] .set .chk{
-  width:48px;height:48px;border-radius:50%;background:transparent;border-color:rgba(255,255,255,.30)
+  width:48px;height:48px;border-radius:50%;background:var(--ds-glass-thin);border-color:rgba(255,255,255,.26);
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap),background var(--ds-dur-base) var(--ds-ease-out),border-color var(--ds-dur-base) var(--ds-ease-out),box-shadow var(--ds-dur-base) var(--ds-ease-out)
 }
+[data-workout-lift] .set .chk:active{transform:scale(.9);transition-duration:var(--ds-dur-press)}
 [data-workout-lift] .set .chk:not(.on) svg{visibility:hidden}
-[data-workout-lift] .set .chk.on{background:var(--e26-ink);color:#0a0a0a;border-color:var(--e26-ink)}
+/* DONE IS MINT, LIT (phone Tick): a luminous fill, dark ink, and a soft mint glow. */
+[data-workout-lift] .set .chk.on{background:radial-gradient(circle at 35% 30%,#C9FFEA 0%,var(--ds-good) 55%,#4FCF9F 100%);color:#062418;
+  border-color:var(--ds-good);box-shadow:0 0 18px var(--ds-good-glow),inset 0 -2px 4px rgba(0,0,0,.18)}
 
 /* The per-set RPE target, printed immediately left of the RPE picker so the number you
    are aiming at and the number you log sit in the same cell. Muted, because it is a
@@ -5673,7 +5683,13 @@ a{color:var(--text)}
 @keyframes pop{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
 /* ONLY THE SET JUST LOGGED. See the tick handler: on .chk.on alone this replayed on
    every already-done row each time the card redrew. */
-.set .chk.on.just-done{animation:pop .32s cubic-bezier(.34,1.56,.64,1)}
+/* PHASE E: the tick squashes, then pops on a liquid spring and sends out one ring of mint
+   light (the phone's Tick). Never from scale(0). */
+.set .chk.on.just-done{animation:dsTick .42s var(--ds-ease-out)}
+@keyframes dsTick{
+  0%{transform:scale(.84);box-shadow:0 0 0 0 var(--ds-good-glow)}
+  45%{transform:scale(1.1);box-shadow:0 0 0 7px rgba(123,232,192,.22)}
+  100%{transform:scale(1);box-shadow:0 0 18px var(--ds-good-glow),0 0 0 14px rgba(123,232,192,0)}}
 
 /* P3 — NOTHING PRESSABLE IS DEAD UNDER THE THUMB.
 
@@ -6105,12 +6121,17 @@ body.cele-open{overscroll-behavior:contain}
   position:fixed;right:12px;left:12px;max-width:576px;margin-inline:auto;justify-content:space-between;
   bottom:calc(86px + var(--navLift, 0px) + env(safe-area-inset-bottom) + var(--navGap, 0px));z-index:150;
   transition:bottom var(--t-mid, .2s) var(--ease, ease);
-  display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);
-  border-radius:var(--r-pill);padding:6px 7px 6px 6px;box-shadow:0 8px 28px rgba(0,0,0,.55);
-  animation:restPillIn .55s cubic-bezier(.22,1,.36,1) both;
+  /* PHASE E: the phone's RestDock. A floating thick-glass dock with the specular rim,
+     springing up on the liquid curve; it holds over the set rows without hiding them. */
+  display:flex;align-items:center;gap:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--ds-glass-thick);
+  border:1px solid var(--ds-glass-thick-line);border-top-color:rgba(255,255,255,.26);
+  -webkit-backdrop-filter:var(--ds-blur-thick);backdrop-filter:var(--ds-blur-thick);
+  border-radius:var(--r-pill);padding:7px 8px 7px 8px;box-shadow:var(--ds-elev-float);
+  animation:restPillIn .5s var(--ds-spring-liquid) both;
 }
 @keyframes restPillIn{
-  0%{opacity:0;transform:translateY(14px) scale(.9)}
+  0%{opacity:0;transform:translateY(18px) scale(.96)}
   100%{opacity:1;transform:translateY(0) scale(1)}
 }
 .rest-mini .rest-expand{
@@ -6119,14 +6140,15 @@ body.cele-open{overscroll-behavior:contain}
 }
 .rest-stack{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .rest-next{font:var(--fs-1) var(--mono);letter-spacing:0;color:var(--faint);white-space:nowrap}
-.rest-mini .rest-time{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:var(--fs-6);font-weight:600}
+.rest-mini .rest-time{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:22px;line-height:1.05;font-weight:600;letter-spacing:-.02em}
 /* PAST ZERO IS NOT AN ERROR. Resting longer than the target is an ordinary thing to do
    and the app holds no opinion about it — so overtime takes the accent, the colour this
    palette uses for "the app is telling you something", and not the red it uses for
    something being wrong. The pill borrows the accent edge too, because at a glance from
    across a rack the ring of colour is the only part of it you actually read. */
-.rest-over .rest-time{color:var(--acc)}
-.rest-mini.rest-over{border-color:var(--acc-line);box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 0 3px rgba(var(--acc-rgb),.10)}
+/* over the target: amber, luminous, the phone's warn tone (not an error, a nudge) */
+.rest-over .rest-time{color:var(--ds-warn);text-shadow:0 0 14px var(--ds-warn-glow)}
+.rest-mini.rest-over{border-color:var(--ds-warn-line);box-shadow:var(--ds-elev-float), 0 0 22px rgba(255,211,107,.16)}
 .rest-over .pf-label{color:var(--acc)}
 .rest-dot{
   width:12px;height:12px;border-radius:50%;
@@ -6134,9 +6156,12 @@ body.cele-open{overscroll-behavior:contain}
   animation:dotPulse 1s ease-in-out infinite;
 }
 .rest-stop-mini,.rest-mini-b{
-  height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card2);
+  height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ds-glass-line);border-top-color:var(--ds-edge-top);
+  background:linear-gradient(180deg,var(--ds-sheen-a),var(--ds-sheen-b) 60%),rgba(255,255,255,.06);
   color:var(--text);font:600 15px var(--sans);cursor:pointer;flex:none;
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap),background var(--ds-dur-fast) var(--ds-ease-out);
 }
+.rest-stop-mini:active,.rest-mini-b:active{transform:scale(var(--ds-press));background:var(--ds-glass-pressed);transition-duration:var(--ds-dur-press)}
 .rest-mini .rest-expand{flex:1;min-width:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
