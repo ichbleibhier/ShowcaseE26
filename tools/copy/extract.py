@@ -37,17 +37,61 @@ def nearest(lst, i, default=""):
     return best
 
 # ---------- tokenizer: walk the JS blocks, collecting string literals ----------
+# A small JS lexer. It used to be a flat scan that (a) skipped every string inside a ${...}
+# of a template literal, so `${ok ? "Saved" : "Nothing \u2014 yet"}` was never read; (b)
+# lost its place on a regex literal holding a quote or a backtick and on a template nested
+# in a ${...}, after which it read code as text and text as code for the rest of the
+# block; and (c) handed the rules the source spelling, so "\u2014" was never a dash.
+# Strings inside ${...} are now lexed as code in their own right, regex literals are
+# skipped, and every literal carries its decoded text (what a person sees).
 literals = []   # (start_index, quote, raw_inner)
-for a, b in js_spans:
-    i = a
-    n = b
+KW_BEFORE_REGEX = {"return","typeof","case","in","of","new","delete","void","throw","else",
+                   "do","yield","await","instanceof"}
+def regex_ok(i, a):
+    """Is a '/' at i the start of a regex literal (rather than division)?"""
+    k = i - 1
+    while k >= a and src[k] in " \t\r\n": k -= 1
+    if k < a: return True
+    c = src[k]
+    if c in "(,=:[!&|?{};+-*%<>~^": return True
+    if c.isalnum() or c in "_$":
+        e = k + 1
+        while k >= a and (src[k].isalnum() or src[k] in "_$"): k -= 1
+        return src[k+1:e] in KW_BEFORE_REGEX
+    return False       # ) ] identifier/number: division
+
+def skip_regex(i, n):
+    j = i + 1; cls = False
+    while j < n:
+        c = src[j]
+        if c == "\\": j += 2; continue
+        if c == "\n": return i + 1          # not a regex after all
+        if cls:
+            if c == "]": cls = False
+        elif c == "[": cls = True
+        elif c == "/": break
+        j += 1
+    j += 1
+    while j < n and (src[j].isalpha()): j += 1
+    return j
+
+def lex(i, n, a, brace_stop=False):
+    """Collect literals from src[i:n]. With brace_stop, stop at the '}' closing a ${...}
+    and return its index."""
+    depth = 0
     while i < n:
         c = src[i]
-        # comments
         if c == "/" and i+1 < n and src[i+1] == "/":
-            j = src.find("\n", i);  i = n if j < 0 else j+1;  continue
+            j = src.find("\n", i, n);  i = n if j < 0 else j+1;  continue
         if c == "/" and i+1 < n and src[i+1] == "*":
-            j = src.find("*/", i);  i = n if j < 0 else j+2;  continue
+            j = src.find("*/", i, n);  i = n if j < 0 else j+2;  continue
+        if c == "/" and regex_ok(i, a):
+            i = skip_regex(i, n); continue
+        if brace_stop:
+            if c == "{": depth += 1
+            elif c == "}":
+                if depth == 0: return i
+                depth -= 1
         if c in "'\"":
             j = i+1
             while j < n:
@@ -60,30 +104,42 @@ for a, b in js_spans:
                 i = j+1; continue
             i += 1; continue
         if c == "`":
-            depth = 0
             j = i+1
             while j < n:
                 if src[j] == "\\": j += 2; continue
-                if src[j] == "`" and depth == 0: break
+                if src[j] == "`": break
                 if src[j] == "$" and j+1 < n and src[j+1] == "{":
-                    d = 1; k = j+2
-                    while k < n and d:
-                        if src[k] == "{": d += 1
-                        elif src[k] == "}": d -= 1
-                        elif src[k] in "'\"`":   # nested string inside ${}
-                            q = src[k]; k += 1
-                            while k < n:
-                                if src[k] == "\\": k += 2; continue
-                                if src[k] == q: break
-                                k += 1
-                        k += 1
-                    j = k; continue
+                    j = lex(j+2, n, a, brace_stop=True) + 1
+                    continue
                 j += 1
-            if j < n:
-                literals.append((i, "`", src[i+1:j]))
-                i = j+1; continue
-            i += 1; continue
+            literals.append((i, "`", src[i+1:j]))
+            i = j+1; continue
         i += 1
+    return n
+
+for a, b in js_spans:
+    lex(a, b, a)
+literals.sort()
+
+# ---------- escapes: what the source spells, as a person sees it ----------
+ESC = {"n":"\n","t":"\t","r":"","b":"","f":"","v":"","0":"","\n":""}
+def unescape(raw):
+    out = []; i = 0; n = len(raw)
+    while i < n:
+        c = raw[i]
+        if c != "\\" or i+1 >= n:
+            out.append(c); i += 1; continue
+        d = raw[i+1]
+        if d == "u" and raw[i+2:i+3] == "{":
+            e = raw.find("}", i+3)
+            try: out.append(chr(int(raw[i+3:e], 16))); i = e+1; continue
+            except Exception: pass
+        if d == "u" and re.match(r"[0-9a-fA-F]{4}", raw[i+2:i+6]):
+            out.append(chr(int(raw[i+2:i+6], 16))); i += 6; continue
+        if d == "x" and re.match(r"[0-9a-fA-F]{2}", raw[i+2:i+4]):
+            out.append(chr(int(raw[i+2:i+4], 16))); i += 4; continue
+        out.append(ESC.get(d, d)); i += 2
+    return "".join(out)
 
 # ---------- filters ----------
 CODE_RE = [
@@ -171,11 +227,81 @@ def key_of(pos):
 
 DROP_KEYS = {"name","gear","slot","id","k","v","key","cls","icon","color","tag","g","href","src"}
 
+# ---------- ${...} inside a template ----------
+def close_of(t, j):
+    """t[j:j+2] == '${': the index of the '}' that closes it, skipping nested literals."""
+    d = 0; k = j + 2; n = len(t)
+    while k < n:
+        c = t[k]
+        if c == "\\": k += 2; continue
+        if c in "'\"":
+            k += 1
+            while k < n and t[k] != c:
+                k += 2 if t[k] == "\\" else 1
+        elif c == "`":
+            k += 1
+            while k < n and t[k] != "`":
+                if t[k] == "\\": k += 2; continue
+                if t[k] == "$" and t[k+1:k+2] == "{": k = close_of(t, k) + 1; continue
+                k += 1
+        elif c == "{": d += 1
+        elif c == "}":
+            if d == 0: return k
+            d -= 1
+        k += 1
+    return n
+
+def fold(t):
+    """Keep a simple ${expr} as it is; one holding strings or templates of its own becomes
+    ${\u2026}: those strings are read as rows of their own, and the rules skip ${...}."""
+    out = []; i = 0
+    while True:
+        j = t.find("${", i)
+        while j > 0 and t[j-1] == "\\": j = t.find("${", j+2)
+        if j < 0: out.append(t[i:]); break
+        e = close_of(t, j)
+        out.append(t[i:j])
+        expr = t[j+2:e]
+        out.append("${" + expr + "}" if not re.search(r"[`'\"{}]", expr) else "${\u2026}")
+        i = e + 1
+    return "".join(out)
+
+def decode(t):
+    """Escapes outside ${...}, decoded: \\u2014 is a dash, \\n a line break."""
+    parts = re.split(r"(\$\{[^{}]*\})", t)
+    return "".join(p if p.startswith("${") else unescape(p) for p in parts)
+
+# ---------- static HTML outside the scripts: the page shell ----------
+def html_rows():
+    out = []
+    a = src.find("<body")
+    for m in re.finditer(r">([^<]+)<", src[a:]):
+        pos = a + m.start(1)
+        if in_spans(pos, js_spans) or in_spans(pos, css_spans): continue
+        if src.rfind("<!--", 0, pos) > src.rfind("-->", 0, pos): continue
+        v = " ".join(unescape_html(m.group(1)).split())
+        if v and HAS_WORD.search(v) and not looks_code(v): out.append((pos, "html", v))
+    for m in re.finditer(r'\b(placeholder|aria-label|title|alt|content)\s*=\s*"([^"]*)"', src[:a] + src[a:]):
+        pos = m.start()
+        if in_spans(pos, js_spans) or in_spans(pos, css_spans): continue
+        if src.rfind("<!--", 0, pos) > src.rfind("-->", 0, pos): continue
+        if m.group(1).lower() == "content" and not re.search(r'name="(description|apple-mobile-web-app-title|application-name)"', src[src.rfind("<", 0, pos):pos]): continue
+        v = " ".join(unescape_html(m.group(2)).split())
+        if v and HAS_WORD.search(v) and not looks_code(v): out.append((pos, "html:" + m.group(1).lower(), v))
+    return out
+
+def unescape_html(t):
+    import html as _h
+    return _h.unescape(t)
+
 rows = []
 seen = set()
 for pos, q, raw in literals:
     ln = line_of(pos)
     if CATALOG[0] <= pos <= CATALOG[1]: continue
+    # A message for the browser console is for whoever has dev tools open, not the person
+    # using the app (the self-test line "Element 26 self-test \u2014 n movements").
+    if re.search(r"console\.(log|warn|error|info|debug)\(\s*$", src[max(0, pos-40):pos]): continue
     k = key_of(pos)
     inlib = (LIB1[0] <= pos <= LIB1[1]) or (LIB2[0] <= pos <= LIB2[1])
     if inlib and k != "cue": continue
@@ -183,6 +309,7 @@ for pos, q, raw in literals:
     sec = nearest(sections, pos)
     fn  = nearest(funcs, pos)
     if q == "`":
+        raw = decode(fold(raw))
         if "<" in raw and ">" in raw:
             for kind, v in texts_from_template(raw):
                 key = (v, ln)
@@ -196,13 +323,22 @@ for pos, q, raw in literals:
                 if key not in seen:
                     seen.add(key); rows.append(dict(line=ln, kind="tpl", text=v, fn=fn, sec=sec, key=k))
     else:
-        v = raw.replace("\\n", " ").replace('\\"','"').replace("\\'","'")
-        v = " ".join(v.split())
-        if looks_code(v): continue
+        v = unescape(raw)
+        # " \u2014 " on its own joins two runtime values (home.name + " \u2014 " + said):
+        # no words, so looks_code would drop it, but a person reads it as a dash joint.
+        joint = bool(re.fullmatch(r"\s*[\u2014\u2013]\s*", v)) and v.strip() != v
+        v = " ".join(v.split()) if not joint else v
+        if looks_code(v) and not joint: continue
         key = (v, ln)
         if key in seen: continue
         seen.add(key)
         rows.append(dict(line=ln, kind="str", text=v, fn=fn, sec=sec, key=k))
+
+for pos, kind, v in html_rows():
+    ln = line_of(pos)
+    if (v, ln) in seen: continue
+    seen.add((v, ln))
+    rows.append(dict(line=ln, kind=kind, text=v, fn="", sec=nearest(sections, pos), key=""))
 
 rows.sort(key=lambda r: r["line"])
 json.dump(rows, io.open(sys.argv[1] if len(sys.argv)>1 else "/tmp/copy.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
