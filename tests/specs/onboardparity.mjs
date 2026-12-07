@@ -160,6 +160,10 @@ for(const run of RUNS){
   const mismatch = [];
   for(const k of changed){
     if(k === "savedAt" || k === "prefs") continue;                // when it was saved; prefs below
+    /* Written by Today's first render, not by onboarding: since lane W1 (web first-run "Use this
+       plan" now lands on Today) the web renders Today before this snapshot, which caches the
+       streak and stamps the intro. Neither is part of the first run's result. */
+    if(k === "streak" || k === "introSeen") continue;
     if(JSON.stringify(w.after[k]) !== JSON.stringify(p.state && p.state[k])) mismatch.push(...diffs(w.after[k], p.state && p.state[k], k));
   }
   ck(`${run.name}: the plan was adopted on both (${(p.state && p.state.builtPlan && p.state.builtPlan.report.splitId) || "none"}, ${Object.keys((p.state || {}).program || {}).length - 1} days)`,
