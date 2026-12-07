@@ -935,6 +935,23 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .set-help{font-size:var(--fs-3);color:var(--dim);line-height:1.5;margin-bottom:10px}
 .set-says{margin:8px 2px 0;font-size:var(--fs-3);color:var(--faint);line-height:1.5}
 .set-danger .set-name{color:var(--bad)}
+
+/* PHASE E2, SETTINGS. Each group is a kicker over its tiles; the group's first setting is
+   a full-width feature row (icon, name and value side by side, a chevron), the rest stay
+   two across as tall glass tiles whose line icon is lit in the accent. */
+[data-dg-screen="settings"] .set-sec{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-ink-3);margin:34px 4px 12px}
+.set-list{gap:10px}
+.set-row{min-height:124px;padding:18px 18px 16px;border-radius:var(--ds-r-glass);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%)}
+.set-row:first-child{grid-column:1 / -1;min-height:84px;flex-direction:row;align-items:center;gap:16px;padding:18px 48px 18px 18px;
+  box-shadow:var(--slab-shadow),inset 90px 60px 90px -70px rgba(124,147,255,.30)}
+.set-row:first-child::after{content:"";position:absolute;right:22px;top:50%;width:9px;height:9px;margin-top:-5px;
+  border-right:1.8px solid var(--ds-ink-2);border-top:1.8px solid var(--ds-ink-2);transform:rotate(45deg)}
+.set-row-i{color:var(--ds-acc);filter:drop-shadow(0 0 8px rgba(169,188,255,.55))}
+.set-row-i .ico{width:24px;height:24px}
+.set-row-n{font:600 17px/22px var(--e26-font);letter-spacing:-.012em}
+.set-row-v{font:400 13.5px/18px var(--e26-font);color:var(--ds-ink-2)}
+.set-row:first-child .set-row-n{font-size:19px}
 /* =====================================================================
    THE SETTINGS CONTROL LIBRARY — prefix sd-
 
@@ -1319,6 +1336,31 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .flag-opt.is-done .flag-opt-said{color:var(--ok)}
 .flag-pick-n{font-size:var(--fs-3);color:var(--faint);line-height:1.45;margin:7px 2px 0}
 
+
+/* PHASE E2, A SETTINGS PAGE. The current choice is a left-aligned display lockup; each
+   group is grouped glass; tall choices are separate glass options with a radio light. */
+.sd-hero{text-align:left;padding:6px 4px 22px}
+.sd-hero-k{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-acc)}
+.sd-hero-w{display:block;font:700 30px/34px var(--e26-font);letter-spacing:-.035em;margin-top:8px}
+.sd-hero-s{font:400 15px/22px var(--e26-font);color:var(--ds-ink-2);margin-top:10px}
+.sd-sec{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-ink-3);margin:30px 4px 12px}
+.sd-group{border:1px solid rgba(255,255,255,.08);border-top-color:rgba(255,255,255,.18);border-radius:var(--ds-r-glass);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 120px),rgba(0,0,0,.18);box-shadow:0 20px 40px -24px rgba(0,0,0,.8)}
+.sd-item{padding:18px 16px}
+.sd-label{font:600 17px/22px var(--e26-font);letter-spacing:-.012em}
+.sd-seg.is-tall{gap:8px;padding:0;background:none;box-shadow:none;border:0}
+.sd-seg.is-tall button{position:relative;padding:15px 52px 15px 16px;border-radius:var(--ds-r-inner);
+  background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.sd-seg.is-tall button::after{content:"";position:absolute;right:16px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.sd-seg.is-tall button[aria-pressed="true"]{background:radial-gradient(120% 140% at 0% 0%,rgba(124,147,255,.26),rgba(124,147,255,.06));
+  box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 10px 24px -14px var(--ds-acc-glow);color:var(--ds-ink)}
+.sd-seg.is-tall button[aria-pressed="true"]::after{background:radial-gradient(circle at 35% 30%,#fff,var(--ds-acc) 45%,var(--ds-acc-solid));
+  box-shadow:0 0 0 4px rgba(124,147,255,.18),0 0 14px var(--ds-acc-glow)}
+.sd-seg.is-tall button > b{font:600 16px var(--e26-font)}
+.sd-seg.is-tall button span{font-size:14px;line-height:20px;color:var(--ds-ink-2)}
+.sd-tog{padding:16px}
+.sd-says{border-left-color:var(--ds-acc-line)}
 /* =====================================================================
    WHAT APPLYING AND DISMISSING LOOK LIKE
 
@@ -1480,7 +1522,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
   transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
 .rb-teaser:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
-.rb-t-k{font:600 12px/16px var(--e26-font);letter-spacing:.07em;text-transform:uppercase;color:var(--ds-acc)}
+.rb-t-k{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-acc)}
 .rb-t-v{flex-direction:column;align-items:flex-start;gap:2px;font:600 21px/26px var(--e26-font);letter-spacing:-.015em}
 .rb-t-v i{order:2;font:600 44px/48px var(--e26-font);letter-spacing:-.04em;color:var(--ds-ink);
   text-shadow:0 0 28px rgba(169,188,255,.35);overflow:visible}
@@ -1518,6 +1560,17 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   border:1px solid var(--e26-card-line);border-radius:var(--e26-radius-pill);
   font-family:var(--e26-font);font-size:15px;color:var(--e26-ink);padding:12px 17px}
 
+
+/* PHASE E2, RESEARCH. The lab's name is a title, its line a quiet subtitle under it. */
+#app [data-dg-screen="research"] .rs-line{display:flex;flex-direction:column;gap:4px;font:400 15px/21px var(--e26-font);text-transform:none;color:var(--ds-ink-2);margin:4px 2px 18px}
+#app [data-dg-screen="research"] .rs-search input{min-height:56px;border-radius:var(--ds-r-pill);padding:0 22px;font-size:16px;
+  background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.16));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.05)}
+#app [data-dg-screen="research"] .rs-search input:focus{border-color:var(--ds-acc-line);box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 0 0 4px var(--ds-acc-soft)}
+
+/* The separator dot between name and line is a text node; at a stacked title it would be
+   a stray mark, so the line's own text is sized to nothing and each part carries its size. */
+#app [data-dg-screen="research"] .rs-line{font-size:0;line-height:0}
+#app [data-dg-screen="research"] .rs-sub{font:400 15px/21px var(--e26-font);color:var(--ds-ink-2)}
 /* ---- filters ---- */
 .rs-filters{margin:0 0 16px}
 .rs-frow{display:flex;align-items:center;gap:9px;margin-bottom:7px}
@@ -1564,6 +1617,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 [data-dg-screen="research"] .rs-chip:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 [data-dg-screen="research"] .rs-clear{font-family:var(--e26-font)}
 
+
+#app [data-dg-screen="research"] .rs-flab{font:600 11.5px var(--e26-font);letter-spacing:.01em;text-transform:none;color:var(--ds-ink-3)}
 /* ---- sections ---- */
 .rs-sec{font:600 11px var(--mono);letter-spacing:0;text-transform:none;
   color:var(--faint);margin:20px 2px 10px}
@@ -1576,6 +1631,9 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 [data-dg-screen="research"] .rs-why{color:var(--e26-ink-2);margin:0 0 7px;
   font:400 13px/1.45 var(--e26-font)}
 
+
+#app [data-dg-screen="research"] .rs-sec{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-ink-3);margin:30px 4px 12px}
+#app [data-dg-screen="research"] .rs-why{font:600 12.5px/17px var(--e26-font);letter-spacing:.01em;color:var(--ds-acc);margin:0 0 10px}
 /* ---- the card ---- */
 .rs-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
   padding:16px;margin-bottom:12px;cursor:pointer;position:relative;
@@ -1620,6 +1678,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   margin:8px 0 0}
 [data-dg-screen="research"] .rs-foot{margin:0 0 -6px;justify-content:flex-end}
 
+
+#app [data-dg-screen="research"] .rs-t{font:600 23px/28px var(--e26-font);letter-spacing:-.025em;text-wrap:balance}
 /* ---- detail ---- */
 .rs-dt{font-size:var(--fs-6);line-height:1.3;margin:4px 2px 8px;color:var(--text)}
 .rs-dmeta{font:600 10px var(--mono);letter-spacing:0;text-transform:none;
@@ -3079,7 +3139,7 @@ button.side-chip.sc-set::after{
 /* The heat grid: a glass panel with a display count, lit cells and soft legend. */
 .hx-card{padding:20px 18px 18px}
 .hx-head{margin:0 0 14px;align-items:center}
-.hx-k{font:600 12px/16px var(--e26-font);letter-spacing:.07em;text-transform:uppercase;color:var(--ds-ink-3)}
+.hx-k{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-ink-3)}
 .hx-n{font:600 15px var(--e26-font);color:var(--ds-ink);padding:5px 12px;border-radius:var(--ds-r-pill);
   background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
 .hx-legend{margin-top:14px;gap:8px}
@@ -5453,17 +5513,17 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
     linear-gradient(160deg,rgba(214,224,255,.65),rgba(169,188,255,.16) 40%,rgba(255,255,255,.06)) border-box;
   box-shadow:0 26px 50px -24px rgba(60,80,220,.6),inset 0 1px 0 rgba(255,255,255,.14);
   -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
-.rb-reach-k{font:600 12px/16px var(--e26-font);letter-spacing:.07em;text-transform:uppercase;color:var(--ds-acc);margin-bottom:16px}
+.rb-reach-k{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-acc);margin-bottom:16px}
 .rb-reach-k i{box-shadow:0 0 10px var(--ds-acc-glow)}
 .rb-rr{gap:16px;align-items:center;padding:14px 0;border-top-color:rgba(255,255,255,.08)}
 .rb-gap{flex:0 0 76px;padding:10px 0;border-radius:20px;font-family:var(--e26-font);border-color:var(--ds-acc-line);
   background:radial-gradient(100% 100% at 50% 0%,rgba(169,188,255,.28),rgba(124,147,255,.06));box-shadow:0 0 24px -6px var(--ds-acc-glow),inset 0 1px 0 rgba(255,255,255,.2)}
 .rb-gap b{font:600 30px/32px var(--e26-font);letter-spacing:-.03em;color:var(--ds-ink)}
-.rb-gap i{font:600 11px var(--e26-font);letter-spacing:.06em;text-transform:uppercase;color:var(--ds-acc)}
+.rb-gap i{font:600 11px var(--e26-font);letter-spacing:.01em;text-transform:none;color:var(--ds-acc)}
 .rb-rr-n{font:600 18px/23px var(--e26-font);letter-spacing:-.01em}
 .rb-rr-w{font-size:14px;color:var(--ds-ink-2);margin-top:5px}
 .rb-rr-w b{font-family:var(--e26-font);font-weight:600}
-.rb-sec{margin:30px 4px 12px;font:600 12px/16px var(--e26-font);letter-spacing:.07em;text-transform:uppercase;color:var(--ds-ink-3)}
+.rb-sec{margin:30px 4px 12px;font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-ink-3)}
 /* The list is ONE grouped glass panel, rows divided by hairlines inset past the mark, the
    best set as a right-aligned figure. */
 .rb-list{border-radius:var(--ds-r-glass);border:1px solid transparent;
@@ -6708,6 +6768,19 @@ body.cele-open{overscroll-behavior:contain}
   background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
 .ms-sel-h>b{font-size:var(--fs-5);font-weight:600}
 .ms-sel-h>span{font:var(--fs-2) var(--mono);color:var(--faint);margin-top:3px}
+
+/* PHASE E2: the metric choice is a recessed glass track; the chosen one is lit glass. */
+#app [data-dg-screen="body"] .nb-metric{gap:4px;padding:4px;margin:6px 0 16px;border-radius:var(--ds-r-pill);
+  background:rgba(0,0,0,.32);box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.05);overflow-x:auto;scrollbar-width:none}
+#app [data-dg-screen="body"] .nb-metric-b{background:transparent;border:1px solid transparent;font:600 13.5px var(--e26-font);color:var(--ds-ink-2)}
+#app [data-dg-screen="body"] .nb-metric-b.on{color:var(--ds-ink);border-color:var(--ds-acc-line);
+  background:radial-gradient(120% 100% at 50% 130%,rgba(124,147,255,.5),rgba(124,147,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 60%),rgba(124,147,255,.10);
+  box-shadow:0 6px 16px -6px rgba(124,147,255,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+.bm-figs{padding:14px 0 6px;border-radius:var(--ds-r-glass);
+  background:radial-gradient(60% 70% at 50% 45%,rgba(124,147,255,.16),transparent 70%),linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.05));
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.4)}
+.bm-legend{border-top:0;gap:8px;margin-top:16px;padding-top:0}
+.bm-lg{padding:6px 12px;border-radius:var(--ds-r-pill);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font:500 13px var(--e26-font)}
 /* ===================== BODY TAB, the plain-English layer =====================
    Everything here is prefixed .nb- and lives only inside the Body tab. It deliberately
    uses the app's existing tokens rather than a palette of its own, so the tab reads as
@@ -7146,6 +7219,27 @@ body.move-open nav{display:none}
   .dd button{transition:none}
 }
 
+
+/* Under target: the card's own label is the kicker, each muscle a row with a full-width
+   luminous track, its figure a display number. */
+#app [data-dg-screen="program"] .card.pv-under{padding:22px 20px 18px;border-radius:var(--ds-r-panel)}
+#app [data-dg-screen="program"] .pv-lab{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-bad);margin:0 0 6px}
+#app [data-dg-screen="program"] .pv-r{padding:14px 0;gap:8px 12px;border-top:1px solid rgba(255,255,255,.06)}
+#app [data-dg-screen="program"] .pv-n{font:600 19px/24px var(--e26-font);letter-spacing:-.015em}
+#app [data-dg-screen="program"] .pv-v{font:500 14px var(--e26-font)}
+#app [data-dg-screen="program"] .pv-v b{font:600 22px var(--e26-font);letter-spacing:-.02em;color:var(--ds-ink)}
+#app [data-dg-screen="program"] .pv-t{height:10px;margin-top:6px}
+#app [data-dg-screen="program"] .pv-r .pv-sq{width:30px;height:30px;border-radius:10px;justify-content:center;font:600 11px var(--e26-font);
+  background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+#app [data-dg-screen="program"] .pv-r.is-under .pv-sq{color:var(--ds-bad);background:var(--ds-bad-fill);box-shadow:inset 0 0 0 1px var(--ds-bad-line),0 0 14px -4px var(--ds-bad-glow)}
+
+/* PHASE E2: what the plan check says is a stack of tinted glass notes, the kind as a lit kicker. */
+.st-wrap{gap:10px}
+[data-dg-screen] .st-row{flex-direction:column;gap:6px;padding:14px 16px;border-radius:var(--ds-r-inner);border:0;
+  background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font:400 15px/22px var(--e26-font);color:var(--ds-ink)}
+[data-dg-screen] .st-row>b{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none}
+[data-dg-screen] .st-row.st-bad{background:linear-gradient(90deg,rgba(255,138,126,.10),rgba(255,138,126,.02));box-shadow:inset 0 0 0 1px rgba(255,138,126,.22)}
+[data-dg-screen] .st-row.st-warn{background:linear-gradient(90deg,rgba(255,211,107,.09),rgba(255,211,107,.02));box-shadow:inset 0 0 0 1px rgba(255,211,107,.20)}
 /* ===== STEPPING BETWEEN THE FIVE VIEWS OF THE MAP =====
 
    The drawing does not change between views, only what each muscle is saying, so the
@@ -7357,6 +7451,18 @@ body.move-open nav{display:none}
   cursor:pointer;transition:border-color var(--t-fast) ease,transform var(--t-fast) ease}
 .nb-w:hover,.nb-w:focus-visible{border-color:var(--acc);transform:translateX(2px)}
 .nb-w-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--ok)}
+
+
+/* PHASE E2, BODY. The verdict is the screen's headline panel: a glass stage lit by the
+   verdict's own colour (the orb's), the verdict at title size beside a large orb. */
+#app .nb-hero{position:relative;padding:24px 22px 24px;border-radius:var(--ds-r-panel);margin:0 0 18px;overflow:hidden;
+  background:var(--slab);border:1px solid transparent;box-shadow:var(--slab-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
+#app .nb-hero-k{font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-ink-3)}
+#app .nb-hero-row{gap:14px;margin-top:14px}
+#app .nb-hero-t{font:700 34px/38px var(--e26-font);letter-spacing:-.035em}
+#app .nb-hero-l{margin-top:12px;font:400 16px/23px var(--e26-font);color:var(--ds-ink-2)}
+#app .nb-tile{padding:18px 18px 16px;border-radius:var(--ds-r-glass)}
 /* --arms is the app's amber and --bad its red; there is no --warn token, and relying on
    a fallback for one would have quietly diverged from every other warning in the app. */
 .nb-w.sev2 .nb-w-dot{background:var(--arms)}
@@ -7652,6 +7758,21 @@ body.move-open nav{display:none}
 .sys-tile .sys-v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:var(--fs-8);font-weight:600;line-height:1.15;margin-top:3px}
 .sys-tile .sys-s{font-size:var(--fs-3);color:var(--dim);margin-top:2px;line-height:1.35}
 
+
+
+/* The figure stands on a lit stage: a pool of cool light behind the two bodies. */
+#app [data-dg-screen="body"] .nb-map{padding:20px 14px 16px;border-radius:var(--ds-r-panel)}
+
+/* The facts are three glass rows in one grouped panel, the label a lit kicker. */
+#app .nb-know-k{margin:30px 4px 12px;font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-ink-3)}
+#app .nb-facts{border:1px solid transparent;border-radius:var(--ds-r-glass);background:var(--slab);box-shadow:var(--slab-shadow)}
+#app .nb-fact{min-height:62px;padding:14px 20px;grid-template-columns:92px minmax(0,1fr) 12px;font:400 15px var(--e26-font);
+  transition:background var(--ds-dur-fast),transform var(--ds-dur-slow) var(--ds-spring-snap)}
+#app .nb-fact + .nb-fact{border-top-color:rgba(255,255,255,.07)}
+#app .nb-fact b{font:600 13px var(--e26-font);letter-spacing:.01em;text-transform:none;color:var(--ds-acc)}
+#app .nb-fact:active{background:rgba(255,255,255,.05)}
+#app .nb-all > summary{min-height:54px;border-radius:var(--ds-r-pill);border-color:rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.26);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02));box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
 /* ================= WHAT TO FIX =================
    The old card led with a diagnosis ("Lats are under-stimulated") in small text, buried
    the action three lines down, and ended there. It now leads with the ACTION in the
@@ -7837,7 +7958,7 @@ body.move-open nav{display:none}
 .sc-tile b{font:600 28px/32px var(--e26-font);letter-spacing:-.03em}
 .sc-tile:first-child b{font:600 112px/104px var(--e26-font);letter-spacing:-.06em}
 .sc-tile span{font:500 13px var(--e26-font);color:var(--ds-ink-2);margin-top:6px}
-.sc-tile:first-child span{font:600 13px var(--e26-font);letter-spacing:.06em;text-transform:uppercase;color:var(--ds-ink-3);margin-top:10px}
+.sc-tile:first-child span{font:600 13px var(--e26-font);letter-spacing:.01em;text-transform:none;color:var(--ds-ink-3);margin-top:10px}
 .sc-more{border-top:0;padding:4px 18px;border-radius:var(--ds-r-glass);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
 
 .sc-more summary{min-height:48px}
@@ -8983,7 +9104,7 @@ select, textarea{ font-size:max(16px, 1em) }
 .dg-e2 .card{padding:22px 20px;margin:0 0 14px}
 /* Section labels: one voice for every "your muscles", "week of", "training" on every
    screen. Sentence case, semibold, tracked open, ink-3 with a small lit lead dash. */
-.e2-k{font:var(--e2-label);letter-spacing:.06em;text-transform:uppercase;color:var(--ds-ink-3)}
+.e2-k{font:var(--e2-label);letter-spacing:.01em;text-transform:none;color:var(--ds-ink-3)}
 /* THE BUTTONS ARE LIQUID. One cream primary per screen keeps its pill and gains depth
    (specular top, warm under-glow); every secondary is a glass pill with a lit top edge. */
 .dg-e2 .btn{border-radius:var(--ds-r-pill);min-height:var(--ds-btn-h);
@@ -9050,6 +9171,24 @@ select, textarea{ font-size:max(16px, 1em) }
 [data-dg-screen="workout"] [data-glass-lift] .ex-head b{font:600 26px/30px var(--e26-font);letter-spacing:-.025em}
 
 .rest-next{font:500 12.5px var(--e26-font);color:var(--ds-ink-2)}
+
+
+#app .nb-pulse{width:22px;height:22px;box-shadow:0 0 0 6px rgba(255,255,255,.05),0 0 26px 4px currentColor,inset 0 -3px 5px rgba(0,0,0,.25)}
+#app .nb-tiles{gap:12px}
+
+#app [data-dg-screen="research"] .rs-name{font:700 30px/34px var(--e26-font);letter-spacing:-.035em;color:var(--ds-ink);text-transform:none}
+#app [data-dg-screen="research"] .rs-chip{min-height:42px;padding:0 16px;border-radius:var(--ds-r-pill);font:600 14px var(--e26-font);color:var(--ds-ink-2);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.10);border-top-color:rgba(255,255,255,.2)}
+#app [data-dg-screen="research"] .rs-chip.on{color:var(--ds-ink);border-color:var(--ds-acc-line);
+  background:radial-gradient(120% 100% at 50% 130%,rgba(124,147,255,.5),rgba(124,147,255,0) 70%),rgba(124,147,255,.12);box-shadow:0 6px 16px -6px rgba(124,147,255,.6)}
+/* A paper is an editorial glass card: why it is here as an accent kicker, the title at
+   headline-plus, the save key a round glass button. */
+#app [data-dg-screen="research"] .rs-card{padding:22px 20px 18px;border-radius:var(--ds-r-panel);margin:0 0 14px}
+#app [data-dg-screen="research"] .rs-card.is-new{background:radial-gradient(120% 80% at 0% 0%,rgba(124,147,255,.22),transparent 60%) padding-box,var(--slab)}
+
+.rs-save{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.16)}
+.rs-save.on{color:var(--ds-acc);background:rgba(124,147,255,.16);box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 0 16px -4px var(--ds-acc-glow)}
 /* ---- DARK GLASS: PROGRAM ----------------------------------------------------------- */
 /* Everything here is this screen's own. The one thing it reaches outside for is the
    plan-check card, whose bars are restyled where they are defined, not from here. */
@@ -9111,6 +9250,26 @@ select, textarea{ font-size:max(16px, 1em) }
 .pg-dim .pg-n{color:var(--e26-ink-2)}
 .pg-dim .pg-pill{opacity:.55}
 
+
+/* PHASE E2, PLAN. The doors: Full plan is the screen's one cream pill across the full
+   width; Build, Import and What changed are three glass keys under it. */
+#app [data-dg-screen="program"] .pg-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+#app [data-dg-screen="program"] .pg-acts .btn{min-height:54px;font-size:16px}
+#app [data-dg-screen="program"] .pg-acts ~ .pg-acts .btn.ghost{border-radius:22px;min-height:64px;flex-direction:column}
+#app [data-dg-screen="program"] .pg-say{font:600 23px/29px var(--e26-font);letter-spacing:-.02em;color:var(--ds-ink);margin:6px 2px 10px;text-wrap:balance}
+#app [data-dg-screen="program"] .pg-doc{font-size:15px;line-height:22px;margin:0 2px 22px}
+
+/* PHASE E2: the rotation is a grouped glass list; today's day is lit glass with its
+   colour pill glowing; the section label is a kicker. */
+.pg-lab{margin:30px 4px 12px;font:600 13.5px/18px var(--e26-font);letter-spacing:.005em;text-transform:none;color:var(--ds-ink-3)}
+.pg-rot{padding:6px;border-radius:var(--ds-r-panel)}
+.pg-day{min-height:64px;border-radius:20px;border-top-color:transparent}
+.pg-day.is-today{background:radial-gradient(120% 140% at 0% 50%,rgba(124,147,255,.24),rgba(124,147,255,.03) 70%);box-shadow:inset 0 0 0 1px var(--ds-acc-line),inset 0 1px 0 rgba(255,255,255,.12)}
+.pg-day.is-today .pg-pill{box-shadow:0 0 14px var(--pg-c, var(--ds-acc))}
+.pg-n{font:600 19px var(--e26-font);letter-spacing:-.015em}
+.pg-fold{border-radius:var(--ds-r-glass)}
+.pg-fold>summary{padding:18px 20px}
+.pg-facts{padding:22px 20px}
 /* ---- DARK GLASS: WORKOUT ----------------------------------------------------------- */
 /* PHASE E2: the workout takes the same repeating ambient light as every other redesigned
    screen (.dg-e2), so its glass reads the same from the first lift to the last. */

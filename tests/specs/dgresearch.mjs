@@ -176,7 +176,9 @@ ck("CONTROL: the opened paper has its real heading and takeaway", !!r.title && !
    every container the flat cell - --slab-r is 12px, one surface, a 1px hairline, no
    shadow and no gradient - after the glowing slab was rejected for looking generated.
    The corner is the only number that moved. */
-ck("the heading keeps its size and the takeaway is a slab", r.size === "30px" && r.radius === "12px" && r.rule === "1px", r.size + " / " + r.radius + " / " + r.rule);
+/* PHASE E2 (OWNER-DECISIONS #17): the owner now wants the glass card on the web, so the
+   slab's corner is the phone's 24px glass radius again. Same three measurements. */
+ck("the heading keeps its size and the takeaway is a glass slab (decision #17)", r.size === "30px" && r.radius === "24px" && r.rule === "1px", r.size + " / " + r.radius + " / " + r.rule);
 ck("the back, save and original-paper controls are present", r.save && r.source && r.back === "Back to Research");
 
 console.log("\n6. NOTHING RUNS OFF THE SIDE, AND NOTHING THREW");
