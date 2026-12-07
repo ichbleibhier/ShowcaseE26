@@ -51,7 +51,11 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   "dgtoday", "dgworkout", "dgprogram", "dgresearch", "dgbody", "dgsettings", "dgrest", "dgfirst", "spin",
   /* Phase W3, the editorial layer: its scope guard is what keeps a second stylesheet off
      the locked Today screen. */
-  "web3"
+  "web3",
+  /* Lane PI, the plan reader on the phone (owner decision 8): the web and the engine turn
+     the same model answer into the same programme, and the proxy lets the phone (no
+     Origin) through while still refusing other sites. */
+  "importparity", "planreaderworker"
 ];
 
 const onDisk = existsSync(DIR)
