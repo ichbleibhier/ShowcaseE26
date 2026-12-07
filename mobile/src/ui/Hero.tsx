@@ -22,7 +22,7 @@ function Clip({ k, label, height }: { k: HeroKey; label: string; height: number 
   const player = useVideoPlayer(HERO[k].video, (p) => { p.loop = true; p.muted = true; if (!reduce) p.play(); });
   useEffect(() => { reduce ? player.pause() : player.play(); }, [reduce, player]);
   return (
-    <View style={{ height }} accessible accessibilityRole="header" accessibilityLabel={label}>
+    <View style={{ height, overflow: "hidden" }} accessible accessibilityRole="header" accessibilityLabel={label}>
       {/* the art is decorative: only the parent header is reachable, so VoiceOver says the word once */}
       <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {reduce

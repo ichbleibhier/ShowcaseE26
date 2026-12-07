@@ -182,7 +182,7 @@ export default function CycleReview() {
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: SP.lg, paddingTop: SP.sm }}>
         <Text style={T.label} accessibilityRole="header">Element 26 · Wrapped</Text>
         <Pressable testID="review-x" onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close"
-          style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Text style={[T.h2, { color: C.dim }]}>✕</Text></Pressable>
+          style={{ width: 44, height: 44, borderRadius: R.pill, backgroundColor: C.card2, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center" }}><Text style={[T.body, { color: C.text }]} accessible={false}>✕</Text></Pressable>
       </View>
       {heldLine}
       <View style={{ flex: 1, justifyContent: "center" }}>
