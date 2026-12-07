@@ -8973,8 +8973,6 @@ select, textarea{ font-size:max(16px, 1em) }
 #app > .ed3, #app > .ed3[data-dg-screen]{background:transparent;color:var(--ed-ink);font-family:var(--ed-body)}
 html:has(#app .ed3), body:has(#app .ed3){background:#0a0a0a}
 #app > .ed3 .dg-scrim{display:none}
-/* every label in sentence case: no tiny tracked capitals anywhere in the scope */
-#app .ed3 *:not(.dg-num){text-transform:none}
 
 /* ---- W3: the head. Name of the place, quiet count, then the display word. ---- */
 #app .ed3 .dg-top h1{font:600 15px/1.2 var(--ed-body);letter-spacing:0;color:var(--ed-ink)}
@@ -9386,6 +9384,44 @@ body:has(#app .ed3) .nav-pair{display:contents}
 #app .ed3[data-dg-screen="body"] :is(.nb-says,.nb-w){background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
 #app .ed3 .nb-q{border:0;border-top:1px dashed var(--ed-line2);border-radius:0;padding:14px 0}
 #app .ed3[data-dg-screen="body"] [style*="border-left"]{border-left-color:var(--ed-line2)!important}
+/* =====================================================================
+   W3: RESEARCH and a paper. Papers are entries on hairlines, the filters are words.
+   ===================================================================== */
+#app .ed3[data-dg-screen="research"] .rs-line{font:400 15px/1.4 var(--ed-body);color:var(--ed-mute);margin:4px 0 10px}
+#app .ed3[data-dg-screen="research"] .rs-search input{background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;padding:12px 0;font:400 17px var(--ed-body)}
+#app .ed3[data-dg-screen="research"] .rs-flab{font:400 15px var(--ed-body);color:var(--ed-mute);min-width:52px}
+#app .ed3[data-dg-screen="research"] .rs-chips{gap:16px}
+#app .ed3[data-dg-screen="research"] .rs-chip{background:none;border:0;border-radius:0;padding:0;min-height:40px;font:500 16px var(--ed-body);
+  color:var(--ed-mute);box-shadow:none;position:relative}
+#app .ed3[data-dg-screen="research"] .rs-chip.on{background:none;color:var(--ed-ink);box-shadow:none}
+#app .ed3[data-dg-screen="research"] .rs-chip.on::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--ed-ink)}
+#app .ed3[data-dg-screen="research"] .rs-more > summary{background:none;border:0;padding:0;font:500 15px var(--ed-body);color:var(--ed-ink2);box-shadow:none}
+#app .ed3[data-dg-screen="research"] .rs-sec{font:600 16px var(--ed-body);color:var(--ed-ink);margin:30px 0 4px}
+#app .ed3[data-dg-screen="research"] .rs-why{font:400 14px/1.45 var(--ed-body);color:var(--ed-mute);margin:0 0 8px}
+#app .ed3[data-dg-screen="research"] .rs-card{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;
+  padding:20px 52px 20px 0;margin:0;position:relative}
+#app .ed3[data-dg-screen="research"] .rs-card.is-new{box-shadow:none}
+#app .ed3[data-dg-screen="research"] .rs-t{font:600 21px/1.25 var(--ed-body);letter-spacing:-.02em;color:var(--ed-ink);margin:0 0 8px;text-wrap:balance}
+#app .ed3 .rs-kick{font:400 14px/1.4 var(--ed-body);color:var(--ed-mute);letter-spacing:0}
+#app .ed3 .rs-kk{text-transform:lowercase}
+#app .ed3 .rs-new{background:var(--ed-ok)}
+#app .ed3[data-dg-screen="research"] .rs-foot{position:absolute;right:0;top:18px;margin:0}
+#app .ed3 .rs-save{color:var(--ed-mute)}
+#app .ed3 .rs-save.on{color:var(--ed-ink)}
+#app .ed3 .rs-pending{font:400 14px var(--ed-body);color:var(--ed-mute);font-style:normal}
+/* a paper: the title is the head, the takeaway one ruled block, sections on hairlines */
+#app .ed3[data-dg-screen="research-paper"]{background:transparent}
+#app .ed3[data-dg-screen="research-paper"] .rs-paper-back{font:400 15px var(--ed-body);color:var(--ed-ink2)}
+#app .ed3[data-dg-screen="research-paper"] .rs-save{border:1px solid var(--ed-line2);background:none}
+#app .ed3[data-dg-screen="research-paper"] .rs-dt{font:700 30px/1.1 var(--ed-disp);letter-spacing:-.035em;color:var(--ed-ink);text-wrap:balance}
+#app .ed3[data-dg-screen="research-paper"] :is(.rs-dmeta,.rs-dby){font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3[data-dg-screen="research-paper"] .rs-quick{border-top:1px solid var(--ed-ink);border-bottom:1px solid var(--ed-line);padding:18px 0 20px;margin:26px 0 8px}
+#app .ed3[data-dg-screen="research-paper"] .rs-quick p{font:400 19px/1.5 var(--ed-body);color:var(--ed-ink)}
+#app .ed3[data-dg-screen="research-paper"] .rs-dsec{border-top:1px solid var(--ed-line);padding:18px 0 4px;background:none}
+#app .ed3[data-dg-screen="research-paper"] .rs-dk{font:600 16px var(--ed-body);color:var(--ed-ink);letter-spacing:0;margin-bottom:8px}
+#app .ed3[data-dg-screen="research-paper"] .rs-dsec p, #app .ed3[data-dg-screen="research-paper"] .rs-lim li{font:400 16px/1.6 var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 :is(.rs-dk,.rs-sec,.rs-flab,.rs-line){text-transform:none}
+#app .ed3 :is(.rs-dk,.rs-sec,.rs-flab,.rs-line)::first-letter{text-transform:uppercase}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -50137,7 +50173,7 @@ function researchNoteHTML(title, body, retry){
 function researchDetailHTML(id){
   const p = researchById(id);
   const back = `<button type="button" class="rs-paper-back" id="rsBack" aria-label="Back to Research">‹ research</button>`;
-  const shell = `<article class="dg dg-screen dg-nohero" data-dg-screen="research-paper">`;
+  const shell = `<article class="dg dg-screen ed3 dg-nohero" data-dg-screen="research-paper">`;
   if(!p) return shell + `<div class="rs-paper-head">${back}</div>` +
     researchNoteHTML("That paper isn't on this device",
       "Open it again from the feed when you have a connection.", false) + "</article>";
