@@ -242,17 +242,29 @@ export function releaseHeldReview(state: State): State | null {
    LANE A: WORKOUT DEPTH. Left/right pairs, supersets, the rest clock and swaps, on the
    web's own session shape so a session from the phone reads exactly like one from the web.
 
-   The rules come from the engine (index.html's own code): entryPerSide, pairSidesOf,
-   supersetInfo, supersetPair, supersetRounds, setPrescription, applySwap. A few small
-   helpers the web keeps beside its screen code are not in the engine yet, so they are
-   copied here line for line, each named after its web original: pairSidesWanted,
-   pairFacts, sessionOrder, endsRound, setsRemainAfter, doneAfter. handoff/lanes/A.md asks
-   the lead to root them.
+   The rules come from the engine (index.html's own code): entryPerSide, pairSidesWanted,
+   pairFacts, pairDone, sessionOrder, endsRound, setsRemainAfter, doneAfter, supersetInfo,
+   supersetPair, supersetRounds, supersetMap, rpeTracked, setPrescription, applySwap. Lane A
+   had copied the screen helpers among them by hand; since lane E0c they are generated from
+   index.html too (tests/specs/engine3parity.mjs), and the functions below only turn the
+   phone's entry (frozen plan fields + sets) into the web's row and back.
    ====================================================================================== */
 
 /* the engine for the rules that read nothing but their arguments */
 let PURE: Engine | null = null;
 const pure = () => (PURE = PURE || createEngine({}));
+/* the same, for the rules that also read a preference (rpeTracked: prefs.rpe), one per answer */
+const PREFS: Record<string, Engine> = {};
+function prefsEngine(prefs: Record<string, unknown> | null | undefined): Engine {
+  const key = JSON.stringify(prefs || {});
+  let e = PREFS[key];
+  if (!e) {
+    e = createEngine({});
+    e.setState({ prefs: clone(prefs || {}) } as State);
+    PREFS[key] = e;
+  }
+  return e;
+}
 const blankSide = (weight: unknown): SideSet => ({ weight: weight != null && weight !== "" ? String(weight) : "", reps: "", rpe: "" });
 
 /* A one-limb movement's row: every set the web made (the weaker side's extra set too), each
@@ -295,44 +307,22 @@ export const isPair = (e: ActiveEntry): boolean => !!pure().entryPerSide(webShap
 function webShape(e: ActiveEntry): Record<string, unknown> {
   return { ...(e.frozen || {}), name: e.name, sets: e.sets };
 }
-/* index.html pairSidesWanted: the sides this set asks for, in the order they are done
+/* The engine's pairSidesWanted: the sides this set asks for, in the order they are done
    (only an explicit oneSide narrows it). */
 export function pairWanted(e: ActiveEntry, si: number): Side[] {
-  if (!isPair(e)) return [];
-  const st = e.sets[si];
-  if (st && st.oneSide) return [st.oneSide];
-  const first: Side = (e.frozen && e.frozen.startSide) === "R" ? "R" : "L";
-  return [first, first === "L" ? "R" : "L"];
+  return pure().pairSidesWanted(webShape(e), si) as Side[];
 }
-/* index.html pairFacts: what each side holds, what is missing before the pair can be
+/* The engine's pairFacts: what each side holds, what is missing before the pair can be
    ticked (reps on both sides; an effort on both where RPE is tracked), and the one load
-   when the sides agree. */
+   when the sides agree. rpeOn stands for the web's rpeTracked() (prefs.rpe). The web's
+   reads create empty sides on the row it is given, so it gets a copy. */
 export interface PairFacts { per: { sd: Side; reps: string; rpe: string; weight: string; done: boolean }[]; ready: boolean; missing: string[];
   sharedLoad: string | null; anyDone: boolean; allDone: boolean }
 export function pairFacts(e: ActiveEntry, si: number, rpeOn: boolean): PairFacts {
-  const sides = pairWanted(e, si);
-  const out: PairFacts = { per: [], ready: true, missing: [], sharedLoad: null, anyDone: false, allDone: true };
-  if (!sides.length) return out;
-  const loads: string[] = [];
-  const st = e.sets[si] || ({} as ActiveSet);
-  for (const sd of sides) {
-    const v = (st.sides && st.sides[sd]) || ({} as SideSet);
-    const reps = v.reps == null ? "" : String(v.reps).trim();
-    const rpe = v.rpe == null ? "" : String(v.rpe).trim();
-    const w = v.weight == null ? "" : String(v.weight).trim();
-    loads.push(w);
-    if (v.done) out.anyDone = true; else out.allDone = false;
-    if (!reps) out.missing.push(sd + " reps");
-    else if (rpeOn && !rpe) out.missing.push(sd + " effort");
-    out.per.push({ sd, reps, rpe, weight: w, done: !!v.done });
-  }
-  out.ready = out.missing.length === 0;
-  const given = loads.filter((x) => x !== "");
-  out.sharedLoad = given.length && given.every((x) => x === given[0]) ? given[0] : null;
-  return out;
+  return prefsEngine({ rpe: rpeOn }).pairFacts(clone(webShape(e)), si) as PairFacts;
 }
-/* the web's rpeTracked(): effort is asked for unless the person turned it off */
-export const rpeTracked = (state: State | null) => !(state && state.prefs && (state.prefs as any).rpe === false);
+/* the engine's rpeTracked(): effort is asked for unless the person turned it off */
+export const rpeTracked = (state: State | null) => prefsEngine({ rpe: !(state && state.prefs && (state.prefs as any).rpe === false) }).rpeTracked();
 /* Is this set finished? A pair: every side it asks for is ticked. */
 export function setIsDone(e: ActiveEntry, si: number): boolean {
   const st = e.sets[si];
@@ -341,71 +331,37 @@ export function setIsDone(e: ActiveEntry, si: number): boolean {
   const want = pairWanted(e, si);
   return want.length > 0 && want.every((sd) => !!(st.sides && st.sides[sd] && st.sides[sd]!.done));
 }
-/* index.html pairDone: a pair is over once every side it holds is ticked */
-function pairDone(e: ActiveEntry, si: number): boolean {
-  const st = e.sets[si];
-  if (!st || !isPair(e) || !st.sides) return true;
-  const have = (["L", "R"] as Side[]).filter((sd) => st.sides![sd]);
-  if (!have.length) return true;
-  return have.every((sd) => !!st.sides![sd]!.done);
-}
 
 /* ---------- supersets and the running order ---------- */
 const webList = (a: ActiveWorkout) => a.entries.map(webShape) as any[];
-/* index.html sessionOrder: the sets in the order they are done, a superset round by round */
+/* The engine's sessionOrder: the sets in the order they are done, a superset round by round */
 export function sessionOrder(a: ActiveWorkout): { ei: number; si: number }[] {
-  const out: { ei: number; si: number }[] = [];
-  const L = a.entries;
-  for (let i = 0; i < L.length; i++) {
-    const en = L[i];
-    if (!en || !en.sets.length) continue;
-    const partner = en.frozen && en.frozen.superset && L[i + 1] && L[i + 1].sets.length ? L[i + 1] : null;
-    if (partner) {
-      const rounds = Math.max(en.sets.length, partner.sets.length);
-      for (let r = 0; r < rounds; r++) {
-        if (en.sets[r]) out.push({ ei: i, si: r });
-        if (partner.sets[r]) out.push({ ei: i + 1, si: r });
-      }
-      i++;
-    } else en.sets.forEach((_, si) => out.push({ ei: i, si }));
-  }
-  return out;
+  return pure().sessionOrder(webList(a));
 }
-/* index.html endsRound: does ticking this set start the rest? Not the first side of a pair,
-   not the first movement of a superset while its partner has a set this round. */
+/* The engine's endsRound: does ticking this set start the rest? Not the first side of a
+   pair, not the first movement of a superset while its partner has a set this round. */
 export function endsRound(a: ActiveWorkout, ei: number, si: number): boolean {
-  const en = a.entries[ei];
-  if (en && isPair(en) && !pairDone(en, si)) return false;
-  const info = pure().supersetInfo(webList(a), ei);
-  if (!info) return true;
-  if (info.role === "second") return true;
-  const partner = a.entries[ei + 1];
-  return !(partner && partner.sets && partner.sets[si]);
+  return !!pure().endsRound(webList(a), ei, si);
 }
-function orderAt(a: ActiveWorkout, ei: number, si: number) {
-  const order = sessionOrder(a);
-  return { order, at: order.findIndex((x) => x.ei === ei && x.si === si) };
-}
-/* index.html setsRemainAfter / doneAfter (the web's doneAfter reads the top-level tick) */
+/* The engine's setsRemainAfter / doneAfter (the web's doneAfter reads the top-level tick) */
 export function setsRemainAfter(a: ActiveWorkout, ei: number, si: number): boolean {
-  const { order, at } = orderAt(a, ei, si);
-  return at >= 0 && at < order.length - 1;
+  return !!pure().setsRemainAfter(webList(a), ei, si);
 }
 export function doneAfter(a: ActiveWorkout, ei: number, si: number): boolean {
-  const { order, at } = orderAt(a, ei, si);
-  if (at < 0) return false;
-  return order.slice(at + 1).some((o) => !!(a.entries[o.ei] && a.entries[o.ei].sets[o.si] && a.entries[o.ei].sets[o.si].done));
+  return !!pure().doneAfter(webList(a), ei, si);
 }
 /* A superset as the card draws it: {a, b} for the first row of a pair (the engine's
-   supersetPair), its rounds, and the web's letters (index.html supersetMap: A1/A2, B1/B2). */
+   supersetPair), its rounds, and the web's letters (the engine's supersetMap: A1/A2, B1/B2). */
 export interface SupersetGroup { a: number; b: number; rounds: number; letter: string }
 export function supersetGroups(a: ActiveWorkout): SupersetGroup[] {
   const list = webList(a);
+  const letters = pure().supersetMap(list);
   const out: SupersetGroup[] = [];
   for (let i = 0; i < list.length; i++) {
     const p = list[i] && list[i].superset && list[i + 1] ? pure().supersetPair(list, i) : null;
     if (!p || p.a !== i) continue;
-    out.push({ a: p.a, b: p.b, rounds: pure().supersetRounds({ entries: list }, i), letter: String.fromCharCode(65 + (out.length % 26)) });
+    const m = letters[i];
+    out.push({ a: p.a, b: p.b, rounds: pure().supersetRounds({ entries: list }, i), letter: m ? m.letter : String.fromCharCode(65 + (out.length % 26)) });
     i++;
   }
   return out;
@@ -585,10 +541,23 @@ export function swapMovement(state: State, a: ActiveWorkout, ei: number, name: s
     return { active: a, ok: false, said: "That switch did not work. Nothing was changed" };
   }
 }
-/* The names a switch can pick from on the phone today: the way back to what the plan asked
-   for (index.html openSwapModal puts it first), then the movements already in your plan and
-   log. The web's library shortlist (swapOptionsFor) is not in the engine yet. */
-export function swapChoices(state: State, e: ActiveEntry): { back: string | null; mine: string[] } {
+/* The names a switch can pick from: the way back to what the plan asked for (index.html
+   openSwapModal puts it first), the movements already in your plan and log (mine), and the
+   library's shortlist for the movement the plan asked for (library: the engine's
+   swapOptionsFor, free weights first; [] for a free-weight movement or one it does not
+   know), each with the library's gear and coaching line, without the one you are on. */
+export interface SwapOption { name: string; gear: string; cue: string }
+let LIB: { key: string; e: Engine } | null = null;
+function libraryEngine(state: State): Engine {
+  const key = JSON.stringify((state && (state as any).exAliases) || {});
+  if (!LIB || LIB.key !== key) {
+    const e = createEngine({});
+    e.setState({ exAliases: JSON.parse(key) } as State);
+    LIB = { key, e };
+  }
+  return LIB.e;
+}
+export function swapChoices(state: State, e: ActiveEntry): { back: string | null; mine: string[]; library: SwapOption[] } {
   const from = (e.frozen && (e.frozen.swapFrom as string)) || null;
   const seen = new Set<string>();
   const mine: string[] = [];
@@ -601,5 +570,12 @@ export function swapChoices(state: State, e: ActiveEntry): { back: string | null
   const prog = (state && (state.program as Record<string, PlanExercise[]>)) || {};
   for (const day of Object.keys(prog)) (prog[day] || []).forEach((x) => add(x && x.name));
   for (const s of ((state && state.sessions) || []) as any[]) for (const en of s.entries || []) add(en && en.name);
-  return { back: from && canon(from) !== canon(e.name) ? from : null, mine: mine.sort((x, y) => x.localeCompare(y)) };
+  let library: SwapOption[] = [];
+  try {
+    const lib = libraryEngine(state);
+    const here = lib.swapSquash(e.name);
+    library = lib.swapOptionsFor(from || e.name).filter((x) => lib.swapSquash(x.name) !== here)
+      .map((x) => ({ name: String(x.name), gear: String(x.gear || ""), cue: String(x.cue || "") }));
+  } catch (err) { console.warn("Element 26: the library shortlist failed", err); }
+  return { back: from && canon(from) !== canon(e.name) ? from : null, mine: mine.sort((x, y) => x.localeCompare(y)), library };
 }
