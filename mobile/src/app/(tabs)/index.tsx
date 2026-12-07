@@ -11,7 +11,8 @@ import { planFor } from "../../lib/workout";
 import { Hero } from "../../ui/Hero";
 import { GLASS_DAY } from "../../ui/heroes";
 import { CycleStrip } from "../../ui/today/CycleStrip";
-import { Button, Card, Label, Row } from "../../ui/kit";
+import { Button, Chip, Empty, GlassCard, Row } from "../../ui/kit";
+import { Rise } from "../../ui/rb1/motion";
 import { C, T } from "../../ui/theme";
 import { RestDay, TakeRest } from "../../ui/today/RestDay";
 import { EnergyCard, MorningSheet, SleepRunningSheet, SleepSheet, type Commit } from "../../ui/today/CheckIns";
@@ -20,7 +21,8 @@ import { BriefColumns, PillStrip, briefOf, dayOf } from "../../ui/today/Brief";
 import { GearIcon } from "../../ui/NavIcons";
 import { announce, joinLabel, repsSpoken, useAnnounceOnReturn } from "../../ui/a11y";
 
-import { FS, R, SP } from "../../ui/tokens";
+import { FS, GAP, GUTTER, R, SP } from "../../ui/tokens";
+import { TYPE } from "../../ui/theme";
 import { useTabInset } from "../../ui/inset";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -93,36 +95,38 @@ export default function Today() {
       </View>
       {hasPlan && !resting ? <View style={{ position: "absolute", left: 0, right: 0, top: insets.top + 64 }}><PillStrip state={state} now={now} /></View> : null}
       {night || running ? (
-        <Pressable testID="today-moon" accessibilityRole="button" onPress={() => setSheet(running ? "running" : "sleep")}
-          accessibilityLabel={running ? "Sleep clock running, tap to check" : "Going to sleep"}
-          style={{ alignSelf: "flex-end", minWidth: 44, minHeight: 44, marginRight: SP.lg, alignItems: "center", justifyContent: "center" }}>
-          <Text style={[T.body, { color: running ? C.text : C.dim }]}>{running ? "Asleep ●" : "Sleep ○"}</Text>
-        </Pressable>
+        <View style={{ alignSelf: "flex-end", marginRight: GUTTER, marginTop: SP.sm }}>
+          <Chip big testID="today-moon" tone={running ? "accent" : "plain"} label={running ? "Sleep clock running, tap to check" : "Going to sleep"}
+            onPress={() => setSheet(running ? "running" : "sleep")}>{running ? "Asleep ●" : "Sleep ○"}</Chip>
+        </View>
       ) : null}
       {resting && view ? (
         <RestDay state={state} view={view} commit={commit} now={now} dismissed={keepRest} onKeep={() => setKeepRest(true)}
           onTrain={() => { /* the tombstone is written; the card swaps to the day */ }} />
       ) : !hasPlan ? (
-        <Card>
-          <Text style={T.h2}>No plan on this phone yet</Text>
-          <Text style={[T.body, { color: C.dim, marginTop: SP.sm }]}>
-            Sign in with your Element 26 account in Settings to bring your plan and history across, or build one in the web app.
-          </Text>
-        </Card>
+        <View style={{ marginTop: GAP.group }}>
+          <Empty title="No plan on this phone yet"
+            body="Sign in with your Element 26 account in Settings to bring your plan and history across, or build one in the web app." />
+        </View>
       ) : (<>
         <BriefColumns left={brief.left} right={brief.right} />
-        <View style={{ paddingHorizontal: SP.lg, marginTop: SP.md, marginBottom: SP.lg }}>
+        <Rise index={1} style={{ paddingHorizontal: GUTTER, marginTop: SP.md, marginBottom: SP.lg }}>
           <Button testID="start" haptic="press" hero title={active ? "Carry on" : done ? "Train again" : "Start workout"} onPress={go} />
-        </View>
-        <Card>
-          <Label>{status}</Label>
-          <Text style={T.h2} testID="today-day">{name}</Text>
-          <Text style={[T.small, { marginBottom: SP.sm }]}>{plan.length} exercises</Text>
-          {plan.slice(0, 8).map((e, i) => (
-            <Row key={i} left={e.name} right={[e.sets && e.sets + " sets", e.reps].filter(Boolean).join(" · ")}
-              label={joinLabel([e.name, e.sets && `${e.sets} sets`, repsSpoken(e.reps)])} />
-          ))}
-        </Card>
+        </Rise>
+        <Rise index={2}>
+          <GlassCard blur={false} pad={SP.xl}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: SP.sm }}>
+              <Chip tone={done ? "good" : active ? "accent" : "plain"}>{status}</Chip>
+              <Text style={TYPE.caption}>{plan.length} exercises</Text>
+            </View>
+            <Text style={[TYPE.title, { marginBottom: SP.sm }]} testID="today-day">{name}</Text>
+            {plan.slice(0, 8).map((e, i) => (
+              <Row key={i} last={i === Math.min(plan.length, 8) - 1} left={e.name} right={[e.sets && e.sets + " sets", e.reps].filter(Boolean).join(" · ")}
+                label={joinLabel([e.name, e.sets && `${e.sets} sets`, repsSpoken(e.reps)])} />
+            ))}
+            {plan.length > 8 ? <Text style={[TYPE.caption, { marginTop: SP.sm }]}>and {plan.length - 8} more</Text> : null}
+          </GlassCard>
+        </Rise>
       </>)}
       {askEnergy ? <EnergyCard commit={commit} now={now} /> : null}
       {hasPlan && view && !resting ? <TakeRest view={view} commit={commit} now={now} blocked={!!active || !!done} /> : null}
