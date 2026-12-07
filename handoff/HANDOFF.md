@@ -31,6 +31,10 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
   press, warn, success, restUp, record, finish), every kit Button, tabs, selection controls, set
   ticks, rest end, records, finish; all off with Settings > Buzz (prefs.haptics). Test hapticsfeel.
   Device checks H-1, H-2, N-1. jest 347/347 on 06e4f98.
+* RUNNING (00:46 UTC, from staging d4cfe0a): CP phone copy pass `session_014aeDUuF7PfEwVKRgiDQ7Ma`
+  (Sonnet, `claude/native-copy`, review R22) and CW research summaries voice
+  `session_014aeDUvj4SByMsRDdkiiajb` (Sonnet, `claude/research-copy`; Worker deploy + re-summarise
+  backfill wait for the owner's yes). Web copy already done (R15-R17, guarded).
 * Lead TODO from lane notes: H -> follow prefs.restClock in the rest bar; E0c -> optional library rows in SwapSheet; G -> optional defaultProgram
   root. Then L13b previews, L8 design pass.
 
