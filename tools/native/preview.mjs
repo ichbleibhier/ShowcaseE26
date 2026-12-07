@@ -190,6 +190,11 @@ const click = (id, ms = 900)=> async p=>{ await p.getByTestId(id).first().click(
 const seq = (...fns)=> async p=>{ for(const f of fns) await f(p); };
 const FX_PAIR = (()=>{ const f = clone(FX); f.program.pushA[5].perSide = true; return f; })();   // Push A's last movement as a left/right pair (the app's own test does the same)
 const FX_REST = (()=>{ const f = clone(FX); f.prefs.restMode = 'floating'; return f; })();
+for(const [t, ms] of [['t1', 1000], ['t2', 1700], ['t3', 2400]]) await shot('cele-' + t, {...MOTION, before: async p=>{ await logSet(p); await p.getByTestId('finish').scrollIntoViewIfNeeded(); await p.getByTestId('finish').click(); await p.waitForTimeout(ms); }});
+for(const [t, ms] of [['t1', 900], ['t2', 1500]]) await shot('celecycle-' + t, {...MOTION, fx: FX_CYCLE, before: async p=>{ await pressFinish(p); await p.waitForTimeout(ms); }});
+await shot('ask-sheet2', {...MOTION, before: async p=>{ await start(p);
+  await p.getByTestId('w-0-0').fill('20'); await p.getByTestId('r-0-0').fill('8'); await p.getByTestId('p-0-0').fill('8'); await p.getByTestId('d-0-0').click(); await p.waitForTimeout(600);
+  await p.getByTestId('finish').scrollIntoViewIfNeeded(); await p.getByTestId('finish').click(); await p.waitForTimeout(1200); await p.getByTestId('celebrate-tap').click({timeout: 3000}).catch(()=>{}); await p.waitForTimeout(1500); }});
 /* the odd-load question: a set far heavier than the plan, then Finish */
 await shot('ask-sheet', {...MOTION, before: async p=>{ await start(p);
   await p.getByTestId('w-0-0').fill('900'); await p.getByTestId('r-0-0').fill('8'); await p.getByTestId('p-0-0').fill('8'); await p.getByTestId('d-0-0').click(); await p.waitForTimeout(600);
@@ -220,11 +225,12 @@ await shot('workout-note', {before: async p=>{ await start(p); await click('note
 await shot('workout-rest-controls', {fx: FX_REST, before: async p=>{ await start(p); await p.getByTestId('w-0-0').fill('105'); await p.getByTestId('r-0-0').fill('12'); await p.getByTestId('p-0-0').fill('8'); await p.getByTestId('d-0-0').click(); await p.waitForTimeout(1500);
   await p.getByTestId('rest-controls').first().scrollIntoViewIfNeeded().catch(()=>{}); await p.waitForTimeout(400); }});
 /* Body */
-await shot('body', {before: tab('Body')});
-await shot('body-muscles', {before: async p=>{ await tab('Body')(p); await p.locator('[data-testid^="muscle-"]:not([data-testid="muscle-sheet"]):not([data-testid="muscle-done"])').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(500); }});
-await shot('body-facts', {before: async p=>{ await tab('Body')(p); await click('body-all-facts')(p); await scrollTo('body-facts')(p); }});
-await shot('body-muscle-sheet', {before: async p=>{ await tab('Body')(p); await p.locator('[data-testid^="muscle-"]:not([data-testid="muscle-sheet"]):not([data-testid="muscle-done"])').first().click(); await p.waitForTimeout(1200); }});
-await shot('body-weigh-in', {before: async p=>{ await tab('Body')(p); await p.getByTestId('weigh-add').first().scrollIntoViewIfNeeded(); await p.getByTestId('weigh-add').first().click(); await p.waitForTimeout(1200); }});
+const BT = {time: '2026-11-17T16:00:00Z'};   // Body works in weeks, so it is shown on the fixture's own day
+await shot('body', {...BT, before: tab('Body')});
+await shot('body-muscles', {...BT, before: async p=>{ await tab('Body')(p); await p.locator('[data-testid^="muscle-"]:not([data-testid="muscle-sheet"]):not([data-testid="muscle-done"])').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(500); }});
+await shot('body-facts', {...BT, before: async p=>{ await tab('Body')(p); await click('body-all-facts')(p); await scrollTo('body-facts')(p); }});
+await shot('body-muscle-sheet', {...BT, before: async p=>{ await tab('Body')(p); await p.locator('[data-testid^="muscle-"]:not([data-testid="muscle-sheet"]):not([data-testid="muscle-done"])').first().click(); await p.waitForTimeout(1200); }});
+await shot('body-weigh-in', {...BT, before: async p=>{ await tab('Body')(p); await p.getByTestId('weigh-add').first().scrollIntoViewIfNeeded(); await p.getByTestId('weigh-add').first().click(); await p.waitForTimeout(1200); }});
 /* Settings pages */
 for(const k of ['training', 'rest', 'gyms', 'licence', 'help']) await shot('settings-' + k, {before: seq(gear, click('open-' + k, 1300))});
 await shot('settings-top', {before: gear});
@@ -234,5 +240,7 @@ const accounts = async p=>{ for(const [re, body] of [[/element26-accounts.*\/dat
   await p.route(re, r=> r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}, body: JSON.stringify(body)})); };
 await shot('onboard-units', {state: false, setup: accounts, before: made});
 await shot('onboard-build', {state: false, setup: accounts, before: seq(made, click('ob-units-go', 1500), click('ob-build', 1500))});
+await shot('onboard-preview', {state: false, setup: accounts, before: async p=>{ await made(p); await click('ob-units-go', 1500)(p); await click('ob-build', 1500)(p);
+  for(let i = 0; i < 12 && !(await p.getByTestId('bld-adopt').count()); i++){ await p.getByText(/^Skip/).first().click().catch(()=>{}); await p.waitForTimeout(500); } await p.waitForTimeout(800); }});
 for(const extra of (process.env.EXTRA || '').split(',').filter(Boolean)) await shot(extra.replace(/\W+/g, '-'), {path: '/' + extra});
 await b.close(); srv.close();
