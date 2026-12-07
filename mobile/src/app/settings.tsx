@@ -20,6 +20,7 @@ import { TrainingPrefs } from "../ui/settings/TrainingPrefs";
 import { RestTimer } from "../ui/settings/RestTimer";
 import { Gyms } from "../ui/settings/Gyms";
 import { Help, Licensing } from "../ui/settings/LicenceHelp";
+import { prefsOf } from "../ui/settings/prefs";
 import { Tile, type SetIcon } from "../ui/settings/Tiles";
 import { C, FONT, T } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
@@ -38,6 +39,16 @@ const PAGES: { k: Page; title: string; sub: string; icon: SetIcon }[] = [
   { k: "help", title: "Help", sub: "Contact support and the version.", icon: "life" },
 ];
 
+/* what each tile says it is set to NOW, in the web's words (index.html setGroups, "val") */
+const clockMin = (sec: number) => Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+function tileValue(k: Page, st: any, unit: string, version: string): string {
+  const p = prefsOf(st);
+  if (k === "training") return p.progression === "auto" ? "weights go up on their own" : p.progression === "hold" ? "you manage the weights" : "asks before adding weight";
+  if (k === "rest") return p.restDefault ? clockMin(Number(p.restDefault)) : "automatic";
+  if (k === "gyms") return (unit === "kg" ? "kilograms" : "pounds") + (p.barWeight ? " · " + p.barWeight + " " + unit + " bar" : "");
+  if (k === "help") return "v" + version;
+  return "open source";
+}
 export default function Settings() {
   const app = useApp();
   const insets = useSafeAreaInsets();
@@ -120,7 +131,7 @@ export default function Settings() {
       {/* the web's tiles in its order (training pages, then the app's own); one label, as the existing screen test expects */}
       <View style={{ paddingHorizontal: SP.xl }}><Label>More settings</Label></View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: SP.lg, gap: SP.md, marginBottom: SP.lg }}>
-        {PAGES.map((x, i) => <Tile key={x.k} testID={"open-" + x.k} icon={x.icon} title={x.title} sub={x.sub}
+        {PAGES.map((x, i) => <Tile key={x.k} testID={"open-" + x.k} icon={x.icon} title={x.title} sub={tileValue(x.k, app.state, unitsOf(app.state), String(Constants.expoConfig?.version || ""))} hint={x.sub}
           wide={PAGES.length % 2 === 1 && i === PAGES.length - 1} onPress={() => setPage(x.k)} />)}
       </View>
       <Card>
