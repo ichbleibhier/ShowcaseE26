@@ -99,7 +99,7 @@ export function wrappedSlides(r: Any, unit: string, dayName: (id: string) => str
       sub: w.verdict });
   } else if (r.weight && r.weight.thin && E.tracksWeight()) {
     out.push({ key: "weight", kicker: "The scale", hero: "Not enough\nto draw a line",
-      sub: `${r.weight.line} Five pounds of muscle and five pounds of nothing look identical on a barbell — the scale is the only thing that tells them apart.` });
+      sub: `${r.weight.line} Five pounds of muscle and five pounds of nothing look identical on a barbell. The scale is the only thing that tells them apart.` });
   }
   if (r.sleep) {
     const sl = r.sleep;
@@ -108,7 +108,7 @@ export function wrappedSlides(r: Any, unit: string, dayName: (id: string) => str
     if (sl.shortRpe != null) { rows.push(["After a shorter night", "RPE " + sl.shortRpe]); rows.push(["After a longer one", "RPE " + sl.longRpe]); }
     out.push({ key: "sleep", kicker: "Sleep", big: { text: String(sl.avg) }, unit: "hours, on average", rows,
       sub: sl.shortRpe != null
-        ? "Sessions on the mornings after, sorted by the night before them. This is what happened, not what caused it — " + (sl.shortN + sl.longN) + " sessions is far too few to say why."
+        ? "Sessions on the mornings after, sorted by the night before them. This is what happened, not what caused it. " + (sl.shortN + sl.longN) + " sessions is far too few to say why."
         : sl.thin ? "Under six nights, so there is a figure and nothing to compare it against."
           : "Not enough sessions with both a night and an RPE behind them to put the two side by side." });
   }

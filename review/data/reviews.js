@@ -328,6 +328,20 @@ window.E26_REVIEWS = [
   ],
   recommend:"A",
   recommendation:"<b>A</b>. Try Finish on your iPhone and tell me if the grade card reads clearly. Fix \"1 sets\" first."
+},
+{
+  id:"R22", num:"22", area:"Words (phone app)", kind:"implemented", beginner:"high",
+  title:"The phone's words, read for AI-sounding text",
+  what:"Every piece of text in the phone app was read against the same checklist as the web app: screens, buttons, sheets, alerts, VoiceOver labels and hints, error messages, the first-run questions and the store listing. Almost all of it is the web app's own wording, already in your approved voice, so it was left as it is. <b>3 lines changed</b>: two dashes in the cycle review and one apology on the plan builder. 'Every line' shows them.",
+  problem:`<table style="width:100%;border-collapse:collapse;font-size:14px"><tr><td style="padding:8px 6px;border-top:1px solid #333;vertical-align:top;color:#c98;width:50%">That didn&#x27;t work, sorry. The plan is unchanged</td><td style="padding:8px 6px;border-top:1px solid #333;vertical-align:top">That did not work. The plan is unchanged</td></tr></table>`,
+  shots:[],
+  links:[{label:"Every line, before and after", href:"copy-native.html"}],
+  options:[
+    {key:"A", title:"Approve", desc:"Keep these.", pros:[], cons:[]},
+    {key:"B", title:"Change some lines", desc:"Write which lines, and how you'd say them, in the box.", pros:[], cons:[]}
+  ],
+  recommend:"A",
+  recommendation:"<b>A</b>. A new phone test reads every string in the app's code with a real parser, and fails if a dash or stock AI phrase comes back. The page also lists web lines that still read a little machine-like, for the web app to decide."
 }
 
 ];
