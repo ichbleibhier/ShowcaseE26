@@ -15,16 +15,23 @@ notes: `claude/element26-leadership-v5rmmy`). The MASTER PROMPT below is still t
 prompt; this block only says what is running now. If this lead stops, the next lead reads this
 block, then the master prompt, then handoff/PARALLEL.md "Wave R".
 
-* Wave R lanes RUNNING (all from staging; prompts in handoff/lanes/_common.md + <LANE>-prompt.md):
-  - RS glass shapes, Opus, `session_01DDE6raxyNY6V8k1WWpViS7`, branch `claude/redesign-shapes`.
-    Phase 1 = contact sheet only, then it WAITS for the owner's pick (relay via send_message).
-  - RW web, Opus, `session_01DDE6rdyvkwCKKpuSaqXxXc`, branch `claude/redesign-web3` (from staging,
-    not from claude/redesign-e2; only that branch's shoot.mjs/diff.py are reused).
-  - RK phone kit, Sonnet, `session_01DDE6reL2jPb2gqrpkCk7VL`, branch `claude/redesign-kit`.
-  - RA2 feature-gap re-audit, Sonnet, `session_01DDE6rdCUnd43vRwMC2P4Dr`, branch `claude/feature-gaps2`
-    (Codex is out of usage, so this went to a Claude lane).
-* NEXT: when RK merges, start RP1-RP3 (phone screen groups, Sonnet). When RS's contact sheet lands,
-  show it to the owner, relay the picks to RS, then the file list to RW and RP*.
+* MERGED to staging (5d0766c, phone gate green: jest 54 suites 430/430, tsc clean, engine current;
+  full web suite running): RK phone kit (`claude/redesign-kit` 9cf7ab2) and RA2 feature-gap re-audit
+  (`claude/feature-gaps2` 3e8f430: 66 rows, DONE 27, PARTIAL 16, MISSING 23; see FEATURE-GAPS.md).
+  RK's key rule: the old tokens stay for Today (wrapped in `LitLook`); screens use `E`/`ETYPE`/`ED` and
+  `ui/editorial/*`. The lead now owns kit.tsx, theme.ts, tokens.ts, anim.ts and ui/editorial.
+* RUNNING:
+  - RS glass shapes, Opus, `session_01DDE6raxyNY6V8k1WWpViS7`, `claude/redesign-shapes`. Phase 1 contact
+    sheets pushed (1a63365, docs/native/redesign/shapes/contact-*.png) and SENT to the owner ~14:20 UTC
+    with the lead's recommended picks (A everywhere except Session B, Welcome B; History/Plan keep the
+    shipped renders). WAITING for the owner's answer; then send_message RS to start phase 2.
+  - RW web, Opus, `session_01DDE6rdyvkwCKKpuSaqXxXc`, `claude/redesign-web3` (8 screen commits by 14:15).
+  - RP1 phone Workout/rest/Finished/Cycle review/Records, Sonnet, `session_01DDE6rcRFTU93K6KqEwaUDm`, `claude/redesign-p1`.
+  - RP2 phone History/Session/Body/Plan, Sonnet, `session_01DDE6rdLaCfrf1UyaFzuHKJ`, `claude/redesign-p2`.
+  - RP3 phone Research/Settings/Onboarding/Welcome, Sonnet, `session_01DDE6rdsHAJoQGWG64BNUnb`, `claude/redesign-p3`.
+* NEXT: owner's shape picks -> RS phase 2 -> lead adds a heads map (ui/editorial) and tells RW/RP* the
+  file names. Then Phase D (baselines + review-center entries). Then the missing features from
+  FEATURE-GAPS.md, asking the owner decisions #6-#11 one at a time.
 * Lead merge worktree: `/home/user/wt` on `stage-merge` (push `stage-merge:claude/native-staging`).
   Baseline full gate on 6bf87a8 (run by this lead, ~13:45 UTC): GREEN. node tests/run.js 378 specs passed; jest 53 suites, 420/420; tsc clean; extract-engine --check current.
 

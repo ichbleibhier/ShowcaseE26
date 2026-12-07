@@ -217,8 +217,8 @@ only its screenshot/diff tooling is reused).
 
 | Lane | Model | Branch | Owns | Status |
 |---|---|---|---|---|
-| RS glass shapes | Opus | `claude/redesign-shapes` | tools/glass/**, NEW files in mobile/assets/hero/ and assets/heroes/, docs/native/redesign/shapes/ | phase 1: contact sheet, then waits for the owner's pick |
+| RS glass shapes | Opus | `claude/redesign-shapes` | tools/glass/**, NEW files in mobile/assets/hero/ and assets/heroes/, docs/native/redesign/shapes/ | phase 1 sheets sent to the owner; waiting for picks |
 | RW web | Opus | `claude/redesign-web3` | index.html, tests/specs (new + decision-17 visual specs), assets/fonts/, docs/native/redesign/web3/, SCORES.md (append) | started |
-| RK phone kit | Sonnet | `claude/redesign-kit` | ui/tokens, theme, kit, anim, scales, reveal, inset, NavIcons, ui/dev, ui/editorial (new), (tabs)/_layout.tsx, the useFonts line, mobile/assets/fonts | started |
-| RP1-RP3 phone screens | Sonnet | `claude/redesign-p1..3` | screen groups (see HANDOFF "The plan to run now" 3) | after RK merges |
-| RA2 feature-gap re-audit | Sonnet | `claude/feature-gaps2` | docs/native/FEATURE-GAPS.md only | queued (Codex out of usage) |
+| RK phone kit | Sonnet | `claude/redesign-kit` | ui/tokens, theme, kit, anim, scales, reveal, inset, NavIcons, ui/dev, ui/editorial (new), (tabs)/_layout.tsx, the useFonts line, mobile/assets/fonts | MERGED 1c89ff2 |
+| RP1 / RP2 / RP3 phone screens | Sonnet | `claude/redesign-p1`, `-p2`, `-p3` | see handoff/lanes/RP*-prompt.md | RUNNING |
+| RA2 feature-gap re-audit | Sonnet | `claude/feature-gaps2` | docs/native/FEATURE-GAPS.md only | MERGED 6ded2af |
