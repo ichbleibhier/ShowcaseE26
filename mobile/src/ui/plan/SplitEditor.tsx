@@ -6,15 +6,15 @@ import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SPLITS } from "@element26/core";
 import { useApp } from "../../state/AppState";
-import { Button, GlassCard, PressableScale } from "../kit";
+import { Button, PressableScale } from "../kit";
 import { CardLabel as Label } from "../look2/parts";
-import { ACCENT, C, GLASS, INK, TYPE } from "../theme";
+import { E, ETYPE } from "../theme";
 import { useTabInset } from "../inset";
 import { announce } from "../a11y";
 import { BackBar, Field, Mini, Note } from "./parts";
 import { currentSplitOf, customSplitFrom, layoutEdited, layoutNow, resetLayout, setLayout, switchSplitTo } from "./planops";
 
-import { R, SP } from "../tokens";
+import { ED, R, SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export const SPLIT_ORDER = ["full2", "full3", "ul4", "ulppl5", "ppl3", "ppl6", "bro5"];
 const ask = (title: string, body: string, yes: string, no: string) =>
@@ -39,10 +39,10 @@ export function SplitEditor({ onBack }: { onBack: () => void }) {
     say("Schedule changed to " + s.name + ".");
   };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
+    <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
       <BackBar title="Your training schedule" onBack={onBack} />
-      <GlassCard blur={false} pad={SP.lg}>
-        <Text style={[TYPE.body, { marginBottom: SP.sm }]}>Currently {sp.name || "Custom"}. Changing this rebuilds which days are in your rotation. Your logged history is kept exactly as it is.</Text>
+      <View style={{ paddingHorizontal: ED.gutter }}>
+        <Text style={[ETYPE.body, { marginBottom: SP.sm }]}>Currently {sp.name || "Custom"}. Changing this rebuilds which days are in your rotation. Your logged history is kept exactly as it is.</Text>
         {SPLIT_ORDER.map((id) => {
           const s = (SPLITS as Any)[id];
           const on = cur === id;
@@ -50,20 +50,20 @@ export function SplitEditor({ onBack }: { onBack: () => void }) {
             <PressableScale key={id} testID={`split-${id}`} accessibilityRole="button" accessibilityState={{ selected: on }} scale={false} feel="select"
               accessibilityLabel={`${s.name}, ${s.tag}${on ? ", selected" : ""}`} onPress={() => choose(id)}
               style={{ marginBottom: SP.sm }}
-              contentStyle={[st.pick, on && { backgroundColor: ACCENT.soft, borderColor: ACCENT.line }]}>
+              contentStyle={[st.pick, on && { borderColor: E.ink }]}>
               <View style={{ flex: 1 }}>
-                <Text style={TYPE.bodyStrong}>{s.name}</Text>
-                <Text style={TYPE.callout}>{s.tag}</Text>
+                <Text style={ETYPE.bodyStrong}>{s.name}</Text>
+                <Text style={ETYPE.callout}>{s.tag}</Text>
               </View>
-              {on ? <Text style={[TYPE.bodyStrong, { color: ACCENT.ink }]} importantForAccessibility="no">✓</Text> : null}
+              {on ? <Text style={ETYPE.bodyStrong} importantForAccessibility="no">✓</Text> : null}
             </PressableScale>
           );
         })}
         <Note>Switching keeps every exercise you have already set up on any day the two schedules share. Days that only exist in the new schedule start empty for you to fill in.</Note>
         <Button title={cur === "custom" ? "Build a different split" : "Build your own split"} kind="quiet" testID="split-custom" onPress={() => setMode("custom")} />
         <Button title="Arrange the rest days" kind="quiet" testID="split-layout" onPress={() => setMode("layout")} />
-        {msg ? <Text style={[TYPE.callout, { marginTop: SP.sm, color: INK.one }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
-      </GlassCard>
+        {msg ? <Text style={[ETYPE.callout, { marginTop: SP.sm, color: E.ink }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
+      </View>
     </ScrollView>
   );
 }
@@ -83,18 +83,18 @@ function CustomSplit({ onBack, onDone }: { onBack: () => void; onDone: (m: strin
   };
   const step = (label: string, v: number, lo: number, hi: number, set: (n: number) => void, id: string) => (
     <View style={{ marginBottom: SP.md }}>
-      <Text style={[TYPE.caption, { marginBottom: SP.sm }]}>{label}</Text>
+      <Text style={[ETYPE.label, { marginBottom: SP.sm }]}>{label}</Text>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <Mini title={"−"} label={`Fewer ${label.toLowerCase()}`} disabled={v <= lo} onPress={() => set(v - 1)} testID={`${id}-less`} />
-        <Text style={[TYPE.title, { minWidth: 48, textAlign: "center" }]} testID={`${id}-n`} accessibilityLabel={`${v} ${label.toLowerCase()}`}>{v}</Text>
+        <Text style={[ETYPE.title, { minWidth: 48, textAlign: "center" }]} testID={`${id}-n`} accessibilityLabel={`${v} ${label.toLowerCase()}`}>{v}</Text>
         <Mini title="+" label={`More ${label.toLowerCase()}`} disabled={v >= hi} onPress={() => set(v + 1)} testID={`${id}-more`} />
       </View>
     </View>
   );
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: tabInset }} keyboardShouldPersistTaps="handled">
       <BackBar title="Build your own split" onBack={onBack} />
-      <GlassCard blur={false} pad={SP.lg}>
+      <View style={{ paddingHorizontal: ED.gutter }}>
         {step("Training days", days, 2, 6, (n) => setDays(n), "cs-days")}
         {step("Rest days in the cycle", rests, 0, 5, (n) => setRests(n), "cs-rests")}
         <Label>Name the days</Label>
@@ -104,7 +104,7 @@ function CustomSplit({ onBack, onDone }: { onBack: () => void; onDone: (m: strin
         ))}
         <Note>The rests are spread through the cycle. You can move them afterwards.</Note>
         <Button title="Build this split" testID="cs-go" onPress={go} />
-      </GlassCard>
+      </View>
     </ScrollView>
   );
 }
@@ -131,13 +131,13 @@ function LayoutEditor({ onBack }: { onBack: () => void }) {
   };
   const reset = async () => { await app.replaceState((s) => resetLayout(s, Date.now())); say("Original schedule restored."); };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
+    <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
       <BackBar title="Rest days" onBack={onBack} />
-      <GlassCard blur={false} pad={SP.lg}>
+      <View style={{ paddingHorizontal: ED.gutter }}>
         <Note>Your cycle runs top to bottom. Add a rest after any day, or move a rest earlier or later. Every training day stays in the cycle.</Note>
         {layout.map((k, i) => (
-          <View key={i} style={{ paddingVertical: SP.md, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: "rgba(255,255,255,.09)" }}>
-            <Text style={[TYPE.bodyStrong, k === "rest" && { color: INK.two, fontWeight: "400" }]} accessibilityLabel={`Place ${i + 1}, ${nameOf(k)}`}>{i + 1}. {nameOf(k)}</Text>
+          <View key={i} style={{ paddingVertical: SP.md, borderTopWidth: i ? ED.hair : 0, borderTopColor: E.hair }}>
+            <Text style={[ETYPE.bodyStrong, k === "rest" && { color: E.ink2, fontWeight: "400" }]} accessibilityLabel={`Place ${i + 1}, ${nameOf(k)}`}>{i + 1}. {nameOf(k)}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: SP.sm }}>
               {k === "rest" ? (<>
                 <Mini title={"↑"} label={`Move rest ${i + 1} earlier`} disabled={i === 0} onPress={() => move(i, -1)} testID={`rl-up-${i}`} />
@@ -148,13 +148,13 @@ function LayoutEditor({ onBack }: { onBack: () => void }) {
           </View>
         ))}
         {layoutEdited(app.state) ? <Button title="Restore the original schedule" kind="quiet" testID="rl-reset" onPress={reset} /> : null}
-        {msg ? <Text style={[TYPE.callout, { marginTop: SP.sm, color: INK.one }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
-      </GlassCard>
+        {msg ? <Text style={[ETYPE.callout, { marginTop: SP.sm, color: E.ink }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
+      </View>
     </ScrollView>
   );
 }
 
 const st = StyleSheet.create({
   pick: { flexDirection: "row", alignItems: "center", minHeight: 56, paddingVertical: SP.md, paddingHorizontal: SP.lg, borderRadius: R.inner, borderCurve: "continuous",
-    backgroundColor: GLASS.thin.tint, borderWidth: 1, borderColor: GLASS.thin.border },
+    borderWidth: 1, borderColor: E.hair },
 });

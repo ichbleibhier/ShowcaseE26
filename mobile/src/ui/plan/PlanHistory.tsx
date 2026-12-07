@@ -5,14 +5,14 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useApp } from "../../state/AppState";
-import { GlassCard, Seg } from "../kit";
-import { C, INK, SEM, TYPE } from "../theme";
+import { Segmented } from "../kit";
+import { E, ETYPE } from "../theme";
 import { useTabInset } from "../inset";
 import { announce, joinLabel } from "../a11y";
 import { BackBar, Mini, Note } from "./parts";
 import { changeLines, historyRows, planRevertable, revertChange } from "./planops";
 
-import { GAP, SP } from "../tokens";
+import { ED, GAP, SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const dateWord = (d: string) => { const t = new Date(d + "T12:00:00"); return isNaN(t.getTime()) ? d : t.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }); };
 const MAX = 60;
@@ -33,39 +33,39 @@ export function PlanHistory({ onBack }: { onBack: () => void }) {
   };
   let day = "";
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
+    <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
       <BackBar title="What changed your plan" onBack={onBack} />
-      <View style={{ marginTop: SP.sm }}>
-        <Seg value={all ? "all" : "struct"} items={[
+      <View style={{ marginTop: SP.sm, marginHorizontal: ED.gutter }}>
+        <Segmented value={all ? "all" : "struct"} items={[
           { id: "all", label: "Everything", onPress: () => setAll(true), testID: "ph-all" },
           { id: "struct", label: "Structural only", onPress: () => setAll(false), testID: "ph-struct" }]} />
       </View>
-      <GlassCard blur={false} pad={SP.lg}>
+      <View style={{ paddingHorizontal: ED.gutter }}>
         <Note>{"Newest first. Anything Element 26 wrote from a finding can be put back exactly as it was. " + (all ? "Everything is here, loads included." : "Ordinary load changes are left out. This is the structural stuff.")}</Note>
         {shown.length === 0 ? (
-          <Text style={TYPE.callout} testID="ph-empty">{all
+          <Text style={ETYPE.callout} testID="ph-empty">{all
             ? "Nothing has changed your plan yet. Everything Element 26 writes into your plan lands here, and so does every edit you make yourself."
             : "Nothing has restructured your plan yet. Exercises added, swapped or removed, and rep ranges changed, land here with a way back."}</Text>) : null}
         {shown.map((c) => {
-          const head = c.date !== day ? (day = c.date, <Text key={"d" + c.at} accessibilityRole="header" style={[TYPE.caption, { marginTop: GAP.group, marginBottom: SP.xs }]}>{dateWord(c.date)}</Text>) : null;
+          const head = c.date !== day ? (day = c.date, <Text key={"d" + c.at} accessibilityRole="header" style={[ETYPE.label, { marginTop: GAP.group, marginBottom: SP.xs }]}>{dateWord(c.date)}</Text>) : null;
           const lines = changeLines(c).slice(0, 4);
           const title = c.kind === "revert" ? "Put back" : c.name || "Plan";
           return (
             <View key={c.at + ":" + title}>
               {head}
-              <View style={{ paddingVertical: SP.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,.09)", opacity: c.reverted ? 0.6 : 1 }} testID={`ph-row-${c.at}`}>
-                <Text style={TYPE.bodyStrong} accessibilityLabel={joinLabel([title, ...lines, c.reverted ? "put back" : ""], ". ")}>{title}</Text>
-                {lines.map((l, i) => <Text key={i} style={TYPE.callout}>{l}</Text>)}
-                {c.note && c.kind !== "weight" ? <Text style={[TYPE.caption, { color: C.faint }]}>{String(c.note)}</Text> : null}
-                {c.reverted ? <Text style={[TYPE.caption, { color: SEM.good.ink, marginTop: SP.xs }]}>Put back</Text>
+              <View style={{ paddingVertical: SP.md, borderBottomWidth: ED.hair, borderBottomColor: E.hair, opacity: c.reverted ? 0.6 : 1 }} testID={`ph-row-${c.at}`}>
+                <Text style={ETYPE.bodyStrong} accessibilityLabel={joinLabel([title, ...lines, c.reverted ? "put back" : ""], ". ")}>{title}</Text>
+                {lines.map((l, i) => <Text key={i} style={ETYPE.callout}>{l}</Text>)}
+                {c.note && c.kind !== "weight" ? <Text style={[ETYPE.label, { color: E.ink3 }]}>{String(c.note)}</Text> : null}
+                {c.reverted ? <Text style={[ETYPE.label, { color: E.green, marginTop: SP.xs }]}>Put back</Text>
                   : planRevertable(c) ? <View style={{ flexDirection: "row", marginTop: SP.sm }}><Mini title="Put back" label={`Put back the change to ${title}`} testID={`ph-undo-${c.at}`} onPress={() => back(c.at)} /></View> : null}
               </View>
             </View>
           );
         })}
         {rows.length > MAX ? <Note>{`Showing the newest ${MAX} of ${rows.length}.`}</Note> : null}
-        {msg ? <Text style={[TYPE.callout, { marginTop: SP.sm, color: INK.one }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
-      </GlassCard>
+        {msg ? <Text style={[ETYPE.callout, { marginTop: SP.sm, color: E.ink }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
+      </View>
     </ScrollView>
   );
 }
