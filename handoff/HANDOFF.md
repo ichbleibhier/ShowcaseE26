@@ -19,24 +19,22 @@ repo ichbleibhier/ShowcaseE26. The previous lead (`session_014aeDUxBkp3gsryYU5nh
 STATE RIGHT NOW
 * `claude/native-mobile` = 61207a6 (gated: 376/376 `node tests/run.js`, jest 354/354, tsc clean). The owner
   updates the iPhone from it with launcher option 2.
-* `claude/native-staging` = this commit (61207a6 + docs only).
 * Research Worker DEPLOYED 01:48 UTC from 61207a6: version 0dcd0816-b506-4430-9a00-174446748a69; rollback
   `npx wrangler rollback 92c2de69-1fa3-4634-9c0a-d35aae484c69 --name element26-research`. The summary
   backfill (`/research/restyle`) is the OWNER's step (needs their ADMIN_TOKEN; steps at the bottom of
   docs/native/RESEARCH-COPY.md). Never ask for the token in chat.
-* LANES FINISHED, NOT YET MERGED (review, merge into staging, archive the session):
-  - L13b previews R21: `claude/native-previews3` (b39ebdd), `session_014aeDUwaT2vnpTTaabpUZGL`, Sonnet.
-    Owns review/*; expect a conflict in review/data/reviews.js with R22 (keep every entry).
-  - L8 design pass: `claude/native-design` (820f10b), `session_014aeDUwxmU6GdW5s8vVKTK9`, Sonnet. Looks only;
-    check that no testID/label/haptic/assertion changed; owner asked it to use find-skills (see
-    docs/native/DESIGN-PASS.md). Read handoff/lanes/L8.md for wiring.
-* LANE STILL RUNNING: CE web text hidden behind \u2014 escapes, `session_014aeDUv6n7tujtXesfHCpTZ`, Opus,
-  `claude/web-copy-escapes`, review R23. Its job: fix tools/copy extractor so copystatic sees escaped
-  strings, prove it, rewrite those user-facing strings (words only), regenerate goldens. When its lane
-  note lands: check the index.html diff is words only, run extract-engine `--check`, merge, keep REQUIRED.
-* NEXT after those: G `defaultProgram` engine root (Opus; touches index.html, so after CE merges). Then
-  owner-decision lanes, ONE plain question at a time from docs/native/OWNER-DECISIONS.md: release scope
-  (#3), Apple membership (#1), store details (#2), sharing, reminders, AI import, profiles, data tools.
+* MERGED 7 Dec ~02:15 UTC (sessions archived): L13b previews R21, L8 design pass (tokens in
+  mobile/src/ui/tokens.ts; docs/native/DESIGN-PASS.md; no design-critique skill was available, it
+  used artifact-design as a checklist), CE web escaped strings R23 (792 index.html lines, words only,
+  lead checked the word diff; copystatic now reads escapes and nested strings). Lead added engine root
+  `defaultProgram` (onboarding flow.ts uses it; onboardparity passes). Staging = baf3ad8.
+* GATE RUNNING on baf3ad8 (log scratchpad suite10.log): if specs + jest + tsc pass, fast-forward
+  native-mobile to baf3ad8 and tell the owner to update the iPhone.
+* NO LANES RUNNING. Next: web bug from handoff/lanes/G.md finding 2 (after "Use this plan" in the
+  web's first run it reopens the importer; suggested fix `if(OB){ OB = null; TAB = "today"; }` in the
+  data-buildadopt handler, plus a spec). Then owner-decision lanes, ONE plain question at a time from
+  docs/native/OWNER-DECISIONS.md: release scope (#3), Apple membership (#1), store details (#2),
+  sharing, reminders, AI import, profiles, data tools.
 * Device checks the owner should do on the iPhone: docs/native/DEVICE-CHECKS.md (H-1, H-2, N-1 haptics +
   Settings gear; L5; wave 3; L8 adds its own).
 
