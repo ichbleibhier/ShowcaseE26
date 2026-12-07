@@ -5002,7 +5002,7 @@ body.voice-rest .voice-dot{background:var(--faint);animation:none}
 /* "Cable Crossover 100%" was the muscle fraction out of the app's own tables. */
 .fx-frac{font:var(--fs-2) var(--mono);color:var(--faint);text-align:right;flex-shrink:0}
 /* ---------- before you start: one stack, one colour ---------- */
-.nt-list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+.nt-list{background:var(--slab);border:1px solid transparent;box-shadow:var(--slab-shadow);border-radius:var(--ds-r-glass);
   overflow:hidden;margin-bottom:12px}
 .nt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 13px;
   font:var(--fs-1) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint);
@@ -6471,13 +6471,20 @@ body.cele-open{overscroll-behavior:contain}
   letter-spacing:0;text-transform:lowercase;border-radius:var(--e26-radius-pill);
   background:var(--e26-card);border:1px solid var(--e26-card-line);color:var(--e26-ink-2)}
 [data-dg-screen="body"] .nb-metric-b.on{background:var(--e26-ink);color:var(--e26-bg);
-  border-color:transparent;box-shadow:none}
+  border-color:transparent;box-shadow:0 0 18px rgba(233,230,225,.18)}
+/* PHASE E: chips press like the phone's (in fast, out on a spring) */
+[data-dg-screen="body"] .nb-metric-b{transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease),transform var(--ds-dur-slow) var(--ds-spring-snap)}
+[data-dg-screen="body"] .nb-metric-b:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 .bm-figs{display:flex;gap:4px;justify-content:center;align-items:flex-start}
 /* 190px each was half a 390px screen for the one asset nobody else has. The cap goes up
    to what the gutter allows, which on a phone is the whole width and on a wide screen
    stops it becoming a poster. */
 .bm-fig{flex:1;min-width:0;max-width:260px;display:flex;flex-direction:column;align-items:center;gap:7px}
-.bm-fig svg{width:100%;height:auto;display:block;overflow:visible}
+.bm-fig svg{width:100%;height:auto;display:block;overflow:visible;
+  /* PHASE E: THE SAME HUES, LIT. The engine owns the three colours (they are the verdict);
+     the figure is lifted in saturation and value as one layer, with a faint glow under it,
+     so on the glass it reads luminous instead of muddy. Hue order is untouched. */
+  filter:saturate(1.35) brightness(1.14) drop-shadow(0 0 14px rgba(123,232,192,.10))}
 .bm-fig-label{
   font-family:var(--e26-font);font-size:var(--fs-3);font-weight:600;text-transform:none;
   letter-spacing:.02em;color:var(--e26-ink-2);
@@ -7024,13 +7031,19 @@ body.move-open nav{display:none}
 /* One slow pulse on the status dot. It is the only moving thing on the screen once the
    entrance is done, which is what makes it read as "this is live" rather than decorative. */
 .nb-pulse{width:13px;height:13px;border-radius:50%;flex-shrink:0;position:relative}
+/* PHASE E: the verdict dot is a lit orb: a specular highlight over its colour, brighter,
+   with a soft halo (the phone's Body orb). The colour itself is the engine's. */
+[data-dg-screen="body"] .nb-pulse{width:20px;height:20px;filter:saturate(1.4) brightness(1.2);
+  box-shadow:0 0 18px rgba(255,255,255,.14),inset 0 -3px 5px rgba(0,0,0,.25)}
+[data-dg-screen="body"] .nb-pulse::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85),rgba(255,255,255,0) 52%)}
 .nb-pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;
   animation:nbPulse 2.6s ease-out infinite}
 @keyframes nbPulse{0%{opacity:.55;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
 
 /* 2. the numbers */
 .nb-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nb-tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 14px;min-width:0}
+.nb-tile{background:var(--slab);border:1px solid transparent;border-radius:var(--ds-r-inner);box-shadow:var(--slab-shadow);padding:14px 15px;min-width:0}
 .nb-tile-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 /* break-word, NOT anywhere: "Ramping up" has a perfectly good space in it, and
    `anywhere` split it as "Rampin / g up" the moment the tile got narrow. */
