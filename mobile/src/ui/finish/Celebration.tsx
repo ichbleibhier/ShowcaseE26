@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, DEPTH, ELEV, FONT, GLASS, TYPE } from "../theme";
+import { C, DEPTH, E, EFONT, ELEV, FONT, GLASS, TYPE } from "../theme";
 import { R, SP } from "../tokens";
 import { announce, focusElement, joinLabel } from "../a11y";
 import { CONFETTI, CYCLE, QUIET, cycleVolume, quietCount, type CeleContent } from "./celebration";
@@ -55,7 +55,6 @@ function Quiet({ c }: { c: CeleContent }) {
   return (
     <>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: DEPTH.void, opacity: dark }]}>
-        <LinearGradient pointerEvents="none" colors={[DEPTH.bloomA, "rgba(0,0,0,0)"] as any} start={{ x: 0.5, y: 0.35 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
       </Animated.View>
       <View style={s.stack}>
         <Animated.Text style={[s.qfK, up(k)]}>{c.kicker}</Animated.Text>
@@ -116,16 +115,14 @@ function Cycle({ c }: { c: CeleContent }) {
     <>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: DEPTH.void, opacity: dark.interpolate({ inputRange: [0, 1], outputRange: [0, 0.94] }) }]} />
       <View style={[s.stack, { gap: SP.xxl, transform: [{ translateY: -height * 0.03 }] }]}>
-        <Animated.View testID="cele-plate" style={{ width: size, height: size, boxShadow: ELEV.glow("rgba(111,125,255,.45)"), borderRadius: size / 2,
+        <Animated.View testID="cele-plate" style={{ width: size, height: size, borderRadius: size / 2,
           opacity: plate.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), transform: [
             { translateY: plate.interpolate({ inputRange: [0, 1], outputRange: [-height * 1.18, 0] }) },
             { scale: plate.interpolate({ inputRange: [0, 1], outputRange: [1.45, 1] }) },
             { rotate: plate.interpolate({ inputRange: [0, 1], outputRange: ["-24deg", "0deg"] }) }] }}>
-          <LinearGradient colors={C.prism as any} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={{ flex: 1, borderRadius: size / 2, padding: 3 }}>
-            <View style={{ flex: 1, borderRadius: size / 2, backgroundColor: C.text, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontFamily: FONT, fontWeight: "600", letterSpacing: -2, fontSize: Math.min(size * 0.3, 80), color: C.bg }}>{c.plate}</Text>
-            </View>
-          </LinearGradient>
+          <View style={{ flex: 1, borderRadius: size / 2, backgroundColor: E.ink, alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ fontFamily: EFONT.number, letterSpacing: -2, fontSize: Math.min(size * 0.3, 80), color: E.bg }}>{c.plate}</Text>
+          </View>
         </Animated.View>
         <Animated.Text testID="cele-text" style={[s.celeText, { opacity: text, transform: [{ scale: text.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }]}>
           {"FULL CYCLE\nCOMPLETE"}
@@ -183,11 +180,11 @@ export function Celebration({ content, onDone, reduceMotion }: { content: CeleCo
 const s = StyleSheet.create({
   stack: { alignItems: "center", paddingHorizontal: SP.xxl, zIndex: 2 },
   qfK: { ...TYPE.caption, marginBottom: SP.lg, textAlign: "center" },
-  qfN: { ...TYPE.numeral, fontSize: 96, lineHeight: 100, letterSpacing: -4, textShadowColor: "rgba(169,188,255,.45)", textShadowRadius: 30 },
+  qfN: { ...TYPE.numeral, fontSize: 96, lineHeight: 100, letterSpacing: -4, },
   qfPct: { ...TYPE.title, color: C.faint, marginLeft: 2 },
   qfHead: { ...TYPE.headline, maxWidth: 300, marginTop: SP.xl, textAlign: "center" },
   qfSub: { ...TYPE.callout, marginTop: SP.md, textAlign: "center" },
-  celeText: { ...TYPE.title, fontSize: 36, lineHeight: 40, color: C.text, textAlign: "center", textShadowColor: "rgba(255,255,255,.5)", textShadowRadius: 40 },
+  celeText: { ...TYPE.title, fontSize: 36, lineHeight: 40, color: C.text, textAlign: "center" },
   celeVol: { backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.thick.border, paddingVertical: SP.sm, paddingHorizontal: SP.xl, borderRadius: R.pill },
   celeVolT: { ...TYPE.bodyStrong, fontSize: 18, color: C.text },
   hint: { ...TYPE.caption, position: "absolute", bottom: SP.xxxl, left: 0, right: 0, textAlign: "center", color: C.faint },

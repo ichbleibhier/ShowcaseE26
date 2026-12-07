@@ -14,7 +14,7 @@ function Gate() {
   const { mode, reviewDue, clearReviewDue, news, onboarding, state } = useApp();
   /* every haptic in the app follows Settings > Buzz (lib/haptics) */
   useEffect(() => { buzz.setHaptics((state as any)?.prefs); }, [state]);
-  const [fonts, fontErr] = useFonts({ InstrumentSans: require("../../assets/fonts/InstrumentSans.ttf") });
+  const [fonts, fontErr] = useFonts({ InstrumentSans: require("../../assets/fonts/InstrumentSans.ttf"), "InterDisplay-ExtraBold": require("../../assets/fonts/InterDisplay-ExtraBold.otf"), "InterDisplay-Bold": require("../../assets/fonts/InterDisplay-Bold.otf") });
   /* The navigator is always mounted (Expo Router needs it); the splash screen covers it
      until the stored data and the font are in. While loading, the welcome route is the
      one on the stack, under the splash; it is swapped out before anybody sees it. */

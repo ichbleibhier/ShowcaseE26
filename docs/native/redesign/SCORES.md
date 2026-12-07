@@ -158,3 +158,27 @@ Same method and shots (`docs/native/redesign/web3/after-*.png`, retaken after th
 | Settings | 4.3 | 4 | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 4.3 | 5.4% / 26.3% | No glass under the rows any more. Held: the settings. hero is the baked video in the old face and half the first screen. |
 
 Mean over the 20 scored screens now 4.54. **Still under 4.5, honestly: Body 4.4, Research 4.4, Settings 4.3.** Research and Settings are held by their hero bands (a glass composition and a baked video that the shapes lane is re-rendering); Body by the depth of its detail page. Lines 6 and 7 stay at 4 everywhere until a phone pass.
+
+## Phase P (RP1)
+Self-scored from browser previews (docs/native/redesign/phone/rp1/after/), not an iPhone. Dimensions as in REDESIGN.md section 2.
+
+| Screen | Screenshot | Avg | Note |
+|---|---|---|---|
+| Workout and rest dock | after/workout.png, workout-logged.png | 4.1 | Clock as the big figure with the live ring, lifts line with segments, hairline set rows, flat dock with one cream "I'm ready". Motion and touch feel unverified on a phone; 23.6% of pixels changed. |
+| Finished | after/finished.png, finished-more.png | 4.2 | Grade as display word, verdict, stat triplet, green new-best rows, one cream Done. Glass slot still empty; 12.3% changed. |
+| Cycle review | code only (slideshow preview step timed out) | 3.8 | Same tokens and structure as Finished; not seen rendered. |
+| Records | after/records.png | 4.2 | "records." display word, hairline rows; glass slot empty; 19.7% changed. |
+
+## Phase P (RP2): History, Session detail, Body, Plan and its editors (7 Dec 2026)
+
+BROWSER PREVIEW, not an iPhone screenshot (react-native-web through tools/native/preview.mjs; docs/native/redesign/phone/rp2/before|after/). Before = staging 5d0766c, after = this lane. The browser draws no real blur, no Dynamic Type and no motion, and the glass-shape slots are still empty (the shapes lane has not delivered), so Depth (5), Motion (6) and Touch (7) are scored on code, not seen. Scores are mine, unreviewed.
+
+| Screen | Shots | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Avg | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| History | after/history.png | 4 | 4 | 5 | 4 | 3 | 4 | 4 | 4 | 4 | 3 | 3.9 | The session count is the one big number, three stats under it, rows are hairlines with the grade big at the right; the glass slot is empty so depth and delight wait for the shape. |
+| Session detail | after/session.png | 4 | 4 | 5 | 4 | 3 | 4 | 4 | 4 | 4 | 3 | 3.9 | The session's name is the lowercase display word, the grade a 56 pt number with a thin bar, sets are hairline lines under each exercise, no card anywhere. |
+| Body | after/body.png | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 3 | 3.8 | The verdict is a display line in the cream (coral only when bad, green only when good), sections are labels over hairline rows, muscle bands are flat steps with one danger ink. Still a long page. |
+| Plan | after/plan.png | 5 | 4 | 5 | 4 | 3 | 4 | 4 | 4 | 4 | 3 | 4.0 | The split word, today as a display line, one cream Start workout with the arrow disc, the week as hairline rows. |
+| Plan editors | after/plan-day.png, plan-split.png | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3 | 3.7 | The day's name is the display word, rows are hairlines, buttons are outline pills (cream only when selected), fields are the kit's flat ones. |
+
+None reaches the 4.5 average: the empty glass slot caps Depth and Delight, and motion and touch need a phone.

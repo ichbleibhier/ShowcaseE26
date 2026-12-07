@@ -2,7 +2,7 @@
    the side being matched, or the reason a set is different (an as-many-as-you-can set). Then
    the load a waved or percentage set wants, and "of 12" when a rebuild restarts low. */
 import { Text } from "react-native";
-import { C, SEM, TYPE } from "../theme";
+import { E, ETYPE } from "../theme";
 import type { SetRx } from "../../lib/coach";
 
 import { SP } from "../tokens";
@@ -14,5 +14,5 @@ export function SetTag({ rx, ei, si, unit, typedLoad }: { rx?: SetRx; ei: number
   if (rx.load != null && String(rx.load) !== String(typedLoad ?? "")) bits.push(`Plan ${rx.load} ${unit}`);
   if (rx.of != null && rx.reps != null) bits.push(`${rx.reps} of ${rx.of} reps`);
   if (!bits.length) return null;
-  return <Text testID={`tag-${ei}-${si}`} style={[TYPE.caption, { color: rx.match != null ? SEM.warn.ink : C.dim, marginBottom: SP.xs }]}>{bits.join(" · ")}</Text>;
+  return <Text testID={`tag-${ei}-${si}`} style={[ETYPE.label, { color: rx.match != null ? E.ink : E.ink3, marginBottom: SP.xs }]}>{bits.join(" · ")}</Text>;
 }

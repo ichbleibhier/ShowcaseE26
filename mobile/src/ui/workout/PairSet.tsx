@@ -8,7 +8,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import * as buzz from "../../lib/haptics";
 import { Cell, PressableScale, Tick } from "../kit";
-import { ACCENT, C, GLASS, SEM, TYPE } from "../theme";
+import { E, ETYPE } from "../theme";
 import { joinLabel, useLargeText } from "../a11y";
 import type { PairFacts, Side, SideSet } from "../../lib/workout";
 import type { SetRx } from "../../lib/coach";
@@ -49,13 +49,13 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
       accessibilityLabel={`${name} set ${n} ${word}, reps`} accessibilityHint={aim ? `Target ${aim}` : undefined}
       placeholder={aim} onChangeText={(x) => onSide(sd, { reps: x.replace(/[^0-9]/g, "") })} />;
     const rpe = rpeOn ? <Cell testID={`sp-${ei}-${si}-${sd}`} stacked={large} keyboardType="decimal-pad" value={v.rpe ?? ""}
-      accessibilityLabel={`${name} set ${n} ${word}, effort, RPE`} placeholder={rx?.rpe ?? undefined} placeholderTextColor={C.faint}
+      accessibilityLabel={`${name} set ${n} ${word}, effort, RPE`} placeholder={rx?.rpe ?? undefined} placeholderTextColor={E.ink3}
       onChangeText={(x) => onSide(sd, { rpe: x.replace(",", ".") })} /> : null;
     const chip = <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={st.side}>
-      <Text style={[TYPE.caption, { color: sd === "L" ? C.text : C.dim }]}>{sd}</Text></View>;
+      <Text style={[ETYPE.label, { color: sd === "L" ? E.ink : E.ink3 }]}>{sd}</Text></View>;
     return large ? (
       <View key={sd} testID={`side-${ei}-${si}-${sd}`} style={{ marginTop: SP.sm }}>
-        <Text style={TYPE.caption}>{cap(word)}</Text>{load}{reps}{rpe}
+        <Text style={ETYPE.label}>{cap(word)}</Text>{load}{reps}{rpe}
       </View>
     ) : (
       <View key={sd} testID={`side-${ei}-${si}-${sd}`} style={{ flexDirection: "row", alignItems: "center", gap: SP.sm, marginTop: SP.sm }}>
@@ -69,8 +69,8 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
     const load = facts.sharedLoad ?? facts.per.map((p) => p.weight || "–").join("/");
     return (
       <View testID={`pair-${ei}-${si}`} style={[st.tile, st.done, { flexDirection: "row", alignItems: "center", gap: SP.sm }]}>
-        <Text style={[TYPE.body, { width: 24, color: C.faint }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{idx}</Text>
-        <Text testID={`pairsum-${ei}-${si}`} style={[TYPE.body, { flex: 1, color: C.dim }]}
+        <Text style={[ETYPE.body, { width: 24, color: E.ink3 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{idx}</Text>
+        <Text testID={`pairsum-${ei}-${si}`} style={[ETYPE.body, { flex: 1, color: E.ink3 }]}
           accessibilityLabel={joinLabel([`Set ${n}`, load ? `${load} ${unitWord}` : "", ...facts.per.map((p) => `${sideWord(p.sd)} ${p.reps} reps${p.rpe ? ", RPE " + p.rpe : ""}`), "done"])}>
           {load ? `${load} ${unit} · ` : ""}{sum}
         </Text>
@@ -80,18 +80,18 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
   return (
     <View testID={`pair-${ei}-${si}`} style={[st.tile, live && st.live]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: SP.sm, flexWrap: "wrap" }}>
-        <Text style={[TYPE.body, { color: C.faint }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{idx}</Text>
-        <Text style={[TYPE.caption, { flex: 1, minWidth: 120 }]}>{sideOrderWords(want)}</Text>
+        <Text style={[ETYPE.body, { color: E.ink3 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{idx}</Text>
+        <Text style={[ETYPE.label, { flex: 1, minWidth: 120 }]}>{sideOrderWords(want)}</Text>
         {want.length > 1 ? (
           <PressableScale testID={`pswap-${ei}-${si}`} accessibilityRole="button" accessibilityLabel={`Swap left and right for set ${n}`}
             accessibilityHint="For a set logged on the wrong side" onPress={onSwap} hitSlop={4} feel="tap"
             contentStyle={{ minHeight: HIT, justifyContent: "center", paddingHorizontal: SP.sm }}>
-            <Text style={[TYPE.caption, { color: ACCENT.ink }]}>⇄ Swap sides</Text>
+            <Text style={[ETYPE.label, { color: E.ink }]}>⇄ Swap sides</Text>
           </PressableScale>) : null}
         {tick}
       </View>
       {want.map(sideLine)}
-      {live && !facts.ready ? <Text testID={`pneed-${ei}-${si}`} style={[TYPE.caption, { marginTop: SP.xs, color: SEM.warn.ink }]}>Needs {facts.missing.join(", ")}</Text> : null}
+      {live && !facts.ready ? <Text testID={`pneed-${ei}-${si}`} style={[ETYPE.label, { marginTop: SP.xs, color: E.ink2 }]}>Needs {facts.missing.join(", ")}</Text> : null}
     </View>
   );
 }
@@ -99,7 +99,7 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
 /* a pair is a tile: quiet at rest, lit with the accent while it is the set you are on, mint once it is done */
 const st = StyleSheet.create({
   tile: { padding: SP.sm, marginBottom: SP.sm, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: "transparent" },
-  live: { backgroundColor: ACCENT.soft, borderColor: ACCENT.line },
-  done: { backgroundColor: SEM.good.fill, borderColor: SEM.good.line },
-  side: { width: 24, height: 24, borderRadius: R.pill, alignItems: "center", justifyContent: "center", backgroundColor: GLASS.trackFill },
+  live: {},
+  done: {},
+  side: { width: 24, height: 24, borderRadius: R.pill, alignItems: "center", justifyContent: "center", backgroundColor: E.raise },
 });

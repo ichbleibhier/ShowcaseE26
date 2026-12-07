@@ -107,6 +107,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/FEATURE-GAPS.md:133–138` says the dependency exists but no native route/schedule does; `docs/native/ASSESSMENT.md:193–200` identifies APNs/FCM and a Worker deploy for push. `proxy/accountworker.js:716–836` has web-push routes. **Web today:** `index.html:29722–29755,29889–29920` computes reminders and posts a schedule to the service. **SUGGESTED, owner decides:** opt-in on-phone reminders first; treat server push as a separately approved service project.
 
 ## 8. AI/PDF plan import on the phone
+**DECIDED (owner, 7 Dec 2026, ~19:00 UTC): "Yes and also make a manual one".** The phone gets BOTH: AI import of a picked file or pasted text through the existing plan-reader proxy (the plan's text is sent to the AI service; say so plainly in the app before sending, with a review-and-confirm step before the plan is adopted), AND a manual plan builder with no AI. Any proxy/Worker change the phone needs (for example its origin allow-list) is prepared and tested but deployed only after a separate owner yes.
+
 
 **Question:** Should the phone send a selected plan file through the existing Gemini proxy, or leave importing on the web?
 
@@ -255,3 +257,25 @@ web app AND the real (phone) app.
   well and it should be creative". Each screen gets its own shape and composition (tori, spheres,
   stars, blobs, rings, new shapes); show the owner a contact sheet of the proposed shapes first.
 * "Can't look AI" is a hard rule: see handoff/HANDOFF.md MASTER PROMPT, section "The design".
+
+## 19. The glass shapes per screen (owner, 7 Dec 2026, ~18:45 UTC)
+
+DECIDED, from the contact sheets in docs/native/redesign/shapes/ (lane RS): "the tear drop is good and
+i like the weight, i like body B finished a and b Research B and A is good settings B is good, Record
+A is good Session A is good Welcome a and b are good History A and B is good and Plan a is good, you
+can alternate or pick your favorite or whatever you think is best". Final set (lead's choice where
+both were liked): Workout A plate; Rest A droplet; Finished A closing ring (per grade); Cycle review:
+Finished B disc stack; Body B two cells; Research A lens, paper detail B knot; Settings B twisted
+band; Records A star; Session A spring; Welcome A "hello." family, last onboarding step B "26." atom;
+History A shipped capsule, empty History B jack; Plan A shipped capsules.
+
+## 20. Gym mode is the only workout layout (owner, 7 Dec 2026, ~18:50 UTC)
+
+DECIDED: "make it so you can only use the gym mode not the original with the extremely long page
+that's default". So on the web the workout screen always shows Gym mode (one exercise at a time,
+bigger controls, the rest of the session stacked behind it). The full-session long page and the
+switches for it (Settings > The workout screen, the "All lifts / Gym mode" tool on the session) are
+removed; a stored "regular" view preference is read as Gym mode. Logging, data and metrics do not
+change. The phone's workout screen follows the same one-exercise-at-a-time layout. Specs that drove
+the long page may be moved to Gym mode under this decision, keeping the same behaviour checks;
+each such change is listed old vs new in the lane note.

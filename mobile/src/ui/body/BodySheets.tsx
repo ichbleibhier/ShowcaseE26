@@ -3,7 +3,7 @@
    scrolling inside it. A sheet keeps its last content while it closes, so it leaves smoothly. Every figure is the engine's. */
 import { useRef, useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { ACCENT, GLASS, INK, TYPE } from "../theme";
+import { E, ETYPE } from "../theme";
 import { Button, Field, Label, PressableScale, Sheet } from "../kit";
 import { joinLabel } from "../a11y";
 import {
@@ -27,8 +27,8 @@ function useHeld<T>(v: T | null): T | null { const r = useRef<T | null>(v); if (
 
 const Line = ({ k, v, color }: { k: string; v: string; color?: string }) => (
   <View accessible accessibilityLabel={joinLabel([k, v])} style={s.line}>
-    <Text style={[TYPE.body, { flex: 1 }]}>{k}</Text>
-    <Text style={[TYPE.body, { color: color || INK.two, flexShrink: 1, textAlign: "right" }]}>{v}</Text>
+    <Text style={[ETYPE.body, { flex: 1 }]}>{k}</Text>
+    <Text style={[ETYPE.body, { color: color || E.ink2, flexShrink: 1, textAlign: "right" }]}>{v}</Text>
   </View>
 );
 
@@ -51,9 +51,9 @@ export function MuscleSheet({ g: gNow, view, onClose }: { g: string | null; view
   const col = BAND_COLOR[bandKey(A, g)];
   const tile = (k: string, v: string, say: string, c?: string) => (
     <View accessible accessibilityLabel={joinLabel([k, v, say])} style={s.tile} key={k}>
-      <Text style={TYPE.caption}>{k}</Text>
-      <Text style={[TYPE.title, c ? { color: c } : null]}>{v}</Text>
-      <Text style={TYPE.caption}>{say}</Text>
+      <Text style={ETYPE.label}>{k}</Text>
+      <Text style={[ETYPE.title, c ? { color: c } : null]}>{v}</Text>
+      <Text style={ETYPE.label}>{say}</Text>
     </View>);
   const grTxt = gr.score == null ? "-" : gr.isNew ? "new" : (gr.strP >= 0 ? "+" : "") + Math.round(gr.strP * 100) + "%";
   const grSay = gr.score == null ? "no recent data" : gr.isNew ? "first block" : gr.strP > 0.02 ? "strength rising" : gr.strP < -0.02 ? "strength dipping" : "holding steady";
@@ -64,7 +64,7 @@ export function MuscleSheet({ g: gNow, view, onClose }: { g: string | null; view
       <Line k="Hard sets" v={`${r1(o.sets || 0)} of ${L.mav} target`} color={col} />
       <Line k="Your range" v={`MEV ${L.mev}, MAV ${L.mav}, MRV ${L.mrv}`} />
       {conf ? <Line k="Where the range comes from" v={plain(conf.label)} /> : null}
-      {conf ? <Text style={[TYPE.callout, { marginBottom: SP.sm }]}>{plain(conf.note)}</Text> : null}
+      {conf ? <Text style={[ETYPE.callout, { marginBottom: SP.sm }]}>{plain(conf.note)}</Text> : null}
       <Line k="Trained" v={`${lastTrained(o, now)}, ${o.days || 0} ${(o.days || 0) === 1 ? "session" : "sessions"}`} />
       {queuedSets > 0 ? <Line k="Still scheduled" v={`${r1(queuedSets)} sets on ${dayList(days)}`} /> : null}
       <View style={s.tiles}>
@@ -73,16 +73,16 @@ export function MuscleSheet({ g: gNow, view, onClose }: { g: string | null; view
         {tile("Injury risk", inj.score + "%", word(inj.score, [35, 65], ["low", "worth watching", "high"]))}
         {tile("Growth", grTxt, grSay)}
       </View>
-      {(inj.flags || []).map((f: Any, i: number) => <Text key={i} style={[TYPE.callout, { marginBottom: SP.xs }]}>{plain(f.t)}</Text>)}
+      {(inj.flags || []).map((f: Any, i: number) => <Text key={i} style={[ETYPE.callout, { marginBottom: SP.xs }]}>{plain(f.t)}</Text>)}
       <Label>What is feeding it</Label>
       {exs.length
         ? exs.map((n) => <Line key={n} k={n} v={`${r1(o.exs[n])} sets`} />)
-        : <Text style={TYPE.callout}>{`Nothing in ${plain(A.win.label)}.`}</Text>}
+        : <Text style={ETYPE.callout}>{`Nothing in ${plain(A.win.label)}.`}</Text>}
       {mine.length ? <Label>Flagged</Label> : null}
       {mine.map((w: Any, i: number) => (
         <View key={i} accessible accessibilityLabel={joinLabel([w.act, w.detail], ". ")} style={{ marginBottom: SP.sm }}>
-          <Text style={TYPE.bodyStrong}>{plain(w.act)}</Text>
-          <Text style={TYPE.callout}>{plain(w.detail)}</Text>
+          <Text style={ETYPE.bodyStrong}>{plain(w.act)}</Text>
+          <Text style={ETYPE.callout}>{plain(w.detail)}</Text>
         </View>))}
       <Button testID="muscle-done" kind="quiet" title="Done" onPress={onClose} />
     </BodySheet>
@@ -117,17 +117,17 @@ function WeighForm({ open, day, view, rec, last, has, state, onSave, onDelete, o
   const timeBad = !!t && !hmOk(t);
   return (
     <BodySheet open={open} onClose={onClose} title="Weigh-in" testID="weigh-sheet">
-      <Text style={TYPE.callout}>
+      <Text style={ETYPE.callout}>
         {last && last.d !== day ? `You were ${fmtW(last.w, view.unit)} on ${last.d}.` : "Same scale, same time of day, and the number is worth something."}
       </Text>
       {input(`Bodyweight (${view.unit})`, "w", last ? String(last.w) : "e.g. 180")}
       {input("Time of day (24 hour, like 07:30)", "t", "", "numbers-and-punctuation", timeBad ? "Use hours and minutes, like 07:30. The time is left off until it is." : undefined)}
       <PressableScale testID="weigh-tape-toggle" accessibilityRole="button" accessibilityState={{ expanded: showTape }} onPress={() => setShowTape(!showTape)} scale={false} contentStyle={s.toggle}>
-        <Text style={[TYPE.bodyStrong, { color: ACCENT.ink }]}>Tape measurements <Text style={[TYPE.callout, { color: INK.two }]}>{has ? "filled in" : "optional"}</Text></Text>
+        <Text style={[ETYPE.bodyStrong, { color: E.ink }]}>Tape measurements <Text style={[ETYPE.callout, { color: E.ink2 }]}>{has ? "filled in" : "optional"}</Text></Text>
       </PressableScale>
       {showTape ? <View>
         {fields.map((f) => input(`${f.t} (${len})`, f.k))}
-        <Text style={[TYPE.callout, { marginTop: SP.sm }]}>
+        <Text style={[ETYPE.callout, { marginTop: SP.sm }]}>
           {`Same spot every time. A tape moved ${len === "cm" ? "a couple of centimetres" : "an inch"} up your arm is worth more than a month of training, and the app cannot see that it moved. Left and right are asked for separately because the gap between them is worth knowing.`}
         </Text>
       </View> : null}
@@ -136,7 +136,7 @@ function WeighForm({ open, day, view, rec, last, has, state, onSave, onDelete, o
         onSave(day, { w: v.w, t: hmOk(v.t) ? v.t : "", tape: Object.fromEntries(MEAS_ALL.map((f) => [f.k, v[f.k] || ""])) });
       }} />
       {(rec.w > 0 || has) ? (confirm
-        ? <View><Text style={[TYPE.callout, { marginVertical: SP.sm }]}>Your bodyweight trend is worked out again without it.</Text>
+        ? <View><Text style={[ETYPE.callout, { marginVertical: SP.sm }]}>Your bodyweight trend is worked out again without it.</Text>
             <Button testID="weigh-delete-yes" kind="danger" title="Delete entry" onPress={() => onDelete(day)} />
             <Button testID="weigh-delete-no" kind="quiet" title="Keep it" onPress={() => setConfirm(false)} /></View>
         : <Button testID="weigh-delete" kind="danger" title="Delete this entry" onPress={() => setConfirm(true)} />) : null}
@@ -146,8 +146,8 @@ function WeighForm({ open, day, view, rec, last, has, state, onSave, onDelete, o
 }
 
 const s = StyleSheet.create({
-  line: { flexDirection: "row", alignItems: "center", gap: SP.md, paddingVertical: SP.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,.09)" },
+  line: { flexDirection: "row", alignItems: "center", gap: SP.md, paddingVertical: SP.sm, borderBottomWidth: 1, borderBottomColor: E.hair },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginVertical: SP.md },
-  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: GLASS.thin.tint, borderRadius: R.inner, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.thin.border, padding: SP.md, borderCurve: "continuous" },
+  tile: { flexGrow: 1, flexBasis: "46%", borderRadius: R.inner, borderWidth: 1, borderColor: E.hair, padding: SP.md, borderCurve: "continuous" },
   toggle: { minHeight: 48, justifyContent: "center", marginTop: SP.md },
 });

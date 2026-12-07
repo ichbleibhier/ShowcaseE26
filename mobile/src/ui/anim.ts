@@ -7,7 +7,7 @@
    involved; never animate blur; Reduce Motion means fewer and gentler (no scale, no travel, short fades kept). */
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
-import { MOTION } from "./tokens";
+import { EMOTION, MOTION } from "./tokens";
 
 type RAModule = typeof import("react-native-reanimated");
 let RA: RAModule | null = null;
@@ -41,23 +41,24 @@ const bez = (c: readonly number[]) => RA!.Easing.bezier(c[0], c[1], c[2], c[3]);
 /* PRESS: 0 at rest, 1 fully pressed. Returns the style to put on the pressed view and the two handlers.
    Press-in is a quick ease-out (110 ms), release a spring (snap), so letting go feels physical and an
    interrupted press retargets from where it is. `scale` false (rows) dims instead of shrinking. */
-function usePressAnimated(scale: boolean, reduce: boolean) {
+function usePressAnimated(scale: boolean, reduce: boolean, ed = false) {
   const p = RA!.useSharedValue(0);
-  const amount = scale && !reduce ? 1 - MOTION.press.scale : 0;
+  /* ed = the editorial press: a firmer 0.955 scale, a bouncier release (EMOTION). Today keeps the 0.97 / snap pair. */
+  const amount = scale && !reduce ? 1 - (ed ? EMOTION.press.scale : MOTION.press.scale) : 0;
   const style = RA!.useAnimatedStyle(() => ({
     transform: [{ scale: 1 - amount * p.get() }],
     opacity: 1 - (1 - MOTION.press.dim) * p.get(),
   }), [amount]);
-  const onIn = () => { p.set(RA!.withTiming(1, { duration: MOTION.press.inMs, easing: bez(MOTION.ease.out) })); };
-  const onOut = () => { p.set(reduce ? RA!.withTiming(0, { duration: MOTION.dur.fast }) : RA!.withSpring(0, MOTION.spring.snap)); };
+  const onIn = () => { p.set(RA!.withTiming(1, { duration: ed ? EMOTION.press.inMs : MOTION.press.inMs, easing: bez(MOTION.ease.out) })); };
+  const onOut = () => { p.set(reduce ? RA!.withTiming(0, { duration: MOTION.dur.fast }) : RA!.withSpring(0, ed ? EMOTION.spring.press : MOTION.spring.snap)); };
   return { style, onIn, onOut };
 }
-function usePressStatic(scale: boolean, reduce: boolean) {
+function usePressStatic(scale: boolean, reduce: boolean, ed = false) {
   const [down, setDown] = useState(false);
-  return { style: { opacity: down ? MOTION.press.dim : 1, transform: [{ scale: down && scale && !reduce ? MOTION.press.scale : 1 }] } as any,
+  return { style: { opacity: down ? MOTION.press.dim : 1, transform: [{ scale: down && scale && !reduce ? (ed ? EMOTION.press.scale : MOTION.press.scale) : 1 }] } as any,
     onIn: () => setDown(true), onOut: () => setDown(false) };
 }
-export const usePress: (scale: boolean, reduce: boolean) => { style: any; onIn: () => void; onOut: () => void } = RA ? usePressAnimated : usePressStatic;
+export const usePress: (scale: boolean, reduce: boolean, ed?: boolean) => { style: any; onIn: () => void; onOut: () => void } = RA ? usePressAnimated : usePressStatic;
 
 /* SLIDE: a number (px or 0..1) that springs to its target: the segmented thumb, the toggle thumb, a progress fill.
    `kind` picks the spring (liquid overshoots a little, settle does not). With Reduce Motion it jumps in a short fade-free timing. */
@@ -188,3 +189,36 @@ export const usePunch: (key: unknown, reduce: boolean) => any = RA ? usePunchAni
 
 /* what the sheet needs for drag-to-dismiss, only where it can run */
 export const RAM: RAModule | null = RA;
+
+
+/* ---------------------------------------------------------------------------------------------
+   EDITORIAL MOTION (redesign). Reduce Motion = fades only and no counting; Jest = still, final values. */
+
+/* the stagger delay of the i-th piece of a screen (55 ms apart, capped so a long list never waits) */
+export const eDelay = (i: number): number => Math.min(Math.max(0, i), EMOTION.staggerCap) * EMOTION.stagger;
+
+/* COUNT: a number that counts up from `from` (default 0) to `value` when it mounts, and again to each new value.
+   Ease-out (expo), EMOTION.count.ms. Reduce Motion, Jest and non-finite values: the value at once, no counting. */
+export function useCount(value: number, reduce: boolean, { from = 0, ms = EMOTION.count.ms, delay = 0 }: { from?: number; ms?: number; delay?: number } = {}): number {
+  const skip = reduce || !hasMotion || !isFinite(value);
+  const [shown, setShown] = useState(skip ? value : from);
+  const last = useRef(skip ? value : from);
+  useEffect(() => {
+    if (skip) { last.current = value; setShown(value); return; }
+    const a = last.current, t0 = Date.now() + delay;
+    let raf = 0, tick = 0;
+    const step = () => {
+      const now = Date.now();
+      if (now < t0) { raf = requestAnimationFrame(step); return; }
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 5);
+      if (k < 1 && now - tick < 28) { raf = requestAnimationFrame(step); return; }
+      tick = now;
+      const v = a + (value - a) * e;
+      last.current = v; setShown(v);
+      if (k < 1) raf = requestAnimationFrame(step); else { last.current = value; setShown(value); }
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, skip, ms, delay]);
+  return shown;
+}

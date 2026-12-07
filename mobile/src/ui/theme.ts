@@ -82,3 +82,46 @@ export const T = {
   small: { ...NUM, fontFamily: FONT, fontSize: FS.small, color: C.dim, lineHeight: 18 },
   label: { fontFamily: FONT, fontSize: FS.meta, fontWeight: "600" as const, color: C.dim, letterSpacing: 0 },
 };
+
+/* ---------------------------------------------------------------------------------------------
+   EDITORIAL + LIQUID SHAPES (redesign, owner decisions 16-18). The approved look: one flat near-black, cream ink, hairlines,
+   heavy lowercase display words, big tabular numbers, glass only on the tab bar, sheets and the liquid shapes.
+   `E` and `ETYPE` are what every restyled screen reads. The older C / TYPE / T / GLASS / SEM / ACCENT blocks above are the
+   "lit glass" values: they stay exactly as they were because the Today page (hash-locked hero, owner decision 17) is still
+   drawn with them. The kit's primitives pick their look from LookCtx (kit.tsx): editorial everywhere, lit inside Today. */
+export const E = {
+  bg: "#0A0A0A",
+  ink: "#EBE6DC", ink2: "#BDB7AC", ink3: "#8C877E",
+  hair: "#262421",
+  /* the only colour: done and new best */
+  green: "#9FD8B8", greenFill: "rgba(159,216,184,.12)", greenLine: "rgba(159,216,184,.4)",
+  /* a plain raised surface for the few things that need one (sheet content, a field); never a card per item */
+  raise: "#121110",
+  /* the one danger ink, kept the web's */
+  danger: "#FF7A6E",
+  /* glass: tab bar, sheets only */
+  glassTint: "rgba(18,17,16,.62)", glassEdge: "rgba(235,230,220,.16)",
+} as const;
+export const EFONT = { display: "InterDisplay-ExtraBold", number: "InterDisplay-Bold", body: FONT } as const;
+/* the editorial type scale. display: lowercase words ending in a full stop; numbers: tabular; body: Instrument Sans.
+   Labels are sentence case, never tiny uppercase tracked text. Tracking is -0.065em: size * -0.065. */
+const tr = (size: number, em: number) => Math.round(size * em * 100) / 100;
+export const ETYPE = {
+  /* the big word or number of a screen head */
+  displayXL: { fontFamily: EFONT.display, fontSize: 112, lineHeight: 92, letterSpacing: tr(112, -0.065), color: E.ink },
+  display: { fontFamily: EFONT.display, fontSize: 84, lineHeight: 70, letterSpacing: tr(84, -0.065), color: E.ink },
+  displayM: { fontFamily: EFONT.display, fontSize: 52, lineHeight: 44, letterSpacing: tr(52, -0.065), color: E.ink },
+  displayS: { fontFamily: EFONT.display, fontSize: 34, lineHeight: 30, letterSpacing: tr(34, -0.06), color: E.ink },
+  numXL: { ...NUM, fontFamily: EFONT.number, fontSize: 96, lineHeight: 92, letterSpacing: tr(96, -0.05), color: E.ink },
+  num: { ...NUM, fontFamily: EFONT.number, fontSize: 56, lineHeight: 56, letterSpacing: tr(56, -0.045), color: E.ink },
+  numS: { ...NUM, fontFamily: EFONT.number, fontSize: 34, lineHeight: 36, letterSpacing: tr(34, -0.04), color: E.ink },
+  numXS: { ...NUM, fontFamily: EFONT.number, fontSize: 22, lineHeight: 26, letterSpacing: tr(22, -0.03), color: E.ink },
+  title: { fontFamily: FONT, fontSize: 17, lineHeight: 22, fontWeight: "600" as const, color: E.ink },
+  body: { ...NUM, fontFamily: FONT, fontSize: 16, lineHeight: 23, fontWeight: "400" as const, color: E.ink },
+  bodyStrong: { ...NUM, fontFamily: FONT, fontSize: 16, lineHeight: 23, fontWeight: "600" as const, color: E.ink },
+  callout: { ...NUM, fontFamily: FONT, fontSize: 15, lineHeight: 21, fontWeight: "400" as const, color: E.ink2 },
+  /* a label: sentence case, 13, secondary ink */
+  label: { fontFamily: FONT, fontSize: 13, lineHeight: 18, fontWeight: "500" as const, color: E.ink3 },
+  meta: { ...NUM, fontFamily: FONT, fontSize: 13, lineHeight: 18, fontWeight: "500" as const, color: E.ink2 },
+  button: { fontFamily: FONT, fontSize: 16, lineHeight: 20, fontWeight: "600" as const, color: E.ink },
+} as const;

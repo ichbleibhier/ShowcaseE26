@@ -1,152 +1,198 @@
-# Web → native feature gaps
+# Web → native feature gaps (re-audit RA2)
 
-**Source snapshot:** `claude/native-mobile` at `9e10b5a` on 6 December 2026. The web source of truth is `index.html`; the phone is `mobile/src/app/`, `mobile/src/ui/`, `mobile/src/lib/`, and `packages/core/`. This is a source inventory, not a device or behavior test. “Missing” means no user route or control in this native snapshot; the synced state may still carry web data. The older `docs/native/ASSESSMENT.md` inventory predates the merged Records, cycle strip, support report and Finished screen, so those are counted as present here (`mobile/src/app/records.tsx`, `(tabs)/index.tsx`, `(tabs)/settings.tsx`, `finished.tsx`).
+**Audited:** `claude/native-staging` at `7c943ea`, 7 December 2026. This replaces the 6 Dec snapshot (`9e10b5a`).
+The web source of truth is `index.html`; the phone is `mobile/src/` (screens in `app/`, features in `ui/`, rules glue in `lib/`) over `packages/core/`.
+This is a **source** audit: every status below comes from reading the phone code for a route, control or call, not from running it on a device. Where the code could not confirm a row it is **UNVERIFIED**, never guessed. Paths are relative to `mobile/src/`; line numbers are the declaration or the line that does the thing.
 
-**Size:** S = one focused surface, M = several related surfaces, L = cross-screen or data-model work; relative scope, not a time estimate. **Order:** 0 = already in flight or shared prerequisite; 1 = next independent UI wave; 2 = after shared logic; 3 = service, owner or release dependency. Rows identify a web function, the phone's current boundary, and the dependency. A named function is evidence of web behavior, not a claim that it is already callable from `packages/core`.
+**Status:** DONE = the phone code does it (file:line). PARTIAL = part is there, the rest named. MISSING = no route or control. UNVERIFIED = not confirmable from code.
+**Size:** S = one focused surface, M = several related surfaces, L = cross-screen or data-model work (relative, not a time estimate).
+**Owner decisions** are numbered as in `docs/native/OWNER-DECISIONS.md` (#6 sharing, #7 reminders, #8 AI/PDF import, #9 profiles, #10 legacy files/CSV/gist, #11 move notice/news; others noted by number).
 
-## Parallel-lane boundary
+## Summary
 
-The lanes below have distinct proposed **write ownership**. The lead alone wires new tabs/routes in `mobile/src/app/_layout.tsx` and `(tabs)/_layout.tsx`, and changes shared `AppState.tsx` after agreeing interfaces. **E0 (Opus)** owns any new extraction from `index.html` into `packages/core` via `tools/native/extract-engine.mjs`; nobody hand-edits `engine.generated.js`. E0 must publish typed inputs/outputs before dependent UI lanes start. UI lanes can build their own screens and components in parallel after that handoff. Lanes A and H wait for the ongoing finish and units work described in `handoff/HANDOFF.md` (L5/L6); do not give their files to another lane meanwhile.
+Of the 66 rows audited: **DONE 27, PARTIAL 16, MISSING 23, UNVERIFIED 0** (two sub-points inside cells are flagged UNVERIFIED in their text).
 
-| Lane / model | Exclusive proposed files | Can run with | Dependency |
-|---|---|---|---|
-| E0 · **Opus**, web-shared logic | `index.html`, `tools/native/extract-engine.mjs`, `packages/core/**` | Read-only planning in all UI lanes | Lead freezes engine API; parity tests when implemented |
-| A · **Opus**, workout/session semantics | `mobile/src/app/workout.tsx`, `mobile/src/lib/workout.ts`, `mobile/src/ui/workout/**` | B–G, I–J after E0 | After current L5 finish lane; no edits to E0 files |
-| B · **Sonnet**, Today/readiness UI | `mobile/src/app/(tabs)/index.tsx`, `mobile/src/ui/today/**` | A, C–G, I–J | E0 for rest/check-in rules |
-| C · **Sonnet**, plan UI | `mobile/src/app/(tabs)/plan.tsx`, `mobile/src/ui/plan/**` | A–B, D–G, I–J | E0 for editing/building rules |
-| D · **Sonnet**, history UI | `mobile/src/app/(tabs)/history.tsx`, new `mobile/src/app/session*.tsx`, `mobile/src/ui/history/**` | A–C, E–G, I–J | E0 for edits/exports; lead adds route |
-| E · **Sonnet**, Body UI | new `mobile/src/app/body*.tsx`, `mobile/src/ui/body/**`, `mobile/src/lib/body.ts` | A–D, F–G, I–J | E0 Body analysis and safeguards; lead adds tab |
-| F · **Sonnet**, Research UI | new `mobile/src/app/research*.tsx`, `mobile/src/ui/research/**`, `mobile/src/lib/research.ts` | A–E, G, I–J | Existing research Worker; lead adds tab |
-| G · **Opus**, first-run and import | `mobile/src/app/welcome.tsx`, new `mobile/src/app/import*.tsx`, `mobile/src/ui/import/**`, `mobile/src/lib/import.ts` | A–F, I–J | E0 where plan/adoption rules overlap; owner approval for AI service changes |
-| H · **Sonnet**, settings/data UI | `mobile/src/app/(tabs)/settings.tsx`, `mobile/src/ui/settings/**`, new `mobile/src/app/data*.tsx` | A–G, I–J after L6 | Current L6 units lane, lead-provided state API |
-| I · **Sonnet**, sharing UI | new `mobile/src/app/shares*.tsx`, `mobile/src/ui/shares/**`, `mobile/src/lib/shares.ts` | A–H, J | Existing account Worker routes; lead adds entry point |
-| J · **Opus**, reminders/notifications | new `mobile/src/app/reminders*.tsx`, `mobile/src/ui/reminders/**`, `mobile/src/lib/reminders.ts`, `proxy/accountworker.js` if needed | A–I | Native notification design and owner-approved Worker changes/deploy |
-| K · **Codex**, docs/audit | new `docs/native/*` audit/inventory files only | All | No code ownership; owner decisions stay explicit |
-
-## E0 · shared web logic (Opus; order 0, then 2)
-
-The generated engine currently exports `cycleSlots`, `cycleProgress`, coaching, warm-ups, records, grades, rest targets and `settleSession` (`packages/core/src/engine.generated.js:4`, `engine.ts`). It does **not** export the Body, plan-editor, session-editor, check-in, swap or share-snapshot families below. E0 should extract only needed pure rules, use host callbacks for UI, and add web/native parity checks; it owns `index.html` changes so no other lane collides with the source of truth. This is a prerequisite rather than a new phone screen.
-
-| Feature to expose | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Area | Rows | DONE | PARTIAL | MISSING | What is left |
 |---|---|---|---|---|---|
-| Plan, rest-day, check-in rules | `buildPlan`, `buildCustomSplit`, `takeRestDay`, `releaseRestDay`, `sleepWindow`, `energyDue` | `currentSplit` and `todaysWorkoutId` in core; `CycleStrip` read-only | L | Generated interfaces and state parity | 0 → 2 |
-| Session editing, side pairs, swaps | `openSessionEditor`, `applyPairsPlan`, `pairSidesOf`, `applySwap`, `supersetPair` | `workout.tsx` logs simple sets; `sets.ts` can read side pairs | L | Shared session shape and parity; current L5 | 0 → 2 |
-| Body analysis and calibration | `bodyAnalysis`, `computeBodyAnalysis`, `landmarkCalibration`, `runCycleCalibration` | Synced body fields can exist; no Body route | L | Body data types, no invented figures | 2 |
-| Research relevance and plan adoption | `researchSignals`, `researchPicks`, `adoptImportedPlan`, `aiPlanToProgram` | No Research/import route | M | Local relevance privacy; import validation | 2 |
+| E0 shared logic | 4 | 2 | 2 | 0 | Session editing, research picks, import adoption, share snapshot |
+| A workout and finish | 14 | 8 | 2 | 4 | Add exercise/travel, plate maths, bodyweight, preflight, voice; soreness prompt, rest sound |
+| B Today, rest, check-ins | 5 | 2 | 2 | 1 | Soreness/weigh-in prompts, advice stack, cycle detail |
+| C plan building | 7 | 3 | 2 | 2 | Quality/volume cards, library, plan document, specialization |
+| D history, repair, exports | 6 | 2 | 1 | 3 | Session editor, export/CSV (#10), bad-record report, per-lift chart |
+| E Body | 7 | 3 | 2 | 2 | Body map, plan fixes, niggle entry, calibration |
+| F Research | 4 | 2 | 1 | 1 | Personalised picks |
+| G first run and import | 5 | 1 | 0 | 4 | Tour, AI/PDF importer (#8), backup restore (#10), move notice (#11) |
+| H settings and data | 9 | 4 | 2 | 3 | Profiles (#9), backup/JSON/CSV (#10), repair tools, text size, privacy URL |
+| I coach sharing | 2 | 0 | 0 | 2 | Everything (#6) |
+| J reminders | 2 | 0 | 1 | 1 | Reminder schedule and push controls (#7) |
+| K release/audit | 1 | 0 | 1 | 0 | Store disclosure, policy link (owner #2, #3) |
+| **Total** | **66** | **27** | **16** | **23** | |
 
-## A · workout and finish (Opus; owns Workout and its native session adapter)
+(Counts were totalled by script from the tables below, one row per table line.)
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+## What changed since 6 Dec
+
+Landed and now counted DONE: first-run onboarding and plan builder, Body tab, Research tab, unit switch with backup/undo, gym profiles and kit, training and rest-timer preferences, haptics preference, History session detail with filter and heat grid, Record Book with per-lift page, check-ins and rest-day choice on Today, plan editing (split, custom split, layout, day editor, plan history with revert), workout depth (pairs, supersets, wave targets, swap, notes, rest controls and alarm, celebration, odd-load confirm, cycle review).
+
+## Parallel-lane boundary (unchanged rules)
+
+The lead alone wires new tabs/routes in `app/_layout.tsx` and `app/(tabs)/_layout.tsx` and changes shared `state/AppState.tsx`. Nobody hand-edits `packages/core/src/engine.generated.js`; new extraction from `index.html` goes through `tools/native/extract-engine.mjs` (E0 owner). Worker deploys and paid actions need the owner's explicit approval (`handoff/HANDOFF.md` section 0).
+
+## E0 · shared web logic
+
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Per-side left/right paired sets and weaker-side rules | `entryPerSide`, `pairSidesOf`, `setSide`, `pairBlockHTML` | `workout.tsx` has one load/reps/RPE row; `packages/core/src/sets.ts` reads existing pairs, but `lib/workout.ts` creates flat sets | L | E0 side rules; session migration/parity | 0 after L5 |
-| Superset grouping, rounds and rest locks | `supersetPair`, `supersetRounds`, `supersetGroupHTML`, `restLocks` | One card per exercise and simple latest-set rest bar in `workout.tsx` | L | E0 grouping rules; accessible alternative to group gestures | 2 |
-| Planned wave/percentage/set-specific targets | `planEntry`, `setPrescription`, `planLoadFor`, `setLabelsHTML` | `lib/workout.ts` copies only basic plan fields; `coach.ts` shows tips/warm-ups | L | E0; current L5 plan-field work; grade parity | 0 after L5 |
-| In-session swap, exercise add/reorder, travel alternatives | `openSwapModal`, `applySwap`, `openAddExercise`, `openTravel`, `applyTravel` | Fixed entries created at Start in `lib/workout.ts`; no edit controls | L | E0 swap/plan identity rules | 2 |
-| Exercise and set notes, technique, soreness/injury prompt | `openExNote`, `setNoteHTML`, `maybeAskWhy`, `soreAskInline`, `openHurt` | Plan note displays in session, no note entry in `workout.tsx` | M | E0 note/flag semantics; Body lane for shared injury display | 2 |
-| Bodyweight mode, plate maths, bar/implement adjustments | `bwSeedSet`, `plateLineHTML`, `plateBreakdown`, `implementWeight` | Numeric load cells only in `workout.tsx` | M | E0 load rules; gym equipment settings | 2 |
-| Rest alarm, stop/extend, next-set guidance, sound | `scheduleRestAlert`, `fireRestAlert`, `stopRest`, `restNextLineHTML` | `RestBar` shows elapsed time/window; no alarm or controls | M | Native local notifications; settings preference | 2 |
-| Voice entry for sets | `voiceStart`, `voiceApply`, `voiceMode` | Manual TextInputs only | L | Permission/device testing; text-entry fallback | 3 |
-| Preflight gym and workout readiness | `openPreflight`, `pfFinish`, `askEnergyAtStart` | Today Start calls `begin` directly | M | B/C/H gym and check-in state; lead Start wiring | 2 |
-| Finish celebration, odd-load confirmation, cycle review | `celebrate`, `askFinish`, `flushHeldCycleReview`, `openCycleReview` | `finished.tsx` shows grade/PRs/progression; no celebration or review; engine host defaults decline/hold | M | Current L5; E0 `askConfirm`/cycle host hooks | 0 after L5 |
+| Plan, rest-day, check-in rules (`buildPlan`, `takeRestDay`, `releaseRestDay`, `sleepWindow`, `energyDue`) | DONE | Called through the engine: `ui/today/rest.ts:64` (takeRestDay), `:68` (releaseRestDay), `:104` (sleepWindowNow); `ui/onboarding/flow.ts` (adoptBuiltPlan) | n/a | n/a | none |
+| Session editing, side pairs, swaps (`pairSidesOf`, `applySwap`, `supersetPair`) | PARTIAL | Pairs/supersets/swap used: `lib/workout.ts:514` (swapMovement), `:356` (supersetGroups), `:312` (pairWanted). `openSessionEditor`/`applyPairsPlan` (correcting a logged session) not wired anywhere | L | `packages/core`, `tools/native/extract-engine.mjs`, `index.html` | none |
+| Body analysis and calibration (`bodyAnalysis`, `computeBodyAnalysisAt`, `landmarkCalibration`) | DONE (analysis) | `ui/body/BodyScreen.tsx:2` uses `computeBodyAnalysisAt`, `bodyKnowRows`, `weightTrend`; `ui/body/BodySheets.tsx:50` `landmarkConfidence`. `runCycleCalibration` not called (see E) | n/a | n/a | none |
+| Research relevance and plan adoption (`researchSignals`, `researchPicks`, `adoptImportedPlan`, `aiPlanToProgram`) | PARTIAL | `ui/onboarding/flow.ts` uses `adoptBuiltPlan`; no call to `researchPicks`/`researchSignals`/`aiPlanToProgram` in `mobile/src` | M | `packages/core`, `index.html` | #8 for import |
 
-## B · Today, rest and check-ins (Sonnet; owns Today UI)
+## A · workout and finish
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Rest day choice, floating/owed rest, schedule override | `takeRestDay`, `releaseRestDay`, `restOwedNow`, `scheduledRestToday` | `todaysWorkoutId` picks the day; `CycleStrip` only reads state | M | E0 rest rules and state update API | 1 after E0 |
-| Sleep, wake and energy check-ins | `openSleepSheet`, `sleepWindowNow`, `energyDue`, `askEnergyAtStart` | Today has no check-in controls; imported state may contain check-ins | M | E0 data rules; H reminders preferences | 2 |
-| Soreness, injury and weigh-in prompts | `soreDueHTML`, `openHurt`, `weighDueHTML`, `openBodyLog` | No native prompts or Body entry | M | E Body entry and E0 | 2 |
-| Today advice stack and training readiness | `todayNotes`, `noteStackHTML`, `readinessNoteHTML`, `planVsTodayCardHTML` | Workout list and Start in `(tabs)/index.tsx`; no readiness/advice stack | M | E0 advice signals; Body/check-in state | 2 |
-| Cycle progress and rest-day view details | `cycleProgress`, `cycleFootHTML`, `viewMove` | `CycleStrip` and line are present; no rest-day action/detail screen | S | E0 for actions; current strip can be reused | 1 |
+| Per-side left/right paired sets | DONE | `app/workout.tsx:229` `<PairSet>`; `ui/workout/PairSet.tsx:30`; `lib/workout.ts:312,321,425,437,463` | n/a | n/a | none |
+| Superset grouping, rounds, rest locks | DONE | `app/workout.tsx:297` `supersetGroups`; `lib/workout.ts:343-356` (endsRound, supersetGroups) | n/a | n/a | none |
+| Planned wave/percentage/set-specific targets | DONE | `lib/coach.ts:28` copies setPcts/setLoads/pct fields; `ui/workout/SetTag.tsx:9` shows the target per set | n/a | n/a | none |
+| In-session swap | DONE | `app/workout.tsx:382` `<SwapSheet>`; `lib/workout.ts:514,560`; `ui/workout/SwapSheet.tsx:22` | n/a | n/a | none |
+| In-session add exercise, reorder, travel alternatives | MISSING | No add/reorder/travel (`openAddExercise`, `openTravel`, `applyTravel`) in `app/workout.tsx` or `lib/workout.ts`; entries are fixed at Start (`lib/workout.ts:86`) | M | `app/workout.tsx`, `lib/workout.ts`, new `ui/workout/AddExercise.tsx`, `packages/core` (E0) | none |
+| Exercise and set notes | DONE | `app/workout.tsx:375` `<NoteSheet>`; `ui/workout/NoteSheet.tsx:11`; `lib/workout.ts:483` setNote | n/a | n/a | none |
+| Technique, soreness/injury prompt during a session (`maybeAskWhy`, `soreAskInline`, `openHurt`) | PARTIAL | Technique tag shown (`ui/workout/SetTag.tsx`); swap asks "why" (`lib/workout.ts:494-497`, includes "It was bothering me"). No "why did it feel hard" prompt or hurt entry in the session; hurt only recorded on Body | M | `app/workout.tsx`, `ui/workout/**`, `lib/workout.ts` | none |
+| Bodyweight mode, plate maths, bar/implement adjustments | MISSING | No `plateBreakdown`, `bwSeedSet` or `implementWeight` in `mobile/src`; gym kit is stored (`ui/settings/Gyms.tsx:28`) but the session does not use it | M | `app/workout.tsx`, `lib/workout.ts`, `ui/workout/**` | none |
+| Rest alarm, stop/extend, next-set guidance, sound | PARTIAL | `ui/workout/RestControls.tsx:23` (+30s, -30s, ready); `ui/workout/restAlarm.ts:28` local notification; `lib/workout.ts:378,474,478`; `ui/settings/RestTimer.tsx:27`. Sound is not offered (`RestTimer.tsx:4` says so) | S | `ui/workout/restAlarm.ts`, `ui/settings/RestTimer.tsx` | none |
+| Voice entry for sets | MISSING | No `voiceStart`/`voiceApply` in `mobile/src` | L | new `ui/workout/Voice.tsx`, `app/workout.tsx` | needs a device test; no decision number |
+| Preflight gym and workout readiness | MISSING | `app/(tabs)/index.tsx:68` Start calls `begin` then pushes `/workout`; no `openPreflight`/gym pick at Start. Energy question is asked on Today (`ui/today/CheckIns.tsx:139`) | M | `app/(tabs)/index.tsx`, new `ui/today/Preflight.tsx`, `lib/workout.ts` | none |
+| Finish celebration | DONE | `app/finished.tsx:256` `<Celebration>`; `ui/finish/Celebration.tsx:144` | n/a | n/a | none |
+| Odd-load confirmation (`askFinish`/`askConfirm`) | DONE | `app/finished.tsx:67` yes/no sheet; `lib/workout.ts:169` `hostedEngine` collects asks | n/a | n/a | none |
+| End-of-cycle review | DONE | `app/cycle-review.tsx:94`; `ui/finish/review.ts:14`; `lib/workout.ts:226` `releaseHeldReview` | n/a | n/a | none |
 
-## C · plan building and editing (Sonnet UI after E0)
+## B · Today, rest and check-ins
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Split picker, custom split and layout editor | `openSplitEditor`, `switchSplit`, `buildCustomSplit`, `setSplitLayout` | `(tabs)/plan.tsx` only lists the current split and days | L | E0 split rules; lead state API | 2 |
-| Create/edit/remove/reorder plan exercises and targets | `openPlan`, `openExEditor`, `openAddExercise`, `planOrderFix` | Plan list is read-only; `lib/workout.ts` reads it | L | E0 plan edits and identity; A must consume updated fields | 2 |
-| Plan quality, volume, cycle week, history and revert | `planQualityCardHTML`, `planVolHTML`, `planWeekCardHTML`, `openPlanHistory`, `planRevert` | Split name and exercise rows only | L | E0 derived figures and audit log | 2 |
-| Download a plan document | `downloadPlanDoc`, `buildPlanHTML` | Plan is view-only with no export control | S | Native file/share sheet and plan serialization | 2 |
-| Exercise library, substitutions and gym-aware equipment | `openExerciseIntro`, `openSwitchExercise`, `swapOptionsFor`, `gymGearHTML` | Exercise names only; no library or swap UI | M | E0 exercise data; H gym preferences | 2 |
-| Specialization and calibration plan builder | `openSpecPage`, `specStartFromUI`, `runCycleCalibration` | No plan-builder flow | L | E0 Body analysis; E Body screen | 3 |
+| Rest day choice, floating/owed rest, schedule override | DONE | `ui/today/RestDay.tsx:21,95` (RestDay, TakeRest); `ui/today/rest.ts:64,68`; `app/(tabs)/index.tsx:131` | n/a | n/a | none |
+| Sleep, wake and energy check-ins | DONE | `ui/today/CheckIns.tsx:33` (SleepSheet), `:72` (MorningSheet), `:139` (EnergyCard); `app/(tabs)/index.tsx:130,135` | n/a | n/a | none |
+| Soreness, injury and weigh-in prompts on Today | MISSING | No `soreDueHTML`/`weighDueHTML` equivalent in `ui/today/` or `index.tsx`; weigh-in and niggles exist only on the Body tab (`ui/body/BodyScreen.tsx:78,298`) | M | `app/(tabs)/index.tsx`, new `ui/today/Prompts.tsx`, `ui/today/rest.ts` | none |
+| Today advice stack and training readiness (`todayNotes`, `readinessNoteHTML`, `planVsTodayCardHTML`) | PARTIAL | Brief with readiness-style columns and sleep projection: `ui/today/Brief.tsx:17,25`. The web's note stack and plan-vs-today card are not present | M | `app/(tabs)/index.tsx`, `ui/today/Brief.tsx`, new `ui/today/Notes.tsx` | none |
+| Cycle progress and rest-day view details | PARTIAL | `ui/today/CycleStrip.tsx` and `ui/today/cycle.ts` render the cycle; no `viewMove`-style detail screen (that is the move notice, see G) | S | `ui/today/CycleStrip.tsx` | #11 for the move notice part |
 
-## D · history, session repair and exports (Sonnet UI after E0)
+## C · plan building and editing
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Session detail with exercises, sets, notes and grade breakdown | `showHistorySession`, `sessionCardHTML`, `sessionTechLegend` | `(tabs)/history.tsx` shows date, title, grade and aggregate sets/volume; no detail action | M | E0 session presentation; D-owned route | 1 |
-| History filtering and session search | `viewHistoryBody`, `showHistorySession` | `(tabs)/history.tsx` is a reverse chronological list with no filter or search | S | D session detail route and native search state | 1 |
-| Correct/delete a session or set, including side-pair repair | `openSessionEditor`, `editSetRowsHTML`, `applyPairsPlan` | No session editor; history cards are static | L | E0 safe mutation/deletion and parity | 2 |
-| Session/workout export and history CSV | `downloadWorkout`, `openWorkoutExport`, `buildCSV`, `planHistoryCSV` | No export/share control in History | M | E0 serialization and native file/share sheet | 2 |
-| Records depth: lift session history and trends | `viewRecordOne`, `liftHistoryHTML`, `rbSparkCol` | `records.tsx`/`RecordBook.tsx` has summary and lift detail; no full per-lift session history or trend chart | M | Existing `buildRecordBook` core; E0 for history figures | 2 |
-| Bad-record audit and repair report | `badRecordsReport`, `exportBadRecords`, `haveBadRecords` | No data-quality report | S | E0 audit logic; H data tools | 3 |
+| Split picker, custom split, layout editor | DONE | `ui/plan/SplitEditor.tsx:23` (pick), `:71` (CustomSplit), `:112` (LayoutEditor); `ui/plan/planops.ts` | n/a | n/a | none |
+| Create/edit/remove/reorder plan exercises and targets | DONE | `ui/plan/DayEditor.tsx:28,47,50,72`; `ui/plan/planops.ts` (saveExercise, removeExercise, moveExercise) | n/a | n/a | none |
+| Plan history and revert | DONE | `ui/plan/PlanHistory.tsx:20`; `ui/plan/planops.ts:237` `revertChange`. Not shown: changes "from your log" (`PlanHistory.tsx:3`) | S | `ui/plan/PlanHistory.tsx` | none |
+| Plan quality, volume and cycle-week cards | PARTIAL | Week shown as "6 days · week N" via `planWeekNow` (`app/(tabs)/plan.tsx:34`). No `planQualityCardHTML` or `planVolHTML` cards | M | `app/(tabs)/plan.tsx`, new `ui/plan/Quality.tsx` | none |
+| Download a plan document | MISSING | No `downloadPlanDoc`/share of a plan; `expo-sharing`/`expo-file-system` are not in `mobile/package.json` | S | `app/(tabs)/plan.tsx`, new `ui/plan/export.ts`, `mobile/package.json` | #10 if it is treated as a file export |
+| Exercise library, substitutions, gym-aware equipment | PARTIAL | Library shortlist in the swap sheet (`ui/workout/SwapSheet.tsx:5`, `lib/workout.ts:560`) and the day editor's name list (`ui/plan/DayEditor.tsx:90`). No standalone exercise intro/library screen | M | new `ui/plan/Library.tsx`, `ui/plan/DayEditor.tsx` | none |
+| Specialization and calibration plan builder | MISSING | No `openSpecPage`/`specStartFromUI`/`runCycleCalibration` in `mobile/src` | L | new `ui/plan/Spec.tsx`, `packages/core` (E0) | none |
 
-## E · Body (Sonnet UI after E0)
+## D · history, session repair and exports
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Body tab: muscle map, volume bands, verdict and “Things to know” | `viewBody`, `bodyAnalysis`, `bodyKnowRows`, `openMuscleDetail` | No Body route or tab; synced state may contain `bodyLog` | L | E0 Body analysis/landmarks; lead tab wiring | 2 |
-| Muscle detail, trends and plan fixes | `openGroupDetail`, `openLandmarkChain`, `fixPlanLabel`, `applyFixPlan` | No equivalent screen | L | E0 derived values and plan mutations; C plan UI | 2 |
-| Weigh-ins, tape measurements and trends | `openBodyLog`, `weighDueHTML`, `measPair`, `bodyWeightNow` | No native input or chart; full sync can pull web entries | M | E0 measurement/unit rules; H unit choice | 2 |
-| Sleep/recovery and injury records in Body | `checkinsOver`, `hurtLog`, `hurtsHTML`, `openHurt` | No Body UI; B can collect some prompts later | M | E0 recovery rules; B check-in handoff | 2 |
-| Personalized landmarks, specialization, cycle calibration | `landmarkCalibration`, `specOfferCardHTML`, `runCycleCalibration` | No Body analysis controls | L | E0 safeguards; C plan builder | 3 |
+| Session detail: exercises, sets, notes, grade breakdown | DONE | `ui/history/SessionDetail.tsx:22`; route `app/session.tsx`, `app/_layout.tsx:47`; opened from `app/(tabs)/history.tsx:45` | n/a | n/a | none |
+| History filtering and search | DONE | `ui/history/HistoryFilter.tsx:15`; `ui/history/model.ts:90` `filterSessions`; `app/(tabs)/history.tsx:80,119` | n/a | n/a | none |
+| Correct/delete a session or set, side-pair repair | MISSING | `ui/history/SessionDetail.tsx:3` says editing and deleting are not there; no `openSessionEditor` call | L | `ui/history/SessionDetail.tsx`, new `ui/history/Editor.tsx`, `packages/core` (E0) | none |
+| Session/workout export and history CSV | MISSING | No export control in History; no sharing/file library | M | `app/(tabs)/history.tsx`, new `ui/history/export.ts`, `mobile/package.json` | #10 (CSV) |
+| Records: lift history and trends | PARTIAL | Record Book list and a page per lift with the trend line: `ui/records/RecordBook.tsx:100,120`; `ui/records/model.ts:38`. No chart or full per-lift session list (`liftHistoryHTML`, `rbSparkCol`) | M | `ui/records/RecordBook.tsx`, `ui/records/model.ts` | none |
+| Bad-record audit and repair report | MISSING | No `badRecordsReport` in `mobile/src` | S | new `ui/records/Audit.tsx`, `packages/core` (E0) | none |
 
-## F · Research (Sonnet UI with existing Worker)
+## E · Body
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Research tab: feed, topics, filters and search | `viewResearch`, `researchFetchFeed`, `researchFilterList`, `researchSearch` | No Research route; native tabs have Today, Plan, History, Settings | M | Existing research Worker and offline cache; lead tab wiring | 1 |
-| Paper detail, source links, saved/read state and offline copy | `researchDetailHTML`, `researchToggleSave`, `researchMarkRead`, `researchCacheWrite` | No reading UI; synced state may hold web bookmarks | M | Worker API; cache/storage policy | 1 |
-| Personalized picks and “apply to my training” | `researchSignals`, `researchPicks`, `openResearchApply`, `researchMyNumbers` | No native relevance view | L | E0 local-only signal rules; C plan edits; research launch gate | 2 |
-| Paper sharing/citation and reading progress | `researchShare`, `researchMarkSeen`, `researchArmReadWatch` | No native paper action or read state UI | S | Worker paper URL and native share sheet | 2 |
+| Body tab: verdict, numbers, "things to know", muscles vs landmarks | DONE | `app/(tabs)/body.tsx`; tab at `app/(tabs)/_layout.tsx:74`; `ui/body/BodyScreen.tsx:69,266` | n/a | n/a | none |
+| Muscle map drawing | MISSING | `ui/body/BodyScreen.tsx:6` says there is no body-map drawing; a muscle list stands in for it | M | `ui/body/BodyScreen.tsx`, new `ui/body/Map.tsx` | none |
+| Muscle detail and trends | PARTIAL | `ui/body/BodySheets.tsx:36` `MuscleSheet`. Plan fixes (`fixPlanLabel`, `applyFixPlan`) not wired | M | `ui/body/BodySheets.tsx`, `ui/body/model.ts` | none |
+| Weigh-ins, tape measurements, trends | DONE | `ui/body/BodySheets.tsx:93` `WeighSheet`; `ui/body/BodyScreen.tsx:108,331`; `ui/body/model.ts` (`saveWeighIn`, `weightTrend` via screen) | n/a | n/a | none |
+| Injury ("niggles") records | PARTIAL | Open and settled niggles are listed (`ui/body/BodyScreen.tsx:297-310`, model `ui/body/model.ts:139`). No control to log or settle a niggle found in `ui/body/` (`openHurt`) | M | `ui/body/BodyScreen.tsx`, `ui/body/BodySheets.tsx`, `ui/body/model.ts` | none |
+| Sleep/recovery in Body | DONE | Recovery tiles (`bodyRecoveryTiles`) listed in `ui/body/BodyScreen.tsx:2` | n/a | n/a | none |
+| Specialization, cycle calibration | MISSING | See C (same work) | L | see C | none |
 
-## G · first run and AI plan import (Opus)
+## F · Research
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Guided onboarding: goal, split, equipment, units, plan start | `startOnboarding`, `viewOnboarding`, `finishOnboarding`, `buildPlan` | `welcome.tsx` offers account sign-in/create/phone-only, then hands off to read-only Plan | L | E0 plan builder; C/H settings; lead route gating | 2 |
-| First-use tour and demo | `startTour`, `tourPaint`, `tourDemoRest` | No native guided tour | M | Final screen order; native accessibility review | 3 |
-| AI/PDF plan importer with review and name repair | `openAIImport`, `aiRun`, `aiPlanToProgram`, `aiResolveNames`, `aiUsePlan` | No importer or file picker | L | Existing Gemini proxy; E0 plan adoption; file/privacy review | 3 |
-| Existing backup restore during import | `aiTryBackup`, `aiRestoreWholeBackup` | Sign-in pulls an account; no file restore | M | H data import, format validation | 3 |
-| Move notice and release news | `openMoveNotice`, `viewMove`, `setMoveState` | No native notice or release-notes route | S | Owner-approved copy; lead route wiring | 3 |
+| Research tab: feed, topics, filters, search | DONE | `app/(tabs)/research.tsx`; tab at `app/(tabs)/_layout.tsx:76`; `ui/research/ResearchScreen.tsx:75`; `ui/research/model.ts` (`filterList`, `search`) | n/a | n/a | none |
+| Paper detail, links, saved/read, offline copy | DONE | `ui/research/ResearchScreen.tsx:38`; `ui/research/useResearch.ts:1`; offline copy `ui/research/cache.ts` | n/a | n/a | none |
+| Personalised picks, "apply to my training" | MISSING | `ui/research/ResearchScreen.tsx:4` says personalised picks are not there; only the setting `researchPicks` exists (`ui/settings/prefs.ts:14`) | L | `ui/research/ResearchScreen.tsx`, new `ui/research/Picks.tsx`, `packages/core` (E0) | owner #14 gate on research copy/launch |
+| Paper sharing and read progress | PARTIAL | Share button `ui/research/ResearchScreen.tsx:145`, read/seen state in `useResearch.ts`. Reading-progress watch (`researchArmReadWatch`) UNVERIFIED | S | `ui/research/ResearchScreen.tsx` | none |
 
-## H · settings, profiles and local data tools (Sonnet UI after L6)
+## G · first run and AI plan import
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Unit conversion with backup and undo | `switchUnitsConverting`, `undoUnitSwitch`, `unitBackupInfo` | `(tabs)/settings.tsx` displays unit and says change it on web; `packages/core/src/units.ts` has conversion | M | Current L6 units lane; safe state replacement | 0 after L6 |
-| Gym profiles, equipment, location choice, bar/plate settings | `prefsGymHTML`, `gymGearHTML`, `addGym`, `setHomeGym`, `plateDeriveCardHTML` | No gym or equipment controls | L | E0 gym rules; A/C consume settings; location permission only if chosen | 2 |
-| Training preferences: goals, RPE, progression, overload tips, rest/sound | `prefsScreenHTML`, `prefsSessionHTML`, `settingsRestTimerHTML`, `trainingGoal` | Settings shows account, sync, units and support only | M | E0 preference semantics; A/B UI consumes | 2 |
-| Text-size choice, haptics and quiet/notification preferences | `prefsScreenHTML`, `hapticsOn`, `settingsRestTimerHTML` | Native text follows platform defaults in places; no preference controls; workout haptics are unconditional in `workout.tsx` | M | Native accessibility settings; A/J consumption | 2 |
-| Multiple local profiles / clients | `openProfilePicker`, `openProfileManage`, `openProfileEditor` | One credential/state in `AppState.tsx`; no profile picker | L | Account namespace model; lead approval of state API | 3 |
-| JSON backup/import, CSV and GitHub gist/repo sync | `exportJSON`, `importJSON`, `buildCSV`, `repoBackup` | Account Worker sync only; `lib/api.ts` strips GitHub token from account blob | L | Native document picker/files; safe restore/merge; owner choice on legacy sync | 3 |
-| Storage quota, rescue and data repair tools | `storageMeasureQuota`, `rescueBackupOnce`, `patchRestore` | SQLite local store, no storage/repair UI | M | Mobile storage design; explicit restore safeguards | 3 |
-| Licence/help detail and privacy policy link | `settingsLicensingHTML`, `settingsHelpHTML`, `settingsDataHTML` | Report form, account and deletion are present; no licence or approved privacy-policy page | S | Approved store policy URL and owner contact; L3 docs | 3 |
+| Guided onboarding: units, goal, split, equipment, plan start | DONE | `ui/onboarding/Onboarding.tsx:41`; `ui/onboarding/Builder.tsx:94`; `ui/onboarding/flow.ts`; route `app/_layout.tsx:40`; `app/welcome.tsx` | n/a | n/a | none |
+| First-use tour and demo | MISSING | No `startTour` in `mobile/src` | M | new `ui/tour/**`, lead wiring | none (final screen order first) |
+| AI/PDF plan importer | MISSING | `ui/onboarding/Onboarding.tsx:10` says reading a plan from a file is not on the phone; no file picker dependency | L | new `app/import.tsx`, `ui/import/**`, `lib/import.ts`, `mobile/package.json` | **#8** |
+| Backup restore during import | MISSING | No `aiTryBackup` or file restore | M | `ui/import/**`, `lib/import.ts` | **#10** |
+| Move notice and release news | MISSING | No `openMoveNotice` in `mobile/src` | S | new `ui/notice/**`, lead wiring | **#11** |
 
-## I · coach sharing (Sonnet UI; existing account Worker)
+## H · settings, profiles and local data tools
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Create/list/revoke expiring coach links | `shareSnapshot`, `shareCreate`, `shareList`, `shareRevoke` | No native share route; account deletion does revoke server links | M | E0 snapshot allowlist; existing Worker `/share`, `/shares`; account required | 2 |
-| Read coach snapshot and optional body/sleep/injury/notes choices | `shareViewHTML`, `shareOpts`, `setShareOpt` | No native reader/option screen | M | E0 snapshot semantics; privacy review; universal link decision | 2 |
+| Unit conversion with backup and undo | DONE | `ui/settings/UnitSwitch.tsx:50`; `lib/unitswitch.ts`; `lib/unitbackup.ts` | n/a | n/a | none |
+| Gym profiles, equipment, bar/plate settings | DONE | `ui/settings/Gyms.tsx:28`; `ui/settings/prefs.ts:71,82` (addGym etc.); no location read by design (`Gyms.tsx:4`) | n/a | n/a | none |
+| Training preferences: goal, RPE, progression, overload tips | DONE | `ui/settings/TrainingPrefs.tsx:13,31,38`; `ui/settings/prefs.ts` | n/a | n/a | none |
+| Rest timer, alert, haptics preference | DONE | `ui/settings/RestTimer.tsx:27,63`; haptics read at `app/workout.tsx:272`; `lib/haptics.ts:20` | n/a | n/a | none |
+| Text-size choice and quiet/notification preferences | PARTIAL | Text follows the system size (`ui/a11y.ts:79`, `maxFontSizeMultiplier` in `app/(tabs)/_layout.tsx:44`); no in-app text-size control or quiet-hours setting | S | `app/settings.tsx`, `ui/settings/prefs.ts`, new `ui/settings/Text.tsx` | #7 for quiet hours |
+| Multiple local profiles / clients | MISSING | One credential and state (`state/AppState.tsx`); no picker | L | `state/AppState.tsx`, `lib/storage.ts`, new `ui/settings/Profiles.tsx` | **#9** |
+| JSON backup/import, CSV, GitHub gist/repo sync | MISSING | No `exportJSON`/`importJSON`/`buildCSV`/`repoBackup` in `mobile/src`; account sync only (`lib/sync.ts`) | L | new `ui/settings/Data.tsx`, `lib/backup.ts`, `mobile/package.json` | **#10** |
+| Storage quota, rescue and data repair tools | MISSING | No `storageMeasureQuota`/`rescueBackupOnce`/`patchRestore` in `mobile/src` | M | new `ui/settings/Repair.tsx`, `lib/storage.ts` | none |
+| Licence/help detail and privacy policy link | PARTIAL | Licensing and Help pages: `ui/settings/LicenceHelp.tsx:15`; report form `ui/settings/ReportProblem.tsx`; account deletion `app/settings.tsx:171`. No approved privacy-policy link (not found in `LicenceHelp.tsx`) | S | `ui/settings/LicenceHelp.tsx` | owner #2 (approved policy URL) |
 
-## J · reminders and notifications (Opus; service dependent)
+## I · coach sharing
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Training, sleep, wake, rest and soreness reminders | `plannedReminders`, `pushSyncSchedule`, `openPushSheet` | `expo-notifications` is in `mobile/package.json`, but no native reminder route or schedule | L | Native local-vs-server delivery design; permission; H settings | 3 |
-| Push diagnostics, unsubscribe and test notification | `pushDisable`, `pushDiagHTML`, `pushTestLocal` | No native push controls | M | Owner-approved Worker/API changes and deploy; device test | 3 |
+| Create/list/revoke expiring coach links | MISSING | No `shareCreate`/`shareList` in `mobile/src` (only deletion-time revoke, server side) | M | new `app/shares.tsx`, `ui/shares/**`, `lib/shares.ts`, `packages/core` (E0 snapshot) | **#6** |
+| Read coach snapshot, share options | MISSING | No reader or option screen | M | `ui/shares/**` | **#6** |
 
-## K · release/docs/audit (Codex; no app files)
+## J · reminders and notifications
 
-| Feature | Web function(s) in `index.html` | Phone today | Size | Depends on | Order |
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
 |---|---|---|---|---|---|
-| Accessibility and store disclosure audit | Web UI across `index.html`; `settingsDataHTML` | `docs/native/A11Y-AUDIT.md` and `store/` drafts exist; native fixes and approved policy links remain | M | Owner legal details, device checks and final feature set | 3 |
+| Training, sleep, wake, rest, soreness reminders | PARTIAL | Only the rest-up local notice exists (`ui/workout/restAlarm.ts:28`, `expo-notifications` in `mobile/package.json:21`). No reminder schedule or route | L | new `app/reminders.tsx`, `ui/reminders/**`, `lib/reminders.ts` | **#7** |
+| Push diagnostics, unsubscribe, test notification | MISSING | No `pushDisable`/`pushDiagHTML`/`pushTestLocal` | M | `ui/reminders/**`, `proxy/accountworker.js` if server push | **#7** (and approval to deploy a Worker) |
 
-## Sequencing and cautions
+## K · release/docs/audit
 
-1. Finish and merge current L5/L6 before A/H touch their owned files. E0 can specify shared APIs while independent Research feed (F) and History detail shell (D) begin. The lead merges and wires routes after each wave.
-2. Extract parity-tested rules in E0, then run A–E and G's UI portions in parallel under the file boundaries above. Use the generated engine; do not copy web maths into screen code (`packages/core/src/engine.ts`, `handoff/HANDOFF.md` N3).
-3. Run service or policy-dependent work (AI import, sharing, reminders, data restore, release notice) after data, privacy and owner decisions. Worker deploys and paid actions require the owner's explicit approval (`handoff/HANDOFF.md` section 0).
+| Feature | Status | Evidence / what is missing | Size | Files | Owner decision |
+|---|---|---|---|---|---|
+| Accessibility and store disclosure audit | PARTIAL | `docs/native/A11Y-AUDIT.md`, `A11Y-AUDIT-codex.md` and `store/` drafts exist; screen reader support is visible in code (`ui/a11y.ts`). Final disclosure and approved policy links remain; device checks UNVERIFIED | M | `docs/native/**`, `store/**` | owner #2, #3 |
 
-This table is a capability inventory, not a promise of complete parity. In particular, `mobile/src/app/finished.tsx` already shows grade, records and next-load advice, `mobile/src/ui/records/RecordBook.tsx` already has record summaries, and `mobile/src/ui/today/CycleStrip.tsx` already renders the cycle. The gaps above are the missing depth or actions around those surfaces. Snapshot only: recheck the native branch after the other lanes merge.
+## Proposed lane order for the open work
+
+Each lane owns the files listed and nothing else. A lane that needs a new engine function asks E0; a lane that needs a route or tab asks the lead. Lanes in the same wave have no shared files and can run together.
+
+**Wave 1: no owner decision, no new engine work**
+- **S1 Today prompts and advice** (Sonnet): `app/(tabs)/index.tsx`, `ui/today/**`. Soreness/weigh-in prompts, advice stack, preflight gym choice (needs one Start hook in `lib/workout.ts`, see S2).
+- **S2 Workout extras** (Opus): `app/workout.tsx`, `lib/workout.ts`, `ui/workout/**`. Add exercise/travel, plate maths, bodyweight, in-session "why" and niggle prompt, rest sound.
+- **S3 Plan insight** (Sonnet): `app/(tabs)/plan.tsx`, `ui/plan/**`. Quality and volume cards, exercise library screen, "from your log" history rows.
+- **S4 Records and Body depth** (Sonnet): `ui/records/**`, `ui/body/**`. Per-lift chart and history, body map, plan fixes.
+
+**Wave 2: needs E0 to extract first**
+- **E1 Engine extraction** (Opus): `index.html`, `tools/native/extract-engine.mjs`, `packages/core/**`. `openSessionEditor`, `badRecordsReport`, `researchPicks`/`researchSignals`, specialization and calibration, share snapshot.
+- **S5 Session repair** (Sonnet): `ui/history/**`, `app/session.tsx`. Edit/delete a session after E1.
+- **S6 Research picks** (Sonnet): `ui/research/**`. After E1 and owner #14.
+- **S7 Specialization** (Opus): new `ui/plan/Spec.tsx`. After E1 and S3 has released `ui/plan/**`.
+
+**Wave 3: waits on an owner decision**
+- **S8 Coach sharing** (Sonnet): new `app/shares.tsx`, `ui/shares/**`, `lib/shares.ts`. #6.
+- **S9 Reminders** (Opus): new `app/reminders.tsx`, `ui/reminders/**`, `lib/reminders.ts`, and `proxy/accountworker.js` only if server push is chosen. #7.
+- **S10 Import and data** (Opus): new `app/import.tsx`, `ui/import/**`, `lib/import.ts`, `ui/settings/Data.tsx`. #8 and #10 (JSON/CSV/gist, plan document, export, backup restore). Owns `mobile/package.json` for the picker and sharing packages.
+- **S11 Profiles** (Opus): `state/AppState.tsx`, `lib/storage.ts`, new `ui/settings/Profiles.tsx`. #9.
+- **S12 Tour and notices** (Sonnet): new `ui/tour/**`, `ui/notice/**`. After the final screen order and #11.
+
+**Always last:** K store disclosure and privacy link (owner #2, #3), then a full device check pass (`docs/native/DEVICE-CHECKS.md`).
+
+File-overlap check: S1 `ui/today`; S2 `workout`; S3 `ui/plan`; S4 `ui/records`+`ui/body`; S5 `ui/history`; S6 `ui/research`; S7 `ui/plan` (so after S3); S8-S12 use new paths. `lib/workout.ts` is S2 only. `mobile/package.json` is S10 only; S9 uses `expo-notifications`, already installed.
+
+## Cautions
+
+- This is a source read, not a device test. DONE means the code path exists; behavior still needs the checks in `docs/native/DEVICE-CHECKS.md`.
+- Counts in the summary were totalled from the tables, one row per table line. This audit split some old rows (for example A, E), so row counts differ from the 6 Dec doc.
+- Re-audit after the next merges; the redesign lanes (RB, RS, RW, RK) were still moving UI files.

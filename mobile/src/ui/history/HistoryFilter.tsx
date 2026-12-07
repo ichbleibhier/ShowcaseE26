@@ -5,11 +5,12 @@
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import type { Session, State } from "@element26/core";
-import { TYPE } from "../theme";
+import { ETYPE } from "../theme";
 import { Chip, Field } from "../kit";
 import { filterSessions, workoutsLogged } from "./model";
 
-import { GUTTER, SP } from "../tokens";
+import { ED, SP } from "../tokens";
+const GUTTER = ED.gutter;
 export const SEARCH_MIN_SESSIONS = 10;
 
 export function useHistoryFilter(state: State) {
@@ -31,7 +32,7 @@ export function HistoryFilter({ query, workout, onQuery, onWorkout, total, shown
   if (!total) return null;
   const filtering = !!(query.trim() || workout);
   return (
-    <View testID="history-filter" style={{ marginTop: SP.xs }}>
+    <View testID="history-filter" style={{ marginTop: SP.lg }}>
       {total >= SEARCH_MIN_SESSIONS ? (
         <View style={{ marginHorizontal: GUTTER }}>
           <Field testID="history-search" value={query} onChangeText={onQuery} accessibilityLabel="Find a session"
@@ -50,9 +51,9 @@ export function HistoryFilter({ query, workout, onQuery, onWorkout, total, shown
         </ScrollView>
       ) : null}
       {filtering && !shownCount ? (
-        <Text testID="history-nomatch" style={[TYPE.callout, { marginHorizontal: GUTTER + SP.xs }]}>{query.trim() ? `Nothing matching “${query}”.` : "No sessions for that workout."}</Text>
+        <Text testID="history-nomatch" style={[ETYPE.callout, { marginHorizontal: GUTTER }]}>{query.trim() ? `Nothing matching “${query}”.` : "No sessions for that workout."}</Text>
       ) : (
-        <Text testID="history-count" style={[TYPE.caption, { marginHorizontal: GUTTER + SP.xs }]}>{shownCount} of {total} session{total === 1 ? "" : "s"}</Text>
+        <Text testID="history-count" style={[ETYPE.label, { marginHorizontal: GUTTER }]}>{shownCount} of {total} session{total === 1 ? "" : "s"}</Text>
       )}
     </View>
   );

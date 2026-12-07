@@ -130,7 +130,10 @@ test("the workout cards carry the web's advice: the Beat line, a warm-up to tick
   expect(screen.getByTestId("hero-top-right")).toHaveTextContent("0 sets done");
   // the Beat line, in the web's words, with no markup showing
   const tips = screen.getAllByTestId("tip");
-  expect(tips.length).toBeGreaterThan(3);
+  /* gym mode (decision 20): one lift in focus, so one Beat line; the other lifts' lines show when each is brought into focus */
+  expect(tips.length).toBe(1);
+  for (const i of [1, 2, 3]) { await act(async () => { await fireEvent.press(screen.getByTestId(`lift-${i}`)); }); expect(screen.getAllByTestId("tip").length).toBe(1); }
+  await act(async () => { await fireEvent.press(screen.getByTestId("lift-0")); });
   expect(tips[0]).toHaveTextContent(/Last time's best was .+ × \d+/);
   expect(tips[0]).not.toHaveTextContent(/[<>]|&[a-z]+;/);
   // the opener's warm-up ramp; a ticked rung stops being a button

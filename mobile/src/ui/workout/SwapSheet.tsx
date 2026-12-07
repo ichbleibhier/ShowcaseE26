@@ -7,7 +7,7 @@
 import { useMemo, useState } from "react";
 import { Text } from "react-native";
 import { Button, Field } from "../kit";
-import { TYPE } from "../theme";
+import { ETYPE } from "../theme";
 import { SWAP_REASONS } from "../../lib/workout";
 import { Choice, Sheet } from "./Sheet";
 
@@ -51,10 +51,10 @@ export function SwapSheet({ name, planName, filled, back, mine, library = [], on
       {back ? <Choice testID="swap-back" title={`↩ ${back}`} sub="what your plan asked for" onPress={() => onPick(back, null, true)} /> : null}
       {library.map((o) => <Choice key={o.name} testID={`swap-lib-${o.name}`} title={o.name}
         sub={[o.gear ? GEAR_WORD[o.gear] || o.gear : "", o.cue || ""].filter(Boolean).join(" · ") || undefined} onPress={() => setTo(o.name)} />)}
-      {back || library.length ? <Text style={[TYPE.caption, { marginVertical: SP.sm }]}>or pick anything else</Text> : null}
+      {back || library.length ? <Text style={[ETYPE.label, { marginVertical: SP.sm }]}>or pick anything else</Text> : null}
       <Field testID="swap-search" value={q} onChangeText={setQ} placeholder="Search your exercises"
         accessibilityLabel="Search your exercises, or type a name of your own" autoCorrect={false} />
-      {canon(q).length < 2 ? <Text style={[TYPE.caption, { marginBottom: SP.md }]}>Type two letters to search, or use a name of your own.</Text> : null}
+      {canon(q).length < 2 ? <Text style={[ETYPE.label, { marginBottom: SP.md }]}>Type two letters to search, or use a name of your own.</Text> : null}
       {hits.map((n) => <Choice key={n} testID={`swap-hit-${n}`} title={n} onPress={() => setTo(n)} />)}
       {canon(q).length >= 2 && !hits.some((n) => canon(n) === canon(q))
         ? <Choice testID="swap-raw" title={`Use “${q.trim().slice(0, 60)}” as typed`} onPress={() => setTo(q.trim().slice(0, 60))} /> : null}
