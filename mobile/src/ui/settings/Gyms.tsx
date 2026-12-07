@@ -5,8 +5,9 @@
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 import { useApp } from "../../state/AppState";
-import { Button, Card, Label } from "../kit";
-import { C, FONT, GLASS, T, TYPE } from "../theme";
+import { Button } from "../kit";
+import { Card, Label } from "./group";
+import { E, EFONT, ETYPE } from "../theme";
 import { Chip, ChipRow, Item, Seg } from "./controls";
 import { useEdit } from "./useEdit";
 import {
@@ -22,7 +23,7 @@ function Typed({ label, value, placeholder, onCommit, testID }: { label: string;
   const [t, setT] = useState(value == null ? "" : String(value));
   useEffect(() => { setT(value == null ? "" : String(value)); }, [value]);
   return <TextInput testID={testID} accessibilityLabel={label} value={t} onChangeText={setT} onEndEditing={() => onCommit(t)} onBlur={() => onCommit(t)}
-    keyboardType="decimal-pad" placeholder={placeholder} placeholderTextColor={C.faint} style={s.input} />;
+    keyboardType="decimal-pad" placeholder={placeholder} placeholderTextColor={E.ink3} style={s.input} />;
 }
 
 export function Gyms() {
@@ -75,9 +76,9 @@ export function Gyms() {
     <Card>
       <Label>Where you train</Label>
       {gs.length ? (<>
-        <Text style={T.body} testID="gym-count">{gs.length} {gs.length === 1 ? "gym" : "gyms"} Element 26 knows</Text>
-        <Text style={[T.small, { marginBottom: SP.sm }]}>{usual ? "Your usual is " + usual.name + (usual.n ? ", where " + usual.n + " of your sessions happened." : ".") : "None of them is marked as your usual yet."}</Text>
-      </>) : <Text style={[T.small, { marginBottom: SP.sm }]}>No gyms yet. Add the room you lift in and Element 26 files each session under it.</Text>}
+        <Text style={ETYPE.body} testID="gym-count">{gs.length} {gs.length === 1 ? "gym" : "gyms"} Element 26 knows</Text>
+        <Text style={[ETYPE.label, { marginBottom: SP.sm }]}>{usual ? "Your usual is " + usual.name + (usual.n ? ", where " + usual.n + " of your sessions happened." : ".") : "None of them is marked as your usual yet."}</Text>
+      </>) : <Text style={[ETYPE.label, { marginBottom: SP.sm }]}>No gyms yet. Add the room you lift in and Element 26 files each session under it.</Text>}
       {gs.map((x) => {
         const isHome = homeId(st) === x.id;
         const bits = gymBits(st, x, fmt);
@@ -90,8 +91,8 @@ export function Gyms() {
                 <Chip testID="gym-rename-cancel" title="Cancel" onPress={() => setRenaming(null)} />
               </ChipRow>
             </>) : (<>
-              <Text style={TYPE.bodyStrong}>{x.name}</Text>
-              <Text style={T.small}>{bits.length ? bits.join(" · ") : "not trained at yet"}</Text>
+              <Text style={ETYPE.bodyStrong}>{x.name}</Text>
+              <Text style={ETYPE.label}>{bits.length ? bits.join(" · ") : "not trained at yet"}</Text>
               <ChipRow>
                 <Chip testID={"gym-home-" + x.id} on={isHome} title={isHome ? "★ Home" : "☆ Home"} label={isHome ? "Stop treating " + x.name + " as home" : "Make " + x.name + " my home gym"}
                   onPress={() => edit((z) => toggleHome(z, x.id), isHome ? x.name + " is no longer your home gym" : x.name + " is your home gym")} />
@@ -102,19 +103,19 @@ export function Gyms() {
             </>)}
           </View>);
       })}
-      {gs.length ? <Text style={[T.small, { marginTop: SP.xs }]}>{home
+      {gs.length ? <Text style={[ETYPE.label, { marginTop: SP.xs }]}>{home
         ? "★ marks your home gym, " + home.name + ". Sessions logged before you set gyms up carry no gym at all, and those are read as " + home.name + ", shown as \"" + home.name + " (assumed)\", so you can see where the app is guessing."
         : "No home gym set. Tap ☆ on the one you train at most, and sessions logged before you set gyms up will be read as that gym rather than as nowhere."}</Text> : null}
-      <Text style={[TYPE.bodyStrong, { marginTop: SP.lg }]}>Add a gym</Text>
-      <Text style={T.small}>Just a label, so sessions logged here say where they were. Type the name: the phone never reads your location for this.</Text>
-      <TextInput testID="gym-add-input" accessibilityLabel="Gym name" value={adding} onChangeText={setAdding} maxLength={40} placeholder="e.g. home gym" placeholderTextColor={C.faint} style={s.input} />
+      <Text style={[ETYPE.bodyStrong, { marginTop: SP.lg }]}>Add a gym</Text>
+      <Text style={ETYPE.label}>Just a label, so sessions logged here say where they were. Type the name: the phone never reads your location for this.</Text>
+      <TextInput testID="gym-add-input" accessibilityLabel="Gym name" value={adding} onChangeText={setAdding} maxLength={40} placeholder="e.g. home gym" placeholderTextColor={E.ink3} style={s.input} />
       <Button testID="gym-add" kind="quiet" title="Add this gym" onPress={doAdd} />
     </Card>
 
     {g ? (
       <Card>
         <Label>{"Kit at " + g.name}</Label>
-        <Text style={T.small}>{plates ? "What this room has. Element 26 only suggests a weight you could load here."
+        <Text style={ETYPE.label}>{plates ? "What this room has. Element 26 only suggests a weight you could load here."
           : "This gym has not been given its own kit, so it uses your usual. Change anything below and " + g.name + " keeps its own from then on."}</Text>
         <Item title={"Plates at " + g.name} say={shownPlates.length ? "One on each end, so the smallest change is two of the smallest: " + fmt(Math.min(...shownPlates) * 2) + "."
           : "Nothing ticked here or in your usual kit, so a suggested weight can land on a number this rack cannot make."}>
@@ -142,7 +143,7 @@ export function Gyms() {
 
     <Card>
       <Label>{gs.length ? "Your usual kit, what a gym falls back to" : "Your kit"}</Label>
-      <Text style={T.small}>{gs.length ? "Used by any gym that has not named its own, and by anything asked with no gym at all." : "No gyms saved yet, so this is what every suggestion is worked out from. Add a gym and anything different about it overrides these."}</Text>
+      <Text style={ETYPE.label}>{gs.length ? "Used by any gym that has not named its own, and by anything asked with no gym at all." : "No gyms saved yet, so this is what every suggestion is worked out from. Add a gym and anything different about it overrides these."}</Text>
       <Item title="The number you write down for a barbell" say="Either way it is the whole load, never one side. Same for a Smith machine.">
         <Seg label="Bar in the number" testID="barmode" value={p.barMode === "plates" ? "plates" : "total"} onPick={(v) => edit((z) => setPref(z, "barMode", v), v === "total" ? "Bar and plates" : "Plates only")}
           opts={[{ v: "total", t: "Bar + plates", d: "A " + (barW ?? (kg ? 20 : 45)) + " " + unit + " bar with a " + (kg ? 20 : 45) + " on each end is " + ((barW ?? (kg ? 20 : 45)) + (kg ? 40 : 90)) + "." },
@@ -175,6 +176,6 @@ export function Gyms() {
   </>);
 }
 const s = StyleSheet.create({
-  gym: { padding: SP.md, marginBottom: SP.sm, borderRadius: R.inner, borderCurve: "continuous", backgroundColor: GLASS.thin.tint, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border },
-  input: { minHeight: 48, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border, backgroundColor: GLASS.thin.tint, color: C.text, paddingHorizontal: SP.md, fontFamily: FONT, fontSize: FS.strong, marginVertical: SP.sm },
+  gym: { padding: SP.md, marginBottom: SP.sm, borderRadius: R.inner, borderCurve: "continuous", backgroundColor: "transparent", borderWidth: StyleSheet.hairlineWidth, borderColor: E.hair },
+  input: { minHeight: 48, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: E.hair, backgroundColor: "transparent", color: E.ink, paddingHorizontal: SP.md, fontFamily: EFONT.body, fontSize: FS.strong, marginVertical: SP.sm },
 });

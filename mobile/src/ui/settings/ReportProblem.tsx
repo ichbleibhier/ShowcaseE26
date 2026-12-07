@@ -4,8 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import * as buzz from "../../lib/haptics";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Button, Card, Label, PressableScale } from "../kit";
-import { ACCENT, C, ELEV, FONT, GLASS, T, TYPE } from "../theme";
+import { Button, PressableScale } from "../kit";
+import { Card, Label } from "./group";
+import { E, EFONT, ETYPE } from "../theme";
 import { announce, useFocusNow } from "../a11y";
 
 import { BTN_HEIGHT, FS, R, SP } from "../tokens";
@@ -42,7 +43,7 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
     <Card>
       <Label>Help and support</Label>
       {!open ? <Button testID="report-open" kind="quiet" title="Report a problem" onPress={() => setOpen(true)} /> : (<>
-        <Text style={[T.small, { marginBottom: SP.sm }]}>Be as specific as you can: what you tapped, what you expected, and what happened instead.</Text>
+        <Text style={[ETYPE.label, { marginBottom: SP.sm }]}>Be as specific as you can: what you tapped, what you expected, and what happened instead.</Text>
         {/* one choice of three: a radio group, each option says whether it is the selected one */}
         <View accessibilityRole="radiogroup" accessibilityLabel="What kind of report">
           {KINDS.map((o) => {
@@ -51,25 +52,25 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
               <PressableScale key={o.k} testID={"kind-" + o.k} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} feel="none"
                 accessibilityLabel={o.t} onPress={buzz.withSelect(() => setKind(o.k))}
                 style={{ marginVertical: SP.xs }} contentStyle={[s.btn, on ? s.primary : s.quiet]}>
-                <Text style={[s.btnText, on && { color: C.bg }]}>{o.t}</Text>
+                <Text style={[s.btnText, on && { color: E.bg }]}>{o.t}</Text>
               </PressableScale>);
           })}
         </View>
-        <Text style={[T.body, { marginTop: SP.sm }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{ko.q}</Text>
-        <TextInput testID="report-text" accessibilityLabel={ko.q} placeholder={ko.ph} placeholderTextColor={C.faint}
+        <Text style={[ETYPE.body, { marginTop: SP.sm }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{ko.q}</Text>
+        <TextInput testID="report-text" accessibilityLabel={ko.q} placeholder={ko.ph} placeholderTextColor={E.ink3}
           multiline value={text} onChangeText={setText}
-          selectionColor={ACCENT.solid} style={{ minHeight: 120, marginTop: SP.sm, padding: SP.lg, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border, backgroundColor: GLASS.thin.tint, color: C.text, fontFamily: FONT, fontSize: FS.body, textAlignVertical: "top" }} />
-        <Text style={[T.small, { marginTop: SP.sm }]}>Sent with it: the app version, your phone's system, your units, how many sessions you have logged, your split, any recent error messages, and your Element 26 ID, so a reply can reach you. No workouts, loads or notes are sent.</Text>
+          selectionColor={E.ink} style={{ minHeight: 120, marginTop: SP.sm, padding: SP.lg, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: E.hair, backgroundColor: "transparent", color: E.ink, fontFamily: EFONT.body, fontSize: FS.body, textAlignVertical: "top" }} />
+        <Text style={[ETYPE.label, { marginTop: SP.sm }]}>Sent with it: the app version, your phone's system, your units, how many sessions you have logged, your split, any recent error messages, and your Element 26 ID, so a reply can reach you. No workouts, loads or notes are sent.</Text>
         <Button testID="report-send" title="Send to support" onPress={send} />
         <Button kind="quiet" title="Cancel" onPress={() => { setOpen(false); setMsg(""); }} />
-        {msg ? <Text style={[T.small, { marginTop: SP.sm }]} testID="report-msg" ref={resRef} accessible accessibilityRole={msg.startsWith("Sent to support") ? undefined : "alert"}>{msg}</Text> : null}
+        {msg ? <Text style={[ETYPE.label, { marginTop: SP.sm }]} testID="report-msg" ref={resRef} accessible accessibilityRole={msg.startsWith("Sent to support") ? undefined : "alert"}>{msg}</Text> : null}
       </>)}
     </Card>
   );
 }
 const s = StyleSheet.create({
   btn: { minHeight: BTN_HEIGHT, borderRadius: R.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl },
-  primary: { backgroundColor: C.text, borderWidth: 1, borderColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") },
-  quiet: { backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
-  btnText: { fontFamily: FONT, fontSize: FS.body, fontWeight: "600", color: C.text },
+  primary: { backgroundColor: E.ink, borderWidth: 1, borderColor: E.ink },
+  quiet: { backgroundColor: "transparent", borderWidth: 1, borderColor: E.hair },
+  btnText: { fontFamily: EFONT.body, fontSize: FS.body, fontWeight: "600", color: E.ink },
 });

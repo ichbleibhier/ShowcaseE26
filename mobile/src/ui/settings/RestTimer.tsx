@@ -7,8 +7,9 @@ import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { createEngine } from "@element26/core";
 import { useApp } from "../../state/AppState";
-import { Button, Card, Label, Row } from "../kit";
-import { T, TYPE } from "../theme";
+import { Button, Row } from "../kit";
+import { Card, Label } from "./group";
+import { E, ETYPE } from "../theme";
 import { Chip, ChipRow, Item, Seg, Tog } from "./controls";
 import { useEdit } from "./useEdit";
 import { clockWords, prefsOf, setPref, stepRest } from "./prefs";
@@ -39,13 +40,13 @@ export function RestTimer() {
   return (<>
     <Card>
       <Label>{fixed ? "Rest between sets" : "Rest timer, automatic"}</Label>
-      <Text testID="rest-time" accessibilityLabel={(fixed ? "Fixed rest " : "Example rest ") + clockWords(seconds)} style={[TYPE.numeral, { marginBottom: SP.xs }]} maxFontSizeMultiplier={1.4}>{clockWords(seconds)}</Text>
+      <Text testID="rest-time" accessibilityLabel={(fixed ? "Fixed rest " : "Example rest ") + clockWords(seconds)} style={[ETYPE.numS, { marginBottom: SP.xs }]} maxFontSizeMultiplier={1.4}>{clockWords(seconds)}</Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: SP.sm }}>
         <Chip testID="rest-minus" title="−" label="Reduce rest by 15 seconds" disabled={seconds <= 15} onPress={() => edit((s) => stepRest(s, -15), "Rest " + clockWords(Math.max(15, seconds - 15)))} />
         <Chip testID="rest-plus" title="+" label="Increase rest by 15 seconds" disabled={seconds >= 600} onPress={() => edit((s) => stepRest(s, 15), "Rest " + clockWords(Math.min(600, seconds + 15)))} />
-        <Text style={T.small}>15 second steps</Text>
+        <Text style={ETYPE.label}>15 second steps</Text>
       </View>
-      <Text style={[T.small, { marginTop: SP.sm }]}>{fixed ? "Used whenever your plan doesn't say how long to rest."
+      <Text style={[ETYPE.label, { marginTop: SP.sm }]}>{fixed ? "Used whenever your plan doesn't say how long to rest."
         : "Each set gets its own rest: longer after heavy lifts, shorter after small ones (the ranges are below). 2:30 is an example. Tap − or + to use one fixed time instead."}</Text>
       {fixed ? <Button testID="rest-auto" kind="quiet" title="Go back to automatic rest" onPress={() => edit((s) => setPref(s, "restDefault", null), "Automatic rest")} /> : null}
       <Row left="Big lifts" right={big || "–"} />

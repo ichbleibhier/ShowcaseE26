@@ -15,7 +15,7 @@ import {
 import { clearUnitBackup, loadUnitBackup, saveUnitBackup } from "../../lib/unitbackup";
 import { Button, PressableScale } from "../kit";
 import { announce } from "../a11y";
-import { C, ELEV, FONT, GLASS, T, TYPE } from "../theme";
+import { E, EFONT, ETYPE } from "../theme";
 
 import { FS, R, SP } from "../tokens";
 type Replace = (fn: (s: State) => State) => Promise<void>;
@@ -109,8 +109,8 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
       <PressableScale key={v} testID={"units-" + v} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on, disabled: busy }} feel="none"
         accessibilityLabel={title + ". " + sub} disabled={busy} onPress={buzz.withSelect(() => { pick(v); })}
         style={{ flex: 1 }} contentStyle={[s.opt, on && s.optOn]}>
-        <Text style={[s.optT, on && { color: C.bg }]}>{title}</Text>
-        <Text style={[TYPE.caption, { marginTop: SP.xs }, on && { color: C.bg }]}>{sub}</Text>
+        <Text style={[s.optT, on && { color: E.bg }]}>{title}</Text>
+        <Text style={[ETYPE.label, { marginTop: SP.xs }, on && { color: E.bg }]}>{sub}</Text>
       </PressableScale>
     );
   };
@@ -121,13 +121,13 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
         {opt("kg", "Kilos", "Loads shown and entered in kg.")}
       </View>
       {backup ? <Button testID="units-undo" kind="quiet" title={undoButtonText(backup)} disabled={busy} onPress={undo} /> : null}
-      {msg ? <Text style={[T.small, { marginTop: SP.sm }]} testID="units-msg" accessibilityLiveRegion="polite">{msg}</Text> : null}
+      {msg ? <Text style={[ETYPE.label, { marginTop: SP.sm }]} testID="units-msg" accessibilityLiveRegion="polite">{msg}</Text> : null}
     </View>
   );
 }
 const s = StyleSheet.create({
   seg: { flexDirection: "row", gap: SP.sm, marginTop: SP.sm },
-  opt: { minHeight: 72, borderRadius: R.inner, borderCurve: "continuous", padding: SP.md, backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
-  optOn: { backgroundColor: C.text, borderColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") },
-  optT: { fontFamily: FONT, fontSize: FS.strong, fontWeight: "600", color: C.text },
+  opt: { minHeight: 72, borderRadius: R.inner, borderCurve: "continuous", padding: SP.md, backgroundColor: "transparent", borderWidth: 1, borderColor: E.hair },
+  optOn: { backgroundColor: E.ink, borderColor: E.ink },
+  optT: { fontFamily: EFONT.body, fontSize: FS.strong, fontWeight: "600", color: E.ink },
 });

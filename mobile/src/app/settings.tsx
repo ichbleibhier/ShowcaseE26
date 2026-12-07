@@ -14,7 +14,8 @@ import { REPORT_WHY, sendReport } from "../lib/api";
 import { clearProblems, problems } from "../lib/diagnostics";
 import { unitsLine } from "../ui/settings/units";
 import { UnitSwitch } from "../ui/settings/UnitSwitch";
-import { Button, Card, GlassCard, Label, PressableScale, Row } from "../ui/kit";
+import { Button, PressableScale, Rise } from "../ui/kit";
+import { DisplayWord, HairlineRow, SectionLabel } from "../ui/editorial";
 import { router } from "expo-router";
 import { DevKitLink } from "../ui/dev/DevKitLink";
 import { TrainingPrefs } from "../ui/settings/TrainingPrefs";
@@ -23,21 +24,21 @@ import { Gyms } from "../ui/settings/Gyms";
 import { Help, Licensing } from "../ui/settings/LicenceHelp";
 import { prefsOf } from "../ui/settings/prefs";
 import { Tile, type SetIcon } from "../ui/settings/Tiles";
-import { ACCENT, C, FONT, GLASS, T, TYPE } from "../ui/theme";
+import { E, ETYPE } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
 
-import { FS, GAP, GUTTER, HIT, R, SP } from "../ui/tokens";
+import { ED, HIT, SP } from "../ui/tokens";
 const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just now" : d < 3600e3 ? Math.round(d / 60e3) + " min ago" : d < 864e5 ? Math.round(d / 3600e3) + "h ago" : Math.round(d / 864e5) + " days ago"; };
 
 /* The pages behind Settings, in the web's order and words (index.html setGroups). Shown in this
    screen with a way back, so no route is added. */
 type Page = "training" | "rest" | "gyms" | "licence" | "help";
-const PAGES: { k: Page; title: string; sub: string; icon: SetIcon }[] = [
-  { k: "training", title: "Training preferences", sub: "Your goal, progression, warm-ups and how sets are rated.", icon: "repeat" },
-  { k: "rest", title: "Rest timer", sub: "How long to rest, the alert when it is up, and the buzz.", icon: "timer" },
-  { k: "gyms", title: "Gyms and equipment", sub: "Where you train, and the bar, plates and machines there.", icon: "barbell" },
-  { k: "licence", title: "Licensing", sub: "What Element 26 is built on, and under what terms.", icon: "book" },
-  { k: "help", title: "Help", sub: "Contact support and the version.", icon: "life" },
+const PAGES: { k: Page; title: string; word: string; sub: string; icon: SetIcon }[] = [
+  { k: "training", word: "training", title: "Training preferences", sub: "Your goal, progression, warm-ups and how sets are rated.", icon: "repeat" },
+  { k: "rest", word: "rest timer", title: "Rest timer", sub: "How long to rest, the alert when it is up, and the buzz.", icon: "timer" },
+  { k: "gyms", word: "gyms", title: "Gyms and equipment", sub: "Where you train, and the bar, plates and machines there.", icon: "barbell" },
+  { k: "licence", word: "licensing", title: "Licensing", sub: "What Element 26 is built on, and under what terms.", icon: "book" },
+  { k: "help", word: "help", title: "Help", sub: "Contact support and the version.", icon: "life" },
 ];
 
 /* what each tile says it is set to NOW, in the web's words (index.html setGroups, "val") */
@@ -101,83 +102,95 @@ export default function Settings() {
     [{ text: "Cancel", style: "cancel" }, { text: app.cred ? "Sign out" : "Erase", style: "destructive", onPress: () => app.signOut() }]);
 
   const open = page ? PAGES.find((x) => x.k === page)! : null;
+  const ver = String(Constants.expoConfig?.version || "");
   if (open) return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }} testID={"page-" + open.k}>
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: GUTTER + SP.xs, paddingBottom: SP.md }}>
+    <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: SP.huge }} testID={"page-" + open.k}>
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: ED.gutter, paddingBottom: SP.md }}>
         <PressableScale testID="page-back" accessibilityRole="button" accessibilityLabel="Back to Settings" onPress={() => { setPage(null); announce("Settings", { queue: true }); }}
           style={{ alignSelf: "flex-start" }} contentStyle={s.backPill}>
-          <Text style={s.backChev}>‹</Text><Text style={TYPE.bodyStrong}>Settings</Text>
+          <Text style={s.backChev}>‹</Text><Text style={ETYPE.bodyStrong}>Settings</Text>
         </PressableScale>
-        <Text accessibilityRole="header" style={[TYPE.title, { marginTop: SP.lg }]}>{open.title}</Text>
-        <Text style={[TYPE.callout, { marginTop: SP.xs }]}>{open.sub}</Text>
+        <Rise><View style={{ marginTop: SP.xl }}>
+          <DisplayWord word={open.word} size="m" label={open.title} />
+          <Text style={[ETYPE.callout, { marginTop: SP.md }]}>{open.sub}</Text>
+        </View></Rise>
       </View>
       {open.k === "training" ? <TrainingPrefs /> : open.k === "rest" ? <RestTimer /> : open.k === "gyms" ? <Gyms />
         : open.k === "licence" ? <Licensing /> : <Help />}
     </ScrollView>
   );
 
+  const unit = unitsOf(app.state);
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
-      {/* the web's top bar: a back chevron and "settings", the version on the right; then the headline over the glass */}
-      <View style={{ paddingTop: insets.top + SP.sm, paddingHorizontal: SP.lg, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+    <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
+      {/* the top line: a back chevron on the left, the version on the right; then "settings." with the glass behind it */}
+      <View style={{ paddingTop: insets.top + SP.sm, paddingHorizontal: ED.gutter, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <PressableScale testID="settings-back" accessibilityRole="button" accessibilityLabel="Today" hitSlop={8} feel="none"
           onPress={() => { buzz.tap(); router.canGoBack() ? router.back() : router.replace("/"); }}
           contentStyle={s.backPill}>
           <Text style={s.backChev} accessible={false}>‹</Text>
-          <Text style={[TYPE.bodyStrong, { textTransform: "lowercase" }]}>settings</Text>
         </PressableScale>
-        <Text style={[TYPE.caption, { color: C.faint }]} accessible={false}>v{Constants.expoConfig?.version}</Text>
+        <Text style={ETYPE.meta} accessible={false}>v{ver}</Text>
       </View>
-      <GlassHero scene="settings" text="you." label="settings" />
-      {/* the web's tiles in its order (training pages, then the app's own); one label, as the existing screen test expects */}
-      <View style={{ paddingHorizontal: GUTTER + SP.xs, marginTop: GAP.group }}><Label>More settings</Label></View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: GUTTER, gap: SP.md, marginBottom: GAP.group }}>
-        {PAGES.map((x, i) => <Tile key={x.k} testID={"open-" + x.k} icon={x.icon} title={x.title} sub={tileValue(x.k, app.state, unitsOf(app.state), String(Constants.expoConfig?.version || ""))} hint={x.sub}
-          wide={PAGES.length % 2 === 1 && i === PAGES.length - 1} onPress={() => setPage(x.k)} />)}
+      <Rise>
+        <View style={s.band}>
+          {/* GLASS SLOT: the live settings glass (D-020) stays here until the shapes lane sends the interlocking rings; its figure is empty so the display word below is the one word */}
+          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+            <View style={{ flex: 1, overflow: "hidden" }}><View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}><GlassHero scene="settings" text="" label="settings" /></View></View>
+          </View>
+          <View style={{ paddingHorizontal: ED.gutter }}><DisplayWord word="settings" size="l" /></View>
+        </View>
+      </Rise>
+      <SectionLabel first>More settings</SectionLabel>
+      <View>
+        {PAGES.map((x, i) => <Tile key={x.k} testID={"open-" + x.k} icon={x.icon} title={x.title} sub={tileValue(x.k, app.state, unit, ver)} hint={x.sub}
+          last={i === PAGES.length - 1} onPress={() => setPage(x.k)} />)}
       </View>
-      <Card>
-        <Label>Account</Label>
-        {app.cred ? (<>
-          <Row left="ID" right={app.cred.id} />
-          <Row left="Recovery key" right={showKey ? app.cred.key : "••••••••"}
-            label={showKey ? `Recovery key, shown: ${app.cred.key.split("").join(" ")}` : "Recovery key, hidden"} />
+      <SectionLabel>Account</SectionLabel>
+      {app.cred ? (<>
+        <HairlineRow label="ID" value={app.cred.id} />
+        <HairlineRow label="Recovery key" value={showKey ? app.cred.key : "••••••••"}
+          spoken={showKey ? `Recovery key, shown: ${app.cred.key.split("").join(" ")}` : "Recovery key, hidden"} />
+        <View style={s.pad}>
           <PressableScale testID="key-toggle" accessibilityRole="button" accessibilityLabel={showKey ? "Hide key" : "Show key"}
             accessibilityHint="Showing the key puts it on screen where others could see it." accessibilityState={{ expanded: showKey }}
             onPress={() => { const v = !showKey; setShowKey(v); announce(v ? "Recovery key shown on screen" : "Recovery key hidden", { queue: true }); }}
-            style={{ marginVertical: SP.sm }} contentStyle={s.keyBtn}>
-            <Text style={TYPE.bodyStrong}>{showKey ? "Hide key" : "Show key"}</Text>
+            style={{ alignSelf: "flex-start" }} contentStyle={s.keyBtn}>
+            <Text style={ETYPE.bodyStrong}>{showKey ? "Hide key" : "Show key"}</Text>
           </PressableScale>
-          <Text style={TYPE.caption}>Your ID and key are the only way into your account. There is no email reset: keep them somewhere safe.</Text>
-        </>) : <Text style={T.body}>No account. This phone's data is not backed up.</Text>}
-      </Card>
-      <GlassCard tone={!app.cred ? "neutral" : m.dirtyAt > m.lastOkAt ? "warn" : m.lastOkAt ? "good" : "neutral"}>
-        <Label>Sync</Label>
-        <Text style={T.body} testID="sync-status" accessibilityLabel={"Sync status. " + status}>{status}</Text>
-        {app.cred ? <Button kind="quiet" title={busy ? "Syncing…" : "Sync now"} disabled={busy} onPress={async () => {
+          <Text style={[ETYPE.label, { marginTop: SP.sm }]}>Your ID and key are the only way into your account. There is no email reset: keep them somewhere safe.</Text>
+        </View>
+      </>) : <View style={s.pad}><Text style={ETYPE.body}>No account. This phone's data is not backed up.</Text></View>}
+      <SectionLabel>Sync</SectionLabel>
+      <View style={s.pad}>
+        <Text style={[ETYPE.body, !app.cred ? null : m.dirtyAt > m.lastOkAt ? { color: E.ink2 } : null]} testID="sync-status" accessibilityLabel={"Sync status. " + status}>{status}</Text>
+        {app.cred ? <View style={{ alignSelf: "flex-start", marginTop: SP.sm }}><Button kind="quiet" title={busy ? "Syncing…" : "Sync now"} disabled={busy} onPress={async () => {
           setBusy(true); const r = await app.syncNow(); setMsg(r.ok ? "Synced." : r.why); setBusy(false);
-        }} /> : null}
-        {msg ? <Text ref={msgRef} accessible accessibilityRole={msg === "Synced." ? undefined : "alert"} style={[T.small, { marginTop: SP.sm }]}>{msg}</Text> : null}
-      </GlassCard>
-      <Card>
-        <Label>Training</Label>
-        <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Switching converts everything you have logged." />
-        <Text style={[T.small, { marginTop: SP.sm }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
+        }} /></View> : null}
+        {msg ? <Text ref={msgRef} accessible accessibilityRole={msg === "Synced." ? undefined : "alert"} style={[ETYPE.label, { marginTop: SP.sm }]}>{msg}</Text> : null}
+      </View>
+      <SectionLabel>Training</SectionLabel>
+      <HairlineRow label="Units" value={unit === "kg" ? "Kilograms" : "Pounds"} sub="Switching converts everything you have logged." />
+      <View style={s.pad}>
+        <Text style={[ETYPE.label, { marginTop: SP.sm }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
         <UnitSwitch />
-      </Card>
+      </View>
       <ReportProblem onSend={report} />
-      <Card>
-        <Label>Leave</Label>
+      <SectionLabel>Leave</SectionLabel>
+      <View style={s.pad}>
         <Button kind="quiet" title={app.cred ? "Sign out of this phone" : "Erase this phone's data"} onPress={confirmSignOut} />
         {app.cred ? <Button testID="delete-account" kind="danger" title="Delete account" disabled={busy} onPress={confirmDelete} /> : null}
-      </Card>
-      <Text style={[TYPE.caption, { textAlign: "center", marginTop: SP.sm, color: C.faint }]}>Element 26 {Constants.expoConfig?.version} · native preview</Text>
+      </View>
+      <Text style={[ETYPE.label, { textAlign: "center", marginTop: SP.xl }]}>Element 26 {ver} · native preview</Text>
       {__DEV__ ? <DevKitLink /> : null}
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  backPill: { minHeight: HIT, flexDirection: "row", alignItems: "center", gap: SP.sm, paddingHorizontal: SP.lg, borderRadius: R.pill, borderCurve: "continuous", backgroundColor: GLASS.thin.tint, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border },
-  backChev: { fontFamily: FONT, fontSize: FS.title, color: ACCENT.ink, lineHeight: 26, marginTop: -2 },
-  keyBtn: { minHeight: HIT + 4, borderRadius: R.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
+  backPill: { minHeight: HIT, minWidth: HIT, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: SP.sm, paddingHorizontal: SP.md, borderRadius: HIT, borderCurve: "continuous", borderWidth: 1, borderColor: E.hair },
+  backChev: { ...ETYPE.title, fontSize: 24, lineHeight: 26, marginTop: -2 },
+  band: { height: 170, justifyContent: "flex-end", paddingTop: SP.sm, paddingBottom: ED.headGap },
+  pad: { paddingHorizontal: ED.gutter },
+  keyBtn: { minHeight: HIT, borderRadius: HIT, borderCurve: "continuous", alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, borderWidth: 1, borderColor: E.hair },
 });

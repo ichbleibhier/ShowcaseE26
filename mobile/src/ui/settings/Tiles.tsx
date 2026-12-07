@@ -2,13 +2,13 @@
    the name in bold and one dim line under it. The icons are the web's own paths (ICON.*, 1.7 stroke). */
 import Svg, { Circle, Path } from "react-native-svg";
 import { StyleSheet, Text, View } from "react-native";
-import { ACCENT, C, TYPE } from "../theme";
-import { GlassCard, PressableScale } from "../kit";
+import { E, ETYPE } from "../theme";
+import { PressableScale } from "../kit";
 import { joinLabel } from "../a11y";
-import { R, SP } from "../tokens";
+import { ED, SP } from "../tokens";
 
 export type SetIcon = "repeat" | "timer" | "barbell" | "life" | "book";
-export function SetGlyph({ name, color = C.text, size = 20 }: { name: SetIcon; color?: string; size?: number }) {
+export function SetGlyph({ name, color = E.ink, size = 20 }: { name: SetIcon; color?: string; size?: number }) {
   const p = { stroke: color, strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
@@ -20,18 +20,22 @@ export function SetGlyph({ name, color = C.text, size = 20 }: { name: SetIcon; c
     </Svg>
   );
 }
-export function Tile({ testID, icon, title, sub, hint, wide, onPress }: { testID: string; icon: SetIcon; title: string; sub: string; hint?: string; wide?: boolean; onPress: () => void }) {
+/* A settings row (was a tile): the name on the left, what it is set to NOW on the right, a hairline under it. No icon disc, no card.
+   One button read "name, value". The icon prop is kept so callers do not change; it is not drawn. */
+export function Tile({ testID, title, sub, hint, onPress, last }: { testID: string; icon?: SetIcon; title: string; sub: string; hint?: string; wide?: boolean; onPress: () => void; last?: boolean }) {
   return (
     <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={joinLabel([title, sub])} accessibilityHint={hint} onPress={onPress} feel="tap"
-      style={{ flexGrow: 1, flexBasis: wide ? "100%" : "45%" }} contentStyle={{ flex: 1 }}>
-      <GlassCard blur={false} bare pad={SP.lg} style={{ minHeight: 132, flex: 1 }}>
-        <View accessible={false} style={s.disc}><SetGlyph name={icon} color={ACCENT.ink} /></View>
-        <Text style={[TYPE.bodyStrong, { marginTop: SP.md }]}>{title}</Text>
-        <Text style={[TYPE.caption, { marginTop: SP.xs }]} numberOfLines={2}>{sub}</Text>
-      </GlassCard>
+      scale={false}>
+      <View style={[s.row, last && { borderBottomWidth: 0 }]}>
+        <Text style={[ETYPE.bodyStrong, { flexShrink: 1 }]}>{title}</Text>
+        <Text style={[ETYPE.callout, s.val]} numberOfLines={2}>{sub}</Text>
+        <Text accessible={false} style={s.chev}>›</Text>
+      </View>
     </PressableScale>
   );
 }
 const s = StyleSheet.create({
-  disc: { width: 40, height: 40, borderRadius: R.pill, alignItems: "center", justifyContent: "center", backgroundColor: ACCENT.soft, borderWidth: StyleSheet.hairlineWidth, borderColor: ACCENT.line },
+  row: { flexDirection: "row", alignItems: "center", minHeight: 56, paddingVertical: ED.rowPad, marginHorizontal: ED.gutter, borderBottomWidth: ED.hair, borderBottomColor: E.hair },
+  val: { flex: 1, textAlign: "right", marginLeft: SP.md },
+  chev: { ...ETYPE.body, color: E.ink3, marginLeft: SP.sm },
 });
