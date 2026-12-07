@@ -22,21 +22,22 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
   native-mobile. Then RP1 (abbf2b7) + RP3 (9ca31ab) merged = f464135 (phone gate green: jest 438/438,
   tsc clean; testID/label sets: nothing removed) and owner decisions 19+20 = 940f44a on staging; full
   web suite on 940f44a running (log /tmp/.../gate5-web.log); fast-forward native-mobile when green.
-* OWNER DECISIONS TODAY: #19 the glass shapes per screen (relayed to RS, phase 2 rendering);
-  #20 GYM MODE ONLY (web -> RW, phone -> RP1; both briefed by send_message ~18:50 UTC).
-* RUNNING / RESUMED:
-  - RS shapes phase 2 (`session_01DDE6raxyNY6V8k1WWpViS7`): renders the picks; then the lead wires the
-    file names into a heads map (ui/editorial) and tells RW and RP*.
-  - RW web (`session_01DDE6rdyvkwCKKpuSaqXxXc`): fixes from the lead's review (Today tab bar unlocked
-    with everything above it pixel-identical; sw.js precache for Inter Display; Workout set rows; Plan
-    bubble overlap; Finished stat row; screens under 4.5), then Gym-mode-only (#20).
-  - RP1 phone (`session_01DDE6rcRFTU93K6KqEwaUDm`): Gym mode as the only workout layout (#20).
-  - RP2 phone History/Session/Body/Plan (`session_01DDE6rdLaCfrf1UyaFzuHKJ`): resumed to finish
-    previews/scores/note (code commits up to c7b3792 pushed, not merged yet).
-  - RP2 done, merged 39f7b0d (phone gate green: jest 57 suites 442/442, tsc clean; no testID/label removed).
-  - RP3 done (merged). RK, RA2 done (merged).
-  - PI AI plan import on the phone, Opus, `session_01DDE6reAPo3TBFQeWSqRTPF`, `claude/native-import` (owner decision #8 = yes; NO deploy: a Worker origin change, if needed, waits for the owner's yes).
-  - PB manual plan builder on the phone, Sonnet, `session_01DDE6re5b5juWz1j2udmBkE`, `claude/native-builder` (decision #8). The lead wires both into plan.tsx after they land.
+* OWNER DECISIONS TODAY: #19 glass shapes per screen; #20 GYM MODE ONLY; #8 phone gets AI import AND a
+  manual builder; #6 coach links on the phone, opening in a browser. Next to ask, one at a time: #7
+  reminders, #9 profiles, #10 legacy files/CSV, #11 release news; then #3 scope, store #1/#2/#4/#15.
+* STATE (8 Dec ~00:00 UTC): staging 3a5cd93. Merged since fc0c8ce: RP1 (incl. phone Gym mode + polish,
+  016e52b), RP2, RP3, PB manual builder + lead wiring (Plan tab "Build a plan by hand", Put back via the
+  plan photograph; a19589f). Phone gate on a19589f GREEN (jest 459/459, tsc clean). Full web suite on
+  3a5cd93 running (gate11-web.log); native-mobile still at fc0c8ce until it passes.
+* LANES (all resumed ~23:50 UTC after the second usage limit, 19:30-23:40):
+  - RS shapes phase 2, `session_01DDE6raxyNY6V8k1WWpViS7`: heads pushed through 830b332; finishing.
+  - RW web, `session_01DDE6rdyvkwCKKpuSaqXxXc`: review fixes + Gym mode only pushed (2bc9c04); finishing.
+  - PI AI import, `session_01DDE6reAPo3TBFQeWSqRTPF`: 76d93df; includes a proxy Worker change (9467809)
+    that lets the phone through. NOT deployed; needs the owner's yes before any deploy.
+  - CS coach sharing, Sonnet, `session_01DDE6rcisMguoE7aCB5ALfX`, `claude/native-share` (new).
+  - Done: RK, RA2, RP1, RP2, RP3, PB.
+* Note for later: PB's library.ts builds ~133 names; the engine already exports `allExerciseNames`
+  (packages/core ENGINE_ROOTS) - switch to it in a follow-up.
 * Honest phone numbers (browser previews, full frame, >24 grey levels): workout 23%, finished 13%,
   records 22%, research 21%, settings 15%, welcome 13%. Mostly black frames, so low shares; the
   structure did change (cards -> hairline rows, display words). Sent to the owner.
