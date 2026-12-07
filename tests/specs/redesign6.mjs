@@ -151,10 +151,14 @@ const ui = await p.evaluate(()=>{
 });
 ck("every setting is a card with an icon, its name and its value", ui.rows >= 12 && ui.allParts,
    ui.rows + " cards, " + ui.withoutParts + " missing a part");
-ck("the cards are 12px and flat, not the rejected glowing slab", ui.radius === "12px" && ui.flat,
+/* PHASE W3 (decisions #16-#18, editorial): rows on hairlines, not a card per setting.
+   Was: radius 12px with a flat two-stop fill. Now: no corner and no fill at all, which is
+   flatter still and still not the rejected glowing slab. */
+ck("the rows are flat hairline rows, not the rejected glowing slab", ui.radius === "0px" && ui.fill === "none",
    ui.radius + " / " + ui.fill);
 ck("the rejected element symbols are gone", ui.symbols === 0, ui.symbols);
-ck("two across", ui.grid === 2, ui.grid);
+/* W3: one column (was: two across). */
+ck("one column of rows", ui.grid === 1, ui.grid);
 
 /* THE CHECK MUST BE ABLE TO FAIL. Take the value off one card and the parts check has
    to notice; without this it would pass on any page that happened to have .set-row at

@@ -9315,7 +9315,8 @@ body:has(#app .ed3) .nav-pair{display:contents}
 #app .ed3 .pv-lab{font:600 16px var(--ed-body);color:var(--ed-ink);margin:28px 0 4px}
 #app .ed3 .pv-lab::first-letter{text-transform:uppercase}
 #app .ed3 .pv-r{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;padding:14px 0;box-shadow:none}
-#app .ed3 .pv-sq{display:none}
+/* the muscle's two-letter mark stays (it flies into its sheet, polish P5), as quiet text */
+#app .ed3 .pv-r .pv-sq{width:28px;height:auto;background:none!important;border:0!important;box-shadow:none;font:500 13px var(--ed-body);color:var(--ed-mute)!important;justify-content:flex-start}
 #app .ed3 .pv-t{height:2px;background:var(--ed-line);border-radius:0;margin-top:8px}
 #app .ed3 .pv-r .pv-f, #app .ed3 .pv-r.is-under .pv-f, #app .ed3 .pv-r.is-over .pv-f, #app .ed3 .pv-r.is-ok .pv-f{background:var(--ed-ink);border-radius:0;box-shadow:none}
 #app .ed3 .pv-r.is-kept .pv-f{background:var(--ed-mute)}
@@ -9422,6 +9423,57 @@ body:has(#app .ed3) .nav-pair{display:contents}
 #app .ed3[data-dg-screen="research-paper"] .rs-dsec p, #app .ed3[data-dg-screen="research-paper"] .rs-lim li{font:400 16px/1.6 var(--ed-body);color:var(--ed-ink2)}
 #app .ed3 :is(.rs-dk,.rs-sec,.rs-flab,.rs-line){text-transform:none}
 #app .ed3 :is(.rs-dk,.rs-sec,.rs-flab,.rs-line)::first-letter{text-transform:uppercase}
+/* =====================================================================
+   W3: SETTINGS. One column of rows, the name and what it is set to, no glyph tiles; a
+   settings page opens on its value as a figure or a sentence, its choices are rows.
+   ===================================================================== */
+#app .ed3[data-dg-screen="settings"] .set-sec{font:600 16px var(--ed-body);color:var(--ed-ink);margin:30px 0 6px}
+#app .ed3 .set-list{display:block;grid-template-columns:none;border-top:1px solid var(--ed-line)}
+#app .ed3 .set-row{flex-direction:row;align-items:baseline;gap:14px;min-height:58px;padding:17px 22px 17px 0;
+  background:none;border:0;border-bottom:1px solid var(--ed-line);border-radius:0;box-shadow:none}
+#app .ed3 .set-row:active{background:none}
+#app .ed3 .set-row-i{display:none}
+#app .ed3 .set-row-t{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}
+#app .ed3 .set-row-n{font:400 18px/1.25 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .set-row-v{font:400 15px/1.3 var(--ed-body);color:var(--ed-mute);text-align:right;-webkit-line-clamp:1;flex:0 1 auto;max-width:48%}
+#app .ed3 .set-row-c{top:50%;right:0;transform:translateY(-50%);color:var(--ed-mute)}
+#app .ed3 .set-adv > summary{border-bottom:1px solid var(--ed-line);padding:12px 0;font:400 18px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .set-adv > summary span{font-size:15px;color:var(--ed-mute)}
+/* a settings page */
+#app .ed3 .set-page-sub{font:400 17px/1.45 var(--ed-body);color:var(--ed-ink2);margin:6px 0 10px}
+#app .ed3 .sd-hero{text-align:left;padding:18px 0 22px}
+#app .ed3 .sd-hero-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .sd-hero-v{font:700 clamp(72px,24vw,104px)/.9 var(--ed-disp);letter-spacing:-.05em;color:var(--ed-ink);margin-top:10px}
+#app .ed3 .sd-hero-v i{font:400 20px var(--ed-body);letter-spacing:0;color:var(--ed-mute);margin-left:6px}
+#app .ed3 .sd-hero-w{font:800 clamp(32px,9.5vw,40px)/1 var(--ed-disp);letter-spacing:-.05em;color:var(--ed-ink);text-transform:lowercase;margin-top:10px}
+#app .ed3 .sd-hero-w::after{content:"."}
+#app .ed3 .sd-hero-s{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink2);margin:12px 0 0;max-width:none}
+#app .ed3 .sd-sec{font:600 16px var(--ed-body);color:var(--ed-ink);margin:30px 0 4px}
+#app .ed3 .sd-group{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0}
+#app .ed3 .sd-item{padding:16px 0;border-top:0;border-bottom:1px solid var(--ed-line)}
+#app .ed3 .sd-tog{border-bottom:1px solid var(--ed-line);background:none}
+#app .ed3 .sd-says{border-left:0;padding-left:0;font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .sd-seg{background:none;border:0;border-radius:0;padding:0;gap:0}
+#app .ed3 .sd-seg:not(.is-tall){gap:18px}
+#app .ed3 .sd-seg:not(.is-tall) button{flex:0 0 auto;background:none;border:0;border-radius:0;padding:0;min-height:40px;font:500 16px var(--ed-body);color:var(--ed-mute);box-shadow:none;position:relative}
+#app .ed3 .sd-seg:not(.is-tall) button[aria-pressed="true"]{background:none;color:var(--ed-ink)}
+#app .ed3 .sd-seg:not(.is-tall) button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--ed-ink)}
+#app .ed3 .sd-seg.is-tall{border-top:1px solid var(--ed-line)}
+#app .ed3 .sd-seg.is-tall button{background:none;border:0;border-bottom:1px solid var(--ed-line);border-radius:0;padding:16px 0 16px 34px;
+  position:relative;box-shadow:none;color:var(--ed-ink)}
+#app .ed3 .sd-seg.is-tall button::before{content:"";position:absolute;left:0;top:19px;width:18px;height:18px;border-radius:50%;
+  border:1.5px solid var(--ed-line2);box-sizing:border-box;transition:border-width .3s var(--ed-spring)}
+#app .ed3 .sd-seg.is-tall button[aria-pressed="true"]{background:none;color:var(--ed-ink)}
+#app .ed3 .sd-seg.is-tall button[aria-pressed="true"]::before{border:6px solid var(--ed-ink)}
+#app .ed3 .sd-seg.is-tall button > b{font:600 17px var(--ed-body)}
+#app .ed3 .sd-seg.is-tall button span{font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .sd-more > summary{border-bottom:1px solid var(--ed-line);padding:16px 0;font:400 15px var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .sd-tog{padding:16px 0}
+#app .ed3 .sd-tog-sw{background:#1c1a18;box-shadow:inset 0 0 0 1px var(--ed-line2)}
+#app .ed3 .sd-tog[aria-pressed="true"] .sd-tog-sw{background:var(--ed-ink);box-shadow:none}
+#app .ed3 .sd-tog[aria-pressed="true"] .sd-tog-sw::after{background:var(--ed-bg);box-shadow:none}
+#app .ed3 .sd-label{font:600 17px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .sd-sub{font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
 </style>
 <!-- ==================================================================
      FRAMING
