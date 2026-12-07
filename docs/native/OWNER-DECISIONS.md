@@ -127,6 +127,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/FEATURE-GAPS.md:103–110` lists the missing importer and document picker. `index.html:9002,33872–33907,34064–34085` shows the proxy, screening and confirmation before replacing a plan. `proxy/gemini-worker.js:1–35,89–95` keeps the model key server-side. **Web today:** users can attach or paste a plan, have it checked, and confirm adding it. **SUGGESTED, owner decides:** web import first; add native import only with approved file/privacy text and an owner-approved service budget.
 
 ## 9. Multiple local profiles
+**DECIDED (owner, 8 Dec 2026, ~00:00 UTC): "One person per phone".** No profile picker on the phone in this release; switching people means signing out (and clearing the local copy).
+
 
 **Question:** Should one phone hold separate training profiles for different people?
 
