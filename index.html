@@ -2408,6 +2408,25 @@ button.warm-set{cursor:pointer;font:inherit;border:inherit}
 }
 .pl-collar{position:relative;z-index:1;flex:0 0 auto;width:6px;height:17px;border-radius:var(--r-xs);
   background:linear-gradient(180deg,#5c5c68,#3e3e48);margin-left:2px}
+
+/* PHASE E2, WORKOUT. The session bar is a glass HUD: three figures (sets, lifts, aim) in
+   display weight over their labels, the progress a luminous track, the clock and Finish
+   on the line under it. It stays sticky; the frost is what lets the sets slide under it. */
+.sess-bar{padding:14px 14px 12px;border-radius:var(--ds-r-glass);gap:12px 12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 60%),rgba(16,16,22,.72);
+  border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.26);
+  box-shadow:0 22px 44px -22px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:var(--ds-blur-thick);backdrop-filter:var(--ds-blur-thick);margin:0 0 16px}
+.sb-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sb-chips > span{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:62px;padding:8px 12px;
+  border-radius:var(--ds-r-inner);border-color:rgba(255,255,255,.07);background:rgba(0,0,0,.28);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.3);color:var(--ds-ink-2);font-size:12.5px;line-height:16px}
+.sb-chips b{font:600 24px/28px var(--e26-font);letter-spacing:-.03em;color:var(--ds-ink)}
+.sb-chips > span:last-child{background:radial-gradient(120% 120% at 0% 0%,rgba(124,147,255,.32),rgba(124,147,255,.06));
+  border-color:var(--ds-acc-line);color:var(--ds-ink);font:600 15px/20px var(--e26-font)}
+.sb-p{height:6px;border-radius:var(--ds-r-pill);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.sb-p i{border-radius:inherit;background:linear-gradient(90deg,var(--ds-acc-solid),var(--ds-acc));box-shadow:0 0 12px var(--ds-acc-glow)}
+.sb-t{font:600 13px var(--e26-font);color:var(--ds-ink-2);background:none;padding:0}
 /* ---------- the session card ---------- */
 .sx{
   border:1px solid var(--line);border-left:3px solid var(--day,var(--acc));
@@ -3203,6 +3222,10 @@ button.side-chip.sc-set::after{
   box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.05);color:var(--ds-ink);min-height:52px;padding:14px 16px}
 .field input:focus,.field textarea:focus,.field select:focus{
   border-color:var(--ds-acc-line);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 4px var(--ds-acc-soft)}
+
+/* What changed since last time: a lit accent strip, the dot glowing. */
+.since-note{border:1px solid var(--ds-acc-line);border-radius:var(--ds-r-pill);padding:13px 18px 13px 36px;margin:0 0 16px;color:var(--ds-ink);
+  background:linear-gradient(90deg,rgba(124,147,255,.20),rgba(124,147,255,.04));font-size:14.5px;box-shadow:0 10px 26px -14px var(--ds-acc-glow)}
 /* ================= ONBOARDING =================
    Full-screen, one question per card, nothing else competing for attention. The tab bar
    is hidden while it runs (body.onboarding) because a half-configured app behind the
@@ -4959,6 +4982,10 @@ body.voice-rest .voice-dot{background:var(--faint);animation:none}
   border-radius:var(--r);border:1px solid var(--line);background:var(--card2)}
 .mi-sides-l{font-size:var(--fs-4);line-height:1.4;color:var(--text);margin-top:3px}
 .mi-sides .linklike{margin-left:auto;white-space:nowrap}
+
+/* The four tools are ONE glass tray, four cells, hairlines between them. */
+.ws-tools{gap:0;padding:4px;border-radius:var(--ds-r-glass);background:rgba(0,0,0,.30);
+  border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.05);margin-bottom:22px}
 /* ---------- every session on one lift ---------- */
 .lf-chart{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
   padding:12px 10px 9px;margin-bottom:10px}
@@ -6297,6 +6324,20 @@ body.cele-open{overscroll-behavior:contain}
 .rest-mini .rest-expand{flex:1;min-width:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
+
+/* PHASE E2: THE REST DOCK IS A LIQUID CAPSULE OF ITS OWN. Taller, a 28 corner rather than
+   a pill, the clock a 34px display figure in the design's face, the dot an orb with a
+   halo, a cool light pooled under the glass, and the two actions as round-ended glass
+   keys. Overtime keeps its amber (warn, not error). */
+.rest-mini{min-height:78px;padding:10px 10px 10px 14px;border-radius:var(--ds-r-panel);gap:8px;
+  background:radial-gradient(90% 140% at 0% 100%,rgba(124,147,255,.30),rgba(124,147,255,0) 60%),
+    linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 50%),rgba(18,18,26,.78);
+  box-shadow:0 24px 50px -12px rgba(0,0,0,.85),0 0 0 .5px rgba(255,255,255,.1),0 10px 30px -14px var(--ds-acc-glow),inset 0 1px 0 rgba(255,255,255,.12)}
+.rest-mini .rest-time{font:600 34px/36px var(--e26-font);letter-spacing:-.04em}
+.rest-dot{width:14px;height:14px;box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 14px currentColor}
+.rest-stop-mini,.rest-mini-b{height:54px;padding:0 18px;border-radius:20px;font:600 16px var(--e26-font)}
+.rest-mini.rest-over{background:radial-gradient(90% 140% at 0% 100%,rgba(255,211,107,.26),rgba(255,211,107,0) 60%),
+    linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 50%),rgba(18,18,26,.78)}
 /* ================= ELEMENT 26 BRAND =================
    The wordmark is the mark plus the name, bare — no tile behind it — which is what
    "reads as an identifier rather than a banner" at header size actually looks like: the
@@ -7780,6 +7821,26 @@ body.move-open nav{display:none}
 .sc-bar-v{flex:0 0 44px;text-align:right;font:var(--fs-3) var(--mono);color:var(--dim);
   font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){ .sc-more summary i{transition:none} }
+
+/* PHASE E2: the verdict is a title, the score the one huge figure on a glass stage with
+   its band's light pooled under it; the other three are glass cells with display figures. */
+.sc-verdict{margin:0 0 26px}
+.sc-lead{font:700 32px/36px var(--e26-font);letter-spacing:-.035em}
+.sc-say{font:400 16px/23px var(--e26-font);color:var(--ds-ink-2);margin-top:12px}
+.sc-tiles{gap:10px;margin:0 0 22px}
+.sc-tile{padding:16px 16px 14px;-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%)}
+.sc-tile:first-child{padding:26px 24px 22px;border-radius:var(--ds-r-panel);position:relative;overflow:hidden}
+.sc-tile:first-child::after{content:"";position:absolute;right:-40px;bottom:-70px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(169,188,255,.30),transparent 65%);pointer-events:none}
+.sc-tile.is-good:first-child::after{background:radial-gradient(circle,rgba(123,232,192,.32),transparent 65%)}
+.sc-tile.is-bad:first-child::after{background:radial-gradient(circle,rgba(255,138,126,.30),transparent 65%)}
+.sc-tile b{font:600 28px/32px var(--e26-font);letter-spacing:-.03em}
+.sc-tile:first-child b{font:600 112px/104px var(--e26-font);letter-spacing:-.06em}
+.sc-tile span{font:500 13px var(--e26-font);color:var(--ds-ink-2);margin-top:6px}
+.sc-tile:first-child span{font:600 13px var(--e26-font);letter-spacing:.06em;text-transform:uppercase;color:var(--ds-ink-3);margin-top:10px}
+.sc-more{border-top:0;padding:4px 18px;border-radius:var(--ds-r-glass);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+
+.sc-more summary{min-height:48px}
 /* ================= FIX IT YOUR WAY ================= */
 /* .fx-warn was two things wearing one name: the callout that warned you three of the four
    routes would read red (gone with the advice that made it true), and the readout's own
@@ -8135,6 +8196,27 @@ body.move-open nav{display:none}
 .sc-badge.sc-badge-warn{color:var(--ds-warn) !important;background:var(--ds-warn-fill) !important;box-shadow:inset 0 0 0 1px var(--ds-warn-line)}
 .sc-badge.sc-badge-bad{color:var(--ds-bad) !important;background:var(--ds-bad-fill) !important;box-shadow:inset 0 0 0 1px var(--ds-bad-line)}
 
+
+/* PHASE E2, FINISHED: THE CELEBRATION IS A STAGE. The full-screen card takes the glass
+   cells (decision #17) and a lit stage behind the verdict: the day's colour, a cool bloom
+   and a mint one rising from below the score. */
+.scf{--slab:linear-gradient(180deg,rgba(255,255,255,.085) 0,rgba(255,255,255,.025) 110px,rgba(255,255,255,.015) 100%) padding-box,
+    linear-gradient(rgba(12,12,18,.5),rgba(12,12,18,.5)) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.07) 34%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.12)) border-box;
+  --slab-r:var(--ds-r-glass);
+  --slab-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 28px var(--ds-inner-glow),0 26px 50px -26px rgba(0,0,0,.85),0 3px 10px -2px rgba(0,0,0,.45)}
+.scf-p.scf-hero::before{height:100%;opacity:1;
+  background:radial-gradient(90% 45% at 50% 0%,color-mix(in srgb,var(--day) 30%,transparent),transparent 70%),
+    radial-gradient(70% 40% at 0% 50%,rgba(84,108,255,.42),transparent 70%),
+    radial-gradient(80% 40% at 100% 72%,rgba(123,232,192,.26),transparent 70%)}
+.scf-kicker{display:inline-flex;align-items:center;min-height:32px;padding:6px 14px;border-radius:var(--ds-r-pill);
+  font:600 12.5px var(--e26-font);letter-spacing:.04em;color:var(--ds-ink-2);
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);margin-bottom:22px}
+.scf-x{border-radius:50%;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.2);
+  -webkit-backdrop-filter:var(--ds-blur-thin);backdrop-filter:var(--ds-blur-thin)}
+
+.scf-next{padding:10px 20px;border-radius:var(--ds-r-pill);background:rgba(255,255,255,.05);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.12);color:var(--ds-ink)}
 /* ================= GLOSSARY =================
    The entries themselves, reached by tapping any dotted-underlined term. The chip grid
    that used to list them all in a "Jargon buster" section is gone: every term in the
@@ -8874,7 +8956,8 @@ select, textarea{ font-size:max(16px, 1em) }
    specular top edge (the border-box gradient is brightest at the top), a soft inner
    light, and two shadows (a long soft drop and a short contact one). */
 .dg-e2{
-  --slab:linear-gradient(180deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.04) 42%,rgba(255,255,255,.028) 100%) padding-box,
+  --slab:linear-gradient(180deg,rgba(255,255,255,.075) 0,rgba(255,255,255,.02) 120px,rgba(255,255,255,.012) 100%) padding-box,
+         linear-gradient(rgba(12,12,18,.62),rgba(12,12,18,.62)) padding-box,
          linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 34%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.12)) border-box;
   --slab-r:var(--ds-r-glass);
   --slab-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 28px var(--ds-inner-glow),
@@ -8889,14 +8972,14 @@ select, textarea{ font-size:max(16px, 1em) }
    down every 1,500px of a long screen so the material reads the same at the bottom of
    History as it does under the hero. Behind everything, painted once with the screen. */
 .dg-e2{background:
-    radial-gradient(ellipse 260px 300px at 6% 520px,rgba(84,108,255,.34),transparent 70%),
-    radial-gradient(ellipse 240px 280px at 100% 900px,rgba(160,92,255,.26),transparent 70%),
-    radial-gradient(ellipse 260px 240px at 30% 1320px,rgba(56,186,170,.18),transparent 70%);
+    radial-gradient(ellipse 240px 280px at 4% 520px,rgba(84,108,255,.30),transparent 70%),
+    radial-gradient(ellipse 220px 260px at 100% 940px,rgba(150,92,255,.20),transparent 70%),
+    radial-gradient(ellipse 240px 220px at 28% 1340px,rgba(56,186,170,.14),transparent 70%);
   background-size:100% 1500px;background-repeat:repeat-y}
 /* Frosting on the panels that sit alone; the long repeating lists (session rows) take the
    same fill without the blur so a 70-card History scrolls as smoothly as it did. */
 .dg-e2 .card:not(.sess),.dg-e2 .e2-glass{
-  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
 .dg-e2 .card{padding:22px 20px;margin:0 0 14px}
 /* Section labels: one voice for every "your muscles", "week of", "training" on every
    screen. Sentence case, semibold, tracked open, ink-3 with a small lit lead dash. */
@@ -8945,6 +9028,28 @@ select, textarea{ font-size:max(16px, 1em) }
    display weight, tight tracking, its count a quiet glass chip. */
 .hdr{margin:14px 2px 22px;align-items:center}
 .hdr h1{font:700 34px/38px var(--e26-font);letter-spacing:-.035em}
+
+.sb-fin{font:600 14px var(--e26-font);min-height:36px;padding:7px 16px;color:var(--ds-ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.3)}
+.ws-tool{border:0;background:transparent;border-radius:20px;min-height:64px;gap:6px;color:var(--ds-ink-2);
+  transition:background var(--ds-dur-fast),color var(--ds-dur-fast),transform var(--ds-dur-slow) var(--ds-spring-snap)}
+.ws-tool + .ws-tool{box-shadow:-1px 0 0 rgba(255,255,255,.07)}
+.ws-tool .ico{width:22px;height:22px}
+.ws-tool:active{transform:scale(var(--ds-press));background:rgba(255,255,255,.06)}
+.ws-tool.on{background:radial-gradient(120% 100% at 50% 120%,rgba(124,147,255,.45),rgba(124,147,255,.08));color:var(--ds-ink);
+  box-shadow:inset 0 0 0 1px var(--ds-acc-line)}
+/* EACH LIFT IS A CHAPTER: its number a display numeral lit from inside, the name a title. */
+#app [data-dg-screen="workout"] [data-workout-lift] > :first-child::before{font:600 40px/40px var(--e26-font);letter-spacing:-.04em;
+  color:transparent;background:linear-gradient(180deg,#E3E9FF,var(--ds-acc) 70%);-webkit-background-clip:text;background-clip:text;
+  margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(124,147,255,.45))}
+#app [data-dg-screen="workout"] [data-glass-lift]{padding:24px 20px 20px;margin:0 0 18px}
+[data-dg-screen="workout"] [data-workout-lift="superset"]{background:radial-gradient(120% 60% at 0% 0%,rgba(150,120,255,.20),transparent 70%) padding-box,var(--slab)}
+#app [data-workout-finish]{min-height:62px;border-radius:var(--ds-r-pill);font-size:18px;
+  box-shadow:0 14px 34px -10px rgba(233,230,225,.35),inset 0 -2px 0 rgba(0,0,0,.1)}
+
+[data-dg-screen="workout"] [data-glass-lift] .ex-head b{font:600 26px/30px var(--e26-font);letter-spacing:-.025em}
+
+.rest-next{font:500 12.5px var(--e26-font);color:var(--ds-ink-2)}
 /* ---- DARK GLASS: PROGRAM ----------------------------------------------------------- */
 /* Everything here is this screen's own. The one thing it reaches outside for is the
    plan-check card, whose bars are restyled where they are defined, not from here. */
@@ -9007,12 +9112,8 @@ select, textarea{ font-size:max(16px, 1em) }
 .pg-dim .pg-pill{opacity:.55}
 
 /* ---- DARK GLASS: WORKOUT ----------------------------------------------------------- */
-[data-dg-screen="workout"]{
-  background:
-    radial-gradient(ellipse 180px 230px at 14% 550px,rgba(47,91,214,.30),transparent),
-    radial-gradient(ellipse 180px 225px at 87% 875px,rgba(106,60,200,.25),transparent),
-    radial-gradient(ellipse 200px 190px at 43% 1160px,rgba(42,140,140,.22),transparent)
-}
+/* PHASE E2: the workout takes the same repeating ambient light as every other redesigned
+   screen (.dg-e2), so its glass reads the same from the first lift to the last. */
 :is([data-dg-screen="workout"], [data-today-extra]) [data-glass-lift]{
   padding:22px 18px 18px;margin:0 0 12px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);color:var(--e26-ink)
 }
