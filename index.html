@@ -9550,6 +9550,53 @@ body nav.ed3 .nav-pair{display:contents}
 /* a warm-up rung is press-and-hold; a scale under a still pointer sends Chromium a synthetic
    move, which cancels the hold (plategap), so the rung does not press-scale */
 #app .ed3 [data-warmpl]:active{transform:none}
+/* =====================================================================
+   W3: THE SET ROWS, AS THE MOCKUP DRAWS THEM (lead review, fix a). A hairline row: the set
+   number, the weight as a big tabular figure with a small unit, the reps the same, a quiet
+   RPE, and a round tick, cream outline, filled when done. The units are drawn inside the
+   fields (the logger's markup is untouched); lb or kg is read from the field's own label.
+   ===================================================================== */
+#app .ed3 [data-workout-lift] .set:not(.is-pairline), #app .ed3 [data-workout-lift] .set-labels{
+  grid-template-columns:22px 96px 92px minmax(0,1fr) 48px;gap:0 10px}
+#app .ed3 [data-workout-lift] .set.no-rpe:not(.is-pairline), #app .ed3 [data-workout-lift] .set-labels.no-rpe{
+  grid-template-columns:22px 96px 92px minmax(0,1fr) 48px}
+#app .ed3 [data-workout-lift] .set{padding:10px 0;border-top:1px solid var(--ed-line);margin:0}
+#app .ed3 [data-workout-lift] .set-labels{font:400 13px var(--ed-body);color:var(--ed-mute);margin:8px 0 2px}
+#app .ed3 [data-workout-lift] .set-labels > span:nth-child(2),
+#app .ed3 [data-workout-lift] .set-labels > span:nth-child(3){visibility:hidden}
+#app .ed3 [data-workout-lift] .set .idx, #app .ed3 [data-workout-lift] .set .idx-btn{font:400 15px var(--ed-body);color:var(--ed-mute);background:none;border:0}
+#app .ed3 [data-workout-lift] .set input{font:700 26px/1 var(--ed-disp);letter-spacing:-.035em;padding:8px 34px 8px 0;
+  border:0;border-bottom:1px solid #2c2a27;border-radius:0;box-shadow:none;background-color:transparent;
+  background-repeat:no-repeat;background-position:right 2px center}
+#app .ed3 [data-workout-lift] .set input[data-f="weight"][aria-label$=", lb"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ctext x='20' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Elb%3C/text%3E%3C/svg%3E")}
+#app .ed3 [data-workout-lift] .set input[data-f="weight"][aria-label$=", kg"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ctext x='20' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Ekg%3C/text%3E%3C/svg%3E")}
+#app .ed3 [data-workout-lift] .set input[data-f="reps"]{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'%3E%3Ctext x='30' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Ereps%3C/text%3E%3C/svg%3E")}
+#app .ed3 [data-workout-lift] .set input::placeholder{color:var(--ed-dim)}
+#app .ed3 [data-workout-lift] .rpe-cell{gap:3px;justify-content:flex-end}
+#app .ed3 [data-workout-lift] .rpe-cell select{border:0;background:none;padding:0;min-height:44px;font:400 16px var(--ed-body);color:var(--ed-mute);
+  text-decoration:underline dotted #3a3733;text-underline-offset:4px;text-align:right}
+#app .ed3 [data-workout-lift] .rpe-target{background:none;border:0;color:var(--ed-mute);font:400 12px var(--ed-body);padding:0;min-width:0}
+/* a 48px target, a 36px circle drawn inside it */
+#app .ed3 [data-workout-lift] .set .chk{border:0;box-shadow:none;
+  background:radial-gradient(circle, transparent 16.5px, var(--ed-ink2) 17px, var(--ed-ink2) 18px, transparent 18.5px)}
+#app .ed3 [data-workout-lift] .set .chk.on{border:0;background:radial-gradient(circle, var(--ed-ink) 17.5px, transparent 18.5px);color:var(--ed-bg)}
+/* the exercise head as plain text: the numeral, the name, then quiet lines */
+#app .ed3 [data-glass-lift] .ex-bar-name{border:0}
+#app .ed3 [data-glass-lift] .ex-bar-w{border:0;background:none;padding:0 0 0 8px;font:400 15px var(--ed-body);color:var(--ed-mute);vertical-align:2px}
+#app .ed3 [data-glass-lift] .ex-target{font:400 15px var(--ed-body);color:var(--ed-mute);flex:1 1 auto}
+#app .ed3 [data-glass-lift] .ex-more-b{border:0;background:none;color:var(--ed-mute);box-shadow:none}
+#app .ed3 [data-glass-lift] .exc-sum{min-height:32px}
+#app .ed3 [data-glass-lift] .exc-car{color:var(--ed-mute)}
+#app .ed3 [data-glass-lift] .ex-hint{border-top:0;border-bottom:0;margin:0 0 4px}
+#app .ed3 [data-glass-lift] .ex-hint>summary{padding:2px 0 6px;min-height:0}
+#app .ed3 [data-glass-lift] .ex-hint-t, #app .ed3 [data-glass-lift] .ex-hint-t b{font:400 15px/1.4 var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 [data-glass-lift] .ex-hint-why{font:500 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 [data-glass-lift] .plate-line{font:400 14px var(--ed-body);color:var(--ed-mute);background:none;border:0;padding:6px 0}
+#app .ed3 [data-glass-lift] .warm{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 [data-glass-lift] .warm-tag{background:none;border:0;padding:0;color:var(--ed-mute);font:400 14px var(--ed-body)}
+#app .ed3 [data-glass-lift] .warm-set{border-bottom-color:transparent;font:500 14px var(--ed-body);color:var(--ed-ink2);min-height:32px}
+#app .ed3 [data-glass-lift] .warm-set i{font-style:normal;color:var(--ed-mute)}
+#app .ed3 [data-workout-lift] .set-labels > span{white-space:nowrap}
 </style>
 <!-- ==================================================================
      FRAMING
