@@ -4,20 +4,30 @@ import type { BottomTabBarProps } from "expo-router/tabs";
 import { LinearGradient } from "expo-linear-gradient";
 import { Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { C, FONT } from "../../ui/theme";
-import { NAV } from "../../ui/tokens";
+import { BlurView } from "expo-blur";
+import { StyleSheet } from "react-native";
+import { C, DEPTH, ELEV, FONT, GLASS } from "../../ui/theme";
+import { PressableScale } from "../../ui/kit";
+import { BLUR, NAV } from "../../ui/tokens";
 import { NavIcon, type NavIconName } from "../../ui/NavIcons";
 
-/* THE WEB'S TAB BAR (index.html nav): a floating pill, 16 in from the sides, 64 tall, fully round,
-   a faint white fill and hairline; each tab is an icon over a lower-case 10pt label; the selected
-   tab is an ink-filled segment with the prism edge and dark ink. Looks only. */
+/* THE WEB'S TAB BAR (index.html nav) in dark glass (redesign Phase A): a floating pill, 16 in from the sides, 64 tall,
+   fully round: thick blur, a faint tint, a soft specular top edge; each tab is an icon over a lower-case label; the selected
+   tab is an ink-filled segment with the prism edge and dark ink. It OVERLAYS the screen (content scrolls under the glass);
+   every tab screen pads its bottom with useTabInset() (ui/inset.ts). Looks only. */
 const PRISM = ["#ff4f4f", "#ffb13b", "#ffe86b", "#5fe0ff", "#6f7dff", "#c86bff"] as const;
 function PillBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const pad = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: C.bg, paddingHorizontal: NAV.inset, paddingTop: NAV.top, paddingBottom: Math.max(pad.bottom, NAV.lift) }}>
-      <View accessibilityRole="tablist" style={{ minHeight: NAV.height, borderRadius: NAV.radius, backgroundColor: "rgba(255,255,255,.07)",
-        borderWidth: 1, borderColor: "rgba(255,255,255,.16)", flexDirection: "row", alignItems: "center", paddingHorizontal: NAV.padX, gap: NAV.gap }}>
+    <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: NAV.inset, paddingTop: NAV.top, paddingBottom: Math.max(pad.bottom, NAV.lift) }}>
+      {/* a soft fade so the last line of content never collides with the pill's edge */}
+      <LinearGradient pointerEvents="none" colors={["rgba(10,10,10,0)", DEPTH.base] as any} locations={[0, 0.7]} style={StyleSheet.absoluteFill} />
+      <View accessibilityRole="tablist" style={{ minHeight: NAV.height, borderRadius: NAV.radius, overflow: "hidden", borderCurve: "continuous",
+        borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.thick.border, boxShadow: ELEV.float, flexDirection: "row", alignItems: "center", paddingHorizontal: NAV.padX, gap: NAV.gap }}>
+        <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.thick.tint }]} />
+        <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0)", GLASS.edgeTop, "rgba(255,255,255,0)"] as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+          style={{ position: "absolute", top: 0, left: NAV.radius, right: NAV.radius, height: 1 }} />
         {state.routes.map((route, i) => {
           const focused = state.index === i;
           const o = descriptors[route.key].options;
@@ -36,15 +46,15 @@ function PillBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarPro
             </View>
           );
           return (
-            <Pressable key={route.key} testID={o.tabBarButtonTestID} accessibilityRole="tab"
+            <PressableScale key={route.key} testID={o.tabBarButtonTestID} accessibilityRole="tab"
               accessibilityLabel={Platform.OS === "ios" ? `${label}, tab, ${i + 1} of ${state.routes.length}` : label}
               accessibilityState={{ selected: focused }} onPress={press}
               onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
-              style={({ pressed }) => ({ flex: 1, minWidth: 0, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+              style={{ flex: 1, minWidth: 0 }}>
               {focused
                 ? <LinearGradient colors={PRISM as any} start={{ x: 0, y: 0.35 }} end={{ x: 1, y: 0.65 }} style={{ padding: NAV.edge, borderRadius: NAV.segRadius }}>{inner}</LinearGradient>
                 : inner}
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>

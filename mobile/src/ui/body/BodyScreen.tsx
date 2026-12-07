@@ -5,6 +5,7 @@
    bodyKnowRows, weightTrend, bodyLogList, activeHurts); see model.ts. No body-map drawing:
    the web's map is a hand-drawn figure of paths, so the phone has the muscle list instead,
    one row per muscle with the same MEV / MAV / MRV bands. */
+import { useTabInset } from "../inset";
 import { useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View, StyleSheet } from "react-native";
 import Svg, { Polyline } from "react-native-svg";
@@ -49,6 +50,7 @@ function BandBar({ view, g }: { view: BodyView; g: string }) {
 }
 
 export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number } = {}) {
+  const tabInset = useTabInset();
   const { state, replaceState } = useApp();
   const insets = useSafeAreaInsets();
   const large = useLargeText();
@@ -69,7 +71,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
 
   if (!view) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: SP.huge }}>
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: tabInset }}>
         <Text style={[T.hero, { margin: GUTTER }]} accessibilityRole="header">body.</Text>
         <Card>
           <View testID="body-empty">
@@ -137,7 +139,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 48 }} testID="body-scroll">
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: tabInset }} testID="body-scroll">
         <GlassHero scene="history" text="body." label="body" top={{ title: "body", right: wk && wk.week ? `week ${wk.week}${wk.of ? ` of ${wk.of}` : ""}` : undefined }} />
 
         {/* 1. AM I OK? */}

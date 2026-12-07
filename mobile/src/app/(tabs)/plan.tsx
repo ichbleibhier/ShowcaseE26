@@ -16,7 +16,9 @@ import { PlanHistory } from "../../ui/plan/PlanHistory";
 import { joinLabel, repsSpoken } from "../../ui/a11y";
 
 import { SP } from "../../ui/tokens";
+import { useTabInset } from "../../ui/inset";
 export default function Plan() {
+  const tabInset = useTabInset();
   const { state } = useApp();
   const insets = useSafeAreaInsets();
   const unit = unitsOf(state);
@@ -32,7 +34,7 @@ export default function Plan() {
   if (view.k === "history") return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}><PlanHistory onBack={home} /></View>;
   const finisher = state.program && Array.isArray((state.program as any).finisher) && (state.program as any).finisher.length;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
       <View style={{ paddingTop: insets.top }}>
         <Hero art="program" word="plan." height={440} />
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: insets.top + 12, paddingHorizontal: 20, flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>

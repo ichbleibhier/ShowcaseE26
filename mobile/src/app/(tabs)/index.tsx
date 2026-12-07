@@ -21,9 +21,11 @@ import { GearIcon } from "../../ui/NavIcons";
 import { announce, joinLabel, repsSpoken, useAnnounceOnReturn } from "../../ui/a11y";
 
 import { FS, R, SP } from "../../ui/tokens";
+import { useTabInset } from "../../ui/inset";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 export default function Today() {
+  const tabInset = useTabInset();
   const { state, active, begin, replaceState } = useApp();
   const [tick, setTick] = useState(0);            // the minute: moves the night window and the morning
   const [keepRest, setKeepRest] = useState(false);
@@ -71,7 +73,7 @@ export default function Today() {
   useAnnounceOnReturn(hasPlan ? status : "", joinLabel([status, name]));
   const word = wid ? name.toLowerCase() + "." : "today.";
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
       <View style={{ paddingTop: insets.top }}>
         <Hero art={wid ? GLASS_DAY[wid] : null} word={word} height={wid && GLASS_DAY[wid] ? 520 : 220} />
         {/* Settings lives here, not in the tab bar: the web's gear in Today's header
