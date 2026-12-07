@@ -1591,6 +1591,11 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
    a stray mark, so the line's own text is sized to nothing and each part carries its size. */
 #app [data-dg-screen="research"] .rs-line{font-size:0;line-height:0}
 #app [data-dg-screen="research"] .rs-sub{font:400 15px/21px var(--e26-font);color:var(--ds-ink-2)}
+
+/* RESEARCH: the search and the filters are one frosted dock. */
+#app [data-dg-screen="research"] .rs-search{margin:0;padding:16px 16px 6px;border-radius:var(--ds-r-panel) var(--ds-r-panel) 0 0;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(255,255,255,.08)}
 /* ---- filters ---- */
 .rs-filters{margin:0 0 16px}
 .rs-frow{display:flex;align-items:center;gap:9px;margin-bottom:7px}
@@ -1639,6 +1644,10 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 
 
 #app [data-dg-screen="research"] .rs-flab{font:600 11.5px var(--e26-font);letter-spacing:.01em;text-transform:none;color:var(--ds-ink-3)}
+
+#app [data-dg-screen="research"] .rs-filters{margin:0 0 6px;padding:10px 16px 14px;border-radius:0 0 var(--ds-r-panel) var(--ds-r-panel);
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.02));
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08),inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(255,255,255,.08),0 26px 50px -26px rgba(0,0,0,.85)}
 /* ---- sections ---- */
 .rs-sec{font:600 11px var(--mono);letter-spacing:0;text-transform:none;
   color:var(--faint);margin:20px 2px 10px}
@@ -9306,6 +9315,12 @@ select, textarea{ font-size:max(16px, 1em) }
 #app:has(> .hdr) .btn{border-radius:var(--ds-r-pill);min-height:var(--ds-btn-h)}
 #app:has(> .hdr) .btn.ghost{color:var(--ds-ink);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 60%),rgba(255,255,255,.04);
   border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.28);box-shadow:0 8px 20px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+
+/* ONE CREAM THING PER SCREEN. Body's advice cards each carry an action; they are lit
+   accent glass, so none of them competes as the screen's primary. */
+#app [data-dg-screen="body"] .card .btn:not(.ghost):not(.danger),#app [data-dg-screen="body"] .card .btn.small:not(.ghost):not(.danger){color:var(--ds-ink);border:1px solid var(--ds-acc-line);border-top-color:rgba(214,224,255,.6);
+  background:radial-gradient(120% 100% at 50% 130%,rgba(124,147,255,.5),rgba(124,147,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 60%),rgba(124,147,255,.12);
+  box-shadow:0 8px 22px -10px rgba(124,147,255,.6),inset 0 1px 0 rgba(255,255,255,.2)}
 /* ---- DARK GLASS: PROGRAM ----------------------------------------------------------- */
 /* Everything here is this screen's own. The one thing it reaches outside for is the
    plan-check card, whose bars are restyled where they are defined, not from here. */
@@ -9387,6 +9402,16 @@ select, textarea{ font-size:max(16px, 1em) }
 .pg-fold{border-radius:var(--ds-r-glass)}
 .pg-fold>summary{padding:18px 20px}
 .pg-facts{padding:22px 20px}
+
+/* PHASE E2: THE SPLIT IS A CARD. The sentence that names the split and the note under it
+   are two siblings drawn as one glass panel: the first carries the top corners and the lit
+   edge, the second the bottom corners, no gap between them. */
+#app [data-dg-screen="program"] .pg-say{margin:0;padding:24px 22px 8px;border-radius:var(--ds-r-panel) var(--ds-r-panel) 0 0;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(124,147,255,.22),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(255,255,255,.08)}
+#app [data-dg-screen="program"] .pg-doc{margin:0 0 22px;padding:4px 22px 22px;border-radius:0 0 var(--ds-r-panel) var(--ds-r-panel);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.02));
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08),inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(255,255,255,.08),0 26px 50px -26px rgba(0,0,0,.85)}
 /* ---- DARK GLASS: WORKOUT ----------------------------------------------------------- */
 /* PHASE E2: the workout takes the same repeating ambient light as every other redesigned
    screen (.dg-e2), so its glass reads the same from the first lift to the last. */
