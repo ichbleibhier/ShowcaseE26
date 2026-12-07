@@ -6,7 +6,7 @@ import { readFileSync } from "fs";
 import { createEngine } from "@element26/core";
 import {
   ImportError, adoptImport, base64Text, buildParts, callModel, filePart, phoneWords, readerFor, requestBody, retryable,
-  screenVerdict, statusError, useAllRecommended, visibleQuestions, extract, confirmWords, MAX_FILE_BYTES,
+  screenVerdict, statusError, applyAllRecommended, visibleQuestions, extract, confirmWords, MAX_FILE_BYTES,
 } from "../src/lib/planimport";
 
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
@@ -116,7 +116,7 @@ describe("the flow", () => {
     const answers: any = {};
     const shown = visibleQuestions(out.questions, answers).length;
     expect(shown).toBeGreaterThan(0);
-    expect(useAllRecommended(reader, out.questions, answers)).toBeGreaterThanOrEqual(shown);
+    expect(applyAllRecommended(reader, out.questions, answers)).toBeGreaterThanOrEqual(shown);
     expect(visibleQuestions(out.questions, answers).every((q) => answers[q.id] != null)).toBe(true);
     expect(confirmWords(out.result).body).toMatch(/^Your programme becomes Two day, 2 training days a cycle\./);
     const before = JSON.stringify(FX);

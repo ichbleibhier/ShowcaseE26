@@ -29,7 +29,7 @@ import { plainText } from "../../../lib/richtext";
 import * as buzz from "../../../lib/haptics";
 import {
   ImportError, adoptImport, answered, buildParts, buildResult, confirmWords, extract, importSteps, readerFor, resolveNames,
-  screen, useAllRecommended, visibleQuestions, type CallOpts, type LastError, type Part, type PickedFile, type Reader,
+  screen, applyAllRecommended, visibleQuestions, type CallOpts, type LastError, type Part, type PickedFile, type Reader,
 } from "../../../lib/planimport";
 import { pickPlanFiles } from "./pickfile";
 
@@ -173,7 +173,7 @@ export function ImportPlanSheet({ visible, onClose, onAdopted }: { visible: bool
     const rd = run.current.reader;
     if (!rd) return;
     const ans = { ...answers };
-    const n = useAllRecommended(rd, questions, ans);
+    const n = applyAllRecommended(rd, questions, ans);
     setAnswers(ans);
     const r = rebuild(ans);
     if (r) { setResult(r); setStage("review"); }

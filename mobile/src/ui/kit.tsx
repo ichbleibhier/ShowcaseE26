@@ -439,8 +439,10 @@ export function Sheet({ visible, onClose, title, sub, children, testID, keyboard
   const { height } = useWindowDimensions();
   const head = useRef<any>(null);
   useEffect(() => (keyboard && visible && title ? focusElement(head.current, 250) : undefined), [keyboard, visible, title]);
-  if (!mounted) return null;
   const lit = useLit();
+  /* No motion (tests, Reduce Motion builds without Reanimated): there is no exit to wait for, so a
+     hidden sheet is gone on this render, not a timer tick later. Every hook above runs either way. */
+  if (!mounted || (!visible && !hasMotion)) return null;
   const heading = title ? <Text ref={keyboard ? head : undefined} accessibilityRole="header" style={[lit ? TYPE.headline : ETYPE.displayS, { marginBottom: sub ? SP.xs : SP.md }]}>{title}</Text> : null;
   const subline = sub ? <Text style={[TYPE.callout, { color: lit ? C.dim : E.ink2, marginBottom: SP.lg }, !lit && ETYPE.callout]}>{sub}</Text> : null;
   const panel = (

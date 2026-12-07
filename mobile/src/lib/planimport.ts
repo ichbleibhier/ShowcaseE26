@@ -330,7 +330,7 @@ export function answered(reader: Reader, q: ImportQuestion, answers: Record<stri
 /* "I don't know. Choose for me": the recommendation for every question still open,
    repeated while answering reveals more (the bar weight after "the bar is included").
    Fills `answers` in place; returns how many it filled. */
-export function useAllRecommended(reader: Reader, qs: ImportQuestion[], answers: Record<string, Any>): number {
+export function applyAllRecommended(reader: Reader, qs: ImportQuestion[], answers: Record<string, Any>): number {
   let filled = 0;
   for (let pass = 0; pass < 8; pass++) {
     let added = 0;
