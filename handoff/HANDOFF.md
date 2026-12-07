@@ -12,6 +12,25 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
+## >>> LEAD STATUS (7 Dec 2026, ~00:50 UTC, lead `session_014aeDUxBkp3gsryYU5nhi82`) — READ FIRST <<<
+* Codex #2 hit its limit before pushing anything (its 16feefb never reached GitHub). The Claude
+  lead redid it: wave 3 batch 2 (E0c, E Body, H Settings, G onboarding) merged into staging and
+  wired (96113f7): Body tab, onboarding route + guard, REQUIRED += engine3parity, planlogparity,
+  notesparity, onboardparity. Batch 2 sessions archived (costs: E0c $7.45, E $2.72, H $1.50,
+  G $7.83).
+* Jest failed after midnight on ALREADY-TESTED code (Today's morning sheet before noon hid Start):
+  `mobile/jest.setup.js` now pins the default test clock to 6 Dec 16:00 UTC (no assertion changed).
+* Owner, 7 Dec: Settings NOT in the tab bar. Now `app/settings.tsx` (stack screen with "‹ Today"),
+  opened by a gear on Today (`open-settings`), as the web does. Tabs: Today, History, Body, Plan,
+  Research. Tests that reached Settings by its tab now press the gear (navigation steps only); the
+  tab-order test checks five tabs and no Settings tab. Recorded in OWNER-DECISIONS #5.
+* Checks on staging 70dd0ba: jest 37 suites 343/343, tsc clean, core 17/17, extract-engine
+  --check current. Full suite: running on 96113f7 (70dd0ba changes only mobile/ and docs); rerun on
+  the final commit before fast-forwarding native-mobile (still 6842ab4).
+* Lead TODO from lane notes: H -> workout.tsx should skip haptics when prefs.haptics === "off" and
+  follow prefs.restClock; E0c -> optional library rows in SwapSheet; G -> optional defaultProgram
+  root. Then L13b previews, L8 design pass.
+
 ## >>> HANDOVER TO CODEX #2 (6 Dec 2026, ~21:55 UTC) — Claude lead `session_014aeDUxBkp3gsryYU5nhi82` at its usage limit. READ FIRST <<<
 * **TESTED:** `claude/native-mobile` = 9ea35a4. Full suite 371/371 (on 1aea994; later commits are
   docs only), mobile jest 297/297, tsc clean, packages/core 17/17. Holds everything up to wave 3
