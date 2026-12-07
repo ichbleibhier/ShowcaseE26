@@ -3,7 +3,7 @@
    ACCENT light that brightens with effort and carries a soft glow; a good / warn / bad band is the SEM ink with its
    own fill, rim and glow. Nothing here is a one-off hex: every colour is read from theme.ts and mixed.
    Pure functions, no React: the screens pick the colour, the kit draws it. */
-import { ACCENT, GLASS, INK, SEM, type Tone } from "./theme";
+import { ACCENT, E, GLASS, INK, SEM, type Tone } from "./theme";
 
 type RGB = [number, number, number];
 const hex = (h: string): RGB => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -75,3 +75,10 @@ export function toneOfColor(c: string | undefined): Tone {
 }
 /* the web's grade colour ramp, as a tone: under 60% bad, to 90% warn, from there good */
 export const gradeTone = (pct: number): Tone => { const p = clamp01(pct); return p < 0.6 ? "bad" : p < 0.9 ? "warn" : "good"; };
+
+/* ---------------------------------------------------------------------------------------- EDITORIAL BANDS (Body, lane RP2) */
+/* The muscle bands in the editorial look: no glow, no hue except the one danger ink. In range reads brightest cream, below range
+   is muted, high is the secondary ink, past the range is the coral. Zones under the bar are flat steps of the surface. */
+export const ebandInk = (b: Band | string): string =>
+  b === "optimal" ? E.ink : b === "high" ? E.ink2 : b === "over" ? E.danger : b === "queued" ? E.ink2 : E.ink3;
+export const ebandZone = { under: "#161513", optimal: "#262421", high: "#1d1c1a", over: "rgba(255,122,110,.18)" } as const;
