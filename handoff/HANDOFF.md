@@ -29,7 +29,8 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
   plan photograph; a19589f). Phone gate on a19589f GREEN (jest 459/459, tsc clean). Full web suite on
   3a5cd93 running (gate11-web.log); native-mobile still at fc0c8ce until it passes.
 * LANES (all resumed ~23:50 UTC after the second usage limit, 19:30-23:40):
-  - RS shapes phase 2, `session_01DDE6raxyNY6V8k1WWpViS7`: heads pushed through 830b332; finishing.
+  - RS shapes DONE, merged (1b7c944): 23 loops + stills, new names only (handoff/lanes/RS.md table). Workout's live clock sits under a text-free plate layer (seen through, not refracted). Phone assets now 37 MB in mobile/assets/hero (watch app size).
+  - RH wire heads into phone screens, Sonnet, `session_01DDE6revVAVUBTTYgRzLivc`, `claude/native-heads`. RW wires the web heads after its round.
   - RW web, `session_01DDE6rdyvkwCKKpuSaqXxXc`: review fixes + Gym mode only pushed (2bc9c04); finishing.
   - PI AI import, `session_01DDE6reAPo3TBFQeWSqRTPF`: 76d93df; includes a proxy Worker change (9467809)
     that lets the phone through. NOT deployed; needs the owner's yes before any deploy.
