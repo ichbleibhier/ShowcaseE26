@@ -206,6 +206,9 @@ export interface Engine {
   /* Switch to a built-in split (SPLITS id, e.g. "ppl6", "ul4"): days present in both
      keep their exercises, the cycle restarts, the change is logged. */
   switchSplit(id: string): void;
+  /* The web's starter programme for a new profile: buildProgram(DEFAULT_SPLIT, "full",
+     "intermediate"). */
+  defaultProgram(): Any;
   /* Reorder the rotation: every training day once plus at most 5 "rest". false (state
      untouched) when a day is missing or too many rests. clearSplitLayout: back to the
      split's own order. */

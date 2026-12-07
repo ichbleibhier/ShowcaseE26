@@ -43,18 +43,12 @@ function withEngine<R>(st: State, now: number, fn: (e: ReturnType<typeof createE
    the starter programme (defaultProgram(): buildProgram(DEFAULT_SPLIT, "full",
    "intermediate")), and buildPlan reads it (the volume the Body tab would measure today feeds
    the targets). The phone starts with no programme, so the builder is handed the web's
-   starter, made by the engine's own buildProgram through switchSplit on a scratch copy (only
-   its programme is kept). defaultProgram is not an engine root yet (handoff/lanes/G.md);
-   onboardparity checks this is the web's defaultProgram() exactly. Nothing else changes. */
+   starter, from the engine's own defaultProgram() (an engine root since 7 Dec). onboardparity
+   checks this is the web's defaultProgram() exactly. Nothing else changes. */
 export function workState(st: State, now: number): State {
   const s: Any = clone(st || {});
   if (s.program && Object.keys(s.program).length) return s;
-  const scratch = withEngine({ sessions: [], setup: { gear: "full", level: "intermediate" } } as Any, now, (e) => e.switchSplit(DEFAULT_SPLIT)).state as Any;
-  /* the web's key order: the days, then the finisher */
-  const prog: Any = {};
-  Object.keys(scratch.program).filter((k) => k !== "finisher").forEach((k) => { prog[k] = scratch.program[k]; });
-  prog.finisher = scratch.program.finisher || [];
-  s.program = prog;
+  s.program = withEngine({} as Any, now, (e) => e.defaultProgram()).result;
   return s;
 }
 

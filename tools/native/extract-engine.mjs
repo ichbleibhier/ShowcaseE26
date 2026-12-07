@@ -63,6 +63,8 @@ export const ROOTS = [
   "sessionHeadline", "gradeColor", "releaseHeldCycleReview",
   // writing a raise into the plan (asks with askConfirm when the load looks wrong)
   "applyProgression",
+  // the web's starter programme for a new profile (defaultState), so onboarding builds on it
+  "defaultProgram",
   // the end-of-cycle review's words: loads, dates, hours, niggles, as the web writes them
   "fmtLoad", "fmtDateShort", "fmtHours", "hurtDays", "hurtAreaName", "aiTrim", "tracksWeight",
   // E0 family 1, session rules: a row's plan and each set's target, left/right pairs (and
