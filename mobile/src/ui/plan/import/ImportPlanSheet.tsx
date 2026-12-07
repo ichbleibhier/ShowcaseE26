@@ -214,7 +214,7 @@ export function ImportPlanSheet({ visible, onClose, onAdopted }: { visible: bool
           <HairlineRow key={f.name + i} testID={`import-file-${i}`} label={f.name} value="Remove" spoken={`${f.name}. Remove`}
             onPress={() => { setFiles((x) => x.filter((_, k) => k !== i)); run.current.parts = null; }} />
         ))}
-        <Field testID="import-text" label="Or paste it as text" multiline value={text} onChangeText={(t) => { setText(t); run.current.parts = null; }}
+        <Field testID="import-text" label="Or paste it as text" multiline numberOfLines={6} textAlignVertical="top" value={text} onChangeText={(t) => { setText(t); run.current.parts = null; }}
           accessibilityLabel="Your plan, typed or pasted" placeholder={"Mon: Push. Bench 4x6-8, Incline DB 3x10\nWed: Pull. Deadlift 3x5, Pull-ups 4xAMRAP"}
           autoCorrect={false} spellCheck={false} style={{ marginTop: SP.md }} />
         {errLine}
