@@ -34,6 +34,7 @@ import { restAlertMode } from "../ui/workout/restAlarm";
 import { NoteSheet } from "../ui/workout/NoteSheet";
 import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
 
+import { FS, NUM, R, SP } from "../ui/tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /* On a waved plan each set asks for its own reps (the web's frozen setReps, with "+" on
@@ -46,9 +47,9 @@ function setRepsHint(e: { frozen?: Record<string, unknown> }, si: number): strin
 }
 /* A set row's input. flex + a 44-pt floor, never a fixed 64: the row has to fit a 320-pt screen
    (card inner width 256) with index, three inputs and the tick, and stack at large text. */
-const cell = { fontFamily: FONT, fontSize: 17, color: C.text, backgroundColor: C.card2, borderRadius: 10, paddingVertical: 10,
-  paddingHorizontal: 4, textAlign: "center", minWidth: 44, minHeight: 44, flex: 1 } as const;
-const cellStacked = { ...cell, flex: 0, alignSelf: "stretch", textAlign: "left", paddingHorizontal: 12 } as const;
+const cell = { ...NUM, fontFamily: FONT, fontSize: FS.strong, color: C.text, backgroundColor: C.card2, borderRadius: R.sm, paddingVertical: SP.md,
+  paddingHorizontal: SP.xs, textAlign: "center", minWidth: 44, minHeight: 44, flex: 1 } as const;
+const cellStacked = { ...cell, flex: 0, alignSelf: "stretch", textAlign: "left", paddingHorizontal: SP.md } as const;
 export const SET_GAP = 6, SET_INDEX_W = 24, SET_TICK = 44;
 const spokenSecs = (sec: number) => {
   const m = Math.floor(sec / 60), r = sec % 60;
@@ -62,10 +63,10 @@ function Tip({ runs }: { runs: Run[] }) {
   const main = runs.filter((r) => r.cls !== "ins-tag" && r.cls !== "po-sub");
   const sub = runs.filter((r) => r.cls === "po-sub").map((r) => r.text).join("").trim();
   return (
-    <View testID="tip" style={{ backgroundColor: C.card2, borderRadius: 12, padding: 12, marginBottom: 10 }}>
-      {tag ? <Text style={[T.label, { marginBottom: 4 }]}>{tag.text.trim()}</Text> : null}
+    <View testID="tip" style={{ backgroundColor: C.card2, borderRadius: R.control, padding: SP.md, marginBottom: SP.md }}>
+      {tag ? <Text style={[T.label, { marginBottom: SP.xs }]}>{tag.text.trim()}</Text> : null}
       <Text style={T.body}>{main.map((r, i) => <Text key={i} style={r.bold ? { fontWeight: "700" } : null}>{r.text}</Text>)}</Text>
-      {sub ? <Text style={[T.small, { marginTop: 4 }]}>{sub}</Text> : null}
+      {sub ? <Text style={[T.small, { marginTop: SP.xs }]}>{sub}</Text> : null}
     </View>
   );
 }
@@ -73,9 +74,9 @@ function Tip({ runs }: { runs: Run[] }) {
 function Warm({ v, done, onTick, name, ei }: { v: CardView; done: boolean[]; onTick: (wi: number) => void; name: string; ei: number }) {
   if (!v.warm.length) return null;
   return (
-    <View testID="warm" style={{ marginBottom: 10 }}>
-      <Text accessibilityRole="header" style={[T.label, { marginBottom: 6 }]}>Warm-up{v.warmKind === "plan" ? " · from your plan" : ""}</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+    <View testID="warm" style={{ marginBottom: SP.md }}>
+      <Text accessibilityRole="header" style={[T.label, { marginBottom: SP.sm }]}>Warm-up{v.warmKind === "plan" ? " · from your plan" : ""}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm }}>
         {v.warm.map((r, wi) => {
           const on = !!done[wi];
           const face = r.label + (r.reps ? " ×" + r.reps : "");
@@ -84,8 +85,8 @@ function Warm({ v, done, onTick, name, ei }: { v: CardView; done: boolean[]; onT
           return <Pressable key={wi} testID={on ? `warmdone-${ei}-${wi}` : `warm-${ei}-${wi}`} onPress={() => { if (!on) onTick(wi); }} hitSlop={4}
               accessibilityRole="checkbox" accessibilityState={{ checked: on }}
               accessibilityLabel={`${name} warm-up ${face}${on ? ", done" : ""}`} accessibilityHint={on ? undefined : "Marks this warm-up step done"}
-              style={{ minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 10, borderWidth: 1,
-                borderColor: on ? C.ok : C.line, backgroundColor: on ? C.card2 : "transparent", flexDirection: "row", alignItems: "center", gap: 6 }}>
+              style={{ minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.sm, borderWidth: 1,
+                borderColor: on ? C.ok : C.line, backgroundColor: on ? C.card2 : "transparent", flexDirection: "row", alignItems: "center", gap: SP.sm }}>
               {on ? <Text style={[T.small, { color: C.ok }]}>✓</Text> : null}
               <Text style={[T.body, on && { color: C.dim }]}>{face}</Text>
             </Pressable>;
@@ -137,8 +138,8 @@ export function RestBar({ since, w, name, down = false, target }: { since: numbe
   const state = phase === "over" ? "Over the target" : phase === "in" ? "In the rest window" : "Still resting";
   return (
     <View testID="rest" accessible accessibilityLabel={joinLabel([`Rest after ${name}`, down ? (left >= 0 ? `${spokenSecs(left)} left` : `${spokenSecs(-left)} over`) : spokenSecs(sec), state, `Target ${spokenSecs(w.lo)} to ${spokenSecs(w.hi)}`], ". ")}
-      style={{ backgroundColor: C.card, borderTopWidth: 1, borderColor: C.line, paddingHorizontal: 20, paddingVertical: 12 }}>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 10 }}>
+      style={{ backgroundColor: C.card, borderTopWidth: 1, borderColor: C.line, paddingHorizontal: SP.xl, paddingVertical: SP.md }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: SP.md }}>
         <Text testID="rest-clock" style={[T.h2, { color, fontVariant: ["tabular-nums"] }]}>{face.text}</Text>
         <Text style={[T.small, { flexShrink: 1 }]}>{down ? (face.over ? "overtime, " : "left, ") : ""}rest after {name}</Text>
       </View>
@@ -166,13 +167,13 @@ function SetRow({ e, ei, s, si, unit, hint, pr, onSet }: { e: Any; ei: number; s
   const tick = (
     <Pressable testID={`d-${ei}-${si}`} accessibilityRole="checkbox" accessibilityState={{ checked: s.done }} accessibilityLabel={`${e.name} set ${n} done`}
       hitSlop={8} onPress={() => { if (!s.done) buzz.success(); else buzz.tap(); onSet({ done: !s.done }); }}
-      style={{ width: SET_TICK, height: SET_TICK, borderRadius: 22, alignItems: "center", justifyContent: "center",
+      style={{ width: SET_TICK, height: SET_TICK, borderRadius: R.pill, alignItems: "center", justifyContent: "center",
         backgroundColor: s.done ? C.ok : C.card2, borderWidth: 1, borderColor: s.done ? C.ok : C.line }}>
-      <Text style={{ color: C.text, fontSize: 18 }}>{s.done ? "✓" : ""}</Text>
+      <Text style={{ color: C.text, fontSize: FS.strong }}>{s.done ? "✓" : ""}</Text>
     </Pressable>);
-  const caption = (t: string) => <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[T.label, { marginBottom: 2, marginTop: 6 }]}>{t}</Text>;
+  const caption = (t: string) => <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[T.label, { marginBottom: 2, marginTop: SP.sm }]}>{t}</Text>;
   return (
-    <View testID={`set-${ei}-${si}`} style={{ marginBottom: 8 }}>
+    <View testID={`set-${ei}-${si}`} style={{ marginBottom: SP.sm }}>
       {large ? (
         <View testID={`set-stacked-${ei}-${si}`}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -187,7 +188,7 @@ function SetRow({ e, ei, s, si, unit, hint, pr, onSet }: { e: Any; ei: number; s
         </View>
       )}
       {/* under the row, so the row keeps its columns */}
-      {pr ? <Text testID={`pr-${ei}-${si}`} style={[T.label, { color: C.warn, marginLeft: large ? 0 : 30, marginTop: 4 }]}>{pr}</Text> : null}
+      {pr ? <Text testID={`pr-${ei}-${si}`} style={[T.label, { color: C.warn, marginLeft: large ? 0 : 30, marginTop: SP.xs }]}>{pr}</Text> : null}
     </View>
   );
 }
@@ -216,7 +217,7 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
   return <>
     {!pair && !large ? (
       /* the column captions of the row below; each input already has its full name */
-      <View style={{ flexDirection: "row", gap: SET_GAP, marginBottom: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={{ flexDirection: "row", gap: SET_GAP, marginBottom: SP.xs }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={[T.label, { width: SET_INDEX_W }]}>#</Text>
         <Text style={[T.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>{unit}</Text>
         <Text style={[T.label, { flex: 1, minWidth: 44, textAlign: "center" }]}>reps</Text>
@@ -235,7 +236,7 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
               onSide={(sd, patch) => onSide(si, sd, patch)} onTick={() => onTickPair(si)} onSwap={() => onSwapSides(si)} />
           : <SetRow e={e} ei={ei} s={s} si={si} unit={unit} hint={rx?.reps ?? setRepsHint(e, si)} pr={v?.prs[si] || undefined}
               onSet={(patch) => onSet(si, patch)} />}
-        {s.unote ? <Text testID={`setnote-${ei}-${si}`} style={[T.small, { marginTop: -4, marginBottom: 8 }]}>Note: {s.unote}</Text> : null}
+        {s.unote ? <Text testID={`setnote-${ei}-${si}`} style={[T.small, { marginTop: -4, marginBottom: SP.sm }]}>Note: {s.unote}</Text> : null}
       </View>;
     })}
   </>;
@@ -249,16 +250,16 @@ function Head({ e, ei, v, tag, onTickWarm, onSwap, onNote }: { e: ActiveEntry; e
   const pair = isPair(e);
   return <>
     <Label header={false}>{[tag, target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Label>
-    <Text style={[T.h2, { marginBottom: 4 }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
-    {from ? <Text testID={`swapfrom-${ei}`} style={[T.small, { marginBottom: 4 }]}>Instead of {from} today</Text> : null}
-    {e.unote ? <Text testID={`exnote-${ei}`} style={[T.small, { marginBottom: 4 }]}>Note: {e.unote}</Text> : null}
-    <View style={{ flexDirection: "row", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+    <Text style={[T.h2, { marginBottom: SP.xs }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
+    {from ? <Text testID={`swapfrom-${ei}`} style={[T.small, { marginBottom: SP.xs }]}>Instead of {from} today</Text> : null}
+    {e.unote ? <Text testID={`exnote-${ei}`} style={[T.small, { marginBottom: SP.xs }]}>Note: {e.unote}</Text> : null}
+    <View style={{ flexDirection: "row", gap: SP.sm, marginBottom: SP.sm, flexWrap: "wrap" }}>
       <Pressable testID={`swap-${ei}`} accessibilityRole="button" accessibilityLabel={`Switch ${e.name} for something else`} onPress={onSwap}
-        style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: C.line }}>
+        style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.sm, borderWidth: 1, borderColor: C.line }}>
         <Text style={T.small}>⇄ Switch exercise</Text>
       </Pressable>
       <Pressable testID={`note-${ei}`} accessibilityRole="button" accessibilityLabel={`${e.unote || e.sets.some((s) => s.unote) ? "Edit the note" : "Add a note"} about ${e.name}`}
-        onPress={onNote} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: C.line }}>
+        onPress={onNote} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.sm, borderWidth: 1, borderColor: C.line }}>
         <Text style={T.small}>{e.unote || e.sets.some((s) => s.unote) ? "Edit note" : "Add a note"}</Text>
       </Pressable>
     </View>
@@ -321,23 +322,23 @@ export default function Workout() {
     return (
       <Card key={ei}>
         <View testID={`superset-${g.a}`}>
-          <Text style={[T.label, { marginBottom: 10 }]} accessibilityRole="header">Superset {g.letter} · alternate, then rest</Text>
-          {legs.map((li, k) => <View key={li} style={{ marginBottom: 6 }}>{head(li, `${g.letter}${k + 1}`)}</View>)}
+          <Text style={[T.label, { marginBottom: SP.md }]} accessibilityRole="header">Superset {g.letter} · alternate, then rest</Text>
+          {legs.map((li, k) => <View key={li} style={{ marginBottom: SP.sm }}>{head(li, `${g.letter}${k + 1}`)}</View>)}
           {Array.from({ length: g.rounds }, (_, r) => {
             const closer = legs.filter((li) => a.entries[li].sets[r]).slice(-1)[0];
             const last = closer != null && lastOfSession(closer, r);
             return (
-              <View key={r} testID={`round-${g.a}-${r}`} style={{ borderTopWidth: 1, borderColor: C.line, paddingTop: 10, marginTop: 4 }}>
-                <Text style={[T.label, { marginBottom: 6 }]} accessibilityRole="header">Round {r + 1} of {g.rounds}</Text>
+              <View key={r} testID={`round-${g.a}-${r}`} style={{ borderTopWidth: 1, borderColor: C.line, paddingTop: SP.md, marginTop: SP.xs }}>
+                <Text style={[T.label, { marginBottom: SP.sm }]} accessibilityRole="header">Round {r + 1} of {g.rounds}</Text>
                 {legs.map((li, k) => {
                   const en = a.entries[li];
-                  if (!en.sets[r]) return <Text key={li} style={[T.small, { marginBottom: 8 }]}>{g.letter}{k + 1} {en.name}: no set this round</Text>;
+                  if (!en.sets[r]) return <Text key={li} style={[T.small, { marginBottom: SP.sm }]}>{g.letter}{k + 1} {en.name}: no set this round</Text>;
                   return <View key={li}>
-                    <Text style={[T.small, { marginBottom: 4 }]}>{g.letter}{k + 1} {en.name}</Text>
+                    <Text style={[T.small, { marginBottom: SP.xs }]}>{g.letter}{k + 1} {en.name}</Text>
                     <Rows e={en} ei={li} sis={[r]} v={views[li]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(en)} {...rowHandlers(li)} />
                   </View>;
                 })}
-                <Text testID={`roundrest-${g.a}-${r}`} style={[T.small, { marginBottom: 8 }]}>{last ? "Last round of the session, no rest needed" : "Rest after this round"}</Text>
+                <Text testID={`roundrest-${g.a}-${r}`} style={[T.small, { marginBottom: SP.sm }]}>{last ? "Last round of the session, no rest needed" : "Rest after this round"}</Text>
               </View>);
           })}
         </View>
@@ -350,7 +351,7 @@ export default function Workout() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
         <WorkoutHero startedAt={a.startedAt} day={dayName(app.state as any, a.workoutId).toLowerCase()} done={doneCount} />
         {cards}
-        <View style={{ paddingHorizontal: 16 }}>
+        <View style={{ paddingHorizontal: SP.lg }}>
           <Button testID="finish" title="Finish workout" onPress={async () => {
             const id = await app.finish();
             buzz.finish();
@@ -362,7 +363,7 @@ export default function Workout() {
             { text: "Keep it", style: "cancel" }, { text: "Discard", style: "destructive", onPress: async () => { await app.discard(); router.back(); } }])} />
         </View>
       </ScrollView>
-      {notice ? <View testID="notice" accessibilityLiveRegion="polite" style={{ backgroundColor: C.card2, paddingHorizontal: 20, paddingVertical: 10 }}>
+      {notice ? <View testID="notice" accessibilityLiveRegion="polite" style={{ backgroundColor: C.card2, paddingHorizontal: SP.xl, paddingVertical: SP.md }}>
         <Text style={T.body}>{notice.text}</Text></View> : null}
       {rt && a.entries[rt.e] ? <View style={{ paddingBottom: insets.bottom, backgroundColor: C.card }}>
         <RestBar since={rt.start} w={restW || { lo: 90, hi: 90, why: "", band: "" }} name={a.entries[rt.e].name}

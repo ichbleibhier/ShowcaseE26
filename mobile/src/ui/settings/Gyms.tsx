@@ -14,6 +14,7 @@ import {
   platesOwned, prefsOf, renameGym, setGymNum, setPref, setUsualNum, STACK_STEPS, toggleGymPlate, toggleHome, toggleUsualPlate, type Gym,
 } from "./prefs";
 
+import { FS, R, SP } from "../tokens";
 type NumKey = "dbStep" | "dbMax" | "plateStep" | "stackStep" | "smith" | "bar";
 
 /* a typed figure that commits when you leave the box, as the web's onchange does */
@@ -75,8 +76,8 @@ export function Gyms() {
       <Label>Where you train</Label>
       {gs.length ? (<>
         <Text style={T.body} testID="gym-count">{gs.length} {gs.length === 1 ? "gym" : "gyms"} Element 26 knows</Text>
-        <Text style={[T.small, { marginBottom: 6 }]}>{usual ? "Your usual is " + usual.name + (usual.n ? ", where " + usual.n + " of your sessions happened." : ".") : "None of them is marked as your usual yet."}</Text>
-      </>) : <Text style={[T.small, { marginBottom: 6 }]}>No gyms yet. Add the room you lift in and Element 26 files each session under it.</Text>}
+        <Text style={[T.small, { marginBottom: SP.sm }]}>{usual ? "Your usual is " + usual.name + (usual.n ? ", where " + usual.n + " of your sessions happened." : ".") : "None of them is marked as your usual yet."}</Text>
+      </>) : <Text style={[T.small, { marginBottom: SP.sm }]}>No gyms yet. Add the room you lift in and Element 26 files each session under it.</Text>}
       {gs.map((x) => {
         const isHome = homeId(st) === x.id;
         const bits = gymBits(st, x, fmt);
@@ -101,10 +102,10 @@ export function Gyms() {
             </>)}
           </View>);
       })}
-      {gs.length ? <Text style={[T.small, { marginTop: 4 }]}>{home
+      {gs.length ? <Text style={[T.small, { marginTop: SP.xs }]}>{home
         ? "★ marks your home gym, " + home.name + ". Sessions logged before you set gyms up carry no gym at all, and those are read as " + home.name + ", shown as \"" + home.name + " (assumed)\", so you can see where the app is guessing."
         : "No home gym set. Tap ☆ on the one you train at most, and sessions logged before you set gyms up will be read as that gym rather than as nowhere."}</Text> : null}
-      <Text style={[T.body, { fontWeight: "700", marginTop: 10 }]}>Add a gym</Text>
+      <Text style={[T.body, { fontWeight: "700", marginTop: SP.md }]}>Add a gym</Text>
       <Text style={T.small}>Just a label, so sessions logged here say where they were. Type the name: the phone never reads your location for this.</Text>
       <TextInput testID="gym-add-input" accessibilityLabel="Gym name" value={adding} onChangeText={setAdding} maxLength={40} placeholder="e.g. home gym" placeholderTextColor={C.faint} style={s.input} />
       <Button testID="gym-add" kind="quiet" title="Add this gym" onPress={doAdd} />
@@ -174,6 +175,6 @@ export function Gyms() {
   </>);
 }
 const s = StyleSheet.create({
-  gym: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
-  input: { minHeight: 44, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, backgroundColor: C.card2, color: C.text, paddingHorizontal: 12, fontFamily: FONT, fontSize: 17, marginVertical: 6 },
+  gym: { paddingVertical: SP.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
+  input: { minHeight: 44, borderRadius: R.control, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, backgroundColor: C.card2, color: C.text, paddingHorizontal: SP.md, fontFamily: FONT, fontSize: FS.strong, marginVertical: SP.sm },
 });

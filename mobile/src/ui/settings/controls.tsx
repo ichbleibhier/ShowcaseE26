@@ -6,12 +6,13 @@ import * as buzz from "../../lib/haptics";
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { C, FONT, T } from "../theme";
 
+import { FS, R, SP } from "../tokens";
 export interface Opt { v: string; t: string; d?: string }
 
 export function Seg({ label, opts, value, onPick, testID }: { label: string; opts: Opt[]; value: string; onPick: (v: string) => void; testID?: string }) {
   const cur = opts.find((o) => o.v === value);
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} testID={testID} style={{ marginVertical: 6 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} testID={testID} style={{ marginVertical: SP.sm }}>
       <View style={s.seg}>
         {opts.map((o) => {
           const on = o.v === value;
@@ -24,7 +25,7 @@ export function Seg({ label, opts, value, onPick, testID }: { label: string; opt
           );
         })}
       </View>
-      {cur && cur.d ? <Text style={[T.small, { marginTop: 6 }]}>{cur.d}</Text> : null}
+      {cur && cur.d ? <Text style={[T.small, { marginTop: SP.sm }]}>{cur.d}</Text> : null}
     </View>
   );
 }
@@ -32,7 +33,7 @@ export function Seg({ label, opts, value, onPick, testID }: { label: string; opt
 export function Tog({ title, say, on, onChange, testID }: { title: string; say?: string; on: boolean; onChange: (v: boolean) => void; testID?: string }) {
   return (
     <View style={s.tog}>
-      <View style={{ flex: 1, paddingRight: 12 }}>
+      <View style={{ flex: 1, paddingRight: SP.md }}>
         <Text style={T.body}>{title}</Text>
         {say ? <Text style={T.small}>{say}</Text> : null}
       </View>
@@ -45,10 +46,10 @@ export function Tog({ title, say, on, onChange, testID }: { title: string; say?:
 /* a titled block inside a card: the web's sdItem */
 export function Item({ title, children, say }: { title: string; children?: ReactNode; say?: string }) {
   return (
-    <View style={{ paddingVertical: 8 }}>
-      <Text accessibilityRole="header" style={[T.body, { fontWeight: "700", marginBottom: 4 }]}>{title}</Text>
+    <View style={{ paddingVertical: SP.sm }}>
+      <Text accessibilityRole="header" style={[T.body, { fontWeight: "700", marginBottom: SP.xs }]}>{title}</Text>
       {children}
-      {say ? <Text style={[T.small, { marginTop: 4 }]}>{say}</Text> : null}
+      {say ? <Text style={[T.small, { marginTop: SP.xs }]}>{say}</Text> : null}
     </View>
   );
 }
@@ -61,12 +62,12 @@ export function Chip({ title, on, onPress, label, testID, disabled }: { title: s
     </Pressable>
   );
 }
-export const ChipRow = ({ children }: { children: ReactNode }) => <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 6 }}>{children}</View>;
+export const ChipRow = ({ children }: { children: ReactNode }) => <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginVertical: SP.sm }}>{children}</View>;
 
 const s = StyleSheet.create({
-  seg: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  opt: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
-  chip: { minHeight: 44, minWidth: 52, borderRadius: 22, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
-  optText: { fontFamily: FONT, fontSize: 16, fontWeight: "600", color: C.text },
-  tog: { flexDirection: "row", alignItems: "center", paddingVertical: 10, minHeight: 56 },
+  seg: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm },
+  opt: { minHeight: 44, borderRadius: R.pill, paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  chip: { minHeight: 44, minWidth: 52, borderRadius: R.pill, paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  optText: { fontFamily: FONT, fontSize: FS.body, fontWeight: "600", color: C.text },
+  tog: { flexDirection: "row", alignItems: "center", paddingVertical: SP.md, minHeight: 56 },
 });

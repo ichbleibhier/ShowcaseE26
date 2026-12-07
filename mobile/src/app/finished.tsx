@@ -27,6 +27,7 @@ import { Button, Card, Label } from "../ui/kit";
 import { C, FONT, T } from "../ui/theme";
 import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
 
+import { GUTTER, SP } from "../ui/tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export function records(s: Session): { name: string; pr: string; weight: string; reps: string }[] {
@@ -71,9 +72,9 @@ export function AskSheet({ title, body, yes, no, onAnswer }: { title: string; bo
     <Modal transparent animationType="slide" visible onRequestClose={() => onAnswer(false)}>
       <Pressable testID="ask-bg" style={{ flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" }} onPress={() => onAnswer(false)}
         accessible={false} importantForAccessibility="no">
-        <Pressable testID="ask-sheet" onPress={() => {}} style={{ backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 36 }}
+        <Pressable testID="ask-sheet" onPress={() => {}} style={{ backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: SP.xl, paddingBottom: 36 }}
           accessibilityViewIsModal>
-          <Text testID="ask-title" ref={head} style={[T.h2, { marginBottom: 8 }]} accessibilityRole="header">{title}</Text>
+          <Text testID="ask-title" ref={head} style={[T.h2, { marginBottom: SP.sm }]} accessibilityRole="header">{title}</Text>
           {body ? <Text testID="ask-body" style={[T.body, { marginBottom: 18 }]}>{body}</Text> : null}
           <Button testID="ask-yes" title={yes} onPress={() => onAnswer(true)} />
           <Button testID="ask-no" kind="quiet" title={no} onPress={() => onAnswer(false)} />
@@ -109,7 +110,7 @@ export default function Finished() {
   };
   if (!s) {
     return (
-      <View style={{ flex: 1, paddingTop: insets.top + 24, paddingHorizontal: 16 }}>
+      <View style={{ flex: 1, paddingTop: insets.top + 24, paddingHorizontal: SP.lg }}>
         <Text style={T.h2}>Saved.</Text>
         <Button title="Done" onPress={close} />
       </View>
@@ -124,7 +125,7 @@ export default function Finished() {
   return (
     <View style={{ flex: 1 }}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
-      <View style={{ paddingHorizontal: 20, marginBottom: 16 }} accessible accessibilityRole="header"
+      <View style={{ paddingHorizontal: GUTTER, marginBottom: SP.lg }} accessible accessibilityRole="header"
         accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}>
         <Text style={T.label}>workout done</Text>
         {q ? <>
@@ -139,7 +140,7 @@ export default function Finished() {
         <Card>
           <Label>the grade, part by part</Label>
           {q.sections.filter((x: Any) => !x.skipped).map((x: Any) => (
-            <View key={x.key} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 }}
+            <View key={x.key} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: SP.sm }}
               accessible accessibilityLabel={`${x.label}: ${x.grade}, ${x.pts} of ${x.max}`}>
               <Text style={T.body}>{x.label}</Text>
               <Text style={[T.body, { color: C.dim }]}>{x.grade}</Text>
@@ -153,7 +154,7 @@ export default function Finished() {
           <RecordBuzz />
           <Label>records today</Label>
           {prs.map((r, i) => (
-            <View key={i} testID={`record-${i}`} style={{ paddingVertical: 6 }} accessible accessibilityLabel={`${r.pr}, ${r.name}, ${r.weight} for ${r.reps}`}>
+            <View key={i} testID={`record-${i}`} style={{ paddingVertical: SP.sm }} accessible accessibilityLabel={`${r.pr}, ${r.name}, ${r.weight} for ${r.reps}`}>
               <Text style={[T.label, { color: C.warn }]}>{r.pr}</Text>
               <Text style={T.body}>{r.name} · {r.weight} × {r.reps}</Text>
             </View>
@@ -165,7 +166,7 @@ export default function Finished() {
         <Card>
           <Label>next time</Label>
           {prog.map((p, i) => (
-            <View key={i} testID={`next-${i}`} style={{ paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}
+            <View key={i} testID={`next-${i}`} style={{ paddingVertical: SP.sm, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}
               accessible accessibilityLabel={joinLabel([p.name, p.msg, p.auto && "Written into your plan"], ". ")}>
               <Text style={T.body}>{p.name}</Text>
               <Text style={[T.small, p.kind === "up" ? { color: C.ok } : null]}>{p.msg}</Text>
@@ -178,19 +179,19 @@ export default function Finished() {
       {cuts.length ? (
         <Card>
           <Label>loads taken down</Label>
-          {cuts.map((c, i) => <Text key={i} accessible style={[T.body, { paddingVertical: 4 }]}>{c.name}: {c.from} → {c.to}{c.say ? `. ${c.say}` : ""}</Text>)}
+          {cuts.map((c, i) => <Text key={i} accessible style={[T.body, { paddingVertical: SP.xs }]}>{c.name}: {c.from} → {c.to}{c.say ? `. ${c.say}` : ""}</Text>)}
         </Card>
       ) : null}
       {sync.length ? (
         <Card>
           <Label>plan brought up to what you lift</Label>
-          {sync.map((r, i) => <Text key={i} style={[T.body, { paddingVertical: 4 }]}>{r.name}: {r.from} → {r.to}</Text>)}
+          {sync.map((r, i) => <Text key={i} style={[T.body, { paddingVertical: SP.xs }]}>{r.name}: {r.from} → {r.to}</Text>)}
         </Card>
       ) : null}
 
       {said.length ? <Card>{said.map((x, i) => <Text key={i} testID={`said-${i}`} style={[T.body, { color: C.ok }]}>{x}</Text>)}</Card> : null}
 
-      <View style={{ paddingHorizontal: 16 }}>
+      <View style={{ paddingHorizontal: SP.lg }}>
         <Button testID="finished-done" title="Done" onPress={close} />
       </View>
     </ScrollView>

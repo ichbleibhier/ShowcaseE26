@@ -17,6 +17,7 @@ import { Button } from "../kit";
 import { announce } from "../a11y";
 import { C, FONT, T } from "../theme";
 
+import { FS, R, SP } from "../tokens";
 type Replace = (fn: (s: State) => State) => Promise<void>;
 export interface SwitchDeps { state: State; accountId: string | null | undefined; replaceState: Replace; now: () => number }
 
@@ -120,13 +121,13 @@ export function UnitSwitch({ now = Date.now }: { now?: () => number }) {
         {opt("kg", "Kilos", "Loads shown and entered in kg.")}
       </View>
       {backup ? <Button testID="units-undo" kind="quiet" title={undoButtonText(backup)} disabled={busy} onPress={undo} /> : null}
-      {msg ? <Text style={[T.small, { marginTop: 6 }]} testID="units-msg" accessibilityLiveRegion="polite">{msg}</Text> : null}
+      {msg ? <Text style={[T.small, { marginTop: SP.sm }]} testID="units-msg" accessibilityLiveRegion="polite">{msg}</Text> : null}
     </View>
   );
 }
 const s = StyleSheet.create({
-  seg: { flexDirection: "row", gap: 8, marginTop: 8 },
-  opt: { flex: 1, minHeight: 50, borderRadius: 14, padding: 10, backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  seg: { flexDirection: "row", gap: SP.sm, marginTop: SP.sm },
+  opt: { flex: 1, minHeight: 50, borderRadius: R.control, padding: SP.md, backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   optOn: { backgroundColor: C.text },
-  optT: { fontFamily: FONT, fontSize: 17, fontWeight: "700", color: C.text },
+  optT: { fontFamily: FONT, fontSize: FS.strong, fontWeight: "700", color: C.text },
 });

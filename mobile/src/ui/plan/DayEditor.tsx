@@ -11,6 +11,7 @@ import { announce, joinLabel } from "../a11y";
 import { BackBar, Field, Mini, Note } from "./parts";
 import { formFor, moveExercise, removeExercise, saveExercise, unitName, type ExForm, type ExResult } from "./planops";
 
+import { DANGER_INK, SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const sayLine = (e: Any, unit: string) => joinLabel([
   e.sets + " × " + (e.reps || "?"),
@@ -46,16 +47,16 @@ export function DayEditor({ wid, dayName, onBack }: { wid: string; dayName: stri
       ]))} />;
   }
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }} keyboardShouldPersistTaps="handled">
       <BackBar title={dayName} onBack={onBack} />
       <Card>
         <Note>Every change is saved as you make it and written to the plan history, where you can put it back.</Note>
         {list.length === 0 ? <Text style={T.small}>Nothing on this day yet.</Text> : null}
         {list.map((e, i) => (
-          <View key={i} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.rule }}>
+          <View key={i} style={{ paddingVertical: SP.md, borderBottomWidth: 1, borderBottomColor: C.rule }}>
             <Text style={T.body} accessibilityLabel={joinLabel([e.name, sayLine(e, unit)], ". ")}>{e.name}</Text>
             <Text style={T.small}>{sayLine(e, unit)}</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 8 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: SP.sm }}>
               <Mini title="Edit" label={`Edit ${e.name}`} onPress={() => setEdit(i)} testID={`ex-edit-${i}`} />
               <Mini title={"↑"} label={`Move ${e.name} up`} disabled={i === 0} testID={`ex-up-${i}`}
                 onPress={() => apply((s) => moveExercise(s, wid, i, -1, Date.now()), `${e.name} moved up.`)} />
@@ -64,8 +65,8 @@ export function DayEditor({ wid, dayName, onBack }: { wid: string; dayName: stri
             </View>
           </View>
         ))}
-        <View style={{ marginTop: 10 }}><Button title="Add an exercise" kind="quiet" testID="ex-add" onPress={() => setEdit(-1)} /></View>
-        {msg ? <Text style={[T.small, { marginTop: 6 }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
+        <View style={{ marginTop: SP.md }}><Button title="Add an exercise" kind="quiet" testID="ex-add" onPress={() => setEdit(-1)} /></View>
+        {msg ? <Text style={[T.small, { marginTop: SP.sm }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
       </Card>
     </ScrollView>
   );
@@ -97,9 +98,9 @@ function ExerciseForm({ wid, dayName, idx, list, unit, onCancel, onSave, onRemov
       <BackBar title={`${isNew ? "Add" : "Edit"} exercise, ${dayName}`} onBack={onCancel} />
       <Card>
         {isNew ? <Field label="Name" value={f.name} onChange={set("name")} testID="f-name" />
-          : (<View style={{ marginBottom: 12 }}><Label header={false}>Name</Label><Text style={T.body} testID="f-name-fixed">{f.name}</Text>
+          : (<View style={{ marginBottom: SP.md }}><Label header={false}>Name</Label><Text style={T.body} testID="f-name-fixed">{f.name}</Text>
               <Text style={T.small}>To rename it, remove it and add it again.</Text></View>)}
-        {sugg.length ? (<View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 8 }}>
+        {sugg.length ? (<View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: SP.sm }}>
           {sugg.map((n) => <Mini key={n} title={n} label={`Use ${n}`} onPress={() => set("name")(n)} />)}</View>) : null}
         <Field label="Sets" value={f.sets} onChange={set("sets")} keyboard="number-pad" testID="f-sets" />
         <Field label="Rep range" value={f.reps} onChange={set("reps")} placeholder="8-10" testID="f-reps" />
@@ -116,7 +117,7 @@ function ExerciseForm({ wid, dayName, idx, list, unit, onCancel, onSave, onRemov
           onPress={() => setF((x) => ({ ...x, superset: !x.superset }))} testID="f-ss" />
         <Note>A set of each back to back, and the rest clock only runs after the pair. The exercise below this one in the day becomes the second half.</Note>
         <Field label="Note" value={f.note} onChange={set("note")} placeholder="per dumbbell, tempo, etc." testID="f-note" />
-        {err ? <Text style={[T.small, { color: C.bad, marginBottom: 8 }]} accessibilityLiveRegion="polite" testID="f-err">{err}</Text> : null}
+        {err ? <Text style={[T.small, { color: DANGER_INK, marginBottom: SP.sm }]} accessibilityLiveRegion="polite" testID="f-err">{err}</Text> : null}
         <Button title="Save" onPress={save} testID="f-save" />
         {isNew ? null : <Button title="Delete" kind="danger" onPress={onRemove} testID="f-del" />}
         <Button title="Cancel" kind="quiet" onPress={onCancel} testID="f-cancel" />

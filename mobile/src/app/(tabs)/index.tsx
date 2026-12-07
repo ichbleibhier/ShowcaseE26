@@ -18,6 +18,7 @@ import { EnergyCard, MorningSheet, SleepRunningSheet, SleepSheet, type Commit } 
 import { energyDue, morningDue, restToday, sleepAskedToday, sleepNow, sleepRunning, markAsked, dropSleep } from "../../ui/today/rest";
 import { announce, joinLabel, repsSpoken, useAnnounceOnReturn } from "../../ui/a11y";
 
+import { R, SP } from "../../ui/tokens";
 export default function Today() {
   const { state, active, begin, replaceState } = useApp();
   const [tick, setTick] = useState(0);            // the minute: moves the night window and the morning
@@ -64,14 +65,14 @@ export default function Today() {
   useAnnounceOnReturn(hasPlan ? status : "", joinLabel([status, name]));
   const word = wid ? name.toLowerCase() + "." : "today.";
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
       <View style={{ paddingTop: insets.top }}>
         <Hero art={wid ? GLASS_DAY[wid] : null} word={word} height={wid && GLASS_DAY[wid] ? 520 : 220} />
         {/* Settings lives here, not in the tab bar: the web's gear in Today's header
             (index.html todaySettings, "SETTINGS LIVES HERE NOW"). 44-pt target. */}
         <Pressable testID="open-settings" accessibilityRole="button" accessibilityLabel="Settings"
           onPress={() => { buzz.tap(); router.push("/settings"); }} hitSlop={6}
-          style={{ position: "absolute", top: insets.top + 8, right: 12, width: 44, height: 44, borderRadius: 22,
+          style={{ position: "absolute", top: insets.top + 8, right: 12, width: 44, height: 44, borderRadius: R.pill,
             alignItems: "center", justifyContent: "center", backgroundColor: C.card2 }}>
           <Text style={[T.body, { color: C.text, fontSize: 20 }]} accessible={false}>⚙</Text>
         </Pressable>
@@ -79,7 +80,7 @@ export default function Today() {
       {night || running ? (
         <Pressable testID="today-moon" accessibilityRole="button" onPress={() => setSheet(running ? "running" : "sleep")}
           accessibilityLabel={running ? "Sleep clock running, tap to check" : "Going to sleep"}
-          style={{ alignSelf: "flex-end", minWidth: 44, minHeight: 44, marginRight: 16, alignItems: "center", justifyContent: "center" }}>
+          style={{ alignSelf: "flex-end", minWidth: 44, minHeight: 44, marginRight: SP.lg, alignItems: "center", justifyContent: "center" }}>
           <Text style={[T.body, { color: running ? C.text : C.dim }]}>{running ? "Asleep ●" : "Sleep ○"}</Text>
         </Pressable>
       ) : null}
@@ -89,7 +90,7 @@ export default function Today() {
       ) : !hasPlan ? (
         <Card>
           <Text style={T.h2}>No plan on this phone yet</Text>
-          <Text style={[T.body, { color: C.dim, marginTop: 6 }]}>
+          <Text style={[T.body, { color: C.dim, marginTop: SP.sm }]}>
             Sign in with your Element 26 account in Settings to bring your plan and history across, or build one in the web app.
           </Text>
         </Card>
@@ -97,7 +98,7 @@ export default function Today() {
         <Card>
           <Label>{status}</Label>
           <Text style={T.h2} testID="today-day">{name}</Text>
-          <Text style={[T.small, { marginBottom: 8 }]}>{plan.length} exercises</Text>
+          <Text style={[T.small, { marginBottom: SP.sm }]}>{plan.length} exercises</Text>
           {plan.slice(0, 8).map((e, i) => (
             <Row key={i} left={e.name} right={[e.sets && e.sets + " sets", e.reps].filter(Boolean).join(" · ")}
               label={joinLabel([e.name, e.sets && `${e.sets} sets`, repsSpoken(e.reps)])} />

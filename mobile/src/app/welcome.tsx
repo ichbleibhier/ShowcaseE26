@@ -10,7 +10,8 @@ import { Button, Card, Label } from "../ui/kit";
 import { C, FONT, T } from "../ui/theme";
 import { announce, focusElement, useFocusOnChange } from "../ui/a11y";
 
-const input = { fontFamily: FONT, fontSize: 17, color: C.text, backgroundColor: C.card2, borderRadius: 12, padding: 14, marginBottom: 10,
+import { DANGER_INK, FS, R, SP } from "../ui/tokens";
+const input = { fontFamily: FONT, fontSize: FS.strong, color: C.text, backgroundColor: C.card2, borderRadius: R.control, padding: SP.lg, marginBottom: SP.md,
   borderWidth: 1, borderColor: C.line } as const;
 
 export default function Welcome() {
@@ -35,10 +36,10 @@ export default function Welcome() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: SP.huge }} keyboardShouldPersistTaps="handled">
         <Hero word="element 26." height={240} />
         {step === "start" && <Card>
-          <Text ref={head} style={[T.body, { marginBottom: 10 }]}>Already training with Element 26? Sign in with your ID and recovery key and your plan and history come across.</Text>
+          <Text ref={head} style={[T.body, { marginBottom: SP.md }]}>Already training with Element 26? Sign in with your ID and recovery key and your plan and history come across.</Text>
           <Button testID="go-signin" title="Sign in" onPress={() => setStep("signin")} />
           <Button kind="quiet" title="Create an account" onPress={() => setStep("create")} />
           <Button kind="quiet" title="Use on this phone only" onPress={() => run(app.useOnThisPhone)} />
@@ -53,18 +54,18 @@ export default function Welcome() {
         {step === "create" && <Card>
           <Label focusRef={head}>Create an account</Label>
           <TextInput style={input} placeholder="Your first name (optional)" placeholderTextColor={C.faint} value={name} onChangeText={setName} maxLength={32} accessibilityLabel="Name" />
-          <Text style={[T.small, { marginBottom: 8 }]}>You get an ID and a recovery key. They are the only way back in: there is no email and no reset.</Text>
+          <Text style={[T.small, { marginBottom: SP.sm }]}>You get an ID and a recovery key. They are the only way back in: there is no email and no reset.</Text>
           <Button title={busy ? "Creating…" : "Create"} disabled={busy} onPress={() => run(async () => { setMade(await app.createAccount(name)); setStep("made"); })} />
           <Button kind="quiet" title="Back" onPress={() => setStep("start")} />
         </Card>}
         {step === "made" && made && <Card>
           <Label focusRef={head}>Write these down now</Label>
-          <Text style={[T.h2, { marginBottom: 4 }]} selectable>{made.id}</Text>
-          <Text style={[T.body, { marginBottom: 10 }]} selectable>{made.key}</Text>
+          <Text style={[T.h2, { marginBottom: SP.xs }]} selectable>{made.id}</Text>
+          <Text style={[T.body, { marginBottom: SP.md }]} selectable>{made.key}</Text>
           <Text style={T.small}>Anyone with both can open your account. Lose both and it cannot be recovered.</Text>
           <Button testID="made-continue" title="I have written them down" onPress={app.enter} />
         </Card>}
-        {err ? <Text ref={errRef} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" style={[T.body, { color: C.bad, marginHorizontal: 20 }]}>{err}</Text> : null}
+        {err ? <Text ref={errRef} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" style={[T.body, { color: DANGER_INK, marginHorizontal: SP.xl }]}>{err}</Text> : null}
         <View style={{ height: 20 }} />
       </ScrollView>
     </KeyboardAvoidingView>

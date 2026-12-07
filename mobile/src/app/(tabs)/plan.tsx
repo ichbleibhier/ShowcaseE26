@@ -14,6 +14,7 @@ import { SplitEditor } from "../../ui/plan/SplitEditor";
 import { PlanHistory } from "../../ui/plan/PlanHistory";
 import { joinLabel, repsSpoken } from "../../ui/a11y";
 
+import { SP } from "../../ui/tokens";
 export default function Plan() {
   const { state } = useApp();
   const insets = useSafeAreaInsets();
@@ -28,7 +29,7 @@ export default function Plan() {
   if (view.k === "history") return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}><PlanHistory onBack={home} /></View>;
   const finisher = state.program && Array.isArray((state.program as any).finisher) && (state.program as any).finisher.length;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
       <View style={{ paddingTop: insets.top }}><Hero art="program" word="plan." height={440} /></View>
       <Card><Label>Your split</Label><Text style={T.h2}>{sp.name || "Custom"}</Text>
         {sp.tag ? <Text style={T.small}>{sp.tag}</Text> : null}

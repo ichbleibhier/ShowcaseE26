@@ -7,6 +7,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { HERO, type HeroKey } from "./heroes";
 import { C, T } from "./theme";
 
+import { SP } from "./tokens";
 function useReduceMotion(): boolean {
   const [r, setR] = useState(false);
   useEffect(() => {
@@ -39,4 +40,4 @@ export function Hero({ art, word, height = 440 }: { art?: HeroKey | null; word: 
     </View>
   );
 }
-const s = StyleSheet.create({ plain: { justifyContent: "flex-end", paddingHorizontal: 20, paddingBottom: 18, backgroundColor: C.bg } });
+const s = StyleSheet.create({ plain: { justifyContent: "flex-end", paddingHorizontal: SP.xl, paddingBottom: 18, backgroundColor: C.bg } });

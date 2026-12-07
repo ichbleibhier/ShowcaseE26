@@ -13,6 +13,7 @@ import {
 } from "./model";
 import { useResearch } from "./useResearch";
 
+import { FS, R, SP } from "../tokens";
 type View_ = { v: "feed" } | { v: "saved" } | { v: "paper"; id: string };
 
 function Chip({ label, on, onPress, id }: { label: string; on: boolean; onPress: () => void; id: string }) {
@@ -25,7 +26,7 @@ function Note({ title, body, onRetry }: { title: string; body: string; onRetry?:
   return (
     <Card>
       <Text style={T.h2} accessibilityRole="header">{title}</Text>
-      <Text style={[T.small, { marginTop: 4 }]}>{body}</Text>
+      <Text style={[T.small, { marginTop: SP.xs }]}>{body}</Text>
       {onRetry ? <Button testID="research-retry" title="Try again" kind="quiet" onPress={onRetry} /> : null}
     </Card>
   );
@@ -40,11 +41,11 @@ function PaperCard({ p, saved, read, isNew, onOpen, onSave }: { p: Paper; saved:
         style={{ flex: 1 }}>
         <Text style={s.pt}>{p.title}</Text>
         <Text style={T.small}>{who ? who + " · " : ""}{typeLabel(p.type)}{isNew ? " · NEW" : ""}</Text>
-        {hasSum ? null : <Text style={[T.small, { marginTop: 6 }]}>Summary in progress. The paper itself is inside.</Text>}
+        {hasSum ? null : <Text style={[T.small, { marginTop: SP.sm }]}>Summary in progress. The paper itself is inside.</Text>}
       </Pressable>
       <Pressable testID={`research-save-${p.id}`} onPress={onSave} accessibilityRole="button" accessibilityLabel={saved ? "Saved, tap to remove" : "Save this paper"}
         accessibilityState={{ selected: saved }} hitSlop={8} style={s.save}>
-        <Text style={{ color: saved ? C.warn : C.dim, fontSize: 22 }}>{saved ? "★" : "☆"}</Text>
+        <Text style={{ color: saved ? C.warn : C.dim, fontSize: FS.title }}>{saved ? "★" : "☆"}</Text>
       </Pressable>
     </View>
   );
@@ -85,32 +86,32 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const authors = Array.isArray(p.authors) ? p.authors : [];
     const by = authors.length ? authors.slice(0, 3).join(", ") + (authors.length > 3 ? ", et al." : "") : "";
     const meta = [p.journal, p.published, typeLabel(p.type)].filter(Boolean).join(" · ");
-    const Sec = ({ label, text }: { label: string; text?: string }) => text ? (<View style={s.sec}><Text style={T.label}>{label}</Text><Text style={[T.body, { marginTop: 4 }]}>{text}</Text></View>) : null;
+    const Sec = ({ label, text }: { label: string; text?: string }) => text ? (<View style={s.sec}><Text style={T.label}>{label}</Text><Text style={[T.body, { marginTop: SP.xs }]}>{text}</Text></View>) : null;
     const lim = Array.isArray(p.limitations) ? p.limitations.filter(Boolean) : [];
     const url = safeUrl(p.url);
     return body(
-      <View style={{ paddingHorizontal: 16 }}>
+      <View style={{ paddingHorizontal: SP.lg }}>
         <Text style={s.dt} accessibilityRole="header">{p.title}</Text>
         {by ? <Text style={T.small}>{by}</Text> : null}
         <Text style={T.small}>{meta}</Text>
-        {p.quickTakeaway ? (<Card style={{ marginHorizontal: 0, marginTop: 14 }}><Text style={T.label}>Quick takeaway</Text><Text style={[T.body, { marginTop: 4 }]}>{p.quickTakeaway}</Text></Card>)
-          : (<View style={{ marginTop: 14 }}><Note title="No summary yet" body="This paper is verified and listed, but its plain-English summary either hasn't been written yet or didn't pass its accuracy check. The original is linked below." /></View>)}
+        {p.quickTakeaway ? (<Card style={{ marginHorizontal: 0, marginTop: SP.lg }}><Text style={T.label}>Quick takeaway</Text><Text style={[T.body, { marginTop: SP.xs }]}>{p.quickTakeaway}</Text></Card>)
+          : (<View style={{ marginTop: SP.lg }}><Note title="No summary yet" body="This paper is verified and listed, but its plain-English summary either hasn't been written yet or didn't pass its accuracy check. The original is linked below." /></View>)}
         <Sec label="What they studied" text={p.whatTheyStudied} />
         <Sec label="Participants" text={p.participants} />
         <Sec label="What they found" text={p.whatTheyFound} />
         <Sec label="What this means for lifters" text={p.forLifters} />
-        {lim.length ? (<View style={s.sec}><Text style={T.label}>Limitations</Text>{lim.map((x, i) => <Text key={i} style={[T.body, { marginTop: 4 }]}>• {x}</Text>)}</View>)
+        {lim.length ? (<View style={s.sec}><Text style={T.label}>Limitations</Text>{lim.map((x, i) => <Text key={i} style={[T.body, { marginTop: SP.xs }]}>• {x}</Text>)}</View>)
           : p.quickTakeaway ? <Sec label="Limitations" text="Not listed for this paper. Read the original before acting on it." /> : null}
         {url ? (<>
           <Button testID="research-original" title="Original paper →" onPress={() => { Linking.openURL(url).catch(() => {}); }} />
           {p.doi ? <Text style={[T.small, { textAlign: "center" }]} selectable>{p.doi}</Text> : null}
         </>) : null}
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+        <View style={{ flexDirection: "row", gap: SP.sm, marginTop: SP.sm }}>
           <View style={{ flex: 1 }}><Button testID="research-save" title={saved ? "Saved" : "Save"} kind="quiet" onPress={() => R.toggleSave(p.id)} /></View>
           <View style={{ flex: 1 }}><Button testID="research-read" title={read ? "Read" : "Mark as read"} kind="quiet" onPress={() => R.markRead(p.id)} /></View>
           <View style={{ flex: 1 }}><Button testID="research-share" title="Share" kind="quiet" onPress={() => { Share.share({ title: p.title, message: [p.title, p.quickTakeaway || "", p.url || ""].filter(Boolean).join("\n\n") }).catch(() => {}); }} /></View>
         </View>
-        <Text style={[T.small, { marginTop: 14 }]}>Summaries are written by AI from the paper and checked against it. Always see the original for the full picture. Not medical advice.</Text>
+        <Text style={[T.small, { marginTop: SP.lg }]}>Summaries are written by AI from the paper and checked against it. Always see the original for the full picture. Not medical advice.</Text>
       </View>, "Paper");
   }
 
@@ -133,7 +134,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
   const n = papers.length;
   let content: React.ReactNode;
   if (!R.loaded || (!n && R.loading)) {
-    content = <Text testID="research-loading" accessibilityLiveRegion="polite" style={[T.small, { paddingHorizontal: 16 }]}>Loading research</Text>;
+    content = <Text testID="research-loading" accessibilityLiveRegion="polite" style={[T.small, { paddingHorizontal: SP.lg }]}>Loading research</Text>;
   } else if (!n) {
     const e = R.error;
     const retry = () => R.check(true);
@@ -173,12 +174,12 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const any = f.topics.length || f.types.length || f.recency !== "latest";
     const tog = (arr: string[], k: string) => { const i = arr.indexOf(k); if (i > -1) arr.splice(i, 1); else arr.push(k); };
     content = (<>
-      <Text style={[T.small, { paddingHorizontal: 16 }]}>Research Lab · New science for better training.</Text>
+      <Text style={[T.small, { paddingHorizontal: SP.lg }]}>Research Lab · New science for better training.</Text>
       <TextInput testID="research-search" value={q} onChangeText={setQ} placeholder="training to failure, protein, rest periods…" placeholderTextColor={C.faint}
         accessibilityLabel="Search research" returnKeyType="search" autoCorrect={false} autoCapitalize="none" style={s.input} />
       <Text style={[T.label, s.flab]}>Topic</Text>
       <View style={s.chips}>{RESEARCH_TOPICS.map((x) => <Chip key={x.k} id={`research-topic-${x.k}`} label={x.t} on={f.topics.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.topics, x.k))} />)}</View>
-      <Pressable testID="research-more-filters" accessibilityRole="button" accessibilityState={{ expanded: moreOpen || moreOn > 0 }} onPress={() => setMoreOpen(!moreOpen)} style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
+      <Pressable testID="research-more-filters" accessibilityRole="button" accessibilityState={{ expanded: moreOpen || moreOn > 0 }} onPress={() => setMoreOpen(!moreOpen)} style={{ paddingHorizontal: SP.lg, paddingVertical: SP.md }}>
         <Text style={T.body}>More filters{moreOn ? ` · ${moreOn} on` : ""}</Text></Pressable>
       {moreOpen || moreOn ? (<>
         <Text style={[T.label, s.flab]}>Type</Text>
@@ -190,7 +191,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
       {list}
       <Pressable testID="research-saved-link" accessibilityRole="button" onPress={() => setView({ v: "saved" })} style={s.savedLink}>
         <Text style={T.body}>Saved research</Text><Text style={T.body}>{Object.keys(R.rs.saved).length}</Text></Pressable>
-      <Text testID="research-asof" style={[T.small, { paddingHorizontal: 16, marginTop: 8 }]}>{asof}</Text>
+      <Text testID="research-asof" style={[T.small, { paddingHorizontal: SP.lg, marginTop: SP.sm }]}>{asof}</Text>
       <Button testID="research-check" title="Check for new research" kind="quiet" disabled={R.loading} onPress={() => R.check(true)} />
     </>);
   }
@@ -198,20 +199,20 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 8, gap: 8 },
-  back: { fontFamily: FONT, fontSize: 34, color: C.text, lineHeight: 36, paddingRight: 8 },
+  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: SP.lg, paddingBottom: SP.sm, gap: SP.sm },
+  back: { fontFamily: FONT, fontSize: 34, color: C.text, lineHeight: 36, paddingRight: SP.sm },
   title: { fontFamily: FONT, fontSize: 34, fontWeight: "700", letterSpacing: -1, color: C.text, flexShrink: 1 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, marginBottom: 6 },
-  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, paddingHorizontal: SP.lg, marginBottom: SP.sm },
+  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: SP.lg, borderRadius: R.pill, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
   chipOn: { backgroundColor: C.text, borderColor: C.text },
-  chipT: { fontFamily: FONT, fontSize: 14, color: C.text },
-  flab: { paddingHorizontal: 16, marginTop: 8, marginBottom: 6 },
-  input: { fontFamily: FONT, fontSize: 16, color: C.text, backgroundColor: C.card, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, marginHorizontal: 16, marginVertical: 10, paddingHorizontal: 14, minHeight: 48 },
-  paper: { flexDirection: "row", backgroundColor: C.card, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: 16, marginHorizontal: 16, marginBottom: 12 },
-  pt: { fontFamily: FONT, fontSize: 17, fontWeight: "700", color: C.text, marginBottom: 6, lineHeight: 22 },
+  chipT: { fontFamily: FONT, fontSize: FS.meta, color: C.text },
+  flab: { paddingHorizontal: SP.lg, marginTop: SP.sm, marginBottom: SP.sm },
+  input: { fontFamily: FONT, fontSize: FS.body, color: C.text, backgroundColor: C.card, borderRadius: R.control, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, marginHorizontal: SP.lg, marginVertical: SP.md, paddingHorizontal: SP.lg, minHeight: 48 },
+  paper: { flexDirection: "row", backgroundColor: C.card, borderRadius: R.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: SP.lg, marginHorizontal: SP.lg, marginBottom: SP.md },
+  pt: { fontFamily: FONT, fontSize: FS.strong, fontWeight: "700", color: C.text, marginBottom: SP.sm, lineHeight: 22 },
   save: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  secH: { paddingHorizontal: 16, marginTop: 14, marginBottom: 8 },
-  sec: { marginTop: 16 },
-  dt: { fontFamily: FONT, fontSize: 26, fontWeight: "700", letterSpacing: -0.6, color: C.text, marginBottom: 6, lineHeight: 31 },
-  savedLink: { flexDirection: "row", justifyContent: "space-between", minHeight: 48, alignItems: "center", marginHorizontal: 16, marginTop: 8 },
+  secH: { paddingHorizontal: SP.lg, marginTop: SP.lg, marginBottom: SP.sm },
+  sec: { marginTop: SP.lg },
+  dt: { fontFamily: FONT, fontSize: FS.big, fontWeight: "700", letterSpacing: -0.6, color: C.text, marginBottom: SP.sm, lineHeight: 31 },
+  savedLink: { flexDirection: "row", justifyContent: "space-between", minHeight: 48, alignItems: "center", marginHorizontal: SP.lg, marginTop: SP.sm },
 });

@@ -5,6 +5,7 @@ import { Text } from "react-native";
 import { C, T } from "../theme";
 import type { SetRx } from "../../lib/coach";
 
+import { SP } from "../tokens";
 export function SetTag({ rx, ei, si, unit, typedLoad }: { rx?: SetRx; ei: number; si: number; unit: string; typedLoad?: string }) {
   if (!rx) return null;
   const bits: string[] = [];
@@ -13,5 +14,5 @@ export function SetTag({ rx, ei, si, unit, typedLoad }: { rx?: SetRx; ei: number
   if (rx.load != null && String(rx.load) !== String(typedLoad ?? "")) bits.push(`Plan ${rx.load} ${unit}`);
   if (rx.of != null && rx.reps != null) bits.push(`${rx.reps} of ${rx.of} reps`);
   if (!bits.length) return null;
-  return <Text testID={`tag-${ei}-${si}`} style={[T.small, { color: rx.match != null ? C.warn : C.dim, marginBottom: 4 }]}>{bits.join(" · ")}</Text>;
+  return <Text testID={`tag-${ei}-${si}`} style={[T.small, { color: rx.match != null ? C.warn : C.dim, marginBottom: SP.xs }]}>{bits.join(" · ")}</Text>;
 }

@@ -13,6 +13,7 @@ import { Chip, ChipRow, Item, Seg, Tog } from "./controls";
 import { useEdit } from "./useEdit";
 import { clockWords, prefsOf, setPref, stepRest } from "./prefs";
 
+import { SP } from "../tokens";
 const SUPERSET_ROUND_REST = 90;
 /* the web's range for a lift, from its restTargetFor; "" when the engine cannot say */
 function range(st: any, entry: any): string {
@@ -38,13 +39,13 @@ export function RestTimer() {
   return (<>
     <Card>
       <Label>{fixed ? "Rest between sets" : "Rest timer, automatic"}</Label>
-      <Text testID="rest-time" accessibilityLabel={(fixed ? "Fixed rest " : "Example rest ") + clockWords(seconds)} style={[T.h2, { marginBottom: 4 }]}>{clockWords(seconds)}</Text>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Text testID="rest-time" accessibilityLabel={(fixed ? "Fixed rest " : "Example rest ") + clockWords(seconds)} style={[T.h2, { marginBottom: SP.xs }]}>{clockWords(seconds)}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SP.sm }}>
         <Chip testID="rest-minus" title="−" label="Reduce rest by 15 seconds" disabled={seconds <= 15} onPress={() => edit((s) => stepRest(s, -15), "Rest " + clockWords(Math.max(15, seconds - 15)))} />
         <Chip testID="rest-plus" title="+" label="Increase rest by 15 seconds" disabled={seconds >= 600} onPress={() => edit((s) => stepRest(s, 15), "Rest " + clockWords(Math.min(600, seconds + 15)))} />
         <Text style={T.small}>15 second steps</Text>
       </View>
-      <Text style={[T.small, { marginTop: 6 }]}>{fixed ? "Used whenever your plan doesn't say how long to rest."
+      <Text style={[T.small, { marginTop: SP.sm }]}>{fixed ? "Used whenever your plan doesn't say how long to rest."
         : "Each set gets its own rest: longer after heavy lifts, shorter after small ones (the ranges are below). 2:30 is an example. Tap − or + to use one fixed time instead."}</Text>
       {fixed ? <Button testID="rest-auto" kind="quiet" title="Go back to automatic rest" onPress={() => edit((s) => setPref(s, "restDefault", null), "Automatic rest")} /> : null}
       <Row left="Big lifts" right={big || "–"} />
