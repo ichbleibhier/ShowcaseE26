@@ -83,6 +83,7 @@ const SCREENS = {
   settings: ()=> page.evaluate(()=> boot('sync')),
   'settings-page': ()=> page.evaluate(()=> boot('sync', (SET_SECTIONS[0]||{keys:[null]}).keys[0])),
   records: ()=> page.evaluate(()=>{ boot('history'); RECORDS_OPEN = true; render(); window.scrollTo(0,0); }),
+  'record-one': ()=> page.evaluate(()=>{ boot('history'); RECORDS_OPEN = true; try{ RB_EX = buildRecordBook()[0].key; }catch(e){} render(); window.scrollTo(0,0); }),
   'history-empty': ()=> page.evaluate(()=>{ RECORDS_OPEN = false; boot('history', null, s=>{ s.sessions = []; }); }),
   'plan-edit': ()=> page.evaluate(()=>{ boot('program'); const w = (S.rotation || Object.keys(S.program))[0]; dayEditOpen(typeof w === 'string' ? w : Object.keys(S.program)[0]); }),
   'cycle-review': ()=> page.evaluate(()=>{ boot('today'); try{ openCycleReviewSimple(buildCycleReview()); }catch(e){ console.log(e.message); } }),
