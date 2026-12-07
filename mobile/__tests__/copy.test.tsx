@@ -98,7 +98,7 @@ test("no string anywhere in the native source carries a tell", () => {
   const { readdirSync, statSync } = require("fs");
   const files: string[] = [];
   const walk = (d: string) => readdirSync(d).forEach((f: string) => {
-    const p = d + "/" + f; statSync(p).isDirectory() ? walk(p) : /\.(tsx?|js)$/.test(f) && files.push(p);
+    const p = d + "/" + f; statSync(p).isDirectory() ? walk(p) : /\.(tsx?|js|json)$/.test(f) && files.push(p);
   });
   walk(__dirname + "/../src");
   expect(files.length).toBeGreaterThan(10);
