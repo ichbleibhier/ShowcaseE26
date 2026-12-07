@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as buzz from "../lib/haptics";
 import { useApp } from "../state/AppState";
 import { unitsOf } from "../lib/workout";
 import { GlassHero } from "../ui/glass/GlassHero";
@@ -107,7 +108,11 @@ export default function Settings() {
       <View style={{ paddingTop: insets.top }}><GlassHero scene="settings" text="settings." label="settings" /></View>
       {/* a screen of its own now (opened from Today's gear), so it needs its own way back */}
       <View style={{ paddingHorizontal: SP.lg }}>
-        <Button testID="settings-back" kind="quiet" title="‹ Today" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+        <Pressable testID="settings-back" accessibilityRole="button" accessibilityLabel="Today"
+          onPress={() => { buzz.tap(); router.canGoBack() ? router.back() : router.replace("/"); }}
+          style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start", marginBottom: SP.sm }}>
+          <Text style={{ fontFamily: FONT, fontSize: FS.strong, fontWeight: "600", color: C.text }}>‹ Today</Text>
+        </Pressable>
       </View>
       <Card>
         <Label>Account</Label>
@@ -139,15 +144,16 @@ export default function Settings() {
         <Text style={[T.small, { marginTop: SP.sm }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
         <UnitSwitch />
       </Card>
-      <Card>
-        <Label>More settings</Label>
+      <View style={{ paddingHorizontal: SP.lg }}><Label>More settings</Label></View>
+      {/* the web's tiles: two across, a title over its one-line sub, each a slab of its own */}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: SP.lg, gap: SP.md, marginBottom: SP.md }}>
         {PAGES.map((x) => (
           <Pressable key={x.k} testID={"open-" + x.k} accessibilityRole="button" accessibilityLabel={x.title} accessibilityHint={x.sub} onPress={() => setPage(x.k)}
-            style={{ minHeight: 56, justifyContent: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule }}>
-            <Text style={T.body}>{x.title} ›</Text>
-            <Text style={T.small}>{x.sub}</Text>
+            style={{ flexGrow: 1, flexBasis: "45%", minHeight: 88, padding: SP.lg, borderRadius: R.card, backgroundColor: C.slab, borderWidth: 1, borderColor: C.rule }}>
+            <Text style={[T.body, { fontWeight: "600", fontSize: FS.strong }]}>{x.title}</Text>
+            <Text style={[T.small, { marginTop: SP.xs }]}>{x.sub}</Text>
           </Pressable>))}
-      </Card>
+      </View>
       <ReportProblem onSend={report} />
       <Card>
         <Label>Leave</Label>
