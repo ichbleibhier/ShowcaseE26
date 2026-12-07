@@ -201,4 +201,60 @@ change that makes the workout head taller will fail it again for that reason, no
 
 ### Full suite after the review fixes
 
-FULL2_PLACEHOLDER
+That run was stopped part-way (36 specs, 0 failures) when decision #20 arrived, because the gym-mode
+change needed a full run of its own; see the next section.
+
+## OWNER-DECISIONS #20: gym mode is the only workout screen
+
+Owner: "make it so you can only use the gym mode not the original with the extremely long page that's
+default". Staging (940f44a) merged into this branch first.
+
+* **The screen.** `viewActiveSession()` always draws one lift. It is built from the LONG page's own
+  exercise card (not the old gym-mode card), so every per-lift control the long page had is there for
+  the lift you are on: plates, warm-ups, last time, the hint and its Why, technique, the ⋯ menu (move
+  earlier / later, note, switch, skip), +/− set. Around it: the session tools (Less time, Other gym,
+  Voice), the rebuilt-for-this-gym and cut-to-time cards, the plan-edits and plan-held cards, the bar
+  loader from the old gym mode, Prev / Next, session note and feel, add exercise, Finish, Discard.
+* **Every lift reachable.** A new lift index above the lift (`workoutLiftIndexHTML`, rows with
+  `data-fjump`, sets done of sets, the current one marked; a superset is one stop). The fold's open
+  state is screen state (`WL_OPEN`), never saved. The back-to-your-set arrow now works in gym mode:
+  when the set you are on is on another lift it points that way and a tap goes there.
+* **Data.** `migrate()` sets `viewMode = "focus"` (a stored "regular" or "list" reads as gym mode);
+  nothing else changes. The long page created each one-limb set's L/R objects as it drew every row;
+  gym mode creates them for every lift on each render with the same `sideTarget()` /
+  `pairSidesWanted()`, so a stored session has exactly the shape it had (pairnote checks it).
+* **Removed.** The Gym mode / All lifts tool (`gymModeToolHTML`, `#gymModeBtn`) and its handler, the
+  Settings segment (`data-vmode`) and its handler, the layout picture (`prefsScreenMockHTML`, `.wsm*`
+  rules), the old gym-mode view (`viewFocusSession`, `focusFooter`, `focusNoteCardHTML`) and the long
+  page's collapsed previews (`details[data-workout-preview]`). The Settings page now says "Gym mode.
+  One exercise at a time, with bigger controls. Every other lift is one tap away in the list above it."
+  and keeps the rest-timer and the other settings.
+* **New spec `gymonly`** (in run.js): no switch on the session or in Settings, and the old switch code
+  is gone; stored "regular", "list" and nothing all read as gym mode; the index reaches every lift with
+  one card per step; each long-page action is present; Prev / Next move without writing into the
+  session. Passes here; against staging it fails 9 checks (the commit message said 21; 9 is the
+  measured number).
+
+### Spec assertions changed under decision #20 (old vs new)
+
+| Spec | Old | New |
+|---|---|---|
+| logger 1-3, 5 | one render of the long page: 3 cards, 10 set rows, 6 banked, one live row at 1:2, >= 3 targets | the same counts summed over the three gym-mode steps (focusIdx 0..2), plus "one card per step" |
+| logger 6 | "there is a switch on the session", it turns gym mode on and off | no switch; a stored regular opens gym mode with one card; the index offers 3 lifts and a row takes you to Cable Fly |
+| screenpref 1 | every old attribute (data-vmode included) still present; every old value reachable | every attribute but data-vmode present, and data-vmode absent; every value but the data-vmode ones reachable |
+| screenpref 2 | the two data-vmode taps; state compared with viewMode; >= 6 taps moved | no data-vmode taps; state compared without viewMode, and the new build's viewMode is focus; >= 5 taps moved |
+| screenpref 3 | the layout picture shows rows for the session and a card for gym mode, no words, aria-hidden | no picture, no switch, and the page names Gym mode |
+| gympref 2 | state compared with viewMode | compared without viewMode; the new build's viewMode is focus |
+| warmorder 3 | the cards read off the long page | the same reading, lift by lift (focusIdx) |
+| pairline 6, coach B/D, redesign6 1, logstill 1 | the lift read was already on the long page | it is brought on screen first (focusIdx), as the lift index does |
+| dgworkout | 4 cards on one page, Pec Deck in a collapsed preview | 4 stops in the lift index, 1 card per step, the superset's step draws the superset card, Pec Deck reached from the index with its fields editable; the superset rounds fold as before |
+| dgtoday 13 | CONTROL: more than one lift rendered | exactly one lift rendered |
+| livejump 2-3 | scroll to the foot of the long page, the card above the screen, the arrow points up | go to the third lift from the index while the set you are on is on the first; the arrow points up and a tap brings it back |
+| livejump 4 | the live row read off the page (data-e 3) | the live set read from the session (sessionLiveSet, 3) |
+| livejump 5 | scroll down while resting | go to another lift while resting; the arrow and the dock still do not overlap |
+| livejump 6 | "nor in gym mode, where there is nowhere else to be" | from another lift the arrow is offered, a tap lands on your lift with your set on screen, and it goes |
+| plategap 5 | the rung held where the long page drew it | scrolled into view first (the index and loader sit above the lift in gym mode) |
+
+### Full suite after the review fixes and decision #20
+
+FULL3_PLACEHOLDER
