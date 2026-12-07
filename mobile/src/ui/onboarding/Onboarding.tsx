@@ -23,14 +23,15 @@ import { useEffect } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
-import { Hero } from "../Hero";
-import { Button, GlassCard as Card, PressableScale, Rise } from "../kit";
-import { ACCENT, C, ELEV, FONT, GLASS, T, TYPE } from "../theme";
+import { Rise } from "../kit";
+import { E, ETYPE } from "../theme";
+import { PrimaryButton, ScreenHead } from "../editorial";
+import { ChoiceRow } from "./choice";
 import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import { Builder } from "./Builder";
 import { adoptOnto, setUnits, unitsOf, type Preview } from "./flow";
 
-import { DANGER_INK, GAP, GUTTER, R, SP } from "../tokens";
+import { DANGER_INK, ED, SP } from "../tokens";
 /* index.html viewAccount "units" */
 const UNITS = [
   { v: "lb" as const, big: "lb", name: "Pounds", sub: "45 lb bar, 5 lb jumps" },
@@ -58,50 +59,40 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
 
   const units = unitsOf(app.state);
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 40 }}>
-      <View>
-        <Hero word={step === "units" ? "units." : "plan."} height={200} />
-        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 12, paddingHorizontal: 20, flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-          <Text style={{ fontFamily: FONT, fontSize: 17, fontWeight: "600", color: C.text }}>element 26</Text>
-          <Text style={{ fontFamily: FONT, fontSize: 14, color: C.dim }}>getting started</Text>
-        </View>
-      </View>
-      {step === "units" ? <Rise key="units"><Card>
-        <Text ref={head} accessibilityRole="header" style={[TYPE.title, { marginBottom: SP.sm }]}>Pounds or kilos?</Text>
-        <Text style={[TYPE.callout, { marginBottom: SP.xl }]}>Whatever your gym labels its plates in. This is what Element 26 will call every load it shows you, and it decides how big a sensible jump looks.</Text>
-        <View style={{ flexDirection: "row", gap: SP.md, marginBottom: SP.sm }}>
+    <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
+      {/* GLASS SLOT: empty until the shapes lane sends the first-run shapes */}
+      <ScreenHead topInset={insets.top} title="Element 26" meta="getting started" word={step === "units" ? "units" : "plan"} size="l" height={170} />
+      {step === "units" ? <Rise key="units"><View style={s.pad}>
+        <Text ref={head} accessibilityRole="header" style={[ETYPE.title, { marginBottom: SP.sm }]}>Pounds or kilos?</Text>
+        <Text style={[ETYPE.callout, { marginBottom: SP.lg }]}>Whatever your gym labels its plates in. This is what Element 26 will call every load it shows you, and it decides how big a sensible jump looks.</Text>
+        <View accessibilityRole="radiogroup" style={{ borderTopWidth: ED.hair, borderTopColor: E.hair, marginBottom: SP.xl }}>
           {UNITS.map((u) => (
-            <PressableScale key={u.v} testID={`ob-units-${u.v}`} accessibilityRole="radio" accessibilityState={{ selected: units === u.v }} feel="none"
-              accessibilityLabel={joinLabel([u.name, u.sub])} style={{ flex: 1 }}
-              onPress={buzz.withSelect(() => { if (units !== u.v) app.replaceState((s) => setUnits(s, u.v)); })}
-              contentStyle={[s.unit, units === u.v && s.unitOn]}>
-              <Text style={[TYPE.numeral, { fontSize: 44, lineHeight: 48 }, units === u.v && { color: ACCENT.ink }]} maxFontSizeMultiplier={1.3}>{u.big}</Text>
-              <Text style={[TYPE.bodyStrong, { marginTop: SP.sm }]}>{u.name}</Text>
-              <Text style={TYPE.caption}>{u.sub}</Text>
-            </PressableScale>
+            <ChoiceRow key={u.v} testID={`ob-units-${u.v}`} title={u.name} sub={u.sub} on={units === u.v} spoken={joinLabel([u.name, u.sub])}
+              lead={<Text style={[ETYPE.numS, { width: 64 }, units !== u.v && { color: E.ink3 }]} maxFontSizeMultiplier={1.3}>{u.big}</Text>}
+              onPress={buzz.withSelect(() => { if (units !== u.v) app.replaceState((s) => setUnits(s, u.v)); })} />
           ))}
         </View>
-        <Button title="Continue" testID="ob-units-go" onPress={async () => {
+        <PrimaryButton title="Continue" testID="ob-units-go" block onPress={async () => {
           /* the web's profile always carries its units; an untouched choice is the one shown */
           if (!((app.state as any).prefs && (app.state as any).prefs.units)) await app.replaceState((s) => setUnits(s, units));
           setStep("plan");
         }} />
-        <Text style={[TYPE.caption, { marginTop: SP.sm, textAlign: "center" }]}>Change it any time in Settings.</Text>
-      </Card></Rise> : <Rise key="plan"><View style={{ paddingHorizontal: 20 }}>
-        <Text ref={head} accessibilityRole="header" style={[TYPE.display, { marginBottom: SP.md }]}>Bring in your plan</Text>
-        <Text style={[TYPE.body, { color: C.dim, marginBottom: SP.xl }]}>{"Element 26 runs the plan you already have: a coach's PDF, a spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup. No plan yet? It can write you one."}</Text>
-        <Button hero block title="Build me a plan" testID="ob-build" onPress={() => setStep("build")} />
-        <Text style={[TYPE.caption, { marginBottom: SP.lg, marginHorizontal: SP.sm }]}>Eight short questions. No document needed.</Text>
-        <Text style={[TYPE.caption, { color: C.faint }]}>{app.cred
+        <Text style={[ETYPE.label, { marginTop: SP.md, textAlign: "center" }]}>Change it any time in Settings.</Text>
+      </View></Rise> : <Rise key="plan"><View style={s.pad}>
+        <Text ref={head} accessibilityRole="header" style={s.h}>Bring in your plan</Text>
+        <Text style={[ETYPE.body, { color: E.ink2, marginBottom: SP.xl }]}>{"Element 26 runs the plan you already have: a coach's PDF, a spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup. No plan yet? It can write you one."}</Text>
+        <PrimaryButton arrow block title="Build me a plan" testID="ob-build" onPress={() => setStep("build")} />
+        <Text style={[ETYPE.label, { marginTop: SP.sm, marginBottom: SP.lg, marginHorizontal: SP.sm }]}>Eight short questions. No document needed.</Text>
+        <Text style={[ETYPE.label, { color: E.ink3 }]}>{app.cred
           ? "Bringing in a plan from a file is in the web app for now. Add it there, signed in to this account, and it comes across."
           : "Bringing in a plan from a file is in the web app for now."}</Text>
-        {err ? <Text accessibilityRole="alert" style={[T.body, { color: DANGER_INK, marginTop: SP.md }]}>{err}</Text> : null}
+        {err ? <Text accessibilityRole="alert" style={[ETYPE.body, { color: DANGER_INK, marginTop: SP.md }]}>{err}</Text> : null}
       </View></Rise>}
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  unit: { backgroundColor: GLASS.thin.tint, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border, padding: SP.lg, minHeight: 132 },
-  unitOn: { borderColor: ACCENT.line, backgroundColor: ACCENT.soft, boxShadow: ELEV.glow("rgba(124,147,255,.25)") },
+  pad: { paddingHorizontal: ED.gutter },
+  h: { fontFamily: "InterDisplay-ExtraBold", fontSize: 30, lineHeight: 34, letterSpacing: -1.6, color: E.ink, marginBottom: SP.md },
 });

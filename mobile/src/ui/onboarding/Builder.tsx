@@ -9,15 +9,17 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { State } from "@element26/core";
-import { Button, GlassCard as Card, PressableScale, ProgressTrack } from "../kit";
-import { ACCENT, C, ELEV, FONT, GLASS, SEM, T, TYPE } from "../theme";
+import { Button, PressableScale, ProgressTrack } from "../kit";
+import { E, EFONT, ETYPE } from "../theme";
+import { displayText } from "../editorial";
+import { ChoiceRow } from "./choice";
 import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import {
   build, choiceWords, choose, dayMinutesOf, freshAnswers, pick, QUESTIONS, summary, unitsOf, volumeRows, withBodyweight, WORDS,
   workState, type Answers, type Choice, type Preview, type Question,
 } from "./flow";
 
-import { DANGER_INK, FS, GAP, HIT, R, SP } from "../tokens";
+import { DANGER_INK, ED, HIT, R, SP } from "../tokens";
 /* index.html buildStepHTML: each question's title, explanation and skip line. */
 const STEP: Record<Question, { head: string; sub: string; skip: string }> = {
   goal: { head: "What are you training for?",
@@ -45,6 +47,10 @@ const STEP: Record<Question, { head: string; sub: string; skip: string }> = {
     sub: "Only used to put a first weight on each movement, which the app corrects within two or three sessions anyway. Skip it and every movement starts with a feeler set instead.",
     skip: "Skip: use feeler sets" },
 };
+/* the big word of each step: decoration, so the step's one header stays its question (VoiceOver reads the question) */
+const StepWord = ({ word }: { word: string }) => <Text accessible={false} importantForAccessibility="no" maxFontSizeMultiplier={1.15} adjustsFontSizeToFit numberOfLines={1} style={ETYPE.displayM}>{displayText(word)}</Text>;
+/* the big word of each step */
+const WORD: Record<Question, string> = { goal: "goal", eat: "fuel", age: "years", days: "days", minutes: "time", gear: "kit", focus: "focus", you: "loads" };
 const PROTECT_Q = "Anywhere that needs keeping clear?";
 const SEX_NOTE = "Upper-body strength differs enough between men and women that one table would be wrong for half of everybody. Skipping takes the lower figure.";
 
@@ -68,25 +74,12 @@ const protectOpts = (a: Answers): Opt[] => WORDS.protect.map((g) =>
 /* One option row, the web's .ob-opt: a radio in a single-answer question, a checkbox where
    several can be on. One VoiceOver element: "Build muscle, Get bigger...". */
 function Option({ o, onPress }: { o: Opt; onPress: () => void }) {
-  return (
-    <PressableScale onPress={onPress} accessibilityRole={o.multi ? "checkbox" : "radio"} feel="select"
-      accessibilityState={o.multi ? { checked: o.on } : { selected: o.on }} accessibilityLabel={joinLabel([o.title, o.sub])}
-      testID={`opt-${String(o.key)}-${o.value}`} style={{ marginBottom: SP.sm }}
-      contentStyle={[s.opt, o.on && s.optOn]}>
-      <View style={{ flex: 1 }}>
-        <Text style={TYPE.bodyStrong}>{o.title}</Text>
-        {o.sub ? <Text style={[TYPE.caption, { marginTop: 2 }]}>{o.sub}</Text> : null}
-      </View>
-      <View style={[s.tickDisc, o.on && s.tickDiscOn]} importantForAccessibility="no" accessibilityElementsHidden>
-        <Text style={[s.tick, o.on && s.tickOn]}>{o.on ? "✓" : ""}</Text>
-      </View>
-    </PressableScale>
-  );
+  return <ChoiceRow title={o.title} sub={o.sub} on={o.on} multi={o.multi} onPress={onPress} testID={`opt-${String(o.key)}-${o.value}`} />;
 }
 function LinkButton({ title, onPress, testID }: { title: string; onPress: () => void; testID?: string }) {
   return (
     <PressableScale onPress={onPress} accessibilityRole="button" testID={testID} hitSlop={10} style={{ alignSelf: "center" }} contentStyle={{ minHeight: HIT, justifyContent: "center", paddingHorizontal: SP.lg }}>
-      <Text style={[TYPE.callout, { color: C.dim }]}>{title}</Text>
+      <Text style={[ETYPE.callout, { color: E.ink2 }]}>{title}</Text>
     </PressableScale>
   );
 }
@@ -143,22 +136,23 @@ export function Builder({ state, now, onClose, onAdopt }: BuilderProps) {
   if (q) {
     const st = STEP[q];
     body = <>
+      <View style={{ marginTop: SP.md, marginBottom: SP.lg }}><StepWord word={WORD[q]} /></View>
       <ProgressTrack value={(step + 1) / n} height={6} />
-      <Text style={[TYPE.caption, { marginTop: SP.sm }]} accessibilityLabel={`Question ${step + 1} of ${n}`}>{`Question ${step + 1} of ${n}`}</Text>
-      <Text ref={head} accessibilityRole="header" style={[TYPE.title, { marginTop: SP.lg, marginBottom: SP.sm }]}>{st.head}</Text>
-      <Text style={[TYPE.callout, { marginBottom: SP.xl }]}>{st.sub}</Text>
+      <Text style={[ETYPE.label, { marginTop: SP.sm }]} accessibilityLabel={`Question ${step + 1} of ${n}`}>{`Question ${step + 1} of ${n}`}</Text>
+      <Text ref={head} accessibilityRole="header" style={[ETYPE.title, { marginTop: SP.lg, marginBottom: SP.sm }]}>{st.head}</Text>
+      <Text style={[ETYPE.callout, { marginBottom: SP.xl }]}>{st.sub}</Text>
       {q === "you" ? <>
-        <Text style={[T.small, { marginBottom: SP.sm }]} importantForAccessibility="no">{`Bodyweight (${units})`}</Text>
+        <Text style={[ETYPE.label, { marginBottom: SP.sm }]} importantForAccessibility="no">{`Bodyweight (${units})`}</Text>
         <TextInput testID="bld-bw" style={s.input} value={bw} onChangeText={setBw} keyboardType="decimal-pad" placeholder="optional"
-          placeholderTextColor={C.faint} accessibilityLabel={`Bodyweight in ${units === "kg" ? "kilos" : "pounds"}, optional`} />
-        <Text style={[T.small, { marginVertical: SP.md }]}>{SEX_NOTE}</Text>
+          placeholderTextColor={E.ink3} accessibilityLabel={`Bodyweight in ${units === "kg" ? "kilos" : "pounds"}, optional`} />
+        <Text style={[ETYPE.label, { marginVertical: SP.md }]}>{SEX_NOTE}</Text>
       </> : null}
       {optionsFor(q, a).map((o) => <Option key={String(o.value)} o={o} onPress={() => tap(o)} />)}
       {q === "focus" ? <>
-        <Text style={[T.small, { marginTop: SP.lg, marginBottom: SP.sm }]}>{PROTECT_Q}</Text>
+        <Text style={[ETYPE.label, { marginTop: SP.lg, marginBottom: SP.sm }]}>{PROTECT_Q}</Text>
         {protectOpts(a).map((o) => <Option key={String(o.value)} o={o} onPress={() => tap(o)} />)}
       </> : null}
-      {said ? <Text accessibilityRole="alert" style={[T.body, { color: C.warn, marginTop: SP.md }]}>{said}</Text> : null}
+      {said ? <Text accessibilityRole="alert" style={[ETYPE.body, { color: E.ink2, marginTop: SP.md }]}>{said}</Text> : null}
       <View style={s.foot}>
         {step > 0 ? <View style={{ flex: 1 }}><Button kind="quiet" title="Back" onPress={() => go("back")} testID="bld-back" /></View> : <View style={{ flex: 1 }} />}
         <View style={{ flex: 1 }}><Button title={q === "you" ? "Build it" : "Next"} onPress={() => go("next")} testID="bld-next" /></View>
@@ -171,13 +165,13 @@ export function Builder({ state, now, onClose, onAdopt }: BuilderProps) {
       onAdopt={async () => { setBusy(true); try { await onAdopt(preview); } finally { setBusy(false); } }} />;
   }
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: SP.lg }}
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: E.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: ED.gutter }}
         keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
           <PressableScale onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" testID="bld-close" hitSlop={10}
-            contentStyle={{ width: HIT, height: HIT, borderRadius: R.pill, alignItems: "center", justifyContent: "center", backgroundColor: GLASS.thin.tint, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border }}>
-            <Text style={[TYPE.bodyStrong, { color: C.dim }]}>✕</Text>
+            contentStyle={{ width: HIT, height: HIT, borderRadius: R.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: E.hair }}>
+            <Text style={[ETYPE.bodyStrong, { color: E.ink2 }]}>✕</Text>
           </PressableScale>
         </View>
         {body}
@@ -194,50 +188,51 @@ function PreviewView({ p, head, busy, onChoice, onBack, onAdopt }: {
   const sum = summary(p);
   const ch = choiceWords(p);
   return <>
-    <Text ref={head} accessibilityRole="header" style={[TYPE.title, { marginBottom: SP.sm }]}>{sum.title}</Text>
-    <Text style={[T.body, { color: C.dim, marginBottom: SP.md }]}>Built from your answers, against the same volume targets the Body tab measures you by. Nothing is saved until you say so.</Text>
-    <Text style={[TYPE.bodyStrong, { color: sum.fails.length ? SEM.bad.ink : SEM.good.ink, marginBottom: SP.xs }]}>
+    <View style={{ marginTop: SP.md, marginBottom: SP.lg }}><StepWord word="plan" /></View>
+    <Text ref={head} accessibilityRole="header" style={[ETYPE.title, { marginBottom: SP.sm }]}>{sum.title}</Text>
+    <Text style={[ETYPE.body, { color: E.ink2, marginBottom: SP.md }]}>Built from your answers, against the same volume targets the Body tab measures you by. Nothing is saved until you say so.</Text>
+    <Text style={[ETYPE.bodyStrong, { color: sum.fails.length ? E.danger : E.green, marginBottom: SP.xs }]}>
       {sum.fails.length ? `${sum.fails.length} problem${sum.fails.length === 1 ? "" : "s"}` : "No problems found"}
-      {sum.warns ? <Text style={[T.body, { color: C.dim, fontWeight: "400" }]}>{`  ${sum.warns} note${sum.warns === 1 ? "" : "s"}`}</Text> : null}
+      {sum.warns ? <Text style={[ETYPE.body, { color: E.ink2, fontWeight: "400" }]}>{`  ${sum.warns} note${sum.warns === 1 ? "" : "s"}`}</Text> : null}
     </Text>
-    {sum.fails.map((f: any, i: number) => <Text key={i} style={[T.body, { color: DANGER_INK, marginBottom: SP.xs }]}>{`${f.k}: ${f.msg}`}</Text>)}
+    {sum.fails.map((f: any, i: number) => <Text key={i} style={[ETYPE.body, { color: DANGER_INK, marginBottom: SP.xs }]}>{`${f.k}: ${f.msg}`}</Text>)}
     {p.built.split.days.map((d: any) => {
       const m = dayMinutesOf(p, d.id);
       const list: any[] = p.built.program[d.id] || [];
       return (
-        <Card key={d.id} style={{ marginHorizontal: 0, marginTop: SP.md }}>
+        <View key={d.id} style={{ marginTop: SP.xl, paddingTop: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair }}>
           <View accessible accessibilityRole="header" accessibilityLabel={joinLabel([d.name, `${m.sets} sets`, m.mins == null ? null : `${m.mins} minutes`])}
             style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: SP.sm }}>
-            <Text style={TYPE.bodyStrong}>{d.name}</Text>
-            <Text style={[T.small]}>{`${m.sets} sets · ${m.mins} min`}</Text>
+            <Text style={ETYPE.bodyStrong}>{d.name}</Text>
+            <Text style={[ETYPE.label]}>{`${m.sets} sets · ${m.mins} min`}</Text>
           </View>
           {list.map((e, i) => (
             <View key={i} accessible accessibilityLabel={joinLabel([e.name, e.superset ? "paired" : null, `${e.sets} sets of ${e.reps} reps`])}
               style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: SP.xs }}>
-              <Text style={[T.body, { flex: 1 }]}>{e.name}{e.superset ? <Text style={T.small}>  paired</Text> : null}</Text>
-              <Text style={[T.body, { color: C.dim }]}>{`${e.sets} × ${e.reps}`}</Text>
+              <Text style={[ETYPE.body, { flex: 1 }]}>{e.name}{e.superset ? <Text style={ETYPE.label}>  paired</Text> : null}</Text>
+              <Text style={[ETYPE.body, { color: E.ink2 }]}>{`${e.sets} × ${e.reps}`}</Text>
             </View>
           ))}
-        </Card>
+        </View>
       );
     })}
-    <Text accessibilityRole="header" style={[T.label, { marginTop: SP.lg, marginBottom: SP.sm }]}>Sets a week, against your targets</Text>
+    <Text accessibilityRole="header" style={[ETYPE.label, { marginTop: SP.lg, marginBottom: SP.sm }]}>Sets a week, against your targets</Text>
     {volumeRows(p).map((v) => (
       <View key={v.id} accessible accessibilityLabel={joinLabel([v.name, v.priority ? "priority" : null, `${v.now} sets a week, target ${v.low} to ${v.high}`])}
         style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: SP.xs }}>
-        <Text style={[T.body, v.under && { color: C.warn }, v.over && { color: DANGER_INK }]}>{v.name}{v.priority ? <Text style={T.small}>  priority</Text> : null}</Text>
-        <Text style={[T.body, { color: C.dim }]}>{`${v.now} `}<Text style={T.small}>{`of ${v.low}–${v.high}`}</Text></Text>
+        <Text style={[ETYPE.body, v.under && { color: E.ink2 }, v.over && { color: DANGER_INK }]}>{v.name}{v.priority ? <Text style={ETYPE.label}>  priority</Text> : null}</Text>
+        <Text style={[ETYPE.body, { color: E.ink2 }]}>{`${v.now} `}<Text style={ETYPE.label}>{`of ${v.low}–${v.high}`}</Text></Text>
       </View>
     ))}
     {ch ? <View style={{ marginTop: SP.lg }}>
-      <Text accessibilityRole="header" style={[T.label, { marginBottom: SP.sm }]}>{ch.head}</Text>
-      {ch.priority ? <Text style={[T.body, { marginBottom: SP.sm }]}>{ch.priority}</Text> : null}
-      <Text style={[T.body, { marginBottom: SP.sm }]}>{ch.lead}{ch.need ? " " + ch.need : ""}</Text>
+      <Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.sm }]}>{ch.head}</Text>
+      {ch.priority ? <Text style={[ETYPE.body, { marginBottom: SP.sm }]}>{ch.priority}</Text> : null}
+      <Text style={[ETYPE.body, { marginBottom: SP.sm }]}>{ch.lead}{ch.need ? " " + ch.need : ""}</Text>
       {ch.options.map((o) => <Option key={o.v} o={{ key: "goal", value: o.v, title: o.title, sub: o.sub, on: p.choice === o.v }} onPress={() => onChoice(o.v)} />)}
     </View> : null}
     {sum.notes.length ? <View style={{ marginTop: SP.lg }}>
-      <Text accessibilityRole="header" style={[T.label, { marginBottom: SP.sm }]}>What it did</Text>
-      {sum.notes.map((t, i) => <Text key={i} style={[T.small, { marginBottom: SP.sm }]}>{t}</Text>)}
+      <Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.sm }]}>What it did</Text>
+      {sum.notes.map((t, i) => <Text key={i} style={[ETYPE.label, { marginBottom: SP.sm }]}>{t}</Text>)}
     </View> : null}
     <View style={s.foot}>
       <View style={{ flex: 1 }}><Button kind="quiet" title="Change answers" onPress={onBack} testID="bld-change" /></View>
@@ -247,13 +242,6 @@ function PreviewView({ p, head, busy, onChoice, onBack, onAdopt }: {
 }
 
 const s = StyleSheet.create({
-  opt: { flexDirection: "row", alignItems: "center", gap: SP.md, backgroundColor: GLASS.regular.tint, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border,
-    paddingVertical: SP.md, paddingHorizontal: SP.lg, minHeight: 56 },
-  optOn: { borderColor: ACCENT.line, backgroundColor: ACCENT.soft, boxShadow: ELEV.glow("rgba(124,147,255,.22)") },
-  tickDisc: { width: 28, height: 28, borderRadius: R.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: GLASS.regular.border },
-  tickDiscOn: { backgroundColor: C.text, borderColor: C.text },
-  tick: { textAlign: "center", fontFamily: FONT, fontSize: FS.meta, fontWeight: "700", color: C.faint },
-  tickOn: { color: C.bg },
-  input: { fontFamily: FONT, fontSize: FS.strong, color: C.text, backgroundColor: GLASS.thin.tint, borderRadius: R.inner, borderCurve: "continuous", paddingHorizontal: SP.lg, minHeight: 52, borderWidth: 1, borderColor: GLASS.regular.border },
-  foot: { flexDirection: "row", gap: SP.md, marginTop: SP.lg },
+  input: { fontFamily: EFONT.body, fontSize: 17, color: E.ink, borderBottomWidth: 1, borderBottomColor: E.hair, minHeight: 52 },
+  foot: { flexDirection: "row", gap: SP.md, marginTop: SP.xl },
 });
