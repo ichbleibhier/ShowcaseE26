@@ -2,73 +2,70 @@
    screen with three views — the feed, a paper, and Saved/Read — as on the web. Papers are
    public and read from the offline copy; what is the reader's own (saved, read, seen,
    filters) lives in the synced state. Personalised picks are not here.
-   Redesign (lane RB3): papers first. One search row, a "Filters · N on" glass sheet, glass reading cards. */
+   Redesign (lane RP3, Editorial + liquid shapes): "research." head, a quiet search row, papers as hairline rows, the paper as an article. */
 import { useTabInset } from "../inset";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Linking, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Chip, GlassCard, PressableScale, Rise, Sheet, Skeleton } from "../kit";
-import { ACCENT, C, DEPTH, FONT, GLASS, TYPE } from "../theme";
+import { Button, Chip, PressableScale, Rise, Sheet, Skeleton } from "../kit";
+import { E, EFONT, ETYPE } from "../theme";
+import { DisplayWord, HairlineRow, PrimaryButton, ScreenHead, SecondaryButton } from "../editorial";
+import { eDelay } from "../anim";
 import {
   RESEARCH_PAGE, RESEARCH_FRESH_MS, RESEARCH_RECENCY, RESEARCH_TOPICS, RESEARCH_TYPES, byline, filterList, relTime, safeUrl,
   search, sortFeed, typeLabel, waitWords, type Paper,
 } from "./model";
 import { useResearch } from "./useResearch";
-import { GlassHero } from "../glass/GlassHero";
-import { GAP, GUTTER, HIT, R, SP } from "../tokens";
-/* labels read lowercase (the web's voice) without changing the text itself */
-const SectionLabel = ({ children }: { children: React.ReactNode }) => <Text accessibilityRole="header" style={[TYPE.caption, { marginHorizontal: GUTTER + SP.xs, marginTop: GAP.section, marginBottom: SP.sm, textTransform: "lowercase" }]}>{children}</Text>;
-const CardLabel = ({ children }: { children: string }) => <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm, textTransform: "lowercase" }]}>{children}</Text>;
+import { ED, HIT, R, SP } from "../tokens";
+/* sentence-case labels; no cards. */
+const SectionLabel = ({ children }: { children: React.ReactNode }) => <Text accessibilityRole="header" style={[ETYPE.label, { marginHorizontal: ED.gutter, marginTop: ED.section, marginBottom: SP.xs }]}>{children}</Text>;
+const CardLabel = ({ children }: { children: string }) => <Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.xs }]}>{children}</Text>;
 type View_ = { v: "feed" } | { v: "saved" } | { v: "paper"; id: string };
 
-/* the evidence level reads as a tone: strongest designs glow mint, mid-level ice, the rest stay quiet */
-const evidence = (t?: string) => (t === "meta" || t === "systematic" ? "good" : t === "rct" || t === "controlled" ? "accent" : "neutral") as "good" | "accent" | "neutral";
+/* the evidence level: only the strongest designs read green (a done-grade finding); the rest stay quiet */
+const evidence = (t?: string) => (t === "meta" || t === "systematic" ? "good" : "neutral") as "good" | "neutral";
 
+/* a plain note: a hairline above and below, no card */
 function Note({ title, body, onRetry }: { title: string; body: string; onRetry?: () => void }) {
   return (
-    <GlassCard blur={false} style={{ marginTop: SP.sm }}>
-      <Text style={TYPE.headline} accessibilityRole="header">{title}</Text>
-      <Text style={[TYPE.callout, { marginTop: SP.xs }]}>{body}</Text>
-      {onRetry ? <Button testID="research-retry" title="Try again" kind="secondary" onPress={onRetry} /> : null}
-    </GlassCard>
+    <View style={s.note}>
+      <Text style={[ETYPE.bodyStrong, { fontSize: 18 }]} accessibilityRole="header">{title}</Text>
+      <Text style={[ETYPE.callout, { marginTop: SP.xs }]}>{body}</Text>
+      {onRetry ? <View style={{ marginTop: SP.md, alignSelf: "flex-start" }}><SecondaryButton testID="research-retry" title="Try again" onPress={onRetry} /></View> : null}
+    </View>
   );
 }
-/* memoised: the feed re-renders on every keystroke in the search box, and a card only changes when its own flags do.
-   The callbacks are stable (they take the id), so memo can skip the cards that did not change. */
+/* memoised: the feed re-renders on every keystroke in the search box, and a row only changes when its own flags do.
+   The callbacks are stable (they take the id), so memo can skip the rows that did not change. */
 const PaperCard = memo(function PaperCard({ p, saved, read, isNew, open, save, i = 0 }: { p: Paper; saved: boolean; read: boolean; isNew: boolean; open: (id: string) => void; save: (id: string) => void; i?: number }) {
   const onOpen = () => open(p.id), onSave = () => save(p.id);
   const hasSum = !!(p.whatTheyStudied && p.whatTheyFound);
   const who = byline(p);
+  const kind = typeLabel(p.type).toLowerCase();
+  const src = [kind, who].filter(Boolean).join(" · ");
   return (
-    <Rise index={i}>
-      <GlassCard blur={false} pad={false} tone={isNew && !read ? "accent" : "neutral"} style={{ opacity: read ? 0.72 : 1 }}>
-        <View style={s.paper}>
-          <PressableScale testID={`research-paper-${p.id}`} onPress={onOpen} accessibilityRole="button" scale={false}
-            accessibilityLabel={`${p.title}. ${who ? who + ". " : ""}${typeLabel(p.type).toLowerCase()}.${isNew ? " New." : ""}${read ? " Read." : ""}`}
-            style={{ flex: 1 }} contentStyle={{ paddingVertical: SP.lg, paddingLeft: SP.lg }}>
-            <View style={s.tags}>
-              <Chip tone={evidence(p.type)}>{typeLabel(p.type).toLowerCase()}</Chip>
-              {isNew ? <Chip tone="accent">new</Chip> : null}
-            </View>
-            <Text style={s.pt}>{p.title}</Text>
-            {who ? <Text style={[TYPE.caption, { marginTop: SP.xs }]} numberOfLines={1}>{who}</Text> : null}
-            {p.quickTakeaway ? <Text style={[TYPE.callout, { marginTop: SP.sm }]} numberOfLines={3}>{p.quickTakeaway}</Text> : null}
-            {hasSum ? null : <Text style={[TYPE.caption, { marginTop: SP.sm }]}>Summary in progress. The paper itself is inside.</Text>}
-          </PressableScale>
-          <PressableScale testID={`research-save-${p.id}`} onPress={onSave} accessibilityRole="button" accessibilityLabel={saved ? "Saved, tap to remove" : "Save this paper"}
-            accessibilityState={{ selected: saved }} hitSlop={8} feel="select" style={s.save}>
-            <Text style={{ color: saved ? ACCENT.ink : C.faint, fontSize: 22, textShadowColor: saved ? ACCENT.glow : "transparent", textShadowRadius: 10 }}>{saved ? "★" : "☆"}</Text>
-          </PressableScale>
-        </View>
-      </GlassCard>
+    <Rise delay={eDelay(i)}>
+      <View style={[s.paper, { opacity: read ? 0.6 : 1 }]}>
+        <PressableScale testID={`research-paper-${p.id}`} onPress={onOpen} accessibilityRole="button" scale={false}
+          accessibilityLabel={`${p.title}. ${who ? who + ". " : ""}${kind}.${isNew ? " New." : ""}${read ? " Read." : ""}`}
+          style={{ flex: 1 }} contentStyle={{ paddingVertical: SP.lg }}>
+          <Text style={s.pt}>{p.title}</Text>
+          {p.quickTakeaway ? <Text style={[ETYPE.callout, { marginTop: SP.xs }]} numberOfLines={2}>{p.quickTakeaway}</Text> : null}
+          {hasSum ? null : <Text style={[ETYPE.label, { marginTop: SP.xs }]}>Summary in progress. The paper itself is inside.</Text>}
+          <Text style={[ETYPE.label, { marginTop: SP.sm }, evidence(p.type) === "good" && { color: E.green }]} numberOfLines={1}>{src}{isNew ? "  ·  new" : ""}</Text>
+        </PressableScale>
+        <PressableScale testID={`research-save-${p.id}`} onPress={onSave} accessibilityRole="button" accessibilityLabel={saved ? "Saved, tap to remove" : "Save this paper"}
+          accessibilityState={{ selected: saved }} hitSlop={8} feel="select" style={s.save}>
+          <Text style={{ color: saved ? E.ink : E.ink3, fontSize: 22 }}>{saved ? "★" : "☆"}</Text>
+        </PressableScale>
+      </View>
     </Rise>
   );
 });
 function PaperSkeletons() {
   return (<View testID="research-loading" accessibilityLiveRegion="polite" accessibilityLabel="Loading research">
     {[0, 1, 2].map((k) => (
-      <GlassCard key={k} blur={false}><Skeleton width={72} height={22} radius={R.pill} /><Skeleton height={20} style={{ marginTop: SP.md }} />
-        <Skeleton width="70%" height={20} style={{ marginTop: SP.sm }} /><Skeleton width="90%" height={14} style={{ marginTop: SP.md }} /></GlassCard>))}
+      <View key={k} style={s.paper}><View style={{ flex: 1, paddingVertical: SP.lg }}><Skeleton height={20} /><Skeleton width="70%" height={20} style={{ marginTop: SP.sm }} /><Skeleton width="90%" height={14} style={{ marginTop: SP.md }} /></View></View>))}
   </View>);
 }
 
@@ -92,16 +89,23 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
   const openPaper = useCallback((id: string) => { act.current.markSeen(id); setView({ v: "paper", id }); }, []);
   const savePaper = useCallback((id: string) => { act.current.toggleSave(id); }, []);
 
+  /* the head: the feed gets the big "research." word (glass slot = placeholder until the shapes lane delivers the lens);
+     a paper and Saved get a back button and a smaller word or none */
+  const backBtn = (on: boolean) => on ? (
+    <PressableScale testID="research-back" accessibilityRole="button" accessibilityLabel={view.v === "paper" ? "Back to Research" : view.v === "saved" ? "Back to Research" : "Back"} hitSlop={10}
+      onPress={() => (view.v === "feed" ? onBack?.() : setView({ v: "feed" }))} contentStyle={s.backBtn}><Text style={s.back}>‹</Text></PressableScale>
+  ) : null;
   const body = (children: React.ReactNode, title: string, back = true) => (
-    <ScrollView testID="research-screen" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: tabInset }}
+    <ScrollView testID="research-screen" style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: tabInset }}
       keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentOffset={{ x: 0, y: view.v === "feed" ? scroll : 0 }} onScrollEndDrag={(e) => view.v === "feed" && setScroll(e.nativeEvent.contentOffset.y)}>
-      {view.v === "feed" && heroN > 0 ? <View style={{ marginTop: -(insets.top + 8) }}><View style={{ paddingTop: insets.top }}>
-        <GlassHero scene="history" text={String(heroN)} label={`Research, ${heroN} ${heroN === 1 ? "paper" : "papers"}`} top={{ title: "research", right: `${heroN} ${heroN === 1 ? "paper" : "papers"}` }} /></View></View> : null}
-      {view.v === "feed" && heroN > 0 ? null : <View style={s.head}>
-        {back && (onBack || view.v !== "feed") ? (
-          <PressableScale testID="research-back" accessibilityRole="button" accessibilityLabel={view.v === "paper" ? "Back to Research" : view.v === "saved" ? "Back to Research" : "Back"} hitSlop={10}
-            onPress={() => (view.v === "feed" ? onBack?.() : setView({ v: "feed" }))} contentStyle={s.backBtn}><Text style={s.back}>‹</Text></PressableScale>
-        ) : null}
+      {view.v === "feed" ? (
+        <View accessible={heroN > 0} accessibilityLabel={heroN > 0 ? `Research, ${heroN} ${heroN === 1 ? "paper" : "papers"}` : undefined}>
+          {back && onBack ? <View style={{ paddingHorizontal: ED.gutter }}>{backBtn(true)}</View> : null}
+          {/* GLASS SLOT: placeholder (nothing) until the shapes lane sends the Research lens render */}
+          <ScreenHead title="Research" meta={heroN > 0 ? `${heroN} ${heroN === 1 ? "paper" : "papers"}` : undefined} word="research" size="l" height={150} />
+        </View>
+      ) : <View style={s.head}>
+        {backBtn(back)}
         <Text style={s.title} accessibilityRole="header">{title}</Text>
       </View>}
       {children}
@@ -117,35 +121,35 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const by = authors.length ? authors.slice(0, 3).join(", ") + (authors.length > 3 ? ", et al." : "") : "";
     const meta = [p.journal, p.published].filter(Boolean).join(" · ");
     const Sec = ({ label, text, tone }: { label: string; text?: string; tone?: "good" }) => text ? (
-      <GlassCard blur={false} tone={tone ?? "neutral"} style={{ marginHorizontal: 0, marginTop: SP.md }}><CardLabel>{label}</CardLabel><Text style={s.read}>{text}</Text></GlassCard>) : null;
+      <View style={s.sec}><CardLabel>{label}</CardLabel><Text style={[s.read, tone === "good" && { color: E.green }]}>{text}</Text></View>) : null;
     const lim = Array.isArray(p.limitations) ? p.limitations.filter(Boolean) : [];
     const url = safeUrl(p.url);
     return body(
-      <View style={{ paddingHorizontal: GUTTER }}>
-        <Rise><View style={s.tags}><Chip tone={evidence(p.type)}>{typeLabel(p.type).toLowerCase()}</Chip></View>
+      <View style={{ paddingHorizontal: ED.gutter }}>
+        <Rise><Text style={[ETYPE.label, evidence(p.type) === "good" && { color: E.green }]}>{typeLabel(p.type).toLowerCase()}</Text>
           <Text style={s.dt} accessibilityRole="header">{p.title}</Text>
-          {by ? <Text style={TYPE.callout}>{by}</Text> : null}
-          {meta ? <Text style={[TYPE.caption, { marginTop: SP.xs }]}>{meta}</Text> : null}</Rise>
-        {p.quickTakeaway ? (<GlassCard tone="accent" style={{ marginHorizontal: 0, marginTop: SP.lg }}><CardLabel>Quick takeaway</CardLabel><Text style={[TYPE.headline, { fontWeight: "500", lineHeight: 28 }]}>{p.quickTakeaway}</Text></GlassCard>)
+          {by ? <Text style={ETYPE.callout}>{by}</Text> : null}
+          {meta ? <Text style={[ETYPE.label, { marginTop: SP.xs }]}>{meta}</Text> : null}</Rise>
+        {p.quickTakeaway ? (<View style={s.take}><CardLabel>Quick takeaway</CardLabel><Text style={s.takeText}>{p.quickTakeaway}</Text></View>)
           : (<View style={{ marginTop: SP.lg }}><Note title="No summary yet" body="This paper is verified and listed, but its plain-English summary either hasn't been written yet or didn't pass its accuracy check. The original is linked below." /></View>)}
         <Sec label="What they studied" text={p.whatTheyStudied} />
         <Sec label="Participants" text={p.participants} />
         <Sec label="What they found" text={p.whatTheyFound} />
         <Sec label="What this means for lifters" text={p.forLifters} tone="good" />
-        {lim.length ? (<GlassCard blur={false} style={{ marginHorizontal: 0, marginTop: SP.md }}><CardLabel>Limitations</CardLabel>{lim.map((x, i) => <Text key={i} style={[s.read, i ? { marginTop: SP.sm } : null]}>• {x}</Text>)}</GlassCard>)
+        {lim.length ? (<View style={s.sec}><CardLabel>Limitations</CardLabel>{lim.map((x, i) => <Text key={i} style={[s.read, i ? { marginTop: SP.sm } : null]}>• {x}</Text>)}</View>)
           : p.quickTakeaway ? <Sec label="Limitations" text="Not listed for this paper. Read the original before acting on it." /> : null}
-        <View style={{ marginTop: GAP.group }}>
+        <View style={{ marginTop: ED.section }}>
         {url ? (<>
-          <Button testID="research-original" title="Original paper →" onPress={() => { Linking.openURL(url).catch(() => {}); }} />
-          {p.doi ? <Text style={[TYPE.caption, { textAlign: "center" }]} selectable>{p.doi}</Text> : null}
+          <PrimaryButton testID="research-original" title="Original paper →" onPress={() => { Linking.openURL(url).catch(() => {}); }} block />
+          {p.doi ? <Text style={[ETYPE.label, { textAlign: "center", marginTop: SP.sm }]} selectable>{p.doi}</Text> : null}
         </>) : null}
-        <View style={{ flexDirection: "row", gap: SP.sm }}>
+        <View style={{ flexDirection: "row", gap: SP.sm, marginTop: SP.sm }}>
           <View style={{ flex: 1 }}><Button testID="research-save" title={saved ? "Saved" : "Save"} kind="quiet" onPress={() => R.toggleSave(p.id)} /></View>
           <View style={{ flex: 1 }}><Button testID="research-read" title={read ? "Read" : "Mark as read"} kind="quiet" onPress={() => R.markRead(p.id)} /></View>
           <View style={{ flex: 1 }}><Button testID="research-share" title="Share" kind="quiet" onPress={() => { Share.share({ title: p.title, message: [p.title, p.quickTakeaway || "", p.url || ""].filter(Boolean).join("\n\n") }).catch(() => {}); }} /></View>
         </View>
         </View>
-        <Text style={[TYPE.caption, { marginTop: SP.lg, color: C.faint }]}>Summaries are written by AI from the paper and checked against it. Always see the original for the full picture. Not medical advice.</Text>
+        <Text style={[ETYPE.label, { marginTop: SP.lg }]}>Summaries are written by AI from the paper and checked against it. Always see the original for the full picture. Not medical advice.</Text>
       </View>, "Paper");
   }
 
@@ -201,7 +205,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
       list = (<>
         {nFresh ? <Sec t="New this week" /> : null}{page.slice(0, nFresh).map(card)}
         {page.length > nFresh ? <Sec t="Recent research" /> : null}{page.slice(nFresh).map(card)}
-        {fresh.length + rest.length > page.length ? <Button testID="research-more" kind="secondary" title={`Show more ${fresh.length + rest.length - page.length}`} onPress={() => setShown(shown + RESEARCH_PAGE)} /> : null}
+        {fresh.length + rest.length > page.length ? <View style={{ paddingHorizontal: ED.gutter, marginTop: SP.md }}><SecondaryButton testID="research-more" title={`Show more ${fresh.length + rest.length - page.length}`} onPress={() => setShown(shown + RESEARCH_PAGE)} /></View> : null}
         {!sorted.length ? <Note title="Nothing matches those filters" body="Clear one and there will be more to read." /> : null}</>);
     }
     const moreOn = f.types.length + (f.recency !== "latest" ? 1 : 0);
@@ -209,33 +213,32 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const onN = f.topics.length + moreOn;
     const tog = (arr: string[], k: string) => { const i = arr.indexOf(k); if (i > -1) arr.splice(i, 1); else arr.push(k); };
     content = (<>
-      <Text style={[TYPE.caption, { paddingHorizontal: GUTTER + SP.xs, textTransform: "lowercase" }]}>Research Lab · New science for better training.</Text>
+      <Text style={[ETYPE.callout, { paddingHorizontal: ED.gutter }]}>Research Lab · New science for better training.</Text>
       <View style={s.searchRow}>
         <View style={s.inputWrap}>
-          <TextInput testID="research-search" value={q} onChangeText={setQ} placeholder="training to failure, protein, rest periods…" placeholderTextColor={C.faint} selectionColor={ACCENT.solid}
+          <TextInput testID="research-search" value={q} onChangeText={setQ} placeholder="training to failure, protein, rest periods…" placeholderTextColor={E.ink3} selectionColor={E.ink}
             accessibilityLabel="Search research" returnKeyType="search" autoCorrect={false} autoCapitalize="none" style={s.input} />
         </View>
         <PressableScale testID="research-more-filters" accessibilityRole="button" accessibilityLabel={`Filters${onN ? `, ${onN} on` : ""}`} accessibilityState={{ expanded: moreOpen }} feel="tap"
-          onPress={() => setMoreOpen(true)} contentStyle={[s.filterBtn, onN ? s.filterOn : null]}>
-          <Text style={[TYPE.bodyStrong, { fontSize: 15 }, onN ? { color: ACCENT.ink } : null]}>{onN ? `Filters · ${onN} on` : "Filters"}</Text>
+          onPress={() => setMoreOpen(true)} contentStyle={s.filterBtn}>
+          <Text style={[ETYPE.bodyStrong, { fontSize: 15 }, onN ? { color: E.ink } : { color: E.ink2 }]}>{onN ? `Filters · ${onN} on` : "Filters"}</Text>
         </PressableScale>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={s.topics}>
         {RESEARCH_TOPICS.map((x) => <Chip key={x.k} testID={`research-topic-${x.k}`} label={x.t} on={f.topics.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.topics, x.k))}>{x.t.toLowerCase()}</Chip>)}
       </ScrollView>
       {list}
-      <PressableScale testID="research-saved-link" accessibilityRole="button" onPress={() => setView({ v: "saved" })} scale={false} style={{ marginTop: SP.lg }}>
-        <GlassCard blur={false} pad={false}><View style={s.savedLink}><Text style={TYPE.bodyStrong}>Saved research</Text><Chip tone="accent">{String(Object.keys(R.rs.saved).length)}</Chip></View></GlassCard></PressableScale>
-      <Text testID="research-asof" style={[TYPE.caption, { paddingHorizontal: GUTTER + SP.xs, marginTop: SP.sm, color: C.faint }]}>{asof}</Text>
-      <Button testID="research-check" title="Check for new research" kind="quiet" disabled={R.loading} onPress={() => R.check(true)} />
+      <HairlineRow testID="research-saved-link" label="Saved research" right={String(Object.keys(R.rs.saved).length)} onPress={() => setView({ v: "saved" })} />
+      <Text testID="research-asof" style={[ETYPE.label, { paddingHorizontal: ED.gutter, marginTop: SP.md }]}>{asof}</Text>
+      <View style={{ paddingHorizontal: ED.gutter, marginTop: SP.sm }}><Button testID="research-check" title="Check for new research" kind="quiet" disabled={R.loading} onPress={() => R.check(true)} /></View>
       <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title="Filters">
-        <Text style={[TYPE.caption, { marginBottom: SP.sm }]}>type of study</Text>
+        <Text style={[ETYPE.label, { marginBottom: SP.sm }]}>type of study</Text>
         <View style={s.wrap}>{RESEARCH_TYPES.map((x) => <Chip big key={x.k} testID={`research-type-${x.k}`} label={x.t} on={f.types.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.types, x.k))}>{x.t.toLowerCase()}</Chip>)}</View>
-        <Text style={[TYPE.caption, { marginTop: SP.lg, marginBottom: SP.sm }]}>published</Text>
+        <Text style={[ETYPE.label, { marginTop: SP.lg, marginBottom: SP.sm }]}>published</Text>
         <View style={s.wrap}>{RESEARCH_RECENCY.map((x) => <Chip big key={x.k} testID={`research-when-${x.k}`} label={x.t} on={f.recency === x.k} onPress={() => R.setFilters((ff) => { ff.recency = x.k; })}>{x.t.toLowerCase()}</Chip>)}</View>
         <View style={{ flexDirection: "row", gap: SP.sm, marginTop: SP.lg }}>
           <View style={{ flex: 1 }}>{any ? <Button testID="research-clear" title="Clear all" kind="quiet" onPress={() => R.setFilters((ff) => { ff.topics = []; ff.types = []; ff.recency = "latest"; })} /> : null}</View>
-          <View style={{ flex: 1 }}><Button title="Done" onPress={() => setMoreOpen(false)} /></View>
+          <View style={{ flex: 1 }}><PrimaryButton title="Done" onPress={() => setMoreOpen(false)} /></View>
         </View>
       </Sheet>
     </>);
@@ -244,23 +247,24 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: GUTTER, paddingBottom: SP.sm, gap: SP.md },
-  backBtn: { width: HIT, height: HIT, borderRadius: R.pill, alignItems: "center", justifyContent: "center", backgroundColor: GLASS.regular.tint, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border },
-  back: { fontFamily: FONT, fontSize: 30, color: C.text, lineHeight: 34, marginTop: -3 },
-  title: { ...TYPE.title, flexShrink: 1 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, paddingHorizontal: GUTTER, marginBottom: SP.md },
+  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: ED.gutter, paddingBottom: SP.sm, gap: SP.md },
+  backBtn: { width: HIT, height: HIT, borderRadius: R.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: E.hair },
+  back: { fontFamily: EFONT.body, fontSize: 30, color: E.ink, lineHeight: 34, marginTop: -3 },
+  title: { ...ETYPE.title, flexShrink: 1 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, paddingHorizontal: ED.gutter, marginBottom: SP.md },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: SP.xs, marginBottom: SP.sm },
-  searchRow: { flexDirection: "row", alignItems: "center", gap: SP.sm, paddingHorizontal: GUTTER, marginTop: SP.sm, marginBottom: SP.md },
-  inputWrap: { flex: 1, borderRadius: R.pill, backgroundColor: GLASS.thin.tint, borderWidth: 1, borderColor: GLASS.regular.border, borderCurve: "continuous" },
-  input: { ...TYPE.body, color: C.text, minHeight: 48, paddingHorizontal: SP.lg },
-  filterBtn: { minHeight: 48, borderRadius: R.pill, borderCurve: "continuous", paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
-  filterOn: { borderColor: ACCENT.line, backgroundColor: ACCENT.soft },
-  topics: { gap: SP.sm, paddingHorizontal: GUTTER, paddingVertical: SP.xs, alignItems: "center" },
-  paper: { flexDirection: "row" },
-  pt: { ...TYPE.bodyStrong, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
-  save: { width: HIT + SP.xs, minHeight: HIT, alignItems: "center", justifyContent: "flex-start", paddingTop: SP.md },
-  read: { ...TYPE.body, lineHeight: 25, color: C.text },
-  dt: { ...TYPE.title, marginBottom: SP.sm },
-  savedLink: { flexDirection: "row", justifyContent: "space-between", minHeight: 56, alignItems: "center", paddingHorizontal: SP.lg },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: SP.sm, paddingHorizontal: ED.gutter, marginTop: SP.md, marginBottom: SP.sm },
+  inputWrap: { flex: 1, borderBottomWidth: 1, borderBottomColor: E.hair },
+  input: { ...ETYPE.body, color: E.ink, minHeight: 48 },
+  filterBtn: { minHeight: 48, paddingHorizontal: SP.sm, alignItems: "center", justifyContent: "center" },
+  topics: { gap: SP.sm, paddingHorizontal: ED.gutter, paddingVertical: SP.xs, alignItems: "center" },
+  paper: { flexDirection: "row", marginHorizontal: ED.gutter, borderBottomWidth: ED.hair, borderBottomColor: E.hair },
+  pt: { fontFamily: EFONT.display, fontSize: 22, lineHeight: 26, letterSpacing: -0.9, color: E.ink },
+  save: { width: HIT + SP.xs, minHeight: HIT, alignItems: "flex-end", justifyContent: "flex-start", paddingTop: SP.lg },
+  read: { ...ETYPE.body, lineHeight: 26, color: E.ink },
+  dt: { fontFamily: EFONT.display, fontSize: 38, lineHeight: 38, letterSpacing: -2.2, color: E.ink, marginTop: SP.sm, marginBottom: SP.md },
+  sec: { marginTop: SP.xl, paddingTop: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair },
+  take: { marginTop: SP.xl, paddingTop: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair },
+  takeText: { fontFamily: EFONT.display, fontSize: 24, lineHeight: 29, letterSpacing: -0.9, color: E.ink },
+  note: { marginHorizontal: ED.gutter, marginTop: SP.md, paddingVertical: SP.lg, borderTopWidth: ED.hair, borderBottomWidth: ED.hair, borderColor: E.hair },
 });
