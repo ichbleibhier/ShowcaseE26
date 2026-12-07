@@ -3,19 +3,22 @@
    rest reaches its target the alarm goes off once (restAlarm.ts): a buzz, the web's words on
    screen and to VoiceOver, and with "notify" a notification scheduled for that moment. */
 import { useEffect, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import * as buzz from "../../lib/haptics";
-import { C, T } from "../theme";
+import { PressableScale } from "../kit";
+import { C, ELEV, GLASS, SEM, TYPE } from "../theme";
 import { announce } from "../a11y";
 import { cancelRestNotice, restTargetSec, restUpWords, scheduleRestNotice, type RestAlertMode } from "./restAlarm";
 
-import { R, SP } from "../tokens";
+import { BTN_HEIGHT, R, SP } from "../tokens";
 export interface RestControlsProps {
   start: number; target?: number; lo: number | null; alerted?: boolean; name: string; mode: RestAlertMode;
   onStop: () => void; onAdjust: (delta: number, targetNow: number) => void; onAlerted: () => void;
 }
-const btn = { minHeight: 44, minWidth: 44, paddingHorizontal: SP.lg, borderRadius: R.control, borderWidth: 1, borderColor: C.line,
-  alignItems: "center", justifyContent: "center" } as const;
+/* −30s and +30s are glass; "I'm ready" is the one cream pill with a soft light under it */
+const base = { minHeight: BTN_HEIGHT, minWidth: BTN_HEIGHT, paddingHorizontal: SP.lg, borderRadius: R.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center" } as const;
+const glass = { ...base, backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border } as const;
+const go = { ...base, backgroundColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") } as const;
 
 export function RestControls({ start, target, lo, alerted, name, mode, onStop, onAdjust, onAlerted }: RestControlsProps) {
   const goal = restTargetSec(target, lo);
@@ -42,21 +45,21 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
     return () => { live = false; cancelRestNotice(id); };
   }, [mode, start, goal, name, alerted]);
   return (
-    <View testID="rest-controls" style={{ backgroundColor: C.card, paddingHorizontal: SP.xl, paddingBottom: SP.md }}>
-      {up && mode !== "off" ? <Text testID="rest-up" style={[T.body, { color: C.ok, marginBottom: SP.sm }]}>{restUpWords(name)}</Text> : null}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm }}>
-        <Pressable testID="rest-minus" accessibilityRole="button" accessibilityLabel="Thirty seconds less rest" onPress={() => onAdjust(-30, goal)} style={btn}>
-          <Text style={T.body}>−30s</Text>
-        </Pressable>
-        <Pressable testID="rest-plus" accessibilityRole="button" accessibilityLabel="Thirty seconds more rest" onPress={() => onAdjust(30, goal)} style={btn}>
-          <Text style={T.body}>+30s</Text>
-        </Pressable>
-        <Pressable testID="rest-stop" accessibilityRole="button" accessibilityLabel="I'm ready. Stops the rest" onPress={onStop}
-          style={[btn, { flexGrow: 1, backgroundColor: C.text, borderColor: C.text }]}>
-          <Text style={[T.body, { color: C.bg, fontWeight: "700" }]}>{"I'm ready"}</Text>
-        </Pressable>
+    <View testID="rest-controls" style={{ paddingHorizontal: SP.lg, paddingBottom: SP.lg }}>
+      {up && mode !== "off" ? <Text testID="rest-up" style={[TYPE.bodyStrong, { color: SEM.good.ink, marginBottom: SP.sm }]}>{restUpWords(name)}</Text> : null}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, alignItems: "center" }}>
+        <PressableScale testID="rest-minus" accessibilityRole="button" accessibilityLabel="Thirty seconds less rest" onPress={() => onAdjust(-30, goal)} feel="tap" contentStyle={glass}>
+          <Text style={TYPE.bodyStrong}>−30s</Text>
+        </PressableScale>
+        <PressableScale testID="rest-plus" accessibilityRole="button" accessibilityLabel="Thirty seconds more rest" onPress={() => onAdjust(30, goal)} feel="tap" contentStyle={glass}>
+          <Text style={TYPE.bodyStrong}>+30s</Text>
+        </PressableScale>
+        <PressableScale testID="rest-stop" accessibilityRole="button" accessibilityLabel="I'm ready. Stops the rest" onPress={onStop} feel="tap"
+          style={{ flexGrow: 1 }} contentStyle={go}>
+          <Text style={[TYPE.bodyStrong, { color: C.bg }]}>{"I'm ready"}</Text>
+        </PressableScale>
       </View>
-      <Text style={[T.small, { marginTop: SP.sm }]}>Target {Math.floor(goal / 60)}:{String(goal % 60).padStart(2, "0")}</Text>
+      <Text style={[TYPE.caption, { marginTop: SP.sm }]}>Target {Math.floor(goal / 60)}:{String(goal % 60).padStart(2, "0")}</Text>
     </View>
   );
 }
