@@ -52,7 +52,14 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
   backfill APPROVED by the owner 7 Dec (OWNER-DECISIONS #14): after review + tests, deploy the
   research Worker from the reviewed commit and run the re-summarise backfill; record version and
   rollback). Web copy already done (R15-R17, guarded).
-* Lead TODO from lane notes: H -> follow prefs.restClock in the rest bar; E0c -> optional library rows in SwapSheet; G -> optional defaultProgram
+* 7 Dec ~01:20 UTC: lead did the rest clock (prefs.restClock, counts down by default as the web;
+  app.test's rest check updated to the countdown face) and the swap sheet's library shortlist.
+  CP merged (3 phone strings changed; new copy2 guard; R22). It found copystatic misses \\u2014
+  escapes: lane CE (Opus, `session_014aeDUv6n7tujtXesfHCpTZ`, `claude/web-copy-escapes`, R23)
+  fixes the extractor and rewrites those web strings. Also running: CW research summaries
+  (`session_014aeDUvj4SByMsRDdkiiajb`), L13b previews R21 (Sonnet, `session_014aeDUwaT2vnpTTaabpUZGL`,
+  `claude/native-previews3`). jest 354/354 on 2202bb5.
+* Lead TODO from lane notes (done: restClock, swap library); E0c -> optional library rows in SwapSheet; G -> optional defaultProgram
   root. Then L13b previews, L8 design pass.
 
 ## >>> HANDOVER TO CODEX #2 (6 Dec 2026, ~21:55 UTC) — Claude lead `session_014aeDUxBkp3gsryYU5nhi82` at its usage limit. READ FIRST <<<
