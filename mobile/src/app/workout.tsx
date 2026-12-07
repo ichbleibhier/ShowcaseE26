@@ -379,7 +379,7 @@ export default function Workout() {
       {swapE && swapFor != null ? (() => {
         const ch = swapChoices(app.state, swapE);
         return <SwapSheet name={swapE.name} planName={(swapE.frozen && (swapE.frozen.swapFrom as string)) || swapE.name}
-          filled={swapE.sets.filter(setTouched).length} back={ch.back} mine={ch.mine} onClose={() => setSwapFor(null)}
+          filled={swapE.sets.filter(setTouched).length} back={ch.back} mine={ch.mine} library={ch.library} onClose={() => setSwapFor(null)}
           onPick={async (to: string, why: SwapWhy, isBack: boolean) => {
             const ei = swapFor;
             setSwapFor(null);

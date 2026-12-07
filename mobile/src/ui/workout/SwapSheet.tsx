@@ -1,8 +1,9 @@
 /* SWITCH AN EXERCISE MID-SESSION (index.html openSwapModal, then askSwapWhy). Just for today:
    the plan still asks for the original next time. The way back to what the plan asked for
    comes first; then a search of your own movements, or a name as typed. Then why, kept with
-   the session (skippable). The switch itself is the web's applySwap (lib/workout.ts). The
-   web's shortlist from its exercise library is not on the phone yet (handoff/lanes/A.md). */
+   the session (skippable). The switch itself is the web's applySwap (lib/workout.ts). Then the
+   web's shortlist from its exercise library (swapChoices().library, the engine's swapOptionsFor),
+   each with its gear and cue, before "or pick anything else", as openSwapModal lists it. */
 import { useMemo, useState } from "react";
 import { Text, TextInput } from "react-native";
 import { Button } from "../kit";
@@ -10,11 +11,15 @@ import { C, FONT, T } from "../theme";
 import { SWAP_REASONS } from "../../lib/workout";
 import { Choice, Sheet } from "./Sheet";
 
+/* index.html SWAP_GEAR_WORD, the web's words for a movement's gear (a table, not a rule) */
+const GEAR_WORD: Record<string, string> = { dumbbell: "dumbbells", barbell: "barbell", bodyweight: "no equipment",
+  plate: "a plate", band: "a band", other: "a strap or handle" };
+export type SwapLib = { name: string; gear?: string; cue?: string };
 const canon = (n: string) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
 export type SwapWhy = { code: string | null; text: string | null } | null;
 
-export function SwapSheet({ name, planName, filled, back, mine, onPick, onClose }: {
-  name: string; planName: string; filled: number; back: string | null; mine: string[];
+export function SwapSheet({ name, planName, filled, back, mine, library = [], onPick, onClose }: {
+  name: string; planName: string; filled: number; back: string | null; mine: string[]; library?: SwapLib[];
   onPick: (to: string, why: SwapWhy, isBack: boolean) => void; onClose: () => void;
 }) {
   const [q, setQ] = useState("");
@@ -44,6 +49,9 @@ export function SwapSheet({ name, planName, filled, back, mine, onPick, onClose 
         : `Just for today. Your plan still asks for ${planName} next time.`}>
       {/* going back to what the plan asked for needs no reason: it is the reason */}
       {back ? <Choice testID="swap-back" title={`↩ ${back}`} sub="what your plan asked for" onPress={() => onPick(back, null, true)} /> : null}
+      {library.map((o) => <Choice key={o.name} testID={`swap-lib-${o.name}`} title={o.name}
+        sub={[o.gear ? GEAR_WORD[o.gear] || o.gear : "", o.cue || ""].filter(Boolean).join(" · ") || undefined} onPress={() => setTo(o.name)} />)}
+      {back || library.length ? <Text style={[T.small, { marginVertical: 6 }]}>or pick anything else</Text> : null}
       <TextInput testID="swap-search" value={q} onChangeText={setQ} placeholder="Search your exercises" placeholderTextColor={C.faint}
         accessibilityLabel="Search your exercises, or type a name of your own" autoCorrect={false} style={field} />
       {canon(q).length < 2 ? <Text style={[T.small, { marginBottom: 10 }]}>Type two letters to search, or use a name of your own.</Text> : null}
