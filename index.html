@@ -9523,6 +9523,8 @@ body:has(#app .ed3) .nav-pair{display:contents}
 #toasts.ed3 .tst-ico{background:none;color:var(--ed-ink2)}
 #toasts.ed3 .tst-good .tst-ico{color:var(--ed-ok);background:none}
 #toasts.ed3 .tst-h{font:600 14px var(--ed-body);color:var(--ed-ink)}
+/* Body has no primary action of its own: its advice buttons are all quiet outlines */
+#app .ed3[data-dg-screen="body"] .btn:not(.danger){background:transparent;border-color:var(--ed-line2);color:var(--ed-ink)}
 </style>
 <!-- ==================================================================
      FRAMING
