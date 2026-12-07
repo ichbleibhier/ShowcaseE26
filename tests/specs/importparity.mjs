@@ -189,7 +189,7 @@ async function phone(migrated, answers, files, at){
     const first = J(read.result);
     const answersGiven = {};
     const qs = P.visibleQuestions(read.questions, answersGiven).map((q)=> q.id);
-    const filled = P.useAllRecommended(reader, read.questions, answersGiven);
+    const filled = P.applyAllRecommended(reader, read.questions, answersGiven);
     const second = P.buildResult(reader, read.doc, answersGiven, nameFix);
     const adopted = P.adoptImport(state, second, answersGiven.goal, at);
     return {seen, run: {stage: "adopted", first, qs, nameFix, filled, second: J(second), answersGiven: J(answersGiven), S: J(adopted.state)}, lines: adopted.lines};
