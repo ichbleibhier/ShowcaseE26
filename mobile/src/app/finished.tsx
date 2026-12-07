@@ -28,6 +28,8 @@ import * as buzz from "../lib/haptics";
 import { Button, ProgressTrack, Rise } from "../ui/kit";
 import { ELEV, GLASS, TYPE, E, ETYPE } from "../ui/theme";
 import { DoneCheck, PrimaryButton, StatTriplet } from "../ui/editorial";
+import { GlassHead } from "../ui/editorial/GlassHead";
+import { finishedHead } from "../ui/editorial/heads";
 import { ED } from "../ui/tokens";
 import { prLabel } from "../ui/workout/prLabel";
 import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
@@ -144,6 +146,7 @@ export default function Finished() {
   const advice = q && Array.isArray(q.advice) ? q.advice.find((a: Any) => a && a.text && !a.na) : null;
   const verdict = advice ? advice.text as string : q ? `${q.total} of ${q.max} points.` : "";
   let at = 0;
+  const head = q ? finishedHead(q.grade) : null;
   const sec = (t: string) => <Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.xs }]}>{t}</Text>;
   const rowSt = { paddingVertical: ED.rowPad, borderBottomWidth: ED.hair, borderBottomColor: E.hair } as const;
   return (
@@ -155,15 +158,19 @@ export default function Finished() {
           <Text style={ETYPE.title}>{dayName(state as Any, s.workoutId)}</Text>
           <Text style={ETYPE.meta}>{when}</Text>
         </View>
-        <View accessible accessibilityRole="header" accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}
-          style={{ paddingHorizontal: ED.gutter, paddingTop: SP.sm, paddingBottom: SP.md }}>
-          {q ? <>
+        {/* the glass head has the grade letter baked in: the live grade is kept (testID, tests) but drawn invisible, never doubled */}
+        {q && head ? <GlassHead testID="finished-head" head={head} label={`Workout graded ${q.grade}, ${q.total} of ${q.max}`}>
+          <Text testID="grade" maxFontSizeMultiplier={1.3} style={[ETYPE.displayXL, { textTransform: "lowercase" }]}>{q.grade}</Text>
+        </GlassHead> : null}
+        <View accessible={!(q && head)} accessibilityRole={q && head ? undefined : "header"} accessibilityLabel={q && head ? undefined : q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}
+          style={{ paddingHorizontal: ED.gutter, paddingTop: q && head ? 0 : SP.sm, paddingBottom: SP.md }}>
+          {q && !head ? <>
             <View style={{ flexDirection: "row", alignItems: "baseline" }}>
               <Text testID="grade" maxFontSizeMultiplier={1.3} style={[ETYPE.displayXL, large && { lineHeight: 132, letterSpacing: 0 }, { textTransform: "lowercase", color: q.pct != null && q.pct >= 80 ? E.green : E.ink }]}>{q.grade}</Text>
               <Text style={[ETYPE.displayXL, { color: E.ink }]} accessibilityElementsHidden>.</Text>
             </View>
-            <Text testID="score" style={[ETYPE.callout, { marginTop: SP.xs }]}>{q.total} of {q.max} points</Text>
-          </> : <Text style={ETYPE.displayM}>saved.</Text>}
+          </> : null}
+          {q ? <Text testID="score" style={[ETYPE.callout, { marginTop: SP.xs }]}>{q.total} of {q.max} points</Text> : <Text style={ETYPE.displayM}>saved.</Text>}
           {verdict ? <Text style={[ETYPE.body, { marginTop: SP.md }]}>{verdict}</Text> : null}
         </View>
       </Rise>
