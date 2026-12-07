@@ -48,3 +48,16 @@ transmission and silhouette coverage. The row-delta-coded half-float maps
 keep subpixel precision. The browser blends neighboring poses in sync with the
 transparent video, and grazing rays fade before they can leave hard contours. Keep the maps and the native videos
 on the same pose sequence.
+
+# Per-screen heads (lane RS)
+
+New signed-distance shapes live in `shapes.py` (drop, hourglass, lens, plate, coin, dumbbell,
+mobius, arc, coil, knot, crystal, star5, meta); `shapes.Shape` also accepts every old kind.
+Each screen's options are in `HEADS` in `rs_heads.py` (word, type size, objects, tint). They use
+the same `clear.render_clear_hero` and A-bubble style as the Today hero, so the word is drawn
+first and the glass refracts it. Display type is Inter Display ExtraBold/Bold from `fonts/`
+(OFL, licence in `fonts/OFL.txt`).
+
+    python3 rs_heads.py /tmp/heads                         # every option, about 40 s on 4 cores
+    python3 rs_heads.py /tmp/heads rest-a body-b           # only these
+    python3 contact_sheet.py /tmp/heads ../../docs/native/redesign/shapes
