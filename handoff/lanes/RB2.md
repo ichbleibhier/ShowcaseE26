@@ -51,4 +51,8 @@ Empty: History (`Empty`), Body (first run card, weigh-in empty), Plan (no days, 
 
 ## Tests
 
-See the bottom line, filled in from the last run.
+Seen in the last run, on the final code:
+* `cd mobile && npx tsc --noEmit`: clean.
+* `cd mobile && npx jest`: 49 suites, 398 tests pass (392 before plus 6 new in rb2.test.tsx). `herolock.test.ts` untouched and passing. One failure on the way (design.test.tsx, off-scale `gap: 5` in Heat.tsx) was fixed.
+* `node tests/run.js`: 377 specs passed.
+* Not run: anything on a device. Motion, blur and haptics are unverified on an iPhone.
