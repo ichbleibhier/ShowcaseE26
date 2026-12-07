@@ -12,9 +12,10 @@ import { joinLabel, useLargeText } from "../a11y";
 import type { PairFacts, Side, SideSet } from "../../lib/workout";
 import type { SetRx } from "../../lib/coach";
 
-const cell = { fontFamily: FONT, fontSize: 17, color: C.text, backgroundColor: C.card2, borderRadius: 10, paddingVertical: 10,
-  paddingHorizontal: 4, textAlign: "center", minWidth: 44, minHeight: 44, flex: 1 } as const;
-const cellStacked = { ...cell, flex: 0, alignSelf: "stretch", textAlign: "left", paddingHorizontal: 12 } as const;
+import { FS, NUM, R, SP } from "../tokens";
+const cell = { ...NUM, fontFamily: FONT, fontSize: FS.strong, color: C.text, backgroundColor: C.card2, borderRadius: R.sm, paddingVertical: SP.md,
+  paddingHorizontal: SP.xs, textAlign: "center", minWidth: 44, minHeight: 44, flex: 1 } as const;
+const cellStacked = { ...cell, flex: 0, alignSelf: "stretch", textAlign: "left", paddingHorizontal: SP.md } as const;
 export const sideWord = (sd: Side) => (sd === "L" ? "left" : "right");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /* "Left first, then right", or "Left only" for the weaker side's extra set */
@@ -37,9 +38,9 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
     <Pressable testID={`pd-${ei}-${si}`} accessibilityRole="checkbox" accessibilityState={{ checked: done }}
       accessibilityLabel={`${name} set ${n} done, both sides`} accessibilityHint={done ? undefined : facts.ready ? undefined : "Needs both sides logged first"}
       hitSlop={8} onPress={() => { if (!done && facts.ready) buzz.success(); else buzz.tap(); onTick(); }}
-      style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
+      style={{ width: 44, height: 44, borderRadius: R.pill, alignItems: "center", justifyContent: "center",
         backgroundColor: done ? C.ok : C.card2, borderWidth: 1, borderColor: done ? C.ok : facts.ready ? C.text : C.line }}>
-      <Text style={{ color: C.text, fontSize: 18 }}>{done ? "✓" : ""}</Text>
+      <Text style={{ color: C.text, fontSize: FS.strong }}>{done ? "✓" : ""}</Text>
     </Pressable>);
   const first = want[0] ? sides[want[0]] : undefined;
   const sideLine = (sd: Side, k: number) => {
@@ -59,11 +60,11 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
     const chip = <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[T.label, { width: 24, textAlign: "center", color: sd === "L" ? C.text : C.dim }]}>{sd}</Text>;
     return large ? (
-      <View key={sd} testID={`side-${ei}-${si}-${sd}`} style={{ marginTop: 6 }}>
+      <View key={sd} testID={`side-${ei}-${si}-${sd}`} style={{ marginTop: SP.sm }}>
         <Text style={T.label}>{cap(word)}</Text>{load}{reps}{rpe}
       </View>
     ) : (
-      <View key={sd} testID={`side-${ei}-${si}-${sd}`} style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 }}>
+      <View key={sd} testID={`side-${ei}-${si}-${sd}`} style={{ flexDirection: "row", alignItems: "center", gap: SP.sm, marginTop: SP.sm }}>
         {chip}{load}{reps}{rpe}
       </View>
     );
@@ -73,7 +74,7 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
     const sum = facts.per.map((p) => `${p.sd} ${p.reps || "–"}${p.rpe ? " @" + p.rpe : ""}`).join("  ");
     const load = facts.sharedLoad ?? facts.per.map((p) => p.weight || "–").join("/");
     return (
-      <View testID={`pair-${ei}-${si}`} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
+      <View testID={`pair-${ei}-${si}`} style={{ flexDirection: "row", alignItems: "center", gap: SP.sm, marginBottom: SP.sm }}>
         <Text style={[T.body, { width: 24, color: C.faint }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{idx}</Text>
         <Text testID={`pairsum-${ei}-${si}`} style={[T.body, { flex: 1, color: C.dim }]}
           accessibilityLabel={joinLabel([`Set ${n}`, load ? `${load} ${unitWord}` : "", ...facts.per.map((p) => `${sideWord(p.sd)} ${p.reps} reps${p.rpe ? ", RPE " + p.rpe : ""}`), "done"])}>
@@ -83,20 +84,20 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
       </View>);
   }
   return (
-    <View testID={`pair-${ei}-${si}`} style={{ marginBottom: 10, borderLeftWidth: live ? 2 : 0, borderColor: C.warn, paddingLeft: live ? 8 : 0 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+    <View testID={`pair-${ei}-${si}`} style={{ marginBottom: SP.md, borderLeftWidth: live ? 2 : 0, borderColor: C.warn, paddingLeft: live ? 8 : 0 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SP.sm, flexWrap: "wrap" }}>
         <Text style={[T.body, { color: C.faint }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{idx}</Text>
         <Text style={[T.small, { flex: 1, minWidth: 120 }]}>{sideOrderWords(want)}</Text>
         {want.length > 1 ? (
           <Pressable testID={`pswap-${ei}-${si}`} accessibilityRole="button" accessibilityLabel={`Swap left and right for set ${n}`}
             accessibilityHint="For a set logged on the wrong side" onPress={onSwap} hitSlop={4}
-            style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}>
+            style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: SP.sm }}>
             <Text style={T.small}>⇄ Swap sides</Text>
           </Pressable>) : null}
         {tick}
       </View>
       {want.map(sideLine)}
-      {live && !facts.ready ? <Text testID={`pneed-${ei}-${si}`} style={[T.small, { marginTop: 4 }]}>Needs {facts.missing.join(", ")}</Text> : null}
+      {live && !facts.ready ? <Text testID={`pneed-${ei}-${si}`} style={[T.small, { marginTop: SP.xs }]}>Needs {facts.missing.join(", ")}</Text> : null}
     </View>
   );
 }

@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text } fr
 import { C, T } from "../theme";
 import { focusElement } from "../a11y";
 
+import { R, SP } from "../tokens";
 export function Sheet({ title, sub, onClose, children, testID }: { title: string; sub?: string; onClose: () => void; children: ReactNode; testID?: string }) {
   const head = useRef<any>(null);
   useEffect(() => focusElement(head.current, 250), []);
@@ -15,9 +16,9 @@ export function Sheet({ title, sub, onClose, children, testID }: { title: string
           accessible={false} importantForAccessibility="no">
           <Pressable testID={testID} onPress={() => {}} accessibilityViewIsModal
             style={{ backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "85%" }}>
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
-              <Text ref={head} style={[T.h2, { marginBottom: 8 }]} accessibilityRole="header">{title}</Text>
-              {sub ? <Text style={[T.body, { color: C.dim, marginBottom: 14 }]}>{sub}</Text> : null}
+            <ScrollView contentContainerStyle={{ padding: SP.xl, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
+              <Text ref={head} style={[T.h2, { marginBottom: SP.sm }]} accessibilityRole="header">{title}</Text>
+              {sub ? <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>{sub}</Text> : null}
               {children}
             </ScrollView>
           </Pressable>
@@ -31,8 +32,8 @@ export function Choice({ title, sub, onPress, testID, selected }: { title: strin
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityState={selected != null ? { selected } : undefined}
       accessibilityLabel={sub ? `${title}. ${sub}` : title} onPress={onPress}
-      style={{ minHeight: 44, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1,
-        borderColor: selected ? C.text : C.line, marginBottom: 8, justifyContent: "center" }}>
+      style={{ minHeight: 44, paddingVertical: SP.md, paddingHorizontal: SP.lg, borderRadius: R.control, borderWidth: 1,
+        borderColor: selected ? C.text : C.line, marginBottom: SP.sm, justifyContent: "center" }}>
       <Text style={[T.body, { fontWeight: "700" }]}>{title}</Text>
       {sub ? <Text style={[T.small, { marginTop: 2 }]}>{sub}</Text> : null}
     </Pressable>

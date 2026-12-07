@@ -22,6 +22,7 @@ import { Help, Licensing } from "../ui/settings/LicenceHelp";
 import { C, FONT, T } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
 
+import { BTN_HEIGHT, FS, R, SP } from "../ui/tokens";
 const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just now" : d < 3600e3 ? Math.round(d / 60e3) + " min ago" : d < 864e5 ? Math.round(d / 3600e3) + "h ago" : Math.round(d / 864e5) + " days ago"; };
 
 /* The pages behind Settings, in the web's order and words (index.html setGroups). Shown in this
@@ -87,13 +88,13 @@ export default function Settings() {
 
   const open = page ? PAGES.find((x) => x.k === page)! : null;
   if (open) return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }} testID={"page-" + open.k}>
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }} testID={"page-" + open.k}>
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: SP.lg, paddingBottom: SP.sm }}>
         <Pressable testID="page-back" accessibilityRole="button" accessibilityLabel="Back to Settings" onPress={() => { setPage(null); announce("Settings", { queue: true }); }}
           style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
-          <Text style={{ fontFamily: FONT, fontSize: 17, fontWeight: "600", color: C.text }}>‹ Settings</Text>
+          <Text style={{ fontFamily: FONT, fontSize: FS.strong, fontWeight: "600", color: C.text }}>‹ Settings</Text>
         </Pressable>
-        <Text accessibilityRole="header" style={[T.h2, { marginTop: 4 }]}>{open.title}</Text>
+        <Text accessibilityRole="header" style={[T.h2, { marginTop: SP.xs }]}>{open.title}</Text>
         <Text style={T.small}>{open.sub}</Text>
       </View>
       {open.k === "training" ? <TrainingPrefs /> : open.k === "rest" ? <RestTimer /> : open.k === "gyms" ? <Gyms />
@@ -102,10 +103,10 @@ export default function Settings() {
   );
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
       <View style={{ paddingTop: insets.top }}><GlassHero scene="settings" text="settings." label="settings" /></View>
       {/* a screen of its own now (opened from Today's gear), so it needs its own way back */}
-      <View style={{ paddingHorizontal: 16 }}>
+      <View style={{ paddingHorizontal: SP.lg }}>
         <Button testID="settings-back" kind="quiet" title="‹ Today" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
       </View>
       <Card>
@@ -117,9 +118,9 @@ export default function Settings() {
           <Pressable testID="key-toggle" accessibilityRole="button" accessibilityLabel={showKey ? "Hide key" : "Show key"}
             accessibilityHint="Showing the key puts it on screen where others could see it." accessibilityState={{ expanded: showKey }}
             onPress={() => { const v = !showKey; setShowKey(v); announce(v ? "Recovery key shown on screen" : "Recovery key hidden", { queue: true }); }}
-            style={{ minHeight: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", paddingHorizontal: 22, marginVertical: 6,
+            style={{ minHeight: BTN_HEIGHT, borderRadius: R.control, alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, marginVertical: SP.sm,
               backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line }}>
-            <Text style={{ fontFamily: FONT, fontSize: 17, fontWeight: "700", color: C.text }}>{showKey ? "Hide key" : "Show key"}</Text>
+            <Text style={{ fontFamily: FONT, fontSize: FS.body, fontWeight: "600", color: C.text }}>{showKey ? "Hide key" : "Show key"}</Text>
           </Pressable>
           <Text style={T.small}>Your ID and key are the only way into your account. There is no email reset: keep them somewhere safe.</Text>
         </>) : <Text style={T.body}>No account. This phone's data is not backed up.</Text>}
@@ -130,12 +131,12 @@ export default function Settings() {
         {app.cred ? <Button kind="quiet" title={busy ? "Syncing…" : "Sync now"} disabled={busy} onPress={async () => {
           setBusy(true); const r = await app.syncNow(); setMsg(r.ok ? "Synced." : r.why); setBusy(false);
         }} /> : null}
-        {msg ? <Text ref={msgRef} accessible accessibilityRole={msg === "Synced." ? undefined : "alert"} style={[T.small, { marginTop: 6 }]}>{msg}</Text> : null}
+        {msg ? <Text ref={msgRef} accessible accessibilityRole={msg === "Synced." ? undefined : "alert"} style={[T.small, { marginTop: SP.sm }]}>{msg}</Text> : null}
       </Card>
       <Card>
         <Label>Training</Label>
         <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Switching converts everything you have logged." />
-        <Text style={[T.small, { marginTop: 6 }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
+        <Text style={[T.small, { marginTop: SP.sm }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
         <UnitSwitch />
       </Card>
       <Card>
@@ -153,7 +154,7 @@ export default function Settings() {
         <Button kind="quiet" title={app.cred ? "Sign out of this phone" : "Erase this phone's data"} onPress={confirmSignOut} />
         {app.cred ? <Button testID="delete-account" kind="danger" title="Delete account" disabled={busy} onPress={confirmDelete} /> : null}
       </Card>
-      <Text style={[T.small, { textAlign: "center", marginTop: 8 }]}>Element 26 {Constants.expoConfig?.version} · native preview</Text>
+      <Text style={[T.small, { textAlign: "center", marginTop: SP.sm }]}>Element 26 {Constants.expoConfig?.version} · native preview</Text>
     </ScrollView>
   );
 }

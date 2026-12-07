@@ -17,6 +17,7 @@ import { announce, focusElement, joinLabel } from "../ui/a11y";
 import { PLAN_ANSWERS, SLIDE_MS, simpleReview, wrappedSlides, type Slide } from "../ui/finish/review";
 import { outCubic } from "../ui/finish/celebration";
 
+import { FS, R, SP } from "../ui/tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 function CountUp({ to, dur, style }: { to: number; dur: number; style: Any }) {
@@ -44,50 +45,50 @@ function SlideView({ sl, rec, onPlan, onNote, onFocus, onDone }: { sl: Slide; re
   const [note, setNote] = useState<string>(rec?.note || "");
   return (
     <View testID="slide-body" accessible={!sl.questions && !sl.last} accessibilityLabel={!sl.questions && !sl.last ? slideLabel(sl) : undefined}
-      style={{ alignItems: "center", paddingHorizontal: 24, gap: 12 }}>
+      style={{ alignItems: "center", paddingHorizontal: SP.xxl, gap: SP.md }}>
       {sl.kicker ? <Text style={[T.label, { textAlign: "center" }]}>{sl.kicker}</Text> : null}
       {sl.hero ? <Text style={hero}>{sl.hero}</Text> : null}
       {sl.big ? ("to" in sl.big ? <CountUp to={sl.big.to} dur={sl.big.dur} style={big} /> : <Text testID="wr-big" style={big}>{sl.big.text}</Text>) : null}
       {sl.unit ? <Text style={[T.body, { color: C.dim, textAlign: "center" }]}>{sl.unit}</Text> : null}
-      {sl.pill ? <Text style={[T.small, { color: C.text, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }]}>{sl.pill}</Text> : null}
+      {sl.pill ? <Text style={[T.small, { color: C.text, borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingVertical: SP.sm, paddingHorizontal: SP.lg }]}>{sl.pill}</Text> : null}
       {sl.chips && sl.chips.length ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, justifyContent: "center" }}>
           {sl.chips.map((c, i) => (
-            <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 }}>
+            <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: SP.sm, borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingVertical: SP.sm, paddingHorizontal: SP.md }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.color }} />
               <Text style={T.small}>{c.label}</Text>
             </View>))}
         </View>) : null}
       {sl.rows && sl.rows.length ? (
-        <View style={{ alignSelf: "stretch", marginTop: 6 }}>
+        <View style={{ alignSelf: "stretch", marginTop: SP.sm }}>
           {sl.rows.map((r, i) => (
-            <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+            <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: SP.sm, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
               <Text style={[T.body, { flexShrink: 1 }]}>{r[0]}</Text><Text style={[T.body, { color: C.dim }]}>{r[1]}</Text>
             </View>))}
         </View>) : null}
       {sl.questions ? (
-        <View style={{ alignSelf: "stretch", gap: 10 }}>
+        <View style={{ alignSelf: "stretch", gap: SP.md }}>
           <Text style={T.body}>Is this still the programme you want?</Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Is this still the programme you want?">
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm }} accessibilityRole="radiogroup" accessibilityLabel="Is this still the programme you want?">
             {PLAN_ANSWERS.map(([k, label]) => {
               const on = rec?.plan === k;
               return (
                 <Pressable key={k} testID={`wr-plan-${k}`} onPress={buzz.withSelect(() => onPlan(k))} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
-                  style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 999, borderWidth: 1,
+                  style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: SP.lg, borderRadius: R.pill, borderWidth: 1,
                     borderColor: on ? C.text : C.line, backgroundColor: on ? C.card2 : "transparent" }}>
                   <Text style={T.body}>{label}</Text>
                 </Pressable>);
             })}
           </View>
-          <Text style={[T.body, { marginTop: 6 }]}>Anything outside training, this cycle?</Text>
+          <Text style={[T.body, { marginTop: SP.sm }]}>Anything outside training, this cycle?</Text>
           <TextInput testID="wr-ctx" value={note} onChangeText={setNote} placeholder={"illness, travel, a hard month at work…"}
             placeholderTextColor={C.faint} onFocus={() => onFocus(true)} onBlur={() => { onFocus(false); onNote(note); }}
             onSubmitEditing={() => onNote(note)} autoComplete="off"
             accessibilityLabel="Anything outside training, this cycle?"
-            style={{ fontFamily: FONT, fontSize: 16, color: C.text, backgroundColor: C.card2, borderRadius: 10, padding: 12, minHeight: 44 }} />
+            style={{ fontFamily: FONT, fontSize: FS.body, color: C.text, backgroundColor: C.card2, borderRadius: R.sm, padding: SP.md, minHeight: 44 }} />
         </View>) : null}
       {sl.sub ? <Text style={[T.body, { color: C.dim, textAlign: "center", fontSize: sl.questions ? 13 : 16 }]}>{sl.sub}</Text> : null}
-      {sl.last ? <View style={{ alignSelf: "stretch", marginTop: 10 }}><Button testID="wr-done" title="Let's go" onPress={onDone} /></View> : null}
+      {sl.last ? <View style={{ alignSelf: "stretch", marginTop: SP.md }}><Button testID="wr-done" title="Let's go" onPress={onDone} /></View> : null}
     </View>
   );
 }
@@ -139,10 +140,10 @@ export default function CycleReview() {
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [idx, reduce, sr, typing, slides.length]);
 
-  const heldLine = held ? <Text testID="review-held" style={[T.small, { textAlign: "center", marginBottom: 8 }]}>Cycle complete. Rest day done, the next one starts now.</Text> : null;
+  const heldLine = held ? <Text testID="review-held" style={[T.small, { textAlign: "center", marginBottom: SP.sm }]}>Cycle complete. Rest day done, the next one starts now.</Text> : null;
   if (!r || !r.cur) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 24, paddingHorizontal: 16 }}>
+      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 24, paddingHorizontal: SP.lg }}>
         <Text style={T.h2}>No review to show.</Text>
         <Button testID="review-close" title="Done" onPress={close} />
       </View>);
@@ -154,19 +155,19 @@ export default function CycleReview() {
       <ScrollView testID="review-simple" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
         {heldLine}
         <Card>
-          <Text style={[T.h2, { marginBottom: 10 }]} accessibilityRole="header">Cycle review</Text>
-          <Text style={T.body}><Text style={{ fontWeight: "700", fontSize: 22 }}>{v.vol}</Text> moved
+          <Text style={[T.h2, { marginBottom: SP.md }]} accessibilityRole="header">Cycle review</Text>
+          <Text style={T.body}><Text style={{ fontWeight: "700", fontSize: FS.title }}>{v.vol}</Text> moved
             {v.pct != null ? <Text style={{ color: v.pct >= 0 ? C.ok : C.bad }}>{"  "}{v.pct >= 0 ? "+" : ""}{v.pct}% vs last cycle</Text> : null}</Text>
-          <Text style={[T.body, { marginTop: 6 }]}>{v.line}</Text>
-          {v.dur ? <Text style={[T.body, { marginTop: 6 }]}>Average workout: {v.dur}</Text> : null}
-          {v.feel ? <Text style={[T.body, { marginTop: 6 }]}>Average feel: {v.feel}</Text> : null}
+          <Text style={[T.body, { marginTop: SP.sm }]}>{v.line}</Text>
+          {v.dur ? <Text style={[T.body, { marginTop: SP.sm }]}>Average workout: {v.dur}</Text> : null}
+          {v.feel ? <Text style={[T.body, { marginTop: SP.sm }]}>Average feel: {v.feel}</Text> : null}
         </Card>
         {v.moved.length ? <Card><Label>Moved up</Label>{v.moved.map((m, i) => (
-          <View key={i} accessible accessibilityLabel={`${m[0]}, ${m[1]}`} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 }}><Text style={[T.body, { fontWeight: "700" }]}>{m[0]}</Text><Text style={T.body}>{m[1]}</Text></View>))}</Card> : null}
+          <View key={i} accessible accessibilityLabel={`${m[0]}, ${m[1]}`} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: SP.xs }}><Text style={[T.body, { fontWeight: "700" }]}>{m[0]}</Text><Text style={T.body}>{m[1]}</Text></View>))}</Card> : null}
         {v.stalled.length ? <Card><Label>Held steady</Label>{v.stalled.map((m, i) => (
-          <View key={i} accessible accessibilityLabel={`${m[0]}, ${m[1]}`} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 }}><Text style={[T.body, { fontWeight: "700" }]}>{m[0]}</Text><Text style={T.body}>{m[1]}</Text></View>))}</Card> : null}
+          <View key={i} accessible accessibilityLabel={`${m[0]}, ${m[1]}`} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: SP.xs }}><Text style={[T.body, { fontWeight: "700" }]}>{m[0]}</Text><Text style={T.body}>{m[1]}</Text></View>))}</Card> : null}
         {v.first ? <Card><Text style={T.small}>First full cycle logged, from the next one on, this review compares against it.</Text></Card> : null}
-        <View style={{ paddingHorizontal: 16 }}><Button testID="review-close" title="Done" onPress={close} /></View>
+        <View style={{ paddingHorizontal: SP.lg }}><Button testID="review-close" title="Done" onPress={close} /></View>
       </ScrollView>);
   }
   if (reduce === null) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
@@ -174,11 +175,11 @@ export default function CycleReview() {
   const last = idx === slides.length - 1;
   return (
     <View testID="review-wrapped" style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }}>
-      <View style={{ flexDirection: "row", gap: 4, paddingHorizontal: 12 }} accessible accessibilityRole="progressbar"
+      <View style={{ flexDirection: "row", gap: SP.xs, paddingHorizontal: SP.md }} accessible accessibilityRole="progressbar"
         accessibilityLabel={`Slide ${idx + 1} of ${slides.length}`} accessibilityValue={{ min: 1, max: slides.length, now: idx + 1 }}>
         {slides.map((_, i) => <View key={i} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: i <= idx ? C.text : C.line }} />)}
       </View>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingTop: 6 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: SP.lg, paddingTop: SP.sm }}>
         <Text style={T.label} accessibilityRole="header">Element 26 · Wrapped</Text>
         <Pressable testID="review-x" onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close"
           style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Text style={[T.h2, { color: C.dim }]}>✕</Text></Pressable>
@@ -195,7 +196,7 @@ export default function CycleReview() {
             onPlan={(v) => { app.noteReview({ plan: v }); }} onNote={(v) => { app.noteReview({ note: v }); }} />
         </View>
       </View>
-      {sl.questions || (sr && !last) || (sr && last && idx > 0) ? <View style={{ flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 16 }}>
+      {sl.questions || (sr && !last) || (sr && last && idx > 0) ? <View style={{ flexDirection: "row", justifyContent: "space-between", paddingHorizontal: SP.lg }}>
         <Button testID="review-back" kind="quiet" title="Back" disabled={idx === 0} onPress={() => setIdx((i) => Math.max(0, i - 1))} />
         {last ? <View /> : <Button testID="review-next" kind="quiet" title="Next" onPress={() => setIdx((i) => Math.min(slides.length - 1, i + 1))} />}
       </View> : null}

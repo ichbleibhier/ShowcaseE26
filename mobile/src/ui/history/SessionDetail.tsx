@@ -10,6 +10,7 @@ import { Button, Card, Label } from "../kit";
 import { C, T } from "../theme";
 import { FEEL_WORDS, TECH, dayLabel, engineFor, figures, fmtDate, setLines, supersetMap } from "./model";
 
+import { GUTTER, SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -24,7 +25,7 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
     return (
       <ScrollView testID="session-detail" contentContainerStyle={top} style={{ flex: 1, backgroundColor: C.bg }}>
         <Card><Text testID="session-missing" style={T.body}>That session is not in your history.</Text></Card>
-        {onBack ? <View style={{ paddingHorizontal: 16 }}><Button title="Back to history" kind="quiet" onPress={onBack} /></View> : null}
+        {onBack ? <View style={{ paddingHorizontal: SP.lg }}><Button title="Back to history" kind="quiet" onPress={onBack} /></View> : null}
       </ScrollView>
     );
   }
@@ -40,19 +41,19 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
   const sections = q && Array.isArray(q.sections) ? (q.sections as Any[]).filter((x) => !x.skipped) : [];
   const name = dayLabel(state, s);
   const stat = (v: string, k: string) => (
-    <View key={k} style={{ marginRight: 20, marginBottom: 6 }} accessible accessibilityLabel={`${v} ${k}`}>
+    <View key={k} style={{ marginRight: SP.xl, marginBottom: SP.sm }} accessible accessibilityLabel={`${v} ${k}`}>
       <Text style={T.h2}>{v}</Text><Text style={T.small}>{k}</Text>
     </View>
   );
   return (
     <ScrollView testID="session-detail" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={top}>
-      <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
+      <View style={{ paddingHorizontal: GUTTER, marginBottom: SP.md }}>
         {onBack ? <Button testID="session-back" title="Back to history" kind="quiet" onPress={onBack} /> : null}
         <Text style={T.label}>{fmtDate(s.date)}</Text>
         <Text testID="session-title" accessibilityRole="header" style={T.hero}>{name}</Text>
         {q ? <Text testID="session-grade" style={T.h2} accessibilityLabel={`Graded ${q.grade}, ${Math.round(q.pct * 100)} percent`}>{q.grade} · {Math.round(q.pct * 100)}%</Text> : null}
         {s.feel ? <Text testID="session-feel" style={T.small}>{FEEL_WORDS[s.feel - 1]}</Text> : null}
-        {s.note ? <Text testID="session-note" style={[T.body, { fontStyle: "italic", marginTop: 6 }]}>“{s.note}”</Text> : null}
+        {s.note ? <Text testID="session-note" style={[T.body, { fontStyle: "italic", marginTop: SP.sm }]}>“{s.note}”</Text> : null}
       </View>
 
       <Card>
@@ -78,7 +79,7 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
               {m && m.pos === 1 ? <Text style={T.small}>superset with {m.partner}: a set of each back to back, rest only after the pair</Text> : null}
               {e.note ? <Text style={[T.small, { fontStyle: "italic" }]}>{e.note}</Text> : null}
               {lines.map((l) => (
-                <View key={l.key} testID={`entry-${i}-set`} accessible accessibilityLabel={l.label} style={{ paddingVertical: 5 }}>
+                <View key={l.key} testID={`entry-${i}-set`} accessible accessibilityLabel={l.label} style={{ paddingVertical: SP.xs }}>
                   <Text style={T.body}>{l.side ? `${l.side}  ` : ""}{l.text}{l.warmup ? "  · warm-up" : ""}</Text>
                   {l.flag ? <Text style={T.small}>{l.flag}</Text> : null}
                   {l.subs.length ? <Text style={T.small}>({l.subs.join(", ")})</Text> : null}
@@ -93,7 +94,7 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
         <Card>
           <Label>records set that day</Label>
           {prRows.map((r, i) => (
-            <View key={i} testID={`record-${i}`} accessible accessibilityLabel={`${r.kind}, ${r.name}, ${r.weight} for ${r.reps}`} style={{ paddingVertical: 5 }}>
+            <View key={i} testID={`record-${i}`} accessible accessibilityLabel={`${r.kind}, ${r.name}, ${r.weight} for ${r.reps}`} style={{ paddingVertical: SP.xs }}>
               <Text style={[T.label, { color: C.warn }]}>{String(r.kind)}</Text>
               <Text style={T.body}>{r.name} · {r.weight} × {r.reps}</Text>
             </View>
@@ -106,7 +107,7 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
           <Label>the grade, part by part</Label>
           {q.total != null ? <Text testID="grade-total" style={T.small}>{q.total} of {q.max} points</Text> : null}
           {sections.map((x) => (
-            <View key={x.key} testID={`section-${x.key}`} accessible accessibilityLabel={`${x.label}: ${x.grade}, ${x.pts} of ${x.max}. ${(x.why || []).join(" ")}${x.tip ? ` ${x.tip}` : ""}`} style={{ paddingVertical: 8 }}>
+            <View key={x.key} testID={`section-${x.key}`} accessible accessibilityLabel={`${x.label}: ${x.grade}, ${x.pts} of ${x.max}. ${(x.why || []).join(" ")}${x.tip ? ` ${x.tip}` : ""}`} style={{ paddingVertical: SP.sm }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                 <Text style={T.body}>{x.label}</Text>
                 <Text style={[T.body, { color: C.dim }]}>{x.grade} · {Math.round(x.pts * 10) / 10}/{x.max}</Text>
@@ -121,8 +122,8 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
       {supersets.length || techs.size ? (
         <Card>
           <Label>how to read this</Label>
-          {supersets.length ? <Text style={[T.small, { marginBottom: 6 }]}>Superset {supersets.join(", ")}. The two movements sharing a letter were alternated: a set of one, straight into a set of the other, and only then a rest. They are listed separately so each keeps its own loads, but they were not done as separate blocks: read them a round at a time, set 1 against set 1.</Text> : null}
-          {[...techs].map((k) => <Text key={k} style={[T.small, { marginBottom: 6 }]}>{TECH[k].label}. {TECH[k].cue}{TECH[k].sub ? ` Each ${TECH[k].sub} is listed on its own line under the set it came from.` : " It changes how the set is taken rather than adding pieces to it."}</Text>)}
+          {supersets.length ? <Text style={[T.small, { marginBottom: SP.sm }]}>Superset {supersets.join(", ")}. The two movements sharing a letter were alternated: a set of one, straight into a set of the other, and only then a rest. They are listed separately so each keeps its own loads, but they were not done as separate blocks: read them a round at a time, set 1 against set 1.</Text> : null}
+          {[...techs].map((k) => <Text key={k} style={[T.small, { marginBottom: SP.sm }]}>{TECH[k].label}. {TECH[k].cue}{TECH[k].sub ? ` Each ${TECH[k].sub} is listed on its own line under the set it came from.` : " It changes how the set is taken rather than adding pieces to it."}</Text>)}
         </Card>
       ) : null}
     </ScrollView>

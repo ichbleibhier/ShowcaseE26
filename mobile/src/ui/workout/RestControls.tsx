@@ -9,11 +9,12 @@ import { C, T } from "../theme";
 import { announce } from "../a11y";
 import { cancelRestNotice, restTargetSec, restUpWords, scheduleRestNotice, type RestAlertMode } from "./restAlarm";
 
+import { R, SP } from "../tokens";
 export interface RestControlsProps {
   start: number; target?: number; lo: number | null; alerted?: boolean; name: string; mode: RestAlertMode;
   onStop: () => void; onAdjust: (delta: number, targetNow: number) => void; onAlerted: () => void;
 }
-const btn = { minHeight: 44, minWidth: 44, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: C.line,
+const btn = { minHeight: 44, minWidth: 44, paddingHorizontal: SP.lg, borderRadius: R.control, borderWidth: 1, borderColor: C.line,
   alignItems: "center", justifyContent: "center" } as const;
 
 export function RestControls({ start, target, lo, alerted, name, mode, onStop, onAdjust, onAlerted }: RestControlsProps) {
@@ -41,9 +42,9 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
     return () => { live = false; cancelRestNotice(id); };
   }, [mode, start, goal, name, alerted]);
   return (
-    <View testID="rest-controls" style={{ backgroundColor: C.card, paddingHorizontal: 20, paddingBottom: 12 }}>
-      {up && mode !== "off" ? <Text testID="rest-up" style={[T.body, { color: C.ok, marginBottom: 8 }]}>{restUpWords(name)}</Text> : null}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+    <View testID="rest-controls" style={{ backgroundColor: C.card, paddingHorizontal: SP.xl, paddingBottom: SP.md }}>
+      {up && mode !== "off" ? <Text testID="rest-up" style={[T.body, { color: C.ok, marginBottom: SP.sm }]}>{restUpWords(name)}</Text> : null}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm }}>
         <Pressable testID="rest-minus" accessibilityRole="button" accessibilityLabel="Thirty seconds less rest" onPress={() => onAdjust(-30, goal)} style={btn}>
           <Text style={T.body}>−30s</Text>
         </Pressable>
@@ -55,7 +56,7 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
           <Text style={[T.body, { color: C.bg, fontWeight: "700" }]}>{"I'm ready"}</Text>
         </Pressable>
       </View>
-      <Text style={[T.small, { marginTop: 6 }]}>Target {Math.floor(goal / 60)}:{String(goal % 60).padStart(2, "0")}</Text>
+      <Text style={[T.small, { marginTop: SP.sm }]}>Target {Math.floor(goal / 60)}:{String(goal % 60).padStart(2, "0")}</Text>
     </View>
   );
 }

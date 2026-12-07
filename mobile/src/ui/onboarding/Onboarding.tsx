@@ -29,6 +29,7 @@ import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import { Builder } from "./Builder";
 import { adoptOnto, setUnits, unitsOf, type Preview } from "./flow";
 
+import { DANGER_INK, R, SP } from "../tokens";
 /* index.html viewAccount "units" */
 const UNITS = [
   { v: "lb" as const, big: "lb", name: "Pounds", sub: "45 lb bar, 5 lb jumps" },
@@ -58,9 +59,9 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 40 }}>
       <Hero word={step === "units" ? "units." : "plan."} height={200} />
       {step === "units" ? <Card>
-        <Text ref={head} accessibilityRole="header" style={[T.h2, { marginBottom: 8 }]}>Pounds or kilos?</Text>
-        <Text style={[T.body, { color: C.dim, marginBottom: 14 }]}>Whatever your gym labels its plates in. This is what Element 26 will call every load it shows you, and it decides how big a sensible jump looks.</Text>
-        <View style={{ flexDirection: "row", gap: 10, marginBottom: 8 }}>
+        <Text ref={head} accessibilityRole="header" style={[T.h2, { marginBottom: SP.sm }]}>Pounds or kilos?</Text>
+        <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>Whatever your gym labels its plates in. This is what Element 26 will call every load it shows you, and it decides how big a sensible jump looks.</Text>
+        <View style={{ flexDirection: "row", gap: SP.md, marginBottom: SP.sm }}>
           {UNITS.map((u) => (
             <Pressable key={u.v} testID={`ob-units-${u.v}`} accessibilityRole="radio" accessibilityState={{ selected: units === u.v }}
               accessibilityLabel={joinLabel([u.name, u.sub])}
@@ -77,22 +78,22 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
           if (!((app.state as any).prefs && (app.state as any).prefs.units)) await app.replaceState((s) => setUnits(s, units));
           setStep("plan");
         }} />
-        <Text style={[T.small, { marginTop: 6 }]}>Change it any time in Settings.</Text>
+        <Text style={[T.small, { marginTop: SP.sm }]}>Change it any time in Settings.</Text>
       </Card> : <Card>
-        <Text ref={head} accessibilityRole="header" style={[T.h2, { marginBottom: 8 }]}>Bring in your plan</Text>
-        <Text style={[T.body, { color: C.dim, marginBottom: 14 }]}>{"Element 26 runs the plan you already have: a coach's PDF, a spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup. No plan yet? It can write you one."}</Text>
+        <Text ref={head} accessibilityRole="header" style={[T.h2, { marginBottom: SP.sm }]}>Bring in your plan</Text>
+        <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>{"Element 26 runs the plan you already have: a coach's PDF, a spreadsheet, or a photo of the sheet in your gym bag. Add it and we'll do the setup. No plan yet? It can write you one."}</Text>
         <Button title="Build me a plan" testID="ob-build" onPress={() => setStep("build")} />
-        <Text style={[T.small, { textAlign: "center", marginBottom: 12 }]}>Eight short questions. No document needed.</Text>
+        <Text style={[T.small, { textAlign: "center", marginBottom: SP.md }]}>Eight short questions. No document needed.</Text>
         <Text style={T.small}>{app.cred
           ? "Bringing in a plan from a file is in the web app for now. Add it there, signed in to this account, and it comes across."
           : "Bringing in a plan from a file is in the web app for now."}</Text>
-        {err ? <Text accessibilityRole="alert" style={[T.body, { color: C.bad, marginTop: 10 }]}>{err}</Text> : null}
+        {err ? <Text accessibilityRole="alert" style={[T.body, { color: DANGER_INK, marginTop: SP.md }]}>{err}</Text> : null}
       </Card>}
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  unit: { flex: 1, backgroundColor: C.card2, borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 14, minHeight: 110 },
+  unit: { flex: 1, backgroundColor: C.card2, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: SP.lg, minHeight: 110 },
   unitOn: { borderColor: C.text },
 });

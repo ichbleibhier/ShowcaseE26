@@ -9,6 +9,7 @@ import { Item, Seg, Tog } from "./controls";
 import { useEdit } from "./useEdit";
 import { anyUnilateralInPlan, askWhyOn, GOALS, goalOf, hasLoggedUnilateral, prefsOf, setAskWhy, setDayOrder, setGoal, setPref } from "./prefs";
 
+import { SP } from "../tokens";
 export function TrainingPrefs({ now = Date.now }: { now?: () => number }) {
   const app = useApp();
   const edit = useEdit();
@@ -26,14 +27,14 @@ export function TrainingPrefs({ now = Date.now }: { now?: () => number }) {
     <Card>
       <Label>What you are training for</Label>
       <Text style={T.body}>{GOALS.find((g) => g.id === goal)!.name}</Text>
-      <Text style={[T.small, { marginBottom: 6 }]}>This moves the volume targets the Body tab measures you against. It never rewrites your plan: the sets and reps stay whatever your programme says.</Text>
+      <Text style={[T.small, { marginBottom: SP.sm }]}>This moves the volume targets the Body tab measures you against. It never rewrites your plan: the sets and reps stay whatever your programme says.</Text>
       <Seg label="Goal" testID="goal" value={goal} opts={GOALS.map((g) => ({ v: g.id, t: g.name, d: g.sub }))}
         onPick={(v) => edit((s) => setGoal(s, v, now()), "Training for " + GOALS.find((g) => g.id === v)!.name.toLowerCase())} />
     </Card>
     <Card>
       <Label>When a weight is ready to go up</Label>
       <Text style={T.body}>{progWord}</Text>
-      <Text style={[T.small, { marginBottom: 6 }]}>{progSay}</Text>
+      <Text style={[T.small, { marginBottom: SP.sm }]}>{progSay}</Text>
       <Seg label="Progression" testID="prog" value={prog} onPick={(v) => pref("progression", v, v === "auto" ? "Weights go up on their own" : v === "ask" ? "Asks before adding weight" : "You manage the weights")}
         opts={[{ v: "auto", t: "Automatic", d: "Writes the increase into your plan the moment a session earns it." },
           { v: "ask", t: "Ask me", d: "Offers it on the grade card with a one-tap Apply." },

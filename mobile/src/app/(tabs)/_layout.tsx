@@ -2,6 +2,7 @@ import * as buzz from "../../lib/haptics";
 import { Tabs } from "expo-router/tabs";
 import { C, FONT } from "../../ui/theme";
 
+import { FS } from "../../ui/tokens";
 export default function TabsLayout() {
   return (
     <Tabs screenListeners={{ tabPress: () => buzz.select() }} screenOptions={{
@@ -9,7 +10,7 @@ export default function TabsLayout() {
       sceneStyle: { backgroundColor: C.bg },
       tabBarStyle: { backgroundColor: C.bg, borderTopColor: C.line },
       tabBarActiveTintColor: C.text, tabBarInactiveTintColor: C.faint,
-      tabBarLabelStyle: { fontFamily: FONT, fontSize: 12, fontWeight: "600" },
+      tabBarLabelStyle: { fontFamily: FONT, fontSize: FS.caption, fontWeight: "600" },
       /* labels follow Dynamic Type; the bar grows with them (no fixed height); each tab reads as
       "Today, tab, 1 of 5" from the navigator */
       tabBarAllowFontScaling: true,

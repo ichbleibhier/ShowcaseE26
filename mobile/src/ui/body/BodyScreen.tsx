@@ -21,6 +21,7 @@ import {
   type BodyView, type WeighInput,
 } from "./model";
 
+import { GUTTER, R, SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 function Spark({ points, color = C.dim }: { points: number[]; color?: string }) {
@@ -66,13 +67,13 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
 
   if (!view) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 40 }}>
-        <Text style={[T.hero, { margin: 20 }]} accessibilityRole="header">body.</Text>
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: SP.huge }}>
+        <Text style={[T.hero, { margin: GUTTER }]} accessibilityRole="header">body.</Text>
         <Card>
           <View testID="body-empty">
             <Text style={T.h2} accessibilityRole="header">Nothing to show yet</Text>
-            <Text style={[T.body, { marginTop: 8 }]}>Once you have logged a session or two, this tells you how recovered you are, how hard you have been training, and whether anything needs attention.</Text>
-            <Text style={[T.small, { marginTop: 8 }]}>It reads your logged sets. There is nothing extra to fill in.</Text>
+            <Text style={[T.body, { marginTop: SP.sm }]}>Once you have logged a session or two, this tells you how recovered you are, how hard you have been training, and whether anything needs attention.</Text>
+            <Text style={[T.small, { marginTop: SP.sm }]}>It reads your logged sets. There is nothing extra to fill in.</Text>
             <Button testID="body-start" title="Start your first workout" onPress={() => router.push("/")} />
           </View>
         </Card>
@@ -125,7 +126,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
     const body = (<>
       <Text style={[T.body, { fontWeight: "600", textTransform: "capitalize" }]}>{f.label}</Text>
       <Text style={[T.small, { flex: 1, textAlign: "right" }]}>{plain(f.value)}</Text>
-      {target ? <Text style={[T.body, { color: C.faint, marginLeft: 8 }]} accessibilityElementsHidden>›</Text> : null}
+      {target ? <Text style={[T.body, { color: C.faint, marginLeft: SP.sm }]} accessibilityElementsHidden>›</Text> : null}
     </>);
     return target
       ? <Pressable key={f.section} testID={`fact-${f.section}`} accessibilityRole="button" accessibilityLabel={joinLabel([f.label, plain(f.value)])} accessibilityHint="Scrolls to it" onPress={target} style={s.fact}>{body}</Pressable>
@@ -135,7 +136,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 48 }} testID="body-scroll">
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginHorizontal: 20, marginTop: 12 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginHorizontal: GUTTER, marginTop: SP.md }}>
           <Text style={[T.hero, { fontSize: 56 }]} accessibilityRole="header">body.</Text>
           {wk && wk.week ? <Text style={T.small}>{`week ${wk.week}${wk.of ? ` of ${wk.of}` : ""}`}</Text> : null}
         </View>
@@ -144,11 +145,11 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
         <Card>
           <View testID="body-verdict" accessible accessibilityLabel={joinLabel([`Your body: ${status.title}`, plain(status.line)], ". ")}>
             <Label header={false}>Your body</Label>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: SP.md }}>
               <View style={[s.dot, { backgroundColor: status.dot }]} />
               <Text style={[T.h2, { flexShrink: 1 }]}>{status.title}</Text>
             </View>
-            <Text style={[T.body, { marginTop: 6 }]}>{plain(status.line)}</Text>
+            <Text style={[T.body, { marginTop: SP.sm }]}>{plain(status.line)}</Text>
           </View>
         </Card>
 
@@ -176,11 +177,11 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
           <Card>
             <Label>What this means</Label>
             <Text style={T.body}>{plain(status.advice)}</Text>
-            <Text style={[T.small, { marginTop: 6 }]}>{cycLine}</Text>
+            <Text style={[T.small, { marginTop: SP.sm }]}>{cycLine}</Text>
             <Pressable testID="body-why" accessibilityRole="button" accessibilityState={{ expanded: why }} onPress={() => setWhy(!why)} style={s.link}>
               <Text style={T.body}>{why ? "Hide the detail" : "Why does it say that?"}</Text>
             </Pressable>
-            {why ? <View testID="body-why-text" style={{ gap: 6 }}>
+            {why ? <View testID="body-why-text" style={{ gap: SP.sm }}>
               <Text style={T.small}>{`Recovery ${t.rec}% is how far your muscles have got through the rest they need since you last worked them.`}</Text>
               <Text style={T.small}>{`Tiredness ${t.fat}% is how much fatigue is still sitting in them from recent sets.`}</Text>
               <Text style={T.small}>{`${t.setsWk} working sets ${win.short}${t.setsPrev > 0 ? `, ${t.setsWk >= t.setsPrev ? "up" : "down"} from ${t.setsPrev} over ${win.prevLabel}` : ""}.`}</Text>
@@ -213,7 +214,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
                 <Text style={T.body}>{gName(w.muscle)}</Text>
                 <Text style={T.body}>{plain(w.act)}</Text>
                 <Text style={[T.small, { color: w.sev >= 3 ? C.bad : w.sev === 2 ? C.warn : C.dim }]}>{w.sev >= 3 ? "worth doing soon" : w.sev === 2 ? "worth doing" : "minor"}</Text>
-                {openWeak === i ? <View><Text style={[T.small, { marginTop: 6 }]}>{plain(w.why)}</Text><Text style={[T.small, { marginTop: 6 }]}>{plain(w.detail)}</Text></View> : null}
+                {openWeak === i ? <View><Text style={[T.small, { marginTop: SP.sm }]}>{plain(w.why)}</Text><Text style={[T.small, { marginTop: SP.sm }]}>{plain(w.detail)}</Text></View> : null}
               </Pressable>))}
           {weak.length > 3 ? <Pressable testID="weak-more" accessibilityRole="button" onPress={() => setAllWeak(!allWeak)} style={s.link}>
             <Text style={T.body}>{allWeak ? "Show fewer" : `Show ${weak.length - 3} more`}</Text></Pressable> : null}
@@ -228,22 +229,22 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
                 <View style={{ flexDirection: "row", justifyContent: "space-between" }}><Text style={T.body}>{r.k}</Text><Text style={T.body}>{r.v}</Text></View>
                 <Text style={T.small}>{r.s}</Text>
               </View>))}
-            <Text style={[T.small, { marginTop: 8 }]}>{`Counted over ${plain(win.label)}. Change that in Settings.`}</Text>
+            <Text style={[T.small, { marginTop: SP.sm }]}>{`Counted over ${plain(win.label)}. Change that in Settings.`}</Text>
           </Card>
         </View>
 
         {/* 5. THE MUSCLES, against your own landmarks */}
         <Card>
           <Label>Your muscles</Label>
-          <Text style={[T.small, { marginBottom: 6 }]}>Weekly sets against your own range. Grey is below MEV, green up to MAV, gold up to MRV, red past it.</Text>
-          {A.midCycle ? <Text style={[T.small, { marginBottom: 6 }]}>Part-way through the cycle, so these are where each muscle is heading if the days still to come are done as written.</Text> : null}
+          <Text style={[T.small, { marginBottom: SP.sm }]}>Weekly sets against your own range. Grey is below MEV, green up to MAV, gold up to MRV, red past it.</Text>
+          {A.midCycle ? <Text style={[T.small, { marginBottom: SP.sm }]}>Part-way through the cycle, so these are where each muscle is heading if the days still to come are done as written.</Text> : null}
           {shownMuscles.map((g) => {
             const b = bandFor(A, g);
             return (
               <Pressable key={g} testID={`muscle-${g}`} accessibilityRole="button" accessibilityHint="Opens the muscle detail"
                 accessibilityLabel={joinLabel([gName(g), `${r1(A.vol[g] || 0)} sets, range ${b.mev} to ${b.mrv}`, stateText(A, g)], ". ")}
                 onPress={() => setMuscle(g)} style={s.muscle}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: SP.sm }}>
                   <Text style={T.body}>{gName(g)}</Text>
                   <Text style={[T.small, { color: BAND_COLOR[bandKey(A, g)] }]}>{`${r1(A.vol[g] || 0)} sets`}</Text>
                 </View>
@@ -269,7 +270,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
                   <Text style={T.small}>{`${h.ex}, ${hurtDays(h, now)}${h.times > 1 ? `, said ${h.times} times` : ""}`}</Text>
                   {h.note ? <Text style={T.small}>{`“${h.note}”`}</Text> : null}
                 </View>))}
-            {view.hurts.length ? <Text style={[T.small, { marginTop: 8 }]}>While a niggle is open the app will not add weight to that movement, and it stops counting after four weeks with nothing said about it. Pain that is not settling is worth showing somebody. This app cannot see your joints.</Text> : null}
+            {view.hurts.length ? <Text style={[T.small, { marginTop: SP.sm }]}>While a niggle is open the app will not add weight to that movement, and it stops counting after four weeks with nothing said about it. Pain that is not settling is worth showing somebody. This app cannot see your joints.</Text> : null}
           </Card> : null}
         </View>
 
@@ -309,7 +310,7 @@ function WeighBlock({ state, view, onAdd, onOpen }: { state: Any; view: BodyView
             <View style={{ flex: 1 }}><Text style={T.h2}>{fmtW(w.w, unit)}</Text><Text style={T.small}>{w.d}</Text></View>
             {tr && tr.delta ? <View style={{ alignItems: "flex-end" }}><Spark points={tr.points} /><Text style={T.small}>{deltaText(tr, (n) => fmtW(n, unit))}</Text></View> : null}
           </Pressable> : null}
-          {view && view.e.weightTrend() ? <Text testID="weigh-trend" style={[T.small, { marginBottom: 6 }]}>{(() => { const x = view.e.weightTrend() as Any; return `${x.delta > 0 ? "+" : ""}${r1(x.delta)} ${unit} across weekly readings`; })()}</Text> : null}
+          {view && view.e.weightTrend() ? <Text testID="weigh-trend" style={[T.small, { marginBottom: SP.sm }]}>{(() => { const x = view.e.weightTrend() as Any; return `${x.delta > 0 ? "+" : ""}${r1(x.delta)} ${unit} across weekly readings`; })()}</Text> : null}
           <Button testID="weigh-add" kind="quiet" title="Log a weigh-in or tape" onPress={onAdd} />
           {taped.length ? <View testID="tape-list">{taped.map((f) => {
             const cur = list.filter((x) => x[f.k] > 0)[0];
@@ -323,11 +324,11 @@ function WeighBlock({ state, view, onAdd, onOpen }: { state: Any; view: BodyView
               </View>);
           })}</View> : null}
           {gaps.map((o) => (
-            <Text key={o.p} testID={`gap-${o.p}`} style={[T.small, { marginTop: 8 }]}>
+            <Text key={o.p} testID={`gap-${o.p}`} style={[T.small, { marginTop: SP.sm }]}>
               {`Your ${o.p === "arm" ? "upper arms" : o.p + "s"} are ${fmtLen(o.x!.diff, state)} apart: ${fmtLen(o.x!.l, state)} left, ${fmtLen(o.x!.r, state)} right. Worth knowing rather than worth worrying about. Almost everybody is uneven, and what closes it is unilateral work on the smaller side, not more work overall.`}
             </Text>))}
-          <Text style={[T.small, { marginTop: 8 }]}>{`${list.length} ${list.length === 1 ? "entry" : "entries"}${list.length > 1 ? `, since ${list[list.length - 1].d}` : ""}${taped.length ? "" : ". Tape measurements are optional, inside the weigh-in"}`}</Text>
-          {list.length > 1 && onOpen ? <View style={{ marginTop: 6 }}>{list.slice(0, 8).map((x) => (
+          <Text style={[T.small, { marginTop: SP.sm }]}>{`${list.length} ${list.length === 1 ? "entry" : "entries"}${list.length > 1 ? `, since ${list[list.length - 1].d}` : ""}${taped.length ? "" : ". Tape measurements are optional, inside the weigh-in"}`}</Text>
+          {list.length > 1 && onOpen ? <View style={{ marginTop: SP.sm }}>{list.slice(0, 8).map((x) => (
             <Pressable key={x.d} testID={`entry-${x.d}`} accessibilityRole="button" accessibilityHint="Opens this entry"
               accessibilityLabel={joinLabel([x.d, x.w > 0 && fmtW(x.w, unit)])} onPress={() => onOpen(x.d)} style={[s.line, { minHeight: 44 }]}>
               <Text style={[T.body, { flex: 1 }]}>{x.d}</Text><Text style={T.small}>{x.w > 0 ? fmtW(x.w, unit) : "tape only"}</Text>
@@ -340,17 +341,17 @@ function WeighBlock({ state, view, onAdd, onOpen }: { state: Any; view: BodyView
 
 const s = StyleSheet.create({
   dot: { width: 12, height: 12, borderRadius: 6 },
-  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginHorizontal: 16, marginBottom: 12 },
-  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: C.card, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: 14 },
-  meter: { height: 4, borderRadius: 2, backgroundColor: C.card2, marginVertical: 8 },
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginHorizontal: SP.lg, marginBottom: SP.md },
+  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: C.card, borderRadius: R.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: SP.lg },
+  meter: { height: 4, borderRadius: 2, backgroundColor: C.card2, marginVertical: SP.sm },
   link: { minHeight: 44, justifyContent: "center" },
-  fact: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
-  weak: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule, minHeight: 44 },
-  loadRow: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
-  muscle: { paddingVertical: 10, minHeight: 44, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
-  bar: { height: 8, borderRadius: 4, marginVertical: 6, backgroundColor: C.card2, overflow: "hidden" },
+  fact: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: SP.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
+  weak: { paddingVertical: SP.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule, minHeight: 44 },
+  loadRow: { paddingVertical: SP.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
+  muscle: { paddingVertical: SP.md, minHeight: 44, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
+  bar: { height: 8, borderRadius: 4, marginVertical: SP.sm, backgroundColor: C.card2, overflow: "hidden" },
   zone: { position: "absolute", top: 0, bottom: 0 },
   mark: { position: "absolute", top: -2, bottom: -2, width: 4, borderRadius: 2 },
-  hero: { flexDirection: "row", alignItems: "center", minHeight: 56, paddingVertical: 6 },
-  line: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
+  hero: { flexDirection: "row", alignItems: "center", minHeight: 56, paddingVertical: SP.sm },
+  line: { flexDirection: "row", alignItems: "center", gap: SP.sm, paddingVertical: SP.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
 });

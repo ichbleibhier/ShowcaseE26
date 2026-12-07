@@ -13,6 +13,7 @@ import { announce } from "../a11y";
 import { BackBar, Field, Mini, Note } from "./parts";
 import { currentSplitOf, customSplitFrom, layoutEdited, layoutNow, resetLayout, setLayout, switchSplitTo } from "./planops";
 
+import { SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export const SPLIT_ORDER = ["full2", "full3", "ul4", "ulppl5", "ppl3", "ppl6", "bro5"];
 const ask = (title: string, body: string, yes: string, no: string) =>
@@ -36,7 +37,7 @@ export function SplitEditor({ onBack }: { onBack: () => void }) {
     say("Schedule changed to " + s.name + ".");
   };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
       <BackBar title="Your training schedule" onBack={onBack} />
       <Card>
         <Text style={T.body}>Currently {sp.name || "Custom"}. Changing this rebuilds which days are in your rotation. Your logged history is kept exactly as it is.</Text>
@@ -46,7 +47,7 @@ export function SplitEditor({ onBack }: { onBack: () => void }) {
           return (
             <Pressable key={id} testID={`split-${id}`} accessibilityRole="button" accessibilityState={{ selected: on }}
               accessibilityLabel={`${s.name}, ${s.tag}${on ? ", selected" : ""}`} onPress={buzz.withSelect(() => choose(id))}
-              style={{ minHeight: 56, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.rule }}>
+              style={{ minHeight: 56, paddingVertical: SP.md, borderBottomWidth: 1, borderBottomColor: C.rule }}>
               <Text style={T.body}>{s.name}{on ? "  ✓" : ""}</Text>
               <Text style={T.small}>{s.tag}</Text>
             </Pressable>
@@ -55,7 +56,7 @@ export function SplitEditor({ onBack }: { onBack: () => void }) {
         <Note>Switching keeps every exercise you have already set up on any day the two schedules share. Days that only exist in the new schedule start empty for you to fill in.</Note>
         <Button title={cur === "custom" ? "Build a different split" : "Build your own split"} kind="quiet" testID="split-custom" onPress={() => setMode("custom")} />
         <Button title="Arrange the rest days" kind="quiet" testID="split-layout" onPress={() => setMode("layout")} />
-        {msg ? <Text style={[T.small, { marginTop: 6 }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
+        {msg ? <Text style={[T.small, { marginTop: SP.sm }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
       </Card>
     </ScrollView>
   );
@@ -74,8 +75,8 @@ function CustomSplit({ onBack, onDone }: { onBack: () => void; onDone: (m: strin
     onDone("Schedule changed to My split.");
   };
   const step = (label: string, v: number, lo: number, hi: number, set: (n: number) => void, id: string) => (
-    <View style={{ marginBottom: 12 }}>
-      <Text style={[T.label, { marginBottom: 6 }]}>{label}</Text>
+    <View style={{ marginBottom: SP.md }}>
+      <Text style={[T.label, { marginBottom: SP.sm }]}>{label}</Text>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <Mini title={"−"} label={`Fewer ${label.toLowerCase()}`} disabled={v <= lo} onPress={() => set(v - 1)} testID={`${id}-less`} />
         <Text style={[T.h2, { minWidth: 40, textAlign: "center" }]} testID={`${id}-n`} accessibilityLabel={`${v} ${label.toLowerCase()}`}>{v}</Text>
@@ -84,7 +85,7 @@ function CustomSplit({ onBack, onDone }: { onBack: () => void; onDone: (m: strin
     </View>
   );
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }} keyboardShouldPersistTaps="handled">
       <BackBar title="Build your own split" onBack={onBack} />
       <Card>
         {step("Training days", days, 2, 6, (n) => setDays(n), "cs-days")}
@@ -122,14 +123,14 @@ function LayoutEditor({ onBack }: { onBack: () => void }) {
   };
   const reset = async () => { await app.replaceState((s) => resetLayout(s, Date.now())); say("Original schedule restored."); };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
       <BackBar title="Rest days" onBack={onBack} />
       <Card>
         <Note>Your cycle runs top to bottom. Add a rest after any day, or move a rest earlier or later. Every training day stays in the cycle.</Note>
         {layout.map((k, i) => (
-          <View key={i} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.rule }}>
+          <View key={i} style={{ paddingVertical: SP.sm, borderBottomWidth: 1, borderBottomColor: C.rule }}>
             <Text style={[T.body, k === "rest" && { color: C.dim }]} accessibilityLabel={`Place ${i + 1}, ${nameOf(k)}`}>{i + 1}. {nameOf(k)}</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 6 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: SP.sm }}>
               {k === "rest" ? (<>
                 <Mini title={"↑"} label={`Move rest ${i + 1} earlier`} disabled={i === 0} onPress={() => move(i, -1)} testID={`rl-up-${i}`} />
                 <Mini title={"↓"} label={`Move rest ${i + 1} later`} disabled={i === layout.length - 1} onPress={() => move(i, 1)} testID={`rl-down-${i}`} />
@@ -139,7 +140,7 @@ function LayoutEditor({ onBack }: { onBack: () => void }) {
           </View>
         ))}
         {layoutEdited(app.state) ? <Button title="Restore the original schedule" kind="quiet" testID="rl-reset" onPress={reset} /> : null}
-        {msg ? <Text style={[T.small, { marginTop: 6 }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
+        {msg ? <Text style={[T.small, { marginTop: SP.sm }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
       </Card>
     </ScrollView>
   );

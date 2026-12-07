@@ -11,6 +11,7 @@ import { C, FONT, T } from "../theme";
 import { SWAP_REASONS } from "../../lib/workout";
 import { Choice, Sheet } from "./Sheet";
 
+import { FS, R, SP } from "../tokens";
 /* index.html SWAP_GEAR_WORD, the web's words for a movement's gear (a table, not a rule) */
 const GEAR_WORD: Record<string, string> = { dumbbell: "dumbbells", barbell: "barbell", bodyweight: "no equipment",
   plate: "a plate", band: "a band", other: "a strap or handle" };
@@ -31,7 +32,7 @@ export function SwapSheet({ name, planName, filled, back, mine, library = [], on
     const starts = mine.filter((n) => canon(n).startsWith(c)), has = mine.filter((n) => !canon(n).startsWith(c) && canon(n).includes(c));
     return starts.concat(has).slice(0, 14);
   }, [q, mine]);
-  const field = { fontFamily: FONT, fontSize: 17, color: C.text, backgroundColor: C.card2, borderRadius: 10, padding: 12, minHeight: 44, marginBottom: 10 } as const;
+  const field = { fontFamily: FONT, fontSize: FS.strong, color: C.text, backgroundColor: C.card2, borderRadius: R.sm, padding: SP.md, minHeight: 44, marginBottom: SP.md } as const;
   if (to) {
     const noteOf = () => (note.trim() ? note.trim().slice(0, 120) : null);
     return (
@@ -51,10 +52,10 @@ export function SwapSheet({ name, planName, filled, back, mine, library = [], on
       {back ? <Choice testID="swap-back" title={`↩ ${back}`} sub="what your plan asked for" onPress={() => onPick(back, null, true)} /> : null}
       {library.map((o) => <Choice key={o.name} testID={`swap-lib-${o.name}`} title={o.name}
         sub={[o.gear ? GEAR_WORD[o.gear] || o.gear : "", o.cue || ""].filter(Boolean).join(" · ") || undefined} onPress={() => setTo(o.name)} />)}
-      {back || library.length ? <Text style={[T.small, { marginVertical: 6 }]}>or pick anything else</Text> : null}
+      {back || library.length ? <Text style={[T.small, { marginVertical: SP.sm }]}>or pick anything else</Text> : null}
       <TextInput testID="swap-search" value={q} onChangeText={setQ} placeholder="Search your exercises" placeholderTextColor={C.faint}
         accessibilityLabel="Search your exercises, or type a name of your own" autoCorrect={false} style={field} />
-      {canon(q).length < 2 ? <Text style={[T.small, { marginBottom: 10 }]}>Type two letters to search, or use a name of your own.</Text> : null}
+      {canon(q).length < 2 ? <Text style={[T.small, { marginBottom: SP.md }]}>Type two letters to search, or use a name of your own.</Text> : null}
       {hits.map((n) => <Choice key={n} testID={`swap-hit-${n}`} title={n} onPress={() => setTo(n)} />)}
       {canon(q).length >= 2 && !hits.some((n) => canon(n) === canon(q))
         ? <Choice testID="swap-raw" title={`Use “${q.trim().slice(0, 60)}” as typed`} onPress={() => setTo(q.trim().slice(0, 60))} /> : null}

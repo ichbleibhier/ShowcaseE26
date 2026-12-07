@@ -9,6 +9,7 @@ import { planFor } from "../../lib/workout";
 import type { Commit } from "./CheckIns";
 import { missedTitle, REST_CANCEL, REST_TAKE, releaseRest, releaseSkip, restBody, restSay, takeRest, trainInstead, type TodayRest } from "./rest";
 
+import { GUTTER, SP } from "../tokens";
 const fmtDate = (d: string) => {
   const [y, m, dd] = d.split("-").map(Number);
   return new Date(y, m - 1, dd).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
@@ -24,17 +25,17 @@ export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep }
   const sets = rows.reduce((n, e) => n + (Number(e.sets) || 0), 0);
   return (
     <View>
-      <Text style={[T.body, { marginHorizontal: 20, marginBottom: 12 }]} testID="rest-say">{restSay(view.doneDays, view.scheduled)}</Text>
+      <Text style={[T.body, { marginHorizontal: GUTTER, marginBottom: SP.md }]} testID="rest-say">{restSay(view.doneDays, view.scheduled)}</Text>
       <Card style={{ alignItems: "center", paddingVertical: 28 }}>
         <Text accessibilityRole="header" style={T.h2} testID="rest-title">Rest day</Text>
-        <Text style={[T.small, { marginTop: 8, textAlign: "center" }]} testID="rest-body">{restBody(view.scheduled, view.doneDays, tom ? tom.name : "")}</Text>
+        <Text style={[T.small, { marginTop: SP.sm, textAlign: "center" }]} testID="rest-body">{restBody(view.scheduled, view.doneDays, tom ? tom.name : "")}</Text>
         {view.scheduled && !view.offerTrain ? (
-          <View style={{ marginTop: 14, alignSelf: "stretch" }}>
+          <View style={{ marginTop: SP.lg, alignSelf: "stretch" }}>
             <Button testID="start" kind="quiet" title="Train today instead" onPress={() => { commit((st) => trainInstead(st, now), "Rest skipped, training today"); onTrain(); }} />
           </View>
         ) : null}
         {view.takenToday ? (
-          <View style={{ marginTop: 14, alignSelf: "stretch" }}>
+          <View style={{ marginTop: SP.lg, alignSelf: "stretch" }}>
             <Button testID="rest-cancel" kind="quiet" title="Cancel rest day" onPress={() =>
               ask(REST_CANCEL, () => commit((s) => releaseRest(s, now, true), "Rest day cancelled"))} />
           </View>
@@ -44,7 +45,7 @@ export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep }
         <Card>
           <Label>{missedTitle(view.missed.length)}</Label>
           <Text style={T.small}>{view.missed.map(fmtDate).join(", ")} came and went without a session, so you have already had the day off this rest was meant to give you.</Text>
-          <View style={{ marginTop: 12 }}>
+          <View style={{ marginTop: SP.md }}>
             <Button testID="rest-train" title={"Train " + (tom ? tom.name : "today") + " instead"} onPress={() => {
               commit((s) => trainInstead(s, now), "Rest skipped, training today"); onTrain();
             }} />
@@ -56,7 +57,7 @@ export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep }
         <Card>
           <Label header={false}>Skipped this cycle</Label>
           {view.missed.map((d) => (
-            <View key={d} style={{ marginBottom: 4 }}>
+            <View key={d} style={{ marginBottom: SP.xs }}>
               <Text style={T.small}>{fmtDate(d)}</Text>
               <Button testID={"unskip-" + d} kind="quiet" title={"I trained on " + fmtDate(d)} onPress={() => commit((s) => releaseSkip(s, now, d), "Skip removed")} />
             </View>
@@ -67,11 +68,11 @@ export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep }
         <Card>
           <Label>Tomorrow</Label>
           <Text style={[T.body, { fontWeight: "700" }]} testID="rest-tomorrow">{tom.name}</Text>
-          <Text style={[T.small, { marginBottom: 8 }]}>{rows.length} exercises · {sets} sets</Text>
+          <Text style={[T.small, { marginBottom: SP.sm }]}>{rows.length} exercises · {sets} sets</Text>
           {rows.slice(0, 6).map((e, i) => (
             <Row key={i} left={e.name} right={[e.sets, e.reps].filter(Boolean).join("×")} label={e.name + ", " + e.sets + " sets of " + e.reps} />
           ))}
-          {rows.length > 6 ? <Text style={[T.small, { color: C.dim, marginTop: 6 }]}>and {rows.length - 6} more</Text> : null}
+          {rows.length > 6 ? <Text style={[T.small, { color: C.dim, marginTop: SP.sm }]}>and {rows.length - 6} more</Text> : null}
         </Card>
       ) : null}
     </View>

@@ -9,6 +9,7 @@ import type { Session, State } from "@element26/core";
 import { C, FONT, T } from "../theme";
 import { filterSessions, workoutsLogged } from "./model";
 
+import { FS, R, SP } from "../tokens";
 export const SEARCH_MIN_SESSIONS = 10;
 
 export function useHistoryFilter(state: State) {
@@ -30,22 +31,22 @@ export function HistoryFilter({ query, workout, onQuery, onWorkout, total, shown
   if (!total) return null;
   const filtering = !!(query.trim() || workout);
   return (
-    <View testID="history-filter" style={{ paddingHorizontal: 16, marginBottom: 8 }}>
+    <View testID="history-filter" style={{ paddingHorizontal: SP.lg, marginBottom: SP.sm }}>
       {total >= SEARCH_MIN_SESSIONS ? (
         <TextInput testID="history-search" value={query} onChangeText={onQuery} accessibilityLabel="Find a session"
           placeholder="Find a session by day, date or exercise" placeholderTextColor={C.faint}
           autoCorrect={false} autoCapitalize="none" returnKeyType="search" clearButtonMode="while-editing"
-          style={{ fontFamily: FONT, fontSize: 16, color: C.text, backgroundColor: C.card2, borderRadius: 12, paddingHorizontal: 14, minHeight: 44, marginBottom: 8 }} />
+          style={{ fontFamily: FONT, fontSize: FS.body, color: C.text, backgroundColor: C.card2, borderRadius: R.control, paddingHorizontal: SP.lg, minHeight: 44, marginBottom: SP.sm }} />
       ) : null}
       {workouts.length > 1 ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginBottom: SP.sm }}>
           {[{ id: "", name: "All" }, ...workouts].map((w) => {
             const on = workout === w.id;
             return (
               <Pressable key={w.id || "all"} testID={`history-chip-${w.id || "all"}`} onPress={buzz.withSelect(() => onWorkout(w.id))}
                 accessibilityRole="button" accessibilityState={{ selected: on }}
                 accessibilityLabel={w.id ? `Show only ${w.name}` : "Show every workout"}
-                style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: "center",
+                style={{ minHeight: 44, paddingHorizontal: SP.lg, borderRadius: R.pill, justifyContent: "center",
                   backgroundColor: on ? C.text : C.card2, borderWidth: 1, borderColor: on ? C.text : C.line }}>
                 <Text style={[T.small, { color: on ? C.bg : C.text }]}>{w.name}</Text>
               </Pressable>

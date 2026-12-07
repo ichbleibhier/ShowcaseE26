@@ -2,6 +2,7 @@ import * as buzz from "../lib/haptics";
 import type { ReactNode, Ref } from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { C, FONT, T } from "./theme";
+import { BTN_HEIGHT, DANGER_INK, FS, GUTTER, NUM, R, SP } from "./tokens";
 import { joinLabel, useLargeText } from "./a11y";
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
@@ -17,7 +18,7 @@ export function Button({ title, onPress, kind = "primary", disabled, testID, hap
       onPress={() => { if (feel === "tap") buzz.tap(); else if (feel === "press") buzz.press(); else if (feel === "warn") buzz.warn(); onPress(); }}
       style={({ pressed }) => [s.btn, kind === "primary" ? s.primary : kind === "danger" ? s.danger : s.quiet,
         (pressed || disabled) && { opacity: 0.6 }]}>
-      <Text style={[s.btnText, kind === "primary" && { color: C.bg }]}>{title}</Text>
+      <Text style={[s.btnText, kind === "primary" && { color: C.bg }, kind === "danger" && { color: DANGER_INK }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -33,20 +34,20 @@ export function Row({ left, right, sub, label }: { left: string; right?: string;
         <Text style={T.body}>{left}</Text>
         {sub ? <Text style={T.small}>{sub}</Text> : null}
       </View>
-      {right ? <Text style={[T.body, { color: C.dim }, large && { marginTop: 2 }]}>{right}</Text> : null}
+      {right ? <Text style={[T.body, NUM, { color: C.dim }, large && { marginTop: 2 }]}>{right}</Text> : null}
     </View>
   );
 }
 /* A section title: a heading for VoiceOver's heading rotor. `header={false}` for the few labels
    that are a caption on a value rather than a title. */
 export const Label = ({ children, header = true, focusRef }: { children: ReactNode; header?: boolean; focusRef?: Ref<any> }) =>
-  <Text ref={focusRef} accessibilityRole={header ? "header" : undefined} style={[T.label, { marginBottom: 8 }]}>{children}</Text>;
+  <Text ref={focusRef} accessibilityRole={header ? "header" : undefined} style={[T.label, { marginBottom: SP.sm }]}>{children}</Text>;
 const s = StyleSheet.create({
-  card: { backgroundColor: C.card, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: 16, marginHorizontal: 16, marginBottom: 12 },
-  btn: { minHeight: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", paddingHorizontal: 22, marginVertical: 6 },
+  card: { backgroundColor: C.card, borderRadius: R.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: SP.lg, marginHorizontal: GUTTER, marginBottom: SP.md },
+  btn: { minHeight: BTN_HEIGHT, borderRadius: R.control, alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, marginVertical: SP.sm },
   primary: { backgroundColor: C.text },
   quiet: { backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
-  danger: { backgroundColor: "transparent", borderWidth: 1, borderColor: C.bad },
-  btnText: { fontFamily: FONT, fontSize: 17, fontWeight: "700", color: C.text },
-  row: { flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
+  danger: { backgroundColor: "transparent", borderWidth: 1, borderColor: "rgba(219,98,89,.5)" },
+  btnText: { fontFamily: FONT, fontSize: FS.body, fontWeight: "600", color: C.text },
+  row: { flexDirection: "row", alignItems: "center", paddingVertical: SP.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
 });

@@ -7,6 +7,7 @@ import { cycleOf, plateLabel } from "./cycle";
 import { Card, Label } from "../kit";
 import { C, FONT, T } from "../theme";
 
+import { FS, R, SP } from "../tokens";
 export function CycleStrip({ state, now }: { state: State; now?: Date }) {
   const c = cycleOf(state, now);
   if (!c) return null;
@@ -14,7 +15,7 @@ export function CycleStrip({ state, now }: { state: State; now?: Date }) {
     <Card>
       <Label>Your cycle</Label>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="cycle-strip" accessibilityLabel="The training cycle">
-        <View style={{ flexDirection: "row", gap: 8 }}>
+        <View style={{ flexDirection: "row", gap: SP.sm }}>
           {c.plates.map((p) => (
             <View key={p.slot} testID={"plate-" + p.slot} accessible accessibilityLabel={plateLabel(p)}
               style={[s.plate, p.kind === "rest" && s.rest, p.current && s.cur, p.past && s.past]}>
@@ -24,12 +25,12 @@ export function CycleStrip({ state, now }: { state: State; now?: Date }) {
           ))}
         </View>
       </ScrollView>
-      <Text style={[T.small, { marginTop: 10 }]} testID="cycle-line">{c.line}</Text>
+      <Text style={[T.small, { marginTop: SP.md }]} testID="cycle-line">{c.line}</Text>
     </Card>
   );
 }
 const s = StyleSheet.create({
-  plate: { minWidth: 56, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 14, alignItems: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  plate: { minWidth: 56, paddingVertical: SP.md, paddingHorizontal: SP.md, borderRadius: R.control, alignItems: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   rest: { backgroundColor: "transparent", borderStyle: "dashed" },
   /* "already passed" without whole-plate opacity (it dropped the weekday to 2.24:1): the plate is
      flatter (no card2 fill) and its text keeps a solid colour that clears 4.5:1; the tick and the
@@ -38,6 +39,6 @@ const s = StyleSheet.create({
   pastName: { color: C.dim },
   pastWd: { color: C.dim },
   cur: { borderWidth: 2, borderColor: C.text },
-  name: { fontFamily: FONT, fontSize: 16, fontWeight: "700", color: C.text },
+  name: { fontFamily: FONT, fontSize: FS.body, fontWeight: "700", color: C.text },
   wd: { fontFamily: FONT, fontSize: 11, color: C.faint, marginTop: 2 },
 });

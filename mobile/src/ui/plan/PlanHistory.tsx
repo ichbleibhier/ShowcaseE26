@@ -11,6 +11,7 @@ import { announce, joinLabel } from "../a11y";
 import { BackBar, Mini, Note } from "./parts";
 import { changeLines, historyRows, planRevertable, revertChange } from "./planops";
 
+import { SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const dateWord = (d: string) => { const t = new Date(d + "T12:00:00"); return isNaN(t.getTime()) ? d : t.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }); };
 const MAX = 60;
@@ -30,11 +31,11 @@ export function PlanHistory({ onBack }: { onBack: () => void }) {
   };
   let day = "";
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
       <BackBar title="What changed your plan" onBack={onBack} />
       <Card>
         <Note>{"Newest first. Anything Element 26 wrote from a finding can be put back exactly as it was. " + (all ? "Everything is here, loads included." : "Ordinary load changes are left out. This is the structural stuff.")}</Note>
-        <View style={{ flexDirection: "row", marginBottom: 8 }}>
+        <View style={{ flexDirection: "row", marginBottom: SP.sm }}>
           <Mini title="Everything" selected={all} onPress={() => setAll(true)} testID="ph-all" />
           <Mini title="Structural only" selected={!all} onPress={() => setAll(false)} testID="ph-struct" />
         </View>
@@ -43,24 +44,24 @@ export function PlanHistory({ onBack }: { onBack: () => void }) {
             ? "Nothing has changed your plan yet. Everything Element 26 writes into your plan lands here, and so does every edit you make yourself."
             : "Nothing has restructured your plan yet. Exercises added, swapped or removed, and rep ranges changed, land here with a way back."}</Text>) : null}
         {shown.map((c) => {
-          const head = c.date !== day ? (day = c.date, <Text key={"d" + c.at} accessibilityRole="header" style={[T.label, { marginTop: 10, marginBottom: 4 }]}>{dateWord(c.date)}</Text>) : null;
+          const head = c.date !== day ? (day = c.date, <Text key={"d" + c.at} accessibilityRole="header" style={[T.label, { marginTop: SP.md, marginBottom: SP.xs }]}>{dateWord(c.date)}</Text>) : null;
           const lines = changeLines(c).slice(0, 4);
           const title = c.kind === "revert" ? "Put back" : c.name || "Plan";
           return (
             <View key={c.at + ":" + title}>
               {head}
-              <View style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.rule, opacity: c.reverted ? 0.6 : 1 }} testID={`ph-row-${c.at}`}>
+              <View style={{ paddingVertical: SP.sm, borderBottomWidth: 1, borderBottomColor: C.rule, opacity: c.reverted ? 0.6 : 1 }} testID={`ph-row-${c.at}`}>
                 <Text style={T.body} accessibilityLabel={joinLabel([title, ...lines, c.reverted ? "put back" : ""], ". ")}>{title}</Text>
                 {lines.map((l, i) => <Text key={i} style={T.small}>{l}</Text>)}
                 {c.note && c.kind !== "weight" ? <Text style={[T.small, { color: C.faint }]}>{String(c.note)}</Text> : null}
                 {c.reverted ? <Text style={[T.small, { color: C.ok }]}>Put back</Text>
-                  : planRevertable(c) ? <View style={{ flexDirection: "row", marginTop: 6 }}><Mini title="Put back" label={`Put back the change to ${title}`} testID={`ph-undo-${c.at}`} onPress={() => back(c.at)} /></View> : null}
+                  : planRevertable(c) ? <View style={{ flexDirection: "row", marginTop: SP.sm }}><Mini title="Put back" label={`Put back the change to ${title}`} testID={`ph-undo-${c.at}`} onPress={() => back(c.at)} /></View> : null}
               </View>
             </View>
           );
         })}
         {rows.length > MAX ? <Note>{`Showing the newest ${MAX} of ${rows.length}.`}</Note> : null}
-        {msg ? <Text style={[T.small, { marginTop: 6 }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
+        {msg ? <Text style={[T.small, { marginTop: SP.sm }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
       </Card>
     </ScrollView>
   );
