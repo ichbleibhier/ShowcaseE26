@@ -81,7 +81,8 @@ const toastBorder = await p.evaluate(async()=>{
   const el = document.querySelector('#toasts .tst');
   return el ? getComputedStyle(el).borderLeftColor : null;
 });
-ck("an ordinary toast's rail is the cream accent", toastBorder === "rgb(233, 230, 225)", toastBorder);
+/* PHASE W3: toasts carry the editorial layer; its cream is #ebe6dc. Was rgb(233, 230, 225). */
+ck("an ordinary toast's rail is the cream accent", toastBorder === "rgb(235, 230, 220)", toastBorder);
 
 ck("no page errors", errs.length === 0, errs.join(" | ") || "none");
 await b.close();

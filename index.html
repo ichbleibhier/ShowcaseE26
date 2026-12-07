@@ -8993,8 +8993,8 @@ html:has(#app .ed3), body:has(#app .ed3){background:#0a0a0a}
   padding:16px 20px;transition:transform .42s var(--ed-spring), background .2s, border-color .2s}
 #app .ed3 .btn.ghost{background:transparent;color:var(--ed-ink);border-color:var(--ed-line2)}
 #app .ed3 .btn.small{padding:11px 16px;font-size:14px;min-height:44px}
-#app .ed3 .btn.danger{color:#e8a59c}
-#app .ed3 .btn.ghost.danger{border-color:#4a302c}
+#app .ed3 .btn.danger{color:var(--bad)}
+#app .ed3 .btn.ghost.danger{border-color:rgba(var(--bad-rgb),.34)}
 #app .ed3 :is(.btn,button,[role=button]):active{transform:scale(.97);transition-duration:.08s}
 
 /* ---- W3: fields. A line to write on, not a box. ---- */
@@ -9499,6 +9499,30 @@ body:has(#app .ed3) .nav-pair{display:contents}
 .ed3[data-dg-first] .acct-perks{border:0;border-top:1px solid var(--ed-line);border-radius:0;background:none;box-shadow:none}
 .ed3[data-dg-first] .acct-perk{border-color:var(--ed-line)}
 .ed3[data-dg-first] :is(.ob-card,.ob-opt,.ob-choice){background:none;box-shadow:none}
+/* =====================================================================
+   W3: SHEETS AND TOASTS (every sheet and toast carries .ed3 now). Smoked glass, one
+   hairline rim, the title in the display face, the one cream action.
+   ===================================================================== */
+.modal.ed3{background:rgba(18,17,16,.97);border:1px solid #2c2a27;border-bottom:0;box-shadow:0 -24px 60px rgba(0,0,0,.55);
+  color:var(--ed-ink);font-family:var(--ed-body)}
+.modal.ed3::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:#3a3733;margin:-12px auto 16px}
+.modal.ed3.scf-m::before{display:none}
+.modal.ed3 > h3, .modal.ed3 .sh-h, .modal.ed3 > .sh-head h3{font:700 26px/1.12 var(--ed-disp);letter-spacing:-.035em;color:var(--ed-ink)}
+.modal.ed3 p, .modal.ed3 .sub{color:var(--ed-ink2)}
+.modal.ed3 .btn{border-radius:999px;font:600 16px var(--ed-body);box-shadow:none;filter:none}
+.modal.ed3 .btn:not(.ghost):not(.btn-destroy){background:var(--ed-ink);border:1px solid var(--ed-ink);color:var(--ed-bg)}
+.modal.ed3 .btn.ghost{background:transparent;border:1px solid var(--ed-line2);color:var(--ed-ink)}
+.modal.ed3 .btn.ghost.danger{color:var(--bad);border-color:rgba(var(--bad-rgb),.34)}
+.modal.ed3 .card{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.modal.ed3 :is(input,textarea,select){background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;color:var(--ed-ink)}
+.modal-bg:has(.modal.ed3){background:rgba(5,5,5,.66)}
+#toasts.ed3 .tst{background:rgba(22,21,19,.92);border:1px solid #2c2a27;border-left:3px solid var(--ed-ink);border-radius:18px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);font:400 15px/1.4 var(--ed-body);color:var(--ed-ink)}
+#toasts.ed3 .tst.tst-good{border-left-color:var(--ed-ok)}
+#toasts.ed3 .tst.tst-warn{border-left-color:#e8a59c}
+#toasts.ed3 .tst-ico{background:none;color:var(--ed-ink2)}
+#toasts.ed3 .tst-good .tst-ico{color:var(--ed-ok);background:none}
+#toasts.ed3 .tst-h{font:600 14px var(--ed-body);color:var(--ed-ink)}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -9698,8 +9722,8 @@ body:has(#app .ed3) .nav-pair{display:contents}
      because it is a lot, and because a sheet with eighteen things in it is a sheet nobody
      scrolls to the bottom of. Shown once, stamped, and reachable again from Settings. -->
 <div class="ai-full spec-full" id="newsFull" hidden><div class="ai-full-in" id="newsFullIn"></div></div>
-<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
-<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+<div class="modal-bg" id="modalBg"><div class="modal ed3" id="modal"></div></div>
+<div id="toasts" class="ed3" aria-live="polite" aria-atomic="false"></div>
 <script>
 "use strict";
 /* Bumped by 0.1 on every round of edits to this file. It is shown on the splash, in
@@ -19879,7 +19903,7 @@ function askSetReason(entry, st, miss){
 
        It says which kind of sheet it is now. hideModal() also clears the class, so a
        size cannot outlive the sheet that asked for it whatever opens next. */
-    $("#modal").className = "modal";
+    $("#modal").className = "modal ed3";
     $("#modal").innerHTML = `
       <h3>What happened there?</h3>
       <div class="sub" style="margin:-4px 0 4px">
@@ -75858,7 +75882,8 @@ function showModal(html, variant){
      would have had to learn about it — the sheet itself takes a variant class and the
      CSS makes it full-bleed. Same element, same lookups, same dismissal path. */
   $("#modalBg").className = "modal-bg" + (variant ? " " + variant + "-bg" : "");
-  $("#modal").className = "modal" + (variant ? " " + variant : "");
+  /* ed3: every sheet takes the editorial layer (Phase W3) */
+  $("#modal").className = "modal ed3" + (variant ? " " + variant : "");
   $("#modal").innerHTML = html;
   $("#modal").scrollTop = 0;
   // any previous sheet's mode is cleared; the tour re-adds its own after this returns
@@ -75936,7 +75961,7 @@ function askConfirm(opts){
          leaving mo-prompt on the element was leaving "no maximum height" lying about for
          whatever opened next. See the note on askSetReason(), which is what inherited it
          and opened with its heading above the top of the screen. */
-      $("#modal").className = "modal";
+      $("#modal").className = "modal ed3";
       document.body.classList.remove("modal-live");   // see askSetReason()
       resolve(v);
     };
@@ -75950,7 +75975,7 @@ function askConfirm(opts){
     /* H — a confirm is a prompt by definition: one question, two answers, nothing to
        scroll. It rises 14px rather than 26, which is the sheet system saying "this is
        small" before you have read it. */
-    $("#modal").className = "modal mo-prompt";
+    $("#modal").className = "modal ed3 mo-prompt";
     $("#modalBg").className = "modal-bg";
     $("#modal").scrollTop = 0;
     $("#modalBg").classList.add("show");
