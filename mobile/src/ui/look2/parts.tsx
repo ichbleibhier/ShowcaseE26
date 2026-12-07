@@ -23,9 +23,11 @@ export function gradeInk(pct: number): string {
   }
   return "#6e8f84";
 }
-/* the six rotation colours (index.html --d-*), in the order the split's days take them */
-export const DAY_COLORS = ["#d1584f", "#4f7cc9", "#ddd8cc", "#e07aa0", "#54aabd", "#9aa681", "#d1584f", "#4f7cc9"];
-
+/* the rotation colours, in the order the split's days take them. Luminous (redesign RB2): built from the tokens (the
+   prism's cool and warm stops, ACCENT, SEM) so a day dot glows on glass instead of the web's flat coral and olive. Eight
+   slots; neighbours are far apart in hue so two days in a row never look alike. */
+import { ACCENT, C, SEM } from "../theme";
+export const DAY_COLORS = [C.prism[3], SEM.warn.ink, ACCENT.ink, SEM.good.ink, C.prism[5], SEM.bad.ink, C.prism[1], C.prism[4]];
 
 /* index.html faceIcon: a round face whose mouth deepens with the feel (1-5) */
 import Svg, { Circle, Path } from "react-native-svg";
