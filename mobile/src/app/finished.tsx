@@ -27,7 +27,7 @@ import { Button, Card, Label } from "../ui/kit";
 import { C, FONT, T } from "../ui/theme";
 import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
 
-import { GUTTER, SP } from "../ui/tokens";
+import { FS, GUTTER, R, SP } from "../ui/tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export function records(s: Session): { name: string; pr: string; weight: string; reps: string }[] {
@@ -121,18 +121,39 @@ export default function Finished() {
   const prog = (s.progression || []) as Any[];
   const cuts = ((s.loadCuts || []) as Any[]).filter((c) => c.kind === "apply");
   const sync = (s.planSync || []) as Any[];
+  const done = ((s.entries || []) as Any[]).flatMap((e) => ((e.sets || []) as Any[]).filter((x) => x && x.done));
+  const setsDone = done.length;
+  const moved = Math.round(done.reduce((t, x) => t + (parseFloat(x.weight) || 0) * (parseFloat(x.reps) || 0), 0));
+  const d0 = new Date((s.date || "") + "T12:00:00");
+  const when = isNaN(d0.getTime()) ? String(s.date || "") : d0.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const advice = q && Array.isArray(q.advice) ? q.advice.find((a: Any) => a && a.text && !a.na) : null;
   return (
     <View style={{ flex: 1 }}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
       <View style={{ paddingHorizontal: GUTTER, marginBottom: SP.lg }} accessible accessibilityRole="header"
         accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}>
+        <Text style={[T.small, { fontSize: FS.meta, marginBottom: SP.xs }]}>{dayName(state as Any, s.workoutId)} · {when}</Text>
         <Text style={T.label}>workout done</Text>
         {q ? <>
-          <Text testID="grade" maxFontSizeMultiplier={1.3} style={{ fontFamily: FONT, fontSize: 120, fontWeight: "700", letterSpacing: large ? 0 : -6, color: C.text, lineHeight: large ? 150 : 118 }}>{q.grade}</Text>
+          <Text testID="grade" maxFontSizeMultiplier={1.3} style={{ fontFamily: FONT, fontSize: 72, fontWeight: "700", letterSpacing: large ? 0 : -4, color: C.text, lineHeight: large ? 90 : 72 }}>{q.grade}</Text>
           <Text testID="score" style={[T.small, { marginTop: large ? 6 : 0 }]}>{q.total} of {q.max} points</Text>
         </> : <Text style={T.h2}>Saved.</Text>}
       </View>
+
+      {/* the web's four figures, two across (the grade card above already says them aloud) */}
+      {q ? (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.md, paddingHorizontal: GUTTER, marginBottom: SP.md }}>
+          {[{ n: String(q.total), l: `out of ${q.max}`, c: q.pct != null && q.pct < 60 ? C.bad : C.text },
+            { n: String(setsDone), l: setsDone === 1 ? "set" : "sets", c: C.text },
+            { n: moved.toLocaleString(), l: `${unitsOf(state as Any)} moved`, c: C.text },
+            { n: String(prs.length), l: prs.length === 1 ? "record" : "records", c: prs.length ? C.ok : C.text }].map((t, i) => (
+            <View key={i} style={{ flexBasis: "47%", flexGrow: 1, padding: SP.lg, borderRadius: R.card, backgroundColor: C.card2, borderWidth: 1, borderColor: C.line }}>
+              <Text style={[T.h2, { fontSize: FS.big, fontWeight: "400", letterSpacing: 0, color: t.c }]}>{t.n}</Text>
+              <Text style={T.small}>{t.l}</Text>
+            </View>))}
+        </View>
+      ) : null}
 
       {advice ? <Card><Label>what cost the most</Label><Text testID="advice" style={T.body}>{advice.text}</Text></Card> : null}
 

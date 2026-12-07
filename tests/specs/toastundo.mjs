@@ -143,7 +143,7 @@ r = await p.evaluate(async ()=>{
 });
 ck("Undo is a real button", r.tag === "BUTTON", r.tag);
 ck("it takes focus", r.focused === true);
-ck("it has a name that says what it reverses", /^Undo \u2014 .+/.test(r.name), r.name);
+ck("it has a name that says what it reverses", /^Undo: .+/.test(r.name), r.name);
 ck("it is a 44px target", r.tall >= 44, r.tall + "px");
 ck("CONTROL: and the toast host is a live region, so the message is announced at all",
    r.live === "polite", r.live);

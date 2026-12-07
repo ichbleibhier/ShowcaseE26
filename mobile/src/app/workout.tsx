@@ -255,11 +255,11 @@ function Head({ e, ei, v, tag, onTickWarm, onSwap, onNote }: { e: ActiveEntry; e
     {e.unote ? <Text testID={`exnote-${ei}`} style={[T.small, { marginBottom: SP.xs }]}>Note: {e.unote}</Text> : null}
     <View style={{ flexDirection: "row", gap: SP.sm, marginBottom: SP.sm, flexWrap: "wrap" }}>
       <Pressable testID={`swap-${ei}`} accessibilityRole="button" accessibilityLabel={`Switch ${e.name} for something else`} onPress={onSwap}
-        style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.sm, borderWidth: 1, borderColor: C.line }}>
+        style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.control, backgroundColor: C.card2, borderWidth: 1, borderColor: C.line }}>
         <Text style={T.small}>⇄ Switch exercise</Text>
       </Pressable>
       <Pressable testID={`note-${ei}`} accessibilityRole="button" accessibilityLabel={`${e.unote || e.sets.some((s) => s.unote) ? "Edit the note" : "Add a note"} about ${e.name}`}
-        onPress={onNote} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.sm, borderWidth: 1, borderColor: C.line }}>
+        onPress={onNote} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.control, backgroundColor: C.card2, borderWidth: 1, borderColor: C.line }}>
         <Text style={T.small}>{e.unote || e.sets.some((s) => s.unote) ? "Edit note" : "Add a note"}</Text>
       </Pressable>
     </View>

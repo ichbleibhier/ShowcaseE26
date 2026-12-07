@@ -181,3 +181,10 @@ strings written with "—" (and other escaped dashes/quotes) were never checked 
 | Lane | Who | Branch | Owns |
 |---|---|---|---|
 | L8 `session_014aeDUwxmU6GdW5s8vVKTK9` phone design pass (looks only, tokens in one place, before/after previews) | Sonnet session | `claude/native-design` | `mobile/src/ui/**` and `mobile/src/app/**` styling only, new `mobile/src/ui/tokens.ts`, new `mobile/__tests__/design*.test.tsx`, new `docs/native/DESIGN-PASS.md` + `docs/native/design/`. Owner, 7 Dec: must first use find-skills to find design-critique and design-fix skills, use them before and after each screen, and list them in DESIGN-PASS.md. NOT index.html, packages, state, lib, review/, tests/ |
+
+### Look-like-the-web + web fix (started 7 Dec ~02:06 UTC). Owner: "they don't really look like the web app, only some pages, and the nav doesn't have the icons"
+| Lane | Who | Branch | Owns |
+|---|---|---|---|
+| V1 `session_014aeDUx8HTmyd57RtSQUDsA` tab bar icons (web's nav SVGs via react-native-svg), Today, Workout, Finished, cycle review, Settings, Welcome, shared kit | Sonnet | `claude/native-look1` | (tabs)/_layout.tsx, (tabs)/index.tsx, workout.tsx, finished.tsx, cycle-review.tsx, settings.tsx, welcome.tsx, ui/today, workout, finish, settings, glass/*, Hero.tsx, kit.tsx, tokens.ts, theme.ts, new ui/NavIcons.tsx, tools/native/web-shots.mjs, docs/native/look/*, LOOK-V1.md, look1 tests |
+| V2 `session_014aeDUxRwbk6D2tJGjMBzUQ` History, Session, Body, Plan, Research, Records, Onboarding | Sonnet | `claude/native-look2` | those route files + ui/history, body, plan, research, records, onboarding/* (styles), tools/native/web-shots2.mjs, docs/native/look/*, LOOK-V2.md, look2 tests. NOT kit/tokens/theme |
+| W1 `session_014aeDUw97XtzY237Q58jDmu` web first run: "Use this plan" reopens the importer (G finding 2) | Opus | `claude/web-firstrun-adopt` | index.html (that handler), new tests/specs/firstrunadopt.mjs, tests/run.js REQUIRED, regenerated engine. NOT mobile/ |

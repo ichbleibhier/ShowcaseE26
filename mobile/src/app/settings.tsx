@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as buzz from "../lib/haptics";
 import { useApp } from "../state/AppState";
 import { unitsOf } from "../lib/workout";
 import { GlassHero } from "../ui/glass/GlassHero";
@@ -19,6 +20,7 @@ import { TrainingPrefs } from "../ui/settings/TrainingPrefs";
 import { RestTimer } from "../ui/settings/RestTimer";
 import { Gyms } from "../ui/settings/Gyms";
 import { Help, Licensing } from "../ui/settings/LicenceHelp";
+import { Tile, type SetIcon } from "../ui/settings/Tiles";
 import { C, FONT, T } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
 
@@ -28,12 +30,12 @@ const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just n
 /* The pages behind Settings, in the web's order and words (index.html setGroups). Shown in this
    screen with a way back, so no route is added. */
 type Page = "training" | "rest" | "gyms" | "licence" | "help";
-const PAGES: { k: Page; title: string; sub: string }[] = [
-  { k: "training", title: "Training preferences", sub: "Your goal, progression, warm-ups and how sets are rated." },
-  { k: "rest", title: "Rest timer", sub: "How long to rest, the alert when it is up, and the buzz." },
-  { k: "gyms", title: "Gyms and equipment", sub: "Where you train, and the bar, plates and machines there." },
-  { k: "licence", title: "Licensing", sub: "What Element 26 is built on, and under what terms." },
-  { k: "help", title: "Help", sub: "Contact support and the version." },
+const PAGES: { k: Page; title: string; sub: string; icon: SetIcon }[] = [
+  { k: "training", title: "Training preferences", sub: "Your goal, progression, warm-ups and how sets are rated.", icon: "repeat" },
+  { k: "rest", title: "Rest timer", sub: "How long to rest, the alert when it is up, and the buzz.", icon: "timer" },
+  { k: "gyms", title: "Gyms and equipment", sub: "Where you train, and the bar, plates and machines there.", icon: "barbell" },
+  { k: "licence", title: "Licensing", sub: "What Element 26 is built on, and under what terms.", icon: "book" },
+  { k: "help", title: "Help", sub: "Contact support and the version.", icon: "life" },
 ];
 
 export default function Settings() {
@@ -104,10 +106,22 @@ export default function Settings() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
-      <View style={{ paddingTop: insets.top }}><GlassHero scene="settings" text="settings." label="settings" /></View>
-      {/* a screen of its own now (opened from Today's gear), so it needs its own way back */}
-      <View style={{ paddingHorizontal: SP.lg }}>
-        <Button testID="settings-back" kind="quiet" title="‹ Today" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+      {/* the web's top bar: a back chevron and "settings", the version on the right; then the headline over the glass */}
+      <View style={{ paddingTop: insets.top + SP.sm, paddingHorizontal: SP.lg, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Pressable testID="settings-back" accessibilityRole="button" accessibilityLabel="Today" hitSlop={8}
+          onPress={() => { buzz.tap(); router.canGoBack() ? router.back() : router.replace("/"); }}
+          style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: SP.md }}>
+          <Text style={{ fontFamily: FONT, fontSize: FS.title, color: C.dim }} accessible={false}>‹</Text>
+          <Text style={[T.h2, { textTransform: "lowercase" }]}>settings</Text>
+        </Pressable>
+        <Text style={[T.small, { fontSize: FS.meta, color: C.text }]} accessible={false}>v{Constants.expoConfig?.version}</Text>
+      </View>
+      <GlassHero scene="settings" text="you." label="settings" />
+      {/* the web's tiles in its order (training pages, then the app's own); one label, as the existing screen test expects */}
+      <View style={{ paddingHorizontal: SP.xl }}><Label>More settings</Label></View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: SP.lg, gap: SP.md, marginBottom: SP.lg }}>
+        {PAGES.map((x, i) => <Tile key={x.k} testID={"open-" + x.k} icon={x.icon} title={x.title} sub={x.sub}
+          wide={PAGES.length % 2 === 1 && i === PAGES.length - 1} onPress={() => setPage(x.k)} />)}
       </View>
       <Card>
         <Label>Account</Label>
@@ -138,15 +152,6 @@ export default function Settings() {
         <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Switching converts everything you have logged." />
         <Text style={[T.small, { marginTop: SP.sm }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
         <UnitSwitch />
-      </Card>
-      <Card>
-        <Label>More settings</Label>
-        {PAGES.map((x) => (
-          <Pressable key={x.k} testID={"open-" + x.k} accessibilityRole="button" accessibilityLabel={x.title} accessibilityHint={x.sub} onPress={() => setPage(x.k)}
-            style={{ minHeight: 56, justifyContent: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule }}>
-            <Text style={T.body}>{x.title} ›</Text>
-            <Text style={T.small}>{x.sub}</Text>
-          </Pressable>))}
       </Card>
       <ReportProblem onSend={report} />
       <Card>

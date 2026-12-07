@@ -12,6 +12,27 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
+## >>> CODEX TAKEOVER (7 Dec 2026, ~02:10 UTC): NOT USED. The owner kept the Claude lead
+## (`session_014aeDUxBkp3gsryYU5nhi82`) running at 02:12 UTC. Still accurate if a takeover happens. <<<
+The Claude lead stopped here. Newer than the MASTER TAKEOVER PROMPT below:
+* claude/native-mobile = 61207a6 (last gated). claude/native-staging has since merged L13b, L8, CE
+  and the engine root defaultProgram (baf3ad8) plus docs. The full gate on baf3ad8 was started but
+  its result was NOT recorded: rerun `node tests/run.js` and `cd mobile && npx jest && npx tsc
+  --noEmit` on the staging head before any fast-forward.
+* Three Claude lane sessions are running and push to their own branches; Codex cannot message them,
+  so watch the branches for the lane note (handoff/lanes/V1.md, V2.md, W1.md) and then review/merge:
+  - V1 `claude/native-look1`: web nav icons on the phone tab bar, Today, Workout, Finished, Settings,
+    Welcome, shared kit (kit.tsx, tokens.ts, theme.ts) made to look like the web.
+  - V2 `claude/native-look2`: History, Session, Body, Plan, Research, Records, Onboarding look like the web.
+  - W1 `claude/web-firstrun-adopt`: web first run "Use this plan" reopens the importer (G finding 2).
+  Merge V1 before V2. Review: V1/V2 are looks only (no testID, accessibility label, haptic or test
+  assertion changes; check `git diff` for those words). W1: small index.html diff, its new spec failed
+  before the fix, `node tools/native/extract-engine.mjs --check` passes, REQUIRED += firstrunadopt.
+  Send the owner the web vs phone pairs in docs/native/look/.
+* If a lane branch never gets a lane note, finish that work yourself on the same branch.
+* Owner's latest words: "they don't really look like the web app, only some pages, and the nav
+  doesn't have the icons". Matching the web's look on every screen is the top priority.
+
 ## >>> MASTER TAKEOVER PROMPT (7 Dec 2026, ~02:00 UTC) — NEW LEAD STARTS HERE <<<
 You are the new LEAD developer and COORDINATOR for the ELEMENT 26 native iPhone app (Expo, `mobile/`),
 repo ichbleibhier/ShowcaseE26. The previous lead (`session_014aeDUxBkp3gsryYU5nhi82`) has stopped.
@@ -30,11 +51,16 @@ STATE RIGHT NOW
   `defaultProgram` (onboarding flow.ts uses it; onboardparity passes). Staging = baf3ad8.
 * GATE RUNNING on baf3ad8 (log scratchpad suite10.log): if specs + jest + tsc pass, fast-forward
   native-mobile to baf3ad8 and tell the owner to update the iPhone.
-* NO LANES RUNNING. Next: web bug from handoff/lanes/G.md finding 2 (after "Use this plan" in the
-  web's first run it reopens the importer; suggested fix `if(OB){ OB = null; TAB = "today"; }` in the
-  data-buildadopt handler, plus a spec). Then owner-decision lanes, ONE plain question at a time from
-  docs/native/OWNER-DECISIONS.md: release scope (#3), Apple membership (#1), store details (#2),
-  sharing, reminders, AI import, profiles, data tools.
+* 05:30 UTC: gate on baf3ad8 FAILED toastundo + topairs (wording changed by CE/R23); lead updated those
+  two checks to the new wording, same protection (03a73f4). Gate rerunning on 03a73f4 (suite11.log).
+  native-mobile still 61207a6.
+* V1 part 1 MERGED (c7a7919): web tab bar with icons (ui/NavIcons.tsx), kit/tokens/theme, Welcome.
+  Lead compared web vs phone: Today and Settings still do NOT match (web: huge "push / a." headline,
+  day pills, done-by line, Start pill; Settings = "you" headline + 2-column icon tile grid). V1 resumed
+  on claude/native-look1: Today, Settings, then Workout, Finished, Cycle review.
+* V2 (claude/native-look2) and W1 (claude/web-firstrun-adopt) hit the account's 5-hour usage limit at
+  ~02:20-02:35 with nothing pushed; resumed 05:25 after the reset. Lanes are told to push after each
+  screen. Merge V1 part 2 before V2.
 * Device checks the owner should do on the iPhone: docs/native/DEVICE-CHECKS.md (H-1, H-2, N-1 haptics +
   Settings gear; L5; wave 3; L8 adds its own).
 

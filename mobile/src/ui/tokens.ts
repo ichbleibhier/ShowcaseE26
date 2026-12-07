@@ -29,3 +29,7 @@ export const HAIR = 0.5;
 
 /* Danger ink: the web's #FF7A6E (6.6:1 on the dark tints; the plain red is 4.2). */
 export const DANGER_INK = "#FF7A6E";
+
+/* The web's floating tab bar (index.html nav): 64 tall pill (radius 32), 16 in from the sides, 22 above the bottom,
+   6 inside padding, 2 between tabs, 52 tall segments (radius 26), 1.5 prism edge on the selected one. */
+export const NAV = { height: 64, radius: 32, inset: 16, lift: 22, padX: 6, gap: 2, seg: 52, segRadius: 26, edge: 1.5, top: 10 } as const;

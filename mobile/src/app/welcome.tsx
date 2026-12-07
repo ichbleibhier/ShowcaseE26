@@ -40,7 +40,7 @@ export default function Welcome() {
         <Hero word="element 26." height={240} />
         {step === "start" && <Card>
           <Text ref={head} style={[T.body, { marginBottom: SP.md }]}>Already training with Element 26? Sign in with your ID and recovery key and your plan and history come across.</Text>
-          <Button testID="go-signin" title="Sign in" onPress={() => setStep("signin")} />
+          <Button testID="go-signin" hero block title="Sign in" onPress={() => setStep("signin")} />
           <Button kind="quiet" title="Create an account" onPress={() => setStep("create")} />
           <Button kind="quiet" title="Use on this phone only" onPress={() => run(app.useOnThisPhone)} />
         </Card>}
@@ -48,14 +48,14 @@ export default function Welcome() {
           <Label focusRef={head}>Sign in</Label>
           <TextInput testID="in-id" style={input} placeholder="E26-XXXX-XXXX" placeholderTextColor={C.faint} autoCapitalize="characters" autoCorrect={false} value={id} onChangeText={setId} accessibilityLabel="Account ID" />
           <TextInput testID="in-key" style={input} placeholder="Recovery key" placeholderTextColor={C.faint} autoCapitalize="none" autoCorrect={false} secureTextEntry value={key} onChangeText={setKey} accessibilityLabel="Recovery key" />
-          <Button testID="do-signin" title={busy ? "Checking…" : "Sign in"} disabled={busy} onPress={() => run(() => app.signIn(id, key))} />
+          <Button testID="do-signin" hero block title={busy ? "Checking…" : "Sign in"} disabled={busy} onPress={() => run(() => app.signIn(id, key))} />
           <Button kind="quiet" title="Back" onPress={() => setStep("start")} />
         </Card>}
         {step === "create" && <Card>
           <Label focusRef={head}>Create an account</Label>
           <TextInput style={input} placeholder="Your first name (optional)" placeholderTextColor={C.faint} value={name} onChangeText={setName} maxLength={32} accessibilityLabel="Name" />
           <Text style={[T.small, { marginBottom: SP.sm }]}>You get an ID and a recovery key. They are the only way back in: there is no email and no reset.</Text>
-          <Button title={busy ? "Creating…" : "Create"} disabled={busy} onPress={() => run(async () => { setMade(await app.createAccount(name)); setStep("made"); })} />
+          <Button hero block title={busy ? "Creating…" : "Create"} disabled={busy} onPress={() => run(async () => { setMade(await app.createAccount(name)); setStep("made"); })} />
           <Button kind="quiet" title="Back" onPress={() => setStep("start")} />
         </Card>}
         {step === "made" && made && <Card>
@@ -63,7 +63,7 @@ export default function Welcome() {
           <Text style={[T.h2, { marginBottom: SP.xs }]} selectable>{made.id}</Text>
           <Text style={[T.body, { marginBottom: SP.md }]} selectable>{made.key}</Text>
           <Text style={T.small}>Anyone with both can open your account. Lose both and it cannot be recovered.</Text>
-          <Button testID="made-continue" title="I have written them down" onPress={app.enter} />
+          <Button testID="made-continue" hero block title="I have written them down" onPress={app.enter} />
         </Card>}
         {err ? <Text ref={errRef} accessible accessibilityRole="alert" accessibilityLiveRegion="polite" style={[T.body, { color: DANGER_INK, marginHorizontal: SP.xl }]}>{err}</Text> : null}
         <View style={{ height: 20 }} />
