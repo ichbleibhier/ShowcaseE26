@@ -9274,6 +9274,75 @@ body:has(#app .ed3) .nav-pair{display:contents}
 .scf.ed3 .btn{border-radius:999px;font:600 16px var(--ed-body);box-shadow:none}
 .scf.ed3 .btn:not(.ghost){background:var(--ed-ink);color:var(--ed-bg);border-color:var(--ed-ink)}
 .scf.ed3 .btn.ghost{background:none;color:var(--ed-ink);border:1px solid var(--ed-line2)}
+/* =====================================================================
+   W3: PLAN: today's day as the display line, the week as hairline rows, then the rest
+   ===================================================================== */
+#app .ed3 .ed-next{margin:6px 0 26px}
+#app .ed3 .ed-next-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .ed-next-w{font:800 clamp(56px,17vw,72px)/.9 var(--ed-disp);letter-spacing:-.065em;color:var(--ed-ink);margin:6px 0 0 -3px}
+#app .ed3 .ed-next-s{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink2);margin:12px 0 0}
+#app .ed3 .pg-lab{margin:0 0 6px;font:600 16px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .pg-lab::first-letter{text-transform:uppercase}
+#app .ed3 .pg-rot{padding:0;margin:0 0 30px;border-top:0}
+#app .ed3 .pg-day{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:4px 14px;padding:16px 0;
+  border-top:1px solid var(--ed-line);background:none;align-items:baseline}
+#app .ed3 .pg-rot > .pg-day:first-child{border-top:1px solid var(--ed-line)}
+#app .ed3 .pg-rot > .pg-day:last-child{border-bottom:1px solid var(--ed-line)}
+#app .ed3 .pg-day.is-today{background:none}
+#app .ed3 .pg-day:active{background:none}
+#app .ed3 .pg-pill{display:none}
+#app .ed3 .pg-n{font:400 19px/1.2 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .pg-day.is-today .pg-n{font-weight:600}
+#app .ed3 .pg-s{grid-column:1 / -1;grid-row:2;font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pg-m{grid-column:2;grid-row:1;justify-self:end;font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pg-go{display:none}
+#app .ed3 .pg-dim .pg-n{color:var(--ed-mute)}
+#app .ed3 .pg-say{font:400 18px/1.4 var(--ed-body);color:var(--ed-ink);margin:24px 0 8px}
+#app .ed3 .pg-doc{font:400 15px/1.5 var(--ed-body);color:var(--ed-mute);margin:0 0 14px}
+#app .ed3 .pg-acts{gap:8px;margin:12px 0}
+#app .ed3 .pg-acts .btn .ico, #app .ed3 .pg-acts .btn svg{display:none}
+#app .ed3 .nb-count{background:none;color:var(--ed-mute);padding:0 0 0 4px;font-weight:400}
+#app .ed3 .pg-fold{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;margin:26px 0 0}
+#app .ed3 .pg-fold>summary{padding:16px 0}
+#app .ed3 .pg-fold-t{font:600 17px var(--ed-body)}
+#app .ed3 .pg-fold-s{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pg-fold-b{padding:0 0 10px}
+#app .ed3 .pg-facts{border-top:1px solid var(--ed-line);padding:18px 0;gap:14px 16px}
+#app .ed3 .pg-f-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pg-f-v{font:400 16px/1.4 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .dg-foot{padding:16px 0 0;font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .dg-foot :is(button,.btn){background:none;border:1px solid var(--ed-line2);color:var(--ed-ink2);border-radius:999px}
+#app .ed3 details > summary{color:var(--ed-ink2)}
+/* the plan check: one ink, no coloured squares; short of target is said by a muted coral figure */
+#app .ed3 .pv-lab{font:600 16px var(--ed-body);color:var(--ed-ink);margin:28px 0 4px}
+#app .ed3 .pv-lab::first-letter{text-transform:uppercase}
+#app .ed3 .pv-r{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;padding:14px 0;box-shadow:none}
+#app .ed3 .pv-sq{display:none}
+#app .ed3 .pv-t{height:2px;background:var(--ed-line);border-radius:0;margin-top:8px}
+#app .ed3 .pv-r .pv-f, #app .ed3 .pv-r.is-under .pv-f, #app .ed3 .pv-r.is-over .pv-f, #app .ed3 .pv-r.is-ok .pv-f{background:var(--ed-ink);border-radius:0;box-shadow:none}
+#app .ed3 .pv-r.is-kept .pv-f{background:var(--ed-mute)}
+#app .ed3 .pv-k{background:var(--ed-mute)}
+#app .ed3 .pv-v{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .pv-v b{font:700 17px var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink)}
+#app .ed3 .pv-r.is-under .pv-v b{color:#e8a59c}
+#app .ed3 .st-row{border-top:1px solid var(--ed-line);padding-top:14px}
+#app .ed3 .st-row>b{font:600 15px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .st-bad>b{color:#e8a59c}
+#app .ed3 .st-warn>b{color:#e9c98f}
+#app .ed3 .st-good>b{color:var(--ed-ok)}
+/* ---- W3: a day's editor: the day as the display word, each lift a numbered hairline row ---- */
+.ed3 [data-ed-shape="dayedit"] .ed-glass{width:130px;right:22px;top:4px}
+#app .ed3 .de-ex{border-top:1px solid var(--ed-line);border-radius:0}
+#app .ed3 .de-swipe .de-slide{background:var(--ed-bg);border-radius:0}
+#app .ed3 .de-main{padding:16px 4px 16px 0}
+#app .ed3 .de-n{width:auto;height:auto;background:none;border:0;border-radius:0;font:400 15px var(--ed-body);color:var(--ed-mute);min-width:22px}
+#app .ed3 .de-main b{font:600 18px/1.25 var(--ed-body);letter-spacing:-.01em;color:var(--ed-ink)}
+#app .ed3 .de-ex .meta{font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2);margin-top:4px}
+#app .ed3 .de-note, #app .ed3 .de-mus{font:400 14px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .de-mus-p{color:var(--ed-ink2)}
+#app .ed3 .de-pull{border-left:0;color:var(--ed-mute)}
+#app .ed3 .de-ss{border-left:0;box-shadow:inset 2px 0 0 var(--ed-line2)}
+#app .ed3 :is(.uni-badge,.alt-badge,.ss-badge,.tech-badge){background:none;border:0;color:var(--ed-mute);padding:0 0 0 6px;font:400 13px var(--ed-body)}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -50584,6 +50653,71 @@ function progTopRight(){
   if(!w || !w.week) return d;
   return d + " \u00b7 week " + w.week + (w.of ? " of " + w.of : "");
 }
+/* W3: WHAT IS NEXT, AS THE PLAN'S DISPLAY LINE. The day the rotation lands on today, its
+   name set as the display word ("pull a."), and the brief Today already writes for it. */
+function planNextHTML(){
+  try{
+    const wid = todaysWorkoutId();
+    if(!wid || !S.program[wid]) return "";
+    const m = dayMeta(wid);
+    const brief = (()=>{ try{ return dgBriefFor(wid); }catch(e){ return ""; } })();
+    return `<div class="ed-next"><div class="ed-next-k">Today</div>
+      <div class="ed-next-w" aria-hidden="true">${esc(String(m.name || "").toLowerCase())}.</div>
+      ${brief ? `<p class="ed-next-s">${esc(brief.split(". ")[0].replace(/\.$/, ""))}.</p>` : ""}</div>`;
+  }catch(e){ return ""; }
+}
+/* the lifts and the time a day takes, for its row */
+function planDayMeta(wid){
+  try{
+    const n = (resolvedProgram(wid) || []).filter(x=> x && x.chosen && !x.isFinisher).length;
+    if(!n) return "";
+    const mins = (()=>{ try{ return projectedDuration(wid); }catch(e){ return 0; } })();
+    return n + (n === 1 ? " lift" : " lifts") + (mins ? " \u00b7 " + mins + " min" : "");
+  }catch(e){ return ""; }
+}
+/* THE ROTATION, moved to the top of the tab (W3): the week is what the editorial Plan
+   reads first. The rows, their data-dayedit and their labels are the ones it had. */
+function planRotationHTML(){
+  let h = `<div class="pg-lab">rotation</div><div class="card pg-rot">`;
+  const todayWid = (()=>{ try{ return todaysWorkoutId(); }catch(e){ return null; } })();
+  DAYS.forEach(wid=>{
+    const m = dayMeta(wid);
+    // `|| []` rather than a bare index: a day key can legitimately be missing for a
+    // moment after a sync restores an older plan, and a thrown Program tab is a much
+    // worse failure than an empty row.
+    const list = S.program[wid] || [];
+    const names = list.map(e=> e.name).filter(Boolean);
+    const sum = names.slice(0, 4).join(", ") + (names.length > 4 ? "\u2026" : "");
+    const here = wid === todayWid;
+    h += `<div class="pg-day${here ? " is-today" : ""}" data-dayedit="${esc(wid)}" role="button"
+            tabindex="0" aria-label="Open ${esc(m.name)}${here ? ", today" : ""}">
+      <span class="pg-pill" style="--pg-c:${m.color}"></span>
+      <span class="pg-n">${esc(m.name)}</span>
+      <span class="pg-s">${here ? "today \u00b7 " : ""}${esc(sum || "nothing in this day yet")}</span>
+      <span class="pg-m num">${esc(planDayMeta(wid))}</span>
+      <span class="pg-go" aria-hidden="true">\u203a</span>
+    </div>`;
+  });
+  /* The finisher runs at the end of every workout and is empty by default, because a
+     plan generally puts core work on specific days rather than taxing every one. It is
+     the same row as a day, dimmed when there is nothing in it \u2014 which keeps the way in
+     without leaving an empty panel on the screen. */
+  const fin = S.program.finisher || [];
+  const finNames = fin.map(e=> e.name).filter(Boolean);
+  h += `<div class="pg-day${fin.length ? "" : " pg-dim"}" data-dayedit="finisher" role="button"
+          tabindex="0" aria-label="Open the finisher">
+    <span class="pg-pill" style="--pg-c:var(--dim)"></span>
+    <span class="pg-n">finisher</span>
+    <span class="pg-s">${fin.length
+      ? esc(finNames.slice(0, 4).join(", ") + (finNames.length > 4 ? "\u2026" : "")) + " \u00b7 after every session"
+      : "none yet. Tap to add one"}</span>
+    <span class="pg-go" aria-hidden="true">\u203a</span>
+  </div></div>`;
+  /* THE CYCLE FOOTER, which came off Today with everything else below its button. How
+     far through the cycle you are, the last review and resetting the cycle are all
+     about the rotation, and this is the screen the rotation is on. */
+  return h;
+}
 function viewProgramBody(){
   /* THE ORDER THE MOCKUP PUTS THESE IN, and it is the better one: the two ways into the
      plan, then the sentence saying what you are running, then the two things you do to
@@ -50599,7 +50733,7 @@ function viewProgramBody(){
      cannot do, and it was deliberately moved under that button once already (progexport
      section 5 holds it there). It is shorter than it was and quieter than the sentence
      above it, which is the line the design puts in this slot. */
-  let h = liveStripHTML() + `
+  let h = liveStripHTML() + planNextHTML() + planRotationHTML() + `
   <div class="btn-row pg-acts">
     <button class="btn ghost small" id="planBtn" style="flex:1">${ICON.doc} Full plan</button>
     <button class="btn ghost small" id="buildPlanBtn" style="flex:1">Build a new plan</button>
@@ -50669,43 +50803,6 @@ function viewProgramBody(){
      in it, and today. THE EXERCISES ARE NOT GONE: tapping a row opens that day's editor,
      where every one of them is listed with everything this screen used to print and the
      controls to change it, and "Full plan" above prints the lot in one document. */
-  h += `<div class="pg-lab">rotation</div><div class="card pg-rot">`;
-  const todayWid = (()=>{ try{ return todaysWorkoutId(); }catch(e){ return null; } })();
-  DAYS.forEach(wid=>{
-    const m = dayMeta(wid);
-    // `|| []` rather than a bare index: a day key can legitimately be missing for a
-    // moment after a sync restores an older plan, and a thrown Program tab is a much
-    // worse failure than an empty row.
-    const list = S.program[wid] || [];
-    const names = list.map(e=> e.name).filter(Boolean);
-    const sum = names.slice(0, 4).join(", ") + (names.length > 4 ? "\u2026" : "");
-    const here = wid === todayWid;
-    h += `<div class="pg-day${here ? " is-today" : ""}" data-dayedit="${esc(wid)}" role="button"
-            tabindex="0" aria-label="Open ${esc(m.name)}${here ? ", today" : ""}">
-      <span class="pg-pill" style="--pg-c:${m.color}"></span>
-      <span class="pg-n">${esc(m.name)}</span>
-      <span class="pg-s">${here ? "today \u00b7 " : ""}${esc(sum || "nothing in this day yet")}</span>
-      <span class="pg-go" aria-hidden="true">\u203a</span>
-    </div>`;
-  });
-  /* The finisher runs at the end of every workout and is empty by default, because a
-     plan generally puts core work on specific days rather than taxing every one. It is
-     the same row as a day, dimmed when there is nothing in it \u2014 which keeps the way in
-     without leaving an empty panel on the screen. */
-  const fin = S.program.finisher || [];
-  const finNames = fin.map(e=> e.name).filter(Boolean);
-  h += `<div class="pg-day${fin.length ? "" : " pg-dim"}" data-dayedit="finisher" role="button"
-          tabindex="0" aria-label="Open the finisher">
-    <span class="pg-pill" style="--pg-c:var(--dim)"></span>
-    <span class="pg-n">finisher</span>
-    <span class="pg-s">${fin.length
-      ? esc(finNames.slice(0, 4).join(", ") + (finNames.length > 4 ? "\u2026" : "")) + " \u00b7 after every session"
-      : "none yet. Tap to add one"}</span>
-    <span class="pg-go" aria-hidden="true">\u203a</span>
-  </div></div>`;
-  /* THE CYCLE FOOTER, which came off Today with everything else below its button. How
-     far through the cycle you are, the last review and resetting the cycle are all
-     about the rotation, and this is the screen the rotation is on. */
   h += `<div class="dg-foot">${(()=>{
     try{ return cycleFootHTML(cycleSlots()); }catch(e){ return ""; } })()}</div>`;
   return h;
@@ -58817,10 +58914,14 @@ function exMuscleLineHTML(e){
   </div>`;
 }
 function viewDayEdit(wid){
+  return `<div class="ed3 ed-page" data-ed-page="dayedit">${viewDayEditBody(wid)}</div>`;
+}
+function viewDayEditBody(wid){
   const list = S.program[wid] || [];
   const m = dayMeta(wid);
   const label = wid === "finisher" ? "Finisher" : m.name;
   let h = `<div class="hdr"><h1>${esc(label)}</h1>${hdrRight()}</div>
+    ${edHeadHTML(String(label).toLowerCase() + ".", "dayedit")}
     <div class="btn-row" style="margin-bottom:12px">
       <button class="btn ghost small" id="deBack">‹ Program</button>${
       /* RENAME CAME WITH THE DAY. It used to sit on the day's card in the Program tab,
