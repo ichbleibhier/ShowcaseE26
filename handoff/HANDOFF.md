@@ -28,8 +28,10 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
   itself rather than starting a lane.
 
 ## >>> LEAD STATUS (7 Dec 2026, ~01:40 UTC, lead `session_014aeDUxBkp3gsryYU5nhi82`) — NEWEST <<<
-* 375/375 specs on 1d141b3. Full gate (specs + jest + tsc) running on staging 61207a6; if green,
-  fast-forward native-mobile to it.
+* GATE GREEN on 61207a6 (376/376 specs, jest 354/354, tsc clean): native-mobile FAST-FORWARDED to
+  61207a6 (01:47 UTC). Research Worker DEPLOYED from 61207a6: live version 0dcd0816-b506-4430-9a00-
+  174446748a69, bindings + cron verified via API. Backfill waits on the owner running /research/restyle
+  with their token (docs/native/RESEARCH-COPY.md, bottom).
 * CW (research summaries voice) REVIEWED + MERGED (61207a6), REQUIRED += researchcopy, session
   archived. Deploy plan (OWNER-DECISIONS #14, approved): deploy `wrangler.research.toml` from the
   gated commit only. Pre-deploy facts checked by the lead: live config == the toml (3 secrets,

@@ -77,3 +77,11 @@ Papers stored: the code and fixtures do not say. The index is capped at 500 (`IN
 5. Backfill in batches: repeat `?confirm=yes&n=6` until `remaining` is 0 (or loop it from a cron). Start with `onlyTells=yes` if cost matters: that fixes the summaries that actually sound machine-written first.
 6. Papers that report `restyleFailed` keep their old summary. Review them with `retry=yes` once, or leave them.
 7. Rollback: the old text of a paper is replaced in KV, not kept. If that matters, export `/research/feed` before step 5.
+
+## DEPLOYED 7 Dec 2026, 01:48 UTC (owner approval: OWNER-DECISIONS #14)
+
+- From commit 61207a6 (gate on that commit: 376/376 specs, jest 354/354, tsc clean), `npx wrangler@3 deploy --config wrangler.research.toml`.
+- Live version: `0dcd0816-b506-4430-9a00-174446748a69` (100%). Previous: `92c2de69-1fa3-4634-9c0a-d35aae484c69`.
+- Checked after deploy, through the Cloudflare API: bindings ADMIN_TOKEN, GEMINI_API_KEY, NCBI_API_KEY (secrets) and RESEARCH KV unchanged; cron `17 4 * * *` unchanged. The workers.dev host is blocked from the lead's container, so the routes were not called from there.
+- Rollback: `npx wrangler rollback 92c2de69-1fa3-4634-9c0a-d35aae484c69 --name element26-research` (code only; KV is not touched by a rollback).
+- Backfill: NOT run yet. It needs the owner's ADMIN_TOKEN in the URL (steps 3 to 6 above). Export `/research/feed` first if the old wording should be kept.
