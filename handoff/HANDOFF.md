@@ -63,7 +63,7 @@ STATE RIGHT NOW
 * 06:20 UTC: native-mobile FAST-FORWARDED to 105ce15 (376 specs, jest 370, tsc). RA (Phase A design
   system) MERGED 6cbaf22 (kit/tokens/theme/anim/inset, glass tab bar overlay + useTabInset, dev
   StyleGuide not yet mounted: see handoff/lanes/RA.md; motion untestable in Jest, phone check needed).
-  PHASE B RUNNING: RB1, RB2, RB3 (see PARALLEL). Gate running on 6cbaf22 (suite13.log). After B:
+  PHASE B RUNNING: RB1, RB2, RB3 (see PARALLEL). GATE GREEN on 6cbaf22 (377 specs, jest 392, tsc): native-mobile FAST-FORWARDED to 6cbaf22 (06:45). After B:
   Phase C smoothness lane, then D (screenshot lock, review entries), then E (web).
 * W1 MERGED (8f5ddcc): web first-run "Use this plan" now lands on Today; firstrunadopt in REQUIRED;
   onboardparity leaves out streak/introSeen (written by Today's first render). Gate next on 8f5ddcc.
