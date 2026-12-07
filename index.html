@@ -9525,6 +9525,26 @@ body:has(#app .ed3) .nav-pair{display:contents}
 #toasts.ed3 .tst-h{font:600 14px var(--ed-body);color:var(--ed-ink)}
 /* Body has no primary action of its own: its advice buttons are all quiet outlines */
 #app .ed3[data-dg-screen="body"] .btn:not(.danger){background:transparent;border-color:var(--ed-line2);color:var(--ed-ink)}
+/* ---- W3: the cycle review sheet ---- */
+.ed3 .ed-head.ed-head-sheet{margin:4px -20px 0;height:132px}
+.ed3 .ed-head-sheet .ed-word{font-size:clamp(84px,27vw,120px);left:14px;bottom:6px}
+.ed3 [data-ed-shape="review"] .ed-glass{width:150px;right:20px;top:-14px}
+.modal.ed3 .ed-rev-vol{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:14px 0 4px}
+.modal.ed3 .ed-rev-n{font:700 48px/1 var(--ed-disp);letter-spacing:-.045em;color:var(--ed-ink)}
+.modal.ed3 .ed-rev-u{font:400 16px var(--ed-body);color:var(--ed-mute)}
+.modal.ed3 .ed-rev-pct{flex:1 0 100%;font:500 15px var(--ed-body)}
+.modal.ed3 .ed-rev-days{font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2);margin:6px 0 0}
+.modal.ed3 .ed-rev-figs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);margin:18px 0 6px}
+.modal.ed3 .ed-rev-figs .rev-stat{display:flex;flex-direction:column;gap:4px;padding:14px 0}
+.modal.ed3 .ed-rev-figs .num{font:700 30px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink)}
+.modal.ed3 .ed-rev-figs .num i{font:400 15px var(--ed-body);font-style:normal;color:var(--ed-mute)}
+.modal.ed3 .ed-rev-figs span:not(.num){font:400 14px var(--ed-body);color:var(--ed-mute)}
+.modal.ed3 .rev-head{font:600 16px var(--ed-body);color:var(--ed-ink);margin:22px 0 2px;text-transform:none;letter-spacing:0}
+.modal.ed3 .rev-line{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--ed-line)}
+.modal.ed3 .rev-line b{font:400 16px var(--ed-body);color:var(--ed-ink)}
+.modal.ed3 .rev-line .num{font:700 16px var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink2);white-space:nowrap}
+/* the sheet's own title stays for screen readers; the eye reads the display word under it */
+.modal.ed3 > h3:has(+ .ed-head){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -75507,12 +75527,17 @@ function openCycleReviewSimple(r){
   if(!r || !r.cur) return;
   const pct = (r.prevVol && r.prevVol>0) ? Math.round((r.cur.vol - r.prevVol)/r.prevVol*100) : null;
   const dayLine = Object.keys(r.cur.perDay||{}).filter(k=>r.cur.perDay[k]).map(k=>dayName(k)+" ×"+r.cur.perDay[k]).join(" · ");
+  /* W3: the review opens on its display word and the cycle's volume as the big figure;
+     the counts are figures on a ruled row; what moved and what held are hairline rows. */
   let h = `<h3>Cycle review</h3>
-  <div class="rev-stat"><span class="num" style="font-size:var(--fs-9);font-weight:600">${r.cur.vol.toLocaleString()} ${unitWord()}</span> moved
-    ${pct!=null?`<span class="num" style="color:${pct>=0?"var(--ok)":"var(--bad)"};margin-left:8px">${pct>=0?"+":""}${pct}% vs last cycle</span>`:""}</div>
-  <div class="rev-stat">${r.cur.n} workouts, ${esc(dayLine)}</div>
-  ${r.cur.avgDurMin?`<div class="rev-stat">Average workout: <span class="num">${r.cur.avgDurMin} min</span></div>`:""}
-  ${r.cur.avgFeel?`<div class="rev-stat">Average feel: ${feelIcon(Math.round(r.cur.avgFeel))} <span class="num">${r.cur.avgFeel}/5</span></div>`:""}`;
+  ${edHeadHTML("cycle.", "review", "ed-head-sheet")}
+  <div class="rev-stat ed-rev-vol"><span class="num ed-rev-n" data-countup>${r.cur.vol.toLocaleString()}</span> <span class="ed-rev-u">${unitWord()} moved</span>
+    ${pct!=null?`<span class="num ed-rev-pct" style="color:${pct>=0?"var(--ok)":"var(--bad)"}">${pct>=0?"+":""}${pct}% vs last cycle</span>`:""}</div>
+  <div class="rev-stat ed-rev-days">${r.cur.n} workouts, ${esc(dayLine)}</div>
+  <div class="ed-rev-figs">
+    ${r.cur.avgDurMin?`<div class="rev-stat"><span class="num">${r.cur.avgDurMin}</span><span>min, an average workout</span></div>`:""}
+    ${r.cur.avgFeel?`<div class="rev-stat"><span class="num">${r.cur.avgFeel}<i>/5</i></span><span>average feel ${feelIcon(Math.round(r.cur.avgFeel))}</span></div>`:""}
+  </div>`;
   if(r.moved.length){
     h += `<div class="rev-head">Moved up</div>`;
     r.moved.forEach(m=>{ h += `<div class="rev-line"><b>${esc(m.name)}</b><span class="num">${m.from} → ${m.to} ${unitWord()}</span></div>`; });
