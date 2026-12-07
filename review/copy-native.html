@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Element 26: phone copy, every change</title>
+<style>body{background:#0a0a0a;color:#E9E6E1;font:15px/1.45 system-ui,-apple-system,sans-serif;margin:0;padding:20px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:26px 0 6px}p{color:#9b9892;max-width:760px}table{border-collapse:collapse;width:100%;max-width:1100px}
+td{border-top:1px solid #2a2a2a;padding:9px 8px;vertical-align:top;width:40%}td:first-child{color:#c98}td:last-child{width:20%;color:#9b9892;font-size:13px}th{text-align:left;color:#9b9892;font-weight:600;padding:6px 8px}code{font-size:13px}</style></head>
+<body><h1>Phone copy: the words in the iPhone app</h1>
+<p>Every user-facing string in <code>mobile/src</code> (about 1,080 multi-word strings, screen text, buttons, sheets, alerts, VoiceOver labels and hints, error messages), <code>words.json</code> and the store listing was read against the humanizer checklist and <code>tools/copy/tells.mjs</code>. The phone's words are mostly the web app's own, already in the voice approved in R15, so they were kept identical. <b>3 lines changed.</b></p>
+
+<h2>1. Changed (phone text)</h2>
+<table><tr><th>Before</th><th>After</th><th>Where</th></tr>
+<tr><td>Cycle review, "The scale" slide: Five pounds of muscle and five pounds of nothing look identical on a barbell — the scale is the only thing that tells them apart.</td><td>Five pounds of muscle and five pounds of nothing look identical on a barbell. The scale is the only thing that tells them apart.</td><td>mobile/src/ui/finish/review.ts:102</td></tr>
+<tr><td>Cycle review, sleep slide: This is what happened, not what caused it — N sessions is far too few to say why.</td><td>This is what happened, not what caused it. N sessions is far too few to say why.</td><td>mobile/src/ui/finish/review.ts:111</td></tr>
+<tr><td>Plan builder, when adopting the plan fails: That didn't work, sorry. The plan is unchanged</td><td>That did not work. The plan is unchanged</td><td>mobile/src/ui/onboarding/Onboarding.tsx:52</td></tr></table>
+
+<h2>2. Kept on purpose</h2>
+<p>Text that is word for word the web app's (155 longer strings checked against <code>index.html</code>) and <code>words.json</code> (which <code>onboardparity</code> holds equal to the web). Nothing was changed on the phone alone for these, so the two apps never say different things. Short labels, accessibility labels and hints, alert titles, sync and error lines were read and pass. The store listing was read and needed no change.</p>
+
+<h2>3. For the web app (the web text is the source of truth)</h2>
+<p>These read a little machine-like. They are the web's own lines, so they were not touched on the phone. Rule hits first, then lines for a reader's call.</p>
+<table><tr><th>Phone text (same as web)</th><th>Why</th><th>File</th></tr>
+<tr><td>look identical on a barbell — the scale is the only thing…</td><td>Dash joint. The web's static check misses it because the dash is an escape inside a template literal.</td><td>index.html:74794</td></tr>
+<tr><td>…what caused it — " + … + " sessions is far too few to say why.</td><td>Dash joint, same reason.</td><td>index.html:74814</td></tr>
+<tr><td>Fresh slate, same iron. Go get it.</td><td>Motivational sign-off.</td><td>review.ts:125</td></tr>
+<tr><td>Every single one counted.</td><td>Emphasis filler.</td><td>review.ts:70</td></tr>
+<tr><td>Without this, the chart is a line with no opinion.</td><td>Staged flourish.</td><td>Builder.tsx:26</td></tr>
+<tr><td>Honestly, rather than at your best.</td><td>Filler opener.</td><td>Builder.tsx:32</td></tr>
+<tr><td>Worth knowing rather than worth worrying about.</td><td>Staged contrast.</td><td>BodyScreen.tsx:327</td></tr>
+<tr><td>…the next load your gear can actually do / …what you have actually been training</td><td>Filler "actually".</td><td>TrainingPrefs.tsx:54, :56</td></tr>
+<tr><td>The answer changes the advice, not just the mark.</td><td>"Not just" contrast.</td><td>TrainingPrefs.tsx:58</td></tr>
+<tr><td>Recovery is where the growth happens.</td><td>Aphorism.</td><td>rest.ts:96</td></tr>
+<tr><td>Told, Element 26 stops there.</td><td>Odd clipped phrasing.</td><td>Gyms.tsx:128</td></tr></table>
+
+<h2>4. Tests</h2>
+<p>New <code>mobile/__tests__/copy2.test.tsx</code> parses every source file with the TypeScript compiler and runs the shared rules over every string, template literal, JSX text, joined <code>"a" + b + "c"</code> sentence and <code>words.json</code>. The older regex scan in <code>copy.test.tsx</code> let the two dashes above through. No existing test asserted the changed words, so no expectation was edited.</p>
+</body></html>

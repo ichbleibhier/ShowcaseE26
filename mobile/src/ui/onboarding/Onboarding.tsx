@@ -49,7 +49,7 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
         let ok = false;
         await app.replaceState((s) => { const next = adoptOnto(s, p, now()); ok = !!next; return next || s; });
         if (ok) announce("Your plan is ready", { queue: true });
-        else { setErr("That didn't work, sorry. The plan is unchanged"); setStep("plan"); }
+        else { setErr("That did not work. The plan is unchanged"); setStep("plan"); }
       }} />;
   }
 
