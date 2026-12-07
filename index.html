@@ -9110,17 +9110,17 @@ body:has(#app .ed3) .nav-pair::before{display:none}
 #app .ed3.ed-page > .hdr h1{font:600 15px/1.2 var(--ed-body);letter-spacing:0;color:var(--ed-ink)}
 #app .ed3.ed-page > .hdr :is(.hdr-right,.date){font:400 15px/1.2 var(--ed-body);color:var(--ed-mute)}
 /* the display head: the word, and the glass crossing it */
-#app .ed3 .ed-head{position:relative;margin:18px -20px 6px;padding:0 0 0 14px;height:168px;overflow:hidden;
+.ed3 .ed-head{position:relative;margin:18px -20px 6px;padding:0 0 0 14px;height:168px;overflow:hidden;
   pointer-events:none}
-#app .ed3 .ed-word{margin:0;font:800 clamp(72px,24vw,112px)/.82 var(--ed-disp);letter-spacing:-.065em;
+.ed3 .ed-word{margin:0;font:800 clamp(72px,24vw,112px)/.82 var(--ed-disp);letter-spacing:-.065em;
   color:var(--ed-ink);white-space:nowrap;position:absolute;left:12px;bottom:14px}
-#app .ed3 .ed-glass{position:absolute;width:164px;height:auto;right:6px;top:-6px;
+.ed3 .ed-glass{position:absolute;width:164px;height:auto;right:6px;top:-6px;
   transform:rotate(-14deg);animation:edFloat 9s ease-in-out infinite alternate;
   filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
 @keyframes edFloat{from{transform:rotate(-14deg) translateY(0)}to{transform:rotate(-6deg) translateY(8px)}}
-#app .ed3 [data-ed-shape="records"] .ed-glass{width:150px;right:2px;top:0}
-#app .ed3 [data-ed-shape="lift"] .ed-glass{width:120px;right:18px;top:8px}
-@media (prefers-reduced-motion: reduce){ #app .ed3 .ed-glass{animation:none} }
+.ed3 [data-ed-shape="records"] .ed-glass{width:150px;right:2px;top:0}
+.ed3 [data-ed-shape="lift"] .ed-glass{width:120px;right:18px;top:8px}
+@media (prefers-reduced-motion: reduce){ .ed3 .ed-glass{animation:none} }
 
 /* ---- W3: Records ---- */
 #app .ed3 .rb-reach{border:0;border-top:1px solid var(--ed-line);background:none;padding:18px 0 6px;margin:26px 0 22px}
@@ -9155,8 +9155,8 @@ body:has(#app .ed3) .nav-pair::before{display:none}
 #app .ed3 :is(.rb-alt,.rb-mv,.rb-foot,.rb-past,.rb-tot){border-color:var(--ed-line)}
 #app .ed3 .rb-tot{font:400 14px var(--ed-body);color:var(--ed-mute)}
 /* ---- W3: empty states: the head, then the sentence, then the one cream action ---- */
-#app .ed3 .ed-head[data-ed-shape="empty"]{margin-top:84px;height:200px}
-#app .ed3 [data-ed-shape="empty"] .ed-glass{width:150px;right:24px;top:6px}
+.ed3 .ed-head[data-ed-shape="empty"]{margin-top:84px;height:200px}
+.ed3 [data-ed-shape="empty"] .ed-glass{width:150px;right:24px;top:6px}
 #app .ed3 .empty, #app .ed3 .nb-empty{text-align:left;max-width:none;padding:8px 0 0;margin:0;color:var(--ed-ink2)}
 #app .ed3 .nb-empty-t{font:600 24px/1.2 var(--ed-body);letter-spacing:-.02em;color:var(--ed-ink);margin:0 0 10px}
 #app .ed3 .nb-empty p{font:400 16px/1.5 var(--ed-body);color:var(--ed-ink2);margin:0 0 10px;max-width:34ch}
@@ -9244,6 +9244,36 @@ body:has(#app .ed3) .nav-pair{display:contents}
 #app .ed3 [data-glass-lift] .exc-chip{color:var(--ed-ink2)}
 #app .ed3 .warm-set{background:none;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;color:var(--ed-ink2);padding:4px 2px}
 #app .ed3 .icon-btns>button, #app .ed3 .ex-more > summary{background:none;border:1px solid var(--ed-line2);box-shadow:none}
+/* =====================================================================
+   W3: FINISHED (the score card's first panel): the grade is the display word
+   ===================================================================== */
+.scf.ed3{background:var(--ed-bg)}
+.scf.ed3 .scf-p.scf-hero{justify-content:flex-start}
+.scf.ed3 .scf-p.scf-hero::before{display:none}
+.scf.ed3 .scf-p{padding:calc(var(--sat) + 58px) 22px calc(var(--sab) + 26px)}
+.scf.ed3 .scf-kicker{display:flex;justify-content:space-between;font:400 15px var(--ed-body);color:var(--ed-mute);margin:0}
+.scf.ed3 .scf-kicker b{font-weight:600;color:var(--ed-ink);text-transform:lowercase}
+.ed3 .ed-head.ed-head-grade{height:250px;margin:22px -22px 0;overflow:visible}
+.ed3 .ed-head-grade .ed-word{font-size:clamp(200px,68vw,300px);line-height:.8;bottom:-6px;left:4px}
+.ed3 [data-ed-shape="finished"] .ed-glass{width:220px;left:112px;right:auto;top:20px}
+.scf.ed3 .sc-verdict{margin:18px 0 0}
+.scf.ed3 .sc-lead{font:600 25px/1.2 var(--ed-body);letter-spacing:-.022em;color:var(--ed-ink)}
+.scf.ed3 .sc-say{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink2);margin-top:8px}
+.scf.ed3 .sc-tiles{grid-template-columns:1fr 1fr;gap:0;margin:26px 0 0;border-top:1px solid var(--ed-line)}
+.scf.ed3 .sc-tile, .scf.ed3 .sc-tile:first-child{grid-column:auto;background:none;border:0;border-radius:0;box-shadow:none;
+  padding:16px 0 14px;border-bottom:1px solid var(--ed-line)}
+.scf.ed3 .sc-tile b, .scf.ed3 .sc-tile:first-child b{font:700 34px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink);text-shadow:none}
+.scf.ed3 .sc-tile span{font:400 15px var(--ed-body);color:var(--ed-mute);margin-top:6px}
+.scf.ed3 .sc-tile.is-good b{color:var(--ed-ok)}
+.scf.ed3 .sc-tile.is-bad b{color:#e8a59c}
+.scf.ed3 .sc-more summary{font:400 15px var(--ed-body);color:var(--ed-ink2);padding:16px 0;border-bottom:1px solid var(--ed-line)}
+.scf.ed3 .scf-next{font:400 14px var(--ed-body);color:var(--ed-mute)}
+.scf.ed3 .scf-x{background:none;border:1px solid var(--ed-line2)}
+.scf.ed3 :is(.rev-head){font:600 16px var(--ed-body);color:var(--ed-ink);text-transform:none;letter-spacing:0}
+.scf.ed3 .rev-line{border-color:var(--ed-line)}
+.scf.ed3 .btn{border-radius:999px;font:600 16px var(--ed-body);box-shadow:none}
+.scf.ed3 .btn:not(.ghost){background:var(--ed-ink);color:var(--ed-bg);border-color:var(--ed-ink)}
+.scf.ed3 .btn.ghost{background:none;color:var(--ed-ink);border:1px solid var(--ed-line2)}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -61660,7 +61690,10 @@ function scoreCardHTML(q, sess){
      same number arriving in a different place. */
   const tile = (v, k, tone, countUp)=> `<div class="sc-tile${tone ? " is-" + tone : ""}">
     <b class="num"${countUp ? ' data-countup="slow"' : ""}>${esc(String(v))}</b><span>${esc(k)}</span></div>`;
-  let p1 = `<div class="scf-kicker">${esc(m.name)} \u00b7 ${esc(fmtDate((sess&&sess.date)||todayStr()))}</div>
+  /* W3: the day and the date as the screen's top line, then the grade as the display word
+     ("a." / "b+."), the glass crossing it. */
+  let p1 = `<div class="scf-kicker"><b>${esc(m.name)}</b> <span>${esc(fmtDate((sess&&sess.date)||todayStr()))}</span></div>
+  ${edHeadHTML(String(q.grade || "").toLowerCase() + ".", "finished", "ed-head-grade")}
   <div class="sc-verdict" style="--scc:${col}">
     <div class="sc-lead">${esc(head ? head.title : lead)}</div>
     <div class="sc-say">${head
@@ -61828,7 +61861,7 @@ function scoreCardHTML(q, sess){
      card is never bouncing at you from two places at once. */
   const onward = (to, label)=> `<button type="button" class="scf-next" data-scfgo="${to}"
       aria-label="${attrSafe("Go to " + label)}"><i aria-hidden="true">${ICON.chevUp}</i><span>${esc(label)}</span></button>`;
-  return `<div class="scf" style="--day:${m.color}">
+  return `<div class="scf ed3" style="--day:${m.color}">
     <button type="button" class="scf-x" id="scfClose" aria-label="Close">${ICON.close}</button>
     ${scfPanel(0, NAMES[0], p1 + onward(1, NAMES[1]), "scf-hero")}
     ${scfPanel(1, NAMES[1], p2 + onward(2, NAMES[2]))}
