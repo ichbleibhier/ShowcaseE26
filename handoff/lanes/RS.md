@@ -1,4 +1,4 @@
-# Lane RS: liquid-glass heads for every screen (phase 1: contact sheet)
+# Lane RS: liquid-glass heads for every screen
 
 Branch `claude/redesign-shapes`. Status: **phase 2 done.** The owner's picks (sent by the lead) are rendered
 as 3x stills and seamless loops; see "Phase 2" below, ending in the full file table.
@@ -145,8 +145,8 @@ is outside this lane, so I did not put the mp4s there. To use them on the web, c
 shipped heroes). That is 23 loops, about 15 MB in all; leave out any the web does not show.
 
 ## How it was checked (phase 2)
-* `python3 tools/glass/rs_final.py <scratch>/f` rendered 24 stills and then 31 frames per loop
-  (30 loop frames plus the still) for 22 heads and the text-free workout set, with no errors. It took about 55
+* `python3 tools/glass/rs_final.py <scratch>/f` rendered 24 stills and then 30 frames per loop
+  (frame 0 is the still) for 22 heads and the text-free workout set, with no errors. It took about 55
   minutes on 4 cores, one screen at a time, and each screen was committed and pushed as it finished.
 * `--encode` built each mp4 with ffprobe-verified output: 1170x1260 (paper 1170x900), 60 fps, 300 frames.
 * Looked at every final still in one montage and at workout loop frames 0, 75, 150 and 299 (seam).
