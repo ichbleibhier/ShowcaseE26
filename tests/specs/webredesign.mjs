@@ -45,7 +45,7 @@ ck("the phone's colours, radii, curves and touch sizes match tokens.ts / theme.t
 const used = (css.match(/var\(--ds-[\w-]+\)/g) || []).map(v=> v.slice(4, -1));
 const missing = [...new Set(used)].filter(v=> !(v in tok));
 ck("every --ds-* token the stylesheet reads is defined", missing.length === 0, missing.join(", ") || "none");
-ck("the cell token is the glass panel now", /--slab:[^;]*--ds-edge-top/.test(css));
+ck("the cell sits on the phone's raised depth step (flat, as redesign6 holds it)", /--slab:linear-gradient\(var\(--ds-raised\), var\(--ds-raised\)\)/.test(css));
 
 console.log("\n3. REDUCE MOTION STILL STOPS EVERYTHING");
 ck("the global reduce-motion switch is still there",

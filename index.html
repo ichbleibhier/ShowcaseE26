@@ -104,20 +104,16 @@
      rule that reads it changed at once; the frame shows through the 1px transparent
      border those rules set. */
   --slab-base:#101012;
-  /* PHASE E (web redesign): THE CELL BECOMES THE PHONE'S GLASS PANEL. Same token, so every
-     rule that reads it changed at once: a faint white tint with a sheen over the top third,
-     over the raised depth step, framed by a specular rim that is bright along the top and
-     fades to a faint edge at the bottom (the phone kit's GlassCard, mobile/src/ui/kit.tsx).
-     Opaque underneath on purpose: text contrast is measured on it and must not depend on
-     what scrolls behind. */
-  --slab:linear-gradient(180deg, var(--ds-sheen-a) 0%, var(--ds-sheen-b) 45%) padding-box,
-         linear-gradient(var(--ds-glass-tint), var(--ds-glass-tint)) padding-box,
-         linear-gradient(var(--ds-raised), var(--ds-raised)) padding-box,
-         linear-gradient(180deg, var(--ds-edge-top) 0%, var(--ds-glass-line) 38%, var(--ds-edge-bottom) 100%) border-box;
-  /* 12, not the phone's 24: the web's owner rejected the 24px card once already
-     (dgresearch pins the panel corner), and the phone's own R.card is 12 too. */
+  /* PHASE E (web redesign): THE CELL STAYS A CELL. The phone draws its panels as frosted
+     glass with a sheen and a glow; on the web that exact treatment (24px, gradient, glow)
+     was shown to the owner and rejected as looking generated, and redesign6 / dgresearch
+     hold the cell flat at 12px. So the web keeps one flat surface on the phone's raised
+     depth step and one hairline, and the glass lives where it is unmistakably material:
+     the tab bar, sheets, toasts, the rest dock, wells, chips and the lit states. */
+  --slab:linear-gradient(var(--ds-raised), var(--ds-raised)) padding-box,
+         linear-gradient(rgba(233,230,225,.13), rgba(233,230,225,.13)) border-box;
   --slab-r:var(--ds-r-control);
-  --slab-shadow:var(--ds-elev-card);
+  --slab-shadow:none;
   --text:#E9E6E1; --dim:#A9A9A9;
   /* H2: was #6f6d69, which is 3.74:1 against --bg and 3.18:1 against --card2 — under the
      4.5:1 WCAG AA needs for body text, and this is the colour every screen uses for its
@@ -3018,7 +3014,7 @@ button.side-chip.sc-set::after{
    over the first third, the liquid 32 top corners, and the sheet shadow. Opaque enough
    underneath that long text holds its contrast over anything. */
 .modal{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%),linear-gradient(rgba(23,23,27,.94),rgba(16,16,19,.96));
-  border:1px solid var(--ds-glass-thick-line);border-top-color:rgba(255,255,255,.24);border-bottom:0;border-radius:var(--ds-r-sheet) var(--ds-r-sheet) 0 0;
+  border:1px solid var(--ds-glass-thick-line);border-top-color:rgba(255,255,255,.24);border-bottom:0;border-radius:var(--ds-r-panel) var(--ds-r-panel) 0 0;
   box-shadow:var(--ds-elev-sheet),inset 0 1px 0 rgba(255,255,255,.06);
   /* No backdrop-filter on the sheet itself: it would make the sheet the containing block
      for anything fixed inside it, and the frost is already on the backdrop behind it. */
@@ -3040,7 +3036,7 @@ button.side-chip.sc-set::after{
 .modal.mo-prompt{max-height:none;padding:22px 20px 20px}
 .modal-bg.show .modal.mo-prompt{animation:sheetUpS var(--t-reveal) var(--ease-reveal) both}
 @keyframes sheetUpS{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.modal.mo-page{max-height:94vh;border-radius:var(--ds-r-sheet) var(--ds-r-sheet) 0 0}
+.modal.mo-page{max-height:94vh;border-radius:var(--ds-r-panel) var(--ds-r-panel) 0 0}
 .modal-bg.show .modal.mo-page{animation:sheetUpL var(--t-reveal) var(--ease-reveal) both}
 @keyframes sheetUpL{from{transform:translateY(64px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){
@@ -5745,13 +5741,13 @@ button, summary{transition:transform var(--t-fast) var(--ease)}
    set in Helvetica or Roboto beside Instrument Sans. Inheriting closes that gap; rules
    that set a font still win. */
 button, input, select, textarea{font-family:inherit}
-button:active, summary:active{transform:scale(.985)}
+button:active, summary:active{transform:scale(.99)}
 button:disabled:active, button[aria-disabled="true"]:active,
 [aria-disabled="true"] button:active{transform:none}
 /* PRESS (phone kit PressableScale): in to .97 fast with a strong ease-out, out on a spring
    with a little overshoot, so letting go feels physical. */
 .btn{transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
-.btn:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
+.btn:active{transform:scale(.96);transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
 /* THE START BUTTON'S OWN MARK.
 
    It used to breathe — a soft white glow pulsing in and out — which draws the eye by
@@ -6193,9 +6189,10 @@ body.cele-open{overscroll-behavior:contain}
   height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ds-glass-line);border-top-color:var(--ds-edge-top);
   background:linear-gradient(180deg,var(--ds-sheen-a),var(--ds-sheen-b) 60%),rgba(255,255,255,.06);
   color:var(--text);font:600 15px var(--sans);cursor:pointer;flex:none;
-  transition:transform var(--ds-dur-slow) var(--ds-spring-snap),background var(--ds-dur-fast) var(--ds-ease-out);
+  /* only the colour fades: rules on the rest clock never ease a transform (motion.mjs rule 6) */
+  transition:background var(--t-fast) linear;
 }
-.rest-stop-mini:active,.rest-mini-b:active{transform:scale(var(--ds-press));background:var(--ds-glass-pressed);transition-duration:var(--ds-dur-press)}
+.rest-stop-mini:active,.rest-mini-b:active{background:var(--ds-glass-pressed)}
 .rest-mini .rest-expand{flex:1;min-width:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
