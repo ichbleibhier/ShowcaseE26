@@ -4,10 +4,10 @@
    filters) lives in the synced state. Personalised picks are not here.
    Redesign (lane RB3): papers first. One search row, a "Filters · N on" glass sheet, glass reading cards. */
 import { useTabInset } from "../inset";
-import { useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Linking, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Chip, GlassCard, PressableScale, Sheet, Skeleton } from "../kit";
+import { Button, Chip, GlassCard, PressableScale, Rise, Sheet, Skeleton } from "../kit";
 import { ACCENT, C, DEPTH, FONT, GLASS, TYPE } from "../theme";
 import {
   RESEARCH_PAGE, RESEARCH_FRESH_MS, RESEARCH_RECENCY, RESEARCH_TOPICS, RESEARCH_TYPES, byline, filterList, relTime, safeUrl,
@@ -15,20 +15,12 @@ import {
 } from "./model";
 import { useResearch } from "./useResearch";
 import { GlassHero } from "../glass/GlassHero";
-import { AView, useEnter, useReduceMotion } from "../anim";
 import { GAP, GUTTER, HIT, R, SP } from "../tokens";
 /* labels read lowercase (the web's voice) without changing the text itself */
 const SectionLabel = ({ children }: { children: React.ReactNode }) => <Text accessibilityRole="header" style={[TYPE.caption, { marginHorizontal: GUTTER + SP.xs, marginTop: GAP.section, marginBottom: SP.sm, textTransform: "lowercase" }]}>{children}</Text>;
 const CardLabel = ({ children }: { children: string }) => <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm, textTransform: "lowercase" }]}>{children}</Text>;
 type View_ = { v: "feed" } | { v: "saved" } | { v: "paper"; id: string };
 
-/* a card that rises into place once (spring, transform and opacity only); first screenful staggers, later pages do not */
-function Rise({ i = 0, children }: { i?: number; children: React.ReactNode }) {
-  const reduce = useReduceMotion();
-  const [on, setOn] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setOn(true), Math.min(i, 6) * 45); return () => clearTimeout(t); }, []);
-  return <AView style={useEnter(on, 14, "liquid", reduce)}>{children}</AView>;
-}
 /* the evidence level reads as a tone: strongest designs glow mint, mid-level ice, the rest stay quiet */
 const evidence = (t?: string) => (t === "meta" || t === "systematic" ? "good" : t === "rct" || t === "controlled" ? "accent" : "neutral") as "good" | "accent" | "neutral";
 
@@ -41,11 +33,14 @@ function Note({ title, body, onRetry }: { title: string; body: string; onRetry?:
     </GlassCard>
   );
 }
-function PaperCard({ p, saved, read, isNew, onOpen, onSave, i = 0 }: { p: Paper; saved: boolean; read: boolean; isNew: boolean; onOpen: () => void; onSave: () => void; i?: number }) {
+/* memoised: the feed re-renders on every keystroke in the search box, and a card only changes when its own flags do.
+   The callbacks are stable (they take the id), so memo can skip the cards that did not change. */
+const PaperCard = memo(function PaperCard({ p, saved, read, isNew, open, save, i = 0 }: { p: Paper; saved: boolean; read: boolean; isNew: boolean; open: (id: string) => void; save: (id: string) => void; i?: number }) {
+  const onOpen = () => open(p.id), onSave = () => save(p.id);
   const hasSum = !!(p.whatTheyStudied && p.whatTheyFound);
   const who = byline(p);
   return (
-    <Rise i={i}>
+    <Rise index={i}>
       <GlassCard blur={false} pad={false} tone={isNew && !read ? "accent" : "neutral"} style={{ opacity: read ? 0.72 : 1 }}>
         <View style={s.paper}>
           <PressableScale testID={`research-paper-${p.id}`} onPress={onOpen} accessibilityRole="button" scale={false}
@@ -68,7 +63,7 @@ function PaperCard({ p, saved, read, isNew, onOpen, onSave, i = 0 }: { p: Paper;
       </GlassCard>
     </Rise>
   );
-}
+});
 function PaperSkeletons() {
   return (<View testID="research-loading" accessibilityLiveRegion="polite" accessibilityLabel="Loading research">
     {[0, 1, 2].map((k) => (
@@ -91,6 +86,11 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
   const heroN = R.loaded ? papers.length : 0;
   const f = R.rs.filters;
   useEffect(() => { setShown(RESEARCH_PAGE); }, [q, f.topics.length, f.types.length, f.recency]);
+  /* stable handlers for the memoised cards: they call whatever the hook returned last render */
+  const act = useRef({ markSeen: R.markSeen, toggleSave: R.toggleSave });
+  act.current = { markSeen: R.markSeen, toggleSave: R.toggleSave };
+  const openPaper = useCallback((id: string) => { act.current.markSeen(id); setView({ v: "paper", id }); }, []);
+  const savePaper = useCallback((id: string) => { act.current.toggleSave(id); }, []);
 
   const body = (children: React.ReactNode, title: string, back = true) => (
     <ScrollView testID="research-screen" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: tabInset }}
@@ -159,7 +159,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
         <Chip big testID="research-tab-read" on={savedTab === "read"} onPress={() => setSavedTab("read")} label={`Read${rd.length ? " (" + rd.length + ")" : ""}`}>{`Read${rd.length ? " (" + rd.length + ")" : ""}`}</Chip>
       </View>
       {list.length ? list.map((p, i) => <PaperCard key={p.id} i={i} p={p} saved={!!R.rs.saved[p.id]} read={!!R.rs.read[p.id]} isNew={false}
-        onOpen={() => { R.markSeen(p.id); setView({ v: "paper", id: p.id }); }} onSave={() => R.toggleSave(p.id)} />)
+        open={openPaper} save={savePaper} />)
         : <Note title={savedTab === "read" ? "Nothing marked as read yet" : "Nothing saved yet"} body="Tap the bookmark on any paper and it will be here, readable offline." />}
     </>, "Saved research");
   }
@@ -186,7 +186,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const fset = new Set(fresh);
     const rest = sorted.filter((p) => !fset.has(p));
     const card = (p: Paper, i: number) => <PaperCard key={p.id} i={i} p={p} saved={!!R.rs.saved[p.id]} read={!!R.rs.read[p.id]} isNew={!R.rs.seen[p.id]}
-      onOpen={() => { R.markSeen(p.id); setView({ v: "paper", id: p.id }); }} onSave={() => R.toggleSave(p.id)} />;
+      open={openPaper} save={savePaper} />;
     const Sec = ({ t }: { t: string }) => <SectionLabel>{t}</SectionLabel>;
     const age = R.cache?.at ? Date.now() - R.cache.at : 0;
     const asof = `${R.error?.kind === "offline" ? "You're offline. " : ""}${n} paper${n === 1 ? "" : "s"}${R.kept ? ` (${R.kept.kept} of ${R.kept.of} kept, because this device is out of room)` : ""}. ${

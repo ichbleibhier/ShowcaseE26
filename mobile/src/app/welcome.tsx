@@ -6,20 +6,12 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../state/AppState";
 import { Hero } from "../ui/Hero";
-import { Button, Card, Field, GlassCard, Label } from "../ui/kit";
+import { Button, Card, Field, GlassCard, Label, Rise } from "../ui/kit";
 import { C, GLASS, T, TYPE } from "../ui/theme";
-import { AView, useEnter, useReduceMotion } from "../ui/anim";
 import { announce, focusElement, useFocusOnChange } from "../ui/a11y";
 
 import { DANGER_INK, R, SP } from "../ui/tokens";
 
-/* each panel rises in as it replaces the last (spring; a fade only under Reduce Motion) */
-function Rise({ children }: { children: React.ReactNode }) {
-  const reduce = useReduceMotion();
-  const [on, setOn] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setOn(true), 30); return () => clearTimeout(t); }, []);
-  return <AView style={useEnter(on, 16, "liquid", reduce)}>{children}</AView>;
-}
 
 export default function Welcome() {
   const app = useApp();

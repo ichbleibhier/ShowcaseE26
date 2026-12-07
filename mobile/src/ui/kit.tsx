@@ -240,9 +240,9 @@ export function Segmented({ items, value }: { items: { id: string; label: string
       {items.map((it) => {
         const on = it.id === value;
         return (
-          <Pressable key={it.id} testID={it.testID} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={on ? undefined : buzz.withSelect(it.onPress)} style={{ flex: 1 }}>
+          <PressableScale key={it.id} testID={it.testID} accessibilityRole="tab" accessibilityState={{ selected: on }} scale={false} onPress={on ? undefined : buzz.withSelect(it.onPress)} style={{ flex: 1 }}>
             <View style={s.segIn}><Text style={[s.segText, on && { color: C.bg }]}>{it.label}</Text></View>
-          </Pressable>);
+          </PressableScale>);
       })}
     </View>
   );
@@ -254,11 +254,11 @@ export function Toggle({ value, onValueChange, label, testID, disabled }: { valu
   const reduce = useReduceMotion();
   const slide = useSlide(value ? 20 : 0, "liquid", reduce);
   return (
-    <Pressable testID={testID} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value, disabled: !!disabled }} disabled={disabled}
+    <PressableScale testID={testID} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value, disabled: !!disabled }} disabled={disabled}
       hitSlop={{ top: SP.sm, bottom: SP.sm, left: SP.sm, right: SP.sm }} onPress={() => { buzz.select(); onValueChange(!value); }}
-      style={[s.toggle, CONT, value ? { backgroundColor: ACCENT.soft, borderColor: ACCENT.line, boxShadow: ELEV.glow("rgba(124,147,255,.25)") } : null, disabled && { opacity: 0.45 }]}>
+      contentStyle={[s.toggle, CONT, value ? { backgroundColor: ACCENT.soft, borderColor: ACCENT.line, boxShadow: ELEV.glow("rgba(124,147,255,.25)") } : null]}>
       <AView style={[s.thumb, slide]} />
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -424,16 +424,18 @@ function DragDismiss({ onClose, children }: { onClose: () => void; children: Rea
 const bez = (c: readonly number[]) => RAM!.Easing.bezier(c[0], c[1], c[2], c[3]);
 /* RISE: a panel that eases up into place when it first mounts, staggered by its index (40 ms apart, capped at 6). The ONE entrance
    for things that arrive with a screen. `leave` also fades it out when it unmounts (a list row that is removed). Reduce Motion: fade only. */
-export function Rise({ index = 0, children, style, leave }: { index?: number; children?: ReactNode; style?: StyleProp<ViewStyle>; leave?: boolean }) {
+export function Rise({ index = 0, delay, children, style, leave, reflow }: { index?: number; delay?: number; children?: ReactNode; style?: StyleProp<ViewStyle>; leave?: boolean; reflow?: boolean }) {
   const reduce = useReduceMotion();
-  let entering: unknown, exiting: unknown;
+  let entering: unknown, exiting: unknown, layout: unknown;
   if (RAM) {
     entering = reduce
       ? RAM.FadeIn.duration(MOTION.dur.fast)
-      : RAM.FadeInDown.delay(Math.min(index, 6) * MOTION.stagger).duration(MOTION.dur.slow).easing(bez(MOTION.ease.out));
+      : RAM.FadeInDown.delay(delay ?? Math.min(index, 6) * MOTION.stagger).duration(MOTION.dur.slow).easing(bez(MOTION.ease.out));
     if (leave) exiting = RAM.FadeOut.duration(MOTION.dur.fast);
+    /* `reflow`: when siblings are added or removed, this one slides to its new place on a spring (a layout transition, UI thread) */
+    if (reflow && !reduce) layout = RAM.LinearTransition.springify().damping(18).stiffness(180);
   }
-  return <AView {...({ entering, exiting } as object)} style={style}>{children}</AView>;
+  return <AView {...({ entering, exiting, layout } as object)} style={style}>{children}</AView>;
 }
 /* LANDED: a floating thing that springs up from `hidden` px below when it mounts (a toast, a dock) */
 export function Landed({ hidden = 40, kind = "liquid", children, style, pointerEvents }:

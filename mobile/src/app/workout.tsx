@@ -313,14 +313,14 @@ export default function Workout() {
     const g = groupAt(ei);
     const allDone = e.sets.length > 0 && nextOf(e) === -1;
     if (!g) return (
-      <Rise key={ei} index={ei}><GlassCard blur={false} tone={allDone ? "good" : "neutral"}>
+      <Rise key={ei} index={ei} reflow><GlassCard blur={false} tone={allDone ? "good" : "neutral"}>
         {head(ei)}
         <Rows e={e} ei={ei} sis={e.sets.map((_, si) => si)} v={views[ei]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(e)} {...rowHandlers(ei)} />
       </GlassCard></Rise>);
     /* THE SUPERSET AS ONE CARD OF ROUNDS (index.html supersetGroupHTML) */
     const legs = [g.a, g.b];
     return (
-      <Rise key={ei} index={ei}><GlassCard blur={false}>
+      <Rise key={ei} index={ei} reflow><GlassCard blur={false}>
         <View testID={`superset-${g.a}`}>
           <Text style={[TYPE.caption, { marginBottom: SP.md, color: ACCENT.ink }]} accessibilityRole="header">Superset {g.letter} · alternate, then rest</Text>
           {legs.map((li, k) => <View key={li} style={{ marginBottom: SP.sm }}>{head(li, `${g.letter}${k + 1}`)}</View>)}

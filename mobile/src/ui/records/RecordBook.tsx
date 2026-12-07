@@ -2,7 +2,7 @@
    there are more than four lifts, one line per lift (best in its main rep range, a dot when
    beaten in the last month), and a page per lift with the rest. Empty: "Nothing to record yet". */
 import type React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
@@ -79,21 +79,7 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
             </View>) : null}
           <Text accessibilityRole="header" style={[TYPE.caption, { marginHorizontal: GUTTER, marginTop: SP.sm, marginBottom: SP.sm }]}>your best on each lift</Text>
           {q.trim() && !shown.length ? <GlassCard blur={false}><Text testID="records-no-match" style={TYPE.body}>No matching movements</Text></GlassCard> : null}
-          {shown.map((r: Any, i: number) => {
-            const b = r.bands[r.mainBand.k];
-            const fresh = isFresh(r), val = rbVal(r, b.best, unit);
-            return (
-              <Rise key={r.key} index={Math.min(i, 6) + 2}>
-                <PressableScale testID={`records-row-${r.key}`} onPress={() => setOpen(r.key)} accessibilityRole="button" scale={false}
-                  accessibilityLabel={`${r.name}, best ${val}${fresh ? ", beaten in the last month" : ""}. Opens the page for this lift.`}
-                  style={{ marginHorizontal: GUTTER, marginBottom: SP.sm }} contentStyle={[s.liftRow, fresh && s.fresh]}>
-                  <View style={[s.dot, fresh && { backgroundColor: ACCENT.ink, boxShadow: ELEV.glow(ACCENT.glow) }]} />
-                  <Text numberOfLines={1} style={[TYPE.bodyStrong, { flex: 1 }]}>{r.name}</Text>
-                  <Text style={[TYPE.body, { color: C.dim }]}>{val}</Text>
-                  <Text style={[TYPE.body, { color: C.faint, marginLeft: SP.sm }]}>›</Text>
-                </PressableScale>
-              </Rise>);
-          })}
+          {shown.map((r: Any, i: number) => <LiftRow key={r.key} r={r} i={i} unit={unit} onOpen={setOpen} />)}
           <Text style={[TYPE.caption, { marginHorizontal: GUTTER, marginTop: SP.xs }]}>A dot means beaten in the last month. Tap a lift for the rest.</Text>
         </>)}
       </>)}
@@ -108,6 +94,23 @@ const s = StyleSheet.create({
     borderColor: GLASS.regular.border, backgroundColor: GLASS.regular.tint },
   fresh: { borderColor: ACCENT.line },
   dot: { width: 8, height: 8, borderRadius: 4, marginRight: SP.md, backgroundColor: "transparent" },
+});
+
+/* one line per lift, memoised: typing in the search box re-renders only the rows whose props changed (setOpen is stable) */
+const LiftRow = memo(function LiftRow({ r, i, unit, onOpen }: { r: Any; i: number; unit: Unit; onOpen: (k: string) => void }) {
+  const b = r.bands[r.mainBand.k];
+  const fresh = isFresh(r), val = rbVal(r, b.best, unit);
+  return (
+    <Rise index={Math.min(i, 6) + 2}>
+      <PressableScale testID={`records-row-${r.key}`} onPress={() => onOpen(r.key)} accessibilityRole="button" scale={false}
+        accessibilityLabel={`${r.name}, best ${val}${fresh ? ", beaten in the last month" : ""}. Opens the page for this lift.`}
+        style={{ marginHorizontal: GUTTER, marginBottom: SP.sm }} contentStyle={[s.liftRow, fresh && s.fresh]}>
+        <View style={[s.dot, fresh && { backgroundColor: ACCENT.ink, boxShadow: ELEV.glow(ACCENT.glow) }]} />
+        <Text numberOfLines={1} style={[TYPE.bodyStrong, { flex: 1 }]}>{r.name}</Text>
+        <Text style={[TYPE.body, { color: C.dim }]}>{val}</Text>
+        <Text style={[TYPE.body, { color: C.faint, marginLeft: SP.sm }]}>›</Text>
+      </PressableScale>
+    </Rise>);
 });
 
 function Lift({ r, unit, onBack, head }: { r: Any; unit: Unit; onBack: () => void; head: React.Ref<any> }) {

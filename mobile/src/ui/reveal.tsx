@@ -1,22 +1,13 @@
-/* REVEAL (lane RB2, for the lead to promote into the kit). One entrance for the things that arrive with a screen: a short
-   fade and a small rise that springs to rest, optionally after a stagger delay. It plays ONCE, when the screen first shows
-   (never again on a re-render), which is the point: the one orchestrated moment, not scattered motion.
-   Reduce Motion: a plain opacity fade, no travel. Jest or no Reanimated: it renders at once, still. Transform and opacity only. */
-import { useEffect, useState, type ReactNode } from "react";
+/* REVEAL (lane RB2): the one entrance for the things that arrive with a screen. Since Phase C it is the kit's Rise with a delay:
+   Reanimated's `entering` runs on the UI thread, so nothing here sets state or waits on a JS timer. Plays once, when it mounts.
+   Reduce Motion: a plain fade. Jest or no Reanimated: it renders at once, still. Transform and opacity only. */
+import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
-import { AView, hasMotion, useEnter, useReduceMotion } from "./anim";
+import { Rise } from "./kit";
 import { MOTION } from "./tokens";
 
-export function Reveal({ children, delay = 0, rise = 10, style }: { children?: ReactNode; delay?: number; rise?: number; style?: StyleProp<ViewStyle> }) {
-  const reduce = useReduceMotion();
-  const [shown, setShown] = useState(!hasMotion);
-  useEffect(() => {
-    if (!hasMotion) return;
-    const t = setTimeout(() => setShown(true), Math.max(16, delay));
-    return () => clearTimeout(t);
-  }, [delay]);
-  const st = useEnter(shown, rise, "settle", reduce);
-  return <AView style={[style, st]}>{children}</AView>;
+export function Reveal({ children, delay = 0, style }: { children?: ReactNode; delay?: number; rise?: number; style?: StyleProp<ViewStyle> }) {
+  return <Rise delay={Math.max(0, delay)} style={style}>{children}</Rise>;
 }
 
 /* the stagger step between siblings (tokens.MOTION.stagger), capped so a long list never waits */
