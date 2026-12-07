@@ -30,3 +30,9 @@ test("a hand-built plan's history row is put back through its photograph, and on
   const src = readFileSync(__dirname + "/../src/ui/plan/PlanHistory.tsx", "utf8");
   expect(src).toMatch(/row\.before && !planRevertable\(row\)/);
 });
+
+test("the Plan tab has an 'Import a plan' entry wired to the AI import sheet", () => {
+  const src = readFileSync(__dirname + "/../src/app/(tabs)/plan.tsx", "utf8");
+  expect(src).toMatch(/testID="plan-import"/);
+  expect(src).toMatch(/<ImportPlanSheet visible=\{importing\}/);
+});
