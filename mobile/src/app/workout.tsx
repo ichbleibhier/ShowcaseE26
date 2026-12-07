@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
-import * as Haptics from "expo-haptics";
+import * as buzz from "../lib/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName } from "@element26/core";
 import { useApp } from "../state/AppState";
@@ -153,7 +153,7 @@ function SetRow({ e, ei, s, si, unit, hint, pr, onSet }: { e: Any; ei: number; s
     onChangeText={(v) => onSet({ rpe: v.replace(",", ".") })} />;
   const tick = (
     <Pressable testID={`d-${ei}-${si}`} accessibilityRole="checkbox" accessibilityState={{ checked: s.done }} accessibilityLabel={`${e.name} set ${n} done`}
-      hitSlop={8} onPress={() => { if (!s.done) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onSet({ done: !s.done }); }}
+      hitSlop={8} onPress={() => { if (!s.done) buzz.light(); onSet({ done: !s.done }); }}
       style={{ width: SET_TICK, height: SET_TICK, borderRadius: 22, alignItems: "center", justifyContent: "center",
         backgroundColor: s.done ? C.ok : C.card2, borderWidth: 1, borderColor: s.done ? C.ok : C.line }}>
       <Text style={{ color: C.text, fontSize: 18 }}>{s.done ? "✓" : ""}</Text>
@@ -257,6 +257,7 @@ function Head({ e, ei, v, tag, onTickWarm, onSwap, onNote }: { e: ActiveEntry; e
 
 export default function Workout() {
   const app = useApp();
+  buzz.setHaptics((app.state as any).prefs); /* Settings > Buzz (prefs.haptics) */
   const insets = useSafeAreaInsets();
   const a = app.active;
   const [coach] = useState(() => new Coach());
@@ -340,7 +341,7 @@ export default function Workout() {
         <View style={{ paddingHorizontal: 16 }}>
           <Button testID="finish" title="Finish workout" onPress={async () => {
             const id = await app.finish();
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            buzz.success();
             /* the grade card, in place of the workout */
             if (id) router.replace({ pathname: "/finished", params: { id } }); else router.back();
           }} />

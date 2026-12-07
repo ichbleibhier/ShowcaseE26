@@ -4,7 +4,7 @@
    screen and to VoiceOver, and with "notify" a notification scheduled for that moment. */
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as buzz from "../../lib/haptics";
 import { C, T } from "../theme";
 import { announce } from "../a11y";
 import { cancelRestNotice, restTargetSec, restUpWords, scheduleRestNotice, type RestAlertMode } from "./restAlarm";
@@ -27,7 +27,7 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
   useEffect(() => {
     if (mode === "off" || !up || fired.current) return;
     fired.current = true;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    buzz.success();
     announce(restUpWords(name), { queue: true });
     onAlerted();
   }, [up, mode, name, onAlerted]);

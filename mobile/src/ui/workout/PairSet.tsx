@@ -6,7 +6,7 @@
    load until something else is typed (the web's pre-fill). "Swap sides" moves the numbers
    for a set logged on the wrong side. A finished pair folds to one line, as on the web. */
 import { Pressable, Text, TextInput, View } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as buzz from "../../lib/haptics";
 import { C, FONT, T } from "../theme";
 import { joinLabel, useLargeText } from "../a11y";
 import type { PairFacts, Side, SideSet } from "../../lib/workout";
@@ -36,7 +36,7 @@ export function PairSet({ name, ei, si, unit, want, sides, facts, rx, rpeOn, liv
   const tick = (
     <Pressable testID={`pd-${ei}-${si}`} accessibilityRole="checkbox" accessibilityState={{ checked: done }}
       accessibilityLabel={`${name} set ${n} done, both sides`} accessibilityHint={done ? undefined : facts.ready ? undefined : "Needs both sides logged first"}
-      hitSlop={8} onPress={() => { if (!done && facts.ready) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onTick(); }}
+      hitSlop={8} onPress={() => { if (!done && facts.ready) buzz.light(); onTick(); }}
       style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
         backgroundColor: done ? C.ok : C.card2, borderWidth: 1, borderColor: done ? C.ok : facts.ready ? C.text : C.line }}>
       <Text style={{ color: C.text, fontSize: 18 }}>{done ? "✓" : ""}</Text>
