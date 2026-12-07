@@ -218,3 +218,12 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/ASSESSMENT.md:214–216,284–292` records N-05 as “None” and says not to add monetization without approval. `store/app-store-listing.md:45–50` says there is no current purchase control and the owner must choose the App Store price. **Web today:** no monetization is recorded in the assessment (`docs/native/ASSESSMENT.md:214–216`). **SUGGESTED, owner decides:** keep no in-app purchases for this release and decide store price as a separate listing field.
 
 The account Worker's Origin decision N-03 is already settled and deployed (`handoff/HANDOFF.md:311–319`; `docs/native/ASSESSMENT.md:284–291`). It is **not** an open decision here. No option above authorizes a deploy, purchase, production merge or disclosure change on its own.
+
+## 16. The phone redesign
+
+**DECIDED (owner, 7 Dec 2026):** "do a full design redo besides the hero in the first page because I
+really like it", using find-skills to find design skills, "as premium and amazing and as smooth as
+possible, it should look stunning", and "do all the ideas you want to enhance as most as possible".
+Scope: **phone first, then the web** (asked, answered "Phone, then web"). The Today hero is kept and
+locked. Plan: docs/native/REDESIGN.md. Still open for the owner: which 2 or 3 apps are the premium
+bar (default Apple Fitness, Things 3, Arc Search), and iPhone screenshots of each screen.
