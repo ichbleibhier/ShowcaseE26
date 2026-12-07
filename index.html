@@ -9343,6 +9343,49 @@ body:has(#app .ed3) .nav-pair{display:contents}
 #app .ed3 .de-pull{border-left:0;color:var(--ed-mute)}
 #app .ed3 .de-ss{border-left:0;box-shadow:inset 2px 0 0 var(--ed-line2)}
 #app .ed3 :is(.uni-badge,.alt-badge,.ss-badge,.tech-badge){background:none;border:0;color:var(--ed-mute);padding:0 0 0 6px;font:400 13px var(--ed-body)}
+/* =====================================================================
+   W3: BODY. The verdict is the display line; the metric switch is words; the facts, the
+   tiles and every panel sit on hairlines. The muscle figures keep their colour: they are
+   the data, not decoration.
+   ===================================================================== */
+#app .ed3[data-dg-screen="body"] .nb-hero{padding:14px 0 8px}
+#app .ed3[data-dg-screen="body"] .nb-hero-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3[data-dg-screen="body"] .nb-hero-row{margin-top:8px;gap:12px;align-items:baseline}
+#app .ed3[data-dg-screen="body"] .nb-hero-t{font:800 clamp(40px,12.5vw,54px)/.95 var(--ed-disp);letter-spacing:-.055em;
+  color:var(--ed-ink);text-transform:lowercase}
+#app .ed3[data-dg-screen="body"] .nb-hero-t::after{content:"."}
+#app .ed3[data-dg-screen="body"] .nb-pulse{width:12px;height:12px;filter:none;box-shadow:none;order:2;align-self:center}
+#app .ed3[data-dg-screen="body"] .nb-pulse::before, #app .ed3[data-dg-screen="body"] .nb-pulse::after{display:none}
+#app .ed3[data-dg-screen="body"] .nb-hero-l{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink2);margin-top:12px}
+#app .ed3[data-dg-screen="body"] .nb-map{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;
+  padding:20px 0 6px;margin-top:22px}
+#app .ed3[data-dg-screen="body"] .nb-sec-k, #app .ed3 .nb-know-k{font:600 16px var(--ed-body);color:var(--ed-ink);letter-spacing:0;margin:0 0 8px}
+#app .ed3 .nb-know-k{margin:30px 0 4px}
+#app .ed3[data-dg-screen="body"] .nb-metric{gap:18px;margin:6px 0 10px;flex-wrap:wrap;justify-content:flex-start}
+#app .ed3[data-dg-screen="body"] .nb-metric-b{flex:0 0 auto;padding:0;height:40px;background:none;border:0;border-radius:0;
+  font:500 16px var(--ed-body);color:var(--ed-mute);box-shadow:none;position:relative}
+#app .ed3[data-dg-screen="body"] .nb-metric-b.on{background:none;color:var(--ed-ink);box-shadow:none}
+#app .ed3[data-dg-screen="body"] .nb-metric-b.on::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;
+  background:var(--ed-ink);animation:edUnder .4s var(--ed-out) both}
+#app .ed3 .nb-map-say{font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+#app .ed3[data-dg-screen="body"] .bm-legend{border-top:1px solid var(--ed-line);justify-content:flex-start}
+#app .ed3[data-dg-screen="body"] .bm-lg{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .nb-adv{color:var(--ed-ink2)}
+#app .ed3 .nb-facts{border:0;border-radius:0;background:none;border-top:1px solid var(--ed-line)}
+#app .ed3 .nb-fact{grid-template-columns:86px minmax(0,1fr) 10px;padding:15px 0;min-height:54px;font:400 16px var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 .nb-fact + .nb-fact{border-top:1px solid var(--ed-line)}
+#app .ed3 .nb-fact b{font-weight:400;color:var(--ed-mute)}
+#app .ed3 .nb-fact b::first-letter{text-transform:uppercase}
+#app .ed3 .nb-fact:last-child{border-bottom:1px solid var(--ed-line)}
+#app .ed3 .nb-all > summary{border:0;border-radius:0;justify-content:space-between;font:500 16px var(--ed-body);color:var(--ed-ink);
+  border-bottom:1px solid var(--ed-line);min-height:56px}
+#app .ed3[data-dg-screen="body"] .nb-tiles{gap:0;border-top:1px solid var(--ed-line)}
+#app .ed3[data-dg-screen="body"] .nb-tile{background:none;border:0;border-bottom:1px solid var(--ed-line);border-radius:0;box-shadow:none;padding:16px 0}
+#app .ed3[data-dg-screen="body"] .nb-tile-v{font:700 30px/1 var(--ed-disp);letter-spacing:-.04em;color:var(--ed-ink)}
+#app .ed3[data-dg-screen="body"] .nb-tile-k{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3[data-dg-screen="body"] :is(.nb-says,.nb-w){background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+#app .ed3 .nb-q{border:0;border-top:1px dashed var(--ed-line2);border-radius:0;padding:14px 0}
+#app .ed3[data-dg-screen="body"] [style*="border-left"]{border-left-color:var(--ed-line2)!important}
 </style>
 <!-- ==================================================================
      FRAMING
