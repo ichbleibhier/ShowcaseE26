@@ -145,16 +145,18 @@ it side by side with `editorial-liquid.png`.
 * `claude/native-staging` = 1c8971d plus this handoff. The lead's merge worktree is `/home/user/wt`
   on branch `stage-merge`, pushed with `git push origin stage-merge:claude/native-staging`. In a
   new container, make your own worktree from `origin/claude/native-staging`.
-* **RUNNING lane RE2** (session `session_014aeDUwAkWKEMpuQDYsqUes`, Opus, branch
-  `claude/redesign-e2`, started from `claude/redesign-e`):
-  - It is doing a complete web redesign of index.html.
-  - Its prompt predates the owner's choice, and it began in a "lit blue glass" style (History,
-    Session, Records), closest to direction A. It was told to wait for the A/B/C choice and to push
-    its work in progress.
-  - **FIRST ACTION:** send it the Editorial + liquid brief above with send_message (or archive it
-    and start a fresh web lane with this brief if it has drifted). Its useful parts are the
-    screenshot and diff tooling (`docs/native/redesign/web2/shoot.mjs`, `diff.py`) and the spec
-    updates.
+* **NO LANES ARE RUNNING.** The owner stopped them at ~13:40 UTC so you can run the work.
+  - The last web lane, RE2 (session `session_014aeDUwAkWKEMpuQDYsqUes`, now archived), finished
+    and pushed a complete web restyle in direction A ("lit glass" frosted cards), NOT the approved
+    direction. It is on branch `claude/redesign-e2` at **6c6b998**.
+  - That branch is NOT merged and its full suite result was never reported, so run it yourself
+    before relying on anything in it.
+  - Its before/after PNGs are in `docs/native/redesign/web2/`, its scores are in SCORES.md under
+    "Phase E2", and its notes are in handoff/lanes/RE2.md.
+  - Reuse what helps: the screenshot and diff tooling (`docs/native/redesign/web2/shoot.mjs`,
+    `diff.py`), its updates to the flat-look specs, and the screen-by-screen CSS structure. Then
+    restyle it into Editorial + liquid. Either base the new web lane on that branch or start from
+    native-staging; your call, but say which in PARALLEL.md.
 * Owner-side things still open:
   - motion and haptics checks on the iPhone (lists in handoff/lanes/RB1.md, RC.md);
   - the research backfill via /research/restyle with the owner's own token (never ask for the token
@@ -162,7 +164,7 @@ it side by side with `editorial-liquid.png`.
   - store and pricing decisions (OWNER-DECISIONS #1–#3, #15).
 
 ### The plan to run now (lanes in parallel, their files never overlap)
-1. **WEB, one Opus lane** (index.html is shared logic, so Opus):
+1. **WEB, one Opus lane** (index.html is shared logic, so Opus; consider starting from `claude/redesign-e2`):
    - Every web screen except Today goes into Editorial + liquid.
    - New glass renders for each screen head (tools/glass).
    - Before/after screenshots at 390×844 into `docs/native/redesign/web3/`.
