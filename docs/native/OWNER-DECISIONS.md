@@ -190,6 +190,7 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `handoff/HANDOFF.md:121–124,260–263` lists a Cloudflare key roll-over as awaiting the owner, without identifying the specific key. `handoff/HANDOFF.md:311–321` documents a deployed account Worker and warns against deploying the older `main` copy. `proxy/README.md:17–48` discusses a **separate Gemini model key**; do not assume it is the Cloudflare credential. **Web today:** the live app uses Cloudflare Workers (`handoff/HANDOFF.md:311–319`). **SUGGESTED, owner decides:** first identify the credential and its consumers; then schedule a private rotation, with no secret in this document.
 
 ## 14. Research Worker copy change and deploy
+**DECIDED (owner, 7 Dec 2026): yes.** Humanize the AI paper summaries, and once lane CW's change is reviewed and its tests pass, deploy the research Worker and redo the stored summaries (re-summarise backfill). Owner: "yes redo the summaries once done". Deploy only the research Worker, only from the reviewed commit; record the deployed version and how to roll back.
 
 **Question:** Should the Research Worker adopt the approved plain-language copy rule now, or wait for further research review?
 
