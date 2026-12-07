@@ -1,39 +1,36 @@
-/* Small pieces the plan screens share: a labelled field, and a 44-point icon-sized button. */
-import { Pressable, Text, TextInput, View, type KeyboardTypeOptions } from "react-native";
-import { C, FONT, T } from "../theme";
+/* Small pieces the plan screens share: a labelled field, a note, a 44-point glass pill button, the back bar.
+   Redesign RB2: they sit on the kit now (Field, PressableScale), so the editors share the app's glass and press feel. */
+import { Text, View, type KeyboardTypeOptions } from "react-native";
+import { SEM, TYPE, GLASS, INK, C } from "../theme";
+import { Field as KitField, PressableScale } from "../kit";
 import { useLargeText } from "../a11y";
+import { GUTTER, SP } from "../tokens";
 
-import { FS, R, SP } from "../tokens";
 export function Field({ label, value, onChange, placeholder, keyboard, testID, hint }:
   { label: string; value: string; onChange: (v: string) => void; placeholder?: string; keyboard?: KeyboardTypeOptions; testID?: string; hint?: string }) {
-  return (
-    <View style={{ marginBottom: SP.md }}>
-      <Text style={[T.label, { marginBottom: SP.sm }]}>{label}</Text>
-      <TextInput testID={testID} accessibilityLabel={label} accessibilityHint={hint} value={value} onChangeText={onChange}
-        placeholder={placeholder} placeholderTextColor={C.faint} keyboardType={keyboard}
-        style={{ minHeight: 48, borderRadius: R.control, borderWidth: 1, borderColor: C.line, backgroundColor: C.card2, color: C.text, fontFamily: FONT, fontSize: FS.strong, paddingHorizontal: SP.md }} />
-    </View>
-  );
+  return <KitField label={label} value={value} onChangeText={onChange} placeholder={placeholder} keyboardType={keyboard} testID={testID} accessibilityHint={hint} />;
 }
-export function Note({ children }: { children: string }) { return <Text style={[T.small, { marginBottom: SP.md }]}>{children}</Text>; }
-/* a short text button, at least 44 x 44 */
+export function Note({ children }: { children: string }) { return <Text style={[TYPE.callout, { marginBottom: SP.md }]}>{children}</Text>; }
+/* a short glass pill button, at least 44 x 44. `selected` is the cream state, `danger` the coral glow. */
 export function Mini({ title, label, onPress, disabled, danger, testID, selected }:
   { title: string; label?: string; onPress: () => void; disabled?: boolean; danger?: boolean; testID?: string; selected?: boolean }) {
   const large = useLargeText();
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label || title} accessibilityState={{ disabled: !!disabled, selected }}
+    <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={label || title} accessibilityState={{ disabled: !!disabled, selected }}
       disabled={disabled} onPress={onPress}
-      style={({ pressed }) => ({ minHeight: 44, minWidth: 44, paddingHorizontal: SP.md, borderRadius: R.pill, alignItems: "center", justifyContent: "center",
-        borderWidth: 1, borderColor: danger ? C.bad : selected ? C.text : C.line, backgroundColor: C.card2, opacity: disabled ? 0.4 : pressed ? 0.6 : 1, marginRight: large ? 0 : 6, marginBottom: SP.sm })}>
-      <Text style={[T.body, { fontSize: 15, color: danger ? C.bad : C.text }]}>{title}</Text>
-    </Pressable>
+      style={{ marginRight: large ? 0 : SP.sm, marginBottom: SP.sm, alignSelf: "flex-start" }}
+      contentStyle={{ minHeight: 44, minWidth: 44, paddingHorizontal: SP.lg, borderRadius: 999, alignItems: "center", justifyContent: "center", borderCurve: "continuous", borderWidth: 1,
+        backgroundColor: selected ? C.text : danger ? SEM.bad.fill : GLASS.thin.tint,
+        borderColor: selected ? C.text : danger ? SEM.bad.line : GLASS.regular.border }}>
+      <Text style={[TYPE.bodyStrong, { fontSize: 15, color: selected ? C.bg : danger ? SEM.bad.ink : C.text }]}>{title}</Text>
+    </PressableScale>
   );
 }
 export function BackBar({ title, onBack }: { title: string; onBack: () => void }) {
   return (
-    <View style={{ paddingHorizontal: SP.lg, paddingTop: SP.sm, paddingBottom: SP.xs }}>
+    <View style={{ paddingHorizontal: GUTTER, paddingTop: SP.sm, paddingBottom: SP.xs }}>
       <Mini title={"‹ Plan"} label="Back to the plan" onPress={onBack} testID="plan-back" />
-      <Text accessibilityRole="header" style={[T.h2, { marginTop: SP.sm }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[TYPE.title, { marginTop: SP.xs, color: INK.one }]}>{title}</Text>
     </View>
   );
 }

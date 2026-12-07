@@ -1,25 +1,28 @@
 /* HISTORY. Every session, newest first, with the web's own volume and set counts
-   (core.sessVolume / sessSets, parity-tested). No art: History has no pre-rendered clip,
-   and its live glass (the X-match look, D-020) is not ported yet. */
-import { FlatList, Pressable, Text, View } from "react-native";
+   (core.sessVolume / sessSets, parity-tested). Redesign RB2: the big count is the moment (the live glass, unchanged),
+   the screen's name row sits in the flow above it so nothing overlaps the figure, then the Sessions | Records switch,
+   the newest record, the luminous heat grid, the filter, and the sessions as frosted rows grouped by week. */
+import { FlatList, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SP } from "../../ui/tokens";
+import { GAP, GUTTER, SP } from "../../ui/tokens";
 import { useTabInset } from "../../ui/inset";
 const setsWord = (n: number) => n + (n === 1 ? " set" : " sets");
 import { dayName, sessSets, sessVolume, type Session } from "@element26/core";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
 import { GlassHero } from "../../ui/glass/GlassHero";
-import { Card } from "../../ui/kit";
-import { C, FONT, T } from "../../ui/theme";
+import { Empty, GlassCard, PressableScale, SectionLabel } from "../../ui/kit";
+import { C, INK, TYPE, toneOf } from "../../ui/theme";
 import { currentSplit, todayStr } from "@element26/core";
-import { DAY_COLORS, Face, PageLabel, Seg, WebCard, W, gradeInk } from "../../ui/look2/parts";
+import { DAY_COLORS, Face, Seg } from "../../ui/look2/parts";
 import { HeatGrid, RecordTeaser } from "../../ui/history/Heat";
 import { FEEL_WORDS, fmtDate } from "../../ui/history/model";
-import { joinLabel } from "../../ui/a11y";
+import { joinLabel, useLargeText } from "../../ui/a11y";
 import { HistoryFilter, useHistoryFilter } from "../../ui/history/HistoryFilter";
+import { gradeTone } from "../../ui/scales";
+import { Reveal, stagger } from "../../ui/reveal";
 
 /* the Monday of a date's week, "YYYY-MM-DD" (the web's weekStartStr) */
 function weekStart(d: string | undefined): string {
@@ -32,6 +35,7 @@ export default function History() {
   const tabInset = useTabInset();
   const { state } = useApp();
   const insets = useSafeAreaInsets();
+  const large = useLargeText();
   const unit = unitsOf(state);
   /* newest first, narrowed by the search box / workout chips (L12, the web's viewHistoryBody) */
   const f = useHistoryFilter(state as any);
@@ -42,18 +46,23 @@ export default function History() {
   const weeks: Record<string, { n: number; vol: number }> = {};
   list.forEach((x) => { const k = weekStart(x.date); const t = weeks[k] || (weeks[k] = { n: 0, vol: 0 }); t.n++; t.vol += sessVolume(x); });
   const days = currentSplit(state as any).days;
-  const colorOf = (wid?: string) => { const i = days.findIndex((d) => d.id === wid); return i < 0 ? C.dim : DAY_COLORS[i % DAY_COLORS.length]; };
+  const colorOf = (wid?: string) => { const i = days.findIndex((d) => d.id === wid); return i < 0 ? INK.two : DAY_COLORS[i % DAY_COLORS.length]; };
+  const noun = `${total} ${total === 1 ? "session" : "sessions"}`;
   return (
     <FlatList<Session>
       style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}
       data={list} keyExtractor={(s) => s.id}
-      /* As the web: the count is the hero, the glass crossing only the corner of its last
-         digit; the row above names the screen. With nothing logged, no hero. */
+      /* The count is the hero, the glass crossing only the corner of its last digit. The screen's name row is real text
+         in the flow above it (it used to sit over the figure). With nothing logged, no hero. */
       ListHeaderComponent={<View style={{ paddingTop: insets.top }}>
-        {total
-          ? <GlassHero scene="history" text={String(total)} label={`${total} ${total === 1 ? "session" : "sessions"} logged`}
-              top={{ title: "history", right: `${total} ${total === 1 ? "session" : "sessions"}` }} />
-          : <Text style={[T.hero, { margin: SP.xl }]} accessibilityRole="header">history.</Text>}
+        {total ? <>
+          <View style={{ paddingHorizontal: GUTTER + SP.xs, paddingTop: SP.md, flexDirection: large ? "column" : "row", justifyContent: "space-between", alignItems: large ? "flex-start" : "baseline" }}>
+            <Text accessibilityRole="header" style={TYPE.headline}>history</Text>
+            <Text testID="hero-top-right" style={[TYPE.callout, { color: C.dim }]}>{noun}</Text>
+          </View>
+          <GlassHero scene="history" text={String(total)} label={`${noun} logged`} />
+        </>
+          : <Text style={[TYPE.display, { margin: GUTTER, marginTop: GUTTER + SP.md }]} accessibilityRole="header">history.</Text>}
         {/* the web's Sessions | Records switch: the Record Book is its own screen here */}
         <View style={{ marginTop: SP.sm }}>
           <Seg value="sessions" items={[{ id: "sessions", label: "Sessions", onPress: () => {} },
@@ -61,38 +70,43 @@ export default function History() {
         </View>
         {total ? <><RecordTeaser state={state} unit={unit as "lb" | "kg"} onOpen={() => router.push("/records")} /><HeatGrid state={state} /></> : null}
         <HistoryFilter {...f.props} /></View>}
-      ListEmptyComponent={total ? undefined : <Card><Text style={T.body}>Nothing logged yet.</Text></Card>}
+      ListEmptyComponent={total ? undefined
+        : <Empty testID="history-empty" title="Nothing logged yet." body="Finish a workout and it lands here, with its volume, its grade and how it felt." />}
       renderItem={({ item: s, index }) => {
         const wk = weekStart(s.date), first = index === 0 || weekStart(list[index - 1].date) !== wk;
-        const q = (s as any).quality, ink = q?.grade ? gradeInk(q.pct) : C.dim, t = weeks[wk];
+        const q = (s as any).quality, gt = q?.grade ? toneOf(gradeTone(q.pct)) : null, t = weeks[wk];
         const name = s.workoutId ? dayName(state as any, s.workoutId as string) : "Workout";
         const feel = (s as any).feel as number | undefined;
+        const dot = colorOf(s.workoutId as string);
+        const row = (
+          <GlassCard blur={false} pad={SP.lg} style={{ marginBottom: SP.sm }}>
+            <PressableScale testID={`history-row-${s.id}`} accessibilityRole="button" accessibilityHint="Opens the session" scale={false}
+              onPress={() => router.push({ pathname: "/session", params: { id: s.id } })} accessibilityLabel={joinLabel([s.date, name,
+                q?.grade && `graded ${q.grade}`, setsWord(sessSets(s)), `${fmt(sessVolume(s))} ${unit === "kg" ? "kilograms" : "pounds"} moved`])}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SP.sm }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: SP.md, flexShrink: 1 }}>
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot, boxShadow: `0 0 10px ${dot}` }} />
+                  <Text style={[TYPE.headline, { flexShrink: 1 }]} accessibilityRole="header">{name}</Text>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: SP.sm }}>
+                  {gt && q?.grade ? <View style={{ borderRadius: 999, paddingHorizontal: SP.sm + 1, paddingVertical: 2, backgroundColor: gt.fill, borderWidth: 1, borderColor: gt.line }}>
+                    <Text testID="history-grade" accessibilityLabel={`Graded ${q.grade}`} style={[TYPE.caption, { color: gt.ink }]}>{q.grade} · {Math.round(q.pct * 100)}%</Text></View> : null}
+                  <Text style={[TYPE.caption, { color: INK.two }]}>{fmtDate(s.date)}</Text>
+                  <Text style={[TYPE.bodyStrong, { color: INK.three }]} importantForAccessibility="no">›</Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: SP.xs, marginTop: SP.sm, flexWrap: "wrap" }}>
+                <Text style={[TYPE.callout, { color: INK.two }]} testID="history-figures">{setsWord(sessSets(s))} · {fmt(sessVolume(s))} {unit} moved</Text>
+                {feel && FEEL_WORDS[feel - 1] ? <><Text style={[TYPE.callout, { color: INK.two }]}>·</Text><Face n={feel} /><Text style={[TYPE.callout, { color: INK.two }]}>{FEEL_WORDS[feel - 1]}</Text></> : null}
+              </View>
+              {s.by === "native" ? <Text style={[TYPE.caption, { color: INK.three, marginTop: SP.xs }]}>logged on this phone</Text> : null}
+              {(s as any).note ? <Text style={[TYPE.callout, { marginTop: SP.xs, fontStyle: "italic" }]}>“{(s as any).note}”</Text> : null}
+            </PressableScale>
+          </GlassCard>);
         return (<>
-          {first ? <PageLabel style={{ marginTop: 16, marginBottom: 8 }} right={`${t.n} session${t.n === 1 ? "" : "s"} · ${fmt(t.vol)} ${unit} moved`}>{weekWord(wk).toLowerCase()}</PageLabel> : null}
-          <WebCard style={{ paddingTop: 16, paddingBottom: 15, paddingHorizontal: 16 }}>
-          <Pressable testID={`history-row-${s.id}`} accessibilityRole="button" accessibilityHint="Opens the session"
-            onPress={() => router.push({ pathname: "/session", params: { id: s.id } })} accessibilityLabel={joinLabel([s.date, name,
-            q?.grade && `graded ${q.grade}`, setsWord(sessSets(s)), `${fmt(sessVolume(s))} ${unit === "kg" ? "kilograms" : "pounds"} moved`])}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 9, flexShrink: 1 }}>
-              <View style={{ width: 15, height: 15, borderRadius: 8, backgroundColor: colorOf(s.workoutId as string), borderWidth: 3, borderColor: "rgba(0,0,0,.3)" }} />
-              <Text style={[T.body, { fontSize: 19, fontWeight: "700", flexShrink: 1 }]} accessibilityRole="header">{name}</Text>
-            </View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              {q?.grade ? <View style={{ borderRadius: 28, paddingHorizontal: 9, paddingVertical: 3, backgroundColor: ink + "22" }}>
-                <Text testID="history-grade" accessibilityLabel={`Graded ${q.grade}`} style={{ fontFamily: FONT, fontSize: 12, color: ink, fontVariant: ["tabular-nums"] }}>{q.grade} · {Math.round(q.pct * 100)}%</Text></View> : null}
-              <Text style={[T.small, { color: W.ink2 }]}>{fmtDate(s.date)}</Text>
-              <Text style={{ color: W.ink3, fontSize: 18 }} importantForAccessibility="no">›</Text>
-            </View>
-          </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8, flexWrap: "wrap" }}>
-            <Text style={[T.small, { fontSize: 15, color: W.ink2 }]} testID="history-figures">{setsWord(sessSets(s))} · {fmt(sessVolume(s))} {unit} moved</Text>
-            {feel && FEEL_WORDS[feel - 1] ? <><Text style={[T.small, { color: W.ink2 }]}>·</Text><Face n={feel} /><Text style={[T.small, { color: W.ink2 }]}>{FEEL_WORDS[feel - 1]}</Text></> : null}
-          </View>
-          {s.by === "native" ? <Text style={[T.small, { color: W.ink3, marginTop: 3 }]}>logged on this phone</Text> : null}
-          {(s as any).note ? <Text style={[T.small, { marginTop: 4, fontStyle: "italic", color: W.ink2 }]}>“{(s as any).note}”</Text> : null}
-          </Pressable>
-        </WebCard></>);
+          {first ? <SectionLabel style={{ marginTop: GAP.group, marginBottom: SP.sm }} right={`${t.n} session${t.n === 1 ? "" : "s"} · ${fmt(t.vol)} ${unit} moved`}>{weekWord(wk).toLowerCase()}</SectionLabel> : null}
+          {index < 6 ? <Reveal delay={260 + stagger(index)}>{row}</Reveal> : row}
+        </>);
       }}
     />
   );
