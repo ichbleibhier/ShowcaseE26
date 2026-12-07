@@ -104,9 +104,15 @@
      rule that reads it changed at once; the frame shows through the 1px transparent
      border those rules set. */
   --slab-base:#101012;
-  --slab:linear-gradient(var(--slab-base), var(--slab-base)) padding-box,
+  /* PHASE E (web redesign): THE CELL STAYS A CELL. The phone draws its panels as frosted
+     glass with a sheen and a glow; on the web that exact treatment (24px, gradient, glow)
+     was shown to the owner and rejected as looking generated, and redesign6 / dgresearch
+     hold the cell flat at 12px. So the web keeps one flat surface on the phone's raised
+     depth step and one hairline, and the glass lives where it is unmistakably material:
+     the tab bar, sheets, toasts, the rest dock, wells, chips and the lit states. */
+  --slab:linear-gradient(var(--ds-raised), var(--ds-raised)) padding-box,
          linear-gradient(rgba(233,230,225,.13), rgba(233,230,225,.13)) border-box;
-  --slab-r:12px;
+  --slab-r:var(--ds-r-control);
   --slab-shadow:none;
   --text:#E9E6E1; --dim:#A9A9A9;
   /* H2: was #6f6d69, which is 3.74:1 against --bg and 3.18:1 against --card2 — under the
@@ -182,15 +188,15 @@
 
      Nothing moves more than 2px. The mapping was measured before it was applied. */
   --r-xs:3px;                       /* meters, tracks, progress bars — things 3-6px tall */
-  --r-sm:7px;                       /* controls: steppers, chips, small tiles */
-  --r:10px;                         /* cards. Rectilinear: this is a table, not a bubble */
-  --r-lg:14px;                      /* large surfaces: option rows, panels, big tiles */
+  --r-sm:10px;                      /* controls: steppers, chips, small tiles */
+  --r:14px;                         /* cards. Rectilinear: this is a table, not a bubble */
+  --r-lg:18px;                      /* large surfaces: option rows, panels, big tiles */
   /* The two surfaces that read as a SHAPE rather than as a softened box: the bottom
      sheet, whose top corners are the whole of its silhouette, and the account perk
      block. Both were 20px and both stay 20px — a sixth step beats moving them 6px to
      reach the fifth, and beats what happened when they were folded into --r-pill, which
      turned a 600px sheet into a dome. */
-  --r-xl:20px;
+  --r-xl:28px;
   --r-pill:999px;                   /* anything whose radius exceeds half its height */
 
   /* THE TYPE SCALE. Thirty-four distinct sizes were in use, from 8 to 54px, in half-pixel
@@ -272,6 +278,58 @@
                                                because going somewhere and becoming
                                                something are the same kind of move */
   --ease-conseq:cubic-bezier(.65,0,.35,1);  /* in-out: builds, then lands */
+}
+/* =====================================================================
+   PHASE E: THE PHONE'S DESIGN SYSTEM, AS CSS (docs/native/redesign/DIRECTION.md).
+   One block, read by every screen below. Values are mobile/src/ui/tokens.ts and theme.ts:
+   depth layers, three text tiers, one cool accent for focus and progress light, luminous
+   semantics (mint / amber / coral), glass layers, elevation, the type scale, radii and
+   motion. The cream ink stays the one primary; the accent is never a fill for a button.
+   ===================================================================== */
+:root{
+  /* depth: the void and the steps that lift from it */
+  --ds-void:#050506; --ds-base:#0A0A0A; --ds-raised:#101013; --ds-lifted:#17171B; --ds-top:#1F1F25;
+  --ds-bloom-a:rgba(70,90,220,.16); --ds-bloom-b:rgba(170,80,210,.10);
+  /* text tiers (13.5 / 7.1 / 5.1 : 1 on glass); four is decoration only */
+  --ds-ink:#E9E6E1; --ds-ink-2:#A9A9A9; --ds-ink-3:#8E8E8E; --ds-ink-4:#6A6A72; --ds-on-light:#0A0A0A;
+  /* the one accent family: the cool end of the prism rim */
+  --ds-acc:#A9BCFF; --ds-acc-solid:#7C93FF; --ds-acc-soft:rgba(124,147,255,.16);
+  --ds-acc-line:rgba(169,188,255,.42); --ds-acc-glow:rgba(124,147,255,.5);
+  /* semantics: luminous ink, faint fill, rim, glow */
+  --ds-good:#7BE8C0; --ds-good-fill:rgba(123,232,192,.12); --ds-good-line:rgba(123,232,192,.38); --ds-good-glow:rgba(123,232,192,.45);
+  --ds-warn:#FFD36B; --ds-warn-fill:rgba(255,211,107,.12); --ds-warn-line:rgba(255,211,107,.38); --ds-warn-glow:rgba(255,211,107,.42);
+  --ds-bad:#FF8A7E;  --ds-bad-fill:rgba(255,138,126,.12);  --ds-bad-line:rgba(255,138,126,.40);  --ds-bad-glow:rgba(255,138,126,.45);
+  /* glass: thin (chips, tracks) / regular (cards) / thick (tab bar, sheets) */
+  --ds-glass-thin:rgba(255,255,255,.04); --ds-glass-thin-line:rgba(255,255,255,.09);
+  --ds-glass-tint:rgba(255,255,255,.035); --ds-glass-line:rgba(255,255,255,.10);
+  --ds-glass-thick:rgba(24,24,30,.62); --ds-glass-thick-line:rgba(255,255,255,.16);
+  --ds-glass-pressed:rgba(255,255,255,.11);
+  --ds-edge-top:rgba(255,255,255,.24); --ds-edge-bottom:rgba(255,255,255,.04);
+  --ds-inner-glow:rgba(150,170,255,.07);
+  --ds-sheen-a:rgba(255,255,255,.055); --ds-sheen-b:rgba(255,255,255,0);
+  --ds-track:rgba(255,255,255,.07); --ds-track-line:rgba(255,255,255,.10);
+  --ds-blur-thin:blur(12px) saturate(140%); --ds-blur:blur(20px) saturate(150%); --ds-blur-thick:blur(28px) saturate(170%);
+  /* elevation: on black a shadow barely shows, so higher layers also carry a rim light */
+  --ds-elev-card:0 10px 28px rgba(0,0,0,.45), inset 0 0 24px var(--ds-inner-glow);
+  --ds-elev-sheet:0 -12px 40px rgba(0,0,0,.6);
+  --ds-elev-float:0 18px 44px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.08);
+  /* radii: liquid forms */
+  --ds-r-sm:8px; --ds-r-control:12px; --ds-r-inner:16px; --ds-r-glass:24px; --ds-r-panel:28px; --ds-r-sheet:32px; --ds-r-pill:999px;
+  /* spacing and rhythm */
+  --ds-sp-xs:4px; --ds-sp-sm:8px; --ds-sp-md:12px; --ds-sp-lg:16px; --ds-sp-xl:20px; --ds-sp-2xl:24px; --ds-sp-3xl:32px; --ds-sp-huge:40px;
+  --ds-gap-tight:8px; --ds-gap-group:16px; --ds-gap-section:32px;
+  /* type scale: size / line-height, weight 600 for display roles, 400+ under 18px */
+  --ds-display:600 44px/46px var(--e26-font); --ds-numeral:600 56px/56px var(--e26-font);
+  --ds-title:600 28px/32px var(--e26-font); --ds-headline:600 20px/26px var(--e26-font);
+  --ds-body:400 16px/22px var(--e26-font); --ds-callout:400 15px/20px var(--e26-font);
+  --ds-caption:500 13px/18px var(--e26-font); --ds-micro:500 11px/14px var(--e26-font);
+  --ds-track-display:-.04em; --ds-track-title:-.028em; --ds-track-headline:-.015em;
+  /* motion: durations, curves (cubic-bezier), and the liquid overshoot as a CSS curve */
+  --ds-dur-press:110ms; --ds-dur-fast:160ms; --ds-dur-base:220ms; --ds-dur-slow:320ms; --ds-dur-sheet:400ms;
+  --ds-ease-out:cubic-bezier(.23,1,.32,1); --ds-ease-inout:cubic-bezier(.77,0,.175,1); --ds-ease-sheet:cubic-bezier(.32,.72,0,1);
+  --ds-spring-liquid:cubic-bezier(.34,1.36,.64,1); --ds-spring-snap:cubic-bezier(.3,1.25,.6,1);
+  --ds-press:.97; --ds-stagger:40ms;
+  --ds-hit:44px; --ds-btn-h:48px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -524,7 +582,9 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:none;letter-spac
 /* margin-left:auto, not justify-content. Once the row wraps, space-between aligns the
    second line's only item to the START, so "reset cycle" jumped to the left margin. */
 .cycle-row > span:last-child{flex:0 0 auto;white-space:nowrap;margin-left:auto}
-.cycle-row button{background:none;border:none;color:var(--faint);font:var(--fs-2) var(--mono);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;padding:6px 5px;min-height:24px}
+/* PHASE E: quiet thin-glass pills, not dotted links (the phone has no underlined controls). */
+.cycle-row button{background:var(--ds-glass-thin);border:1px solid var(--ds-glass-thin-line);border-radius:var(--ds-r-pill);color:var(--ds-ink-2);font:500 var(--fs-2) var(--mono);text-decoration:none;cursor:pointer;padding:6px 12px;min-height:30px;margin-left:4px}
+.cycle-row button:active{background:var(--ds-glass-pressed)}
 .cycle-row button{position:relative}
 .cycle-row button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 /* HOW IT FELT. The old rule dimmed an emoji with opacity and grayscale, neither of
@@ -578,17 +638,22 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:none;letter-spac
   font-size:var(--fs-3);padding:5px 2px;display:inline-block;min-height:24px}
 .restore-card{border:1px solid var(--acc-line);background:linear-gradient(180deg,var(--acc-soft),transparent)}
 .restore-card h3{color:var(--acc)}
-.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+/* PHASE E: the phone's Segmented. A thin-glass pill track, the chosen half a cream pill
+   with the prism on its rim (one of the three places the rim is allowed). */
+.seg{display:flex;gap:3px;padding:3px;border:1px solid var(--ds-glass-thin-line);border-radius:var(--ds-r-pill);overflow:hidden;
+  background:var(--ds-glass-thin)}
 .seg button{
-  flex:1;padding:14px;background:var(--card2);border:none;color:var(--dim);cursor:pointer;
-  font-family:var(--disp);font-size:var(--fs-3);font-weight:700;text-transform:none;letter-spacing:0;
+  flex:1;padding:12px 14px;min-height:var(--ds-hit);background:transparent;border:1.5px solid transparent;border-radius:var(--ds-r-pill);color:var(--dim);cursor:pointer;
+  font-family:var(--disp);font-size:var(--fs-3);font-weight:600;text-transform:none;letter-spacing:0;
+  transition:background var(--ds-dur-base) var(--ds-ease-out), color var(--ds-dur-base) var(--ds-ease-out), transform var(--ds-dur-slow) var(--ds-spring-snap);
 }
-.seg button.on{background:var(--text);color:var(--bg)}
+.seg button.on{background:linear-gradient(var(--text),var(--text)) padding-box,var(--prism) border-box;color:var(--bg);
+  box-shadow:0 0 18px rgba(233,230,225,.16)}
 /* The segmented control in a dark glass screen: the design's face, its case, and its
    cream-on-dark selection rather than the display face shouting. */
 [data-dg-screen] .seg button{font:500 14px var(--e26-font);text-transform:lowercase;
-  letter-spacing:0;background:var(--e26-card);color:var(--e26-ink-2)}
-[data-dg-screen] .seg button.on{background:var(--e26-ink);color:var(--e26-bg)}
+  letter-spacing:0;background:transparent;color:var(--e26-ink-2)}
+[data-dg-screen] .seg button.on{background:linear-gradient(var(--e26-ink),var(--e26-ink)) padding-box,var(--prism) border-box;color:var(--e26-bg)}
 /* History's two views (histSegHTML): a pill track with the selected half filled. */
 .seg.hist-seg{border-radius:24px;margin:0 0 14px;padding:3px;gap:3px;background:var(--card);border-color:var(--line)}
 .seg.hist-seg button{border-radius:20px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;text-transform:none;border:1.5px solid transparent}
@@ -829,9 +894,10 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 @media (prefers-reduced-motion:reduce){ .set-tile{transition:none} }
 .set-row{
   display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;min-height:112px;min-width:0;
-  padding:14px 14px 13px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:none;cursor:pointer;color:var(--text);text-align:left;font:inherit;position:relative;
-  transition:background 140ms ease;
+  padding:14px 14px 13px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);cursor:pointer;color:var(--text);text-align:left;font:inherit;position:relative;
+  transition:background 140ms ease, transform var(--ds-dur-slow) var(--ds-spring-snap);
 }
+.set-row:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 .set-row:active{background:linear-gradient(rgba(233,230,225,.08), rgba(233,230,225,.08)) padding-box, linear-gradient(rgba(233,230,225,.35), rgba(233,230,225,.35)) border-box}
 
 .set-row-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -924,15 +990,17 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .sd-says b{color:var(--dim);font-weight:600}
 
 /* segmented pill: 2 or 3 mutually exclusive choices */
-.sd-seg{display:flex;gap:3px;padding:3px;background:var(--bg);
-  border:1px solid var(--line);border-radius:var(--r-sm);margin:11px 0 0}
+/* PHASE E: a thin-glass track; the chosen option is a lit glass tile with the accent rim
+   and a faint accent wash (the phone's accent-selected rows), not a grey slab. */
+.sd-seg{display:flex;gap:3px;padding:3px;background:var(--ds-glass-thin);
+  border:1px solid var(--ds-glass-thin-line);border-radius:var(--ds-r-inner);margin:11px 0 0}
 .sd-seg button{flex:1 1 0;min-width:0;min-height:44px;padding:9px 6px;border:0;
-  border-radius:5px;background:none;color:var(--dim);cursor:pointer;
+  border-radius:var(--ds-r-control);background:none;color:var(--dim);cursor:pointer;
   font-family:var(--sans);font-size:var(--fs-3);font-weight:600;letter-spacing:0;
-  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
-.sd-seg button[aria-pressed="true"]{background:var(--acc-soft);color:var(--acc);
-  box-shadow:inset 0 0 0 1px var(--acc-line)}
-.sd-seg button:active{transform:scale(.97)}
+  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),box-shadow var(--ds-dur-base) var(--ds-ease-out),transform var(--ds-dur-slow) var(--ds-spring-snap)}
+.sd-seg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 70%),var(--ds-acc-soft);color:var(--acc);
+  box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 0 18px rgba(124,147,255,.10)}
+.sd-seg button:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 /* Stacked when three choices carry words rather than one. */
 /* AND flex:1 1 0 IS A ROW'S RULE. Turned on its side it makes the options share the
    height equally instead of sizing to their own text, so the longest description spills
@@ -964,9 +1032,12 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .sd-tog-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;
   border-radius:50%;background:var(--dim);
   transition:transform var(--t-mid) cubic-bezier(.34,1.56,.64,1),background var(--t-fast) var(--ease)}
-.sd-tog[aria-pressed="true"] .sd-tog-sw{background:var(--acc-soft);
-  box-shadow:inset 0 0 0 1px var(--acc-line)}
-.sd-tog[aria-pressed="true"] .sd-tog-sw::after{transform:translateX(18px);background:var(--acc)}
+/* PHASE E: on is the accent, lit, with a white thumb that lands on the liquid spring */
+.sd-tog-sw{background:var(--ds-glass-thin);box-shadow:inset 0 0 0 1px var(--ds-glass-line)}
+.sd-tog[aria-pressed="true"] .sd-tog-sw{background:linear-gradient(180deg,#93A7FF,var(--ds-acc-solid));
+  box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 0 14px rgba(124,147,255,.35)}
+.sd-tog[aria-pressed="true"] .sd-tog-sw::after{transform:translateX(18px);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sd-tog-sw::after{transition:transform var(--ds-dur-slow) var(--ds-spring-liquid),background var(--t-fast) var(--ease)}
 
 /* dial: one value, with detents at the real stops */
 .sd-dial{position:relative;width:236px;height:236px;margin:4px auto 0;touch-action:none;
@@ -1025,20 +1096,20 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 
 /* chips, styled like the thing they describe */
 .sd-chips{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 0}
-.sd-chip{min-height:44px;padding:10px 14px;border-radius:var(--r-sm);
-  border:1px solid var(--line);background:var(--bg);color:var(--dim);cursor:pointer;
+.sd-chip{min-height:44px;padding:10px 16px;border-radius:var(--ds-r-pill);
+  border:1px solid var(--ds-glass-thin-line);background:var(--ds-glass-thin);color:var(--dim);cursor:pointer;
   font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:var(--fs-4);
   transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),
              border-color var(--t-fast) var(--ease)}
-.sd-chip[aria-pressed="true"]{background:var(--acc-soft);color:var(--acc);
-  border-color:var(--acc-line)}
+.sd-chip[aria-pressed="true"]{background:var(--e26-ink);color:var(--e26-bg);
+  border-color:var(--e26-ink);box-shadow:0 0 18px rgba(233,230,225,.18)}
 .sd-chip:active{transform:scale(.97)}
 .sd-chip.is-word{font-family:var(--sans);font-size:var(--fs-3)}
 /* A plate chip reads as a plate: round, and heavier plates sit taller. */
 .sd-plate{border-radius:var(--r-pill);min-width:56px;text-align:center}
 
 /* a row that expands in place (variation C's language) */
-.sd-list{border:1px solid var(--line);border-radius:var(--r);background:var(--card2);
+.sd-list{border:1px solid transparent;border-radius:var(--slab-r);background:var(--slab);box-shadow:var(--slab-shadow);
   overflow:hidden}
 .sd-r{border-top:1px solid var(--line)}
 .sd-r:first-child{border-top:0}
@@ -1433,6 +1504,12 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .rs-chip:active{transform:scale(.97)}
 .rs-more > summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;
   color:var(--dim);font-size:15px}
+/* PHASE E: the fold is a quiet glass pill, as the phone's "Filters" control, not a loose line. */
+[data-dg-screen="research"] .rs-more > summary{display:inline-flex;width:max-content;padding:0 16px;margin:2px 0 4px;
+  border-radius:var(--ds-r-pill);background:var(--ds-glass-thin);border:1px solid var(--ds-glass-thin-line);
+  color:var(--ds-ink);font:500 14px var(--e26-font);transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
+[data-dg-screen="research"] .rs-more > summary:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
+[data-dg-screen="research"] .rs-more > summary b{color:var(--ds-acc);font-weight:600}
 .rs-more > summary::-webkit-details-marker{display:none}
 .rs-more > summary::after{content:"\203a";transition:transform var(--t-fast)}
 .rs-more[open] > summary::after{transform:rotate(90deg)}
@@ -1440,6 +1517,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .rs-more .rs-chips{flex-wrap:wrap;overflow:visible}
 .rs-clear{background:none;border:0;color:var(--dim);font-size:var(--fs-3);cursor:pointer;
   padding:6px 2px;min-height:36px;text-decoration:underline}
+[data-dg-screen="research"] .rs-clear{text-decoration:none;padding:6px 14px;min-height:40px;border-radius:var(--ds-r-pill);
+  background:var(--ds-glass-thin);border:1px solid var(--ds-glass-thin-line);color:var(--ds-ink-2)}
 [data-dg-screen="research"] .rs-frow{gap:10px;margin-bottom:8px}
 [data-dg-screen="research"] .rs-flab{font:500 12px var(--e26-font);letter-spacing:0;
   text-transform:lowercase;color:var(--e26-ink-2);width:46px}
@@ -1448,7 +1527,9 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   border-radius:var(--e26-radius-pill);padding:8px 16px;min-height:44px;
   background:var(--e26-card);border:1px solid var(--e26-card-line);color:var(--e26-ink-2)}
 [data-dg-screen="research"] .rs-chip.on{background:var(--e26-ink);color:var(--e26-bg);
-  border-color:transparent}
+  border-color:transparent;box-shadow:0 0 18px rgba(233,230,225,.18)}
+[data-dg-screen="research"] .rs-chip{transition:transform var(--ds-dur-slow) var(--ds-spring-snap),background var(--ds-dur-fast) var(--ds-ease-out)}
+[data-dg-screen="research"] .rs-chip:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 [data-dg-screen="research"] .rs-clear{font-family:var(--e26-font)}
 
 /* ---- sections ---- */
@@ -1491,8 +1572,12 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .hdr-save{margin-left:2px}
 [data-dg-screen="research"] .rs-card{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);
   padding:20px 18px 18px;margin:0 0 12px}
-[data-dg-screen="research"] .rs-t{font:500 20px/1.28 var(--e26-font);
-  color:var(--e26-ink);margin:0 0 8px;letter-spacing:-.01em}
+[data-dg-screen="research"] .rs-t{font:600 20px/1.26 var(--e26-font);
+  color:var(--e26-ink);margin:0 0 8px;letter-spacing:-.018em;text-wrap:balance}
+/* an unread paper carries the accent rim (the phone's new-paper card) */
+[data-dg-screen="research"] .rs-card.is-new{box-shadow:var(--slab-shadow),inset 0 0 0 1px var(--ds-acc-line),0 0 24px rgba(124,147,255,.08)}
+[data-dg-screen="research"] .rs-card{transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
+[data-dg-screen="research"] .rs-card:active{transform:scale(.985);transition-duration:var(--ds-dur-press)}
 [data-dg-screen="research"] .rs-kick{display:block;font:400 13px/1.4 var(--e26-font);
   letter-spacing:0;text-transform:none;color:var(--e26-ink-2);margin:0}
 .rs-kk{text-transform:lowercase}
@@ -1602,13 +1687,19 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 /* buttons */
 /* The primary action is the one place the accent is allowed to fill a shape. */
 .btn{
-  display:block;width:100%;min-height:48px;padding:13px 18px;border-radius:12px;border:1px solid var(--text);cursor:pointer;
-  font-family:var(--sans);font-size:16px;font-weight:600;text-transform:none;letter-spacing:0;line-height:1.25;
-  background:var(--text);color:var(--bg);transition:filter var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+  display:block;width:100%;min-height:var(--ds-btn-h);padding:13px 20px;border-radius:var(--ds-r-control);border:1px solid var(--text);cursor:pointer;
+  font-family:var(--sans);font-size:16px;font-weight:600;text-transform:none;letter-spacing:-.005em;line-height:1.25;
+  /* PHASE E: the phone's primary, the ONE cream pill: a specular highlight over the top
+     half of the cream, a soft lift under it. */
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),var(--text);color:var(--bg);
+  box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 -1px 0 rgba(0,0,0,.08);
+  transition:filter var(--t-fast), border-color var(--t-fast), background var(--t-fast);
 }
-.btn:active{filter:brightness(1.12)}
-.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
-.btn.ghost:active{border-color:rgba(255,255,255,.22);background:#232327}
+.btn:active{filter:brightness(1.06)}
+/* secondary: regular glass, specular rim brighter along the top */
+.btn.ghost{background:linear-gradient(180deg,var(--ds-sheen-a),var(--ds-sheen-b) 60%),var(--ds-glass-tint);color:var(--text);
+  border:1px solid var(--ds-glass-line);border-top-color:var(--ds-edge-top);box-shadow:none}
+.btn.ghost:active{border-color:rgba(255,255,255,.22);background:var(--ds-glass-pressed)}
 /* A BUTTON THAT DESTROYS SOMETHING, inside a confirmation. Filled with the danger colour
    at low strength and lettered in it, so it reads as "careful" and never as the copper
    "go" that every ordinary confirm uses. askConfirm({danger:true}) puts it on Yes. */
@@ -2498,21 +2589,31 @@ button.side-chip.sc-set::after{
 [data-workout-lift] .set-labels{font-size:12px;font-weight:600;color:var(--faint)}
 [data-workout-lift] .set-labels span:last-child{text-align:center}
 [data-workout-lift] .set-labels span{text-align:left}
+/* PHASE E: the phone's input wells (ui/workout/Cell): a recessed glass well, 48 tall,
+   the liquid inner radius, a faint top shadow so it reads as pressed into the panel. */
 [data-workout-lift] .set input,[data-workout-lift] .set select{
-  min-width:0;height:48px;border-radius:12px;background:rgba(255,255,255,.05);
-  border-color:rgba(255,255,255,.20);font-family:var(--e26-font)
+  min-width:0;height:48px;border-radius:var(--ds-r-inner);background:rgba(255,255,255,.045);
+  border-color:var(--ds-glass-line);font-family:var(--e26-font);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.35);
+  transition:border-color var(--ds-dur-fast) var(--ds-ease-out),background var(--ds-dur-fast) var(--ds-ease-out),box-shadow var(--ds-dur-base) var(--ds-ease-out)
 }
 [data-workout-lift] .set input{padding:0 10px;text-align:left;font-size:18px;font-weight:600}
 /* 16px: anything smaller and iOS Safari zooms the whole page when the picker is tapped. */
 [data-workout-lift] .set select{padding:0 3px;font-size:16px;text-align:center}
+/* focus lights the well in the one accent, as on the phone */
 [data-workout-lift] .set input:focus,[data-workout-lift] .set select:focus{
-  border-color:rgba(233,230,225,.7);background:rgba(255,255,255,.10)
+  border-color:var(--ds-acc-line);background:rgba(255,255,255,.08);outline:none;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.3),0 0 0 3px var(--ds-acc-soft),0 0 16px var(--ds-acc-soft)
 }
 [data-workout-lift] .set .chk{
-  width:48px;height:48px;border-radius:50%;background:transparent;border-color:rgba(255,255,255,.30)
+  width:48px;height:48px;border-radius:50%;background:var(--ds-glass-thin);border-color:rgba(255,255,255,.26);
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap),background var(--ds-dur-base) var(--ds-ease-out),border-color var(--ds-dur-base) var(--ds-ease-out),box-shadow var(--ds-dur-base) var(--ds-ease-out)
 }
+[data-workout-lift] .set .chk:active{transform:scale(.9);transition-duration:var(--ds-dur-press)}
 [data-workout-lift] .set .chk:not(.on) svg{visibility:hidden}
-[data-workout-lift] .set .chk.on{background:var(--e26-ink);color:#0a0a0a;border-color:var(--e26-ink)}
+/* DONE IS MINT, LIT (phone Tick): a luminous fill, dark ink, and a soft mint glow. */
+[data-workout-lift] .set .chk.on{background:radial-gradient(circle at 35% 30%,#C9FFEA 0%,var(--ds-good) 55%,#4FCF9F 100%);color:#062418;
+  border-color:var(--ds-good);box-shadow:0 0 18px var(--ds-good-glow),inset 0 -2px 4px rgba(0,0,0,.18)}
 
 /* The per-set RPE target, printed immediately left of the RPE picker so the number you
    are aiming at and the number you log sit in the same cell. Muted, because it is a
@@ -2846,12 +2947,12 @@ button.side-chip.sc-set::after{
 .hx-col{display:flex;flex-direction:column;gap:3px}
 .hx{width:13px;height:13px;border-radius:5px;background:rgba(255,255,255,.05);display:block;
   border:1px solid transparent}
-.hx-on{cursor:pointer}
+.hx-on{cursor:pointer;box-shadow:0 0 6px var(--ds-acc-glow)}
 .hx-on:active{outline:2px solid var(--acc);outline-offset:1px}
 /* A logged rest has to be visibly different from a day nothing happened on — they are
    opposite facts, and at 13px a five-per-cent difference in grey is no difference. */
-.hx-rest{background:rgba(233,230,225,.22)}
-.hx-skip{background:transparent;border:1px dashed var(--line)}
+.hx-rest{background:rgba(233,230,225,.16)}
+.hx-skip{background:transparent;border:1px dashed rgba(255,138,126,.28)}
 .hx-ahead{background:transparent;border:1px solid rgba(40,40,47,.55)}
 .hx-legend{display:flex;align-items:center;gap:6px;margin-top:10px;
   font-family:var(--e26-font);font-size:12px;color:var(--e26-ink-3);letter-spacing:0}
@@ -2879,8 +2980,8 @@ button.side-chip.sc-set::after{
 .hn-b{font-family:var(--e26-font);font-size:12px;letter-spacing:0;color:var(--e26-ink-2);
   border:1px solid var(--e26-card-line);border-radius:var(--e26-radius-pill);
   padding:3px 10px;background:rgba(255,255,255,.04)}
-.hn-pr{color:var(--acc);border-color:var(--acc-line);background:var(--acc-soft)}
-.hn-best{color:var(--ok);border-color:rgba(74,147,88,.4);background:rgba(74,147,88,.09)}
+.hn-pr{color:var(--ds-acc);border-color:var(--ds-acc-line);background:var(--ds-acc-soft)}
+.hn-best{color:var(--ds-good);border-color:var(--ds-good-line);background:var(--ds-good-fill)}
 .hn-plain,.hn-top{color:var(--faint)}
 .hn-off{color:var(--faint);border-style:dashed}
 .sess .detail .exline{margin-bottom:8px;font-size:var(--fs-4)}
@@ -2901,13 +3002,23 @@ button.side-chip.sc-set::after{
    appear from off-screen and pop in at random" — you were watching a sheet arrive
    through a black wash. It also meant tapping the note button while a rest was running
    opened a sheet nobody could see. Toasts and PR floats stay above it. */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:160;
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;
+  /* PHASE E: the page behind a sheet frosts a little as well as dimming */
+  -webkit-backdrop-filter:blur(6px) saturate(120%);backdrop-filter:blur(6px) saturate(120%);align-items:flex-end;justify-content:center;z-index:160;
   /* The backdrop is the only part of a sheet you can touch that is not the sheet, so it
      is where a drag would otherwise scroll the page behind. touch-action is not
      inherited, so the sheet below keeps its own scrolling. */
   touch-action:none;overscroll-behavior:contain}
 .modal-bg.show{display:flex;animation:fadeIn .18s ease both}
-.modal{background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:22px 20px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;
+/* PHASE E: the phone's Sheet. Thick glass with the specular rim along the top and a sheen
+   over the first third, the liquid 32 top corners, and the sheet shadow. Opaque enough
+   underneath that long text holds its contrast over anything. */
+.modal{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%),linear-gradient(rgba(23,23,27,.94),rgba(16,16,19,.96));
+  border:1px solid var(--ds-glass-thick-line);border-top-color:rgba(255,255,255,.24);border-bottom:0;border-radius:var(--ds-r-panel) var(--ds-r-panel) 0 0;
+  box-shadow:var(--ds-elev-sheet),inset 0 1px 0 rgba(255,255,255,.06);
+  /* No backdrop-filter on the sheet itself: it would make the sheet the containing block
+     for anything fixed inside it, and the frost is already on the backdrop behind it. */
+  padding:24px 20px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;
   touch-action:pan-y;overscroll-behavior:contain}
 /* ===================================================================================
    H — THREE SIZES OF SHEET, AND THE SIZE IS INFORMATION.
@@ -2925,7 +3036,7 @@ button.side-chip.sc-set::after{
 .modal.mo-prompt{max-height:none;padding:22px 20px 20px}
 .modal-bg.show .modal.mo-prompt{animation:sheetUpS var(--t-reveal) var(--ease-reveal) both}
 @keyframes sheetUpS{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.modal.mo-page{max-height:94vh;border-radius:28px 28px 0 0}
+.modal.mo-page{max-height:94vh;border-radius:var(--ds-r-panel) var(--ds-r-panel) 0 0}
 .modal-bg.show .modal.mo-page{animation:sheetUpL var(--t-reveal) var(--ease-reveal) both}
 @keyframes sheetUpL{from{transform:translateY(64px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){
@@ -2934,7 +3045,7 @@ button.side-chip.sc-set::after{
 /* A sheet that arrives from the edge it is attached to. Without this the score card was
    simply present on one frame and absent the next, which on top of a fading celebration
    is indistinguishable from a glitch. */
-.modal-bg.show .modal{animation:sheetUp var(--t-reveal) var(--ease-reveal) both}   /* REVEAL */
+.modal-bg.show .modal{animation:sheetUp var(--ds-dur-sheet) var(--ds-ease-sheet) both}   /* REVEAL, on the phone's sheet curve */
 @keyframes sheetUp{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
 /* Blocks of a long card revealed in the order they are read, on a fixed schedule set by
    --d, rather than all at once. Deterministic: same order, same timing, every time. */
@@ -4359,9 +4470,13 @@ nav{
      far apart that they stopped reading as one control. max() keeps the 16px inset on a
      phone and caps the bar at the column (minus that inset) everywhere wider. */
   position:fixed;left:max(16px, calc(50% - 284px));right:max(16px, calc(50% - 284px));height:64px;box-sizing:border-box;
-  border-radius:32px;background:rgba(255,255,255,.07);
-  border:1px solid rgba(255,255,255,.16);
-  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  /* PHASE E: the phone's thick glass (tokens GLASS.thick): a darker tint so the bar holds
+     over bright art, a heavier frost, a specular rim bright along the top, and the float
+     shadow with its rim light. */
+  border-radius:32px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--ds-glass-thick);
+  border:1px solid var(--ds-glass-thick-line);border-top-color:rgba(255,255,255,.26);
+  box-shadow:var(--ds-elev-float),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:var(--ds-blur-thick);backdrop-filter:var(--ds-blur-thick);
   display:flex;align-items:center;gap:2px;
   /* NOT 7px PLUS THE INSET. The home indicator's 34px is clearance the phone asks for,
      not a margin to build on top of — adding the bar's own 7px to it left a dead band
@@ -4390,7 +4505,7 @@ nav button{
   background:none;border:none;color:var(--e26-ink-3);cursor:pointer;flex:1 1 0;min-width:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   height:52px;padding:0 2px;border-radius:26px;
-  transition:color var(--t-fast), background var(--t-fast);
+  transition:color var(--t-fast), background var(--t-fast), transform var(--ds-dur-slow) var(--ds-spring-snap);
 }
 /* AND `hidden` HAS TO MEAN HIDDEN. `nav button{display:flex}` is an author rule and the
    `[hidden]{display:none}` it is fighting is the browser's own, so the attribute lost —
@@ -4420,9 +4535,11 @@ nav .nav-ic{
 /* THE WHOLE SEGMENT IS THE HIGHLIGHT NOW. It used to be a soft accent circle behind
    the icon alone; the design fills the segment with the ink colour and inverts the
    text, which is legible on glass in a way a tinted circle is not. */
-nav button.on{border:1.5px solid transparent;background:linear-gradient(var(--e26-ink),var(--e26-ink)) padding-box,var(--prism) border-box;color:var(--e26-bg)}
+nav button.on{border:1.5px solid transparent;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%) padding-box,linear-gradient(var(--e26-ink),var(--e26-ink)) padding-box,var(--prism) border-box;color:var(--e26-bg);
+  box-shadow:0 0 18px rgba(233,230,225,.18)}
 nav button.on .nav-ic{background:transparent}
-nav button:active{transform:scale(.94)}
+nav button:active{transform:scale(.94);transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
+nav button:not(.on):active{background:var(--ds-glass-pressed)}
 /* The live dot on the Workout tab. It is the only moving thing in the bar, which is
    the point: something is running and it is over here. */
 nav .nav-ic{position:relative}
@@ -4913,7 +5030,7 @@ body.voice-rest .voice-dot{background:var(--faint);animation:none}
 /* "Cable Crossover 100%" was the muscle fraction out of the app's own tables. */
 .fx-frac{font:var(--fs-2) var(--mono);color:var(--faint);text-align:right;flex-shrink:0}
 /* ---------- before you start: one stack, one colour ---------- */
-.nt-list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+.nt-list{background:var(--slab);border:1px solid transparent;box-shadow:var(--slab-shadow);border-radius:var(--slab-r);
   overflow:hidden;margin-bottom:12px}
 .nt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 13px;
   font:var(--fs-1) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint);
@@ -5302,28 +5419,30 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
    fact for a look. */
 .tst{
   display:flex;align-items:flex-start;gap:10px;pointer-events:auto;cursor:pointer;
-  padding:11px 12px;border-radius:var(--r-lg);
-  background:var(--card2);color:var(--text);
-  border:1px solid rgba(255,255,255,.14);border-left:3px solid var(--e26-accent);
-  box-shadow:0 14px 34px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.3);
+  /* PHASE E: a floating thick-glass toast, the rail kept (it carries the meaning) */
+  padding:12px 14px;border-radius:var(--ds-r-inner);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(28,28,33,.86);color:var(--text);
+  -webkit-backdrop-filter:var(--ds-blur-thick);backdrop-filter:var(--ds-blur-thick);
+  border:1px solid var(--ds-glass-thick-line);border-left:3px solid var(--e26-accent);
+  box-shadow:var(--ds-elev-float);
   font-size:var(--fs-4);line-height:1.45;
   animation:tstIn .34s cubic-bezier(.18,.9,.28,1.16) both;
 }
-.tst.tst-good{border-left-color:var(--ok)}
-.tst.tst-warn{border-left-color:var(--bad)}
+.tst.tst-good{border-left-color:var(--ds-good)}
+.tst.tst-warn{border-left-color:var(--ds-bad)}
 .tst.tst-update{border-left-color:var(--e26-accent);background-color:var(--card2);
   background-image:linear-gradient(180deg,var(--acc-soft),rgba(0,0,0,0))}
 .tst-ico{
   flex:0 0 auto;width:22px;height:22px;border-radius:var(--r-sm);display:flex;align-items:center;
   justify-content:center;background:rgba(var(--acc-rgb),.14);color:var(--e26-accent);margin-top:1px;
 }
-.tst-good .tst-ico{background:rgba(74,147,88,.16);color:var(--ok)}
-.tst-warn .tst-ico{background:rgba(var(--bad-rgb),.16);color:var(--bad)}
+.tst-good .tst-ico{background:var(--ds-good-fill);color:var(--ds-good)}
+.tst-warn .tst-ico{background:var(--ds-bad-fill);color:var(--ds-bad)}
 .tst-ico svg{width:14px;height:14px}
 .tst-body{flex:1 1 auto;min-width:0}
 .tst-h{display:block;font:var(--fs-1) var(--mono);letter-spacing:0;text-transform:none;color:var(--acc);margin-bottom:3px}
-.tst-warn .tst-h{color:var(--bad)}
-.tst-good .tst-h{color:var(--ok)}
+.tst-warn .tst-h{color:var(--ds-bad)}
+.tst-good .tst-h{color:var(--ds-good)}
 .tst-x{flex:0 0 auto;color:var(--faint);font-size:var(--fs-5);line-height:1;padding:2px 2px 2px 6px}
 .tst.out{animation:tstOut .2s ease-in forwards}
 @keyframes tstIn{
@@ -5594,7 +5713,13 @@ a{color:var(--text)}
 @keyframes pop{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
 /* ONLY THE SET JUST LOGGED. See the tick handler: on .chk.on alone this replayed on
    every already-done row each time the card redrew. */
-.set .chk.on.just-done{animation:pop .32s cubic-bezier(.34,1.56,.64,1)}
+/* PHASE E: the tick squashes, then pops on a liquid spring and sends out one ring of mint
+   light (the phone's Tick). Never from scale(0). */
+.set .chk.on.just-done{animation:dsTick .42s var(--ds-ease-out)}
+@keyframes dsTick{
+  0%{transform:scale(.84);box-shadow:0 0 0 0 var(--ds-good-glow)}
+  45%{transform:scale(1.1);box-shadow:0 0 0 7px rgba(123,232,192,.22)}
+  100%{transform:scale(1);box-shadow:0 0 18px var(--ds-good-glow),0 0 0 14px rgba(123,232,192,0)}}
 
 /* P3 — NOTHING PRESSABLE IS DEAD UNDER THE THUMB.
 
@@ -5619,8 +5744,10 @@ button, input, select, textarea{font-family:inherit}
 button:active, summary:active{transform:scale(.99)}
 button:disabled:active, button[aria-disabled="true"]:active,
 [aria-disabled="true"] button:active{transform:none}
-.btn{transition:transform var(--t-fast)}
-.btn:active{transform:scale(.96)}
+/* PRESS (phone kit PressableScale): in to .97 fast with a strong ease-out, out on a spring
+   with a little overshoot, so letting go feels physical. */
+.btn{transition:transform var(--ds-dur-slow) var(--ds-spring-snap)}
+.btn:active{transform:scale(.96);transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
 /* THE START BUTTON'S OWN MARK.
 
    It used to breathe — a soft white glow pulsing in and out — which draws the eye by
@@ -6024,12 +6151,17 @@ body.cele-open{overscroll-behavior:contain}
   position:fixed;right:12px;left:12px;max-width:576px;margin-inline:auto;justify-content:space-between;
   bottom:calc(86px + var(--navLift, 0px) + env(safe-area-inset-bottom) + var(--navGap, 0px));z-index:150;
   transition:bottom var(--t-mid, .2s) var(--ease, ease);
-  display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);
-  border-radius:var(--r-pill);padding:6px 7px 6px 6px;box-shadow:0 8px 28px rgba(0,0,0,.55);
-  animation:restPillIn .55s cubic-bezier(.22,1,.36,1) both;
+  /* PHASE E: the phone's RestDock. A floating thick-glass dock with the specular rim,
+     springing up on the liquid curve; it holds over the set rows without hiding them. */
+  display:flex;align-items:center;gap:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--ds-glass-thick);
+  border:1px solid var(--ds-glass-thick-line);border-top-color:rgba(255,255,255,.26);
+  -webkit-backdrop-filter:var(--ds-blur-thick);backdrop-filter:var(--ds-blur-thick);
+  border-radius:var(--r-pill);padding:7px 8px 7px 8px;box-shadow:var(--ds-elev-float);
+  animation:restPillIn .5s var(--ds-spring-liquid) both;
 }
 @keyframes restPillIn{
-  0%{opacity:0;transform:translateY(14px) scale(.9)}
+  0%{opacity:0;transform:translateY(18px) scale(.96)}
   100%{opacity:1;transform:translateY(0) scale(1)}
 }
 .rest-mini .rest-expand{
@@ -6038,14 +6170,15 @@ body.cele-open{overscroll-behavior:contain}
 }
 .rest-stack{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .rest-next{font:var(--fs-1) var(--mono);letter-spacing:0;color:var(--faint);white-space:nowrap}
-.rest-mini .rest-time{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:var(--fs-6);font-weight:600}
+.rest-mini .rest-time{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:22px;line-height:1.05;font-weight:600;letter-spacing:-.02em}
 /* PAST ZERO IS NOT AN ERROR. Resting longer than the target is an ordinary thing to do
    and the app holds no opinion about it — so overtime takes the accent, the colour this
    palette uses for "the app is telling you something", and not the red it uses for
    something being wrong. The pill borrows the accent edge too, because at a glance from
    across a rack the ring of colour is the only part of it you actually read. */
-.rest-over .rest-time{color:var(--acc)}
-.rest-mini.rest-over{border-color:var(--acc-line);box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 0 3px rgba(var(--acc-rgb),.10)}
+/* over the target: amber, luminous, the phone's warn tone (not an error, a nudge) */
+.rest-over .rest-time{color:var(--ds-warn);text-shadow:0 0 14px var(--ds-warn-glow)}
+.rest-mini.rest-over{border-color:var(--ds-warn-line);box-shadow:var(--ds-elev-float), 0 0 22px rgba(255,211,107,.16)}
 .rest-over .pf-label{color:var(--acc)}
 .rest-dot{
   width:12px;height:12px;border-radius:50%;
@@ -6053,9 +6186,13 @@ body.cele-open{overscroll-behavior:contain}
   animation:dotPulse 1s ease-in-out infinite;
 }
 .rest-stop-mini,.rest-mini-b{
-  height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card2);
+  height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ds-glass-line);border-top-color:var(--ds-edge-top);
+  background:linear-gradient(180deg,var(--ds-sheen-a),var(--ds-sheen-b) 60%),rgba(255,255,255,.06);
   color:var(--text);font:600 15px var(--sans);cursor:pointer;flex:none;
+  /* only the colour fades: rules on the rest clock never ease a transform (motion.mjs rule 6) */
+  transition:background var(--t-fast) linear;
 }
+.rest-stop-mini:active,.rest-mini-b:active{background:var(--ds-glass-pressed)}
 .rest-mini .rest-expand{flex:1;min-width:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
@@ -6365,13 +6502,20 @@ body.cele-open{overscroll-behavior:contain}
   letter-spacing:0;text-transform:lowercase;border-radius:var(--e26-radius-pill);
   background:var(--e26-card);border:1px solid var(--e26-card-line);color:var(--e26-ink-2)}
 [data-dg-screen="body"] .nb-metric-b.on{background:var(--e26-ink);color:var(--e26-bg);
-  border-color:transparent;box-shadow:none}
+  border-color:transparent;box-shadow:0 0 18px rgba(233,230,225,.18)}
+/* PHASE E: chips press like the phone's (in fast, out on a spring) */
+[data-dg-screen="body"] .nb-metric-b{transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease),transform var(--ds-dur-slow) var(--ds-spring-snap)}
+[data-dg-screen="body"] .nb-metric-b:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 .bm-figs{display:flex;gap:4px;justify-content:center;align-items:flex-start}
 /* 190px each was half a 390px screen for the one asset nobody else has. The cap goes up
    to what the gutter allows, which on a phone is the whole width and on a wide screen
    stops it becoming a poster. */
 .bm-fig{flex:1;min-width:0;max-width:260px;display:flex;flex-direction:column;align-items:center;gap:7px}
-.bm-fig svg{width:100%;height:auto;display:block;overflow:visible}
+.bm-fig svg{width:100%;height:auto;display:block;overflow:visible;
+  /* PHASE E: THE SAME HUES, LIT. The engine owns the three colours (they are the verdict);
+     the figure is lifted in saturation and value as one layer, with a faint glow under it,
+     so on the glass it reads luminous instead of muddy. Hue order is untouched. */
+  filter:saturate(1.35) brightness(1.14) drop-shadow(0 0 14px rgba(123,232,192,.10))}
 .bm-fig-label{
   font-family:var(--e26-font);font-size:var(--fs-3);font-weight:600;text-transform:none;
   letter-spacing:.02em;color:var(--e26-ink-2);
@@ -6633,8 +6777,9 @@ body.move-open nav{display:none}
   color:var(--e26-ink-2);text-transform:lowercase;letter-spacing:0}
 [data-dg-screen="program"] .pv-lab{margin:2px 0 0;font:500 13px var(--e26-font);
   color:var(--e26-ink-2)}
-[data-dg-screen="program"] .card.pv-under{
-  background:linear-gradient(160deg, rgba(150,104,38,.26), rgba(32,26,18,.5) 62%)}
+/* PHASE E: a neutral glass panel (the amber-to-brown wash read as mud on black, the
+   owner's own note); the state lives in the bars, which are lit. */
+[data-dg-screen="program"] .card.pv-under{background:var(--slab)}
 [data-dg-screen="program"] .pv{gap:0;margin:8px 0 0}
 [data-dg-screen="program"] .pv-r{display:grid;grid-template-columns:auto 1fr auto;
   align-items:baseline;gap:4px 10px;padding:11px 0;background:none;border:0;border-radius:0}
@@ -6662,8 +6807,9 @@ body.move-open nav{display:none}
 /* A bar that ends in light: the fill runs from the accent into ink and its tip glows,
    so the eye lands on how far each muscle got rather than on the empty track. */
 [data-dg-screen="program"] .pv-f{border-radius:999px}
-[data-dg-screen="program"] .pv-r.is-ok .pv-f{background:var(--e26-ink)}
-[data-dg-screen="program"] .pv-r.is-under .pv-f{background:var(--bad)}
+[data-dg-screen="program"] .pv-r.is-ok .pv-f{background:var(--e26-ink);box-shadow:0 0 10px rgba(233,230,225,.3)}
+[data-dg-screen="program"] .pv-r.is-under .pv-f{background:linear-gradient(90deg,rgba(255,138,126,.55),var(--ds-bad));box-shadow:0 0 10px var(--ds-bad-glow)}
+[data-dg-screen="program"] .pv-t{background:var(--ds-track);box-shadow:inset 0 0 0 1px var(--ds-track-line),inset 0 1px 2px rgba(0,0,0,.5)}
 [data-dg-screen="program"] .pv-more{margin:6px 0 0}
 [data-dg-screen="program"] .pv-say{margin:14px 0 0;font-size:13px;color:var(--e26-ink-2)}
 [data-dg-screen="program"] .pv-how{margin:10px 0 2px;font-size:13px;color:var(--e26-ink-2)}
@@ -6753,9 +6899,9 @@ body.move-open nav{display:none}
   border-top:1px solid var(--line);padding:8px 0}
 .st-row>b{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;
   min-width:92px;flex-shrink:0}
-.st-bad>b{color:var(--bad)}
-.st-warn>b{color:var(--warn)}
-.st-good>b{color:var(--ok)}
+.st-bad>b{color:var(--ds-bad)}
+.st-warn>b{color:var(--ds-warn)}
+.st-good>b{color:var(--ds-good)}
 /* The same, for the finding rows. The label keeps its verdict colour, which is what it
    is for; it loses the uppercase mono, which the dark glass screens do not speak. */
 [data-dg-screen] .st-row{font-size:14px;border-color:var(--e26-card-line)}
@@ -6918,13 +7064,19 @@ body.move-open nav{display:none}
 /* One slow pulse on the status dot. It is the only moving thing on the screen once the
    entrance is done, which is what makes it read as "this is live" rather than decorative. */
 .nb-pulse{width:13px;height:13px;border-radius:50%;flex-shrink:0;position:relative}
+/* PHASE E: the verdict dot is a lit orb: a specular highlight over its colour, brighter,
+   with a soft halo (the phone's Body orb). The colour itself is the engine's. */
+[data-dg-screen="body"] .nb-pulse{width:20px;height:20px;filter:saturate(1.4) brightness(1.2);
+  box-shadow:0 0 18px rgba(255,255,255,.14),inset 0 -3px 5px rgba(0,0,0,.25)}
+[data-dg-screen="body"] .nb-pulse::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85),rgba(255,255,255,0) 52%)}
 .nb-pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;
   animation:nbPulse 2.6s ease-out infinite}
 @keyframes nbPulse{0%{opacity:.55;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
 
 /* 2. the numbers */
 .nb-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nb-tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 14px;min-width:0}
+.nb-tile{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:14px 15px;min-width:0}
 .nb-tile-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 /* break-word, NOT anywhere: "Ramping up" has a perfectly good space in it, and
    `anywhere` split it as "Rampin / g up" the moment the tile got narrow. */
@@ -7482,20 +7634,28 @@ body.move-open nav{display:none}
    just watched count up on the screen before it — while taking the most space on the card.
    A sentence can say what the session WAS. */
 .sc-verdict{margin:2px 0 16px}
-.sc-lead{font:700 21px var(--sans);line-height:1.28;color:var(--text)}
-.sc-say{font-size:var(--fs-4);color:var(--dim);line-height:1.5;margin-top:9px}
+.sc-lead{font:600 24px/1.2 var(--sans);letter-spacing:-.022em;color:var(--text);text-wrap:balance}
+.sc-say{font-size:var(--fs-4);color:var(--dim);line-height:1.5;margin-top:9px;text-wrap:pretty}
 .sc-say b{color:var(--text);font-weight:600}
 /* Four figures, two up. Tabular so the columns do not jitter between sessions. */
-.sc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 14px}
+/* PHASE E: THE GRADE MOMENT. The score is the first tile and spans the row as the one
+   numeral on the screen; the other three are glass tiles with display figures. A good
+   figure is lit mint, a poor one coral, each with its own glow (the phone's Stat tone). */
+.sc-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 16px}
 .sc-tile{
-  background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;
+  background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);padding:13px 14px 12px;
+  box-shadow:var(--slab-shadow);min-width:0;
 }
-.sc-tile b{display:block;font:400 23px var(--mono);color:var(--text);line-height:1.1;
-  font-variant-numeric:tabular-nums}
-.sc-tile span{display:block;font:var(--fs-1) var(--mono);letter-spacing:0;text-transform:none;
-  color:var(--faint);margin-top:4px}
-.sc-tile.is-good b{color:var(--ok)}
-.sc-tile.is-bad b{color:var(--bad)}
+.sc-tile:first-child{grid-column:1 / -1;padding:18px 18px 16px}
+.sc-tile b{display:block;font:600 24px var(--mono);letter-spacing:-.02em;color:var(--text);line-height:1.1;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sc-tile:first-child b{font:var(--ds-numeral);letter-spacing:-.045em}
+.sc-tile span{display:block;font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;
+  color:var(--ds-ink-2);margin-top:5px}
+.sc-tile.is-good b{color:var(--ds-good);text-shadow:0 0 18px var(--ds-good-glow)}
+.sc-tile.is-bad b{color:var(--ds-bad);text-shadow:0 0 18px var(--ds-bad-glow)}
+.sc-tile.is-good:first-child{box-shadow:var(--slab-shadow),inset 0 0 0 1px var(--ds-good-line),0 0 26px rgba(123,232,192,.10)}
+.sc-tile.is-bad:first-child{box-shadow:var(--slab-shadow),inset 0 0 0 1px var(--ds-bad-line)}
 /* The eight sections, folded away. <details> so it works with no JS behind it and the
    open state survives a re-render of the panel. */
 .sc-more{border-top:1px solid var(--line);padding-top:12px}
@@ -7511,10 +7671,11 @@ body.move-open nav{display:none}
 .sc-bar{display:flex;align-items:center;gap:10px;margin:0 0 9px}
 .sc-bar-n{flex:1;min-width:0;font-size:var(--fs-3);color:var(--text);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc-bar-t{flex:0 0 76px;height:6px;border-radius:var(--r-xs);background:var(--line);overflow:hidden}
-.sc-bar-t i{display:block;height:100%;border-radius:var(--r-xs);background:var(--ok)}
-.sc-bar-t i.w{background:var(--warn)}
-.sc-bar-t i.b{background:var(--bad)}
+/* glass tracks with a luminous fill (the phone's ProgressTrack) */
+.sc-bar-t{flex:0 0 84px;height:6px;border-radius:var(--ds-r-pill);background:var(--ds-track);box-shadow:inset 0 0 0 1px var(--ds-track-line);overflow:hidden}
+.sc-bar-t i{display:block;height:100%;border-radius:var(--ds-r-pill);background:var(--ds-good);box-shadow:0 0 8px var(--ds-good-glow)}
+.sc-bar-t i.w{background:var(--ds-warn);box-shadow:0 0 8px var(--ds-warn-glow)}
+.sc-bar-t i.b{background:var(--ds-bad);box-shadow:0 0 8px var(--ds-bad-glow)}
 .sc-bar-v{flex:0 0 44px;text-align:right;font:var(--fs-3) var(--mono);color:var(--dim);
   font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){ .sc-more summary i{transition:none} }
@@ -7866,6 +8027,12 @@ body.move-open nav{display:none}
   font-family:var(--e26-font);font-size:12px;font-variant-numeric:tabular-nums;
   border-radius:var(--e26-radius-pill);padding:3px 9px;flex-shrink:0;
 }
+/* PHASE E: the badge in the phone's luminous tones, picked by the nearest end of the same
+   ramp gradeColor() draws (bad to .6, warn at .75, good from .9): a bright ink, a faint
+   fill and a rim, instead of the muddy hex at 13% alpha. */
+.sc-badge.sc-badge-good{color:var(--ds-good) !important;background:var(--ds-good-fill) !important;box-shadow:inset 0 0 0 1px var(--ds-good-line)}
+.sc-badge.sc-badge-warn{color:var(--ds-warn) !important;background:var(--ds-warn-fill) !important;box-shadow:inset 0 0 0 1px var(--ds-warn-line)}
+.sc-badge.sc-badge-bad{color:var(--ds-bad) !important;background:var(--ds-bad-fill) !important;box-shadow:inset 0 0 0 1px var(--ds-bad-line)}
 
 /* ================= GLOSSARY =================
    The entries themselves, reached by tapping any dotted-underlined term. The chip grid
@@ -7958,8 +8125,8 @@ body.move-open nav{display:none}
 [data-dg-first] .btn{border-radius:var(--e26-radius-pill);font-family:var(--e26-font);
   font-weight:600;font-size:16px;letter-spacing:0;text-transform:none;
   background:var(--e26-ink);border-color:var(--e26-ink);color:var(--e26-bg)}
-[data-dg-first] .btn.ghost{background:var(--e26-card);color:var(--e26-ink);
-  border-color:var(--e26-card-line)}
+[data-dg-first] .btn.ghost{background:linear-gradient(180deg,var(--ds-sheen-a),var(--ds-sheen-b) 60%),var(--ds-glass-tint);color:var(--e26-ink);
+  border-color:var(--ds-glass-line);border-top-color:var(--ds-edge-top)}
 [data-dg-first] .btn.small{font-size:14px}
 [data-dg-first] .btn.dgf-go{display:flex;align-items:center;justify-content:space-between;
   min-height:56px;padding:8px 8px 8px 24px;text-align:left;font-size:17px;
@@ -7985,13 +8152,17 @@ body.move-open nav{display:none}
 [data-dg-first] .acct-warn b{font-family:var(--e26-font);text-transform:none;letter-spacing:0;
   font-size:inherit;color:var(--e26-ink)}
 [data-dg-first] .acct-check input{accent-color:var(--e26-accent)}
-[data-dg-first] .ai-reassure{border-color:var(--e26-card-line);background:var(--e26-card);
-  border-radius:16px;color:var(--e26-ink-2)}
+[data-dg-first] .ai-reassure{border-color:var(--ds-good-line);background:var(--ds-good-fill);
+  border-radius:var(--ds-r-inner);color:var(--e26-ink-2)}
 [data-dg-first] .ob-chip{font-family:var(--e26-font);border-color:var(--e26-card-line);background:var(--e26-card)}
 [data-dg-first] .ob-card{font-family:var(--e26-font)}
-[data-dg-first] .ob-opt{border-radius:var(--e26-radius-card);background:var(--e26-card);
-  border:1px solid var(--e26-card-line)}
-[data-dg-first] .ob-opt.on{border-color:var(--e26-accent);background:rgba(var(--acc-rgb),.10)}
+/* PHASE E: answers are glass rows that press; the chosen one is lit in the accent */
+[data-dg-first] .ob-opt{border-radius:var(--e26-radius-card);background:var(--slab);
+  border:1px solid transparent;box-shadow:var(--slab-shadow);
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap),box-shadow var(--ds-dur-base) var(--ds-ease-out)}
+[data-dg-first] .ob-opt:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
+[data-dg-first] .ob-opt.on{border-color:transparent;background:linear-gradient(var(--ds-acc-soft),var(--ds-acc-soft)) padding-box,var(--slab);
+  box-shadow:var(--slab-shadow),inset 0 0 0 1px var(--ds-acc-line),0 0 22px rgba(124,147,255,.12)}
 [data-dg-first] .ob-opt-t{font-family:var(--e26-font);text-transform:none;letter-spacing:-.01em;font-size:17px}
 [data-dg-first] .ob-opt-s{color:var(--e26-ink-2)}
 [data-dg-first] .ob-tick{background:var(--e26-accent);color:#160f22}
@@ -8375,6 +8546,9 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
   cursor:pointer}
 /* The arrow is currentColor, and the button's colour is the dark ground — so inside the
    dark disc it was drawn dark on dark and vanished. The disc sets its own. */
+.dg-start{position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 24px rgba(233,230,225,.12);
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap),box-shadow var(--ds-dur-base) var(--ds-ease-out)}
+.dg-start:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
 .dg-start i{width:40px;height:40px;border-radius:20px;background:var(--e26-bg);
   color:var(--e26-ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .dg-week{font-size:13px;font-weight:700;white-space:nowrap}
@@ -8386,7 +8560,19 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
 .dg-row-k{font-size:13px;color:var(--e26-ink-2);display:block}
 .dg-row-v{font-size:17px;font-weight:600}
 .dg-note{font-size:13px;color:var(--e26-ink-2);padding-left:4px}
-.dg-say{margin:0;padding:0 var(--e26-pad);font-size:17px;line-height:1.45;color:#CFCCC6}
+.dg-say{margin:0;padding:0 var(--e26-pad);font-size:17px;line-height:1.45;color:#CFCCC6;text-wrap:pretty}
+/* PHASE E: THE REST CARD IS A PANEL, NOT A DIALOG. It was a centred title and a centred
+   sentence in an empty box. Now it reads like the phone's: left-aligned in the type scale,
+   on accent glass, with one small lit orb as its mark (the rest is the plan working). */
+[data-today-extra] > .card.dg-restcard{position:relative;overflow:hidden;padding:22px 20px 22px 66px;
+  background:radial-gradient(120% 140% at 0% 0%,var(--ds-acc-soft),transparent 60%) padding-box,var(--slab);
+  border-color:transparent;box-shadow:0 0 0 1px var(--ds-acc-line) inset}
+.dg-restcard h3{font:var(--ds-headline);letter-spacing:var(--ds-track-headline);color:var(--ds-ink);margin:0}
+.dg-restcard .sub{margin-top:6px;font:var(--ds-callout);color:var(--ds-ink-2);text-wrap:pretty}
+.dg-restcard .sub b{color:var(--ds-ink);font-weight:600}
+.dg-restorb{position:absolute;left:20px;top:24px;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,var(--ds-acc) 34%,var(--ds-acc-solid) 70%,rgba(124,147,255,.2) 100%);
+  box-shadow:0 0 22px var(--ds-acc-glow),inset 0 -3px 6px rgba(0,0,0,.25)}
 /* =====================================================================
    DARK GLASS: THE OTHER SCREENS
 
@@ -8581,6 +8767,14 @@ select, textarea{ font-size:max(16px, 1em) }
 /* Everything here is this screen's own. The one thing it reaches outside for is the
    plan-check card, whose bars are restyled where they are defined, not from here. */
 [data-dg-screen="program"] .pg-acts{margin:0 0 12px}
+/* PHASE E: ONE PRIMARY. Four equal outlined pills fought each other (the owner's note on
+   Plan). The plan document is the screen's one cream pill; the other three are quiet thin
+   glass, and the change count is a soft neutral figure, not an alarm. */
+[data-dg-screen="program"] #planBtn{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),var(--e26-ink);
+  color:var(--e26-bg);border-color:var(--e26-ink);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+[data-dg-screen="program"] #buildPlanBtn,[data-dg-screen="program"] #aiImportBtn,[data-dg-screen="program"] #planHistBtn{
+  background:var(--ds-glass-thin);border-color:var(--ds-glass-thin-line);color:var(--ds-ink)}
+[data-dg-screen="program"] #planHistBtn > span{background:rgba(255,255,255,.08);color:var(--ds-ink-2);font-weight:500}
 .pg-say{margin:0 2px 6px;font:400 17px/1.35 var(--e26-font);
   color:var(--e26-ink);letter-spacing:-.01em}
 [data-dg-screen="program"] .pg-doc{margin:0 2px 16px;font-size:13px;
@@ -8721,6 +8915,15 @@ select, textarea{ font-size:max(16px, 1em) }
     radial-gradient(ellipse 200px 190px at 43% 738px,rgba(42,140,140,.22),transparent)
 }
 .dg-extra{padding:30px var(--e26-pad) 0;display:flex;flex-direction:column;gap:12px}
+/* PHASE E: the panels under the hero rise in, in reading order (the phone's Rise: 320ms
+   strong ease-out, 40ms apart, capped at six). Transform and opacity only. */
+#app.view-in .dg-extra > *{animation:dsRise var(--ds-dur-slow) var(--ds-ease-out) backwards}
+#app.view-in .dg-extra > *:nth-child(2){animation-delay:var(--ds-stagger)}
+#app.view-in .dg-extra > *:nth-child(3){animation-delay:calc(var(--ds-stagger) * 2)}
+#app.view-in .dg-extra > *:nth-child(4){animation-delay:calc(var(--ds-stagger) * 3)}
+#app.view-in .dg-extra > *:nth-child(5){animation-delay:calc(var(--ds-stagger) * 4)}
+#app.view-in .dg-extra > *:nth-child(n+6){animation-delay:calc(var(--ds-stagger) * 5)}
+@keyframes dsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 </style>
 <!-- ==================================================================
@@ -39819,9 +40022,10 @@ function viewToday(){
     /* .today-rest centred one card in an empty screen. The screen is no longer empty —
        the hero and the sentence above are what fills it — so .dg-extra is the wrapper
        and the old one is not opened. */
-    h += `<div class="card" style="text-align:center;padding:34px 20px">
-      <h3 style="font-size:var(--fs-9)">Rest day</h3>
-      <div class="sub" style="margin-top:8px">${sched
+    h += `<div class="card dg-restcard">
+      <i class="dg-restorb" aria-hidden="true"></i>
+      <h3>Rest day</h3>
+      <div class="sub">${sched
         ? `Your plan puts a rest here, after ${S.cycleDone.length} training day${S.cycleDone.length===1?"":"s"}.`
         : "Recovery is where the growth happens."}
         Your rotation picks back up tomorrow with <b>${esc(m.name)}</b>.</div>
@@ -48436,7 +48640,7 @@ function histHeatHTML(ctx){
            which split the day belonged to. The day is named on the row below; this is
            the shape of the months. Volume still sets the strength, so a heavy week is
            still visibly heavier. */
-        st = `background:var(--e26-ink);opacity:${(0.3 + a * 0.7).toFixed(2)}`;
+        st = `background:var(--ds-acc);opacity:${(0.3 + a * 0.7).toFixed(2)}`;
         title += ": " + (m.name || "session") + ", " + Math.round(v).toLocaleString() + " " + unitWord();
       }
       else if(rest.has(ds)){ cls += " hx-rest"; title += ": rest day"; }
@@ -48458,7 +48662,7 @@ function histHeatHTML(ctx){
       <div class="hx-months">${months}</div>
       <div class="hx-grid">${cols}</div>
     </div></div>
-    <div class="hx-legend"><i class="hx hx-on" style="background:var(--acc);opacity:.85"></i>trained
+    <div class="hx-legend"><i class="hx hx-on" style="background:var(--ds-acc);opacity:.85"></i>trained
       <i class="hx hx-rest"></i>rest<i class="hx hx-skip"></i>missed</div>
   </div>`;
 }
@@ -48623,7 +48827,7 @@ function viewHistoryBody(){
           <span class="dot" style="background:${m.color}"></span><b>${esc(m.name)}</b>
         </div>
         <span style="display:flex;align-items:center;gap:8px">
-          ${q?`<span class="sc-badge" style="color:${qc};background:${qc}22">${q.grade} · ${Math.round(q.pct*100)}%</span>`:""}
+          ${q?`<span class="sc-badge sc-badge-${q.pct >= .825 ? "good" : q.pct >= .675 ? "warn" : "bad"}" style="color:${qc};background:${qc}22">${q.grade} · ${Math.round(q.pct*100)}%</span>`:""}
           <span class="sub num">${fmtDate(s.date)}</span>
         </span>
       </div>
