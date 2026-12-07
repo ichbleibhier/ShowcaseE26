@@ -1,72 +1,65 @@
-/* HISTORY. Every session, newest first, with the web's own volume and set counts
-   (core.sessVolume / sessSets, parity-tested). Redesign RB2: the big count is the moment (the live glass, unchanged),
-   the screen's name row sits in the flow above it so nothing overlaps the figure, then the Sessions | Records switch,
-   the newest record, the luminous heat grid, the filter, and the sessions as frosted rows grouped by week. */
+/* HISTORY, Editorial + liquid shapes (lane RP2). A top line (history / 74 sessions), the session count as the big number with
+   a slot for the glass shape, three big stats, this week's line, then the sessions as hairline rows: name, date · minutes · note,
+   the grade big on the right. No card per item, no glow, green only for a good grade. */
 import { memo, useMemo } from "react";
-import { FlatList, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GAP, GUTTER, SP } from "../../ui/tokens";
+import { ED, SP } from "../../ui/tokens";
 import { useTabInset } from "../../ui/inset";
-const setsWord = (n: number) => n + (n === 1 ? " set" : " sets");
-import { dayName, sessSets, sessVolume, type Session } from "@element26/core";
+import { dayName, sessSets, sessVolume, todayStr, type Session } from "@element26/core";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
-import { GlassHero } from "../../ui/glass/GlassHero";
-import { Empty, GlassCard, PressableScale, SectionLabel } from "../../ui/kit";
-import { C, INK, TYPE, toneOf } from "../../ui/theme";
-import { currentSplit, todayStr } from "@element26/core";
-import { DAY_COLORS, Face, Seg } from "../../ui/look2/parts";
+import { Empty, PressableScale, Rise, Segmented } from "../../ui/kit";
+import { E, ETYPE } from "../../ui/theme";
+import { DisplayWord, ScreenHead, StatTriplet } from "../../ui/editorial";
+import { eDelay } from "../../ui/anim";
 import { HeatGrid, RecordTeaser } from "../../ui/history/Heat";
 import { FEEL_WORDS, fmtDate } from "../../ui/history/model";
+import { loadBook } from "../../ui/records/model";
 import { joinLabel, useLargeText } from "../../ui/a11y";
 import { HistoryFilter, useHistoryFilter } from "../../ui/history/HistoryFilter";
 import { gradeTone } from "../../ui/scales";
-import { Reveal, stagger } from "../../ui/reveal";
+
+const setsWord = (n: number) => n + (n === 1 ? " set" : " sets");
 
 /* the Monday of a date's week, "YYYY-MM-DD" (the web's weekStartStr) */
 function weekStart(d: string | undefined): string {
   const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 }
-const weekWord = (wk: string) => wk === weekStart(todayStr()) ? "This week" : "Week of " + new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(`${wk}T12:00:00`));
+const weekWord = (wk: string, thisWk: string) => wk === thisWk ? "This week" : "Week of " + new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(`${wk}T12:00:00`));
+const mins = (s: Session) => { const a = s as any; return a.startedAt && a.finishedAt ? Math.round((a.finishedAt - a.startedAt) / 60000) : 0; };
+const hm = (m: number) => m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m` : `${m}m`;
 
-/* One session row. Memoised and fed only primitives and the session object, so scrolling and typing in the filter re-render
-   the rows that changed and none of the others (vercel-react-native: list item memo, stable callbacks). */
-const HistoryRow = memo(function HistoryRow({ s, index, first, weekText, weekRight, unit, name, dot }:
-  { s: Session; index: number; first: boolean; weekText: string; weekRight: string; unit: string; name: string; dot: string }) {
-  const q = (s as any).quality, gt = q?.grade ? toneOf(gradeTone(q.pct)) : null;
+/* One session row: hairline underneath, the grade big on the right. Memoised and fed only primitives and the session. */
+const HistoryRow = memo(function HistoryRow({ s, index, first, weekText, weekRight, unit, name }:
+  { s: Session; index: number; first: boolean; weekText: string; weekRight: string; unit: string; name: string }) {
+  const q = (s as any).quality;
   const feel = (s as any).feel as number | undefined;
   const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+  const m = mins(s);
+  const good = q?.grade && gradeTone(q.pct) === "good";
+  const meta = [fmtDate(s.date), m ? `${m} min` : "", s.by === "native" ? "logged on this phone" : "", feel && FEEL_WORDS[feel - 1] ? FEEL_WORDS[feel - 1].toLowerCase() : ""].filter(Boolean).join(" · ");
   const row = (
-          <GlassCard blur={false} pad={SP.lg} style={{ marginBottom: SP.sm }}>
-            <PressableScale testID={`history-row-${s.id}`} accessibilityRole="button" accessibilityHint="Opens the session" scale={false}
-              onPress={() => router.push({ pathname: "/session", params: { id: s.id } })} accessibilityLabel={joinLabel([s.date, name,
-                q?.grade && `graded ${q.grade}`, setsWord(sessSets(s)), `${fmt(sessVolume(s))} ${unit === "kg" ? "kilograms" : "pounds"} moved`])}>
-              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SP.sm }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: SP.md, flexShrink: 1 }}>
-                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot, boxShadow: `0 0 10px ${dot}` }} />
-                  <Text style={[TYPE.headline, { flexShrink: 1 }]} accessibilityRole="header">{name}</Text>
-                </View>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: SP.sm }}>
-                  {gt && q?.grade ? <View style={{ borderRadius: 999, paddingHorizontal: SP.sm + 1, paddingVertical: 2, backgroundColor: gt.fill, borderWidth: 1, borderColor: gt.line }}>
-                    <Text testID="history-grade" accessibilityLabel={`Graded ${q.grade}`} style={[TYPE.caption, { color: gt.ink }]}>{q.grade} · {Math.round(q.pct * 100)}%</Text></View> : null}
-                  <Text style={[TYPE.caption, { color: INK.two }]}>{fmtDate(s.date)}</Text>
-                  <Text style={[TYPE.bodyStrong, { color: INK.three }]} importantForAccessibility="no">›</Text>
-                </View>
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: SP.xs, marginTop: SP.sm, flexWrap: "wrap" }}>
-                <Text style={[TYPE.callout, { color: INK.two }]} testID="history-figures">{setsWord(sessSets(s))} · {fmt(sessVolume(s))} {unit} moved</Text>
-                {feel && FEEL_WORDS[feel - 1] ? <><Text style={[TYPE.callout, { color: INK.two }]}>·</Text><Face n={feel} /><Text style={[TYPE.callout, { color: INK.two }]}>{FEEL_WORDS[feel - 1]}</Text></> : null}
-              </View>
-              {s.by === "native" ? <Text style={[TYPE.caption, { color: INK.three, marginTop: SP.xs }]}>logged on this phone</Text> : null}
-              {(s as any).note ? <Text style={[TYPE.callout, { marginTop: SP.xs, fontStyle: "italic" }]}>“{(s as any).note}”</Text> : null}
-            </PressableScale>
-          </GlassCard>);
+    <PressableScale testID={`history-row-${s.id}`} accessibilityRole="button" accessibilityHint="Opens the session" scale={false}
+      onPress={() => router.push({ pathname: "/session", params: { id: s.id } })} accessibilityLabel={joinLabel([s.date, name,
+        q?.grade && `graded ${q.grade}`, setsWord(sessSets(s)), `${fmt(sessVolume(s))} ${unit === "kg" ? "kilograms" : "pounds"} moved`])}>
+      <View style={st.row}>
+        <View style={{ flex: 1 }}>
+          <Text style={ETYPE.bodyStrong} accessibilityRole="header" numberOfLines={1}>{name}</Text>
+          <Text style={[ETYPE.label, { marginTop: 2 }]}>{meta}</Text>
+          <Text style={[ETYPE.label, { color: E.ink2 }]} testID="history-figures">{setsWord(sessSets(s))} · {fmt(sessVolume(s))} {unit} moved</Text>
+          {(s as any).note ? <Text style={[ETYPE.callout, { marginTop: SP.xs, fontStyle: "italic" }]} numberOfLines={2}>“{(s as any).note}”</Text> : null}
+        </View>
+        {q?.grade ? <Text testID="history-grade" accessibilityLabel={`Graded ${q.grade}`} maxFontSizeMultiplier={1.2}
+          style={[ETYPE.numS, { marginLeft: SP.lg }, good && { color: E.green }]}>{q.grade}</Text> : null}
+      </View>
+    </PressableScale>);
   return (<>
-    {first ? <SectionLabel style={{ marginTop: GAP.group, marginBottom: SP.sm }} right={weekRight}>{weekText}</SectionLabel> : null}
-    {index < 6 ? <Reveal delay={260 + stagger(index)}>{row}</Reveal> : row}
+    {first ? <View style={st.week}><Text accessibilityRole="header" style={[ETYPE.bodyStrong]}>{weekText}</Text><Text style={ETYPE.meta}>{weekRight}</Text></View> : null}
+    {index < 6 ? <Rise delay={eDelay(index + 4)}>{row}</Rise> : row}
   </>);
 });
 
@@ -81,47 +74,67 @@ export default function History() {
   const list = f.shown as Session[];
   const total = f.total;
   const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+  const thisWk = weekStart(todayStr());
   /* each week's totals are over the whole filtered list, as the web's week headers are */
   const weeks = useMemo(() => {
-    const w: Record<string, { n: number; vol: number }> = {};
-    list.forEach((x) => { const k = weekStart(x.date); const t = w[k] || (w[k] = { n: 0, vol: 0 }); t.n++; t.vol += sessVolume(x); });
+    const w: Record<string, { n: number; vol: number; m: number }> = {};
+    list.forEach((x) => { const k = weekStart(x.date); const t = w[k] || (w[k] = { n: 0, vol: 0, m: 0 }); t.n++; t.vol += sessVolume(x); t.m += mins(x); });
     return w;
   }, [list]);
-  const days = currentSplit(state as any).days;
-  const colorOf = (wid?: string) => { const i = days.findIndex((d) => d.id === wid); return i < 0 ? INK.two : DAY_COLORS[i % DAY_COLORS.length]; };
+  /* the three big stats: time trained, sessions a week, records set */
+  const stats = useMemo(() => {
+    const all = (state.sessions || []) as Session[];
+    const totalMin = all.reduce((a, x) => a + mins(x), 0);
+    const dates = all.map((x) => x.date).filter(Boolean).sort();
+    const span = dates.length ? Math.max(1, (new Date(dates[dates.length - 1] + "T12:00:00").getTime() - new Date(dates[0] + "T12:00:00").getTime()) / 6048e5) : 1;
+    let recs = 0; try { recs = loadBook(state as any).book.reduce((a: number, r: any) => a + r.records.length, 0); } catch { recs = 0; }
+    return { hours: Math.round(totalMin / 6) / 10, perWeek: Math.round((all.length / Math.max(1, span)) * 10) / 10, recs };
+  }, [state]);
+  const thisWeekLine = weeks[thisWk] ? `${weeks[thisWk].n} session${weeks[thisWk].n === 1 ? "" : "s"}${weeks[thisWk].m ? ` · ${hm(weeks[thisWk].m)}` : ""}` : "";
   const renderItem = ({ item: s, index }: { item: Session; index: number }) => {
     const wk = weekStart(s.date), first = index === 0 || weekStart(list[index - 1].date) !== wk, t = weeks[wk];
-    return <HistoryRow s={s} index={index} first={first} weekText={weekWord(wk).toLowerCase()} weekRight={`${t.n} session${t.n === 1 ? "" : "s"} · ${fmt(t.vol)} ${unit} moved`}
-      unit={unit} name={s.workoutId ? dayName(state as any, s.workoutId as string) : "Workout"} dot={colorOf(s.workoutId as string)} />;
+    return <HistoryRow s={s} index={index} first={first} weekText={weekWord(wk, thisWk)}
+      weekRight={`${t.n} session${t.n === 1 ? "" : "s"}${t.m ? ` · ${hm(t.m)}` : ""} · ${fmt(t.vol)} ${unit}`}
+      unit={unit} name={s.workoutId ? dayName(state as any, s.workoutId as string) : "Workout"} />;
   };
   const noun = `${total} ${total === 1 ? "session" : "sessions"}`;
   return (
     <FlatList<Session>
-      style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}
+      style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: tabInset }}
       data={list} keyExtractor={(s) => s.id}
-      /* The count is the hero, the glass crossing only the corner of its last digit. The screen's name row is real text
-         in the flow above it (it used to sit over the figure). With nothing logged, no hero. */
       ListHeaderComponent={<View style={{ paddingTop: insets.top }}>
         {total ? <>
-          <View style={{ paddingHorizontal: GUTTER + SP.xs, paddingTop: SP.md, flexDirection: large ? "column" : "row", justifyContent: "space-between", alignItems: large ? "flex-start" : "baseline" }}>
-            <Text accessibilityRole="header" style={TYPE.headline}>history</Text>
-            <Text testID="hero-top-right" style={[TYPE.callout, { color: C.dim }]}>{noun}</Text>
+          <View style={[st.top, large && { flexDirection: "column", alignItems: "flex-start" }]}>
+            <Text accessibilityRole="header" style={ETYPE.title}>history</Text>
+            <Text testID="hero-top-right" style={ETYPE.meta}>{noun}</Text>
           </View>
-          <GlassHero scene="history" text={String(total)} label={`${noun} logged`} />
+          {/* GLASS SLOT: the shapes lane's render for History goes in `glass`; nothing until the lead sends the file */}
+          <ScreenHead number={total} size="xl" height={210} />
+          <StatTriplet testID="history-stats" items={[
+            { value: stats.hours, unit: "h", caption: "trained" },
+            { value: stats.perWeek, caption: "a week" },
+            { value: stats.recs, caption: "records", tone: stats.recs ? "good" : "neutral" }]} />
+          {thisWeekLine ? <Text testID="history-thisweek" style={[ETYPE.meta, { marginHorizontal: ED.gutter, marginTop: SP.lg }]}>This week · {thisWeekLine}</Text> : null}
         </>
-          : <Text style={[TYPE.display, { margin: GUTTER, marginTop: GUTTER + SP.md }]} accessibilityRole="header">history.</Text>}
+          : <View style={{ marginHorizontal: ED.gutter, marginTop: SP.xl }}><DisplayWord word="history" size="xl" /></View>}
         {/* the web's Sessions | Records switch: the Record Book is its own screen here */}
-        <View style={{ marginTop: SP.sm }}>
-          <Seg value="sessions" items={[{ id: "sessions", label: "Sessions", onPress: () => {} },
+        <View style={{ marginTop: SP.xl, marginHorizontal: ED.gutter }}>
+          <Segmented value="sessions" items={[{ id: "sessions", label: "Sessions", onPress: () => {} },
             { id: "records", label: "Records", testID: "open-records", onPress: () => router.push("/records") }]} />
         </View>
         {total ? <><RecordTeaser state={state} unit={unit as "lb" | "kg"} onOpen={() => router.push("/records")} /><HeatGrid state={state} /></> : null}
         <HistoryFilter {...f.props} /></View>}
       ListEmptyComponent={total ? undefined
-        : <Empty testID="history-empty" title="Nothing logged yet." body="Finish a workout and it lands here, with its volume, its grade and how it felt." />}
+        : <View style={{ marginHorizontal: ED.gutter }}><Empty testID="history-empty" title="Nothing logged yet." body="Finish a workout and it lands here, with its volume, its grade and how it felt." /></View>}
       renderItem={renderItem}
       /* a window of rows, not the whole log: 74 sessions or 740 cost the same on screen */
       initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} removeClippedSubviews
     />
   );
 }
+
+const st = StyleSheet.create({
+  top: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingHorizontal: ED.gutter, paddingTop: SP.md, minHeight: 44 },
+  week: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginHorizontal: ED.gutter, marginTop: SP.xl, paddingBottom: SP.sm, borderBottomWidth: ED.hair, borderBottomColor: E.hair },
+  row: { flexDirection: "row", alignItems: "center", paddingVertical: ED.rowPad, marginHorizontal: ED.gutter, borderBottomWidth: ED.hair, borderBottomColor: E.hair },
+});
