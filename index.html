@@ -9603,9 +9603,9 @@ body nav.ed3 .nav-pair{display:contents}
    on "6 lifts · 65 min"). The shapes below each hero band are hidden on these screens until
    the shapes lane composes them for the new layouts; every hero band keeps its own.
    ===================================================================== */
-body:has(#app .ed3[data-dg-screen="program"]) #stage > .glass-layer .glass,
-body:has(#app .ed3[data-dg-screen="settings"]) #stage > .glass-layer .glass,
-body:has(#app .ed3[data-dg-screen="research"]) #stage > .glass-layer .glass[data-still],
+body:has(#app .ed3[data-dg-screen="program"]) #stage > .glass-layer .glass:not([data-glass-hero]),
+body:has(#app .ed3[data-dg-screen="settings"]) #stage > .glass-layer .glass:not([data-glass-hero]),
+body:has(#app .ed3[data-dg-screen="research"]) #stage > .glass-layer .glass:not([data-glass-hero]),
 body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-still$="glass-star"],
 body:has(#app .ed3[data-dg-screen="history"]) #stage > .glass-layer .glass[data-still$="glass-torus-m"]{display:none}
 /* sentence case where the old design lowered labels (the mockup: "Push B", "Your muscles") */
