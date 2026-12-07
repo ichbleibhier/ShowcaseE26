@@ -14,7 +14,9 @@
    held review was released), the end-of-cycle review (app/cycle-review.tsx), as the web
    opens it after its score card. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createEngine, dayName, type Session } from "@element26/core";
@@ -23,11 +25,12 @@ import { Celebration } from "../ui/finish/Celebration";
 import { celeContent, type CeleContent } from "../ui/finish/celebration";
 import { useApp } from "../state/AppState";
 import * as buzz from "../lib/haptics";
-import { Button, Card, Label } from "../ui/kit";
-import { C, FONT, T } from "../ui/theme";
+import { Button, Chip, GlassCard, ProgressTrack, Stat } from "../ui/kit";
+import { Rise } from "../ui/rb1/motion";
+import { C, ELEV, GLASS, SEM, TYPE, toneOf, type Tone } from "../ui/theme";
 import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
 
-import { FS, GUTTER, R, SP } from "../ui/tokens";
+import { BLUR, GAP, GUTTER, R, SP } from "../ui/tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export function records(s: Session): { name: string; pr: string; weight: string; reps: string }[] {
@@ -72,10 +75,14 @@ export function AskSheet({ title, body, yes, no, onAnswer }: { title: string; bo
     <Modal transparent animationType="slide" visible onRequestClose={() => onAnswer(false)}>
       <Pressable testID="ask-bg" style={{ flex: 1, backgroundColor: "rgba(0,0,0,.55)", justifyContent: "flex-end" }} onPress={() => onAnswer(false)}
         accessible={false} importantForAccessibility="no">
-        <Pressable testID="ask-sheet" onPress={() => {}} style={{ backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: SP.xl, paddingBottom: 36 }}
-          accessibilityViewIsModal>
-          <Text testID="ask-title" ref={head} style={[T.h2, { marginBottom: SP.sm }]} accessibilityRole="header">{title}</Text>
-          {body ? <Text testID="ask-body" style={[T.body, { marginBottom: 18 }]}>{body}</Text> : null}
+        {/* the same glass as the kit's sheet: blur, a cool tint, a sheen and a soft rim on top */}
+        <Pressable testID="ask-sheet" onPress={() => {}} style={[ask.sheet, { boxShadow: ELEV.sheet }]} accessibilityViewIsModal>
+          <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.thick.tint }]} />
+          <LinearGradient pointerEvents="none" colors={GLASS.sheen as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.3 }} style={StyleSheet.absoluteFill} />
+          <View style={ask.grab} accessibilityElementsHidden importantForAccessibility="no" />
+          <Text testID="ask-title" ref={head} style={[TYPE.headline, { marginBottom: SP.sm }]} accessibilityRole="header">{title}</Text>
+          {body ? <Text testID="ask-body" style={[TYPE.callout, { marginBottom: SP.lg }]}>{body}</Text> : null}
           <Button testID="ask-yes" title={yes} onPress={() => onAnswer(true)} />
           <Button testID="ask-no" kind="quiet" title={no} onPress={() => onAnswer(false)} />
         </Pressable>
@@ -83,6 +90,11 @@ export function AskSheet({ title, body, yes, no, onAnswer }: { title: string; bo
     </Modal>
   );
 }
+const ask = StyleSheet.create({
+  sheet: { overflow: "hidden", borderTopLeftRadius: R.sheetTop, borderTopRightRadius: R.sheetTop, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0,
+    borderColor: GLASS.thick.border, paddingHorizontal: GUTTER + SP.xs, paddingTop: SP.sm, paddingBottom: SP.xxxl },
+  grab: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,.22)", marginBottom: SP.lg },
+});
 
 export default function Finished() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -111,7 +123,7 @@ export default function Finished() {
   if (!s) {
     return (
       <View style={{ flex: 1, paddingTop: insets.top + 24, paddingHorizontal: SP.lg }}>
-        <Text style={T.h2}>Saved.</Text>
+        <Text style={TYPE.title}>Saved.</Text>
         <Button title="Done" onPress={close} />
       </View>
     );
@@ -127,92 +139,114 @@ export default function Finished() {
   const d0 = new Date((s.date || "") + "T12:00:00");
   const when = isNaN(d0.getTime()) ? String(s.date || "") : d0.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const advice = q && Array.isArray(q.advice) ? q.advice.find((a: Any) => a && a.text && !a.na) : null;
+  /* the grade's colour: mint for a strong session, the accent for a solid one, amber when points were lost */
+  const tone: Tone = q ? (q.pct != null && q.pct >= 80 ? "good" : q.pct != null && q.pct < 60 ? "warn" : "accent") : "neutral";
+  const ink = toneOf(tone);
+  let at = 0;
   return (
     <View style={{ flex: 1 }}>
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
-      <View style={{ paddingHorizontal: GUTTER, marginBottom: SP.lg }} accessible accessibilityRole="header"
-        accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}>
-        <Text style={[T.small, { fontSize: FS.meta, marginBottom: SP.xs }]}>{dayName(state as Any, s.workoutId)} · {when}</Text>
-        <Text style={T.label}>workout done</Text>
-        {q ? <>
-          <Text testID="grade" maxFontSizeMultiplier={1.3} style={{ fontFamily: FONT, fontSize: 72, fontWeight: "700", letterSpacing: large ? 0 : -4, color: C.text, lineHeight: large ? 90 : 72 }}>{q.grade}</Text>
-          <Text testID="score" style={[T.small, { marginTop: large ? 6 : 0 }]}>{q.total} of {q.max} points</Text>
-        </> : <Text style={T.h2}>Saved.</Text>}
-      </View>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + SP.lg, paddingBottom: insets.bottom + SP.xxl }}>
+      {/* THE MOMENT: the grade, large, lit in its own colour, on a glass panel that lands with the rest */}
+      <Rise index={at++}>
+        <GlassCard blur={false} pad={SP.xxl} style={{ marginBottom: GAP.group }}>
+          <View accessible accessibilityRole="header" accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}>
+            <Text style={[TYPE.callout, { marginBottom: SP.xs }]}>{dayName(state as Any, s.workoutId)} · {when}</Text>
+            <Text style={TYPE.caption}>workout done</Text>
+            {q ? <>
+              <Text testID="grade" maxFontSizeMultiplier={1.3} style={[TYPE.numeral, { fontSize: 96, lineHeight: large ? 116 : 96, letterSpacing: large ? 0 : -5, color: ink.ink, marginTop: SP.sm,
+                textShadowColor: ink.glow, textShadowRadius: 28 }]}>{q.grade}</Text>
+              <Text testID="score" style={[TYPE.callout, { marginTop: large ? 6 : SP.xs }]}>{q.total} of {q.max} points</Text>
+            </> : <Text style={[TYPE.title, { marginTop: SP.sm }]}>Saved.</Text>}
+          </View>
+        </GlassCard>
+      </Rise>
 
-      {/* the web's four figures, two across (the grade card above already says them aloud) */}
+      {/* the four figures, two across (the grade above already says them aloud); they count up */}
       {q ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.md, paddingHorizontal: GUTTER, marginBottom: SP.md }}>
-          {[{ n: String(q.total), l: `out of ${q.max}`, c: q.pct != null && q.pct < 60 ? C.bad : C.text },
-            { n: String(setsDone), l: setsDone === 1 ? "set" : "sets", c: C.text },
-            { n: moved.toLocaleString(), l: `${unitsOf(state as Any)} moved`, c: C.text },
-            { n: String(prs.length), l: prs.length === 1 ? "record" : "records", c: prs.length ? C.ok : C.text }].map((t, i) => (
-            <View key={i} style={{ flexBasis: "47%", flexGrow: 1, padding: SP.lg, borderRadius: R.card, backgroundColor: C.card2, borderWidth: 1, borderColor: C.line }}>
-              <Text style={[T.h2, { fontSize: FS.big, fontWeight: "400", letterSpacing: 0, color: t.c }]}>{t.n}</Text>
-              <Text style={T.small}>{t.l}</Text>
-            </View>))}
-        </View>
+        <Rise index={at++}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+            style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.md, paddingHorizontal: GUTTER, marginBottom: SP.md }}>
+            {[{ n: q.total as number | string, l: `out of ${q.max}`, t: (q.pct != null && q.pct < 60 ? "warn" : "neutral") as Tone },
+              { n: setsDone, l: setsDone === 1 ? "set" : "sets", t: "neutral" as Tone },
+              { n: moved.toLocaleString(), l: `${unitsOf(state as Any)} moved`, t: "neutral" as Tone },
+              { n: prs.length, l: prs.length === 1 ? "record" : "records", t: (prs.length ? "good" : "neutral") as Tone }].map((t, i) => (
+              <GlassCard key={i} blur={false} bare tone={t.t === "good" ? "good" : "neutral"} style={{ flexBasis: "47%", flexGrow: 1 }}>
+                <Stat value={t.n} label={t.l} size="title" tone={t.t} />
+              </GlassCard>))}
+          </View>
+        </Rise>
       ) : null}
 
-      {advice ? <Card><Label>what cost the most</Label><Text testID="advice" style={T.body}>{advice.text}</Text></Card> : null}
+      {advice ? <Rise index={at++}><GlassCard blur={false}><Text style={[TYPE.caption, { marginBottom: SP.sm, color: SEM.warn.ink }]}>what cost the most</Text><Text testID="advice" style={TYPE.body}>{advice.text}</Text></GlassCard></Rise> : null}
 
       {q && Array.isArray(q.sections) ? (
-        <Card>
-          <Label>the grade, part by part</Label>
-          {q.sections.filter((x: Any) => !x.skipped).map((x: Any) => (
-            <View key={x.key} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: SP.sm }}
-              accessible accessibilityLabel={`${x.label}: ${x.grade}, ${x.pts} of ${x.max}`}>
-              <Text style={T.body}>{x.label}</Text>
-              <Text style={[T.body, { color: C.dim }]}>{x.grade}</Text>
-            </View>
-          ))}
-        </Card>
+        <Rise index={at++}>
+          <GlassCard blur={false}>
+            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>the grade, part by part</Text>
+            {q.sections.filter((x: Any) => !x.skipped).map((x: Any) => (
+              <View key={x.key} style={{ paddingVertical: SP.sm }} accessible accessibilityLabel={`${x.label}: ${x.grade}, ${x.pts} of ${x.max}`}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: SP.xs }}>
+                  <Text style={TYPE.body}>{x.label}</Text>
+                  <Text style={[TYPE.bodyStrong, { color: C.dim }]}>{x.grade}</Text>
+                </View>
+                <ProgressTrack value={x.max > 0 ? x.pts / x.max : 0} tone={x.max > 0 && x.pts / x.max >= 0.8 ? "good" : x.max > 0 && x.pts / x.max < 0.6 ? "warn" : "accent"} height={6} />
+              </View>
+            ))}
+          </GlassCard>
+        </Rise>
       ) : null}
 
       {prs.length ? (
-        <Card>
-          <RecordBuzz />
-          <Label>records today</Label>
-          {prs.map((r, i) => (
-            <View key={i} testID={`record-${i}`} style={{ paddingVertical: SP.sm }} accessible accessibilityLabel={`${r.pr}, ${r.name}, ${r.weight} for ${r.reps}`}>
-              <Text style={[T.label, { color: C.warn }]}>{r.pr}</Text>
-              <Text style={T.body}>{r.name} · {r.weight} × {r.reps}</Text>
-            </View>
-          ))}
-        </Card>
+        <Rise index={at++}>
+          <GlassCard blur={false}>
+            <RecordBuzz />
+            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>records today</Text>
+            {prs.map((r, i) => (
+              <View key={i} testID={`record-${i}`} style={{ paddingVertical: SP.sm }} accessible accessibilityLabel={`${r.pr}, ${r.name}, ${r.weight} for ${r.reps}`}>
+                <View style={{ alignSelf: "flex-start", marginBottom: SP.xs }}><Chip tone="warn">{r.pr}</Chip></View>
+                <Text style={TYPE.bodyStrong}>{r.name} · {r.weight} × {r.reps}</Text>
+              </View>
+            ))}
+          </GlassCard>
+        </Rise>
       ) : null}
 
       {prog.length ? (
-        <Card>
-          <Label>next time</Label>
-          {prog.map((p, i) => (
-            <View key={i} testID={`next-${i}`} style={{ paddingVertical: SP.sm, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}
-              accessible accessibilityLabel={joinLabel([p.name, p.msg, p.auto && "Written into your plan"], ". ")}>
-              <Text style={T.body}>{p.name}</Text>
-              <Text style={[T.small, p.kind === "up" ? { color: C.ok } : null]}>{p.msg}</Text>
-              {p.auto ? <Text testID={`next-auto-${i}`} style={[T.small, { color: C.ok }]}>Written into your plan.</Text> : null}
-            </View>
-          ))}
-        </Card>
+        <Rise index={at++}>
+          <GlassCard blur={false}>
+            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>next time</Text>
+            {prog.map((p, i) => (
+              <View key={i} testID={`next-${i}`} style={{ paddingVertical: SP.sm, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: GLASS.regular.border }}
+                accessible accessibilityLabel={joinLabel([p.name, p.msg, p.auto && "Written into your plan"], ". ")}>
+                <Text style={TYPE.bodyStrong}>{p.name}</Text>
+                <Text style={[TYPE.callout, p.kind === "up" ? { color: SEM.good.ink } : null]}>{p.msg}</Text>
+                {p.auto ? <Text testID={`next-auto-${i}`} style={[TYPE.caption, { color: SEM.good.ink }]}>Written into your plan.</Text> : null}
+              </View>
+            ))}
+          </GlassCard>
+        </Rise>
       ) : null}
 
       {cuts.length ? (
-        <Card>
-          <Label>loads taken down</Label>
-          {cuts.map((c, i) => <Text key={i} accessible style={[T.body, { paddingVertical: SP.xs }]}>{c.name}: {c.from} → {c.to}{c.say ? `. ${c.say}` : ""}</Text>)}
-        </Card>
+        <Rise index={at++}>
+          <GlassCard blur={false}>
+            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>loads taken down</Text>
+            {cuts.map((c, i) => <Text key={i} accessible style={[TYPE.body, { paddingVertical: SP.xs }]}>{c.name}: {c.from} → {c.to}{c.say ? `. ${c.say}` : ""}</Text>)}
+          </GlassCard>
+        </Rise>
       ) : null}
       {sync.length ? (
-        <Card>
-          <Label>plan brought up to what you lift</Label>
-          {sync.map((r, i) => <Text key={i} style={[T.body, { paddingVertical: SP.xs }]}>{r.name}: {r.from} → {r.to}</Text>)}
-        </Card>
+        <Rise index={at++}>
+          <GlassCard blur={false}>
+            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>plan brought up to what you lift</Text>
+            {sync.map((r, i) => <Text key={i} style={[TYPE.body, { paddingVertical: SP.xs }]}>{r.name}: {r.from} → {r.to}</Text>)}
+          </GlassCard>
+        </Rise>
       ) : null}
 
-      {said.length ? <Card>{said.map((x, i) => <Text key={i} testID={`said-${i}`} style={[T.body, { color: C.ok }]}>{x}</Text>)}</Card> : null}
+      {said.length ? <GlassCard blur={false} tone="good">{said.map((x, i) => <Text key={i} testID={`said-${i}`} style={[TYPE.body, { color: SEM.good.ink }]}>{x}</Text>)}</GlassCard> : null}
 
-      <View style={{ paddingHorizontal: SP.lg }}>
+      <View style={{ paddingHorizontal: SP.lg, marginTop: GAP.group }}>
         <Button testID="finished-done" title="Done" onPress={close} />
       </View>
     </ScrollView>

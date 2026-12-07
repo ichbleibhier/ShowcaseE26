@@ -3,32 +3,39 @@
    sleep) and the energy question before a workout (five words, Skip). Each answer is a pure
    state edit in rest.ts, handed up as `commit(fn, message)`. */
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import type { State } from "@element26/core";
-import { Button, Card, Label } from "../kit";
-import { C, FONT, T } from "../theme";
+import { Button, Field, GlassCard, PressableScale } from "../kit";
+import { ACCENT, C, GLASS, SEM, TYPE } from "../theme";
+import { Rise } from "../rb1/motion";
 import { Sheet } from "./Sheet";
 import {
   cancelSleep, CI_ENERGY, dontAskAtNight, energyWord, fmtClock, fmtHours, fmtHrs, goodNight, hhmm, logEnergy,
   nightOf, notYet, saveMorning, wokeFromHm,
 } from "./rest";
 
-import { DANGER_INK, FS, R, SP } from "../tokens";
+import { HIT, R, SP } from "../tokens";
 export type Commit = (fn: (s: State) => State, message?: string) => void;
 const Link = ({ title, onPress, testID }: { title: string; onPress: () => void; testID: string }) => (
-  <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={title} onPress={onPress}
-    style={{ minHeight: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: SP.md }}>
-    <Text style={[T.small, { color: C.text, textDecorationLine: "underline" }]}>{title}</Text>
-  </Pressable>
+  <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={title} onPress={onPress} feel="tap"
+    contentStyle={{ minHeight: HIT, justifyContent: "center", alignItems: "center", paddingHorizontal: SP.md }}>
+    <Text style={[TYPE.callout, { color: ACCENT.ink }]}>{title}</Text>
+  </PressableScale>
+);
+/* the sheets' big clock face and small label */
+const Face = ({ label, children }: { label: string; children: string }) => (
+  <>
+    <Text style={TYPE.caption}>{label}</Text>
+    <Text style={[TYPE.display, { marginVertical: SP.sm }]}>{children}</Text>
+  </>
 );
 
 /* "turning in?" */
 export function SleepSheet({ open, onClose, commit, now }: { open: boolean; onClose: () => void; commit: Commit; now: Date }) {
   return (
     <Sheet open={open} onClose={onClose} testID="sleep-sheet">
-      <Text style={T.label}>turning in?</Text>
-      <Text style={[T.hero, { fontSize: FS.display, lineHeight: 48, marginVertical: SP.sm }]}>{fmtClock(now.getTime())}</Text>
-      <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>
+      <Face label="turning in?">{fmtClock(now.getTime())}</Face>
+      <Text style={[TYPE.callout, { marginBottom: SP.lg }]}>
         Tap good night and Element 26 times the night for you. No guessing at a number over breakfast.
       </Text>
       <Button testID="sleep-go" title="Good night" onPress={() => {
@@ -50,9 +57,8 @@ export function SleepRunningSheet({ open, onClose, commit, startedAt, now }:
   const hrs = (now.getTime() - startedAt) / 3600e3;
   return (
     <Sheet open={open} onClose={onClose} testID="sleep-running">
-      <Text style={T.label}>asleep since</Text>
-      <Text style={[T.hero, { fontSize: FS.display, lineHeight: 48, marginVertical: SP.sm }]}>{fmtClock(startedAt)}</Text>
-      <Text style={[T.body, { color: C.dim, marginBottom: SP.lg }]}>
+      <Face label="asleep since">{fmtClock(startedAt)}</Face>
+      <Text style={[TYPE.callout, { marginBottom: SP.lg }]}>
         {hrs >= 0.5 ? fmtHrs(hrs) + " so far. " : ""}Open Element 26 when you wake up and it works out the night.
       </Text>
       <Button testID="sleep-close" title="Good night" onPress={onClose} />
@@ -79,18 +85,15 @@ export function MorningSheet({ open, onClose, commit, pend, now }:
       : "The clock wasn't running last night. Tell it when you went to sleep and it can count the night.";
   return (
     <Sheet open={open} onClose={onClose} testID="morning-sheet">
-      <Text style={T.label}>you woke up at</Text>
-      <Text style={[T.hero, { fontSize: FS.display, lineHeight: 48, marginVertical: SP.sm }]}>{fmtClock(woke)}</Text>
-      <Text style={[T.body, { color: C.dim, marginBottom: SP.md }]} testID="morning-say">{say}</Text>
-      <Text style={T.small}>Woke up at (hh:mm)</Text>
-      <TextInput testID="morning-woke" accessibilityLabel="Woke up at, hours and minutes" value={wokeHm} onChangeText={(t) => { setWokeHm(t); setErr(""); }}
-        keyboardType="numbers-and-punctuation" style={s.input} placeholderTextColor={C.faint} />
-      {pend == null ? (<>
-        <Text style={T.small}>Went to sleep at (hh:mm)</Text>
-        <TextInput testID="morning-bed" accessibilityLabel="Went to sleep at, hours and minutes" value={bedHm} onChangeText={(t) => { setBedHm(t); setErr(""); }}
-          keyboardType="numbers-and-punctuation" style={s.input} placeholder="23:00" placeholderTextColor={C.faint} />
-      </>) : null}
-      {err ? <Text style={[T.small, { color: DANGER_INK, marginBottom: SP.sm }]} accessibilityLiveRegion="polite">{err}</Text> : null}
+      <Face label="you woke up at">{fmtClock(woke)}</Face>
+      <Text style={[TYPE.callout, { marginBottom: SP.md }]} testID="morning-say">{say}</Text>
+      <Field label="Woke up at (hh:mm)" testID="morning-woke" accessibilityLabel="Woke up at, hours and minutes" value={wokeHm} onChangeText={(t) => { setWokeHm(t); setErr(""); }}
+        keyboardType="numbers-and-punctuation" />
+      {pend == null ? (
+        <Field label="Went to sleep at (hh:mm)" testID="morning-bed" accessibilityLabel="Went to sleep at, hours and minutes" value={bedHm} onChangeText={(t) => { setBedHm(t); setErr(""); }}
+          keyboardType="numbers-and-punctuation" placeholder="23:00" />
+      ) : null}
+      {err ? <Text style={[TYPE.caption, { color: SEM.bad.ink, marginBottom: SP.sm }]} accessibilityLiveRegion="polite">{err}</Text> : null}
       <Button testID="morning-save" title={n.bad ? "Fix the time first" : "Save"} onPress={() => {
         const r = saveMorning({} as State, now, woke, pend, bedHm);
         if (!r) { setErr("That's before you went to bed."); return; }
@@ -109,44 +112,46 @@ export function MorningSheet({ open, onClose, commit, pend, now }:
 export function EnergySheet({ open, onDone, commit, now }: { open: boolean; onDone: () => void; commit: Commit; now: Date }) {
   return (
     <Sheet open={open} onClose={onDone} testID="energy-sheet">
-      <Text style={T.label}>Before you start</Text>
-      <Text style={[T.small, { marginVertical: SP.sm }]}>
+      <Text style={TYPE.caption}>Before you start</Text>
+      <Text style={[TYPE.callout, { marginVertical: SP.sm }]}>
         How you feel right now, in one tap. It's what your recovery number is adjusted by, and it's why a flat session gets read as a flat day rather than a bad lift.
       </Text>
-      <Text accessibilityRole="header" style={[T.h2, { marginBottom: SP.md }]}>How's your energy?</Text>
-      <View style={s.dots}>
-        {CI_ENERGY.map((e) => (
-          <Pressable key={e.v} testID={"energy-" + e.v} accessibilityRole="button" accessibilityLabel={e.label}
-            style={s.dot} onPress={() => { commit((st) => logEnergy(st, now, e.v), energyWord(e.v) + ". Logged."); onDone(); }}>
-            <Text style={s.dotText}>{e.label}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <Text accessibilityRole="header" style={[TYPE.title, { marginBottom: SP.md }]}>How's your energy?</Text>
+      <Dots commit={commit} now={now} after={onDone} />
       <View style={s.alt}><Link testID="energy-skip" title="Skip" onPress={onDone} /></View>
     </Sheet>
   );
 }
 /* the same question, inline on Today: five words, one tap */
+/* five words, one tap: glass tiles that dip under the thumb */
+function Dots({ commit, now, after }: { commit: Commit; now: Date; after?: () => void }) {
+  return (
+    <View style={s.dots}>
+      {CI_ENERGY.map((e) => (
+        <PressableScale key={e.v} testID={"energy-" + e.v} accessibilityRole="button" accessibilityLabel={e.label} feel="select" style={{ flex: 1 }}
+          contentStyle={s.dot} onPress={() => { commit((st) => logEnergy(st, now, e.v), energyWord(e.v) + ". Logged."); after?.(); }}>
+          <Text style={s.dotText} numberOfLines={1} adjustsFontSizeToFit>{e.label}</Text>
+        </PressableScale>
+      ))}
+    </View>
+  );
+}
+/* the same question, inline on Today: five words, one tap */
 export function EnergyCard({ commit, now }: { commit: Commit; now: Date }) {
   return (
-    <Card>
-      <Label>How's your energy?</Label>
-      <Text style={[T.small, { marginBottom: SP.md }]}>One tap. It's what your recovery number is adjusted by.</Text>
-      <View style={s.dots}>
-        {CI_ENERGY.map((e) => (
-          <Pressable key={e.v} testID={"energy-" + e.v} accessibilityRole="button" accessibilityLabel={e.label}
-            style={s.dot} onPress={() => commit((st) => logEnergy(st, now, e.v), energyWord(e.v) + ". Logged.")}>
-            <Text style={s.dotText}>{e.label}</Text>
-          </Pressable>
-        ))}
-      </View>
-    </Card>
+    <Rise index={3}>
+      <GlassCard blur={false}>
+        <Text accessibilityRole="header" style={[TYPE.headline, { marginBottom: SP.xs }]}>How's your energy?</Text>
+        <Text style={[TYPE.callout, { marginBottom: SP.md }]}>One tap. It's what your recovery number is adjusted by.</Text>
+        <Dots commit={commit} now={now} />
+      </GlassCard>
+    </Rise>
   );
 }
 const s = StyleSheet.create({
   alt: { flexDirection: "row", justifyContent: "center", marginTop: SP.sm, flexWrap: "wrap" },
-  input: { fontFamily: FONT, fontSize: FS.strong, color: C.text, backgroundColor: C.card2, borderRadius: R.control, minHeight: 44, paddingHorizontal: SP.md, marginVertical: SP.sm },
   dots: { flexDirection: "row", gap: SP.sm },
-  dot: { flex: 1, minHeight: 64, borderRadius: R.control, backgroundColor: C.card2, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
-  dotText: { fontFamily: FONT, fontSize: FS.meta, color: C.text, fontWeight: "600" },
+  dot: { minHeight: 64, borderRadius: R.inner, borderCurve: "continuous", backgroundColor: GLASS.regular.tint, alignItems: "center", justifyContent: "center",
+    borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border, paddingHorizontal: SP.xs },
+  dotText: { ...TYPE.callout, color: C.text, fontWeight: "600" },
 });

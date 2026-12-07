@@ -4,41 +4,50 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { State } from "@element26/core";
 import { cycleOf, plateLabel } from "./cycle";
-import { Card, Label } from "../kit";
-import { C, FONT, T } from "../theme";
+import { GlassCard, ProgressTrack } from "../kit";
+import { C, ELEV, GLASS, SEM, TYPE } from "../theme";
+import { Rise } from "../rb1/motion";
 
-import { FS, R, SP } from "../tokens";
+import { HIT, R, SP } from "../tokens";
 export function CycleStrip({ state, now }: { state: State; now?: Date }) {
   const c = cycleOf(state, now);
   if (!c) return null;
+  const days = c.plates.filter((p) => p.kind === "day");
+  const doneDays = days.filter((p) => p.done).length;
   return (
-    <Card>
-      <Label>Your cycle</Label>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="cycle-strip" accessibilityLabel="The training cycle">
-        <View style={{ flexDirection: "row", gap: SP.sm }}>
-          {c.plates.map((p) => (
-            <View key={p.slot} testID={"plate-" + p.slot} accessible accessibilityLabel={plateLabel(p)}
-              style={[s.plate, p.kind === "rest" && s.rest, p.current && s.cur, p.past && s.past]}>
-              <Text style={[s.name, p.kind === "rest" && { color: C.dim }, p.past && s.pastName]}>{p.kind === "rest" ? "Rest" : p.short}{p.done ? " ✓" : ""}</Text>
-              <Text style={[s.wd, p.past && s.pastWd]}>{p.weekday}</Text>
-            </View>
-          ))}
-        </View>
-      </ScrollView>
-      <Text style={[T.small, { marginTop: SP.md }]} testID="cycle-line">{c.line}</Text>
-    </Card>
+    <Rise index={5}>
+      <GlassCard blur={false}>
+        <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.md }]}>Your cycle</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="cycle-strip" accessibilityLabel="The training cycle">
+          <View style={{ flexDirection: "row", gap: SP.sm }}>
+            {c.plates.map((p) => (
+              <View key={p.slot} testID={"plate-" + p.slot} accessible accessibilityLabel={plateLabel(p)}
+                style={[s.plate, p.kind === "rest" && s.rest, p.done && s.done, p.past && !p.done && s.past, p.current && s.cur]}>
+                {/* the glass tint is a layer behind the text, so the plate itself keeps a plain ground (and no opacity) */}
+                {!p.current && p.kind !== "rest" && (p.done || !p.past) ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: p.done ? SEM.good.fill : GLASS.regular.tint }]} /> : null}
+                <Text style={[s.name, p.kind === "rest" && { color: C.dim }, p.done && { color: SEM.good.ink }, p.current && { color: C.bg }]}>{p.kind === "rest" ? "Rest" : p.short}{p.done ? " ✓" : ""}</Text>
+                <Text style={[s.wd, p.current && { color: C.bg }]}>{p.weekday}</Text>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+        {days.length ? <View style={{ marginTop: SP.md }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <ProgressTrack value={doneDays / days.length} tone="accent" height={6} />
+        </View> : null}
+        <Text style={[TYPE.callout, { marginTop: SP.md }]} testID="cycle-line">{c.line}</Text>
+      </GlassCard>
+    </Rise>
   );
 }
+/* a plate is a small glass tile: done ones glow mint, today's is the cream one (as the hero's day pill), rests are dashed */
 const s = StyleSheet.create({
-  plate: { minWidth: 56, paddingVertical: SP.md, paddingHorizontal: SP.md, borderRadius: R.control, alignItems: "center", backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
-  rest: { backgroundColor: "transparent", borderStyle: "dashed" },
-  /* "already passed" without whole-plate opacity (it dropped the weekday to 2.24:1): the plate is
-     flatter (no card2 fill) and its text keeps a solid colour that clears 4.5:1; the tick and the
-     spoken label carry the state */
-  past: { backgroundColor: "transparent" },
-  pastName: { color: C.dim },
-  pastWd: { color: C.dim },
-  cur: { borderWidth: 2, borderColor: C.text },
-  name: { fontFamily: FONT, fontSize: FS.body, fontWeight: "700", color: C.text },
-  wd: { fontFamily: FONT, fontSize: 11, color: C.faint, marginTop: 2 },
+  plate: { minWidth: HIT + SP.md, paddingVertical: SP.md, paddingHorizontal: SP.md, borderRadius: R.inner, borderCurve: "continuous", alignItems: "center",
+    overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border },
+  rest: { borderStyle: "dashed" },
+  done: { borderColor: SEM.good.line },
+  /* "already passed" without whole-plate opacity (it dropped the weekday below contrast): no fill, text keeps a solid colour */
+  past: {},
+  cur: { backgroundColor: C.text, borderColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") },
+  name: { ...TYPE.bodyStrong },
+  wd: { ...TYPE.micro, marginTop: 2 },
 });

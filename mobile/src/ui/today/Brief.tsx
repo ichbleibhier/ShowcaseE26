@@ -3,11 +3,13 @@
    done by ..." dim, "N lifts, about M minutes. The opener ... first, and K more." bright). Every
    figure comes from the engine and the stored plan; nothing is invented. Looks only. */
 import { useMemo } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { createEngine, type State } from "@element26/core";
 import { cycleOf } from "./cycle";
-import { C, FONT, T } from "../theme";
-import { FS, GUTTER, R, SP } from "../tokens";
+import { C, FONT, GLASS, TYPE, T } from "../theme";
+import { GlassCard } from "../kit";
+import { Rise } from "../rb1/motion";
+import { FS, GAP, R, SP } from "../tokens";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export const clock12 = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -68,12 +70,16 @@ export function PillStrip({ state, now }: { state: State; now: Date }) {
   );
 }
 
+/* the two lines under the art, as one glass panel: what today is first, when you will be done after it */
 export function BriefColumns({ left, right }: { left: string | null; right: string | null }) {
   if (!left && !right) return null;
   return (
-    <View style={{ flexDirection: "row", gap: SP.xl, paddingHorizontal: GUTTER, marginTop: SP.lg }}>
-      <Text style={[T.body, { flex: 1, color: C.dim, fontSize: FS.strong, lineHeight: 24 }]}>{left || ""}</Text>
-      <Text style={[T.body, { flex: 1, fontSize: FS.strong, lineHeight: 24 }]}>{right || ""}</Text>
-    </View>
+    <Rise index={0}>
+      <GlassCard blur={false} pad={SP.xl} style={{ marginTop: GAP.group }}>
+        {right ? <Text style={TYPE.headline}>{right}</Text> : null}
+        {right && left ? <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: GLASS.regular.border, marginVertical: SP.md }} /> : null}
+        {left ? <Text style={TYPE.callout}>{left}</Text> : null}
+      </GlassCard>
+    </Rise>
   );
 }

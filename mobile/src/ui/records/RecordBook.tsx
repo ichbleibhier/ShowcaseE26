@@ -3,17 +3,17 @@
    beaten in the last month), and a page per lift with the rest. Empty: "Nothing to record yet". */
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
-import { Button, Card, Label } from "../kit";
-import { CardLabel, PageLabel, Seg, WebCard, W } from "../look2/parts";
-import { C, T } from "../theme";
+import { Button, Chip, Field, GlassCard, PressableScale, ProgressTrack, Segmented } from "../kit";
+import { ACCENT, C, ELEV, GLASS, SEM, TYPE } from "../theme";
+import { Rise } from "../rb1/motion";
 import { announce, useFocusOnChange, useLargeText } from "../a11y";
 import { isFresh, loadBook, plural, rbDays, rbSince, rbVal, shortDate, trendText, type Unit } from "./model";
 
-import { FS, GUTTER, R, SP } from "../tokens";
+import { GAP, GUTTER, HIT, R, SP } from "../tokens";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -39,58 +39,77 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
   }, [q, shown.length]);
   const one = open ? book.find((r: Any) => r.key === open) : null;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: SP.huge }}
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + SP.md, paddingBottom: insets.bottom + SP.huge }}
       keyboardShouldPersistTaps="handled" testID="records-screen">
       {one ? <Lift r={one} unit={unit} onBack={() => setOpen(null)} head={head} /> : (<>
-        <View style={{ paddingHorizontal: GUTTER, marginBottom: SP.md, flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between" }}>
-          <Text ref={head} style={[T.h2, { fontSize: 26, marginRight: SP.md }]} accessibilityRole="header">Record book</Text>
-          <Text style={T.small} testID="records-count">{plural(total, "record")}</Text>
-        </View>
-        {onBack ? <Seg value="records" items={[{ id: "sessions", label: "Sessions", onPress: onBack }, { id: "records", label: "Records", onPress: () => {} }]} /> : null}
+        <Rise index={0}>
+          <View style={{ paddingHorizontal: GUTTER, marginBottom: SP.md, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: SP.md }}>
+            <Text ref={head} style={TYPE.title} accessibilityRole="header">Record book</Text>
+            <Text style={[TYPE.callout, s.count, { color: total ? ACCENT.ink : C.dim }]} testID="records-count">{plural(total, "record")}</Text>
+          </View>
+        </Rise>
+        {onBack ? <Segmented value="records" items={[{ id: "sessions", label: "Sessions", onPress: onBack }, { id: "records", label: "Records", onPress: () => {} }]} /> : null}
         {!book.length ? (
-          <Card><Text style={T.h2} testID="records-empty">Nothing to record yet</Text>
-            <Text style={[T.small, { marginTop: SP.sm }]}>Finish a session and every lift in it starts a page here. A record is kept for each rep range you train in. The first set in a range is your baseline, and beating it is what makes a record.</Text></Card>
+          <GlassCard blur={false} pad={SP.xxl}>
+            <Text style={TYPE.headline} testID="records-empty" accessibilityRole="header">Nothing to record yet</Text>
+            <Text style={[TYPE.callout, { marginTop: SP.sm }]}>Finish a session and every lift in it starts a page here. A record is kept for each rep range you train in. The first set in a range is your baseline, and beating it is what makes a record.</Text>
+          </GlassCard>
         ) : (<>
           {reach.length ? (
-            <WebCard>
-              <CardLabel>in reach next session</CardLabel>
-              {reach.map((x: Any, i: number) => (
-                <View key={i} style={{ paddingVertical: SP.sm, flexDirection: "row", gap: SP.md, alignItems: "center", borderTopWidth: i ? 0.5 : 0, borderTopColor: C.rule }} accessible
-                  accessibilityLabel={`${x.r.name}, ${x.band.t} reps. ${x.gap} ${x.unit} short of your record of ${rbVal(x.r, x.best, unit)}. You did ${rbVal(x.r, x.last, unit)} on ${shortDate(x.last.date)}.`}>
-                  <View style={{ width: 48, height: 40, borderRadius: 8, borderWidth: 1, borderColor: W.line, alignItems: "center", justifyContent: "center" }}>
-                    <Text style={[T.body, { fontWeight: "700", lineHeight: 20 }]}>{x.gap}</Text><Text style={[T.small, { fontSize: 12, lineHeight: 14 }]}>{x.unit}</Text></View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[T.body, { fontWeight: "600" }]}>{x.r.name} · {x.band.t}</Text>
-                    <Text style={T.small}>Record {rbVal(x.r, x.best, unit)} · you did {rbVal(x.r, x.last, unit)} on {shortDate(x.last.date)}</Text></View>
-                </View>))}
-            </WebCard>) : null}
+            <Rise index={1}>
+              <GlassCard blur={false} tone="accent">
+                <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>in reach next session</Text>
+                {reach.map((x: Any, i: number) => {
+                  const close = x.best && x.last ? (String(x.unit).startsWith("rep") || !(x.best.w > 0) ? x.last.reps / Math.max(1, x.best.reps) : x.last.w / x.best.w) : 0;
+                  return (
+                    <View key={i} style={{ paddingVertical: SP.sm, flexDirection: "row", gap: SP.md, alignItems: "center", borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: GLASS.regular.border }} accessible
+                      accessibilityLabel={`${x.r.name}, ${x.band.t} reps. ${x.gap} ${x.unit} short of your record of ${rbVal(x.r, x.best, unit)}. You did ${rbVal(x.r, x.last, unit)} on ${shortDate(x.last.date)}.`}>
+                      <View style={s.gap}>
+                        <Text style={[TYPE.headline, { color: ACCENT.ink }]}>{x.gap}</Text><Text style={TYPE.micro}>{x.unit}</Text></View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={TYPE.bodyStrong}>{x.r.name} · {x.band.t}</Text>
+                        <Text style={TYPE.caption}>Record {rbVal(x.r, x.best, unit)} · you did {rbVal(x.r, x.last, unit)} on {shortDate(x.last.date)}</Text>
+                        <View style={{ marginTop: SP.sm }}><ProgressTrack value={close} tone="accent" height={6} /></View></View>
+                    </View>);
+                })}
+              </GlassCard>
+            </Rise>) : null}
           {book.length > 4 ? (
-            <TextInput testID="records-search" value={q} onChangeText={setQ} placeholder="Find a movement" placeholderTextColor={C.faint}
-              accessibilityLabel="Find a movement" autoCorrect={false}
-              style={{ marginHorizontal: SP.lg, marginBottom: SP.sm, paddingVertical: 12, paddingHorizontal: 16, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card2, color: C.text, fontSize: 16 }} />) : null}
-          <PageLabel>your best on each lift</PageLabel>
-          <WebCard pad={false} style={{ paddingVertical: SP.sm, paddingHorizontal: SP.lg }}>
-            {q.trim() && !shown.length ? <Text testID="records-no-match" style={[T.body, { paddingVertical: SP.lg, paddingHorizontal: SP.xs }]}>No matching movements</Text> : null}
-            {shown.map((r: Any) => {
-              const b = r.bands[r.mainBand.k];
-              const fresh = isFresh(r), val = rbVal(r, b.best, unit);
-              return (
-                <Pressable key={r.key} testID={`records-row-${r.key}`} onPress={() => setOpen(r.key)} accessibilityRole="button"
+            <View style={{ marginHorizontal: GUTTER }}>
+              <Field testID="records-search" value={q} onChangeText={setQ} placeholder="Find a movement" accessibilityLabel="Find a movement" autoCorrect={false} />
+            </View>) : null}
+          <Text accessibilityRole="header" style={[TYPE.caption, { marginHorizontal: GUTTER, marginTop: SP.sm, marginBottom: SP.sm }]}>your best on each lift</Text>
+          {q.trim() && !shown.length ? <GlassCard blur={false}><Text testID="records-no-match" style={TYPE.body}>No matching movements</Text></GlassCard> : null}
+          {shown.map((r: Any, i: number) => {
+            const b = r.bands[r.mainBand.k];
+            const fresh = isFresh(r), val = rbVal(r, b.best, unit);
+            return (
+              <Rise key={r.key} index={Math.min(i, 6) + 2}>
+                <PressableScale testID={`records-row-${r.key}`} onPress={() => setOpen(r.key)} accessibilityRole="button" scale={false}
                   accessibilityLabel={`${r.name}, best ${val}${fresh ? ", beaten in the last month" : ""}. Opens the page for this lift.`}
-                  style={{ flexDirection: "row", alignItems: "center", minHeight: 48, borderBottomWidth: 0.5, borderBottomColor: C.rule }}>
-                  <View style={{ width: 8, height: 8, borderRadius: 4, marginRight: SP.md, backgroundColor: fresh ? C.text : "transparent" }} />
-                  <Text numberOfLines={1} style={[T.body, { flex: 1, fontWeight: "600" }]}>{r.name}</Text>
-                  <Text style={[T.body, { color: C.dim }]}>{val}</Text>
-                  <Text style={[T.body, { color: C.faint, marginLeft: SP.sm }]}>›</Text>
-                </Pressable>);
-            })}
-          </WebCard>
-          <Text style={[T.small, { marginHorizontal: GUTTER }]}>A dot means beaten in the last month. Tap a lift for the rest.</Text>
+                  style={{ marginHorizontal: GUTTER, marginBottom: SP.sm }} contentStyle={[s.liftRow, fresh && s.fresh]}>
+                  <View style={[s.dot, fresh && { backgroundColor: ACCENT.ink, boxShadow: ELEV.glow(ACCENT.glow) }]} />
+                  <Text numberOfLines={1} style={[TYPE.bodyStrong, { flex: 1 }]}>{r.name}</Text>
+                  <Text style={[TYPE.body, { color: C.dim }]}>{val}</Text>
+                  <Text style={[TYPE.body, { color: C.faint, marginLeft: SP.sm }]}>›</Text>
+                </PressableScale>
+              </Rise>);
+          })}
+          <Text style={[TYPE.caption, { marginHorizontal: GUTTER, marginTop: SP.xs }]}>A dot means beaten in the last month. Tap a lift for the rest.</Text>
         </>)}
       </>)}
     </ScrollView>
   );
 }
+
+const s = StyleSheet.create({
+  count: { paddingHorizontal: SP.md, paddingVertical: SP.xs, borderRadius: R.pill, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border, backgroundColor: GLASS.thin.tint },
+  gap: { width: 48, minHeight: 48, borderRadius: R.control, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: ACCENT.soft, borderWidth: StyleSheet.hairlineWidth, borderColor: ACCENT.line },
+  liftRow: { flexDirection: "row", alignItems: "center", minHeight: HIT + SP.sm, paddingHorizontal: SP.lg, borderRadius: R.glass, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth,
+    borderColor: GLASS.regular.border, backgroundColor: GLASS.regular.tint },
+  fresh: { borderColor: ACCENT.line },
+  dot: { width: 8, height: 8, borderRadius: 4, marginRight: SP.md, backgroundColor: "transparent" },
+});
 
 function Lift({ r, unit, onBack, head }: { r: Any; unit: Unit; onBack: () => void; head: React.Ref<any> }) {
   const large = useLargeText();
@@ -102,37 +121,40 @@ function Lift({ r, unit, onBack, head }: { r: Any; unit: Unit; onBack: () => voi
   const others = Object.keys(r.bands).filter((k) => k !== main.k).map((k) => r.bands[k]).filter((o: Any) => o.best);
   const rest = r.records.filter((x: Any) => !isRec || x.at !== best.at);
   return (<>
-    <View style={{ paddingHorizontal: GUTTER, marginBottom: SP.sm }}>
-      <Text ref={head} style={T.h2} accessibilityRole="header" testID="lift-name">{r.name}</Text>
-      <Text style={T.small}>{plural(r.records.length, "record")} · {plural(r.sessions, "session")}</Text>
-    </View>
+    <Rise index={0} style={{ paddingHorizontal: GUTTER, marginBottom: SP.sm }}>
+      <Text ref={head} style={TYPE.title} accessibilityRole="header" testID="lift-name">{r.name}</Text>
+      <Text style={TYPE.caption}>{plural(r.records.length, "record")} · {plural(r.sessions, "session")}</Text>
+    </Rise>
     <View style={{ paddingHorizontal: SP.lg }}><Button kind="quiet" title="‹ Record book" onPress={onBack} testID="lift-back" /></View>
-    <Card>
-      <Text style={[T.hero, { fontSize: FS.display, lineHeight: 46, letterSpacing: -2 }]} testID="lift-best"
-        accessibilityLabel={`Your best, ${rbVal(r, best, unit)}`}>{rbVal(r, best, unit)}</Text>
-      <Text style={T.label}>Your best · {r.bw ? "bodyweight" : `${main.t} reps`}</Text>
-      <Text style={[T.small, { marginTop: SP.sm }]}>{isRec
-        ? `${shortDate(best.date)}, beat ${rbVal(r, newest.beat, unit)}, which stood ${rbDays(newest.stood)}`
-        : `Set ${shortDate(best.date)}, standing ${rbDays(rbSince(best.at))}`}</Text>
-      <Text style={[T.small, { marginTop: SP.sm, color: t.up ? C.ok : C.dim }]} testID="lift-trend">{t.text}</Text>
-    </Card>
-    {others.length ? <Card>{others.map((o: Any) => (
-      <View key={o.band.k} style={{ flexDirection: large ? "column" : "row", paddingVertical: SP.sm }} accessible
+    {/* THE MOMENT: your best, as the one big figure, lit */}
+    <Rise index={1}>
+      <GlassCard blur={false} tone={t.up ? "good" : "accent"} pad={SP.xxl}>
+        <Text style={[TYPE.display, { fontSize: 48, lineHeight: 52, textShadowColor: ACCENT.glow, textShadowRadius: 26 }]} testID="lift-best" maxFontSizeMultiplier={1.4}
+          accessibilityLabel={`Your best, ${rbVal(r, best, unit)}`}>{rbVal(r, best, unit)}</Text>
+        <Text style={[TYPE.caption, { marginTop: SP.xs }]}>Your best · {r.bw ? "bodyweight" : `${main.t} reps`}</Text>
+        <Text style={[TYPE.callout, { marginTop: SP.md }]}>{isRec
+          ? `${shortDate(best.date)}, beat ${rbVal(r, newest.beat, unit)}, which stood ${rbDays(newest.stood)}`
+          : `Set ${shortDate(best.date)}, standing ${rbDays(rbSince(best.at))}`}</Text>
+        <View style={{ alignSelf: "flex-start", marginTop: SP.md }}><Chip tone={t.up ? "good" : "plain"}><Text testID="lift-trend">{t.text}</Text></Chip></View>
+      </GlassCard>
+    </Rise>
+    {others.length ? <Rise index={2}><GlassCard blur={false}>{others.map((o: Any, i: number) => (
+      <View key={o.band.k} style={{ flexDirection: large ? "column" : "row", alignItems: large ? "flex-start" : "center", paddingVertical: SP.sm, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: GLASS.regular.border }} accessible
         accessibilityLabel={`${o.band.t} reps, best ${rbVal(r, o.best, unit)}, ${shortDate(o.best.date)}`}>
-        <Text style={[T.small, large ? { marginBottom: 2 } : { minWidth: 56, marginRight: SP.sm }]}>{o.band.t}</Text>
-        <Text style={[T.body, large ? null : { flex: 1 }]}>{rbVal(r, o.best, unit)}</Text>
-        <Text style={T.small}>{shortDate(o.best.date)}</Text>
-      </View>))}</Card> : null}
-    {best.add > 0 ? <Text style={[T.small, { marginHorizontal: GUTTER, marginBottom: SP.sm }]}>Every figure here includes the {best.add} {unit} bar. A set on a different bar is kept apart, and never compared.</Text> : null}
+        <Text style={[TYPE.caption, large ? { marginBottom: 2 } : { minWidth: 56, marginRight: SP.sm }]}>{o.band.t}</Text>
+        <Text style={[TYPE.bodyStrong, large ? null : { flex: 1 }]}>{rbVal(r, o.best, unit)}</Text>
+        <Text style={TYPE.caption}>{shortDate(o.best.date)}</Text>
+      </View>))}</GlassCard></Rise> : null}
+    {best.add > 0 ? <Text style={[TYPE.caption, { marginHorizontal: GUTTER, marginBottom: SP.sm }]}>Every figure here includes the {best.add} {unit} bar. A set on a different bar is kept apart, and never compared.</Text> : null}
     {rest.length ? (<>
-      <View style={{ paddingHorizontal: GUTTER }}><Label>Earlier records · {rest.length}</Label></View>
-      <Card>{rest.map((x: Any, i: number) => (
-        <View key={i} style={{ paddingVertical: SP.sm }} accessible
+      <Text accessibilityRole="header" style={[TYPE.caption, { marginHorizontal: GUTTER, marginBottom: SP.sm }]}>Earlier records · {rest.length}</Text>
+      <GlassCard blur={false}>{rest.map((x: Any, i: number) => (
+        <View key={i} style={{ paddingVertical: SP.sm, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: GLASS.regular.border }} accessible
           accessibilityLabel={`${rbVal(r, x, unit)}, ${shortDate(x.date)}. Beat ${rbVal(r, x.beat, unit)}, which stood ${rbDays(x.stood)}.`}>
-          <Text style={T.body}>{rbVal(r, x, unit)} <Text style={T.small}>{shortDate(x.date)}</Text></Text>
-          <Text style={T.small}>beat {rbVal(r, x.beat, unit)} · {x.band.t} reps · that one stood {rbDays(x.stood)}</Text>
-        </View>))}</Card>
+          <Text style={TYPE.body}>{rbVal(r, x, unit)} <Text style={TYPE.caption}>{shortDate(x.date)}</Text></Text>
+          <Text style={TYPE.caption}>beat {rbVal(r, x.beat, unit)} · {x.band.t} reps · that one stood {rbDays(x.stood)}</Text>
+        </View>))}</GlassCard>
     </>) : null}
-    <Text style={[T.small, { marginHorizontal: GUTTER }]} testID="lift-totals">{r.sets} sets · {Math.round(r.reps)} reps{r.vol > 0 ? ` · ${Math.round(r.vol).toLocaleString("en-US")} ${unit} moved` : ""}</Text>
+    <Text style={[TYPE.caption, { marginHorizontal: GUTTER }]} testID="lift-totals">{r.sets} sets · {Math.round(r.reps)} reps{r.vol > 0 ? ` · ${Math.round(r.vol).toLocaleString("en-US")} ${unit} moved` : ""}</Text>
   </>);
 }
