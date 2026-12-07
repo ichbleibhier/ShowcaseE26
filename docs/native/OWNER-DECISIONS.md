@@ -255,3 +255,25 @@ web app AND the real (phone) app.
   well and it should be creative". Each screen gets its own shape and composition (tori, spheres,
   stars, blobs, rings, new shapes); show the owner a contact sheet of the proposed shapes first.
 * "Can't look AI" is a hard rule: see handoff/HANDOFF.md MASTER PROMPT, section "The design".
+
+## 19. The glass shapes per screen (owner, 7 Dec 2026, ~18:45 UTC)
+
+DECIDED, from the contact sheets in docs/native/redesign/shapes/ (lane RS): "the tear drop is good and
+i like the weight, i like body B finished a and b Research B and A is good settings B is good, Record
+A is good Session A is good Welcome a and b are good History A and B is good and Plan a is good, you
+can alternate or pick your favorite or whatever you think is best". Final set (lead's choice where
+both were liked): Workout A plate; Rest A droplet; Finished A closing ring (per grade); Cycle review:
+Finished B disc stack; Body B two cells; Research A lens, paper detail B knot; Settings B twisted
+band; Records A star; Session A spring; Welcome A "hello." family, last onboarding step B "26." atom;
+History A shipped capsule, empty History B jack; Plan A shipped capsules.
+
+## 20. Gym mode is the only workout layout (owner, 7 Dec 2026, ~18:50 UTC)
+
+DECIDED: "make it so you can only use the gym mode not the original with the extremely long page
+that's default". So on the web the workout screen always shows Gym mode (one exercise at a time,
+bigger controls, the rest of the session stacked behind it). The full-session long page and the
+switches for it (Settings > The workout screen, the "All lifts / Gym mode" tool on the session) are
+removed; a stored "regular" view preference is read as Gym mode. Logging, data and metrics do not
+change. The phone's workout screen follows the same one-exercise-at-a-time layout. Specs that drove
+the long page may be moved to Gym mode under this decision, keeping the same behaviour checks;
+each such change is listed old vs new in the lane note.
