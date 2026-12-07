@@ -16,7 +16,15 @@ Cycle review was not shot (no web counterpart driven by the script).
   circle button. Pairs refreshed: finished-phone.png, workout-phone.png.
 - Settings: plain "‹ Today" back link; "More settings" as two-across tiles.
 
+- Part 2 (lead's priority): Today's first screen is the web's order: header with "day N of M", day pills with today named,
+  hero, two brief columns (engine figures), Start pill. Settings landing is the web's top bar ("‹ settings", version) and
+  icon tiles for the pages the phone has.
+
 ## Still differs
+- Today: the hero video does not draw in the browser preview, so the art band is blank there; the web's headline is live
+  type, the phone's is baked into the clip. The pills mark every finished slot, as the data says.
+- Settings: only five tiles (the phone has five pages); one "More settings" label because an existing test needs exactly one
+  "Training" text; Account, Sync, Units, Report and Leave stay as cards under the tiles (tests find their controls there).
 - Today: the web has no exercise-list card (it shows a sentence and Start); the phone keeps the list and its rows.
   The web's plate strip ("day 1 of 6") is the phone's CycleStrip lower down. Hero video does not render in the browser
   preview, so the hero band is blank there (it plays on iOS).
