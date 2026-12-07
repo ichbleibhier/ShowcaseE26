@@ -204,6 +204,73 @@ it side by side with `editorial-liquid.png`.
    the phone say "browser preview" because previews lack real blur). Be honest about how big the
    change is: measure it.
 
+### AFTER THE REDESIGN: everything left to finish the app (you own this roadmap)
+"Finished" means:
+* the phone app does everything the web app does that the owner wants on the phone;
+* it looks like the approved design;
+* it passes every gate;
+* it is on TestFlight and then in the App Store;
+* the web app is redesigned and released.
+
+Work through these in order, in parallel lanes where the files do not overlap.
+
+1. **Re-audit the feature gaps.**
+   - `docs/native/FEATURE-GAPS.md` is a snapshot from 6 Dec (9e10b5a). Since then onboarding, gym
+     profiles, units, training preferences, rest timer, history, records, body, research, workout
+     depth, check-ins and plan editing landed.
+   - Check every row against the current code (`mobile/src/` versus the web functions it names),
+     mark done or still missing, and push the updated file.
+   - Then build what is missing.
+2. **Missing features likely still open** (verify first). Each item whose decision is still open needs
+   the owner's answer first, one question at a time, from docs/native/OWNER-DECISIONS.md; record
+   the answer there.
+   - AI/PDF plan import on the phone (decision #8).
+   - First-use tour and demo.
+   - Backup restore during import.
+   - Multiple local profiles (decision #9).
+   - Legacy files, CSV and gist/repo backup (decision #10).
+   - Coach sharing: create, list and revoke links, the reader, and universal links (decision #6).
+   - Reminders and notifications: on-phone alerts or server push (decision #7). Server push needs a
+     Worker change and deploy, so it needs the owner's yes.
+   - Move notice and release news on the phone (decision #11).
+   - Text size, haptics and quiet preferences.
+3. **Quality before release:**
+   - Accessibility pass (`docs/native/A11Y-AUDIT.md`; VoiceOver, largest Dynamic Type, Reduce Motion).
+   - Performance on a real iPhone (60/120 fps, startup time).
+   - Offline and sync edge cases.
+   - Error and empty states on every screen.
+   - Phase D screenshot baselines for every screen and state.
+   - The owner's device checks: give them the checklist in `docs/native/DEVICE-CHECKS.md` plus the
+     lane notes' iPhone checks, and record their results.
+4. **Store and legal: owner answers needed** (decisions #1, #2, #4, #15, plus every `[OWNER TO FILL]`
+   in `store/`).
+   - The Apple Developer membership (paid: the owner's yes) and TestFlight timing.
+   - The bundle ID.
+   - Privacy policy, terms, support and account-deletion URLs.
+   - App privacy answers and the privacy manifest.
+   - Age rating.
+   - App Store listing text and screenshots (make them from the redesigned app).
+   - Pricing.
+   Then:
+   - a TestFlight build (EAS or Xcode, only with the owner's yes: Apple and possibly EAS cost money);
+   - internal testing;
+   - the owner's sign-off;
+   - App Store submission, only with the owner's yes.
+5. **Release scope and owner review** (decision #3):
+   - Agree the scope of v1 with the owner.
+   - Use the review center (`review/`) so they approve each screen and feature before release.
+6. **Web release:**
+   - The redesigned web app goes to the live site only with the owner's yes. Never push to
+     `claude/element26-pdf-importer-timl9t` yourself without it.
+   - Also handle the glass shading on the dev branch versus the live site (decision #12).
+7. **Infrastructure and owner-side items:**
+   - The research backfill: the owner runs /research/restyle with their own token. Never ask for it
+     in chat.
+   - The Cloudflare credential roll-over (decision #13).
+   - Keep docs/native/SERVER-SECURITY.md current.
+8. **After launch:** crash and diagnostics review, the owner's feedback loop, small fixes, and the
+   next roadmap with the owner.
+
 ### How to work (rules from the owner and from experience)
 * **Branches:**
   - Lanes push only to their own `claude/<lane>` branch, after EVERY screen (the account hits a
