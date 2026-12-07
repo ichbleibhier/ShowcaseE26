@@ -30,11 +30,12 @@ STATE RIGHT NOW
   `defaultProgram` (onboarding flow.ts uses it; onboardparity passes). Staging = baf3ad8.
 * GATE RUNNING on baf3ad8 (log scratchpad suite10.log): if specs + jest + tsc pass, fast-forward
   native-mobile to baf3ad8 and tell the owner to update the iPhone.
-* NO LANES RUNNING. Next: web bug from handoff/lanes/G.md finding 2 (after "Use this plan" in the
-  web's first run it reopens the importer; suggested fix `if(OB){ OB = null; TAB = "today"; }` in the
-  data-buildadopt handler, plus a spec). Then owner-decision lanes, ONE plain question at a time from
-  docs/native/OWNER-DECISIONS.md: release scope (#3), Apple membership (#1), store details (#2),
-  sharing, reminders, AI import, profiles, data tools.
+* RUNNING (02:06 UTC), owner: "they don't really look like the web app, only some pages, and the nav
+  doesn't have the icons": V1 (Sonnet, claude/native-look1: nav icons, Today, Workout, Finished,
+  Settings, kit), V2 (Sonnet, claude/native-look2: History, Body, Plan, Research, Records, Onboarding),
+  W1 (Opus, claude/web-firstrun-adopt: web first-run "Use this plan" bug, G finding 2). See PARALLEL.
+  Merge V1 before V2 (V2 may leave local styles for the kit). After them: owner-decision lanes, ONE
+  plain question at a time from docs/native/OWNER-DECISIONS.md (release scope #3, Apple #1, store #2...).
 * Device checks the owner should do on the iPhone: docs/native/DEVICE-CHECKS.md (H-1, H-2, N-1 haptics +
   Settings gear; L5; wave 3; L8 adds its own).
 
