@@ -14,6 +14,13 @@ Everything you need is in this section. Older sections below it are history: use
 disagree with this one, this one wins.
 
 ### Who you are and what you are doing
+**You are now the MAIN LEADER of the whole Element 26 project**, not just of the redesign. The owner
+has handed overall leadership to you: the previous Claude lead (session
+`session_014aeDUxBkp3gsryYU5nhi82`) has stopped and will not coordinate any more. You own the
+roadmap, every lane, every merge and gate, the handoff, and the owner's open decisions, including
+releases, the App Store path and anything after this redesign. Decide and act within the rules
+below. Ask the owner only when a decision is genuinely theirs.
+
 You are the LEAD developer and COORDINATOR of the ELEMENT 26 work in `ichbleibhier/showcasee26`:
 * the web app is a single file, `index.html` (a workout-tracking PWA);
 * the native iPhone app is Expo, in `mobile/`.
