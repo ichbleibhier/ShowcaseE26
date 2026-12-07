@@ -51,12 +51,16 @@ STATE RIGHT NOW
   `defaultProgram` (onboarding flow.ts uses it; onboardparity passes). Staging = baf3ad8.
 * GATE RUNNING on baf3ad8 (log scratchpad suite10.log): if specs + jest + tsc pass, fast-forward
   native-mobile to baf3ad8 and tell the owner to update the iPhone.
-* RUNNING (02:06 UTC), owner: "they don't really look like the web app, only some pages, and the nav
-  doesn't have the icons": V1 (Sonnet, claude/native-look1: nav icons, Today, Workout, Finished,
-  Settings, kit), V2 (Sonnet, claude/native-look2: History, Body, Plan, Research, Records, Onboarding),
-  W1 (Opus, claude/web-firstrun-adopt: web first-run "Use this plan" bug, G finding 2). See PARALLEL.
-  Merge V1 before V2 (V2 may leave local styles for the kit). After them: owner-decision lanes, ONE
-  plain question at a time from docs/native/OWNER-DECISIONS.md (release scope #3, Apple #1, store #2...).
+* 05:30 UTC: gate on baf3ad8 FAILED toastundo + topairs (wording changed by CE/R23); lead updated those
+  two checks to the new wording, same protection (03a73f4). Gate rerunning on 03a73f4 (suite11.log).
+  native-mobile still 61207a6.
+* V1 part 1 MERGED (c7a7919): web tab bar with icons (ui/NavIcons.tsx), kit/tokens/theme, Welcome.
+  Lead compared web vs phone: Today and Settings still do NOT match (web: huge "push / a." headline,
+  day pills, done-by line, Start pill; Settings = "you" headline + 2-column icon tile grid). V1 resumed
+  on claude/native-look1: Today, Settings, then Workout, Finished, Cycle review.
+* V2 (claude/native-look2) and W1 (claude/web-firstrun-adopt) hit the account's 5-hour usage limit at
+  ~02:20-02:35 with nothing pushed; resumed 05:25 after the reset. Lanes are told to push after each
+  screen. Merge V1 part 2 before V2.
 * Device checks the owner should do on the iPhone: docs/native/DEVICE-CHECKS.md (H-1, H-2, N-1 haptics +
   Settings gear; L5; wave 3; L8 adds its own).
 
