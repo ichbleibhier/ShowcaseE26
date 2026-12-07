@@ -228,3 +228,14 @@ Scope: **phone first, then the web** (asked, answered "Phone, then web"). The To
 locked. Plan: docs/native/REDESIGN.md. Premium bar (asked 7 Dec): "You choose but keep the glass liquid shapes theme, the dark glass
 theme". So: the lanes choose the direction, and the whole app stays DARK GLASS with LIQUID GLASS
 SHAPES (the hero's language) as its theme. Still open: iPhone screenshots of each screen.
+
+## 17. The web redesign must be complete (owner, 7 Dec 2026, 13:10 UTC)
+
+DECIDED. After seeing the Phase E before/after pairs: "There like no changes this should have been a
+complete redesign but keeping the glass theme and the today page". So:
+* The web gets a full redesign of every screen (layout, hierarchy, cards, type, motion), not a reskin.
+* Keep: the dark glass, liquid shapes theme, and the Today page as it is now (hero and all).
+* This lifts the earlier "web cards stay flat cells" rule (the old rejection of the glowing glass
+  card). Glass cards are now wanted on the web. The specs that pin the flat 12px cards, 12px .btn,
+  28px sheets and .96 press (redesign6, dgresearch, dgfirst, redesign2, polish) may be updated to the
+  new design, keeping a real check of the new values; each change is noted in handoff/lanes/RE2.md.

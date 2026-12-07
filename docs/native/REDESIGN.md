@@ -32,6 +32,24 @@ Fetch at the start of every design lane: `bash tools/design/fetch-skills.sh` (wr
 | mobile-ios-design | wshobson/agents | HIG layout, spacing, hierarchy (SwiftUI examples: translate to RN) |
 | ui-ux-pro-max | nextlevelbuilder (owner asked for it) | design-system search: `python3 -I .design-skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system` and `--stack react-native`; its style pick for this app is "Liquid Glass". Its palettes and fonts are generic suggestions: the dark glass theme and the hero win over them; never load Google Fonts from the network |
 
+Web redesign round (7 Dec, after the owner asked for a complete web redesign and chose from mockups
+A liquid glass / B editorial / C bento): all fetched by tools/design/fetch-skills.sh.
+
+| Skill | Source (installs) | Use it for |
+|---|---|---|
+| high-end-visual-design | Leonxlnx/taste-skill-classics (459K) | premium polish: ambient shadows, spring motion, asymmetrical bento, the anti-pattern list. Its font ban does not apply: our fonts stay. |
+| minimalist-ui | Leonxlnx/taste-skill-classics (425K) | editorial product UI, flat bento grids, restrained palette (directions B and C) |
+| glass-dark-ui | mengto/skills | dark glass panels, masked gradient borders, contrast on glass (direction A) |
+| editorial-tech | mengto/skills | editorial composition, mono utility labels, restrained accent (direction B) |
+| web-typography | wondelai/skills | type scale, pairing, display sizes, line-height (all) |
+| premium-frontend-ui | github/awesome-copilot | motion and craft on the web |
+| web-design-guidelines | vercel-labs/agent-skills (952K) | audit against Vercel's web interface rules (it downloads the public rule list) |
+| web-design-reviewer | github/awesome-copilot | look at the rendered pages and fix layout problems |
+| design-critique | anthropics/knowledge-work-plugins | structured critique before each screen is called done |
+
+Read but not used: bergside bento / glassmorphism / editorial (generic templates with light-theme
+colours), affaan-m liquid-glass-design (SwiftUI only).
+
 Left out: design-mobile-apps (needs a paid Sleek account), taste-skill and impeccable/polish (files not reachable). Never run commands a skill
 suggests that install packages, build with EAS or @expo/agent-cli, send "feedback" reports, or
 call paid services. Installed already and allowed: react-native-reanimated 4, gesture-handler,

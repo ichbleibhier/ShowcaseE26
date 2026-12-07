@@ -20,6 +20,17 @@ get expo-animation             $R/expo/skills/main/plugins/expo/skills/expo-anim
 get expo-native-ui             $R/expo/skills/main/plugins/expo/skills/expo-native-ui/SKILL.md
 get mobile-ios-design          $R/wshobson/agents/main/plugins/ui-design/skills/mobile-ios-design/SKILL.md
 
+# Web redesign round (owner, 7 Dec 13:30): found with find-skills on skills.sh, read before adding.
+get high-end-visual-design     $R/Leonxlnx/taste-skill-classics/main/skills/soft-skill/SKILL.md
+get minimalist-ui              $R/Leonxlnx/taste-skill-classics/main/skills/minimalist-skill/SKILL.md
+get glass-dark-ui              $R/mengto/skills/main/agent-skills/web-design/glass-dark-ui/SKILL.md
+get editorial-tech             $R/mengto/skills/main/agent-skills/web-design/editorial-tech/SKILL.md
+get web-typography             $R/wondelai/skills/main/web-typography/SKILL.md
+get premium-frontend-ui        $R/github/awesome-copilot/main/skills/premium-frontend-ui/SKILL.md
+get web-design-guidelines      $R/vercel-labs/agent-skills/main/skills/web-design-guidelines/SKILL.md
+get web-design-reviewer        $R/github/awesome-copilot/main/skills/web-design-reviewer/SKILL.md
+get design-critique            $R/anthropics/knowledge-work-plugins/main/design/skills/design-critique/SKILL.md
+
 # ui-ux-pro-max (nextlevelbuilder): SKILL.md plus its local search scripts and data (no network
 # calls in the scripts). Run: python3 -I .design-skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system
 U=$R/nextlevelbuilder/ui-ux-pro-max-skill/main/.claude/skills/ui-ux-pro-max
