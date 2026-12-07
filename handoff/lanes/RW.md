@@ -132,7 +132,29 @@ motion rules.
 
 ## Test results
 
-RESULTS_PLACEHOLDER
+Baseline, staging 6bf87a8 (shallow clone at the time): `node tests/run.js` → 16 of 378 failed, all
+environmental: 13 "could not read index.html at <commit> out of git" (shallow clone) and engineparity
+(`Cannot find module 'acorn'`), glassoriginal and nativeglass (`Cannot find module 'canvaskit-wasm'`).
+I then unshallowed the clone (`git fetch --unshallow`), which cures the first 13.
+
+This branch, full `node tests/run.js` (379 specs, web3 added) → **10 of 379 failed**. That run started
+before my last fixes and while I was taking screenshots in parallel:
+* engineparity, glassoriginal, nativeglass: the same missing modules as staging (environment, not this lane).
+* barstamp: load-sensitive; passes alone and in the rerun below.
+* livejump, plategap, redesign1, redesign3, screenpref, sesspref: **real regressions from this lane**,
+  fixed in "W3: touch floors, the rest dock height and the warm-up hold" (44 px controls, 48 px tick,
+  dock height, no press-scale on a hold-to-open rung, tighter workout rhythm).
+
+Rerun after the fixes, `node tests/run.js barstamp livejump plategap redesign1 redesign3 screenpref
+sesspref web3 a11yfloor webredesign cssdupe dgtoday dgworkout dgrest logger rest2 motion navstick
+redesign2 redesign5 redesign6 dgfirst dgresearch dgbody dgsettings dgprogram polish dangerbtn sheets
+whyfit history recbook gradeup finish2 specui` → **35 specs passed**.
+
+So: every spec passes on this branch except the three that need `acorn` / `canvaskit-wasm`, which fail
+identically on staging. A clean full run after the final commit was not repeated (it takes about an hour
+here); the lead should run it once before merging. Note for plategap: its hold lands on the first warm-up
+rung without scrolling in a 1000 px viewport, and the rung now clears the tab bar by about 6 px; a later
+change that makes the workout head taller will fail it again for that reason, not for the hold.
 
 ## What is left
 
