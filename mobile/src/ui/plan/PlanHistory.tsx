@@ -11,6 +11,7 @@ import { useTabInset } from "../inset";
 import { announce, joinLabel } from "../a11y";
 import { BackBar, Mini, Note } from "./parts";
 import { changeLines, historyRows, planRevertable, revertChange } from "./planops";
+import { undoAdopt } from "./build/model";
 
 import { ED, GAP, SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -27,7 +28,15 @@ export function PlanHistory({ onBack }: { onBack: () => void }) {
   const say = (m: string) => { setMsg(m); announce(m, { queue: true }); };
   const back = async (at: number) => {
     let res: Any = null;
-    await app.replaceState((s) => { const r = revertChange(s, at, Date.now()); res = r.res; return r.res.ok ? r.state : s; });
+    await app.replaceState((s) => {
+      /* A plan built by hand carries a photograph of the whole plan before it (lane PB); the
+         engine's planRevert works one exercise at a time, so that row comes back through it. */
+      const row = ((s as Any).planLog || []).find((c: Any) => c && c.at === at);
+      if (row && row.before && !planRevertable(row)) {
+        const u = undoAdopt(s, at, Date.now()); res = { ok: u.ok }; return u.ok ? u.state : s;
+      }
+      const r = revertChange(s, at, Date.now()); res = r.res; return r.res.ok ? r.state : s;
+    });
     if (!res.ok) say(res.why === "missing" ? "Those movements are not in your plan any more." : "That one has already been put back.");
     else say(res.missing ? `Put back. ${res.missing} could not be found.` : "Put back.");
   };
@@ -58,7 +67,7 @@ export function PlanHistory({ onBack }: { onBack: () => void }) {
                 {lines.map((l, i) => <Text key={i} style={ETYPE.callout}>{l}</Text>)}
                 {c.note && c.kind !== "weight" ? <Text style={[ETYPE.label, { color: E.ink3 }]}>{String(c.note)}</Text> : null}
                 {c.reverted ? <Text style={[ETYPE.label, { color: E.green, marginTop: SP.xs }]}>Put back</Text>
-                  : planRevertable(c) ? <View style={{ flexDirection: "row", marginTop: SP.sm }}><Mini title="Put back" label={`Put back the change to ${title}`} testID={`ph-undo-${c.at}`} onPress={() => back(c.at)} /></View> : null}
+                  : (planRevertable(c) || (c.before && c.kind !== "revert")) ? <View style={{ flexDirection: "row", marginTop: SP.sm }}><Mini title="Put back" label={`Put back the change to ${title}`} testID={`ph-undo-${c.at}`} onPress={() => back(c.at)} /></View> : null}
               </View>
             </View>
           );

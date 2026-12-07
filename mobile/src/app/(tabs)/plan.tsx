@@ -17,6 +17,7 @@ import { engineFor } from "../../ui/history/model";
 import { DayEditor } from "../../ui/plan/DayEditor";
 import { SplitEditor } from "../../ui/plan/SplitEditor";
 import { PlanHistory } from "../../ui/plan/PlanHistory";
+import { BuildPlanSheet } from "../../ui/plan/build";
 import { joinLabel, repsSpoken, useLargeText } from "../../ui/a11y";
 import { ED, SP } from "../../ui/tokens";
 import { useTabInset } from "../../ui/inset";
@@ -33,6 +34,7 @@ export default function Plan() {
   const unit = unitsOf(state);
   const sp = currentSplit(state as any);
   const today = state.program ? todaysWorkoutId(state as any) : undefined;
+  const [building, setBuilding] = useState(false);
   const [view, setView] = useState<{ k: "main" } | { k: "day"; wid: string; name: string } | { k: "split" } | { k: "history" }>({ k: "main" });
   const home = () => setView({ k: "main" });
   /* the top row's "week 3 of 6" */
@@ -85,7 +87,9 @@ export default function Plan() {
       <View style={{ marginTop: SP.xl, paddingHorizontal: ED.gutter, flexDirection: "row", flexWrap: "wrap", gap: SP.sm }}>
         <Button title="Change your schedule" kind="secondary" testID="plan-split" onPress={() => setView({ k: "split" })} />
         <Button title="What changed your plan" kind="quiet" testID="plan-history" onPress={() => setView({ k: "history" })} />
+        <Button title="Build a plan by hand" kind="quiet" testID="plan-build" onPress={() => setBuilding(true)} />
       </View>
+      <BuildPlanSheet visible={building} onClose={() => setBuilding(false)} />
     </ScrollView>
   );
 }
