@@ -27,6 +27,19 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
   (index.html, packages/core, the generator, state, lib); never Haiku. Small wiring the lead does
   itself rather than starting a lane.
 
+## >>> LEAD STATUS (7 Dec 2026, ~01:40 UTC, lead `session_014aeDUxBkp3gsryYU5nhi82`) — NEWEST <<<
+* 375/375 specs on 1d141b3. Full gate (specs + jest + tsc) running on staging 61207a6; if green,
+  fast-forward native-mobile to it.
+* CW (research summaries voice) REVIEWED + MERGED (61207a6), REQUIRED += researchcopy, session
+  archived. Deploy plan (OWNER-DECISIONS #14, approved): deploy `wrangler.research.toml` from the
+  gated commit only. Pre-deploy facts checked by the lead: live config == the toml (3 secrets,
+  KV 05d53738..., cron 17 4 * * *); live code == repo before CW (bundles diffed). ROLLBACK
+  version = 92c2de69-1fa3-4634-9c0a-d35aae484c69 (`npx wrangler rollback 92c2de69-... --name
+  element26-research`). The backfill route `/research/restyle?token=ADMIN_TOKEN` needs the owner's
+  admin token (a query param; agents never see it): steps in docs/native/RESEARCH-COPY.md.
+* RUNNING: CE web escaped strings (Opus, `claude/web-copy-escapes`, R23), L13b previews (Sonnet,
+  `claude/native-previews3`, R21).
+
 ## >>> LEAD STATUS (7 Dec 2026, ~00:50 UTC, lead `session_014aeDUxBkp3gsryYU5nhi82`) — READ FIRST <<<
 * Codex #2 hit its limit before pushing anything (its 16feefb never reached GitHub). The Claude
   lead redid it: wave 3 batch 2 (E0c, E Body, H Settings, G onboarding) merged into staging and
