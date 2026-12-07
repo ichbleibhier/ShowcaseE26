@@ -12,6 +12,65 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
+## >>> MASTER TAKEOVER PROMPT (7 Dec 2026, ~02:00 UTC) — NEW LEAD STARTS HERE <<<
+You are the new LEAD developer and COORDINATOR for the ELEMENT 26 native iPhone app (Expo, `mobile/`),
+repo ichbleibhier/ShowcaseE26. The previous lead (`session_014aeDUxBkp3gsryYU5nhi82`) has stopped.
+
+STATE RIGHT NOW
+* `claude/native-mobile` = 61207a6 (gated: 376/376 `node tests/run.js`, jest 354/354, tsc clean). The owner
+  updates the iPhone from it with launcher option 2.
+* `claude/native-staging` = this commit (61207a6 + docs only).
+* Research Worker DEPLOYED 01:48 UTC from 61207a6: version 0dcd0816-b506-4430-9a00-174446748a69; rollback
+  `npx wrangler rollback 92c2de69-1fa3-4634-9c0a-d35aae484c69 --name element26-research`. The summary
+  backfill (`/research/restyle`) is the OWNER's step (needs their ADMIN_TOKEN; steps at the bottom of
+  docs/native/RESEARCH-COPY.md). Never ask for the token in chat.
+* LANES FINISHED, NOT YET MERGED (review, merge into staging, archive the session):
+  - L13b previews R21: `claude/native-previews3` (b39ebdd), `session_014aeDUwaT2vnpTTaabpUZGL`, Sonnet.
+    Owns review/*; expect a conflict in review/data/reviews.js with R22 (keep every entry).
+  - L8 design pass: `claude/native-design` (820f10b), `session_014aeDUwxmU6GdW5s8vVKTK9`, Sonnet. Looks only;
+    check that no testID/label/haptic/assertion changed; owner asked it to use find-skills (see
+    docs/native/DESIGN-PASS.md). Read handoff/lanes/L8.md for wiring.
+* LANE STILL RUNNING: CE web text hidden behind \u2014 escapes, `session_014aeDUv6n7tujtXesfHCpTZ`, Opus,
+  `claude/web-copy-escapes`, review R23. Its job: fix tools/copy extractor so copystatic sees escaped
+  strings, prove it, rewrite those user-facing strings (words only), regenerate goldens. When its lane
+  note lands: check the index.html diff is words only, run extract-engine `--check`, merge, keep REQUIRED.
+* NEXT after those: G `defaultProgram` engine root (Opus; touches index.html, so after CE merges). Then
+  owner-decision lanes, ONE plain question at a time from docs/native/OWNER-DECISIONS.md: release scope
+  (#3), Apple membership (#1), store details (#2), sharing, reminders, AI import, profiles, data tools.
+* Device checks the owner should do on the iPhone: docs/native/DEVICE-CHECKS.md (H-1, H-2, N-1 haptics +
+  Settings gear; L5; wave 3; L8 adds its own).
+
+HOW TO WORK (owner: be efficient, run things in parallel)
+* Never idle: run 2-4 lanes at once with NON-overlapping files (remote sessions: create_session with
+  source_revision claude/native-staging, outcome_branch, tags element26-native + lane-X). Sonnet for UI,
+  tests, docs, previews; Opus for shared logic (index.html, packages/core, generator, state, lib). Never
+  Haiku. Effort default. Batch independent tool calls. Run the suite in the background while merging.
+* Merge in a git worktree (e.g. /home/user/wt, branch stage-merge) while the main checkout runs the suite.
+  Push: `git push origin stage-merge:claude/native-staging`.
+* Fast-forward `claude/native-mobile` ONLY to a commit on which `node tests/run.js`, `cd mobile && npx jest
+  && npx tsc --noEmit` all passed (`git push origin <sha>:claude/native-mobile`). Known flakes: redesign5,
+  altadd (rerun once).
+* Setup: `git fetch --unshallow origin`; `cd packages/core && npm install`; `cd mobile && npm ci`.
+* NEVER `git add -A` (a node_modules symlink once got committed and broke checkouts). Add explicit files,
+  check `git status` first. Never commit node_modules.
+* packages/core/src/engine.generated.js is generated from index.html by tools/native/extract-engine.mjs;
+  never hand-edit. New route files in mobile/src/app are added by the lead (lanes put screens in ui/).
+* Keep THIS section of handoff/HANDOFF.md current; push after every merge and every lane start/finish.
+  Log lanes in handoff/PARALLEL.md. Check in about every 60 min with send_later; never poll or sleep.
+
+OWNER RULES (verbatim, binding)
+* Never deploy, merge to production, push to claude/element26-pdf-importer-timl9t (the LIVE site) or start
+  anything paid without the owner's yes. Never merge or push to main without approval.
+* Never claim something is tested unless you ran it and saw it pass.
+* Ask one question at a time, in plain words, only when a lane needs the answer; record answers in
+  docs/native/OWNER-DECISIONS.md.
+* No model names in commits. Lanes never edit existing test assertions (new tests only); if the lead
+  changes one, keep real regression protection and say why.
+* Never modify real user data; no destructive DB changes; never expose secrets; do not silently change
+  the meaning of metrics.
+* Owner preferences so far: Settings is NOT in the tab bar (gear on Today); immersive haptics everywhere
+  (off via Settings > Buzz); plain human copy (voice D-021, tools/copy/tells.mjs).
+
 ## >>> HOW TO WORK: PARALLEL BY DEFAULT (owner, 7 Dec 2026). Every lead, Claude or Codex, follows this <<<
 * Never sit idle waiting on one thing. While a suite runs, merge or review a lane, do a small
   follow-up, write the next lane's prompt, update this file. Run long things (node tests/run.js,
