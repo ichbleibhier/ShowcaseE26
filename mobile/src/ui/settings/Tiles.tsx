@@ -23,8 +23,8 @@ export function SetGlyph({ name, color = C.text, size = 20 }: { name: SetIcon; c
 export function Tile({ testID, icon, title, sub, hint, wide, onPress }: { testID: string; icon: SetIcon; title: string; sub: string; hint?: string; wide?: boolean; onPress: () => void }) {
   return (
     <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={joinLabel([title, sub])} accessibilityHint={hint} onPress={onPress} feel="tap"
-      style={{ flexGrow: 1, flexBasis: wide ? "100%" : "45%" }}>
-      <GlassCard blur={false} bare pad={SP.lg} style={{ minHeight: 132 }}>
+      style={{ flexGrow: 1, flexBasis: wide ? "100%" : "45%" }} contentStyle={{ flex: 1 }}>
+      <GlassCard blur={false} bare pad={SP.lg} style={{ minHeight: 132, flex: 1 }}>
         <View accessible={false} style={s.disc}><SetGlyph name={icon} color={ACCENT.ink} /></View>
         <Text style={[TYPE.bodyStrong, { marginTop: SP.md }]}>{title}</Text>
         <Text style={[TYPE.caption, { marginTop: SP.xs }]} numberOfLines={2}>{sub}</Text>
