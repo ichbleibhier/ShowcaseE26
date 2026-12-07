@@ -79,3 +79,32 @@ export type FeelKind = "tap" | "press" | "warn" | "select" | "success" | "none";
 
 /* Icon sizes (one stroke weight per layer) */
 export const ICON = { sm: 16, md: 20, lg: 24 } as const;
+
+
+/* ---------------------------------------------------------------------------------------------
+   EDITORIAL (owner decisions 16-18). New values for the restyled screens; the blocks above stay as they were for Today. */
+
+/* Editorial layout: a wider page gutter, hairline rows, a big gap between a screen head and its first row. */
+export const ED = { gutter: 22, rowPad: 15, headGap: 28, section: 44, hair: 1, capsule: 66, capsuleRadius: 33, capsulePad: 6, capsuleLift: 18 } as const;
+
+/* Editorial motion: springs, a firm press-scale, a staggered entrance, counting numbers.
+   Reduce Motion: fades only, no count (anim.ts reads these through useEditorialMotion). */
+export const EMOTION = {
+  spring: {
+    press: { duration: 260, dampingRatio: 0.72 },   /* press release: a clear little bounce */
+    enter: { duration: 520, dampingRatio: 0.86 },   /* a screen's pieces arriving */
+    liquid: { duration: 560, dampingRatio: 0.74 },  /* the tab pill moving, a thumb */
+  },
+  press: { scale: 0.955, inMs: 90 },
+  stagger: 55,
+  staggerCap: 7,
+  rise: 18,
+  count: { ms: 900, ease: [0.16, 1, 0.3, 1] },
+  fade: 180,
+} as const;
+
+/* The tab bar's tabs, in order: lowercase labels. Settings is not a tab (the gear on Today). */
+export const TAB_LABELS = { index: "today", history: "history", body: "body", plan: "plan", research: "research" } as const;
+
+/* The editorial bottom inset: the floating capsule plus a breath. */
+export const edTabBarHeight = (safeBottom: number): number => ED.capsule + Math.max(safeBottom, ED.capsuleLift) + SP.md;
