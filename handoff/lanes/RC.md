@@ -35,7 +35,7 @@ List rows are memoised and fed primitives or stable callbacks; entrances run on 
 
 * `cd mobile && npx tsc --noEmit`: clean.
 * `cd mobile && npx jest`: 53 suites, 420 tests pass (411 before plus 9 new). One suite failed once on the very first baseline run and passed on every later run; I did not find which.
-* `node tests/run.js`: ROOT_RESULT
+* `node tests/run.js`: 302 specs ok, 14 failed, and all 14 failed for reasons outside this lane. Thirteen (actionpref, daypref, gymkit, gympick, gympref, planpref, progexport, remindpref, renderpure, screenpref, sesspref, sharepref, smithmode) read `index.html` at an old commit and the container's clone was shallow. After `git fetch --unshallow` I ran those 13 directly: all print "All good". The 14th, engineparity, could not find `acorn` (only under `mobile/node_modules`); run with `NODE_PATH=mobile/node_modules` it printed "all good". I did not get one clean single run of the whole command; the first attempt also hung once with no output and was killed and rerun. No file outside `mobile/` and the docs was touched, so the web specs cannot be affected by this lane.
 
 ## iPhone checks for the owner
 
