@@ -25,8 +25,10 @@ import { Celebration } from "../ui/finish/Celebration";
 import { celeContent, type CeleContent } from "../ui/finish/celebration";
 import { useApp } from "../state/AppState";
 import * as buzz from "../lib/haptics";
-import { Button, Chip, GlassCard, ProgressTrack, Rise, Stat } from "../ui/kit";
-import { C, ELEV, GLASS, SEM, TYPE, toneOf, type Tone } from "../ui/theme";
+import { Button, ProgressTrack, Rise } from "../ui/kit";
+import { ELEV, GLASS, TYPE, E, ETYPE } from "../ui/theme";
+import { DoneCheck, PrimaryButton, StatTriplet } from "../ui/editorial";
+import { ED } from "../ui/tokens";
 import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
 
 import { BLUR, GAP, GUTTER, R, SP } from "../ui/tokens";
@@ -135,118 +137,123 @@ export default function Finished() {
   const done = ((s.entries || []) as Any[]).flatMap((e) => ((e.sets || []) as Any[]).filter((x) => x && x.done));
   const setsDone = done.length;
   const moved = Math.round(done.reduce((t, x) => t + (parseFloat(x.weight) || 0) * (parseFloat(x.reps) || 0), 0));
+  const mins = s.startedAt && s.finishedAt ? Math.round((Number(s.finishedAt) - Number(s.startedAt)) / 60000) : null;
   const d0 = new Date((s.date || "") + "T12:00:00");
   const when = isNaN(d0.getTime()) ? String(s.date || "") : d0.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const advice = q && Array.isArray(q.advice) ? q.advice.find((a: Any) => a && a.text && !a.na) : null;
-  /* the grade's colour: mint for a strong session, the accent for a solid one, amber when points were lost */
-  const tone: Tone = q ? (q.pct != null && q.pct >= 80 ? "good" : q.pct != null && q.pct < 60 ? "warn" : "accent") : "neutral";
-  const ink = toneOf(tone);
+  const verdict = advice ? advice.text as string : q ? `${q.total} of ${q.max} points.` : "";
   let at = 0;
+  const sec = (t: string) => <Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.xs }]}>{t}</Text>;
+  const rowSt = { paddingVertical: ED.rowPad, borderBottomWidth: ED.hair, borderBottomColor: E.hair } as const;
   return (
-    <View style={{ flex: 1 }}>
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + SP.lg, paddingBottom: insets.bottom + SP.xxl }}>
-      {/* THE MOMENT: the grade, large, lit in its own colour, on a glass panel that lands with the rest */}
+    <View style={{ flex: 1, backgroundColor: E.bg }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + SP.sm, paddingBottom: insets.bottom + SP.xxl }}>
+      {/* THE MOMENT: the grade as the one big display word. GLASS SLOT: the shapes lane's render goes behind it (absoluteFill). */}
       <Rise index={at++}>
-        <GlassCard blur={false} pad={SP.xxl} style={{ marginBottom: GAP.group }}>
-          <View accessible accessibilityRole="header" accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}>
-            <Text style={[TYPE.callout, { marginBottom: SP.xs }]}>{dayName(state as Any, s.workoutId)} · {when}</Text>
-            <Text style={TYPE.caption}>workout done</Text>
-            {q ? <>
-              <Text testID="grade" maxFontSizeMultiplier={1.3} style={[TYPE.numeral, { fontSize: 96, lineHeight: large ? 116 : 96, letterSpacing: large ? 0 : -5, color: ink.ink, marginTop: SP.sm,
-                textShadowColor: ink.glow, textShadowRadius: 28 }]}>{q.grade}</Text>
-              <Text testID="score" style={[TYPE.callout, { marginTop: large ? 6 : SP.xs }]}>{q.total} of {q.max} points</Text>
-            </> : <Text style={[TYPE.title, { marginTop: SP.sm }]}>Saved.</Text>}
-          </View>
-        </GlassCard>
+        <View style={{ paddingHorizontal: ED.gutter, flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", minHeight: 44 }}>
+          <Text style={ETYPE.title}>{dayName(state as Any, s.workoutId)}</Text>
+          <Text style={ETYPE.meta}>{when}</Text>
+        </View>
+        <View accessible accessibilityRole="header" accessibilityLabel={q ? `Workout graded ${q.grade}, ${q.total} of ${q.max}` : "Workout saved"}
+          style={{ paddingHorizontal: ED.gutter, paddingTop: SP.sm, paddingBottom: SP.md }}>
+          {q ? <>
+            <View style={{ flexDirection: "row", alignItems: "baseline" }}>
+              <Text testID="grade" maxFontSizeMultiplier={1.3} style={[ETYPE.displayXL, large && { lineHeight: 132, letterSpacing: 0 }, { textTransform: "lowercase", color: q.pct != null && q.pct >= 80 ? E.green : E.ink }]}>{q.grade}</Text>
+              <Text style={[ETYPE.displayXL, { color: E.ink }]} accessibilityElementsHidden>.</Text>
+            </View>
+            <Text testID="score" style={[ETYPE.callout, { marginTop: SP.xs }]}>{q.total} of {q.max} points</Text>
+          </> : <Text style={ETYPE.displayM}>saved.</Text>}
+          {verdict ? <Text style={[ETYPE.body, { marginTop: SP.md }]}>{verdict}</Text> : null}
+        </View>
       </Rise>
 
-      {/* the four figures, two across (the grade above already says them aloud); they count up */}
+      {/* three figures (the grade above already says it aloud); they count up */}
       {q ? (
         <Rise index={at++}>
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-            style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.md, paddingHorizontal: GUTTER, marginBottom: SP.md }}>
-            {[{ n: q.total as number | string, l: `out of ${q.max}`, t: (q.pct != null && q.pct < 60 ? "warn" : "neutral") as Tone },
-              { n: setsDone, l: setsDone === 1 ? "set" : "sets", t: "neutral" as Tone },
-              { n: moved.toLocaleString(), l: `${unitsOf(state as Any)} moved`, t: "neutral" as Tone },
-              { n: prs.length, l: prs.length === 1 ? "record" : "records", t: (prs.length ? "good" : "neutral") as Tone }].map((t, i) => (
-              <GlassCard key={i} blur={false} bare tone={t.t === "good" ? "good" : "neutral"} style={{ flexBasis: "47%", flexGrow: 1 }}>
-                <Stat value={t.n} label={t.l} size="title" tone={t.t} />
-              </GlassCard>))}
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <StatTriplet items={[
+              { value: mins != null && mins > 0 ? mins : "–", caption: "minutes" },
+              { value: setsDone, caption: setsDone === 1 ? "set" : "sets" },
+              { value: moved.toLocaleString(), caption: `${unitsOf(state as Any)} lifted` }]} />
           </View>
-        </Rise>
-      ) : null}
-
-      {advice ? <Rise index={at++}><GlassCard blur={false}><Text style={[TYPE.caption, { marginBottom: SP.sm, color: SEM.warn.ink }]}>what cost the most</Text><Text testID="advice" style={TYPE.body}>{advice.text}</Text></GlassCard></Rise> : null}
-
-      {q && Array.isArray(q.sections) ? (
-        <Rise index={at++}>
-          <GlassCard blur={false}>
-            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>the grade, part by part</Text>
-            {q.sections.filter((x: Any) => !x.skipped).map((x: Any) => (
-              <View key={x.key} style={{ paddingVertical: SP.sm }} accessible accessibilityLabel={`${x.label}: ${x.grade}, ${x.pts} of ${x.max}`}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: SP.xs }}>
-                  <Text style={TYPE.body}>{x.label}</Text>
-                  <Text style={[TYPE.bodyStrong, { color: C.dim }]}>{x.grade}</Text>
-                </View>
-                <ProgressTrack value={x.max > 0 ? x.pts / x.max : 0} tone={x.max > 0 && x.pts / x.max >= 0.8 ? "good" : x.max > 0 && x.pts / x.max < 0.6 ? "warn" : "accent"} height={6} />
-              </View>
-            ))}
-          </GlassCard>
         </Rise>
       ) : null}
 
       {prs.length ? (
         <Rise index={at++}>
-          <GlassCard blur={false}>
+          <View style={{ marginHorizontal: ED.gutter, marginTop: ED.section - SP.lg }}>
             <RecordBuzz />
-            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>records today</Text>
+            {sec("new bests")}
             {prs.map((r, i) => (
-              <View key={i} testID={`record-${i}`} style={{ paddingVertical: SP.sm }} accessible accessibilityLabel={`${r.pr}, ${r.name}, ${r.weight} for ${r.reps}`}>
-                <View style={{ alignSelf: "flex-start", marginBottom: SP.xs }}><Chip tone="warn">{r.pr}</Chip></View>
-                <Text style={TYPE.bodyStrong}>{r.name} · {r.weight} × {r.reps}</Text>
+              <View key={i} testID={`record-${i}`} style={[rowSt, { flexDirection: "row", alignItems: "center", gap: SP.md }]} accessible accessibilityLabel={`${r.pr}, ${r.name}, ${r.weight} for ${r.reps}`}>
+                <DoneCheck size={24} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[ETYPE.bodyStrong, { color: E.green }]}>{r.name}</Text>
+                  <Text style={ETYPE.label}>{r.pr.toLowerCase()}</Text>
+                </View>
+                <Text style={[ETYPE.numXS, { color: E.green }]}>{r.weight} × {r.reps}</Text>
               </View>
             ))}
-          </GlassCard>
+          </View>
         </Rise>
       ) : null}
 
-      {prog.length ? (
+      {q && Array.isArray(q.sections) ? (
         <Rise index={at++}>
-          <GlassCard blur={false}>
-            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>next time</Text>
-            {prog.map((p, i) => (
-              <View key={i} testID={`next-${i}`} style={{ paddingVertical: SP.sm, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: GLASS.regular.border }}
-                accessible accessibilityLabel={joinLabel([p.name, p.msg, p.auto && "Written into your plan"], ". ")}>
-                <Text style={TYPE.bodyStrong}>{p.name}</Text>
-                <Text style={[TYPE.callout, p.kind === "up" ? { color: SEM.good.ink } : null]}>{p.msg}</Text>
-                {p.auto ? <Text testID={`next-auto-${i}`} style={[TYPE.caption, { color: SEM.good.ink }]}>Written into your plan.</Text> : null}
+          <View style={{ marginHorizontal: ED.gutter, marginTop: ED.section - SP.lg }}>
+            {sec("the grade, part by part")}
+            {q.sections.filter((x: Any) => !x.skipped).map((x: Any) => (
+              <View key={x.key} style={rowSt} accessible accessibilityLabel={`${x.label}: ${x.grade}, ${x.pts} of ${x.max}`}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: SP.xs }}>
+                  <Text style={ETYPE.body}>{x.label}</Text>
+                  <Text style={[ETYPE.bodyStrong, { color: E.ink2 }]}>{x.grade}</Text>
+                </View>
+                <ProgressTrack value={x.max > 0 ? x.pts / x.max : 0} tone={x.max > 0 && x.pts / x.max >= 0.8 ? "good" : "accent"} height={3} />
               </View>
             ))}
-          </GlassCard>
+          </View>
+        </Rise>
+      ) : null}
+
+      {advice ? <Rise index={at++}><View style={{ marginHorizontal: ED.gutter, marginTop: ED.section - SP.lg }}>{sec("what cost the most")}<Text testID="advice" style={ETYPE.body}>{advice.text}</Text></View></Rise> : null}
+
+      {prog.length ? (
+        <Rise index={at++}>
+          <View style={{ marginHorizontal: ED.gutter, marginTop: ED.section - SP.lg }}>
+            {sec("next time")}
+            {prog.map((p, i) => (
+              <View key={i} testID={`next-${i}`} style={rowSt}
+                accessible accessibilityLabel={joinLabel([p.name, p.msg, p.auto && "Written into your plan"], ". ")}>
+                <Text style={ETYPE.bodyStrong}>{p.name}</Text>
+                <Text style={[ETYPE.callout, p.kind === "up" ? { color: E.green } : null]}>{p.msg}</Text>
+                {p.auto ? <Text testID={`next-auto-${i}`} style={[ETYPE.label, { color: E.green }]}>Written into your plan.</Text> : null}
+              </View>
+            ))}
+          </View>
         </Rise>
       ) : null}
 
       {cuts.length ? (
         <Rise index={at++}>
-          <GlassCard blur={false}>
-            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>loads taken down</Text>
-            {cuts.map((c, i) => <Text key={i} accessible style={[TYPE.body, { paddingVertical: SP.xs }]}>{c.name}: {c.from} → {c.to}{c.say ? `. ${c.say}` : ""}</Text>)}
-          </GlassCard>
+          <View style={{ marginHorizontal: ED.gutter, marginTop: ED.section - SP.lg }}>
+            {sec("loads taken down")}
+            {cuts.map((c, i) => <Text key={i} accessible style={[ETYPE.body, rowSt]}>{c.name}: {c.from} → {c.to}{c.say ? `. ${c.say}` : ""}</Text>)}
+          </View>
         </Rise>
       ) : null}
       {sync.length ? (
         <Rise index={at++}>
-          <GlassCard blur={false}>
-            <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>plan brought up to what you lift</Text>
-            {sync.map((r, i) => <Text key={i} style={[TYPE.body, { paddingVertical: SP.xs }]}>{r.name}: {r.from} → {r.to}</Text>)}
-          </GlassCard>
+          <View style={{ marginHorizontal: ED.gutter, marginTop: ED.section - SP.lg }}>
+            {sec("plan brought up to what you lift")}
+            {sync.map((r, i) => <Text key={i} style={[ETYPE.body, rowSt]}>{r.name}: {r.from} → {r.to}</Text>)}
+          </View>
         </Rise>
       ) : null}
 
-      {said.length ? <GlassCard blur={false} tone="good">{said.map((x, i) => <Text key={i} testID={`said-${i}`} style={[TYPE.body, { color: SEM.good.ink }]}>{x}</Text>)}</GlassCard> : null}
+      {said.length ? <View style={{ marginHorizontal: ED.gutter, marginTop: SP.lg }}>{said.map((x, i) => <Text key={i} testID={`said-${i}`} style={[ETYPE.body, { color: E.green }]}>{x}</Text>)}</View> : null}
 
-      <View style={{ paddingHorizontal: SP.lg, marginTop: GAP.group }}>
-        <Button testID="finished-done" title="Done" onPress={close} />
+      <View style={{ paddingHorizontal: ED.gutter, marginTop: GAP.group }}>
+        <PrimaryButton testID="finished-done" title="Done" onPress={close} />
       </View>
     </ScrollView>
     {ask ? <AskSheet title={ask.title} body={ask.body} yes={ask.yes} no={ask.no} onAnswer={async (ok) => {

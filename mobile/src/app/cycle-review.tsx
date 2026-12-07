@@ -4,15 +4,16 @@
    next, the left for the one before, ✕ to close), or with Reduce Motion the plain review.
    The figures are the web's own S.lastReview (lib/workout.ts settle); see ui/finish/review.ts. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LinearGradient } from "expo-linear-gradient";
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createEngine, dayName, todayStr } from "@element26/core";
 import { useApp } from "../state/AppState";
 import { unitsOf } from "../lib/workout";
-import { Button, Chip, Field, GlassCard, PressableScale, ProgressTrack, Rise } from "../ui/kit";
-import { ACCENT, C, DEPTH, ELEV, GLASS, SEM, TYPE } from "../ui/theme";
+import { Button, Chip, Field, PressableScale, ProgressTrack, Rise } from "../ui/kit";
+import { E, ETYPE } from "../ui/theme";
+import { PrimaryButton } from "../ui/editorial";
+import { ED } from "../ui/tokens";
 import { announce, focusElement, joinLabel } from "../ui/a11y";
 import { PLAN_ANSWERS, SLIDE_MS, simpleReview, wrappedSlides, type Slide } from "../ui/finish/review";
 import { outCubic } from "../ui/finish/celebration";
@@ -38,45 +39,45 @@ export function slideLabel(sl: Slide): string {
 }
 
 /* the big figure and the headline of a slide: display type, lit with the accent */
-const big = { ...TYPE.numeral, fontSize: 88, lineHeight: 92, letterSpacing: -4, textAlign: "center" as const, textShadowColor: ACCENT.glow, textShadowRadius: 30 };
-const hero = { ...TYPE.title, fontSize: 40, lineHeight: 44, letterSpacing: -1.5, textAlign: "center" as const };
+const big = { ...ETYPE.numXL, textAlign: "left" as const, alignSelf: "stretch" as const };
+const hero = { ...ETYPE.displayM, textAlign: "left" as const, alignSelf: "stretch" as const };
 
 function SlideView({ sl, rec, onPlan, onNote, onFocus, onDone }: { sl: Slide; rec: Any; onPlan: (v: string) => void; onNote: (v: string) => void;
   onFocus: (f: boolean) => void; onDone: () => void }) {
   const [note, setNote] = useState<string>(rec?.note || "");
   return (
     <View testID="slide-body" accessible={!sl.questions && !sl.last} accessibilityLabel={!sl.questions && !sl.last ? slideLabel(sl) : undefined}
-      style={{ alignItems: "center", paddingHorizontal: SP.xxl, gap: SP.md }}>
-      {sl.kicker ? <Text style={[TYPE.caption, { textAlign: "center" }]}>{sl.kicker}</Text> : null}
+      style={{ alignItems: "flex-start", paddingHorizontal: ED.gutter, gap: SP.md }}>
+      {sl.kicker ? <Text style={[ETYPE.label, { textAlign: "left" }]}>{sl.kicker}</Text> : null}
       {sl.hero ? <Text style={hero}>{sl.hero}</Text> : null}
       {sl.big ? ("to" in sl.big ? <CountUp to={sl.big.to} dur={sl.big.dur} style={big} /> : <Text testID="wr-big" style={big}>{sl.big.text}</Text>) : null}
-      {sl.unit ? <Text style={[TYPE.callout, { textAlign: "center" }]}>{sl.unit}</Text> : null}
-      {sl.pill ? <Chip tone="accent">{sl.pill}</Chip> : null}
+      {sl.unit ? <Text style={[ETYPE.callout, { textAlign: "left" }]}>{sl.unit}</Text> : null}
+      {sl.pill ? <Chip tone="plain">{sl.pill}</Chip> : null}
       {sl.chips && sl.chips.length ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, justifyContent: "center" }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, justifyContent: "flex-start" }}>
           {sl.chips.map((c, i) => (
             <View key={i} style={s.chip}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.color, boxShadow: ELEV.glow(c.color) }} />
-              <Text style={TYPE.caption}>{c.label}</Text>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.color }} />
+              <Text style={ETYPE.label}>{c.label}</Text>
             </View>))}
         </View>) : null}
       {sl.rows && sl.rows.length ? (
-        <GlassCard blur={false} bare style={{ alignSelf: "stretch", marginTop: SP.sm }}>
+        <View style={{ alignSelf: "stretch", marginTop: SP.sm }}>
           {sl.rows.map((r, i) => (
-            <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", gap: SP.md, paddingVertical: SP.sm, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: GLASS.regular.border }}>
-              <Text style={[TYPE.body, { flexShrink: 1 }]}>{r[0]}</Text><Text style={[TYPE.bodyStrong, { color: C.dim }]}>{r[1]}</Text>
+            <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", gap: SP.md, paddingVertical: SP.md, borderBottomWidth: ED.hair, borderBottomColor: E.hair }}>
+              <Text style={[ETYPE.body, { flexShrink: 1 }]}>{r[0]}</Text><Text style={[ETYPE.bodyStrong, { color: E.ink2 }]}>{r[1]}</Text>
             </View>))}
-        </GlassCard>) : null}
+        </View>) : null}
       {sl.questions ? (
         <View style={{ alignSelf: "stretch", gap: SP.md }}>
-          <Text style={TYPE.headline}>Is this still the programme you want?</Text>
+          <Text style={ETYPE.numXS}>Is this still the programme you want?</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm }} accessibilityRole="radiogroup" accessibilityLabel="Is this still the programme you want?">
             {PLAN_ANSWERS.map(([k, label]) => {
               const on = rec?.plan === k;
               return (
                 <PressableScale key={k} testID={`wr-plan-${k}`} onPress={() => onPlan(k)} feel="select" accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
-                  contentStyle={[s.answer, on && { backgroundColor: C.text, borderColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") }]}>
-                  <Text style={[TYPE.bodyStrong, on && { color: C.bg }]}>{label}</Text>
+                  contentStyle={[s.answer, on && { backgroundColor: E.ink, borderColor: E.ink }]}>
+                  <Text style={[ETYPE.bodyStrong, on && { color: E.bg }]}>{label}</Text>
                 </PressableScale>);
             })}
           </View>
@@ -85,8 +86,8 @@ function SlideView({ sl, rec, onPlan, onNote, onFocus, onDone }: { sl: Slide; re
             onSubmitEditing={() => onNote(note)} autoComplete="off"
             accessibilityLabel="Anything outside training, this cycle?" />
         </View>) : null}
-      {sl.sub ? <Text style={[sl.questions ? TYPE.caption : TYPE.callout, { textAlign: "center" }]}>{sl.sub}</Text> : null}
-      {sl.last ? <View style={{ alignSelf: "stretch", marginTop: SP.md }}><Button testID="wr-done" title="Let's go" onPress={onDone} /></View> : null}
+      {sl.sub ? <Text style={[sl.questions ? ETYPE.label : ETYPE.callout, { textAlign: "left" }]}>{sl.sub}</Text> : null}
+      {sl.last ? <View style={{ alignSelf: "stretch", marginTop: SP.md }}><PrimaryButton testID="wr-done" title="Let's go" onPress={onDone} /></View> : null}
     </View>
   );
 }
@@ -138,11 +139,11 @@ export default function CycleReview() {
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [idx, reduce, sr, typing, slides.length]);
 
-  const heldLine = held ? <Text testID="review-held" style={[TYPE.callout, { textAlign: "center", marginBottom: SP.sm }]}>Cycle complete. Rest day done, the next one starts now.</Text> : null;
+  const heldLine = held ? <Text testID="review-held" style={[ETYPE.callout, { textAlign: "center", marginBottom: SP.sm }]}>Cycle complete. Rest day done, the next one starts now.</Text> : null;
   if (!r || !r.cur) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 24, paddingHorizontal: SP.lg }}>
-        <Text style={TYPE.title}>No review to show.</Text>
+      <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top + 24, paddingHorizontal: SP.lg }}>
+        <Text style={ETYPE.title}>No review to show.</Text>
         <Button testID="review-close" title="Done" onPress={close} />
       </View>);
   }
@@ -150,40 +151,40 @@ export default function CycleReview() {
   if (reduce || slides.length < 2) {
     const v = simpleReview(r, unit, name)!;
     return (
-      <ScrollView testID="review-simple" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + SP.lg, paddingBottom: insets.bottom + SP.xxl }}>
+      <ScrollView testID="review-simple" style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingTop: insets.top + SP.lg, paddingBottom: insets.bottom + SP.xxl }}>
         {heldLine}
         <Rise index={0}>
-          <GlassCard blur={false} tone="accent" pad={SP.xxl}>
-            <Text style={[TYPE.caption, { marginBottom: SP.sm }]} accessibilityRole="header">Cycle review</Text>
-            <Text style={TYPE.body}><Text style={[TYPE.display, { fontSize: 36, lineHeight: 40 }]}>{v.vol}</Text> moved
-              {v.pct != null ? <Text style={{ color: v.pct >= 0 ? SEM.good.ink : SEM.warn.ink }}>{"  "}{v.pct >= 0 ? "+" : ""}{v.pct}% vs last cycle</Text> : null}</Text>
-            <Text style={[TYPE.callout, { marginTop: SP.md }]}>{v.line}</Text>
-            {v.dur ? <Text style={[TYPE.callout, { marginTop: SP.xs }]}>Average workout: {v.dur}</Text> : null}
-            {v.feel ? <Text style={[TYPE.callout, { marginTop: SP.xs }]}>Average feel: {v.feel}</Text> : null}
-          </GlassCard>
+          <View style={{ paddingHorizontal: ED.gutter, paddingBottom: SP.xl }}>
+            {/* GLASS SLOT: the shapes lane's render for this screen goes behind the figure */}
+            <Text style={[ETYPE.label, { marginBottom: SP.sm }]} accessibilityRole="header">Cycle review</Text>
+            <Text style={ETYPE.body}><Text style={ETYPE.num}>{v.vol}</Text> moved
+              {v.pct != null ? <Text style={{ color: v.pct >= 0 ? E.green : E.ink2 }}>{"  "}{v.pct >= 0 ? "+" : ""}{v.pct}% vs last cycle</Text> : null}</Text>
+            <Text style={[ETYPE.callout, { marginTop: SP.md }]}>{v.line}</Text>
+            {v.dur ? <Text style={[ETYPE.callout, { marginTop: SP.xs }]}>Average workout: {v.dur}</Text> : null}
+            {v.feel ? <Text style={[ETYPE.callout, { marginTop: SP.xs }]}>Average feel: {v.feel}</Text> : null}
+          </View>
         </Rise>
-        {v.moved.length ? <Rise index={1}><GlassCard blur={false} tone="good"><Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>Moved up</Text>{v.moved.map((m, i) => (
-          <View key={i} accessible accessibilityLabel={`${m[0]}, ${m[1]}`} style={s.pair}><Text style={[TYPE.bodyStrong, { flexShrink: 1 }]}>{m[0]}</Text><Text style={[TYPE.body, { color: SEM.good.ink }]}>{m[1]}</Text></View>))}</GlassCard></Rise> : null}
-        {v.stalled.length ? <Rise index={2}><GlassCard blur={false}><Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm }]}>Held steady</Text>{v.stalled.map((m, i) => (
-          <View key={i} accessible accessibilityLabel={`${m[0]}, ${m[1]}`} style={s.pair}><Text style={[TYPE.bodyStrong, { flexShrink: 1 }]}>{m[0]}</Text><Text style={TYPE.body}>{m[1]}</Text></View>))}</GlassCard></Rise> : null}
-        {v.first ? <GlassCard blur={false}><Text style={TYPE.callout}>First full cycle logged, from the next one on, this review compares against it.</Text></GlassCard> : null}
-        <View style={{ paddingHorizontal: SP.lg, marginTop: GAP.group }}><Button testID="review-close" title="Done" onPress={close} /></View>
+        {v.moved.length ? <Rise index={1}><View style={s.sec}><Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.xs }]}>Moved up</Text>{v.moved.map((m, i) => (
+          <View key={i} accessible accessibilityLabel={`${m[0]}, ${m[1]}`} style={s.pair}><Text style={[ETYPE.bodyStrong, { flexShrink: 1 }]}>{m[0]}</Text><Text style={[ETYPE.body, { color: E.green }]}>{m[1]}</Text></View>))}</View></Rise> : null}
+        {v.stalled.length ? <Rise index={2}><View style={s.sec}><Text accessibilityRole="header" style={[ETYPE.label, { marginBottom: SP.xs }]}>Held steady</Text>{v.stalled.map((m, i) => (
+          <View key={i} accessible accessibilityLabel={`${m[0]}, ${m[1]}`} style={s.pair}><Text style={[ETYPE.bodyStrong, { flexShrink: 1 }]}>{m[0]}</Text><Text style={ETYPE.body}>{m[1]}</Text></View>))}</View></Rise> : null}
+        {v.first ? <View style={s.sec}><Text style={ETYPE.callout}>First full cycle logged, from the next one on, this review compares against it.</Text></View> : null}
+        <View style={{ paddingHorizontal: ED.gutter, marginTop: GAP.group }}><PrimaryButton testID="review-close" title="Done" onPress={close} /></View>
       </ScrollView>);
   }
-  if (reduce === null) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+  if (reduce === null) return <View style={{ flex: 1, backgroundColor: E.bg }} />;
   const sl = slides[idx];
   const last = idx === slides.length - 1;
   return (
-    <View testID="review-wrapped" style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }}>
-      <LinearGradient pointerEvents="none" colors={[DEPTH.bloomA, DEPTH.bloomB, "rgba(0,0,0,0)"] as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.7 }} style={StyleSheet.absoluteFill} />
+    <View testID="review-wrapped" style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }}>
       <View style={{ flexDirection: "row", gap: SP.xs, paddingHorizontal: SP.md }} accessible accessibilityRole="progressbar"
         accessibilityLabel={`Slide ${idx + 1} of ${slides.length}`} accessibilityValue={{ min: 1, max: slides.length, now: idx + 1 }}>
-        {slides.map((_, i) => <View key={i} style={{ flex: 1 }}><ProgressTrack value={i <= idx ? 1 : 0} tone="neutral" height={4} /></View>)}
+        {slides.map((_, i) => <View key={i} style={{ flex: 1 }}><ProgressTrack value={i <= idx ? 1 : 0} tone="neutral" height={3} /></View>)}
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: SP.lg, paddingTop: SP.sm }}>
-        <Text style={TYPE.caption} accessibilityRole="header">Element 26 · Wrapped</Text>
+        <Text style={ETYPE.label} accessibilityRole="header">Element 26 · Wrapped</Text>
         <PressableScale testID="review-x" onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close" feel="tap"
-          style={{ width: HIT, height: HIT }} contentStyle={s.close}><Text style={TYPE.body} accessible={false}>✕</Text></PressableScale>
+          style={{ width: HIT, height: HIT }} contentStyle={s.close}><Text style={ETYPE.body} accessible={false}>✕</Text></PressableScale>
       </View>
       {heldLine}
       <View style={{ flex: 1, justifyContent: "center" }}>
@@ -208,9 +209,10 @@ export default function CycleReview() {
 const reviewKey = (st: Any): string => todayStr(new Date(st.cycleStart || Date.now()));
 
 const s = StyleSheet.create({
-  chip: { flexDirection: "row", alignItems: "center", gap: SP.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border, borderRadius: R.pill, borderCurve: "continuous",
-    paddingVertical: SP.sm, paddingHorizontal: SP.md, backgroundColor: GLASS.thin.tint },
-  answer: { minHeight: HIT, justifyContent: "center", paddingHorizontal: SP.lg, borderRadius: R.pill, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border, backgroundColor: GLASS.thin.tint },
-  close: { width: HIT, height: HIT, borderRadius: R.pill, backgroundColor: GLASS.regular.tint, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border, alignItems: "center", justifyContent: "center" },
+  sec: { marginHorizontal: ED.gutter, paddingTop: SP.lg, marginBottom: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair },
+  chip: { flexDirection: "row", alignItems: "center", gap: SP.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: E.hair, borderRadius: R.pill, borderCurve: "continuous",
+    paddingVertical: SP.sm, paddingHorizontal: SP.md },
+  answer: { minHeight: HIT, justifyContent: "center", paddingHorizontal: SP.lg, borderRadius: R.pill, borderCurve: "continuous", borderWidth: 1, borderColor: E.hair },
+  close: { width: HIT, height: HIT, borderRadius: R.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: E.hair, alignItems: "center", justifyContent: "center" },
   pair: { flexDirection: "row", justifyContent: "space-between", gap: SP.md, paddingVertical: SP.xs },
 });

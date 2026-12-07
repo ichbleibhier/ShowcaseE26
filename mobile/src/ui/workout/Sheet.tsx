@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text } from "react-native";
 import { PressableScale, Sheet as KitSheet } from "../kit";
-import { ACCENT, C, GLASS, TYPE } from "../theme";
+import { E, ETYPE } from "../theme";
 import { HIT, R, SP } from "../tokens";
 
 export function Sheet({ title, sub, onClose, children, testID }: { title: string; sub?: string; onClose: () => void; children: ReactNode; testID?: string }) {
@@ -13,13 +13,13 @@ export function Choice({ title, sub, onPress, testID, selected }: { title: strin
   return (
     <PressableScale testID={testID} accessibilityRole="button" accessibilityState={selected != null ? { selected } : undefined}
       accessibilityLabel={sub ? `${title}. ${sub}` : title} onPress={onPress} scale={false} style={{ marginBottom: SP.sm }}
-      contentStyle={[s.row, selected ? { backgroundColor: ACCENT.soft, borderColor: ACCENT.line } : null]}>
-      <Text style={TYPE.bodyStrong}>{title}</Text>
-      {sub ? <Text style={[TYPE.caption, { marginTop: 2, color: C.dim }]}>{sub}</Text> : null}
+      contentStyle={[s.row, selected ? { backgroundColor: E.raise, borderColor: E.ink2 } : null]}>
+      <Text style={ETYPE.bodyStrong}>{title}</Text>
+      {sub ? <Text style={[ETYPE.label, { marginTop: 2 }]}>{sub}</Text> : null}
     </PressableScale>
   );
 }
 const s = StyleSheet.create({
   row: { minHeight: HIT, paddingVertical: SP.md, paddingHorizontal: SP.lg, borderRadius: R.inner, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth,
-    borderColor: GLASS.regular.border, backgroundColor: GLASS.thin.tint, justifyContent: "center" },
+    borderColor: E.hair, backgroundColor: "transparent", justifyContent: "center" },
 });

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import * as buzz from "../../lib/haptics";
 import { PressableScale } from "../kit";
-import { C, ELEV, GLASS, SEM, TYPE } from "../theme";
+import { E, ETYPE } from "../theme";
 import { announce } from "../a11y";
 import { cancelRestNotice, restTargetSec, restUpWords, scheduleRestNotice, type RestAlertMode } from "./restAlarm";
 
@@ -17,8 +17,8 @@ export interface RestControlsProps {
 }
 /* −30s and +30s are glass; "I'm ready" is the one cream pill with a soft light under it */
 const base = { minHeight: BTN_HEIGHT, minWidth: BTN_HEIGHT, paddingHorizontal: SP.lg, borderRadius: R.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center" } as const;
-const glass = { ...base, backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border } as const;
-const go = { ...base, backgroundColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") } as const;
+const glass = { ...base, backgroundColor: "transparent", borderWidth: 1, borderColor: E.hair } as const;
+const go = { ...base, backgroundColor: E.ink } as const;
 
 export function RestControls({ start, target, lo, alerted, name, mode, onStop, onAdjust, onAlerted }: RestControlsProps) {
   const goal = restTargetSec(target, lo);
@@ -46,20 +46,20 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
   }, [mode, start, goal, name, alerted]);
   return (
     <View testID="rest-controls" style={{ paddingHorizontal: SP.lg, paddingBottom: SP.lg }}>
-      {up && mode !== "off" ? <Text testID="rest-up" style={[TYPE.bodyStrong, { color: SEM.good.ink, marginBottom: SP.sm }]}>{restUpWords(name)}</Text> : null}
+      {up && mode !== "off" ? <Text testID="rest-up" style={[ETYPE.bodyStrong, { color: E.green, marginBottom: SP.sm }]}>{restUpWords(name)}</Text> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, alignItems: "center" }}>
         <PressableScale testID="rest-minus" accessibilityRole="button" accessibilityLabel="Thirty seconds less rest" onPress={() => onAdjust(-30, goal)} feel="tap" contentStyle={glass}>
-          <Text style={TYPE.bodyStrong}>−30s</Text>
+          <Text style={ETYPE.bodyStrong}>−30s</Text>
         </PressableScale>
         <PressableScale testID="rest-plus" accessibilityRole="button" accessibilityLabel="Thirty seconds more rest" onPress={() => onAdjust(30, goal)} feel="tap" contentStyle={glass}>
-          <Text style={TYPE.bodyStrong}>+30s</Text>
+          <Text style={ETYPE.bodyStrong}>+30s</Text>
         </PressableScale>
         <PressableScale testID="rest-stop" accessibilityRole="button" accessibilityLabel="I'm ready. Stops the rest" onPress={onStop} feel="tap"
           style={{ flexGrow: 1 }} contentStyle={go}>
-          <Text style={[TYPE.bodyStrong, { color: C.bg }]}>{"I'm ready"}</Text>
+          <Text style={[ETYPE.bodyStrong, { color: E.bg }]}>{"I'm ready"}</Text>
         </PressableScale>
       </View>
-      <Text style={[TYPE.caption, { marginTop: SP.sm }]}>Target {Math.floor(goal / 60)}:{String(goal % 60).padStart(2, "0")}</Text>
+      <Text style={[ETYPE.label, { marginTop: SP.sm }]}>Target {Math.floor(goal / 60)}:{String(goal % 60).padStart(2, "0")}</Text>
     </View>
   );
 }
