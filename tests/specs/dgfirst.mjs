@@ -54,18 +54,22 @@ const CREAM = "rgb(233, 230, 225)";
    gradient first, the prism second, and the two clips that put each where it belongs. */
 const prismStops = ["rgb(255, 79, 79)", "rgb(255, 177, 59)", "rgb(255, 232, 107)",
                     "rgb(95, 224, 255)", "rgb(111, 125, 255)", "rgb(200, 107, 255)"];
+/* PHASE W3 (decisions #16-#18, editorial): the light-split rim is a rainbow accent, which
+   the approved look rules out, and the cream is the editorial #ebe6dc. Was: a cream gradient
+   over the prism rim, padding-box/border-box clips, a 2px border. Now: a solid editorial cream
+   fill, no rim (no prism stop anywhere in the paint), a 1px border, the same arrow disc. */
+const ED_CREAM = "rgb(235, 230, 220)";
 const isPill = r =>
-     r.goImg.startsWith("linear-gradient(" + CREAM + ", " + CREAM + ")")
-  && prismStops.every(c => r.goImg.includes(c))
-  && r.goClip === "padding-box, border-box"
-  && r.goBorder === "2px"
+     r.goBg === ED_CREAM
+  && !prismStops.some(c => r.goImg.includes(c))
+  && r.goBorder === "1px"
   && r.goCase === "none"
   && r.goArrow === "40px";
 const checkScreen = async name=>{
   const r = await look();
   ck(name + ": drawn inside a data-dg-first column", r.col);
   ck(name + ": heading in Instrument Sans, not capitals", /Instrument Sans/.test(r.headFont) && r.headCase === "none", r.head + " / " + r.headFont.split(",")[0] + " / " + r.headCase);
-  ck(name + ": main action is the cream pill, prism rim, arrow disc", isPill(r),
+  ck(name + ": main action is the cream pill, no rim, arrow disc", isPill(r),
      r.go + " / fill " + (r.goImg.startsWith("linear-gradient(" + CREAM) ? "cream" : r.goImg.slice(0, 28)) +
      " / rim " + (prismStops.every(c => r.goImg.includes(c)) ? "prism" : "MISSING") +
      " / " + r.goArrow);

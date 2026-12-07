@@ -9474,6 +9474,31 @@ body:has(#app .ed3) .nav-pair{display:contents}
 #app .ed3 .sd-tog[aria-pressed="true"] .sd-tog-sw::after{background:var(--ed-bg);box-shadow:none}
 #app .ed3 .sd-label{font:600 17px var(--ed-body);color:var(--ed-ink)}
 #app .ed3 .sd-sub{font:400 15px/1.45 var(--ed-body);color:var(--ed-mute)}
+/* =====================================================================
+   W3: WELCOME AND FIRST RUN (account, the onboarding steps, the plan importer)
+   ===================================================================== */
+.ed3[data-dg-first]{background:var(--ed-bg)}
+.ed3[data-dg-first] :is(.ob-grid,.ob-glow){display:none}
+.ed3[data-dg-first] .dgf-brand{font:600 15px var(--ed-body);color:var(--ed-ink)}
+.ed3[data-dg-first] .dgf-brand em{color:var(--ed-ink)}
+.ed3[data-dg-first] .dgf-tag{font:400 15px var(--ed-body);color:var(--ed-mute)}
+.ed3[data-dg-first] .dgf-word{font-family:var(--ed-disp);font-weight:800;letter-spacing:-.065em;color:var(--ed-ink)}
+.ed3[data-dg-first] .dgf-glass{top:34px;right:26px}
+.ed3[data-dg-first] .ai-hero{text-align:left;margin:0}
+.ed3[data-dg-first] .ai-hero-h, .ed3[data-dg-first] .ob-hero-h{font:600 26px/1.15 var(--ed-body);letter-spacing:-.022em;color:var(--ed-ink);text-align:left;margin:34px 0 8px}
+.ed3[data-dg-first] .ai-hero-p, .ed3[data-dg-first] .ob-hero-p{font:400 16px/1.5 var(--ed-body);color:var(--ed-ink2);text-align:left;margin:0;max-width:none}
+.ed3[data-dg-first] .btn{box-shadow:none;font-family:var(--ed-body)}
+.ed3[data-dg-first] .btn:not(.ghost){background:var(--ed-ink);border-color:var(--ed-ink);color:var(--ed-bg)}
+.ed3[data-dg-first] .btn.ghost{background:transparent;border:1px solid var(--ed-line2);color:var(--ed-ink)}
+.ed3[data-dg-first] .btn.dgf-go{border:1px solid var(--ed-ink);background:var(--ed-ink)}
+.ed3[data-dg-first] .ai-sub-cta{text-align:left;font:400 15px var(--ed-body);color:var(--ed-mute)}
+.ed3[data-dg-first] .ai-reassure{background:none;border:0;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);border-radius:0;
+  padding:14px 0;font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2)}
+.ed3[data-dg-first] .ai-re-ic{color:var(--ed-ok)}
+.ed3[data-dg-first] :is(.ai-paste summary,.ai-restore,.linklike,.ob-skip){text-align:left;font:400 15px var(--ed-body);color:var(--ed-ink2)}
+.ed3[data-dg-first] .acct-perks{border:0;border-top:1px solid var(--ed-line);border-radius:0;background:none;box-shadow:none}
+.ed3[data-dg-first] .acct-perk{border-color:var(--ed-line)}
+.ed3[data-dg-first] :is(.ob-card,.ob-opt,.ob-choice){background:none;box-shadow:none}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -9661,7 +9686,7 @@ body:has(#app .ed3) .nav-pair{display:contents}
      screens, not a dialog, and half of them are things you read rather than answer.
      Under the confirm/glossary modals (z-index 50) on purpose, so a term tapped inside
      the flow still opens over it. -->
-<div class="ai-full" id="aiFull" data-dg-first hidden><div class="ai-full-in" id="aiFullIn"></div></div>
+<div class="ai-full ed3" id="aiFull" data-dg-first hidden><div class="ai-full-in" id="aiFullIn"></div></div>
 <!-- The priority block's own full page. Same shape as the importer's: a real page, not a
      sheet, because setting one up is six decisions with numbers to read at each. -->
 <div class="ai-full spec-full" id="specFull" hidden><div class="ai-full-in" id="specFullIn"></div></div>
@@ -29969,7 +29994,7 @@ function dgFirstHead(tag, word, shape, compact){
 }
 function viewAccount(){
   const a = ACCT_UI;
-  let h = `<div class="ob-wrap ob-first" data-dg-first>`;
+  let h = `<div class="ob-wrap ob-first ed3" data-dg-first>`;
   h += `<div class="ob-grid" aria-hidden="true"></div><div class="ob-glow" aria-hidden="true"></div>`;
 
   if(a.step === "id"){
@@ -31972,7 +31997,7 @@ function viewOnboarding(){
      comfortably and does not fit a 320px one or a phone held sideways. Both get a real
      scroll container. The fixed-copy steps stay clipped, as designed. */
   const scrolls = step === "plan" || step === "remind";
-  let h = `<div class="ob-wrap ob-first${scrolls ? " ob-scroll" : ""}" data-dg-first>`;
+  let h = `<div class="ob-wrap ob-first ed3${scrolls ? " ob-scroll" : ""}" data-dg-first>`;
   const HEAD = {plan:["your plan","check."], where:["your plan","where."], weight:["your body","weigh."],
                 remind:["reminders","nudge."], done:["all set","ready."]}[step];
   if(HEAD) h += dgFirstHead(HEAD[0], HEAD[1], step === "plan" ? "check" : step === "done" ? "ready" : step);
