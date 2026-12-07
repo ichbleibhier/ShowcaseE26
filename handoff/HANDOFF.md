@@ -58,6 +58,14 @@ STATE RIGHT NOW
   Lead compared web vs phone: Today and Settings still do NOT match (web: huge "push / a." headline,
   day pills, done-by line, Start pill; Settings = "you" headline + 2-column icon tile grid). V1 resumed
   on claude/native-look1: Today, Settings, then Workout, Finished, Cycle review.
+* 05:55 UTC: native-mobile FAST-FORWARDED to 03a73f4 (376 specs, jest 358, tsc clean). V1 + V2 merged
+  and archived; hero lock test added (105ce15). Gate running on 105ce15 (suite12.log).
+* REDESIGN PHASE A RUNNING: RA `session_014aeDUuHm8yVjvhZWsoGUqk` (Sonnet, claude/redesign-a). Owner's
+  direction: "You choose but keep the glass liquid shapes theme, the dark glass theme". Owner sent 5
+  iPhone screenshots (docs/native/redesign/device, critique DEVICE-CRITIQUE.md) and asked for
+  ui-ux-pro-max too (in tools/design/fetch-skills.sh with its scripts and data). After RA merges:
+  Phase B three screen lanes (B1 Today-non-hero/Workout/Finished/Cycle/Records, B2 History/Session/
+  Body/Plan, B3 Research/Settings/Onboarding/Welcome/sheets), then C smoothness, D lock, E web.
 * OWNER 7 Dec ~06:00: FULL PHONE REDESIGN (everything except the Today hero, which is loved and
   locked), premium/stunning/smooth, using design skills found with find-skills; "do all the ideas";
   phone first, then web (OWNER-DECISIONS #16). PLAN: docs/native/REDESIGN.md (skills fetched by

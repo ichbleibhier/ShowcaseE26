@@ -188,3 +188,9 @@ strings written with "—" (and other escaped dashes/quotes) were never checked 
 | V1 `session_014aeDUx8HTmyd57RtSQUDsA` tab bar icons (web's nav SVGs via react-native-svg), Today, Workout, Finished, cycle review, Settings, Welcome, shared kit | Sonnet | `claude/native-look1` | (tabs)/_layout.tsx, (tabs)/index.tsx, workout.tsx, finished.tsx, cycle-review.tsx, settings.tsx, welcome.tsx, ui/today, workout, finish, settings, glass/*, Hero.tsx, kit.tsx, tokens.ts, theme.ts, new ui/NavIcons.tsx, tools/native/web-shots.mjs, docs/native/look/*, LOOK-V1.md, look1 tests |
 | V2 `session_014aeDUxRwbk6D2tJGjMBzUQ` History, Session, Body, Plan, Research, Records, Onboarding | Sonnet | `claude/native-look2` | those route files + ui/history, body, plan, research, records, onboarding/* (styles), tools/native/web-shots2.mjs, docs/native/look/*, LOOK-V2.md, look2 tests. NOT kit/tokens/theme |
 | W1 `session_014aeDUw97XtzY237Q58jDmu` web first run: "Use this plan" reopens the importer (G finding 2) | Opus | `claude/web-firstrun-adopt` | index.html (that handler), new tests/specs/firstrunadopt.mjs, tests/run.js REQUIRED, regenerated engine. NOT mobile/ |
+
+### Redesign Phase A (started 7 Dec ~05:50 UTC), owner #16, plan docs/native/REDESIGN.md
+| Lane | Who | Branch | Owns |
+|---|---|---|---|
+| RA `session_014aeDUuHm8yVjvhZWsoGUqk` dark glass design system: DIRECTION.md, tokens, theme, kit rebuild (+ V2's look2/parts moved in), tab bar glass + shared bottom inset, dev StyleGuide, before-SCORES | Sonnet | `claude/redesign-a` | mobile/src/ui/tokens.ts, theme.ts, kit.tsx, look2/parts.tsx, NavIcons.tsx, (tabs)/_layout.tsx, new ui/dev/*, docs/native/redesign/*, ds* tests. NOT the hero (herolock) |
+| W1 `session_014aeDUw97XtzY237Q58jDmu` web first-run adopt bug | Opus | `claude/web-firstrun-adopt` | index.html handler, firstrunadopt spec |
