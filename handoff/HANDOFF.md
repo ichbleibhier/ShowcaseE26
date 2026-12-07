@@ -66,6 +66,36 @@ These are recorded as docs/native/OWNER-DECISIONS.md #16, #17 and #18.
     `render_refraction.py` and `assemble.py` (which turns frames into MP4 loops and stills; it needs
     ffmpeg). Requires python3, numpy, scipy and pillow; install them if missing (free, no paid
     services). New screens get NEW asset files; never overwrite the Today hero's assets.
+  - **NOT ONLY PILLS. BE CREATIVE (owner: "it shouldn't just use the pills for all the liquid shapes
+    it should use other ones as well and it should be creative").**
+    - The renderer already supports capsule, torus, sphere, star/jack, blob and linked tori
+      ('links'); see the shape kinds and presets in `tools/glass/glass3d.py`, around lines 58-120 and
+      290-325. Add new signed-distance shapes there when an idea needs one, for example:
+      - a drop or droplet;
+      - a twisted ring or Möbius band;
+      - a rounded cube;
+      - a lens or disc;
+      - a coil or spring;
+      - a plate or weight disc;
+      - a dumbbell made of two spheres on a bar;
+      - a knot;
+      - stacked rings;
+      - a melted or merged blob of two shapes.
+    - Give each screen its OWN shape and composition that means something for that screen, for
+      example:
+      - Finished: a shape that changes with the grade;
+      - Body: an organic merged blob;
+      - Rest: a slow droplet or hourglass;
+      - Records: a star or crystal;
+      - Research: a lens over the word;
+      - Settings: interlocking rings;
+      - Welcome: several shapes meeting.
+    - Vary the counts (one, two, a scatter), sizes, angles, tints (clear, amber, cool) and how they
+      overlap the type. No two screens should share a shape and layout.
+    - It must still read as one family: the same glass material, light and black background as the
+      Today hero.
+    - Show the owner a contact sheet of the proposed shapes per screen BEFORE rendering every loop,
+      and let them pick or adjust.
   - Glass must refract the type behind it (rendered together, like the existing heroes), not be a
     cut-out pasted on top. The mockup's Workout/Finished capsules are cut-outs; the real build must
     do better.

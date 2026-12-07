@@ -251,4 +251,7 @@ web app AND the real (phone) app.
   hero is locked by mobile/__tests__/herolock.test.ts).
 * Glass shapes may be re-rendered (rebaked) with tools/glass/ for new screens; new assets only, the
   Today hero's assets and code stay untouched.
+* Not only pills: "it shouldn't just use the pills for all the liquid shapes it should use other ones as
+  well and it should be creative". Each screen gets its own shape and composition (tori, spheres,
+  stars, blobs, rings, new shapes); show the owner a contact sheet of the proposed shapes first.
 * "Can't look AI" is a hard rule: see handoff/HANDOFF.md MASTER PROMPT, section "The design".
