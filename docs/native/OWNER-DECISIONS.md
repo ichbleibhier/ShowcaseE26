@@ -107,6 +107,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/FEATURE-GAPS.md:133–138` says the dependency exists but no native route/schedule does; `docs/native/ASSESSMENT.md:193–200` identifies APNs/FCM and a Worker deploy for push. `proxy/accountworker.js:716–836` has web-push routes. **Web today:** `index.html:29722–29755,29889–29920` computes reminders and posts a schedule to the service. **SUGGESTED, owner decides:** opt-in on-phone reminders first; treat server push as a separately approved service project.
 
 ## 8. AI/PDF plan import on the phone
+**DECIDED (owner, 7 Dec 2026, ~19:00 UTC): "Yes and also make a manual one".** The phone gets BOTH: AI import of a picked file or pasted text through the existing plan-reader proxy (the plan's text is sent to the AI service; say so plainly in the app before sending, with a review-and-confirm step before the plan is adopted), AND a manual plan builder with no AI. Any proxy/Worker change the phone needs (for example its origin allow-list) is prepared and tested but deployed only after a separate owner yes.
+
 
 **Question:** Should the phone send a selected plan file through the existing Gemini proxy, or leave importing on the web?
 
