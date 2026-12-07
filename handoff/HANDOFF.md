@@ -65,6 +65,8 @@ STATE RIGHT NOW
   StyleGuide not yet mounted: see handoff/lanes/RA.md; motion untestable in Jest, phone check needed).
   PHASE B RUNNING: RB1, RB2, RB3 (see PARALLEL). GATE GREEN on 6cbaf22 (377 specs, jest 392, tsc): native-mobile FAST-FORWARDED to 6cbaf22 (06:45). After B:
   Phase C smoothness lane, then D (screenshot lock, review entries), then E (web).
+* 12:03 UTC: RC and RE both hit the account's 5-hour limit at 08:10/08:25 before their first push
+  (reset 10:20); resumed by send_message at 12:03. Next check-in 13:03.
 * 08:05 UTC: GATE GREEN on 1274576 (377 specs, jest 409, tsc): native-mobile FAST-FORWARDED to
   1274576. RB1/2/3 archived. PHASE C + E RUNNING in parallel (files do not overlap):
   RC `session_014aeDUwzhJW77zZFy3oHF4W` (Sonnet, claude/redesign-c: kit promotion, motion audit,
