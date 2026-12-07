@@ -19,4 +19,4 @@ None. No test asserted the three changed lines.
 `review/copy-native.html`, entry R22 in `review/data/reviews.js`.
 
 ## Checks (real numbers)
-See bottom, filled in after the runs.
+`cd mobile && npx jest`: 40 suites, 349 tests passed. `npx tsc --noEmit`: clean. `node tests/specs/copystatic.mjs`: 0 findings. `node tests/run.js`: 375 specs passed, none failed (run before the staging merge, which only removes the node_modules symlink). Re-ran jest and tsc after the merge: same results.
