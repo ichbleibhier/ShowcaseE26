@@ -48,6 +48,9 @@ Mean 3.3 before, 4.2 after. Every line is 4+; the 4.5 average is reached only on
 8. **Plan.** "Full plan" is the one cream button; the other three are quiet.
 9. Desktop width (1440): the column and the bar stay 600 wide.
 
-## Test results
+## Test results (all run by this lane, output seen)
 
-(see below)
+* `node tests/run.js` on 0502f5a (the last commit touching index.html, the specs or the screenshots; run in a clean worktree of that commit): **378 specs passed**, exit 0. Includes the new `webredesign` and `share-worker`. Earlier, a parallel run on 7b36a9b found 9 failures; 7 were mine and were fixed (cssdupe, dgfirst, dgresearch, motion, polish, redesign2, redesign6: see "Cards stay flat cells"). The other two (redesign5 reduce-motion animation count on History, specui) also failed on the untouched base 15e5bdb under the same parallel load and passed in both serial runs, so they look load-sensitive, not caused by this lane.
+* `cd mobile && npm ci && npx jest`: 52 suites, 411 tests passed. `npx tsc --noEmit`: clean.
+* `node tools/native/extract-engine.mjs --check`: "engine.generated.js is current" (checked after every screen too). Needs `npm ci` in packages/core first in a fresh container (acorn).
+* Environment notes: the clone was shallow, and the conversion specs read old commits with `git show`, so I ran `git fetch --unshallow`. glassoriginal and nativeglass need `mobile/node_modules` (canvaskit-wasm).
