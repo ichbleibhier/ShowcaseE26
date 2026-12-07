@@ -59,7 +59,9 @@ const s = await p.evaluate(async()=>{
   document.getElementById('askNo').click();
   return out;
 });
-ck("the primary button is cream, not copper", s.prim && s.prim.bg === "rgb(233, 230, 225)", s.prim && s.prim.bg);
+/* PHASE W3 (decisions #16-#18): the settings page is an editorial screen now, whose cream is
+   #ebe6dc (docs/native/redesign/editorial). Was rgb(233, 230, 225), the glass ink. */
+ck("the primary button is cream, not copper", s.prim && s.prim.bg === "rgb(235, 230, 220)", s.prim && s.prim.bg);
 ck("in sentence case and Instrument Sans", s.prim && s.prim.tt === "none" && /Instrument Sans/.test(s.prim.ff), s.prim && s.prim.tt);
 ck("and at least 44px tall", s.prim && s.prim.h >= 44, s.prim && s.prim.h);
 ck("CONTROL: the secondary button is a surface, not cream", s.ghost && s.ghost.bg !== "rgb(233, 230, 225)", s.ghost && s.ghost.bg);
