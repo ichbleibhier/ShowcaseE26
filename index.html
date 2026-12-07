@@ -9597,6 +9597,20 @@ body nav.ed3 .nav-pair{display:contents}
 #app .ed3 [data-glass-lift] .warm-set{border-bottom-color:transparent;font:500 14px var(--ed-body);color:var(--ed-ink2);min-height:32px}
 #app .ed3 [data-glass-lift] .warm-set i{font-style:normal;color:var(--ed-mute)}
 #app .ed3 [data-workout-lift] .set-labels > span{white-space:nowrap}
+/* =====================================================================
+   W3: NO GLASS OVER ROW TEXT (lead review, fix b). glass/layout.js scatters shapes down
+   each tab's page by y; the editorial screens now put rows exactly there (the Plan jack sat
+   on "6 lifts · 65 min"). The shapes below each hero band are hidden on these screens until
+   the shapes lane composes them for the new layouts; every hero band keeps its own.
+   ===================================================================== */
+body:has(#app .ed3[data-dg-screen="program"]) #stage > .glass-layer .glass,
+body:has(#app .ed3[data-dg-screen="settings"]) #stage > .glass-layer .glass,
+body:has(#app .ed3[data-dg-screen="research"]) #stage > .glass-layer .glass[data-still],
+body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-still$="glass-star"],
+body:has(#app .ed3[data-dg-screen="history"]) #stage > .glass-layer .glass[data-still$="glass-torus-m"]{display:none}
+/* sentence case where the old design lowered labels (the mockup: "Push B", "Your muscles") */
+#app .ed3 :is(.pg-n,.nb-sec-k,.nb-adv,.nb-know-k,.hw-k,.set-sec,.sd-sec,.pv-lab){text-transform:none}
+#app .ed3 :is(.pg-n,.nb-sec-k,.nb-adv,.nb-know-k)::first-letter{text-transform:uppercase}
 </style>
 <!-- ==================================================================
      FRAMING

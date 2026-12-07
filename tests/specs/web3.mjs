@@ -31,8 +31,11 @@ function selectors(text){
   let t = text.replace(/@(font-face|keyframes\s+[\w-]+)\s*\{(?:[^{}]*|\{[^{}]*\})*\}/g, "");
   t = t.replace(/@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, "$1");
   /* split a selector list on its top-level commas only: :is(a, b) is one selector */
-  const split = sel=>{ const parts = []; let depth = 0, cur = "";
-    for(const ch of sel){ if(ch === "(") depth++; if(ch === ")") depth--;
+  const split = sel=>{ const parts = []; let depth = 0, cur = "", q = "";
+    for(const ch of sel){
+      if(q){ if(ch === q) q = ""; cur += ch; continue; }
+      if(ch === '"' || ch === "'"){ q = ch; cur += ch; continue; }
+      if(ch === "(" || ch === "[") depth++; if(ch === ")" || ch === "]") depth--;
       if(ch === "," && !depth){ parts.push(cur); cur = ""; } else cur += ch; }
     parts.push(cur); return parts; };
   for(const r of t.matchAll(/([^{}]+)\{[^{}]*\}/g)) split(r[1]).forEach(s=> out.push(s.trim()));
@@ -46,14 +49,17 @@ ck("every selector is scoped under .ed3", unscoped.length === 0, unscoped.length
 const today = sels.filter(s=> /data-dg-screen="?today|\[data-today/.test(s));
 ck("and none of them names Today", today.length === 0, today.join(" | ") || "none");
 /* The control: the scanner must catch a planted unscoped rule. */
-const planted = selectors(".ed3 .a{color:red}\n.b .c{color:red}\n@media (x){.ed3 .d{color:red}}");
+const planted = selectors(".ed3 .a{color:red}\n.b .c{color:red}\n@media (x){.ed3 .d{color:red}}\n.ed3 [title=\"a, b\"]{color:red}");
 ck("CONTROL: an unscoped rule is caught", planted.filter(s=> !/\.ed3\b/.test(s)).join() === ".b .c", planted.join(" | "));
 
 console.log("\n2. THE DISPLAY FACE IS IN THE REPOSITORY, WITH ITS LICENCE");
 ["assets/fonts/InterDisplay-ExtraBold.woff2", "assets/fonts/InterDisplay-Bold.woff2", "assets/fonts/InterDisplay-LICENSE.txt"].forEach(f=>
   ck(f + " is present", existsSync(appFile(f))));
 ck("the licence is the SIL Open Font License", /SIL Open Font License/.test(readFileSync(appFile("assets/fonts/InterDisplay-LICENSE.txt"), "utf8")));
-ck("no font is loaded from a font host by this layer", !/fonts\.googleapis|fonts\.gstatic|https?:\/\//.test(css));
+const faces = [...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map(m=> m[0]);
+ck("no font is loaded from a font host by this layer",
+   faces.length >= 2 && faces.every(f=> /src:url\(assets\/fonts\//.test(f)) && !/fonts\.googleapis|fonts\.gstatic/.test(css),
+   faces.length + " @font-face");
 
 console.log("\n3. IN THE BROWSER");
 const b = await chromium.launch();
