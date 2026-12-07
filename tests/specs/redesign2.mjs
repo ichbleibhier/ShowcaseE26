@@ -64,7 +64,9 @@ ck("in sentence case and Instrument Sans", s.prim && s.prim.tt === "none" && /In
 ck("and at least 44px tall", s.prim && s.prim.h >= 44, s.prim && s.prim.h);
 ck("CONTROL: the secondary button is a surface, not cream", s.ghost && s.ghost.bg !== "rgb(233, 230, 225)", s.ghost && s.ghost.bg);
 ck("nothing on the page is set in capitals or monospace", s.caps.length === 0, s.caps.join(" | ") || "none");
-ck("sheets have the 28px corner and a sentence-case title", s.sheet.radius === "28px" && s.sheet.h3 === "none", JSON.stringify(s.sheet));
+/* PHASE E2 (OWNER-DECISIONS #17): the sheet is a floating pane on the phone's 32px sheet
+   radius (tokens.ts --ds-r-sheet), so the corner this checks is 32px now. */
+ck("sheets have the 32px sheet corner (decision #17) and a sentence-case title", s.sheet.radius === "32px" && s.sheet.h3 === "none", JSON.stringify(s.sheet));
 
 console.log("\n3. NOTHING UNDER 12PX FROM THE SCALE");
 const fs = await p.evaluate(()=>{

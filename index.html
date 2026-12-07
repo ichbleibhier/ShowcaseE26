@@ -794,6 +794,12 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.18));border-color:rgba(255,255,255,.08);
   box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.06)}
 .seg.hist-seg button{min-height:48px;font:600 16px var(--e26-font);text-transform:none;letter-spacing:-.01em}
+
+.de-ex{padding:18px 18px;margin-bottom:12px}
+.de-n{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 14px var(--e26-font);color:var(--ds-ink);
+  background:radial-gradient(circle at 35% 30%,rgba(169,188,255,.45),rgba(124,147,255,.12));box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 0 14px -4px var(--ds-acc-glow)}
+.de-ex .meta{font:500 13.5px/19px var(--e26-font);color:var(--ds-ink-2);margin-top:5px}
+.de-note,.de-mus{padding-left:43px}
 /* =====================================================================
    THE SETTINGS FRONT PAGE
 
@@ -1459,6 +1465,20 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .rev-head{font-family:var(--disp);font-size:var(--fs-4);font-weight:700;text-transform:none;letter-spacing:0;color:var(--dim);margin:16px 0 4px;border-bottom:1px solid var(--line);padding-bottom:5px}
 .rev-line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:var(--fs-5)}
 .rev-line .num{color:var(--dim)}
+
+/* PHASE E2, CYCLE REVIEW. The volume is the display figure on a lit glass stage; the rest
+   of the stats are quiet lines; moved-up lifts are mint-lit rows in grouped glass, the held
+   ones neutral glass. */
+.rev-stat{font:400 15.5px/22px var(--e26-font);color:var(--ds-ink-2);padding:4px 0}
+.rev-stat:first-of-type{margin:6px 0 14px;padding:20px 20px 18px;border-radius:var(--ds-r-glass);color:var(--ds-ink-2);
+  background:radial-gradient(120% 140% at 0% 0%,rgba(124,147,255,.24),rgba(124,147,255,.03) 65%);box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 16px 34px -18px var(--ds-acc-glow)}
+.rev-stat:first-of-type .num:first-child{display:block;font:700 46px/50px var(--e26-font) !important;letter-spacing:-.045em;color:var(--ds-ink)}
+.rev-head{font:600 13.5px/18px var(--e26-font);color:var(--ds-ink-3);margin:26px 2px 10px;border:0}
+.rev-line{padding:13px 16px;margin:0 0 6px;border-radius:var(--ds-r-inner);border:0;
+  background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.rev-head + .rev-line .num,.rev-line b{font-family:var(--e26-font)}
+
+.rev-line .num{white-space:nowrap}
 /* ---------- the record book, offering what it holds ---------- */
 /* THE RECORD ROW, REBUILT TO ITS MOCKUP (dark glass).
 
@@ -1952,6 +1972,8 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 }
 .ss-note b{color:var(--text)}
 
+
+.modal .btn-row{gap:10px;margin-top:20px}
 /* ================= SET TECHNIQUES =================
    Accent-coloured rather than grey, and outlined rather than filled, so a technique badge
    is legible next to a superset badge without the two competing — one says what this
@@ -3286,6 +3308,10 @@ button.side-chip.sc-set::after{
 /* What changed since last time: a lit accent strip, the dot glowing. */
 .since-note{border:1px solid var(--ds-acc-line);border-radius:var(--ds-r-pill);padding:13px 18px 13px 36px;margin:0 0 16px;color:var(--ds-ink);
   background:linear-gradient(90deg,rgba(124,147,255,.20),rgba(124,147,255,.04));font-size:14.5px;box-shadow:0 10px 26px -14px var(--ds-acc-glow)}
+
+:root [data-dg-first] .field input,:root [data-dg-first] .field textarea{border-radius:var(--ds-r-inner)}
+
+.modal.mo-page{border-radius:var(--ds-r-sheet)}
 /* ================= ONBOARDING =================
    Full-screen, one question per card, nothing else competing for attention. The tab bar
    is hidden while it runs (body.onboarding) because a half-configured app behind the
@@ -3359,6 +3385,9 @@ body.onboarding{padding-bottom:24px}
 [data-dg-first] .ob-tip{color:var(--e26-ink-2)}
 [data-dg-first] .ob-tip b{color:var(--e26-ink)}
 
+
+:root [data-dg-first] .ob-day,:root [data-dg-first] .ob-tip{border-radius:var(--ds-r-glass);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border-color:rgba(255,255,255,.10);border-top-color:rgba(255,255,255,.22)}
 /* ================= AI PLAN IMPORT =================
    The importer is one modal with three faces — key setup, the thing you're importing,
    and the plan that came back — so the whole flow happens without leaving whatever
@@ -3635,6 +3664,9 @@ body.onboarding #app{padding:0}
 .acct-perk b{font-size:var(--fs-4);font-weight:600}
 .acct-perk i{font-style:normal;font-size:var(--fs-3);color:var(--faint);line-height:1.45}
 
+
+:root [data-dg-first] .ai-re-ic{border-color:var(--ds-good);box-shadow:0 0 12px var(--ds-good-glow)}
+:root [data-dg-first] .ai-re-ic::after{border-color:var(--ds-good)}
 /* ================= ACCOUNT =================
    Sign-up, the ID screen and sign-in. Same vocabulary as everything else: the periodic
    tile, the mono type for anything that is a value rather than a sentence. */
@@ -4128,6 +4160,11 @@ body.onboarding #app{padding:0}
 .modal-bg.tour-open{background:rgba(0,0,0,.34);align-items:flex-end}
 .modal-bg.tour-open .modal{max-height:66vh}
 
+
+:root [data-dg-first] .unit-opt{border-radius:var(--ds-r-glass);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border-color:rgba(255,255,255,.10);border-top-color:rgba(255,255,255,.22)}
+:root [data-dg-first] .unit-opt.on{border-color:var(--ds-acc-line);background:radial-gradient(120% 120% at 50% 120%,rgba(124,147,255,.40),rgba(124,147,255,.06));
+  box-shadow:0 14px 30px -14px var(--ds-acc-glow)}
 /* ===================== the tour =====================
    A spotlight over the live app. Four shades make the hole, a ring sits on the target
    and a tip points at it. Everything is positioned from measured rectangles in script,
@@ -4575,6 +4612,12 @@ body.tour-live{overscroll-behavior:contain}
   .ai-doc .ai-beam{display:none}
 }
 
+
+:root [data-dg-first] .ai-hero .ai-hero-h{font:700 36px/40px var(--e26-font);letter-spacing:-.04em;margin:18px 0 12px;text-wrap:balance}
+:root [data-dg-first] .ai-hero-p{font:400 16.5px/25px var(--e26-font);color:var(--ds-ink-2)}
+:root [data-dg-first] .ai-sub-cta{font-size:14px;margin:10px 0 20px}
+:root [data-dg-first] .ai-restore,:root [data-dg-first] .ai-paste summary{display:block;width:max-content;margin-left:auto;margin-right:auto;
+  padding:11px 18px;border-radius:var(--ds-r-pill);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);text-decoration:none;font-size:14.5px}
 /* ================= TAB BAR =================
    Fixed to the bottom and drawn on its own compositor layer. The old bar used
    `backdrop-filter:blur()`, which forces Safari to re-rasterise the blur against the
@@ -5680,6 +5723,17 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
 .wp:active,.bm-row:active,.sec-h:active,.nb-w:active,.nb-adv:active,
 .feel-btn:active,.swap-opt:active,.swap-hit:active,.ex-ctl button:active,.more-btn:active{transform:scale(.985)}
 .plate:active:not([aria-disabled="true"]){transform:scale(.94)}
+
+/* PHASE E2: A TOAST IS A LIT GLASS CAPSULE. The kind still carries its colour: a tint
+   round the whole rim, the full colour on the leading edge, and a lit icon disc. An
+   ordinary notice is cream, never the accent (redesign2: a notice is not copper). */
+.tst{border-radius:22px;padding:14px 18px 14px 14px;align-items:center;gap:12px;font:500 15px/21px var(--e26-font);
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),rgba(22,22,30,.86);
+  border:1px solid rgba(233,230,225,.30);border-left:1px solid var(--e26-ink);box-shadow:0 20px 44px -10px rgba(0,0,0,.75),0 0 22px -8px rgba(233,230,225,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.tst.tst-good{border-color:var(--ds-good-line);border-left-color:var(--ds-good);box-shadow:0 20px 44px -10px rgba(0,0,0,.75),0 0 24px -8px var(--ds-good-glow),inset 0 1px 0 rgba(255,255,255,.12)}
+.tst.tst-warn{border-color:var(--ds-bad-line);border-left-color:var(--ds-bad);box-shadow:0 20px 44px -10px rgba(0,0,0,.75),0 0 24px -8px var(--ds-bad-glow),inset 0 1px 0 rgba(255,255,255,.12)}
+.tst-ico{width:30px;height:30px;box-shadow:0 0 14px -2px currentColor}
+.tst-ico svg{width:16px;height:16px}
 /* ===================== the sleep prompts =====================
 
    FULL SCREEN, NOT A SHEET. These two are the only screens in the app that arrive
@@ -5869,6 +5923,19 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
 .danger{color:var(--bad)}
 a{color:var(--text)}
 
+
+/* PHASE E2: AN EMPTY STATE IS A GLASS INVITATION. A lit glass panel with a glowing orb as
+   its mark, the title at title size, the copy at body size, and the one cream action. */
+.nb-empty{max-width:none;margin:8px 0 0;padding:84px 24px 26px;position:relative;text-align:left;border-radius:var(--ds-r-panel);
+  background:radial-gradient(110% 80% at 0% 0%,rgba(124,147,255,.22),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 140px),rgba(12,12,18,.6);
+  border:1px solid rgba(255,255,255,.10);border-top-color:rgba(255,255,255,.26);box-shadow:0 26px 50px -26px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
+.nb-empty::before{content:"";position:absolute;left:24px;top:26px;width:38px;height:38px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,var(--ds-acc) 34%,var(--ds-acc-solid) 70%,rgba(124,147,255,.2) 100%);box-shadow:0 0 26px var(--ds-acc-glow)}
+.nb-empty-t{font:700 30px/34px var(--e26-font);letter-spacing:-.035em;color:var(--ds-ink);margin-bottom:12px}
+.nb-empty p{font:400 16px/24px var(--e26-font);color:var(--ds-ink-2)}
+.nb-empty .nb-empty-w{font-size:14.5px;color:var(--ds-ink-3)}
+.nb-empty .btn{margin-top:18px;border-radius:var(--ds-r-pill);min-height:54px}
 /* ================= ANIMATIONS ================= */
 @keyframes slideUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 /* THE CARDS NO LONGER ARRIVE TWICE.
@@ -8338,6 +8405,9 @@ body.move-open nav{display:none}
 
 .scf-next{padding:10px 20px;border-radius:var(--ds-r-pill);background:rgba(255,255,255,.05);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.12);color:var(--ds-ink)}
+
+.modal.scf-m{margin:0;box-shadow:none}
+.modal.scf-m::before{display:none}
 /* ================= GLOSSARY =================
    The entries themselves, reached by tapping any dotted-underlined term. The chip grid
    that used to list them all in a "Jargon buster" section is gone: every term in the
@@ -9189,6 +9259,53 @@ select, textarea{ font-size:max(16px, 1em) }
 .rs-save{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
   background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.16)}
 .rs-save.on{color:var(--ds-acc);background:rgba(124,147,255,.16);box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 0 16px -4px var(--ds-acc-glow)}
+
+/* PHASE E2, FIRST LAUNCH. The first-launch columns (sign-up, units, the importer, the
+   wizard) take the same ambient light and glass as the app: a cool bloom behind the
+   heading and a violet one low, the heading a display title, every secondary a glass key,
+   every option a glass card that lights in the accent when chosen. */
+.ai-full[data-dg-first]{background:
+    radial-gradient(70% 40% at 0% 42%,rgba(84,108,255,.26),transparent 70%),
+    radial-gradient(70% 36% at 100% 88%,rgba(150,92,255,.20),transparent 70%),var(--e26-bg)}
+:root [data-dg-first] .btn.ghost{border-radius:var(--ds-r-pill);min-height:58px;color:var(--ds-ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 60%),rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.28);box-shadow:0 12px 26px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
+:root [data-dg-first] .ai-reassure{border-radius:var(--ds-r-glass);padding:16px 18px;border:1px solid var(--ds-good-line);color:var(--ds-ink);
+  background:radial-gradient(120% 140% at 0% 0%,rgba(123,232,192,.18),rgba(123,232,192,.03));box-shadow:0 14px 30px -18px var(--ds-good-glow)}
+
+/* PHASE E2: A SHEET IS A FLOATING PANE OF GLASS. Inset 10px from the edges and lifted off
+   the bottom, all four corners on the phone's 32 sheet radius, a grabber at the top, a
+   cool light pooled in its top corner, and a heavier drop so it reads as above the page. */
+.modal{margin:0 10px calc(10px + env(safe-area-inset-bottom));border-radius:var(--ds-r-sheet);border-bottom:1px solid var(--ds-glass-thick-line);
+  position:relative;padding:30px 22px 22px;
+  background:radial-gradient(90% 60% at 0% 0%,rgba(124,147,255,.14),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 30%),linear-gradient(rgba(24,24,30,.95),rgba(15,15,19,.97));
+  box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 .5px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.10)}
+.modal::before{content:"";position:absolute;top:9px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(255,255,255,.22)}
+.modal h3{font:700 26px/30px var(--e26-font);letter-spacing:-.03em;margin-bottom:10px}
+.modal p{font:400 16px/23px var(--e26-font);color:var(--ds-ink-2)}
+.modal .btn{border-radius:var(--ds-r-pill);min-height:52px}
+.modal-bg{background:radial-gradient(120% 60% at 50% 100%,rgba(40,50,120,.35),transparent 70%),rgba(0,0,0,.58)}
+
+#toasts{top:calc(env(safe-area-inset-top) + 14px)}
+
+/* Full-screen faces of the modal are pages, not sheets: no inset, no grabber. */
+.modal.sl-full{margin:0;box-shadow:none}
+.modal.sl-full::before{display:none}
+
+/* PHASE E2, THE DAY EDITOR. A plain page takes the glass cells too (decision #17). The
+   order number is a lit glass disc; the lift's name a headline. */
+#app:has(> .hdr){
+  --slab:linear-gradient(180deg,rgba(255,255,255,.075) 0,rgba(255,255,255,.02) 120px,rgba(255,255,255,.012) 100%) padding-box,
+         linear-gradient(rgba(12,12,18,.62),rgba(12,12,18,.62)) padding-box,
+         linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 34%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.12)) border-box;
+  --slab-r:var(--ds-r-glass);
+  --slab-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 28px var(--ds-inner-glow),0 26px 50px -26px rgba(0,0,0,.85),0 3px 10px -2px rgba(0,0,0,.45)}
+.de-head b{font:600 18px/23px var(--e26-font);letter-spacing:-.015em}
+
+/* PHASE E2: on a plain page the buttons are the same liquid keys as on the hero screens. */
+#app:has(> .hdr) .btn{border-radius:var(--ds-r-pill);min-height:var(--ds-btn-h)}
+#app:has(> .hdr) .btn.ghost{color:var(--ds-ink);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 60%),rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.28);box-shadow:0 8px 20px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
 /* ---- DARK GLASS: PROGRAM ----------------------------------------------------------- */
 /* Everything here is this screen's own. The one thing it reaches outside for is the
    plan-check card, whose bars are restyled where they are defined, not from here. */
