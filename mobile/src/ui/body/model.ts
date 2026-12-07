@@ -4,6 +4,7 @@
    openBodyLog's save). The measurement trend is a port of the web's bodyTrend/measPair: the
    engine does not export them (see handoff/lanes/E.md). */
 import { createEngine, type Engine, type State } from "@element26/core";
+import { bandInk } from "../scales";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -55,7 +56,9 @@ export function bandFor(A: Any, g: string): Band {
   return { mev: L.mev, mav: L.mav, mrv: L.mrv, max, at: Math.min(1, vol / max) };
 }
 /* the zone colours, by the engine's band key */
-export const BAND_COLOR: Record<string, string> = { under: "#8E8E8E", optimal: "#4a9358", high: "#E8C547", over: "#db6259", queued: "#8E8E8E", none: "#8E8E8E" };
+export const BAND_COLOR: Record<string, string> = {
+  under: bandInk("under"), optimal: bandInk("optimal"), high: bandInk("high"), over: bandInk("over"), queued: bandInk("queued"), none: bandInk("none"),
+};
 export function bandKey(A: Any, g: string): string {
   const st = A.state[g] || {};
   return st.proj ? st.band || "optimal" : st.k || st.band || "none";
