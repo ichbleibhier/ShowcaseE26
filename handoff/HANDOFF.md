@@ -15,23 +15,30 @@ notes: `claude/element26-leadership-v5rmmy`). The MASTER PROMPT below is still t
 prompt; this block only says what is running now. If this lead stops, the next lead reads this
 block, then the master prompt, then handoff/PARALLEL.md "Wave R".
 
-* MERGED to staging (5d0766c, phone gate green: jest 54 suites 430/430, tsc clean, engine current;
-  full web suite running): RK phone kit (`claude/redesign-kit` 9cf7ab2) and RA2 feature-gap re-audit
-  (`claude/feature-gaps2` 3e8f430: 66 rows, DONE 27, PARTIAL 16, MISSING 23; see FEATURE-GAPS.md).
-  RK's key rule: the old tokens stay for Today (wrapped in `LitLook`); screens use `E`/`ETYPE`/`ED` and
-  `ui/editorial/*`. The lead now owns kit.tsx, theme.ts, tokens.ts, anim.ts and ui/editorial.
-* RUNNING:
-  - RS glass shapes, Opus, `session_01DDE6raxyNY6V8k1WWpViS7`, `claude/redesign-shapes`. Phase 1 contact
-    sheets pushed (1a63365, docs/native/redesign/shapes/contact-*.png) and SENT to the owner ~14:20 UTC
-    with the lead's recommended picks (A everywhere except Session B, Welcome B; History/Plan keep the
-    shipped renders). WAITING for the owner's answer; then send_message RS to start phase 2.
-  - RW web, Opus, `session_01DDE6rdyvkwCKKpuSaqXxXc`, `claude/redesign-web3` (8 screen commits by 14:15).
-  - RP1 phone Workout/rest/Finished/Cycle review/Records, Sonnet, `session_01DDE6rcRFTU93K6KqEwaUDm`, `claude/redesign-p1`.
-  - RP2 phone History/Session/Body/Plan, Sonnet, `session_01DDE6rdLaCfrf1UyaFzuHKJ`, `claude/redesign-p2`.
-  - RP3 phone Research/Settings/Onboarding/Welcome, Sonnet, `session_01DDE6rdsHAJoQGWG64BNUnb`, `claude/redesign-p3`.
-* NEXT: owner's shape picks -> RS phase 2 -> lead adds a heads map (ui/editorial) and tells RW/RP* the
-  file names. Then Phase D (baselines + review-center entries). Then the missing features from
-  FEATURE-GAPS.md, asking the owner decisions #6-#11 one at a time.
+* USAGE LIMIT: every lane stopped 14:40-18:40 UTC (5-hour limit). Resume lanes with send_message after
+  a reset; their get_session/list_events result says "resets HH:MM".
+* MERGED and GATED: fc0c8ce (RK kit, RA2 gap audit, RW web first pass 8ddc595) = FULL GATE GREEN
+  (379 specs, jest 430/430, tsc clean, engine current) -> pushed to BOTH native-staging and
+  native-mobile. Then RP1 (abbf2b7) + RP3 (9ca31ab) merged = f464135 (phone gate green: jest 438/438,
+  tsc clean; testID/label sets: nothing removed) and owner decisions 19+20 = 940f44a on staging; full
+  web suite on 940f44a running (log /tmp/.../gate5-web.log); fast-forward native-mobile when green.
+* OWNER DECISIONS TODAY: #19 the glass shapes per screen (relayed to RS, phase 2 rendering);
+  #20 GYM MODE ONLY (web -> RW, phone -> RP1; both briefed by send_message ~18:50 UTC).
+* RUNNING / RESUMED:
+  - RS shapes phase 2 (`session_01DDE6raxyNY6V8k1WWpViS7`): renders the picks; then the lead wires the
+    file names into a heads map (ui/editorial) and tells RW and RP*.
+  - RW web (`session_01DDE6rdyvkwCKKpuSaqXxXc`): fixes from the lead's review (Today tab bar unlocked
+    with everything above it pixel-identical; sw.js precache for Inter Display; Workout set rows; Plan
+    bubble overlap; Finished stat row; screens under 4.5), then Gym-mode-only (#20).
+  - RP1 phone (`session_01DDE6rcRFTU93K6KqEwaUDm`): Gym mode as the only workout layout (#20).
+  - RP2 phone History/Session/Body/Plan (`session_01DDE6rdLaCfrf1UyaFzuHKJ`): resumed to finish
+    previews/scores/note (code commits up to c7b3792 pushed, not merged yet).
+  - RP3 done (merged). RK, RA2 done (merged).
+* Honest phone numbers (browser previews, full frame, >24 grey levels): workout 23%, finished 13%,
+  records 22%, research 21%, settings 15%, welcome 13%. Mostly black frames, so low shares; the
+  structure did change (cards -> hairline rows, display words). Sent to the owner.
+* NEXT: Phase D (baselines + review-center entries) once heads are wired; then features from
+  FEATURE-GAPS.md (owner decisions #6-#11, one question at a time).
 * Lead merge worktree: `/home/user/wt` on `stage-merge` (push `stage-merge:claude/native-staging`).
   Baseline full gate on 6bf87a8 (run by this lead, ~13:45 UTC): GREEN. node tests/run.js 378 specs passed; jest 53 suites, 420/420; tsc clean; extract-engine --check current.
 
