@@ -22,7 +22,7 @@ import { isPair, pairFacts, pairWanted, rpeTracked, sessionOrder, setIsDone, set
   type ActiveEntry, type SupersetGroup } from "../lib/workout";
 import { Coach, clock, type CardView, type RestWindow } from "../lib/coach";
 import type { Run } from "../lib/richtext";
-import { Button, Empty, GlassCard, PressableScale, ProgressTrack, Toast } from "../ui/kit";
+import { Button, Cell, DOCK_SPACE, Empty, GlassCard, Landed, PressableScale, ProgressTrack, RestDock, Rise, Tick, TICK, Toast } from "../ui/kit";
 import { ACCENT, C, GLASS, SEM, TYPE } from "../ui/theme";
 import { announce, joinLabel, useLargeText } from "../ui/a11y";
 import { GlassHero } from "../ui/glass/GlassHero";
@@ -33,10 +33,6 @@ import { RestControls } from "../ui/workout/RestControls";
 import { restAlertMode } from "../ui/workout/restAlarm";
 import { NoteSheet } from "../ui/workout/NoteSheet";
 import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
-import { Cell } from "../ui/workout/Cell";
-import { Tick, TICK } from "../ui/workout/Tick";
-import { DOCK_SPACE, RestDock } from "../ui/workout/RestDock";
-import { Landed, Rise } from "../ui/rb1/motion";
 
 import { GAP, GUTTER, HIT, R, SP } from "../ui/tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any

@@ -104,7 +104,7 @@ export const useShimmer: (reduce: boolean) => any = RA ? useShimmerAnimated : us
 
 /* TICKER: a number that counts to its new value (ease-out, about 600 ms). The first value shows at once; Reduce Motion
    and tests jump straight to the value. JS frames, but only for a moment and only on a change. */
-export function useTicker(value: number, reduce: boolean, ms = 600): number {
+export function useTicker(value: number, reduce: boolean, ms = 520): number {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   const first = useRef(true);
@@ -113,8 +113,12 @@ export function useTicker(value: number, reduce: boolean, ms = 600): number {
     if (reduce || !hasMotion || !isFinite(value)) { from.current = value; setShown(value); return; }
     const a = from.current, t0 = Date.now();
     let raf = 0;
+    let last = 0;
     const tick = () => {
-      const k = Math.min(1, (Date.now() - t0) / ms), e = 1 - Math.pow(1 - k, 4);
+      const now = Date.now(), k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 4);
+      /* every other frame is enough for a counting number: half the renders, same look */
+      if (k < 1 && now - last < 30) { raf = requestAnimationFrame(tick); return; }
+      last = now;
       const v = a + (value - a) * e;
       from.current = v; setShown(v);
       if (k < 1) raf = requestAnimationFrame(tick); else { from.current = value; setShown(value); }
@@ -124,6 +128,63 @@ export function useTicker(value: number, reduce: boolean, ms = 600): number {
   }, [value, reduce, ms]);
   return shown;
 }
+
+
+const bezier = (c: readonly number[]) => RA!.Easing.bezier(c[0], c[1], c[2], c[3]);
+
+/* POP (promoted from rb1/motion, lane RC): 1 at rest. When `on` turns true: a quick squash to .84, then the liquid spring back
+   through 1 with overshoot. The squash is the anticipation; the overshoot is the landing the buzz should line up with. */
+function usePopAnimated(on: boolean, reduce: boolean) {
+  const k = RA!.useSharedValue(1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (reduce) return;
+    if (on) k.set(RA!.withSequence(RA!.withTiming(0.84, { duration: 70, easing: bezier(MOTION.ease.out) }), RA!.withSpring(1, MOTION.spring.liquid)));
+    else k.set(RA!.withSpring(1, MOTION.spring.snap));
+  }, [on, reduce]);
+  return RA!.useAnimatedStyle(() => ({ transform: [{ scale: k.get() }] }));
+}
+const usePopStatic = (): any => ({});
+export const usePop: (on: boolean, reduce: boolean) => any = RA ? usePopAnimated : usePopStatic;
+
+/* RING: a light that opens outward (1 to 1.9) and fades, once, when `on` turns true */
+function useRingAnimated(on: boolean, reduce: boolean) {
+  const p = RA!.useSharedValue(1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (!on || reduce) return;
+    p.set(0);
+    p.set(RA!.withTiming(1, { duration: MOTION.dur.sheet, easing: bezier(MOTION.ease.out) }));
+  }, [on, reduce]);
+  return RA!.useAnimatedStyle(() => ({ opacity: 0.7 * (1 - p.get()), transform: [{ scale: 1 + 0.9 * p.get() }] }));
+}
+const useRingStatic = (): any => ({ opacity: 0 });
+export const useRing: (on: boolean, reduce: boolean) => any = RA ? useRingAnimated : useRingStatic;
+
+/* LANDED flag: false on the first frame, true on the next, so useEnter has something to animate from */
+export function useLanded(): boolean {
+  const [on, setOn] = useState(!RA);
+  useEffect(() => { const t = setTimeout(() => setOn(true), 16); return () => clearTimeout(t); }, []);
+  return on;
+}
+
+/* PUNCH: a one-shot scale pulse, fired by changing `key` (a value that just landed: a new best, a count that grew).
+   0.92 -> 1 on the liquid spring. Still under Reduce Motion and Jest. */
+function usePunchAnimated(key: unknown, reduce: boolean) {
+  const k = RA!.useSharedValue(1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (reduce) return;
+    k.set(0.92);
+    k.set(RA!.withSpring(1, MOTION.spring.liquid));
+  }, [key, reduce]);
+  return RA!.useAnimatedStyle(() => ({ transform: [{ scale: k.get() }] }));
+}
+const usePunchStatic = (): any => ({});
+export const usePunch: (key: unknown, reduce: boolean) => any = RA ? usePunchAnimated : usePunchStatic;
 
 /* what the sheet needs for drag-to-dismiss, only where it can run */
 export const RAM: RAModule | null = RA;

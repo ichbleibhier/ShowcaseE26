@@ -3,9 +3,8 @@
    plan whose rests float, the control to take today as a rest or cancel it. */
 import { Alert, Text, View } from "react-native";
 import type { State } from "@element26/core";
-import { Button, GlassCard, Row, Stat } from "../kit";
+import { Button, GlassCard, Rise, Row, Stat } from "../kit";
 import { SEM, TYPE } from "../theme";
-import { Rise } from "../rb1/motion";
 import { planFor } from "../../lib/workout";
 import type { Commit } from "./CheckIns";
 import { missedTitle, REST_CANCEL, REST_TAKE, releaseRest, releaseSkip, restBody, restSay, takeRest, trainInstead, type TodayRest } from "./rest";

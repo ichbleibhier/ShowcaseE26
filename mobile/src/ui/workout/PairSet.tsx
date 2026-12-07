@@ -7,10 +7,8 @@
    for a set logged on the wrong side. A finished pair folds to one line, as on the web. */
 import { StyleSheet, Text, View } from "react-native";
 import * as buzz from "../../lib/haptics";
-import { PressableScale } from "../kit";
+import { Cell, PressableScale, Tick } from "../kit";
 import { ACCENT, C, GLASS, SEM, TYPE } from "../theme";
-import { Cell } from "./Cell";
-import { Tick } from "./Tick";
 import { joinLabel, useLargeText } from "../a11y";
 import type { PairFacts, Side, SideSet } from "../../lib/workout";
 import type { SetRx } from "../../lib/coach";

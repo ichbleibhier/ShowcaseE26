@@ -8,17 +8,18 @@
    Chip, Segmented (Seg), PillButton, Toggle, Field
    Section, SectionLabel (Label), PageLabel, CardLabel, Row, Stat
    Sheet, Toast, Empty, Skeleton, ProgressTrack
+   Tick, Cell, RestDock (floating glass dock), Rise, Landed          (promoted from the B lanes in Phase C)
    Tab screens take their bottom inset from useTabInset() (inset.ts). */
 import * as buzz from "../lib/haptics";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { Modal, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type PressableProps, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { ACCENT, C, DEPTH, ELEV, FONT, GLASS, SEM, T, TYPE, toneOf, type GlassLevel, type Tone } from "./theme";
 import { ArrowIcon } from "./NavIcons";
 import { BLUR, BTN_HEIGHT, DANGER_INK, FS, GAP, GUTTER, HAPTIC_FOR, HIT, MOTION, NUM, R, SP, type FeelKind } from "./tokens";
-import { joinLabel, useLargeText } from "./a11y";
-import { AView, RAM, hasMotion, useEnter, usePress, useReduceMotion, useShimmer, useSlide, useTicker } from "./anim";
+import { focusElement, joinLabel, useLargeText } from "./a11y";
+import { AView, RAM, hasMotion, useEnter, useLanded, usePop, usePress, useReduceMotion, useRing, useShimmer, useSlide, useTicker } from "./anim";
 
 const CONT = { borderCurve: "continuous" } as const;
 const PRISM_AT = [0, 0.22, 0.4, 0.66, 0.86, 1] as const;
@@ -199,15 +200,18 @@ export function Stat({ value, label, unit, tone = "neutral", size = "numeral", s
 }
 
 /* ------------------------------------------------------------------------------------------ Chip */
-/* a small glass pill; `on` = the cream selected state (as the hero's day pill); tone "ok" = a good (mint) glow */
-export function Chip({ children, on, tone, onPress, testID, label, big }: { children: ReactNode; on?: boolean; tone?: "ok" | "plain" | Tone; onPress?: () => void; testID?: string; label?: string; big?: boolean }) {
+/* a small glass pill; `on` = the cream selected state (as the hero's day pill); tone "ok" = a good (mint) glow;
+   `lit` = the tone filled with its own light and dark ink (the done tick's look: a finished set, a record, a streak) */
+export function Chip({ children, on, tone, lit, onPress, testID, label, big }: { children: ReactNode; on?: boolean; tone?: "ok" | "plain" | Tone; lit?: boolean; onPress?: () => void; testID?: string; label?: string; big?: boolean }) {
   const t: Tone = tone === "ok" ? "good" : tone === "plain" || !tone ? "neutral" : tone;
   const k = toneOf(t);
+  const glowing = lit && t !== "neutral";
   const body = (
     <View style={[s.chip, CONT, big && { minHeight: HIT, paddingHorizontal: SP.lg, justifyContent: "center" },
       t !== "neutral" && { borderColor: k.line, backgroundColor: k.fill },
+      glowing && { borderColor: k.ink, backgroundColor: k.ink, boxShadow: ELEV.glow(k.glow) },
       on && { backgroundColor: C.text, borderColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") }]}>
-      <Text style={[s.chipText, big && { fontSize: 15, color: C.text }, t !== "neutral" && { color: k.ink }, on && { color: C.bg }]}>{children}</Text>
+      <Text style={[s.chipText, big && { fontSize: 15, color: C.text }, t !== "neutral" && { color: k.ink }, glowing && { color: C.bg }, on && { color: C.bg }]}>{children}</Text>
     </View>);
   if (!onPress) return body;
   return (
@@ -335,10 +339,12 @@ export function Toast({ message, visible, tone = "neutral", testID, bottom = SP.
    closing calls onClose. Content scrolls inside the caller's own ScrollView if it needs to. */
 const GH: any = hasMotion ? (() => { try { return require("react-native-gesture-handler"); } catch { return null; } })() : null;
 const WK: any = hasMotion ? (() => { try { return require("react-native-worklets"); } catch { return null; } })() : null;
-export function Sheet({ visible, onClose, title, children, testID }: { visible: boolean; onClose: () => void; title?: string; children?: ReactNode; testID?: string }) {
+export function Sheet({ visible, onClose, title, sub, children, testID, keyboard }:
+  { visible: boolean; onClose: () => void; title?: string; sub?: string; children?: ReactNode; testID?: string; keyboard?: boolean }) {
   const reduce = useReduceMotion();
   const [mounted, setMounted] = useState(visible);
-  const [shown, setShown] = useState(visible);
+  /* with motion, a sheet created already open still springs up: it mounts hidden and flips shown a frame later */
+  const [shown, setShown] = useState(hasMotion ? false : visible);
   useEffect(() => {
     if (visible) { setMounted(true); const t = setTimeout(() => setShown(true), 16); return () => clearTimeout(t); }
     setShown(false);
@@ -347,7 +353,14 @@ export function Sheet({ visible, onClose, title, children, testID }: { visible: 
   }, [visible]);
   const rise = useEnter(shown, 520, "sheet", reduce);
   const dim = useEnter(shown, 0, "settle", reduce);
+  /* keyboard sheets (a field inside): the content lifts with the keyboard, long content scrolls, VoiceOver reads the title first */
+  const kb = useKeyboardHeight(!!keyboard && mounted);
+  const { height } = useWindowDimensions();
+  const head = useRef<any>(null);
+  useEffect(() => (keyboard && visible && title ? focusElement(head.current, 250) : undefined), [keyboard, visible, title]);
   if (!mounted) return null;
+  const heading = title ? <Text ref={keyboard ? head : undefined} accessibilityRole="header" style={[TYPE.headline, { marginBottom: sub ? SP.xs : SP.md }]}>{title}</Text> : null;
+  const subline = sub ? <Text style={[TYPE.callout, { color: C.dim, marginBottom: SP.lg }]}>{sub}</Text> : null;
   const panel = (
     <AView style={[s.sheet, CONT, { boxShadow: ELEV.sheet }, rise]}>
       <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
@@ -355,8 +368,13 @@ export function Sheet({ visible, onClose, title, children, testID }: { visible: 
       <LinearGradient pointerEvents="none" colors={GLASS.sheen as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.3 }} style={StyleSheet.absoluteFill} />
       <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0)", GLASS.edgeTop, "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", top: 0, left: R.sheetTop, right: R.sheetTop, height: 1 }} />
       <View style={s.grab} accessibilityElementsHidden importantForAccessibility="no" />
-      {title ? <Text accessibilityRole="header" style={[TYPE.headline, { marginBottom: SP.md }]}>{title}</Text> : null}
-      {children}
+      {keyboard ? (
+        <View style={{ paddingBottom: kb }}>
+          <ScrollView style={{ maxHeight: Math.max(240, (height - kb) * 0.72) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            {heading}{subline}{children}
+          </ScrollView>
+        </View>
+      ) : <>{heading}{subline}{children}</>}
     </AView>);
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
@@ -368,6 +386,21 @@ export function Sheet({ visible, onClose, title, children, testID }: { visible: 
       </View>
     </Modal>
   );
+}
+/* the keyboard's height while `on` (0 otherwise); only subscribes for sheets that hold a field */
+function useKeyboardHeight(on: boolean): number {
+  const [h, setH] = useState(0);
+  useEffect(() => {
+    if (!on) { setH(0); return undefined; }
+    try {
+      const a = Keyboard.addListener("keyboardWillShow", (e) => setH(e.endCoordinates?.height ?? 0));
+      const b = Keyboard.addListener("keyboardDidShow", (e) => setH(e.endCoordinates?.height ?? 0));
+      const c = Keyboard.addListener("keyboardWillHide", () => setH(0));
+      const d = Keyboard.addListener("keyboardDidHide", () => setH(0));
+      return () => { a.remove(); b.remove(); c.remove(); d.remove(); };
+    } catch { return undefined; }
+  }, [on]);
+  return h;
 }
 /* flick the sheet down to close: follows the finger, rubber-bands upward, and a quick flick is enough (velocity or distance) */
 function DragDismiss({ onClose, children }: { onClose: () => void; children: ReactNode }) {
@@ -386,6 +419,96 @@ function DragDismiss({ onClose, children }: { onClose: () => void; children: Rea
     </GH.GestureHandlerRootView>
   );
 }
+
+/* ------------------------------------------------------------------------------------------ Rise, Landed */
+const bez = (c: readonly number[]) => RAM!.Easing.bezier(c[0], c[1], c[2], c[3]);
+/* RISE: a panel that eases up into place when it first mounts, staggered by its index (40 ms apart, capped at 6). The ONE entrance
+   for things that arrive with a screen. `leave` also fades it out when it unmounts (a list row that is removed). Reduce Motion: fade only. */
+export function Rise({ index = 0, children, style, leave }: { index?: number; children?: ReactNode; style?: StyleProp<ViewStyle>; leave?: boolean }) {
+  const reduce = useReduceMotion();
+  let entering: unknown, exiting: unknown;
+  if (RAM) {
+    entering = reduce
+      ? RAM.FadeIn.duration(MOTION.dur.fast)
+      : RAM.FadeInDown.delay(Math.min(index, 6) * MOTION.stagger).duration(MOTION.dur.slow).easing(bez(MOTION.ease.out));
+    if (leave) exiting = RAM.FadeOut.duration(MOTION.dur.fast);
+  }
+  return <AView {...({ entering, exiting } as object)} style={style}>{children}</AView>;
+}
+/* LANDED: a floating thing that springs up from `hidden` px below when it mounts (a toast, a dock) */
+export function Landed({ hidden = 40, kind = "liquid", children, style, pointerEvents }:
+  { hidden?: number; kind?: keyof typeof MOTION.spring; children?: ReactNode; style?: StyleProp<ViewStyle>; pointerEvents?: "none" | "auto" | "box-none" }) {
+  const reduce = useReduceMotion();
+  const on = useLanded();
+  const rise = useEnter(on, hidden, kind, reduce);
+  return <AView pointerEvents={pointerEvents} style={[style, rise]}>{children}</AView>;
+}
+
+/* ------------------------------------------------------------------------------------------ Tick */
+/* THE TICK: the button pressed hundreds of times a week, so it is the one that has to feel right.
+   Press: the 0.97 spring. Landing: a squash then a springy pop, a ring of mint light opening out of it, the disc filling with
+   luminous mint and a check. Un-ticking is quiet (no ring). The buzz stays where the screens had it (in onPress).
+   Reduce Motion: no pop, no ring; the fill and the check still change. */
+export const TICK = HIT;
+export function Tick({ testID, done, label, hint, ready = false, onPress }:
+  { testID: string; done: boolean; label: string; hint?: string; ready?: boolean; onPress: () => void }) {
+  const reduce = useReduceMotion();
+  const pop = usePop(done, reduce);
+  const ring = useRing(done, reduce);
+  return (
+    <PressableScale testID={testID} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={label}
+      accessibilityHint={hint} hitSlop={8} onPress={onPress} style={{ width: TICK, height: TICK }}
+      contentStyle={{ width: TICK, height: TICK }}>
+      <AView pointerEvents="none" style={[StyleSheet.absoluteFill, s.tickRing, ring]} />
+      <AView style={[s.tickDisc, pop, done ? s.tickOn : ready ? s.tickReady : s.tickOff]}>
+        {done ? <Text style={s.tickCheck}>{"\u2713"}</Text> : null}
+      </AView>
+    </PressableScale>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------ Cell */
+/* A number well (load, reps, RPE): a glass input that lights with the accent while you type. 48 tall via minHeight, so Dynamic Type
+   can grow it. The Field variant for a row of figures; same props as a TextInput. */
+export function Cell({ stacked, style, onFocus, onBlur, ...rest }: TextInputProps & { stacked?: boolean }) {
+  const [on, setOn] = useState(false);
+  return (
+    <TextInput {...rest} placeholderTextColor={C.faint} selectionColor={ACCENT.solid}
+      onFocus={(e) => { setOn(true); onFocus?.(e); }} onBlur={(e) => { setOn(false); onBlur?.(e); }}
+      style={[{ ...TYPE.bodyStrong, backgroundColor: GLASS.trackFill, borderWidth: 1, borderColor: GLASS.trackLine, borderRadius: R.control,
+        borderCurve: "continuous", minWidth: HIT, minHeight: BTN_HEIGHT, paddingVertical: SP.sm, paddingHorizontal: SP.xs, textAlign: "center", flex: 1 },
+        stacked && { flex: 0, alignSelf: "stretch", textAlign: "left", paddingHorizontal: SP.md },
+        on && { borderColor: ACCENT.line, backgroundColor: ACCENT.soft, boxShadow: ELEV.glow("rgba(124,147,255,.22)") }, style]} />
+  );
+}
+
+/* ------------------------------------------------------------------------------------------ Dock */
+/* A FLOATING GLASS DOCK: thick frosted glass inset from the screen edges and clear of the home indicator. It springs up when it
+   mounts and drops away when it unmounts. The rest timer uses it; any bottom bar can. A scroll view under it takes DOCK_SPACE
+   (or the dock's own height) of bottom room so the last row is never covered. */
+export const DOCK_SPACE = 236;
+export function Dock({ bottom, children, testID = "dock" }: { bottom: number; children: ReactNode; testID?: string }) {
+  const reduce = useReduceMotion();
+  let entering: unknown, exiting: unknown;
+  if (RAM) {
+    entering = reduce ? RAM.FadeIn.duration(MOTION.dur.fast) : RAM.FadeInDown.springify().damping(15).stiffness(170).mass(0.9);
+    exiting = reduce ? RAM.FadeOut.duration(MOTION.dur.fast) : RAM.FadeOutDown.duration(MOTION.dur.fast).easing(bez(MOTION.ease.out));
+  }
+  return (
+    <AView {...({ entering, exiting } as object)} testID={testID} style={[s.dockOuter, { bottom: bottom + SP.sm, boxShadow: ELEV.float }]}>
+      <View style={s.dockClip}>
+        <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GLASS.thick.tint }]} />
+        <LinearGradient pointerEvents="none" colors={GLASS.sheen as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.5 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0)", GLASS.edgeTop, "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+          style={{ position: "absolute", top: 0, left: R.panel, right: R.panel, height: 1 }} />
+        {children}
+      </View>
+    </AView>
+  );
+}
+/* the rest timer's dock keeps its testID */
+export const RestDock = ({ bottom, children }: { bottom: number; children: ReactNode }) => <Dock bottom={bottom} testID="rest-dock">{children}</Dock>;
 
 const s = StyleSheet.create({
   cardOuter: { borderRadius: R.glass, ...CONT },
@@ -410,5 +533,13 @@ const s = StyleSheet.create({
   track: { backgroundColor: GLASS.trackFill, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.trackLine, overflow: "hidden" },
   toast: { overflow: "hidden", borderRadius: R.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: SP.xl, paddingVertical: SP.md, minHeight: HIT, justifyContent: "center" },
   sheet: { overflow: "hidden", borderTopLeftRadius: R.sheetTop, borderTopRightRadius: R.sheetTop, borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0, borderColor: GLASS.thick.border, paddingHorizontal: GUTTER + SP.xs, paddingTop: SP.sm, paddingBottom: SP.xxxl },
+  tickRing: { borderRadius: R.pill, borderWidth: 2, borderColor: SEM.good.ink },
+  tickDisc: { width: TICK, height: TICK, borderRadius: R.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderCurve: "continuous" },
+  tickOff: { backgroundColor: GLASS.thin.tint, borderColor: GLASS.regular.border },
+  tickReady: { backgroundColor: ACCENT.soft, borderColor: ACCENT.line, boxShadow: ELEV.glow(ACCENT.glow.replace(/[\d.]+\)$/, ".25)")) },
+  tickOn: { backgroundColor: SEM.good.ink, borderColor: SEM.good.ink, boxShadow: ELEV.glow(SEM.good.glow) },
+  tickCheck: { ...TYPE.bodyStrong, color: C.bg },
+  dockOuter: { position: "absolute", left: GUTTER, right: GUTTER, borderRadius: R.panel, borderCurve: "continuous" },
+  dockClip: { borderRadius: R.panel, borderCurve: "continuous", overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.thick.border },
   grab: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,.22)", marginBottom: SP.lg },
 });

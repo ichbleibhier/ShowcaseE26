@@ -25,8 +25,7 @@ import { Celebration } from "../ui/finish/Celebration";
 import { celeContent, type CeleContent } from "../ui/finish/celebration";
 import { useApp } from "../state/AppState";
 import * as buzz from "../lib/haptics";
-import { Button, Chip, GlassCard, ProgressTrack, Stat } from "../ui/kit";
-import { Rise } from "../ui/rb1/motion";
+import { Button, Chip, GlassCard, ProgressTrack, Rise, Stat } from "../ui/kit";
 import { C, ELEV, GLASS, SEM, TYPE, toneOf, type Tone } from "../ui/theme";
 import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
 

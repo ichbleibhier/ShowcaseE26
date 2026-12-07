@@ -7,9 +7,8 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
-import { Button, Chip, Field, GlassCard, PressableScale, ProgressTrack, Segmented } from "../kit";
+import { Button, Chip, Field, GlassCard, PressableScale, ProgressTrack, Rise, Segmented } from "../kit";
 import { ACCENT, C, ELEV, GLASS, SEM, TYPE } from "../theme";
-import { Rise } from "../rb1/motion";
 import { announce, useFocusOnChange, useLargeText } from "../a11y";
 import { isFresh, loadBook, plural, rbDays, rbSince, rbVal, shortDate, trendText, type Unit } from "./model";
 

@@ -4,9 +4,8 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { State } from "@element26/core";
 import { cycleOf, plateLabel } from "./cycle";
-import { GlassCard, ProgressTrack } from "../kit";
+import { GlassCard, ProgressTrack, Rise } from "../kit";
 import { C, ELEV, GLASS, SEM, TYPE } from "../theme";
-import { Rise } from "../rb1/motion";
 
 import { HIT, R, SP } from "../tokens";
 export function CycleStrip({ state, now }: { state: State; now?: Date }) {
