@@ -12,7 +12,8 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
-## >>> CODEX TAKEOVER (7 Dec 2026, ~02:10 UTC) — READ THIS FIRST, THEN THE MASTER PROMPT BELOW <<<
+## >>> CODEX TAKEOVER (7 Dec 2026, ~02:10 UTC): NOT USED. The owner kept the Claude lead
+## (`session_014aeDUxBkp3gsryYU5nhi82`) running at 02:12 UTC. Still accurate if a takeover happens. <<<
 The Claude lead stopped here. Newer than the MASTER TAKEOVER PROMPT below:
 * claude/native-mobile = 61207a6 (last gated). claude/native-staging has since merged L13b, L8, CE
   and the engine root defaultProgram (baf3ad8) plus docs. The full gate on baf3ad8 was started but
