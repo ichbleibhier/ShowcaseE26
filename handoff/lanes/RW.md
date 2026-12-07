@@ -166,3 +166,39 @@ change that makes the workout head taller will fail it again for that reason, no
    redraw rather than the shared restyle.
 4. A real-phone pass: iPhone Safari backdrop blur on the bar and sheets, press feel, Reduce Motion.
 5. `sw.js` precache for the fonts (not my file).
+
+## After the lead's review of 8ddc595 (decisions 1-3, fixes a-d)
+
+* **Tab bar on Today (decision 1)**: `<nav>` carries `.ed3` and the bar rules are written on `nav.ed3`,
+  so Today has the editorial bar too. Proof that the page above it did not move:
+  `node docs/native/redesign/web3/todaylock.mjs <6bf87a8 checkout>` shoots both builds with time frozen
+  (Playwright clock), every video paused at frame 0 and all animation off. Today and today-rest:
+  **0 pixels differ above row 724**; rows 724-757 differ by at most 14/255, which is the OLD bar's drop
+  shadow spilling 34 px above its top edge (row 758); the new bar has no shadow. Shots:
+  `web3/lock-{before,after}-{today,today-rest}.png`. webredesign does not hash the bar (it still passes);
+  no Today spec changed. My own web3 spec now asks for the editorial bar on Today (it asked for the old one).
+* **sw.js (decision 2)**: the two InterDisplay woff2 files are in the precache list. VERSION is not
+  bumped: it must equal index.html's APP_VERSION (version.mjs), so the fonts are precached on the next
+  release's install. version, glassmedia, mark pass.
+* **Shapes (decision 3)**: ED_SHAPES placeholders kept.
+* **Fix a, Workout set rows**: CSS only, the logger's markup untouched. Each set is a hairline row: set
+  number, a 26 px tabular weight with a small unit drawn inside the field (lb or kg read from the field's
+  own aria label, so kg users see kg), reps with "reps", a quiet RPE (16 px, redesign3), and a tick drawn
+  as a 36 px circle inside its 48 px target, cream outline, filled cream when done. The exercise head is
+  plain text; bar weight, warm-ups and plate lines lost their pills.
+* **Fix b, glass over rows**: glass/layout.js places shapes down each tab by page y; the new layouts put
+  rows there. The shapes BELOW each hero band are hidden on Plan, Settings, Research, Body and History
+  (by `data-still`, never the element with `data-glass-hero`). **For the shapes lane**: those screens need
+  their below-the-hero shapes recomposed for the editorial layouts, or none.
+* **Fix c, Finished**: sets / lb moved / records as one row of three; the score (the tile gradeup needs
+  to count up) is a quiet "Score 83 out of 100" line under it. Layout only.
+* **Fix d**: an audit of every filled or bordered-and-rounded surface left in the scope (Body's panels,
+  the before-you-start stack, a lift's chart and list, the rest layout editor, the night-start field, the
+  session arrows), each now a hairline block or plain text; the cycle review's drop is ink2, not coral;
+  sentence case restored where the old design lowered labels. Rescore in SCORES.md ("rescored after the
+  lead's review"): mean 4.54 over 20 screens; **still under 4.5: Body 4.4, Research 4.4, Settings 4.3**
+  (two held by their hero bands, which are the shapes lane's; Body by its long detail page).
+
+### Full suite after the review fixes
+
+FULL2_PLACEHOLDER

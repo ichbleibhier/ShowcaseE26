@@ -157,4 +157,4 @@ Same method and shots (`docs/native/redesign/web3/after-*.png`, retaken after th
 | Research | 4.4 | 4 | 5 | 5 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.4 | 14.3% / 65.9% | No glass over the papers. Hierarchy still 4: the glass 4 fills the first screen (its composition is the shapes lane's). |
 | Settings | 4.3 | 4 | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 4.3 | 5.4% / 26.3% | No glass under the rows any more. Held: the settings. hero is the baked video in the old face and half the first screen. |
 
-Mean over every scored screen now 4.55. **Still under 4.5, honestly: Body 4.4, Research 4.4, Settings 4.3.** Research and Settings are held by their hero bands (a glass composition and a baked video that the shapes lane is re-rendering); Body by the depth of its detail page. Lines 6 and 7 stay at 4 everywhere until a phone pass.
+Mean over the 20 scored screens now 4.54. **Still under 4.5, honestly: Body 4.4, Research 4.4, Settings 4.3.** Research and Settings are held by their hero bands (a glass composition and a baked video that the shapes lane is re-rendering); Body by the depth of its detail page. Lines 6 and 7 stay at 4 everywhere until a phone pass.
