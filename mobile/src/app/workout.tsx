@@ -35,6 +35,7 @@ import { RestControls } from "../ui/workout/RestControls";
 import { restAlertMode } from "../ui/workout/restAlarm";
 import { NoteSheet } from "../ui/workout/NoteSheet";
 import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
+import { LiftNav, LiftStrip, nextUnfinished, useSwipe, type GymUnit } from "../ui/workout/gym/Gym";
 
 import { GAP, GUTTER, HIT, R, SP } from "../ui/tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -157,9 +158,9 @@ function SetRow({ e, ei, s, si, unit, hint, pr, live, onSet }: { e: Any; ei: num
   onSet: (patch: Record<string, unknown>) => void }) {
   const large = useLargeText();
   const n = si + 1, unitWord = unit === "kg" ? "kilograms" : "pounds";
-  const load = <Cell testID={`w-${ei}-${si}`} stacked={large} keyboardType="decimal-pad" value={s.weight}
+  const load = <Cell testID={`w-${ei}-${si}`} stacked={large} style={{ fontSize: 26, lineHeight: 30 }} keyboardType="decimal-pad" value={s.weight}
     accessibilityLabel={`${e.name} set ${n} load in ${unitWord}`} onChangeText={(v) => onSet({ weight: v.replace(",", ".") })} />;
-  const reps = <Cell testID={`r-${ei}-${si}`} stacked={large} keyboardType="number-pad" value={s.reps}
+  const reps = <Cell testID={`r-${ei}-${si}`} stacked={large} style={{ fontSize: 26, lineHeight: 30 }} keyboardType="number-pad" value={s.reps}
     accessibilityLabel={`${e.name} set ${n} reps`} accessibilityHint={hint ? `Target ${hint}` : undefined}
     placeholder={hint} onChangeText={(v) => onSet({ reps: v.replace(/[^0-9]/g, "") })} />;
   const rpe = <Cell testID={`p-${ei}-${si}`} stacked={large} keyboardType="decimal-pad" value={s.rpe}
@@ -307,6 +308,36 @@ export default function Workout() {
     try { return coach.restFor(app.state, a, unitNow, rt.e, rt.s); } catch { return null; }
   }, [coach, app.state, a, rt, unitNow]);
   const onAlerted = useCallback(() => { app.restAlerted(); }, [app]);
+  /* GYM MODE (decision 20): one lift, or one superset (a unit), in focus. `units` is the strip; focus is the unit's first entry. */
+  const units: GymUnit[] = useMemo(() => {
+    if (!a) return [];
+    const gs = supersetGroups(a);
+    return a.entries.flatMap((e, ei) => {
+      if (gs.some((g) => g.b === ei)) return [];
+      const g = gs.find((x) => x.a === ei);
+      const legs = g ? [g.a, g.b] : [ei];
+      return [{ ei, name: legs.map((li) => a.entries[li].name).join(" + "),
+        done: legs.every((li) => a.entries[li].sets.length > 0 && a.entries[li].sets.every((_, si) => setIsDone(a.entries[li], si))) }];
+    });
+  }, [a]);
+  const [focus, setFocus] = useState<number | null>(null);
+  const firstOpen = units.find((u) => !u.done)?.ei ?? units[0]?.ei ?? 0;
+  const cur = focus != null && units.some((u) => u.ei === focus) ? focus : firstOpen;
+  const pos = Math.max(0, units.findIndex((u) => u.ei === cur));
+  const goTo = useCallback((ei: number) => { setFocus(ei); }, []);
+  /* when the lift in focus has its last set done, move on to the next unfinished one (Rise fades under Reduce Motion) */
+  const wasDone = useRef<Record<number, boolean>>({});
+  useEffect(() => {
+    const u = units.find((x) => x.ei === cur);
+    if (!u) return;
+    const was = wasDone.current[u.ei];
+    wasDone.current[u.ei] = u.done;
+    if (was === false && u.done) { const n = nextUnfinished(units, pos); if (n >= 0) setFocus(n); }
+  }, [units, cur, pos]);
+  const unitsRef = useRef({ units, pos });
+  unitsRef.current = { units, pos };
+  const step = useCallback((d: number) => { const { units: us, pos: p } = unitsRef.current; const t = us[p + d]; if (t) setFocus(t.ei); }, []);
+  const swipe = useSwipe(() => step(1), () => step(-1));
   if (!a) return (
     <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top + 40 }}>
       <Empty title="No workout in progress." action={<Button title="Back" onPress={() => router.back()} />} />
@@ -333,14 +364,14 @@ export default function Workout() {
     const g = groupAt(ei);
     const allDone = e.sets.length > 0 && nextOf(e) === -1;
     if (!g) return (
-      <Rise key={ei} index={ei} reflow><View style={[st.block, allDone && { borderLeftColor: E.green }]}>
+      <View key={ei} style={[st.block, allDone && { borderLeftColor: E.green }]}>
         {head(ei)}
         <Rows e={e} ei={ei} sis={e.sets.map((_, si) => si)} v={views[ei]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(e)} {...rowHandlers(ei)} />
-      </View></Rise>);
+      </View>);
     /* THE SUPERSET AS ONE CARD OF ROUNDS (index.html supersetGroupHTML) */
     const legs = [g.a, g.b];
     return (
-      <Rise key={ei} index={ei} reflow><View style={st.block}>
+      <View key={ei} style={st.block}>
         <View testID={`superset-${g.a}`}>
           <Text style={[ETYPE.label, { marginBottom: SP.md, color: E.ink }]} accessibilityRole="header">Superset {g.letter} · alternate, then rest</Text>
           {legs.map((li, k) => <View key={li} style={{ marginBottom: SP.sm }}>{head(li, `${g.letter}${k + 1}`)}</View>)}
@@ -362,7 +393,7 @@ export default function Workout() {
               </View>);
           })}
         </View>
-      </View></Rise>);
+      </View>);
   });
   const noteE = noteFor ? a.entries[noteFor.ei] : null;
   const swapE = swapFor != null ? a.entries[swapFor] : null;
@@ -371,7 +402,11 @@ export default function Workout() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: (rt ? DOCK_SPACE : SP.huge) + insets.bottom }} keyboardShouldPersistTaps="handled">
         <WorkoutHero startedAt={a.startedAt} day={dayName(app.state as any, a.workoutId).toLowerCase()} done={doneCount} />
         <LiftsLine entries={a.entries} />
-        {cards}
+        <LiftStrip units={units} focus={cur} next={firstOpen} onPick={goTo} />
+        <View testID="gym-focus" {...swipe}>
+          <Rise key={cur} index={0}>{cards[cur]}</Rise>
+        </View>
+        <LiftNav pos={pos} count={units.length} prevName={units[pos - 1]?.name} nextName={units[pos + 1]?.name} onPrev={() => step(-1)} onNext={() => step(1)} />
         <View style={{ paddingHorizontal: GUTTER, marginTop: GAP.group }}>
           <PrimaryButton testID="finish" title="Finish workout" onPress={async () => {
             const id = await app.finish();

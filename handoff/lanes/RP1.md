@@ -25,3 +25,15 @@ None. No existing assertion edited.
 
 ## Left
 * The real glass shapes (Finished, Records, Cycle review); `AskSheet` in finished.tsx still uses the old blur/sheen sheet (it keeps its look; restyle with the kit Sheet if wanted); lint has 15 pre-existing react-hooks errors in Celebration/finished, unchanged.
+
+## Round 2: Gym mode is the only workout layout (OWNER-DECISIONS #20)
+* `app/workout.tsx` shows ONE unit at a time (a lift, or a superset/pair pair which is one unit). New `ui/workout/gym/Gym.tsx`: `LiftStrip` (chips "01 Name", done = green with a check, the next unfinished one has a dot, tap = jump), `LiftNav` (Previous lift / Next lift buttons, labels say where they go, "none, this is the first/last" at the ends), `useSwipe` (clearly horizontal drag only, so scrolling and the number wells are untouched), `nextUnfinished`.
+* Auto-advance: when the lift in focus gets its last set done, focus moves to the next unfinished one (the entry fades in via `Rise`, which is fade-only under Reduce Motion). Starts on the first unfinished lift. Rest dock, Finish/Close/Discard, swap, notes, warm-up, pairs, the odd-load confirm (Finished) all unchanged; set wells for load and reps are bigger (26).
+* testIDs: a non-focused lift's own testIDs (set-, w-, r-, d-, swap-, note-, warm-, tip...) exist only while it is in focus; the strip chip leading to it is `lift-<ei>` (ei = the unit's first entry; a superset's chip is the first leg's index). New: `lift-strip`, `gym-focus`, `lift-prev`, `lift-next`.
+* Test changes under decision 20 (assertions kept, setup only, except one):
+  * `workout2ui` superset test, old: render then `getByTestId("superset-4")`; new: `press("lift-4")` first. Same for the pair test (`side-5-0-L`...).
+  * `workout2ui` switch/note test, old: `press("swap-1")` directly; new: `press("lift-1")` before it, and `press("lift-0")` before `note-0`.
+  * `app.test` advice test, old: `getAllByTestId("tip").length > 3` (every card on one page); new: exactly 1 tip in focus, then tap lift-1..3 and see 1 tip each. THIS ONE CHANGES AN ASSERTION'S SHAPE (the "more than 3" cannot hold with one lift on screen); the Beat-line content assertions are unchanged.
+* New tests `__tests__/rp1-gym.test.tsx` (4): one lift in focus, jump via strip, Previous/Next labels and moves, auto-advance after the last set, `nextUnfinished`.
+* Gate: `npx jest` 56 suites / 442 tests pass, `tsc --noEmit` clean.
+* Preview: `docs/native/redesign/phone/rp1/gym/` (BROWSER PREVIEW; before = `phone/rp1/after/workout*.png`, the long page). Swipe is untested in jest (PanResponder, browser preview not driven); I used RN's PanResponder rather than gesture-handler to keep jest simple. Auto-advance is not yet checked with a superset as the finishing unit.

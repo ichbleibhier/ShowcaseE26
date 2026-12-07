@@ -41,6 +41,7 @@ const type = async (id: string, v: string) => { await act(async () => { await fi
 
 test("a superset is one card of rounds, labelled A1 and A2, with the rest after each round", async () => {
   await startWorkout(paired());
+  await press("lift-4");   /* gym mode (decision 20): bring the superset into focus first */
   const card = screen.getByTestId("superset-4");
   expect(card).toHaveTextContent(/Superset A · alternate, then rest/);
   expect(screen.getAllByText(/^A1 /).length).toBeGreaterThan(0);
@@ -60,6 +61,7 @@ test("a superset is one card of rounds, labelled A1 and A2, with the rest after 
 
 test("a pair: two sides, the tick waits for both, then the rest clock with +30s and I'm ready", async () => {
   await startWorkout(paired());
+  await press("lift-4");   /* gym mode: the pair shares its unit with the raise */
   expect(screen.getByTestId("side-5-0-L")).toBeTruthy();
   expect(screen.getByTestId("side-5-0-R")).toBeTruthy();
   expect(screen.getByTestId("pair-5-0")).toHaveTextContent(/Left first, then right/);
@@ -93,6 +95,7 @@ test("a pair: two sides, the tick waits for both, then the rest clock with +30s 
 test("switch an exercise for today, with why; and a note in your own words", async () => {
   await startWorkout(FX);
   const was = FX.program.pushA[1].name;
+  await press("lift-1");   /* gym mode: focus the lift first */
   await press("swap-1");
   expect(screen.getByTestId("swap-sheet")).toHaveTextContent(new RegExp(`Just for today\\. Your plan still asks for ${was.replace(/[()]/g, ".")} next time\\.`));
   await type("swap-search", "Hack Squat Machine");
@@ -108,6 +111,7 @@ test("switch an exercise for today, with why; and a note in your own words", asy
   await waitFor(() => expect(screen.getByTestId("notice")).toHaveTextContent(`Back to ${was}`));
   expect(active().entries[1].name).toBe(was);
 
+  await press("lift-0");   /* gym mode */
   await press("note-0");
   await type("note-text", "grip went on the last rep");
   await press("note-save");
