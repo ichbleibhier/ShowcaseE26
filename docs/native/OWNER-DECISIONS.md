@@ -225,5 +225,6 @@ The account Worker's Origin decision N-03 is already settled and deployed (`hand
 really like it", using find-skills to find design skills, "as premium and amazing and as smooth as
 possible, it should look stunning", and "do all the ideas you want to enhance as most as possible".
 Scope: **phone first, then the web** (asked, answered "Phone, then web"). The Today hero is kept and
-locked. Plan: docs/native/REDESIGN.md. Still open for the owner: which 2 or 3 apps are the premium
-bar (default Apple Fitness, Things 3, Arc Search), and iPhone screenshots of each screen.
+locked. Plan: docs/native/REDESIGN.md. Premium bar (asked 7 Dec): "You choose but keep the glass liquid shapes theme, the dark glass
+theme". So: the lanes choose the direction, and the whole app stays DARK GLASS with LIQUID GLASS
+SHAPES (the hero's language) as its theme. Still open: iPhone screenshots of each screen.

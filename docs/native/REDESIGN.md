@@ -53,11 +53,14 @@ Score 1 to 5 each, with one sentence of evidence and the screenshot path. Lanes 
 9. States: empty, loading, error, first run, lots of data, largest Dynamic Type, Reduce Motion.
 10. Delight: one memorable moment per screen that is not noise.
 
-## 3. Reference bar (owner picks)
+## 3. Direction (owner, 7 Dec: "You choose but keep the glass liquid shapes theme, the dark glass theme")
 
-The owner names 2 or 3 apps that feel premium to them; lanes design toward those (screens studied
-from public App Store screenshots, never copied). Until the owner answers: Apple Fitness, Things 3,
-Arc Search are the default bar. Recorded in OWNER-DECISIONS #16.
+The design lanes choose the direction, inside one fixed theme: **dark glass with liquid glass
+shapes**, the language of the Today hero. So: near-black depth, frosted translucent surfaces with
+real blur and soft specular edges, iridescent rims used sparingly (the hero's rainbow edge, the
+Start pill), rounded liquid forms, light display type over glass, and motion that feels like liquid
+(springs, gentle overshoot, morphing). Every screen should feel like it lives in the hero's world.
+No flat grey cards, no bright backgrounds, no light mode.
 
 ## 4. Real iPhone screenshots
 
