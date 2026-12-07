@@ -1,11 +1,11 @@
 /* The web's Settings landing (index.html setGroups, setTileHTML): two-across tiles, each a line icon,
    the name in bold and one dim line under it. The icons are the web's own paths (ICON.*, 1.7 stroke). */
 import Svg, { Circle, Path } from "react-native-svg";
-import { Pressable, Text, View } from "react-native";
-import { C } from "../theme";
+import { StyleSheet, Text, View } from "react-native";
+import { ACCENT, C, TYPE } from "../theme";
+import { GlassCard, PressableScale } from "../kit";
 import { joinLabel } from "../a11y";
-import { FS, R, SP } from "../tokens";
-import { T } from "../theme";
+import { R, SP } from "../tokens";
 
 export type SetIcon = "repeat" | "timer" | "barbell" | "life" | "book";
 export function SetGlyph({ name, color = C.text, size = 20 }: { name: SetIcon; color?: string; size?: number }) {
@@ -22,12 +22,16 @@ export function SetGlyph({ name, color = C.text, size = 20 }: { name: SetIcon; c
 }
 export function Tile({ testID, icon, title, sub, hint, wide, onPress }: { testID: string; icon: SetIcon; title: string; sub: string; hint?: string; wide?: boolean; onPress: () => void }) {
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={joinLabel([title, sub])} accessibilityHint={hint} onPress={onPress}
-      style={({ pressed }) => ({ flexGrow: 1, flexBasis: wide ? "100%" : "45%", minHeight: 96, padding: SP.lg, borderRadius: R.card,
-        backgroundColor: pressed ? C.card2 : C.slab, borderWidth: 1, borderColor: C.rule })}>
-      <View accessible={false} style={{ marginBottom: SP.md }}><SetGlyph name={icon} /></View>
-      <Text style={[T.body, { fontWeight: "600", fontSize: FS.strong }]}>{title}</Text>
-      <Text style={[T.small, { marginTop: SP.xs }]}>{sub}</Text>
-    </Pressable>
+    <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={joinLabel([title, sub])} accessibilityHint={hint} onPress={onPress} feel="tap"
+      style={{ flexGrow: 1, flexBasis: wide ? "100%" : "45%" }} contentStyle={{ flex: 1 }}>
+      <GlassCard blur={false} bare pad={SP.lg} style={{ minHeight: 132, flex: 1 }}>
+        <View accessible={false} style={s.disc}><SetGlyph name={icon} color={ACCENT.ink} /></View>
+        <Text style={[TYPE.bodyStrong, { marginTop: SP.md }]}>{title}</Text>
+        <Text style={[TYPE.caption, { marginTop: SP.xs }]} numberOfLines={2}>{sub}</Text>
+      </GlassCard>
+    </PressableScale>
   );
 }
+const s = StyleSheet.create({
+  disc: { width: 40, height: 40, borderRadius: R.pill, alignItems: "center", justifyContent: "center", backgroundColor: ACCENT.soft, borderWidth: StyleSheet.hairlineWidth, borderColor: ACCENT.line },
+});

@@ -2,7 +2,7 @@
    ways out: sign out of this phone, and delete the account itself, inside the app, as
    Apple guideline 5.1.1(v) and Google Play's account-deletion policy require. */
 import { useEffect, useRef, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as buzz from "../lib/haptics";
@@ -14,7 +14,7 @@ import { REPORT_WHY, sendReport } from "../lib/api";
 import { clearProblems, problems } from "../lib/diagnostics";
 import { unitsLine } from "../ui/settings/units";
 import { UnitSwitch } from "../ui/settings/UnitSwitch";
-import { Button, Card, Label, Row } from "../ui/kit";
+import { Button, Card, GlassCard, Label, PressableScale, Row } from "../ui/kit";
 import { router } from "expo-router";
 import { TrainingPrefs } from "../ui/settings/TrainingPrefs";
 import { RestTimer } from "../ui/settings/RestTimer";
@@ -22,10 +22,10 @@ import { Gyms } from "../ui/settings/Gyms";
 import { Help, Licensing } from "../ui/settings/LicenceHelp";
 import { prefsOf } from "../ui/settings/prefs";
 import { Tile, type SetIcon } from "../ui/settings/Tiles";
-import { C, FONT, T } from "../ui/theme";
+import { ACCENT, C, FONT, GLASS, T, TYPE } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
 
-import { BTN_HEIGHT, FS, R, SP } from "../ui/tokens";
+import { FS, GAP, GUTTER, HIT, R, SP } from "../ui/tokens";
 const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just now" : d < 3600e3 ? Math.round(d / 60e3) + " min ago" : d < 864e5 ? Math.round(d / 3600e3) + "h ago" : Math.round(d / 864e5) + " days ago"; };
 
 /* The pages behind Settings, in the web's order and words (index.html setGroups). Shown in this
@@ -102,13 +102,13 @@ export default function Settings() {
   const open = page ? PAGES.find((x) => x.k === page)! : null;
   if (open) return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }} testID={"page-" + open.k}>
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: SP.lg, paddingBottom: SP.sm }}>
-        <Pressable testID="page-back" accessibilityRole="button" accessibilityLabel="Back to Settings" onPress={() => { setPage(null); announce("Settings", { queue: true }); }}
-          style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
-          <Text style={{ fontFamily: FONT, fontSize: FS.strong, fontWeight: "600", color: C.text }}>‹ Settings</Text>
-        </Pressable>
-        <Text accessibilityRole="header" style={[T.h2, { marginTop: SP.xs }]}>{open.title}</Text>
-        <Text style={T.small}>{open.sub}</Text>
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: GUTTER + SP.xs, paddingBottom: SP.md }}>
+        <PressableScale testID="page-back" accessibilityRole="button" accessibilityLabel="Back to Settings" onPress={() => { setPage(null); announce("Settings", { queue: true }); }}
+          style={{ alignSelf: "flex-start" }} contentStyle={s.backPill}>
+          <Text style={s.backChev}>‹</Text><Text style={TYPE.bodyStrong}>Settings</Text>
+        </PressableScale>
+        <Text accessibilityRole="header" style={[TYPE.title, { marginTop: SP.lg }]}>{open.title}</Text>
+        <Text style={[TYPE.callout, { marginTop: SP.xs }]}>{open.sub}</Text>
       </View>
       {open.k === "training" ? <TrainingPrefs /> : open.k === "rest" ? <RestTimer /> : open.k === "gyms" ? <Gyms />
         : open.k === "licence" ? <Licensing /> : <Help />}
@@ -119,18 +119,18 @@ export default function Settings() {
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}>
       {/* the web's top bar: a back chevron and "settings", the version on the right; then the headline over the glass */}
       <View style={{ paddingTop: insets.top + SP.sm, paddingHorizontal: SP.lg, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Pressable testID="settings-back" accessibilityRole="button" accessibilityLabel="Today" hitSlop={8}
+        <PressableScale testID="settings-back" accessibilityRole="button" accessibilityLabel="Today" hitSlop={8} feel="none"
           onPress={() => { buzz.tap(); router.canGoBack() ? router.back() : router.replace("/"); }}
-          style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: SP.md }}>
-          <Text style={{ fontFamily: FONT, fontSize: FS.title, color: C.dim }} accessible={false}>‹</Text>
-          <Text style={[T.h2, { textTransform: "lowercase" }]}>settings</Text>
-        </Pressable>
-        <Text style={[T.small, { fontSize: FS.meta, color: C.text }]} accessible={false}>v{Constants.expoConfig?.version}</Text>
+          contentStyle={s.backPill}>
+          <Text style={s.backChev} accessible={false}>‹</Text>
+          <Text style={[TYPE.bodyStrong, { textTransform: "lowercase" }]}>settings</Text>
+        </PressableScale>
+        <Text style={[TYPE.caption, { color: C.faint }]} accessible={false}>v{Constants.expoConfig?.version}</Text>
       </View>
       <GlassHero scene="settings" text="you." label="settings" />
       {/* the web's tiles in its order (training pages, then the app's own); one label, as the existing screen test expects */}
-      <View style={{ paddingHorizontal: SP.xl }}><Label>More settings</Label></View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: SP.lg, gap: SP.md, marginBottom: SP.lg }}>
+      <View style={{ paddingHorizontal: GUTTER + SP.xs, marginTop: GAP.group }}><Label>More settings</Label></View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: GUTTER, gap: SP.md, marginBottom: GAP.group }}>
         {PAGES.map((x, i) => <Tile key={x.k} testID={"open-" + x.k} icon={x.icon} title={x.title} sub={tileValue(x.k, app.state, unitsOf(app.state), String(Constants.expoConfig?.version || ""))} hint={x.sub}
           wide={PAGES.length % 2 === 1 && i === PAGES.length - 1} onPress={() => setPage(x.k)} />)}
       </View>
@@ -140,24 +140,23 @@ export default function Settings() {
           <Row left="ID" right={app.cred.id} />
           <Row left="Recovery key" right={showKey ? app.cred.key : "••••••••"}
             label={showKey ? `Recovery key, shown: ${app.cred.key.split("").join(" ")}` : "Recovery key, hidden"} />
-          <Pressable testID="key-toggle" accessibilityRole="button" accessibilityLabel={showKey ? "Hide key" : "Show key"}
+          <PressableScale testID="key-toggle" accessibilityRole="button" accessibilityLabel={showKey ? "Hide key" : "Show key"}
             accessibilityHint="Showing the key puts it on screen where others could see it." accessibilityState={{ expanded: showKey }}
             onPress={() => { const v = !showKey; setShowKey(v); announce(v ? "Recovery key shown on screen" : "Recovery key hidden", { queue: true }); }}
-            style={{ minHeight: BTN_HEIGHT, borderRadius: R.control, alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, marginVertical: SP.sm,
-              backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line }}>
-            <Text style={{ fontFamily: FONT, fontSize: FS.body, fontWeight: "600", color: C.text }}>{showKey ? "Hide key" : "Show key"}</Text>
-          </Pressable>
-          <Text style={T.small}>Your ID and key are the only way into your account. There is no email reset: keep them somewhere safe.</Text>
+            style={{ marginVertical: SP.sm }} contentStyle={s.keyBtn}>
+            <Text style={TYPE.bodyStrong}>{showKey ? "Hide key" : "Show key"}</Text>
+          </PressableScale>
+          <Text style={TYPE.caption}>Your ID and key are the only way into your account. There is no email reset: keep them somewhere safe.</Text>
         </>) : <Text style={T.body}>No account. This phone's data is not backed up.</Text>}
       </Card>
-      <Card>
+      <GlassCard tone={!app.cred ? "neutral" : m.dirtyAt > m.lastOkAt ? "warn" : m.lastOkAt ? "good" : "neutral"}>
         <Label>Sync</Label>
         <Text style={T.body} testID="sync-status" accessibilityLabel={"Sync status. " + status}>{status}</Text>
         {app.cred ? <Button kind="quiet" title={busy ? "Syncing…" : "Sync now"} disabled={busy} onPress={async () => {
           setBusy(true); const r = await app.syncNow(); setMsg(r.ok ? "Synced." : r.why); setBusy(false);
         }} /> : null}
         {msg ? <Text ref={msgRef} accessible accessibilityRole={msg === "Synced." ? undefined : "alert"} style={[T.small, { marginTop: SP.sm }]}>{msg}</Text> : null}
-      </Card>
+      </GlassCard>
       <Card>
         <Label>Training</Label>
         <Row left="Units" right={unitsOf(app.state) === "kg" ? "Kilograms" : "Pounds"} sub="Switching converts everything you have logged." />
@@ -170,7 +169,13 @@ export default function Settings() {
         <Button kind="quiet" title={app.cred ? "Sign out of this phone" : "Erase this phone's data"} onPress={confirmSignOut} />
         {app.cred ? <Button testID="delete-account" kind="danger" title="Delete account" disabled={busy} onPress={confirmDelete} /> : null}
       </Card>
-      <Text style={[T.small, { textAlign: "center", marginTop: SP.sm }]}>Element 26 {Constants.expoConfig?.version} · native preview</Text>
+      <Text style={[TYPE.caption, { textAlign: "center", marginTop: SP.sm, color: C.faint }]}>Element 26 {Constants.expoConfig?.version} · native preview</Text>
     </ScrollView>
   );
 }
+
+const s = StyleSheet.create({
+  backPill: { minHeight: HIT, flexDirection: "row", alignItems: "center", gap: SP.sm, paddingHorizontal: SP.lg, borderRadius: R.pill, borderCurve: "continuous", backgroundColor: GLASS.thin.tint, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border },
+  backChev: { fontFamily: FONT, fontSize: FS.title, color: ACCENT.ink, lineHeight: 26, marginTop: -2 },
+  keyBtn: { minHeight: HIT + 4, borderRadius: R.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
+});
