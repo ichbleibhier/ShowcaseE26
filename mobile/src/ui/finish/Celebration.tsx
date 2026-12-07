@@ -184,7 +184,7 @@ const s = StyleSheet.create({
   qfPct: { ...TYPE.title, color: C.faint, marginLeft: 2 },
   qfHead: { ...TYPE.headline, maxWidth: 300, marginTop: SP.xl, textAlign: "center" },
   qfSub: { ...TYPE.callout, marginTop: SP.md, textAlign: "center" },
-  celeText: { ...TYPE.title, fontSize: 36, lineHeight: 40, color: C.text, textAlign: "center" },
+  celeText: { ...TYPE.title, textTransform: "lowercase", fontSize: 36, lineHeight: 40, color: C.text, textAlign: "center" },
   celeVol: { backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.thick.border, paddingVertical: SP.sm, paddingHorizontal: SP.xl, borderRadius: R.pill },
   celeVolT: { ...TYPE.bodyStrong, fontSize: 18, color: C.text },
   hint: { ...TYPE.caption, position: "absolute", bottom: SP.xxxl, left: 0, right: 0, textAlign: "center", color: C.faint },

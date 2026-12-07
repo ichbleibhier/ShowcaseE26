@@ -33,6 +33,7 @@ import { SetTag } from "../ui/workout/SetTag";
 import { RestControls } from "../ui/workout/RestControls";
 import { restAlertMode } from "../ui/workout/restAlarm";
 import { NoteSheet } from "../ui/workout/NoteSheet";
+import { prLabel } from "../ui/workout/prLabel";
 import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
 import { LiftNav, LiftStrip, nextUnfinished, useSwipe, type GymUnit } from "../ui/workout/gym/Gym";
 
@@ -197,7 +198,7 @@ function SetRow({ e, ei, s, si, unit, hint, pr, live, onSet }: { e: Any; ei: num
         </View>
       )}
       {/* under the row, so the row keeps its columns */}
-      {pr ? <Text testID={`pr-${ei}-${si}`} style={[ETYPE.label, { color: E.green, marginLeft: large ? 0 : SET_INDEX_W + SET_GAP, marginTop: SP.xs }]}>{pr}</Text> : null}
+      {pr ? <Text testID={`pr-${ei}-${si}`} style={[ETYPE.label, { color: E.green, marginLeft: large ? 0 : SET_INDEX_W + SET_GAP, marginTop: SP.xs }]}>{prLabel(pr)}</Text> : null}
     </View>
   );
 }

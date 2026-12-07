@@ -45,3 +45,10 @@ None. No existing assertion edited.
 4. Dock: compact (clock 56 pt, "Target" line dropped from the screen but still in the rest bar's spoken label), scroll padding is its real height (168) instead of 236, and the warm-up ramp, Switch exercise and Add a note moved BELOW the set rows (`Tools`), the Beat line is 2 lines + a one-line footnote, so the next set to log is never under the dock.
 5. Tests (`rp1-gym.test.tsx`, now 6): auto-advance after a SUPERSET finishes (focus returns to lift 1, wrapping, `superset-4` gone); swipe left/right and a too-small drag, driven through PanResponder's responder handlers with a hand-made touch history (it works in jest). No existing test assertion changed in this round; `rp1-editorial.test` (mine) now looks for `ETYPE.num` instead of `numXL` because the clock got smaller.
 * Gate: jest all pass, tsc clean (see the push message for the counts).
+
+## Round 4: sentence-case labels
+* "WEIGHT PR / REP PR / STRENGTH PR" (engine words, untouched in data) now show as "New best, weight / reps / strength" in the green under a set (`ui/workout/prLabel.ts`), and the same label on Finished's new-best rows and their spoken label.
+* The cycle celebration's "FULL CYCLE COMPLETE" keeps its string (finish2ui pins it) but is drawn lowercase (`textTransform`).
+* Swept workout, finished, cycle-review, records, ui/workout, ui/finish for uppercase/tracked text: nothing else left ("RPE 8" is an abbreviation).
+* Spec change under decision 17, old vs new: `app.test` `pr-0-0` `toHaveTextContent("WEIGHT PR")` -> `("New best, weight")` (the real check stays: the badge appears on a record set).
+* Gate: 58 suites / 448 tests pass, tsc clean.

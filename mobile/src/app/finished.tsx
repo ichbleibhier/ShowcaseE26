@@ -29,6 +29,7 @@ import { Button, ProgressTrack, Rise } from "../ui/kit";
 import { ELEV, GLASS, TYPE, E, ETYPE } from "../ui/theme";
 import { DoneCheck, PrimaryButton, StatTriplet } from "../ui/editorial";
 import { ED } from "../ui/tokens";
+import { prLabel } from "../ui/workout/prLabel";
 import { announce, focusElement, joinLabel, useLargeText } from "../ui/a11y";
 
 import { BLUR, GAP, GUTTER, R, SP } from "../ui/tokens";
@@ -185,11 +186,11 @@ export default function Finished() {
             <RecordBuzz />
             {sec("new bests")}
             {prs.map((r, i) => (
-              <View key={i} testID={`record-${i}`} style={[rowSt, { flexDirection: "row", alignItems: "center", gap: SP.md }]} accessible accessibilityLabel={`${r.pr}, ${r.name}, ${r.weight} for ${r.reps}`}>
+              <View key={i} testID={`record-${i}`} style={[rowSt, { flexDirection: "row", alignItems: "center", gap: SP.md }]} accessible accessibilityLabel={`${prLabel(r.pr)}, ${r.name}, ${r.weight} for ${r.reps}`}>
                 <DoneCheck size={24} />
                 <View style={{ flex: 1 }}>
                   <Text style={[ETYPE.bodyStrong, { color: E.green }]}>{r.name}</Text>
-                  <Text style={ETYPE.label}>{r.pr.toLowerCase()}</Text>
+                  <Text style={ETYPE.label}>{prLabel(r.pr)}</Text>
                 </View>
                 <Text style={[ETYPE.numXS, { color: E.green }]}>{r.weight} × {r.reps}</Text>
               </View>
