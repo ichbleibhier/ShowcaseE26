@@ -12,6 +12,21 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
+## >>> HOW TO WORK: PARALLEL BY DEFAULT (owner, 7 Dec 2026). Every lead, Claude or Codex, follows this <<<
+* Never sit idle waiting on one thing. While a suite runs, merge or review a lane, do a small
+  follow-up, write the next lane's prompt, update this file. Run long things (node tests/run.js,
+  jest) in the background and keep working.
+* Keep 2-4 lanes running whenever there is work whose files do not overlap; start the next lane
+  the moment one finishes. Ask the owner only when a lane truly needs a decision.
+* Use a second git worktree for merging (e.g. /home/user/wt on a local branch) so the main
+  checkout can run the suite on a fixed commit at the same time. NEVER commit node_modules:
+  symlink them into the worktree only if they are ignored (both .gitignore files ignore links now;
+  check `git status` before every commit, never `git add -A` blindly).
+* Independent tool calls go out together (several reads, several session starts, several checks).
+* Cheapest model that fits: Sonnet for screens, tests, docs, previews; Opus only for shared logic
+  (index.html, packages/core, the generator, state, lib); never Haiku. Small wiring the lead does
+  itself rather than starting a lane.
+
 ## >>> LEAD STATUS (7 Dec 2026, ~00:50 UTC, lead `session_014aeDUxBkp3gsryYU5nhi82`) — READ FIRST <<<
 * Codex #2 hit its limit before pushing anything (its 16feefb never reached GitHub). The Claude
   lead redid it: wave 3 batch 2 (E0c, E Body, H Settings, G onboarding) merged into staging and
