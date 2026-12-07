@@ -1,5 +1,6 @@
 /* RP2 browser previews (BROWSER PREVIEW, not an iPhone screenshot). Built from tools/native/preview.mjs.
    Run: WEB_DIR=<expo web export dir> node docs/native/redesign/phone/rp2/rp2-shots.mjs <out-dir> */
+import { chromium } from '/home/user/ShowcaseE26/tests/specs/_e26.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -61,8 +62,6 @@ async function shot(name, {state = true, path: route = '/', before, motion = 're
   console.log((errs.length ? 'ERR ' : 'ok  ') + name + (errs.length ? '  ' + errs.join(' | ').slice(0, 200) : ''));
   await ctx.close();
 }
-/* A deep link lands on Today: the tabs are guarded until the stored data is in, and the
-   router sends an early arrival to the first screen. So a tab is reached as a person
 const tab = (label)=> async p=>{ await p.getByRole('tab', {name: label}).or(p.getByText(label, {exact: true})).first().click(); await p.waitForTimeout(1500); };
 const scrollBy = (y)=> async p=>{ await p.mouse.move(200, 400); await p.mouse.wheel(0, y); await p.waitForTimeout(600); };
 const seq = (...fns)=> async p=>{ for(const f of fns) await f(p); };

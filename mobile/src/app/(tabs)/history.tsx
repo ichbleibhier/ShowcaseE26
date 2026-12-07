@@ -113,7 +113,7 @@ export default function History() {
           <StatTriplet testID="history-stats" items={[
             { value: stats.hours, unit: "h", caption: "trained" },
             { value: stats.perWeek, caption: "a week" },
-            { value: stats.recs, caption: "records", tone: stats.recs ? "good" : "neutral" }]} />
+            { value: stats.recs, caption: "records" }]} />
           {thisWeekLine ? <Text testID="history-thisweek" style={[ETYPE.meta, { marginHorizontal: ED.gutter, marginTop: SP.lg }]}>This week · {thisWeekLine}</Text> : null}
         </>
           : <View style={{ marginHorizontal: ED.gutter, marginTop: SP.xl }}><DisplayWord word="history" size="xl" /></View>}

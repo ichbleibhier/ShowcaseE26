@@ -50,7 +50,7 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
   const gradeInk = gt === "good" ? E.green : E.ink;
   /* one VoiceOver element per figure, read as it always was ("1,234 lb moved"); the number inside is drawing only */
   const stat = (v: string, k: string, u?: string, say?: string) => (
-    <View key={k} accessible accessibilityLabel={say || `${v}${u ? " " + u : ""} ${k}`} style={{ flexBasis: "30%", flexGrow: 1 }}>
+    <View key={k} accessible accessibilityLabel={say || `${v}${u ? " " + u : ""} ${k}`} style={{ flexBasis: "44%", flexGrow: 1 }}>
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: SP.xs }}><Text style={ETYPE.numS} maxFontSizeMultiplier={1.15}>{v}</Text>{u ? <Text style={ETYPE.callout}>{u}</Text> : null}</View>
         <Text style={[ETYPE.label, { marginTop: SP.xs }]}>{k}</Text>

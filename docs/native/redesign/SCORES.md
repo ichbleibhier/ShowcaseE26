@@ -108,3 +108,17 @@ Scored from the web app itself in Chromium at 390x844 (docs/native/redesign/web/
 | Sheets, alerts, toasts | before-sheet.png / after-sheet.png, after-toast.png | 3.3 | 4→4 | 3→4 | 4→4 | 3→4 | 2→5 | 3→4 | 4→4 | 3→5 | 4→4 | 3→4 | 4.2 | Sheets are glass with a specular rim, a sheen, 32 top corners, the sheet shadow and the phone's sheet curve (400 ms); the page behind frosts as it dims; toasts are floating thick glass with luminous mint/coral rails. |
 
 Mean before: 3.3. Mean after: 4.2. Every line is 4 or more after; the 4.5 average is reached on Workout and Rest only. What holds the rest at 4.0 to 4.4: motion and touch feel (6, 7) are not verified on a phone, Body's figure colours are engine data (C_OK / C_WARN / C_BAD live in the extracted engine and were not touched), the locked hero owns Today's delight, and the plan editors were not rendered.
+
+## Phase P (RP2): History, Session detail, Body, Plan and its editors (7 Dec 2026)
+
+BROWSER PREVIEW, not an iPhone screenshot (react-native-web through tools/native/preview.mjs; docs/native/redesign/phone/rp2/before|after/). Before = staging 5d0766c, after = this lane. The browser draws no real blur, no Dynamic Type and no motion, and the glass-shape slots are still empty (the shapes lane has not delivered), so Depth (5), Motion (6) and Touch (7) are scored on code, not seen. Scores are mine, unreviewed.
+
+| Screen | Shots | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Avg | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| History | after/history.png | 4 | 4 | 5 | 4 | 3 | 4 | 4 | 4 | 4 | 3 | 3.9 | The session count is the one big number, three stats under it, rows are hairlines with the grade big at the right; the glass slot is empty so depth and delight wait for the shape. |
+| Session detail | after/session.png | 4 | 4 | 5 | 4 | 3 | 4 | 4 | 4 | 4 | 3 | 3.9 | The session's name is the lowercase display word, the grade a 56 pt number with a thin bar, sets are hairline lines under each exercise, no card anywhere. |
+| Body | after/body.png | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 3 | 3.8 | The verdict is a display line in the cream (coral only when bad, green only when good), sections are labels over hairline rows, muscle bands are flat steps with one danger ink. Still a long page. |
+| Plan | after/plan.png | 5 | 4 | 5 | 4 | 3 | 4 | 4 | 4 | 4 | 3 | 4.0 | The split word, today as a display line, one cream Start workout with the arrow disc, the week as hairline rows. |
+| Plan editors | after/plan-day.png, plan-split.png | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 3 | 3.7 | The day's name is the display word, rows are hairlines, buttons are outline pills (cream only when selected), fields are the kit's flat ones. |
+
+None reaches the 4.5 average: the empty glass slot caps Depth and Delight, and motion and touch need a phone.

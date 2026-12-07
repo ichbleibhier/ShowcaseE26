@@ -29,6 +29,8 @@ import {
 import { ED, SP } from "../tokens";
 const GUTTER = ED.gutter;
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+/* a figure with nothing behind it is the engine's dash; plain() turns a lone dash into a comma, so draw a hyphen instead */
+const shown = (v: unknown) => { const t = plain(v).trim(); return !t || t === "," ? "-" : t; };
 
 function Spark({ points, color = E.ink }: { points: number[]; color?: string }) {
   if (points.length < 2) return null;
@@ -190,7 +192,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
             {tiles.map((x: Any) => (
               <View key={x.key} testID={`tile-${x.key}`} accessible accessibilityLabel={joinLabel([x.label, plain(x.val)])} style={s.tile}>
                 <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-                  <Text style={ETYPE.numS} maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit>{plain(x.val)}</Text>
+                  <Text style={ETYPE.numS} maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit>{shown(x.val)}</Text>
                   <Text style={[ETYPE.label, { marginTop: SP.xs }]}>{x.label}</Text>
                 </View>
               </View>))}
@@ -222,7 +224,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
                 <View style={{ flex: 1, paddingTop: SP.md, borderTopWidth: ED.hair, borderTopColor: E.hair }}>
                   <View testID={`rec-${x.key}`} accessible accessibilityLabel={joinLabel([x.label, plain(x.val), x.sub, plain(x.note)], ". ")}>
                     <Text style={ETYPE.label}>{x.label}</Text>
-                    <Text style={[ETYPE.numS, { marginTop: SP.xs }, tone === "bad" && { color: E.danger }]} maxFontSizeMultiplier={1.4}>{plain(x.val)}</Text>
+                    <Text style={[ETYPE.numS, { marginTop: SP.xs }, tone === "bad" && { color: E.danger }]} maxFontSizeMultiplier={1.4}>{shown(x.val)}</Text>
                     {x.sub ? <Text style={ETYPE.label}>{plain(x.sub)}</Text> : null}
                     <View style={{ marginVertical: SP.sm }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden><ProgressTrack value={(x.pct || 0) / 100} tone={tone === "bad" ? "bad" : "neutral"} height={3} /></View>
                     <Text style={ETYPE.label}>{plain(x.note)}</Text>

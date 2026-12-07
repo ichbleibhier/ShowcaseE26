@@ -21,6 +21,9 @@ import { joinLabel, repsSpoken, useLargeText } from "../../ui/a11y";
 import { ED, SP } from "../../ui/tokens";
 import { useTabInset } from "../../ui/inset";
 
+/* the big word: a short split name as it is, a long one as its initials ("Push / Pull / Legs" -> "ppl") */
+const splitWord = (name?: string) => { const n = (name || "").trim(); if (!n) return "custom"; if (n.length <= 8) return n;
+  const w = n.split(/[\s/&+-]+/).filter((x) => x.length > 1); return w.length > 1 ? w.map((x) => x[0]).join("") : n.slice(0, 8); };
 const lifts = (n: number) => `${n} ${n === 1 ? "lift" : "lifts"}`;
 export default function Plan() {
   const tabInset = useTabInset();
@@ -52,7 +55,7 @@ export default function Plan() {
         </View>
       </View>
       {/* GLASS SLOT: the shapes lane's render for Plan goes in `glass` (behind the split word) */}
-      <ScreenHead word={sp.name || "custom"} size="xl" height={190} />
+      <ScreenHead word={splitWord(sp.name)} size="xl" height={190} />
       <Rise delay={eDelay(2)}>
         <View style={{ paddingHorizontal: ED.gutter }}>
           {sp.tag ? <Text style={ETYPE.callout}>{sp.tag}</Text> : null}
@@ -74,7 +77,7 @@ export default function Plan() {
           e.weight != null && e.weight !== "" ? (/^[\d.]+$/.test(String(e.weight)) ? `${e.weight} ${unit === "kg" ? "kilograms" : "pounds"}` : String(e.weight)) : ""], " "));
         return (
           <HairlineRow key={d.id} index={di < 6 ? di + 3 : undefined} testID={`plan-edit-${d.id}`} onPress={() => setView({ k: "day", wid: d.id, name: d.name })}
-            label={`${isToday ? "Today · " : ""}${d.name}`} value={d.short} right={detail}
+            label={`${isToday ? "Today · " : ""}${d.name}`} value={detail}
             spoken={joinLabel([isToday ? `${d.name}, today` : d.name, detail, ...loads.slice(0, 8)], ". ") + ". Opens the day to edit it"} />
         );
       })}
