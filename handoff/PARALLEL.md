@@ -193,4 +193,4 @@ strings written with "—" (and other escaped dashes/quotes) were never checked 
 | Lane | Who | Branch | Owns |
 |---|---|---|---|
 | RA `session_014aeDUuHm8yVjvhZWsoGUqk` dark glass design system: DIRECTION.md, tokens, theme, kit rebuild (+ V2's look2/parts moved in), tab bar glass + shared bottom inset, dev StyleGuide, before-SCORES | Sonnet | `claude/redesign-a` | mobile/src/ui/tokens.ts, theme.ts, kit.tsx, look2/parts.tsx, NavIcons.tsx, (tabs)/_layout.tsx, new ui/dev/*, docs/native/redesign/*, ds* tests. NOT the hero (herolock) |
-| W1 `session_014aeDUw97XtzY237Q58jDmu` web first-run adopt bug | Opus | `claude/web-firstrun-adopt` | index.html handler, firstrunadopt spec |
+| W1 web first-run adopt bug: MERGED 8f5ddcc, archived | Opus | `claude/web-firstrun-adopt` | done |

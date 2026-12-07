@@ -60,6 +60,8 @@ STATE RIGHT NOW
   on claude/native-look1: Today, Settings, then Workout, Finished, Cycle review.
 * 05:55 UTC: native-mobile FAST-FORWARDED to 03a73f4 (376 specs, jest 358, tsc clean). V1 + V2 merged
   and archived; hero lock test added (105ce15). Gate running on 105ce15 (suite12.log).
+* W1 MERGED (8f5ddcc): web first-run "Use this plan" now lands on Today; firstrunadopt in REQUIRED;
+  onboardparity leaves out streak/introSeen (written by Today's first render). Gate next on 8f5ddcc.
 * REDESIGN PHASE A RUNNING: RA `session_014aeDUuHm8yVjvhZWsoGUqk` (Sonnet, claude/redesign-a). Owner's
   direction: "You choose but keep the glass liquid shapes theme, the dark glass theme". Owner sent 5
   iPhone screenshots (docs/native/redesign/device, critique DEVICE-CRITIQUE.md) and asked for
