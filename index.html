@@ -114,7 +114,9 @@
          linear-gradient(var(--ds-glass-tint), var(--ds-glass-tint)) padding-box,
          linear-gradient(var(--ds-raised), var(--ds-raised)) padding-box,
          linear-gradient(180deg, var(--ds-edge-top) 0%, var(--ds-glass-line) 38%, var(--ds-edge-bottom) 100%) border-box;
-  --slab-r:var(--ds-r-glass);
+  /* 12, not the phone's 24: the web's owner rejected the 24px card once already
+     (dgresearch pins the panel corner), and the phone's own R.card is 12 too. */
+  --slab-r:var(--ds-r-control);
   --slab-shadow:var(--ds-elev-card);
   --text:#E9E6E1; --dim:#A9A9A9;
   /* H2: was #6f6d69, which is 3.74:1 against --bg and 3.18:1 against --card2 — under the
@@ -1111,7 +1113,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .sd-plate{border-radius:var(--r-pill);min-width:56px;text-align:center}
 
 /* a row that expands in place (variation C's language) */
-.sd-list{border:1px solid transparent;border-radius:var(--ds-r-inner);background:var(--slab);box-shadow:var(--slab-shadow);
+.sd-list{border:1px solid transparent;border-radius:var(--slab-r);background:var(--slab);box-shadow:var(--slab-shadow);
   overflow:hidden}
 .sd-r{border-top:1px solid var(--line)}
 .sd-r:first-child{border-top:0}
@@ -1689,7 +1691,7 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 /* buttons */
 /* The primary action is the one place the accent is allowed to fill a shape. */
 .btn{
-  display:block;width:100%;min-height:var(--ds-btn-h);padding:13px 20px;border-radius:var(--ds-r-pill);border:1px solid var(--text);cursor:pointer;
+  display:block;width:100%;min-height:var(--ds-btn-h);padding:13px 20px;border-radius:var(--ds-r-control);border:1px solid var(--text);cursor:pointer;
   font-family:var(--sans);font-size:16px;font-weight:600;text-transform:none;letter-spacing:-.005em;line-height:1.25;
   /* PHASE E: the phone's primary, the ONE cream pill: a specular highlight over the top
      half of the cream, a soft lift under it. */
@@ -5032,7 +5034,7 @@ body.voice-rest .voice-dot{background:var(--faint);animation:none}
 /* "Cable Crossover 100%" was the muscle fraction out of the app's own tables. */
 .fx-frac{font:var(--fs-2) var(--mono);color:var(--faint);text-align:right;flex-shrink:0}
 /* ---------- before you start: one stack, one colour ---------- */
-.nt-list{background:var(--slab);border:1px solid transparent;box-shadow:var(--slab-shadow);border-radius:var(--ds-r-glass);
+.nt-list{background:var(--slab);border:1px solid transparent;box-shadow:var(--slab-shadow);border-radius:var(--slab-r);
   overflow:hidden;margin-bottom:12px}
 .nt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 13px;
   font:var(--fs-1) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint);
@@ -7077,7 +7079,7 @@ body.move-open nav{display:none}
 
 /* 2. the numbers */
 .nb-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nb-tile{background:var(--slab);border:1px solid transparent;border-radius:var(--ds-r-inner);box-shadow:var(--slab-shadow);padding:14px 15px;min-width:0}
+.nb-tile{background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);padding:14px 15px;min-width:0}
 .nb-tile-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 /* break-word, NOT anywhere: "Ramping up" has a perfectly good space in it, and
    `anywhere` split it as "Rampin / g up" the moment the tile got narrow. */
@@ -7644,10 +7646,10 @@ body.move-open nav{display:none}
    figure is lit mint, a poor one coral, each with its own glow (the phone's Stat tone). */
 .sc-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 16px}
 .sc-tile{
-  background:var(--slab);border:1px solid transparent;border-radius:var(--ds-r-inner);padding:13px 14px 12px;
+  background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);padding:13px 14px 12px;
   box-shadow:var(--slab-shadow);min-width:0;
 }
-.sc-tile:first-child{grid-column:1 / -1;padding:18px 18px 16px;border-radius:var(--ds-r-glass)}
+.sc-tile:first-child{grid-column:1 / -1;padding:18px 18px 16px}
 .sc-tile b{display:block;font:600 24px var(--mono);letter-spacing:-.02em;color:var(--text);line-height:1.1;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sc-tile:first-child b{font:var(--ds-numeral);letter-spacing:-.045em}
