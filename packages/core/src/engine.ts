@@ -407,6 +407,11 @@ export interface Engine {
   /* the quiet third pass: names the database did not know, matched to its own */
   aiMatchPrompt(): string;
   AI_MATCH_SCHEMA: Any;
+  /* the reading screen's stages, {k, s}: step 0 is the screening call */
+  AI_STEPS: Array<{ k: string; s: string }>;
+  /* retries of a transient failure (a dropped connection, a 5xx; never a 429), and the wait before each */
+  AI_RETRY_MAX: number;
+  AI_RETRY_DELAYS: number[];
   /* the proxy's own per-address limit (as opposed to the provider's quota) */
   aiOwnRateLimit(body: Any): boolean;
   /* the document and the answers to the questions -> {program, customSplit, splitId, warnings,

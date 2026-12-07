@@ -127,8 +127,10 @@ export const ROOTS = [
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
    the plan reader's proxy address, the model it asks for and the three response schemas,
-   so the phone sends exactly the request the web sends. */
-export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SCHEMA", "AI_MATCH_SCHEMA"];
+   so the phone sends exactly the request the web sends; the reading screen's stage words and
+   the retry budget, so it waits and words a wait exactly as the web does. */
+export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SCHEMA", "AI_MATCH_SCHEMA", "AI_STEPS",
+  "AI_RETRY_MAX", "AI_RETRY_DELAYS"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",
