@@ -584,7 +584,9 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:none;letter-spac
 /* margin-left:auto, not justify-content. Once the row wraps, space-between aligns the
    second line's only item to the START, so "reset cycle" jumped to the left margin. */
 .cycle-row > span:last-child{flex:0 0 auto;white-space:nowrap;margin-left:auto}
-.cycle-row button{background:none;border:none;color:var(--faint);font:var(--fs-2) var(--mono);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;padding:6px 5px;min-height:24px}
+/* PHASE E: quiet thin-glass pills, not dotted links (the phone has no underlined controls). */
+.cycle-row button{background:var(--ds-glass-thin);border:1px solid var(--ds-glass-thin-line);border-radius:var(--ds-r-pill);color:var(--ds-ink-2);font:500 var(--fs-2) var(--mono);text-decoration:none;cursor:pointer;padding:6px 12px;min-height:30px;margin-left:4px}
+.cycle-row button:active{background:var(--ds-glass-pressed)}
 .cycle-row button{position:relative}
 .cycle-row button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 /* HOW IT FELT. The old rule dimmed an emoji with opacity and grayscale, neither of
@@ -8454,6 +8456,9 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
   cursor:pointer}
 /* The arrow is currentColor, and the button's colour is the dark ground — so inside the
    dark disc it was drawn dark on dark and vanished. The disc sets its own. */
+.dg-start{position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 24px rgba(233,230,225,.12);
+  transition:transform var(--ds-dur-slow) var(--ds-spring-snap),box-shadow var(--ds-dur-base) var(--ds-ease-out)}
+.dg-start:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press);transition-timing-function:var(--ds-ease-out)}
 .dg-start i{width:40px;height:40px;border-radius:20px;background:var(--e26-bg);
   color:var(--e26-ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .dg-week{font-size:13px;font-weight:700;white-space:nowrap}
@@ -8465,7 +8470,19 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
 .dg-row-k{font-size:13px;color:var(--e26-ink-2);display:block}
 .dg-row-v{font-size:17px;font-weight:600}
 .dg-note{font-size:13px;color:var(--e26-ink-2);padding-left:4px}
-.dg-say{margin:0;padding:0 var(--e26-pad);font-size:17px;line-height:1.45;color:#CFCCC6}
+.dg-say{margin:0;padding:0 var(--e26-pad);font-size:17px;line-height:1.45;color:#CFCCC6;text-wrap:pretty}
+/* PHASE E: THE REST CARD IS A PANEL, NOT A DIALOG. It was a centred title and a centred
+   sentence in an empty box. Now it reads like the phone's: left-aligned in the type scale,
+   on accent glass, with one small lit orb as its mark (the rest is the plan working). */
+[data-today-extra] > .card.dg-restcard{position:relative;overflow:hidden;padding:22px 20px 22px 66px;
+  background:radial-gradient(120% 140% at 0% 0%,var(--ds-acc-soft),transparent 60%) padding-box,var(--slab);
+  border-color:transparent;box-shadow:var(--ds-elev-card),0 0 0 1px var(--ds-acc-line) inset}
+.dg-restcard h3{font:var(--ds-headline);letter-spacing:var(--ds-track-headline);color:var(--ds-ink);margin:0}
+.dg-restcard .sub{margin-top:6px;font:var(--ds-callout);color:var(--ds-ink-2);text-wrap:pretty}
+.dg-restcard .sub b{color:var(--ds-ink);font-weight:600}
+.dg-restorb{position:absolute;left:20px;top:24px;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,var(--ds-acc) 34%,var(--ds-acc-solid) 70%,rgba(124,147,255,.2) 100%);
+  box-shadow:0 0 22px var(--ds-acc-glow),inset 0 -3px 6px rgba(0,0,0,.25)}
 /* =====================================================================
    DARK GLASS: THE OTHER SCREENS
 
@@ -8800,6 +8817,15 @@ select, textarea{ font-size:max(16px, 1em) }
     radial-gradient(ellipse 200px 190px at 43% 738px,rgba(42,140,140,.22),transparent)
 }
 .dg-extra{padding:30px var(--e26-pad) 0;display:flex;flex-direction:column;gap:12px}
+/* PHASE E: the panels under the hero rise in, in reading order (the phone's Rise: 320ms
+   strong ease-out, 40ms apart, capped at six). Transform and opacity only. */
+#app.view-in .dg-extra > *{animation:dsRise var(--ds-dur-slow) var(--ds-ease-out) backwards}
+#app.view-in .dg-extra > *:nth-child(2){animation-delay:var(--ds-stagger)}
+#app.view-in .dg-extra > *:nth-child(3){animation-delay:calc(var(--ds-stagger) * 2)}
+#app.view-in .dg-extra > *:nth-child(4){animation-delay:calc(var(--ds-stagger) * 3)}
+#app.view-in .dg-extra > *:nth-child(5){animation-delay:calc(var(--ds-stagger) * 4)}
+#app.view-in .dg-extra > *:nth-child(n+6){animation-delay:calc(var(--ds-stagger) * 5)}
+@keyframes dsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 </style>
 <!-- ==================================================================
@@ -39898,9 +39924,10 @@ function viewToday(){
     /* .today-rest centred one card in an empty screen. The screen is no longer empty —
        the hero and the sentence above are what fills it — so .dg-extra is the wrapper
        and the old one is not opened. */
-    h += `<div class="card" style="text-align:center;padding:34px 20px">
-      <h3 style="font-size:var(--fs-9)">Rest day</h3>
-      <div class="sub" style="margin-top:8px">${sched
+    h += `<div class="card dg-restcard">
+      <i class="dg-restorb" aria-hidden="true"></i>
+      <h3>Rest day</h3>
+      <div class="sub">${sched
         ? `Your plan puts a rest here, after ${S.cycleDone.length} training day${S.cycleDone.length===1?"":"s"}.`
         : "Recovery is where the growth happens."}
         Your rotation picks back up tomorrow with <b>${esc(m.name)}</b>.</div>
