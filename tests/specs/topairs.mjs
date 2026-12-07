@@ -126,7 +126,7 @@ ck("alternating gives two pairs", d3.altPairs === 2, d3.altPairs);
 ck("both arms gives four", d3.bothPairs === 4, d3.bothPairs);
 ck("and each of those carries the same numbers on both sides",
    d3.bothRow1 === "25×15 @8 / 25×15 @8", d3.bothRow1);
-ck("which the preview says out loud", /copied sides are not a measurement/.test(d3.bothNote),
+ck("which the preview says out loud", /[Cc]opied sides are not a measurement/.test(d3.bothNote),
    d3.bothNote.slice(0, 120));
 
 console.log("\n4. copied sides are not read as evidence that the limbs are even");
