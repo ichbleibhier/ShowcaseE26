@@ -2,17 +2,19 @@
    and the prescription of each exercise. Every change is written through the plan log with a
    photograph taken before it, so History > "What changed your plan" can put it back. */
 import { useMemo, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { State } from "@element26/core";
 import { useApp } from "../../state/AppState";
 import { Button } from "../kit";
-import { WebCard as Card, CardLabel as Label } from "../look2/parts";
-import { C, T } from "../theme";
+import { CardLabel as Label } from "../look2/parts";
+import { GlassCard } from "../kit";
+import { C, INK, SEM, TYPE } from "../theme";
+import { useTabInset } from "../inset";
 import { announce, joinLabel } from "../a11y";
 import { BackBar, Field, Mini, Note } from "./parts";
 import { formFor, moveExercise, removeExercise, saveExercise, unitName, type ExForm, type ExResult } from "./planops";
 
-import { DANGER_INK, SP } from "../tokens";
+import { SP } from "../tokens";
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const sayLine = (e: Any, unit: string) => joinLabel([
   e.sets + " × " + (e.reps || "?"),
@@ -25,6 +27,7 @@ const WORDS: Record<string, string> = { name: "Name it first.", dupe: "That exer
 
 export function DayEditor({ wid, dayName, onBack }: { wid: string; dayName: string; onBack: () => void }) {
   const app = useApp();
+  const tabInset = useTabInset();
   const unit = unitName(app.state);
   const list: Any[] = ((app.state.program as Any) || {})[wid] || [];
   const [edit, setEdit] = useState<number | null>(null); // -1 = a new one
@@ -48,15 +51,15 @@ export function DayEditor({ wid, dayName, onBack }: { wid: string; dayName: stri
       ]))} />;
   }
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }} keyboardShouldPersistTaps="handled">
       <BackBar title={dayName} onBack={onBack} />
-      <Card>
+      <GlassCard blur={false} pad={SP.lg}>
         <Note>Every change is saved as you make it and written to the plan history, where you can put it back.</Note>
-        {list.length === 0 ? <Text style={T.small}>Nothing on this day yet.</Text> : null}
+        {list.length === 0 ? <Text style={TYPE.callout}>Nothing on this day yet.</Text> : null}
         {list.map((e, i) => (
-          <View key={i} style={{ paddingVertical: SP.md, borderBottomWidth: 1, borderBottomColor: C.rule }}>
-            <Text style={T.body} accessibilityLabel={joinLabel([e.name, sayLine(e, unit)], ". ")}>{e.name}</Text>
-            <Text style={T.small}>{sayLine(e, unit)}</Text>
+          <View key={i} style={{ paddingVertical: SP.md, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: "rgba(255,255,255,.09)" }}>
+            <Text style={TYPE.bodyStrong} accessibilityLabel={joinLabel([e.name, sayLine(e, unit)], ". ")}>{e.name}</Text>
+            <Text style={TYPE.callout}>{sayLine(e, unit)}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: SP.sm }}>
               <Mini title="Edit" label={`Edit ${e.name}`} onPress={() => setEdit(i)} testID={`ex-edit-${i}`} />
               <Mini title={"↑"} label={`Move ${e.name} up`} disabled={i === 0} testID={`ex-up-${i}`}
@@ -66,9 +69,9 @@ export function DayEditor({ wid, dayName, onBack }: { wid: string; dayName: stri
             </View>
           </View>
         ))}
-        <View style={{ marginTop: SP.md }}><Button title="Add an exercise" kind="quiet" testID="ex-add" onPress={() => setEdit(-1)} /></View>
-        {msg ? <Text style={[T.small, { marginTop: SP.sm }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
-      </Card>
+        <Button title="Add an exercise" testID="ex-add" onPress={() => setEdit(-1)} />
+        {msg ? <Text style={[TYPE.callout, { marginTop: SP.sm, color: INK.one }]} accessibilityLiveRegion="polite" testID="plan-msg">{msg}</Text> : null}
+      </GlassCard>
     </ScrollView>
   );
 }
@@ -76,6 +79,7 @@ export function DayEditor({ wid, dayName, onBack }: { wid: string; dayName: stri
 function ExerciseForm({ wid, dayName, idx, list, unit, onCancel, onSave, onRemove }:
   { wid: string; dayName: string; idx: number; list: Any[]; unit: string; onCancel: () => void; onSave: (f: ExForm) => Promise<boolean>; onRemove: () => Promise<void> }) {
   const app = useApp();
+  const tabInset = useTabInset();
   const isNew = idx < 0;
   const [f, setF] = useState<ExForm>(() => formFor(isNew ? null : list[idx]));
   const [err, setErr] = useState("");
@@ -95,12 +99,12 @@ function ExerciseForm({ wid, dayName, idx, list, unit, onCancel, onSave, onRemov
     if (!ok) { setErr(WORDS.dupe); }
   };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }} keyboardShouldPersistTaps="handled">
       <BackBar title={`${isNew ? "Add" : "Edit"} exercise, ${dayName}`} onBack={onCancel} />
-      <Card>
+      <GlassCard blur={false} pad={SP.lg}>
         {isNew ? <Field label="Name" value={f.name} onChange={set("name")} testID="f-name" />
-          : (<View style={{ marginBottom: SP.md }}><Label header={false}>Name</Label><Text style={T.body} testID="f-name-fixed">{f.name}</Text>
-              <Text style={T.small}>To rename it, remove it and add it again.</Text></View>)}
+          : (<View style={{ marginBottom: SP.md }}><Label header={false}>Name</Label><Text style={TYPE.bodyStrong} testID="f-name-fixed">{f.name}</Text>
+              <Text style={TYPE.callout}>To rename it, remove it and add it again.</Text></View>)}
         {sugg.length ? (<View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: SP.sm }}>
           {sugg.map((n) => <Mini key={n} title={n} label={`Use ${n}`} onPress={() => set("name")(n)} />)}</View>) : null}
         <Field label="Sets" value={f.sets} onChange={set("sets")} keyboard="number-pad" testID="f-sets" />
@@ -118,11 +122,11 @@ function ExerciseForm({ wid, dayName, idx, list, unit, onCancel, onSave, onRemov
           onPress={() => setF((x) => ({ ...x, superset: !x.superset }))} testID="f-ss" />
         <Note>A set of each back to back, and the rest clock only runs after the pair. The exercise below this one in the day becomes the second half.</Note>
         <Field label="Note" value={f.note} onChange={set("note")} placeholder="per dumbbell, tempo, etc." testID="f-note" />
-        {err ? <Text style={[T.small, { color: DANGER_INK, marginBottom: SP.sm }]} accessibilityLiveRegion="polite" testID="f-err">{err}</Text> : null}
+        {err ? <Text style={[TYPE.callout, { color: SEM.bad.ink, marginBottom: SP.sm }]} accessibilityLiveRegion="polite" testID="f-err">{err}</Text> : null}
         <Button title="Save" onPress={save} testID="f-save" />
         {isNew ? null : <Button title="Delete" kind="danger" onPress={onRemove} testID="f-del" />}
         <Button title="Cancel" kind="quiet" onPress={onCancel} testID="f-cancel" />
-      </Card>
+      </GlassCard>
     </ScrollView>
   );
 }
