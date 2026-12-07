@@ -657,6 +657,93 @@ const SUMMARY_SCHEMA = {
   required: ["quickTakeaway", "whatTheyStudied", "participants", "whatTheyFound",
              "forLifters", "limitations"]
 };
+/* THE HOUSE VOICE, AS RULES A PROGRAM CAN RUN (owner decision D-021, approved in review R15).
+
+   The summaries are written by a model, and a model's default register is the one readers
+   now recognise as machine-written: dashes as the all-purpose joint, "crucial" and
+   "underscores", "not just X but Y". The app's own text was rewritten in plain short
+   sentences and this is the same standard applied to the one place where the words are not
+   ours. THE PATTERNS BELOW ARE COPIED FROM tools/copy/tells.mjs, WHICH IS THE SOURCE. This
+   file cannot import from tools/ (a Worker is one file), so tests/specs/researchcopy.mjs
+   reads both and fails if the two lists differ by a single character. Change a rule there
+   first, then paste it here.
+
+   Facts and numbers never change in a copy edit, so nothing in this block touches them: the
+   mechanical fix below changes only the dash and the spaces around it. */
+const TELL_DASH = /[A-Za-z0-9,.)’'"]{2}[ \t]?—[ \t]?[A-Za-z(“"']|[A-Za-z,.)]{2}[ \t]–[ \t][A-Za-z(“"']/g;
+const TELL_WORDS = [
+  "additionally", "crucial", "delve", "delves", "deep dive", "enhance", "enhances",
+  "enhanced", "garner", "interplay", "intricate", "pivotal", "robust", "showcase",
+  "showcases", "showcasing", "tapestry", "testament", "underscore", "underscores",
+  "vibrant", "seamless", "seamlessly", "elevate your", "elevates your", "unlock",
+  "unlocks", "unlocked", "unlocking", "empower", "empowers", "journey", "game-changer",
+  "game changer", "effortless", "effortlessly", "meticulous", "meticulously", "leverage",
+  "harness the", "harness your", "supercharge", "level up", "next level", "embark", "realm", "navigate the",
+  "in today's", "whether you're", "look no further", "dive in", "dive into",
+];
+const TELL_WORD_RE = new RegExp("\\b(" + TELL_WORDS.map(w=> w.replace(/[-\s]/g, "[-\\s]")).join("|") + ")\\b", "gi");
+const TELL_NOT_X = [
+  /\b(it'?s|this is|that'?s)\s+not\s+(just\s+|only\s+|about\s+)?[^.!?]{1,60}[,;—]\s*(it'?s|but)\b/gi,
+  /\bnot\s+(just|only|merely)\s+[^.!?]{1,60}[,;—]?\s*but\b/gi,
+  /\b(isn'?t|is not|aren'?t|are not)\s+about\s+[^.!?]{1,60}[.;,—]\s*(it'?s|they'?re)\s+about\b/gi,
+];
+const TELL_RESIDUE = /\b(great question|i hope this helps|certainly!|as an ai|let me know if you|feel free to|happy to help)\b/gi;
+/* Same output shape as lint() in tools/copy/tells.mjs: [{rule, match, at}]. */
+function tellsIn(text) {
+  const out = [];
+  const s = String(text || "");
+  const add = (rule, re) => {
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(s))) { out.push({rule, match: m[0].trim(), at: m.index}); }
+  };
+  add("dash", TELL_DASH);
+  add("ai-word", TELL_WORD_RE);
+  TELL_NOT_X.forEach(re => add("not-x-but-y", re));
+  add("chat-residue", TELL_RESIDUE);
+  return out;
+}
+/* EVERY TEXT FIELD OF A SUMMARY, AND WHERE THE TELL WAS FOUND, so the corrective prompt can
+   name the field and quote the words rather than say "sounds like AI". */
+const STYLE_FIELDS = ["quickTakeaway", "whatTheyStudied", "participants", "whatTheyFound", "forLifters"];
+function summaryTells(sum) {
+  const found = [];
+  STYLE_FIELDS.forEach(f => tellsIn(sum && sum[f]).forEach(t => found.push(Object.assign({field: f}, t))));
+  (Array.isArray(sum && sum.limitations) ? sum.limitations : []).forEach((x, i) =>
+    tellsIn(x).forEach(t => found.push(Object.assign({field: "limitations[" + i + "]"}, t))));
+  return found;
+}
+function tellsDescribed(found) {
+  return found.map(t => "- " + t.field + ": " + t.rule + " \"" + t.match + "\"").join("\n");
+}
+/* THE ONE FIX THAT CANNOT CHANGE A FACT. A dash used as a joint becomes a colon. Only the
+   dash and the blanks around it are replaced, so no number, unit, name or claim moves. Every
+   other tell needs a rewrite, and a rewrite needs a model and a re-check, so those are not
+   patched here. */
+function fixDashes(text) {
+  return String(text).replace(TELL_DASH, m => m.replace(/[ \t]*[—–][ \t]*/, ": "));
+}
+function fixSummaryDashes(sum) {
+  const out = Object.assign({}, sum);
+  STYLE_FIELDS.forEach(f => { if (typeof out[f] === "string") out[f] = fixDashes(out[f]); });
+  if (Array.isArray(out.limitations)) out.limitations = out.limitations.map(x => typeof x === "string" ? fixDashes(x) : x);
+  return out;
+}
+/* STAMPED ON EVERY SUMMARY WRITTEN UNDER THE VOICE RULES. The re-summarise route selects on
+   it, so a batch never redoes a paper it already did. Bump it when the voice rules change
+   and the same route will pick everything up again. */
+const VOICE_VERSION = "voice-1";
+const VOICE_RULES = [
+  "VOICE. The words are read by lifters on a phone, so write the way a plain-spoken coach would, in short sentences:",
+  "- One idea per sentence. Prefer words a gym-goer uses. Say \"found\", \"showed\", \"gained\", not \"demonstrated\" or \"exhibited\".",
+  "- No dashes as joints. Use a full stop or a colon instead. A dash between two numbers (6-8 weeks) is fine.",
+  "- No staged contrasts: never \"not just X, but Y\", \"it is not X, it is Y\", \"isn't about X, it's about Y\". Say what the paper found, once.",
+  "- None of these words: additionally, crucial, delve, enhance, garner, interplay, intricate, pivotal, robust, showcase, tapestry, testament, underscore, vibrant, seamless, leverage, unlock, empower, journey, realm, notably, comprehensive, landscape, paramount, multifaceted, holistic.",
+  "- No hype and no sales words. No stack of hedges: one \"may\" or \"suggests\" per claim is enough.",
+  "- No lists of three adjectives or three examples to sound complete. Give the ones the source gives.",
+  "- No chat residue (\"Great question\", \"I hope this helps\"), no opening that announces the summary, no closing line that sums up what was just said.",
+  "- This changes the words only. Every number, population, design and limit stays exactly as the source and the rules above require, and the rules above win if the two ever pull apart."
+];
+
 /* THE PROMPT HAD ONE SHAPE AND THE LITERATURE HAS TWO. Six live runs produced fourteen
    verified summaries — ten RCTs, two meta-analyses, two controlled trials — and failed
    every single review, four for four, three of them on forLifters not naming a population.
@@ -680,7 +767,7 @@ function summaryPrompt(rec, type, population) {
       ? "4. THIS IS NOT A RANDOMISED EXPERIMENT. Write \"was associated with\" or \"was linked to\". The words cause, causes, caused, leads to, results in, proves and increases-when-used-causally are forbidden."
       : "4. This was a randomised or controlled design, so hedged causal language is allowed, but keep it tied to this study (\"in this study\", \"in these participants\").",
     pooled
-      ? "5. THIS PAPER HAS NO PARTICIPANTS OF ITS OWN. In participants, describe the studies it draws on \u2014 how many, in whom, over how long \u2014 exactly as the abstract reports them, and write \"Not reported in the abstract\" for anything it does not. In forLifters, say WHOSE EVIDENCE this is in the sentence: \"Across these studies, in trained men...\", or \"Across these studies, whose participants are not reported...\" if the abstract does not say. Never invent a population to fill the slot. Use may, suggests, adds evidence that. Never proves, never \"you should\"."
+      ? "5. THIS PAPER HAS NO PARTICIPANTS OF ITS OWN. In participants, describe the studies it draws on (how many, in whom, over how long) exactly as the abstract reports them, and write \"Not reported in the abstract\" for anything it does not. In forLifters, say WHOSE EVIDENCE this is in the sentence: \"Across these studies, in trained men...\", or \"Across these studies, whose participants are not reported...\" if the abstract does not say. Never invent a population to fill the slot. Use may, suggests, adds evidence that. Never proves, never \"you should\"."
       : "5. In forLifters, NAME THE POPULATION in the sentence, e.g. \"In untrained young men over 8 weeks...\". Use may, suggests, adds evidence that. Never proves, never \"you should\".",
     "6. One study is never general advice. No medical advice, no dosing beyond what the paper used, nothing extreme.",
     /* RULE 7 USED TO LIST ITS OWN ANSWERS. It said limitations must be specific to this
@@ -691,9 +778,11 @@ function summaryPrompt(rec, type, population) {
        studies was given "Untrained participants" and "Small sample" as its limitations,
        which is not even true of it. A menu in a prompt is a menu the model will order from,
        so the menu is gone and each limitation now has to carry the paper's own detail. */
-    "7. limitations must be specific to THIS paper, non-empty, and must NOT be generic phrases. Each one must name the feature AND its value from the source: not \"small sample\" but \"only 17 participants completed the trial\"; not \"short duration\" but \"6 weeks, with no follow-up\". Consider the sample, the duration, who was studied, how the outcome was measured, what was not measured, the exercises used, and anything the authors themselves flag. Do not write \"Not reported in the abstract\" as a limitation \u2014 that is a gap in the abstract, not a limitation of the study.",
+    "7. limitations must be specific to THIS paper, non-empty, and must NOT be generic phrases. Each one must name the feature AND its value from the source: not \"small sample\" but \"only 17 participants completed the trial\"; not \"short duration\" but \"6 weeks, with no follow-up\". Consider the sample, the duration, who was studied, how the outcome was measured, what was not measured, the exercises used, and anything the authors themselves flag. Do not write \"Not reported in the abstract\" as a limitation. That is a gap in the abstract, not a limitation of the study.",
     "",
     "LENGTHS. quickTakeaway 2-3 sentences. The others 1-3 sentences each. limitations 2-5 items.",
+    "",
+    VOICE_RULES.join("\n"),
     "",
     "STUDY TYPE AS INDEXED: " + type,
     population ? ("PARTICIPANT STATUS AS INDEXED: " + population) : "",
@@ -993,6 +1082,43 @@ function parseModelJson(raw) {
        + " (" + txt.length + " chars, began: " + JSON.stringify(txt.slice(0, 180)) + ")"};
 }
 
+/* THE STYLE GATE, RUN ONLY ON A SUMMARY THAT HAS ALREADY PASSED checkFaithful().
+
+   Order matters: a summary is first true, then plain. If the words carry tells, the model
+   gets ONE corrective call that names each finding and shows its own previous answer, and
+   the rewrite must pass checkFaithful() again (a rewrite that drops a limitation or alters a
+   number is worse than a dash). If the rewrite still has tells, or fails, or the call itself
+   fails, the dash tells are fixed mechanically, which cannot change a fact. Anything left
+   after that needs a rewrite nobody has done, so the summary FAILS THE STYLE CHECK and is
+   handled exactly like one that fails any other check: final, published with its metadata
+   and link only. It is never shipped with tells and never patched by guessing. */
+async function styleGate(sum, rec, type, population, env) {
+  let found = summaryTells(sum);
+  if (!found.length) return {ok: true, sum, regenerated: false};
+  let best = sum, regenerated = false;
+  try {
+    const raw = await gemini(summaryPrompt(rec, type, population) + [
+      "",
+      "Your previous answer read as machine-written. An automated check found:",
+      tellsDescribed(found),
+      "",
+      "Your previous answer was:",
+      JSON.stringify(sum),
+      "",
+      "Write the summary again with each of those removed, in the plain voice described above.",
+      "Keep every number, population and limitation exactly as they were. Change only the wording."
+    ].join("\n"), env, SUMMARY_SCHEMA);
+    regenerated = true;
+    const again = parseModelJson(raw);
+    if (again.ok && !checkFaithful(again.value, rec, type).length) best = again.value;
+  } catch (e) { /* a failed corrective call falls through to the mechanical fix */ }
+  best = fixSummaryDashes(best);
+  found = summaryTells(best);
+  if (found.length) return {ok: false, regenerated, found,
+    why: "failed the style check: " + found.map(t => t.field + " " + t.rule + " \"" + t.match + "\"").join("; ")};
+  return {ok: true, sum: best, regenerated};
+}
+
 /* ONE SUMMARY PER PAPER, EVER. It is generated on the server, stored, and served to
    everybody from the same record — never per user, never per request. That is both the
    cost control and the reason two people reading the same paper see the same words. */
@@ -1025,6 +1151,10 @@ async function summarise(rec, type, population, env) {
     if (!problems.length) break;
   }
   if (problems.length) return {ok: false, why: "failed the checks: " + problems.join("; "), sum};
+  /* THEN THE VOICE. Before the independent read, so what the reader checks is what ships. */
+  const styled = await styleGate(sum, rec, type, population, env);
+  if (!styled.ok) return {ok: false, why: styled.why, sum};
+  sum = styled.sum;
 
   /* AND THEN THE INDEPENDENT READ. A single unsupported sentence sends it back once; a
      second failure rejects the summary and the paper is published with its metadata and
@@ -1070,7 +1200,11 @@ async function summarise(rec, type, population, env) {
     if (!again.ok) break;
     const probs = checkFaithful(again.value, rec, type);
     if (probs.length) break;
-    sum = again.value;
+    /* THE SAME VOICE RULE ON THE REWRITE, WITHOUT ANOTHER MODEL CALL. Dashes are fixed
+       mechanically; any other tell ends the loop as a failure, like a failed check. */
+    const fixed = fixSummaryDashes(again.value);
+    if (summaryTells(fixed).length) break;
+    sum = fixed;
     vp = verifyPrompt(sum, rec);
   }
   return {ok: false, why: "second pass rejected " + unsupported.length + " of "
@@ -1449,6 +1583,7 @@ async function runSummarise(env, limit) {
     }
     if (out.ok) {
       paper.summary = out.sum;
+      paper.summaryVoice = VOICE_VERSION;
       paper.verification.summary = out.verification;
       delete paper.summaryFailed;
       stats.wrote++;
@@ -1516,6 +1651,98 @@ async function runSummarise(env, limit) {
   stats.kvWrites = stats.wrote + stats.failed + 2 + (sendBack.length ? 1 : 0);
   await env.RESEARCH.put("stats:summarise", JSON.stringify(Object.assign({at: Date.now()}, stats)));
   return Object.assign({launched}, stats);
+}
+
+/* THE RE-SUMMARISE PASS: redo summaries that already exist, in the house voice.
+
+   Same machinery as runSummarise (efetch once for the batch, summarise() with all its
+   checks, then the style gate), pointed at papers that HAVE a summary written before the
+   voice rules, i.e. without summaryVoice === VOICE_VERSION. The abstract is not stored
+   (copyright), so each paper is fetched from PubMed again, six to a call.
+
+   THE OLD SUMMARY IS NEVER LOST. A new one replaces it only when it passes every check, the
+   second pass and the style gate. A failure leaves the stored summary exactly as it was and
+   records restyleFailed so the batch does not retry it for ever (retry=yes clears that).
+   A call that never got an answer (quota, overload) stops the pass and records nothing.
+   Approval is untouched: a paper's published or queued state, and a human's approvedAt, stay
+   as they were, because the facts are the same and only the words changed.
+
+   confirm=yes is required to write anything; without it this reports what a batch would do. */
+async function runRestyle(env, limit, opts) {
+  opts = opts || {};
+  pacing(env);
+  SUBREQ = 0;
+  SUBREQ_CEIL = subreqMax(env);
+  const rows = await readIndex(env);
+  const stats = {mode: "restyle", voice: VOICE_VERSION, dry: !opts.confirm, looked: 0, todo: 0,
+                 withTellsNow: 0, tried: 0, wrote: 0, kept: 0, reasons: {}, ids: [],
+                 subreqCeiling: SUBREQ_CEIL};
+  const want = Math.max(1, Math.min(limit || 3, 12));
+  const todo = [];
+  for (const r of rows) {
+    if (!r.quickTakeaway) continue;
+    stats.looked++;
+    const raw = await env.RESEARCH.get(K_PAPER(r.id));
+    if (!raw) continue;
+    const p = JSON.parse(raw);
+    if (!p.summary || p.summaryVoice === VOICE_VERSION) continue;
+    const tells = summaryTells(p.summary).length;
+    if (tells) stats.withTellsNow++;
+    if (opts.onlyTells && !tells) continue;
+    if (p.restyleFailed && !opts.retry) continue;
+    stats.todo++;
+    if (todo.length < want) todo.push(p);
+    if (!opts.confirm && stats.todo >= 5000) break;
+  }
+  if (!opts.confirm) {
+    stats.note = "nothing changed. Pass confirm=yes to rewrite up to n (max 12) summaries. Each costs 2 to 4 Gemini calls.";
+    return stats;
+  }
+  const recs = {};
+  for (let i = 0; i < todo.length && subreqLeft() > 4; i += 6) {
+    let got = [];
+    try { got = await efetch(todo.slice(i, i + 6).map(p => p.pmid), env); }
+    catch (e) {
+      if (/ncbi refused/.test(e.message || "")) { stats.stoppedOnNcbi = e.message; break; }
+    }
+    got.forEach(r => { if (r && r.pmid) recs[r.pmid] = r; });
+  }
+  let changed = false;
+  for (const paper of todo) {
+    if (subreqLeft() < PER_PAPER_SUBREQ) { stats.stoppedOnBudget = true; break; }
+    const rec = recs[paper.pmid];
+    if (!rec || !rec.abstract) { stats.unfetchable = (stats.unfetchable || 0) + 1; continue; }
+    stats.tried++;
+    const out = await summarise(rec, paper.type, paper.population, env);
+    if (!out.ok && /too many subrequests/i.test(out.why || "")) { stats.stoppedOnBudget = true; break; }
+    if (!out.ok && /^summary call failed/.test(out.why || "")) {
+      stats.deferred = (stats.deferred || 0) + 1;
+      stats.stoppedOnTransient = out.why;
+      break;
+    }
+    if (out.ok) {
+      paper.summary = out.sum;
+      paper.summaryVoice = VOICE_VERSION;
+      paper.restyledAt = Date.now();
+      paper.verification.summary = out.verification;
+      delete paper.restyleFailed;
+      stats.wrote++;
+    } else {
+      paper.restyleFailed = String(out.why || "").slice(0, 300);
+      stats.kept++;
+      const k = String(out.why).slice(0, 80);
+      stats.reasons[k] = (stats.reasons[k] || 0) + 1;
+    }
+    await env.RESEARCH.put(K_PAPER(paper.id), JSON.stringify(paper));
+    const i = rows.findIndex(r => r.id === paper.id);
+    if (i > -1) rows[i] = cardOf(paper);
+    changed = true;
+    if (stats.ids.length < 50) stats.ids.push(paper.id);
+  }
+  if (changed) await writeIndex(env, rows);
+  stats.remaining = Math.max(0, stats.todo - stats.wrote - stats.kept);
+  stats.kvWrites = stats.wrote + stats.kept + (changed ? 1 : 0);
+  return stats;
 }
 
 async function runPipeline(env, limit) {
@@ -1597,6 +1824,7 @@ async function runPipeline(env, limit) {
       }
       if (s.ok) {
         paper.summary = s.sum;
+        paper.summaryVoice = VOICE_VERSION;
         paper.verification.summary = s.verification;
       } else {
         /* A PAPER WHOSE SUMMARY FAILED IS STILL PUBLISHED, with its metadata and its link
@@ -1905,6 +2133,15 @@ async function handle(request, env) {
     if (url.pathname === "/research/summarise" && isAdmin) {
       return json(await runSummarise(env, Number(url.searchParams.get("n") || 6)), origin, 0);
     }
+    /* REWRITE EXISTING SUMMARIES IN THE HOUSE VOICE, a batch at a time. Dry run unless
+       confirm=yes. n is capped at 12 per call; onlyTells=yes limits it to summaries that
+       currently carry a tell; retry=yes revisits papers a previous batch could not redo. */
+    if (url.pathname === "/research/restyle" && isAdmin) {
+      const q = url.searchParams;
+      return json(await runRestyle(env, Number(q.get("n") || 3), {
+        confirm: q.get("confirm") === "yes", onlyTells: q.get("onlyTells") === "yes",
+        retry: q.get("retry") === "yes"}), origin, 0);
+    }
     /* CLEARING THE FAILED RECORDS, which is a real need rather than a convenience. A paper
        is written once and never revisited, so a paper whose summary failed under a bug that
        has since been fixed stays broken for ever: it is in the index, it carries whatever
@@ -2101,5 +2338,7 @@ export const __test = {
   summaryStale, newPaper, keepRank, runIngest, runSummarise, QUERIES,
   BACKFILL_DAYS, BACKFILL_PER_QUERY, INDEX_MAX, K_CURSOR,
   summarise, SUBREQ_MAX, PER_PAPER_SUBREQ, subreqLeft,
+  tellsIn, summaryTells, fixDashes, fixSummaryDashes, styleGate, runRestyle, VOICE_VERSION, VOICE_RULES,
+  TELL_DASH, TELL_WORDS, TELL_NOT_X, TELL_RESIDUE,
   resetSubreq: () => { SUBREQ = 0; RESOLVED = null; }
 };
