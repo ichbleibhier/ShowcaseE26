@@ -9019,21 +9019,21 @@ html:has(#app .ed3), body:has(#app .ed3){background:#0a0a0a}
 }
 @keyframes edFade{from{opacity:0}to{opacity:1}}
 
-/* ---- W3: the tab bar, on every screen but Today. Smoked glass, words only, the selected
-   one a cream pill. Today keeps its own bar (it is locked); see handoff/lanes/RW.md. ---- */
-body:has(#app .ed3) nav{height:62px;border-radius:31px;background:rgba(24,23,21,.82);
+/* ---- W3: the tab bar, on every screen. Smoked glass, words only, the selected
+   one a cream pill. On Today too (lead, 7 Dec: the bar is shared chrome, not the locked page). ---- */
+body nav.ed3{height:62px;border-radius:31px;background:rgba(24,23,21,.82);
   border:1px solid #2c2a27;box-shadow:none;-webkit-backdrop-filter:blur(20px) saturate(120%);
   backdrop-filter:blur(20px) saturate(120%);padding:0 8px;justify-content:space-around}
-body:has(#app .ed3) nav button{height:52px;gap:0;color:#8c877e;background:none;border:0;box-shadow:none}
-body:has(#app .ed3) nav button.on{background:none;border:0;box-shadow:none;color:#0a0a0a}
-body:has(#app .ed3) nav .nav-ic{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body:has(#app .ed3) nav .nav-ic .nav-live{display:none}
-body:has(#app .ed3) nav .nav-lbl{font:500 12px/1 'Instrument Sans',system-ui,sans-serif;color:inherit;
+body nav.ed3 button{height:52px;gap:0;color:#8c877e;background:none;border:0;box-shadow:none}
+body nav.ed3 button.on{background:none;border:0;box-shadow:none;color:#0a0a0a}
+body nav.ed3 .nav-ic{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body nav.ed3 .nav-ic .nav-live{display:none}
+body nav.ed3 .nav-lbl{font:500 12px/1 'Instrument Sans',system-ui,sans-serif;color:inherit;
   padding:10px 12px;border-radius:20px;transition:background .3s var(--ed-out, ease), color .2s}
-body:has(#app .ed3) nav button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600}
-body:has(#app .ed3) nav #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
+body nav.ed3 button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600}
+body nav.ed3 #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
   border-radius:50%;background:#9fd8b8;margin-left:6px;vertical-align:1px}
-body:has(#app .ed3) .nav-pair::before{display:none}
+body nav.ed3 .nav-pair::before{display:none}
 /* =====================================================================
    W3: HISTORY (and its Records half, which shares the switch)
    ===================================================================== */
@@ -9233,10 +9233,10 @@ body:has(#app .ed3) .rest-stop-mini{background:#ebe6dc;border:1px solid #ebe6dc;
 body:has(#app .ed3) .rest-over .rest-time{color:#e9c98f;text-shadow:none}
 body:has(#app .ed3) .rest-mini.rest-over{border-color:#5a4a2c;box-shadow:0 20px 40px rgba(0,0,0,.5)}
 /* the workout tab rides in the bar as one more word */
-body:has(#app .ed3) .nav-pair{flex:2 1 0;max-width:none;min-width:0}
-body:has(#app .ed3) .nav-pair > button{flex:1 1 auto}
-body:has(#app .ed3) nav button{flex:1 1 auto;min-width:0;padding:0}
-body:has(#app .ed3) .nav-pair{display:contents}
+body nav.ed3 .nav-pair{flex:2 1 0;max-width:none;min-width:0}
+body nav.ed3 .nav-pair > button{flex:1 1 auto}
+body nav.ed3 button{flex:1 1 auto;min-width:0;padding:0}
+body nav.ed3 .nav-pair{display:contents}
 #app .ed3 .ws-tool .ico{display:none}
 #app .ed3 [data-glass-lift] .ex-head b{flex:1 1 100%}
 #app .ed3 [data-glass-lift] .exc-chip, #app .ed3 [data-glass-lift] .exc-chip b{font:400 15px var(--ed-body);color:var(--ed-mute)}
@@ -9673,7 +9673,7 @@ body:has(#app .ed3) .nav-pair{display:contents}
 <input type="file" id="obFile" multiple accept="image/png,image/jpeg,image/webp,image/heic,image/heif,application/pdf,text/plain,text/csv,text/markdown,.json,.txt,.md,.csv,.tsv" style="display:none">
 <!-- Restore is its own input so the picker offers files, not the camera roll. -->
 <input type="file" id="obBackupFile" accept=".json,application/json" style="display:none">
-<nav>
+<nav class="ed3">
   <!-- Duotone accent: every glyph is pure outline, all the time. The only thing that
        changes when a tab is active is colour and the soft accent circle behind the
        icon (.nav-ic, styled in the TAB BAR block above) — nothing in the icon itself

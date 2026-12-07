@@ -75,18 +75,21 @@ await p.evaluate(fx=>{
 }, FX);
 await p.evaluate(()=> document.fonts.ready);
 
-const t = await p.evaluate(()=>{
+const t = await p.evaluate(async ()=>{
   go('today');
+  await new Promise(res=> setTimeout(res, 450));
   const scr = document.querySelector('#app [data-dg-screen="today"]');
   const word = document.querySelector('#app [data-dg-screen="today"] .dg-top h1');
   return {screen: !!scr, ed3: document.querySelectorAll('#app .ed3').length,
     face: word ? getComputedStyle(word).fontFamily : "",
-    navOn: (()=>{ const n = document.querySelector('nav button.on'); return n ? getComputedStyle(n).backgroundImage.slice(0, 15) : ""; })()};
+    navOn: (()=>{ const n = document.querySelector('nav button.on .nav-lbl'); return n ? getComputedStyle(n).backgroundColor : ""; })()};
 });
 ck("CONTROL: Today rendered", t.screen);
 ck("Today carries no .ed3 anywhere", t.ed3 === 0, t.ed3);
 ck("Today's header keeps Instrument Sans", /Instrument Sans/.test(t.face) && !/Inter Display/.test(t.face), t.face.split(",")[0]);
-ck("Today's tab bar keeps its own selected tab (the cream gradient)", /linear-gradient/.test(t.navOn), t.navOn);
+/* The tab bar is shared chrome, not the locked page (lead, 7 Dec): Today has the editorial
+   bar too, its selected tab a cream pill. todaylock.mjs proves nothing above the bar moved. */
+ck("the tab bar is the editorial one on Today too", t.navOn === "rgb(235, 230, 220)", t.navOn);
 
 const TABS = [["history"], ["body"], ["program"], ["research"], ["sync"], ["sync", "sess"]];
 for(const [tab, page] of TABS){
