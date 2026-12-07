@@ -1,6 +1,6 @@
 # Element 26 — handover prompt (for Codex or any other AI developer)
 
-_Last updated: 7 Dec 2026, 14:55 UTC. Kept up to date as work goes on. For the NATIVE APP work read it
+_Last updated: 7 Dec 2026, ~13:51 UTC (server clock). Kept up to date as work goes on. For the NATIVE APP work read it
 from the top of the `claude/native-mobile` branch (newest); for the web app the dev branch is
 `claude/magical-clarke-exdk0l`. Never trust an old copy._
 
@@ -8,7 +8,7 @@ Paste everything below the line into the new tool as its first message.
 
 ---
 
-## >>> CURRENT LEAD STATUS (7 Dec 2026, ~14:55 UTC, lead `session_01DDE6raLf5KYzUg2gFbYPyB`) — READ FIRST <<<
+## >>> CURRENT LEAD STATUS (7 Dec 2026, ~13:51 UTC by the server clock, lead `session_01DDE6raLf5KYzUg2gFbYPyB`) — READ FIRST <<<
 
 The lead role passed to session `session_01DDE6raLf5KYzUg2gFbYPyB` (branch of record for its own
 notes: `claude/element26-leadership-v5rmmy`). The MASTER PROMPT below is still the full takeover
@@ -26,7 +26,7 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
 * NEXT: when RK merges, start RP1-RP3 (phone screen groups, Sonnet). When RS's contact sheet lands,
   show it to the owner, relay the picks to RS, then the file list to RW and RP*.
 * Lead merge worktree: `/home/user/wt` on `stage-merge` (push `stage-merge:claude/native-staging`).
-  A baseline full gate on 6bf87a8 was started at ~14:35 UTC; result recorded here when done.
+  A baseline full gate on 6bf87a8 was started at ~13:45 UTC; result recorded here when done.
 
 ## >>> MASTER PROMPT FOR THE NEXT CLAUDE LEAD (7 Dec 2026, ~14:10 UTC) — READ THIS FIRST <<<
 
