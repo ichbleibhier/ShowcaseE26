@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SP } from "../../ui/tokens";
+import { useTabInset } from "../../ui/inset";
 const setsWord = (n: number) => n + (n === 1 ? " set" : " sets");
 import { dayName, sessSets, sessVolume, type Session } from "@element26/core";
 import { useApp } from "../../state/AppState";
@@ -28,6 +29,7 @@ function weekStart(d: string | undefined): string {
 const weekWord = (wk: string) => wk === weekStart(todayStr()) ? "This week" : "Week of " + new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(`${wk}T12:00:00`));
 
 export default function History() {
+  const tabInset = useTabInset();
   const { state } = useApp();
   const insets = useSafeAreaInsets();
   const unit = unitsOf(state);
@@ -43,7 +45,7 @@ export default function History() {
   const colorOf = (wid?: string) => { const i = days.findIndex((d) => d.id === wid); return i < 0 ? C.dim : DAY_COLORS[i % DAY_COLORS.length]; };
   return (
     <FlatList<Session>
-      style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }}
+      style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}
       data={list} keyExtractor={(s) => s.id}
       /* As the web: the count is the hero, the glass crossing only the corner of its last
          digit; the row above names the screen. With nothing logged, no hero. */

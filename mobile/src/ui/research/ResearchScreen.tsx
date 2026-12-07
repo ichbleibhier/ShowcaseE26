@@ -2,6 +2,7 @@
    screen with three views — the feed, a paper, and Saved/Read — as on the web. Papers are
    public and read from the offline copy; what is the reader's own (saved, read, seen,
    filters) lives in the synced state. Personalised picks are not here. */
+import { useTabInset } from "../inset";
 import { useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -54,6 +55,7 @@ function PaperCard({ p, saved, read, isNew, onOpen, onSave }: { p: Paper; saved:
 }
 
 export default function ResearchScreen({ onBack, initial }: { onBack?: () => void; initial?: string }) {
+  const tabInset = useTabInset();
   const R = useResearch();
   const insets = useSafeAreaInsets();
   const [view, setView] = useState<View_>(initial ? { v: "paper", id: initial } : { v: "feed" });
@@ -68,7 +70,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
   useEffect(() => { setShown(RESEARCH_PAGE); }, [q, f.topics.length, f.types.length, f.recency]);
 
   const body = (children: React.ReactNode, title: string, back = true) => (
-    <ScrollView testID="research-screen" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32 }}
+    <ScrollView testID="research-screen" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: tabInset }}
       keyboardShouldPersistTaps="handled" contentOffset={{ x: 0, y: view.v === "feed" ? scroll : 0 }} onScrollEndDrag={(e) => view.v === "feed" && setScroll(e.nativeEvent.contentOffset.y)}>
       {view.v === "feed" && heroN > 0 ? <View style={{ marginTop: -(insets.top + 8) }}><View style={{ paddingTop: insets.top }}>
         <GlassHero scene="history" text={String(heroN)} label={`Research, ${heroN} ${heroN === 1 ? "paper" : "papers"}`} top={{ title: "research", right: `${heroN} ${heroN === 1 ? "paper" : "papers"}` }} /></View></View> : null}
