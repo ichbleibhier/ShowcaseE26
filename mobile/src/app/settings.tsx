@@ -16,6 +16,7 @@ import { unitsLine } from "../ui/settings/units";
 import { UnitSwitch } from "../ui/settings/UnitSwitch";
 import { Button, Card, GlassCard, Label, PressableScale, Row } from "../ui/kit";
 import { router } from "expo-router";
+import { DevKitLink } from "../ui/dev/DevKitLink";
 import { TrainingPrefs } from "../ui/settings/TrainingPrefs";
 import { RestTimer } from "../ui/settings/RestTimer";
 import { Gyms } from "../ui/settings/Gyms";
@@ -170,6 +171,7 @@ export default function Settings() {
         {app.cred ? <Button testID="delete-account" kind="danger" title="Delete account" disabled={busy} onPress={confirmDelete} /> : null}
       </Card>
       <Text style={[TYPE.caption, { textAlign: "center", marginTop: SP.sm, color: C.faint }]}>Element 26 {Constants.expoConfig?.version} · native preview</Text>
+      {__DEV__ ? <DevKitLink /> : null}
     </ScrollView>
   );
 }

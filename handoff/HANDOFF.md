@@ -65,6 +65,14 @@ STATE RIGHT NOW
   StyleGuide not yet mounted: see handoff/lanes/RA.md; motion untestable in Jest, phone check needed).
   PHASE B RUNNING: RB1, RB2, RB3 (see PARALLEL). GATE GREEN on 6cbaf22 (377 specs, jest 392, tsc): native-mobile FAST-FORWARDED to 6cbaf22 (06:45). After B:
   Phase C smoothness lane, then D (screenshot lock, review entries), then E (web).
+* 07:50 UTC: PHASE B MERGED into staging (1274576): RB1 (Today below hero, Workout, Finished, Cycle,
+  Records), RB2 (History, Session, Body, Plan, editors), RB3 (Research, Settings, Onboarding, Welcome).
+  Hero + kit/tokens/theme untouched, no existing test edited; SCORES.md conflicts were append-only (kept
+  all). jest 409/409 + tsc clean on staging. Gate running on 1274576 (scratchpad gate-1274576.log); FF
+  native-mobile if green. Before/after pairs sent to owner. Scores 4.2-4.4 avg (target 4.5): motion and
+  touch lines wait for the phone. Archive RB1/2/3 sessions (classifier was down at 07:50).
+  Dev StyleGuide mounted as a __DEV__-only full-screen modal from Settings (ui/dev/DevKitLink.tsx,
+  devkit.test.tsx), NOT a route: a route file changed the first screen the router tests open.
 * W1 MERGED (8f5ddcc): web first-run "Use this plan" now lands on Today; firstrunadopt in REQUIRED;
   onboardparity leaves out streak/introSeen (written by Today's first render). Gate next on 8f5ddcc.
 * REDESIGN PHASE A RUNNING: RA `session_014aeDUuHm8yVjvhZWsoGUqk` (Sonnet, claude/redesign-a). Owner's
