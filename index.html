@@ -1212,28 +1212,6 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   background:none;border:0;cursor:pointer;min-height:44px;padding:4px 4px 4px 12px}
 .tst-u:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:5px}
 
-/* The workout screen's picture of itself. Structure only — see prefsScreenMockHTML. */
-.wsm{width:132px;margin:2px auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);padding:8px 7px;overflow:hidden}
-.wsm-grip{display:block;height:5px;width:34px;background:var(--line);border-radius:3px;
-  margin:0 auto 8px}
-.wsm-row{display:flex;gap:5px;align-items:center;margin-bottom:5px}
-.wsm-row i{flex:1;height:17px;border-radius:4px;background:var(--card2);
-  border:1px solid var(--line)}
-.wsm-row u{width:20px;height:17px;border-radius:4px;background:var(--card2);
-  text-decoration:none}
-.wsm-row.is-now i{background:var(--acc-soft);border-color:var(--acc-line)}
-.wsm-rule{display:block;height:1px;background:var(--line);margin:8px 0}
-.wsm-bar{height:13px;border-radius:4px;background:var(--card2);margin-bottom:5px}
-.wsm-card{border:1px solid var(--acc-line);border-radius:7px;background:var(--acc-soft);
-  padding:9px 8px;margin-bottom:7px}
-.wsm-k{display:block;height:7px;width:46px;border-radius:3px;background:var(--acc);
-  opacity:.65}
-.wsm-n{display:block;height:20px;width:58px;border-radius:4px;background:var(--card2);
-  margin-top:5px}
-.wsm-pair{display:flex;gap:5px}
-.wsm-pair i{flex:1;height:30px;border:1px solid var(--line);border-radius:6px;
-  background:var(--card2)}
 
 /* One room's line in the plate reconciliation. */
 .pd-row{border-top:1px solid var(--line);padding:9px 0}
@@ -9233,10 +9211,11 @@ body:has(#app .ed3) .rest-stop-mini{background:#ebe6dc;border:1px solid #ebe6dc;
 body:has(#app .ed3) .rest-over .rest-time{color:#e9c98f;text-shadow:none}
 body:has(#app .ed3) .rest-mini.rest-over{border-color:#5a4a2c;box-shadow:0 20px 40px rgba(0,0,0,.5)}
 /* the workout tab rides in the bar as one more word */
-body nav.ed3 .nav-pair{flex:2 1 0;max-width:none;min-width:0}
-body nav.ed3 .nav-pair > button{flex:1 1 auto}
+/* the Today + Workout pair keeps its own width rule (138-152px, motion holds it); its two
+   words sit side by side inside it */
+body nav.ed3 .nav-pair > button{flex:1 1 auto;min-width:0}
 body nav.ed3 button{flex:1 1 auto;min-width:0;padding:0}
-body nav.ed3 .nav-pair{display:contents}
+body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
 #app .ed3 .ws-tool .ico{display:none}
 #app .ed3 [data-glass-lift] .ex-head b{flex:1 1 100%}
 #app .ed3 [data-glass-lift] .exc-chip, #app .ed3 [data-glass-lift] .exc-chip b{font:400 15px var(--ed-body);color:var(--ed-mute)}
@@ -9657,6 +9636,29 @@ body:has(#app .ed3[data-dg-screen="history"]) #stage > .glass-layer .glass[data-
 #app .ed3 .de-ex{margin:0;padding:0}
 #app .ed3 .de-main{padding:16px 0 18px}
 #app .ed3 [data-ed-page="dayedit"] .card + .card{margin-top:0}
+/* =====================================================================
+   W3: GYM MODE IS THE WORKOUT SCREEN (decision #20): the lift index above the one lift,
+   Prev / Next under it
+   ===================================================================== */
+#app .ed3 .wl{border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);margin:4px 0 0}
+#app .ed3 .wl > summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;
+  cursor:pointer;font:600 16px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .wl > summary::-webkit-details-marker{display:none}
+#app .ed3 .wl-all{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .wl-all::after{content:" \203a";display:inline-block;transition:transform .3s var(--ed-out)}
+#app .ed3 .wl[open] .wl-all::after{transform:rotate(90deg)}
+#app .ed3 .wl-list{padding:0 0 8px}
+#app .ed3 .wl-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:baseline;gap:10px;width:100%;
+  min-height:48px;padding:12px 0;background:none;border:0;border-top:1px solid var(--ed-line);text-align:left;cursor:pointer;
+  color:var(--ed-ink2);font:400 16px/1.3 var(--ed-body)}
+#app .ed3 .wl-n{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .wl-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .ed3 .wl-c{font:700 15px var(--ed-disp);letter-spacing:-.02em;color:var(--ed-mute)}
+#app .ed3 .wl-row.is-here{color:var(--ed-ink);font-weight:600}
+#app .ed3 .wl-row.is-here .wl-n{color:var(--ed-ink)}
+#app .ed3 .wl-row.is-done .wl-c{color:var(--ed-ok)}
+#app .ed3 .wl-loader{margin:14px 0 4px}
+#app .ed3 .wl-step{margin:6px 0 18px}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -17231,7 +17233,9 @@ function migrate(){
       S.importMeta.kind = dk;
     }
   }
-  if(!S.viewMode) S.viewMode = "regular";
+  /* OWNER-DECISIONS #20: gym mode is the only workout screen. A stored "regular" (or the
+     older "list") is read as gym mode; nothing else in the data changes. */
+  S.viewMode = "focus";
   if(!S.checkins) S.checkins = {};
   if(!Array.isArray(S.restLog)) S.restLog = [];
   if(!Array.isArray(S.skipLog)) S.skipLog = [];
@@ -37005,21 +37009,6 @@ function prefsGymHTML(){
    one is how the app looks while you use it, the other is how your programme is run. You
    went to the same 2,600px page for both and read past five unrelated decisions to reach
    either. Split, so each page answers one question. */
-/* THE ONE ILLUSTRATION IN SETTINGS, and the rule that keeps it honest: it shows the
-   SHAPE of the session screen, never its content. Bars and blocks, not a copy — so it
-   cannot quietly become a lie the next time the real session layout changes. It is here
-   because this is the one setting whose whole subject is what you are looking at. */
-function prefsScreenMockHTML(focus){
-  if(focus) return `<div class="wsm" aria-hidden="true">
-    <span class="wsm-grip"></span>
-    <div class="wsm-card"><i class="wsm-k"></i><b class="wsm-n"></b></div>
-    <div class="wsm-pair"><i></i><i></i></div></div>`;
-  return `<div class="wsm" aria-hidden="true">
-    <span class="wsm-grip"></span>
-    ${[0,1,2,3].map(i=> `<div class="wsm-row${i === 1 ? " is-now" : ""}"><i></i><u></u></div>`).join("")}
-    <span class="wsm-rule"></span>
-    ${[0,1].map(()=> `<div class="wsm-bar"></div>`).join("")}</div>`;
-}
 function prefsScreenHTML(){
   const p = trainPrefs();
   /* CONVERTED TO THE SHARED LIBRARY (design/settings-reconcile.md, variation A).
@@ -37028,11 +37017,10 @@ function prefsScreenHTML(){
      what the screen looks like — so it is a picture now, and the picture changes with
      the setting under it.
 
-     EVERY DATA ATTRIBUTE IS THE ONE THAT WAS HERE BEFORE: data-vmode,
-     data-prefrestclock, data-prefrestalert, data-prefsound, data-prefhaptics,
+     EVERY DATA ATTRIBUTE IS THE ONE THAT WAS HERE BEFORE (data-vmode went with the
+     layout choice, decision #20): data-prefrestclock, data-prefrestalert, data-prefsound, data-prefhaptics,
      data-askwhy, and the data-restalertpush link inside the notify footnote. bindPrefs()
      is untouched. */
-  const focus = S.viewMode === "focus";
   const na = restAlertMode();
 
   /* The notify footnote is the one piece of copy on this screen that depends on something
@@ -37053,19 +37041,13 @@ function prefsScreenHTML(){
       })()
     : "Rest targets come from the set you just did, so a heavy triple gets longer than a set of fifteen.";
 
+  /* OWNER-DECISIONS #20: gym mode is the only workout screen, so there is no layout to
+     choose here any more; the page says what the screen is and keeps the rest settings. */
   let h = `<div class="sd-hero"><div class="sd-hero-k">THE WORKOUT SCREEN</div>
-      ${prefsScreenMockHTML(focus)}
-      <p class="sd-hero-s">${focus
-        ? "Gym mode: one exercise at a time, with bigger controls."
-        : "The whole session on one page: what you have done, what you are on, and what is left."}</p>
-    </div>`
-    + sdSeg([{v:"regular", t:"The session"}, {v:"focus", t:"Gym mode"}], "data-vmode",
-            focus ? "focus" : "regular")
-    + sdSays((focus
-        ? "<b>The session</b> puts all of it on one page instead: what you have done, what you are on, and what is left."
-        : "<b>Gym mode</b> shows one exercise at a time with bigger controls instead.")
-      + " There is a switch for this on the session itself, so you can change your mind "
-      + "mid-workout without coming back here.");
+      <span class="sd-hero-w">Gym mode</span>
+      <p class="sd-hero-s">One exercise at a time, with bigger controls. Every other lift is one
+        tap away in the list above it.</p>
+    </div>`;
 
   h += `<button type="button" class="btn" data-setopen="rest">Rest timer</button>`;
   h += sdSec("While a set rests");
@@ -41099,7 +41081,7 @@ function syncLiveJump(){
      by its element rather than by its body class: the class outlives the sheet in more
      than one path, and a control that hides itself because of a stale class is a control
      that is missing for no reason anybody can see. */
-  const live = a && TAB === "workout" && S.viewMode !== "focus"
+  const live = a && TAB === "workout"
     && !document.body.classList.contains("modal-live")
     && !document.body.classList.contains("ai-open")
     && !document.getElementById("preflight");
@@ -41156,7 +41138,7 @@ function viewWorkoutTab(){
      at Today. One line, not the panel: mid-session is the wrong place for a list of
      plan edits, and the right place for knowing there is one. It stays until seen. */
   const body = sessionBarHTML() + changesNoteHTML(a.workoutId)
-    + (S.viewMode === "focus" ? "" : planEditsCardHTML(a)) + viewActiveSession();
+    + planEditsCardHTML(a) + viewActiveSession();
   /* THE CLOCK IS THE HERO AGAIN, under the turning glass sheet (owner, 2026-12-06: glass
      on every tab). It keeps the id the ticker updates, so it stays live. */
   return dgScreenHTML({title: "workout", screen: "workout",
@@ -41205,10 +41187,54 @@ function pairSidesWanted(en, si){
   const first = en.startSide === "R" ? "R" : "L";
   return [first, first === "L" ? "R" : "L"];
 }
+/* GYM MODE IS THE WORKOUT SCREEN (OWNER-DECISIONS #20: "make it so you can only use the gym
+   mode not the original with the extremely long page"). One exercise at a time, with the
+   rest of the session one tap away in the lift index above it.
+
+   It is built from the long page rather than from the old gym mode, because the long page
+   was the one that had everything: the tools, the rebuilt-for-this-gym and cut-to-time
+   cards, and the full exercise card (plates, warm-ups, last time, the hint, the technique,
+   move earlier/later, swap, notes). Each of those is drawn exactly as it was, for the one
+   lift you are on; nothing that existed on the long page is unreachable. */
+function workoutFocusIndex(a){
+  if(a.focusIdx == null) a.focusIdx = 0;
+  a.focusIdx = Math.max(0, Math.min(a.focusIdx, Math.max(0, a.entries.length - 1)));
+  /* A superset is one step, not two: landing on its second half slides back to the first. */
+  const ss = supersetInfo(a.entries, a.focusIdx);
+  if(ss && ss.role === "second") a.focusIdx = Math.max(0, a.focusIdx - 1);
+  return a.focusIdx;
+}
+/* EVERY LIFT, ONE TAP AWAY. The long page let you scroll to any exercise; gym mode shows
+   one, so the others are a numbered index of rows: name, sets done of sets, the one you are
+   on marked. A row jumps there (data-fjump). */
+let WL_OPEN = false;      // the lift index's fold: screen state, never saved
+function workoutLiftIndexHTML(a, fi){
+  if(!a.entries.length) return "";
+  let rows = "";
+  for(let i = 0; i < a.entries.length; i++){
+    const en = a.entries[i];
+    const ss = supersetInfo(a.entries, i);
+    const pair = ss && ss.role === "first" && a.entries[i+1];
+    const ens = pair ? [en, a.entries[i+1]] : [en];
+    const total = ens.reduce((t, x)=> t + ((x.sets || []).length), 0);
+    const done = ens.reduce((t, x)=> t + (x.sets || []).filter((st, si)=> setPairIsDone(x, si)).length, 0);
+    const here = i === fi;
+    rows += `<button type="button" class="wl-row${here ? " is-here" : ""}${total && done >= total ? " is-done" : ""}"
+        data-fjump="${i}" aria-current="${here ? "step" : "false"}"
+        aria-label="${attrSafe((pair ? en.name + " and " + a.entries[i+1].name : en.name) + ", " + done + " of " + total + " sets done")}">
+      <span class="wl-n num">${String(i + 1).padStart(2, "0")}</span>
+      <span class="wl-t">${esc(pair ? en.name + " + " + a.entries[i+1].name : en.name)}</span>
+      <span class="wl-c num">${done}/${total}</span></button>`;
+    if(pair) i++;
+  }
+  return `<details class="wl" data-lift-index${WL_OPEN ? " open" : ""}>
+    <summary><span>Lift ${fi + 1} of ${a.entries.length}</span><span class="wl-all">All lifts</span></summary>
+    <div class="wl-list">${rows}</div></details>`;
+}
 function viewActiveSession(){
-  if(S.viewMode === "focus") return viewFocusSession();
   const a = S.active;
   const m = dayMeta(a.workoutId);
+  const fi = workoutFocusIndex(a);
   /* The name and the start time are in the tab's own header now, so this says the one
      thing the header cannot: how the screen works. */
   /* F — the tools are a toolbar, so they are a row and not a card. See the container
@@ -41230,14 +41256,6 @@ function viewActiveSession(){
         <span class="rpe-help">RPE</span> anywhere says what it means.</div>`;
     })()}
     <div class="ws-tools">
-      ${/* A-2 — GYM MODE, WHERE YOU ARE STANDING. One exercise at a time with bigger
-            controls has existed since the app did, as a radio button on the second page
-            of a settings group called "the workout screen". Nobody changes layout from a
-            settings screen mid-set; they change it when the room is busy and the phone
-            is on a bench three feet away. So the switch is here, next to the other three
-            things you reach for during a session, and the setting stays where it was for
-            anyone who wants it set once and forgotten. */
-        gymModeToolHTML()}
       <button class="ws-tool" id="timeBoxBtn" aria-label="Short on time" title="Short on time?">${ICON.rest}<span class="ws-tool-l" aria-hidden="true">Less time</span></button>
       <button class="ws-tool" id="travelBtn" aria-label="Training somewhere else" title="Somewhere else today?">${ICON.pin}<span class="ws-tool-l" aria-hidden="true">Other gym</span></button>
       ${voiceSupported() ? `<button class="ws-tool" id="voiceBtn" aria-label="Log a set by voice"
@@ -41271,12 +41289,24 @@ function viewActiveSession(){
     </div>`;
   }
   h += planHeldCardHTML(a);
+  h += workoutLiftIndexHTML(a, fi);
+  if(a.entries.length) h += `<div class="wl-loader">${plateLoaderHTML(a)}</div>`;
+  if(!a.entries.length){
+    h += `<div class="empty nb-empty">
+      <div class="nb-empty-t">Nothing on today's card</div>
+      <p>Add an exercise below, or finish the workout to save it.</p>
+    </div>`;
+  }
 
   let finLab = false;
-  const liveLift = sessionLiveSet().ei;
   const tips = focusTipsFor(a.workoutId), tipsSeen = new Set();
   for(let ei = 0; ei < a.entries.length; ei++){
     const en = a.entries[ei];
+    if(ei !== fi){
+      const sk = supersetInfo(a.entries, ei);
+      if(sk && sk.role === "first" && a.entries[ei+1]) ei++;
+      continue;
+    }
     if(en.fin && !finLab){ h += `<div class="fin-label">Finisher</div>`; finLab = true; }
     /* A superset pair renders as ONE card of rounds, and consumes both entries, so the
        partner is skipped rather than drawn again underneath. */
@@ -41290,11 +41320,8 @@ function viewActiveSession(){
     const anyDay = en.fin || sharedAcrossDays(en.name);
     const last = lastSetsFor(a.workoutId, en.name, anyDay, occ, en.startSide);
     const ll = lastBox(a.workoutId, en.name, anyDay, occ);
-    const preview = ei >= 4 && liveLift >= 0 && ei > liveLift + 1 && !entryHasAnything(en);
-    if(preview) h += `<details data-workout-preview><summary>
-      <b>${esc(en.name)}</b><span>${en.sets.length} × ${esc(en.reps || "")}</span>
-    </summary>`;
-    h += `<div class="card ex${supersetInfo(a.entries, ei)?' ss-card':''}" data-glass-lift data-workout-lift>
+    /* counter-set: the chapter numeral is the lift's place in the session, not "01" */
+    h += `<div class="card ex${supersetInfo(a.entries, ei)?' ss-card':''}" data-glass-lift data-workout-lift style="counter-set:lift ${ei}">
       <div class="ex-head">
         <b>${exNameHTML(en, ei)}${supersetBadge(supersetInfo(a.entries, ei))}${techBadges(en, {skipLpAll:true})}</b>
         <span class="ex-target">${en.sets.length} × ${esc(en.reps||"")}${en.rpe?' · <span class="rpe-help" title="Tap for what RPE means">'+esc(rpeTxt(en.rpe))+'</span>':""}${easeTagHTML(en)}</span>
@@ -41374,7 +41401,14 @@ function viewActiveSession(){
       <button class="btn ghost small" data-rmset="${ei}">− set</button>
       ${bwButtonHTML(en, ei)}
     </div></div>`;
-    if(preview) h += "</details>";
+  }
+  if(a.entries.length){
+    const pairHere = (()=>{ const x = supersetInfo(a.entries, fi); return !!(x && x.role === "first" && a.entries[fi+1]); })();
+    const atEnd = (pairHere ? fi + 1 : fi) >= a.entries.length - 1;
+    h += `<div class="btn-row wl-step">
+      <button class="btn ghost" data-fprev ${fi <= 0 ? "disabled" : ""}>\u2039 Prev</button>
+      <button class="btn ghost" data-fnext ${atEnd ? "disabled" : ""}>Next \u203a</button>
+    </div>`;
   }
 
   h += `<div class="card">
@@ -42580,100 +42614,6 @@ function plateLoaderHTML(a){
   </div>
   <div class="loader-label num">${full ? "Bar fully loaded, finish strong" : doneEx+" of "+total+" plates loaded"}</div>`;
 }
-/* The one control that has to exist in both layouts, or gym mode is a room with no
-   door: you can switch into it from the session and the session's tool row is not drawn
-   in it. */
-function gymModeToolHTML(){
-  const on = S.viewMode === "focus";
-  return `<button class="ws-tool${on ? " on" : ""}" id="gymModeBtn"
-    aria-pressed="${on}" aria-label="${on ? "Leave gym mode" : "Gym mode, one exercise at a time"}"
-    title="${on ? "Back to the whole session" : "Gym mode: one exercise at a time"}">${
-    ICON.focus}<span class="ws-tool-l" aria-hidden="true">${on ? "All lifts" : "Gym mode"}</span></button>`;
-}
-function viewFocusSession(){
-  const a = S.active;
-  const m = dayMeta(a.workoutId);
-  if(a.focusIdx==null) a.focusIdx = 0;
-  a.focusIdx = Math.max(0, Math.min(a.focusIdx, Math.max(0, a.entries.length-1)));
-  /* A superset is one step, not two. Landing on the second half means you arrived from
-     the far side, so slide back to the first and show the whole pair. */
-  const _ssHere = supersetInfo(a.entries, a.focusIdx);
-  if(_ssHere && _ssHere.role === "second") a.focusIdx = Math.max(0, a.focusIdx - 1);
-  const ei = a.focusIdx;
-  const en = a.entries[ei];
-  const _pair = supersetInfo(a.entries, ei);
-  const _isPair = !!(_pair && _pair.role === "first" && a.entries[ei+1]);
-  // a pair occupies two entries, so "at the end" has to account for both
-  const atEnd = (_isPair ? ei + 1 : ei) >= a.entries.length - 1;
-  let h = `<div class="card" style="padding:12px 16px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${m.color};width:15px;height:15px"></span><h3 style="font-size:var(--fs-7)">${esc(m.name)}</h3></div>
-      <span style="display:flex;align-items:center;gap:10px">
-        <span class="num sub" style="font-size:var(--fs-5)">${a.entries.length?ei+1:0} / ${a.entries.length}</span>
-        ${gymModeToolHTML()}
-      </span>
-    </div>
-    ${plateLoaderHTML(a)}
-  </div>` + planEditsCardHTML(a) + planHeldCardHTML(a);
-  if(!en){
-    h += `<div class="empty nb-empty">
-      <div class="nb-empty-t">That's everything</div>
-      <p>You've been through every exercise on today's card. Finish the workout to save it and get your feedback.</p>
-    </div>`;
-    return h + focusFooter(a, true);
-  }
-  if(_isPair){
-    // one card of rounds, exactly as the flat view draws it
-    h += supersetGroupHTML(a, ei, focusTipsFor(a.workoutId), new Set());
-    if(atEnd) h += focusNoteCardHTML(a);
-    return h + focusFooter(a, atEnd);
-  }
-  const occ = occIndex(a.entries, ei);
-  const anyDay = en.fin || sharedAcrossDays(en.name);
-  const last = lastSetsFor(a.workoutId, en.name, anyDay, occ, en.startSide);
-  const ll = lastBox(a.workoutId, en.name, anyDay, occ);
-  h += `<div class="card ex focus">
-    <div class="ex-head"><b class="focus-name">${exNameHTML(en, ei)}${en.fin?' <span class="alt-badge">finisher</span>':''}</b></div>
-    ${swapNoteHTML(en)}
-    ${exNoteLineHTML(en)}
-    <div class="ex-bar" style="margin:4px 0 10px">
-      <span class="ex-target">${en.sets.length}×${esc(en.reps||"")}${en.rpe?' · <span class="rpe-help" title="Tap for what RPE means">'+esc(rpeTxt(en.rpe))+'</span>':""}${easeTagHTML(en)}</span>
-      <span class="icon-btns ex-ctl"><button data-exnote="${ei}" aria-label="Add a note about ${esc(en.name)}">${exNoteMark(en)}</button><button data-exhurt="${ei}" class="${
-        hurtFor(en.name)?"hu-on":""}" aria-label="Something hurt on ${esc(en.name)}">${ICON.pain}</button>${
-        canSwapEntry(en)?`<button data-exswap="${ei}" aria-label="Switch ${esc(en.name)} for something else">⇄</button>`:""
-      }<button data-exskip="${ei}" aria-label="Skip today">✕</button></span>
-    </div>`;
-  h += supersetNoteHTML(supersetInfo(a.entries, ei));
-  if(en.warm) h += warmupHTML(en, en.warm, {workoutId: a.workoutId, anyDay, occ});
-  if(ll) h += ll;
-  h += overloadTipHTML(a.workoutId, en, anyDay, occ);
-  h += inlineTipHTML(focusTipsFor(a.workoutId)[nrm(en.name)]);
-  h += exNoteLineHTML(en);
-  if(en.startSide) h += altHintHTML(en.altStyle||"side", en.startSide, en.sets.length, en.name);
-  if(!entryPerSide(en)) h += setLabelsHTML();     // see the note on the other one
-  en.sets.forEach((st,si)=>{ h += (()=>{
-      /* P1-7 — a paired set is two rows sharing one set number: the opening side, then
-         the other with no rest between them. sidesOf() gives the order, and a set that
-         holds only one side (the weaker-side extra at the end) renders as one row. */
-      const sds = pairSidesOf(en, si);
-      if(!sds.length) return setRowHTML(en, ei, si, last);
-      return pairBlockHTML(en, ei, si, last);
-    })(); });
-  h += `<div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
-    <button class="btn ghost small" data-addset="${ei}">+ set</button>
-    <button class="btn ghost small" data-rmset="${ei}">− set</button>
-    ${bwButtonHTML(en, ei)}
-  </div></div>`;
-  if(atEnd){
-    h += `<div class="card">
-      <h3 style="font-size:var(--fs-6)">Session note</h3>
-      <div class="field" style="margin:8px 0 0"><input id="sessNote" aria-label="Session note" placeholder="optional, how did it go?" value="${esc(a.note||"")}"></div>
-      <div class="sub" style="margin-top:12px">How did it feel?</div>
-      <div class="feel-row">${FEELS.map((f,i)=>`<button class="feel-btn f${i+1} ${a.feel===i+1?"on":""}" data-feel="${i+1}" aria-label="${esc(FEEL_WORDS[i])}" title="${esc(FEEL_WORDS[i])}">${faceIcon(i+1)}</button>`).join("")}</div>
-    </div>`;
-  }
-  return h + focusFooter(a, atEnd);
-}
 /* The picker. One card per alternative, each saying what it is and how to do it, so the
    choice can be made from the card rather than from memory. Drawn as buttons rather than
    a select: this gets tapped mid-set with one hand and a phone that has been on the
@@ -42885,22 +42825,6 @@ function askSwapWhy(ei, name, cue, back){
     const t = noteOf();
     commit(t ? {code:null, text:t} : null);
   };
-}
-function focusNoteCardHTML(a){
-  return `<div class="card">
-      <h3 style="font-size:var(--fs-6)">Session note</h3>
-      <div class="field" style="margin:8px 0 0"><input id="sessNote" aria-label="Session note" placeholder="optional, how did it go?" value="${esc(a.note||"")}"></div>
-      <div class="sub" style="margin-top:12px">How did it feel?</div>
-      <div class="feel-row">${FEELS.map((f,i)=>`<button class="feel-btn f${i+1} ${a.feel===i+1?"on":""}" data-feel="${i+1}" aria-label="${esc(FEEL_WORDS[i])}" title="${esc(FEEL_WORDS[i])}">${faceIcon(i+1)}</button>`).join("")}</div>
-    </div>`;
-}
-function focusFooter(a, atEnd){
-  return `<div class="btn-row" style="margin-top:0">
-    <button class="btn ghost" data-fprev ${a.focusIdx<=0?"disabled":""}>‹ Prev</button>
-    <button class="btn ghost" data-fnext ${atEnd?"disabled":""}>Next ›</button>
-  </div>
-  <button class="btn" id="finishBtn" style="margin-top:10px">Finish workout</button>
-  <div class="btn-row"><button class="btn ghost" id="discardBtn">Discard</button></div>`;
 }
 
 /* =====================================================================
@@ -51363,7 +51287,7 @@ function setGroups(){
        characters. A row has space for one fact, so it gets the consequential one: what
        the app does when a session earns more weight. */
     {k:"screen", icon:"phone", title:"The workout screen", sub:"How a session looks while you are in it, and what it asks you.",
-     val: (S.viewMode === "focus" ? "focus" : "regular") + " \u00b7 rest counts " + (p.restClock === "down" ? "down" : "up"),
+     val: "gym mode \u00b7 rest counts " + (p.restClock === "down" ? "down" : "up"),
      body: prefsScreenHTML},
     {k:"rest", icon:"timer", title:"Rest timer", val:p.restDefault ? fmtClock(p.restDefault) : "automatic"},
     {k:"sess", icon:"repeat", title:"How training is run", sub:"Warm-ups, RPE, deloads, one-limb work, and when weights go up.",
@@ -54340,7 +54264,7 @@ function bind(){
       drawPRBadges(ei);
       save();
       const isComplete = entryIsDone(entry);
-      if(S.viewMode==="focus" && wasComplete !== isComplete){
+      if(wasComplete !== isComplete){
         // completion flipped → the barbell gains/loses a plate
         const doShake = isComplete;
         render();
@@ -54657,8 +54581,17 @@ function bind(){
   };
   document.querySelectorAll("[data-fprev]").forEach(b=> b.onclick=()=> goFocus(-1));
   document.querySelectorAll("[data-fnext]").forEach(b=> b.onclick=()=> goFocus(1));
+  /* The lift index: any lift, one tap (decision #20 keeps the whole session reachable). */
+  document.querySelectorAll("[data-fjump]").forEach(b=> b.onclick=()=>{
+    harvestActive();
+    S.active.focusIdx = Math.max(0, Math.min(parseInt(b.dataset.fjump, 10) || 0, S.active.entries.length - 1));
+    WL_OPEN = false;
+    save(); render(); window.scrollTo(0, 0);
+  });
+  const wl = document.querySelector("[data-lift-index]");
+  if(wl) wl.addEventListener("toggle", ()=>{ WL_OPEN = wl.open; });
   const appEl = $("#app");
-  if(S.active && S.viewMode==="focus"){
+  if(S.active && TAB === "workout"){
     let sx = null;
     appEl.ontouchstart = e=>{ sx = e.touches[0].clientX; };
     appEl.ontouchend = e=>{
@@ -54673,22 +54606,6 @@ function bind(){
   }
   const rt = $("#replayTour");
   if(rt) rt.onclick = ()=> startTour();
-  const gm = $("#gymModeBtn");
-  if(gm) gm.onclick = ()=>{
-    harvestActive();
-    S.viewMode = S.viewMode === "focus" ? "regular" : "focus";
-    save(); render(); window.scrollTo(0, 0);
-    toast(S.viewMode === "focus"
-      ? "Gym mode: one exercise at a time"
-      : "The whole session again");
-  };
-  document.querySelectorAll("[data-vmode]").forEach(b=> b.onclick=()=>{
-    S.viewMode = b.dataset.vmode;
-    save(); render();
-    toast(S.viewMode === "focus"
-      ? "Gym mode: one exercise at a time"
-      : "The whole session again");
-  });
   /* The training preferences. Each one only changes what the app does from here on —
      nothing already logged moves, and no exercise that states its own behaviour is
      touched. */
