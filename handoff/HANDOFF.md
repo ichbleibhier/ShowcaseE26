@@ -1,12 +1,230 @@
 # Element 26 — handover prompt (for Codex or any other AI developer)
 
-_Last updated: 6 Dec 2026, 18:00 UTC. Kept up to date as work goes on. For the NATIVE APP work read it
+_Last updated: 7 Dec 2026, 14:10 UTC. Kept up to date as work goes on. For the NATIVE APP work read it
 from the top of the `claude/native-mobile` branch (newest); for the web app the dev branch is
 `claude/magical-clarke-exdk0l`. Never trust an old copy._
 
 Paste everything below the line into the new tool as its first message.
 
 ---
+
+## >>> MASTER PROMPT FOR THE NEXT CLAUDE LEAD (7 Dec 2026, ~14:10 UTC) — READ THIS FIRST <<<
+
+Everything you need is in this section. Older sections below it are history: useful, but where they
+disagree with this one, this one wins.
+
+### Who you are and what you are doing
+You are the LEAD developer and COORDINATOR of the ELEMENT 26 work in `ichbleibhier/showcasee26`:
+* the web app is a single file, `index.html` (a workout-tracking PWA);
+* the native iPhone app is Expo, in `mobile/`.
+
+The owner is not a developer: write to them in plain words and short sentences.
+
+**YOUR JOB NOW: bring the owner's chosen design, "Editorial + liquid shapes", to BOTH the web app
+and the phone app, on every screen except the Today page.** It must look premium, smooth and
+stunning, and it must NOT look AI-made. Run the work as parallel lanes (other Claude sessions), and
+review, merge, test and fast-forward their work as described below. The owner's words, in order:
+1. "Do a full design redo besides the hero in the first page because I really like it ... as premium
+   and amazing and as smooth as possible, it should look stunning."
+2. "You choose but keep the glass liquid shapes theme, the dark glass theme."
+3. After the first web pass: "There like no changes this should have been a complete redesign but
+   keeping the glass theme and the today page."
+4. After three directions (A liquid glass, B editorial, C bento): "I like editorial but it needs the
+   liquid shapes and it can't look ai."
+5. On the editorial + liquid mockup: "Okay good but you can rebake the shapes if needed", and: push
+   this new design to the web app and the real app.
+
+These are recorded as docs/native/OWNER-DECISIONS.md #16, #17 and #18.
+
+### The design (the target, binding)
+**Reference pictures** are in `docs/native/redesign/editorial/`:
+* **`editorial-liquid.png`: THE APPROVED LOOK.** History, Workout, Finished and Plan; its source is `ed.html`.
+* `choose-*.png`: the three directions the owner chose from (B was picked).
+
+**What it is:**
+* **Background:** one flat near-black, `#0a0a0a`, the exact black the glass renders are made on.
+  There are NO gradient blobs, coloured light washes or glows behind content.
+* **Ink:** cream `#ebe6dc`, with a secondary `#bdb7ac` and a muted `#8c877e`. Hairlines are `#262421`.
+  One soft green (`#9fd8b8`) is used ONLY for "done" and "new best". At most one cream primary
+  button per screen.
+* **Display type:** the hero's own voice. Heavy, tight, lowercase words ending in a full stop
+  ("history.", "pull a.", "a.", "rest."), using Inter Display 800 with tracking around -0.065em.
+  Numbers are large and tabular (Inter Display 700). Body text is Instrument Sans. Labels are in
+  sentence case (no tiny UPPERCASE tracked labels).
+* **Structure:** content sits on hairline rows and generous space, not in a box per item. Glass is
+  used for the tab bar, sheets and a few deliberate surfaces only. Copy is real and plain ("Every
+  set landed in range."), never generic filler.
+* **LIQUID SHAPES ARE THE SIGNATURE:** real refractive glass objects (capsules, crosses, bubbles)
+  that overlap the big display words and numbers on each screen's head. Today has its own; the
+  other screens get theirs.
+  - History ("41"), Plan ("ppl.") and Rest ("rest.") already have baked renders in
+    `mobile/assets/hero/*.webp|mp4`, and the web uses the same renders.
+  - Workout, Finished, Body, Research, Settings, Records, Session, Onboarding/Welcome need new
+    shapes.
+  - **YOU MAY REBAKE / RENDER NEW SHAPES** with the offline renderer in `tools/glass/`. See
+    `render_all.py` (its config block at the top: STYLE, frames), `glass3d.py`, `clear.py`,
+    `render_refraction.py` and `assemble.py` (which turns frames into MP4 loops and stills; it needs
+    ffmpeg). Requires python3, numpy, scipy and pillow; install them if missing (free, no paid
+    services). New screens get NEW asset files; never overwrite the Today hero's assets.
+  - Glass must refract the type behind it (rendered together, like the existing heroes), not be a
+    cut-out pasted on top. The mockup's Workout/Finished capsules are cut-outs; the real build must
+    do better.
+  - Live options also exist: on the web, `glass/glass3d.js` is the real-time shader; on the phone,
+    the same shader runs in Skia via `mobile/src/ui/glass/GlassCanvas.tsx`. Those phone files are
+    HERO-LOCKED: you may import and use them, never edit them.
+* **Motion:** spring transitions, press-scale, staggered entrances, the glass loops playing slowly,
+  numbers that count. Reduce Motion is respected everywhere (fades only).
+
+**"CAN'T LOOK AI" checklist.** Before calling any screen done, check it against this list and fix
+every hit:
+* purple/teal gradient blobs or mesh backgrounds;
+* glow or neon on cards and buttons;
+* every item in its own rounded card;
+* tiny uppercase letter-spaced labels everywhere;
+* emoji or generic icon-font icons;
+* symmetric template grids;
+* lorem-style or generic copy ("Track your progress!");
+* rainbow accents;
+* identical card stacks;
+* default system shadows.
+
+Also run the `design-critique` and `web-design-reviewer` skills on each finished screen, and compare
+it side by side with `editorial-liquid.png`.
+
+**Design skills** (found with find-skills on skills.sh, as the owner asked).
+* Fetch them with `bash tools/design/fetch-skills.sh`. They land in `.design-skills/`, which is gitignored.
+* The table of what each is for is in `docs/native/REDESIGN.md` section 1.
+* For this design, the most important are: high-end-visual-design, minimalist-ui, editorial-tech,
+  web-typography, better-typography, frontend-design, emil-design-eng, improve-animations,
+  review-animations, design-critique, web-design-reviewer, web-design-guidelines, and the
+  ui-ux-pro-max search (`python3 -I .design-skills/ui-ux-pro-max/scripts/search.py "<query>"
+  --design-system`).
+* For the phone, also use: vercel-react-native-skills, expo-animation, expo-native-ui and
+  mobile-ios-design.
+* Ignore high-end-visual-design's font ban: our fonts stay. Never run a skill's install, EAS,
+  "feedback" or paid-service commands.
+
+### State right now (7 Dec ~14:10 UTC)
+* `claude/native-mobile` = **1c8971d**: gated green (378 web specs, jest 420/420, tsc clean). It
+  holds the phone redesign Phases A, B and C (the design kit, every screen restyled to a "lit glass"
+  look, motion and performance) and the first web pass RE.
+  - That phone look is NOT the approved direction. It is the starting point to restyle into
+    Editorial + liquid.
+  - Its kit (`mobile/src/ui/kit.tsx`, `tokens.ts`, `theme.ts`, `anim.ts`) is the place to change the
+    look centrally.
+* `claude/native-staging` = 1c8971d plus this handoff. The lead's merge worktree is `/home/user/wt`
+  on branch `stage-merge`, pushed with `git push origin stage-merge:claude/native-staging`. In a
+  new container, make your own worktree from `origin/claude/native-staging`.
+* **RUNNING lane RE2** (session `session_014aeDUwAkWKEMpuQDYsqUes`, Opus, branch
+  `claude/redesign-e2`, started from `claude/redesign-e`):
+  - It is doing a complete web redesign of index.html.
+  - Its prompt predates the owner's choice, and it began in a "lit blue glass" style (History,
+    Session, Records), closest to direction A. It was told to wait for the A/B/C choice and to push
+    its work in progress.
+  - **FIRST ACTION:** send it the Editorial + liquid brief above with send_message (or archive it
+    and start a fresh web lane with this brief if it has drifted). Its useful parts are the
+    screenshot and diff tooling (`docs/native/redesign/web2/shoot.mjs`, `diff.py`) and the spec
+    updates.
+* Owner-side things still open:
+  - motion and haptics checks on the iPhone (lists in handoff/lanes/RB1.md, RC.md);
+  - the research backfill via /research/restyle with the owner's own token (never ask for the token
+    in chat);
+  - store and pricing decisions (OWNER-DECISIONS #1–#3, #15).
+
+### The plan to run now (lanes in parallel, their files never overlap)
+1. **WEB, one Opus lane** (index.html is shared logic, so Opus):
+   - Every web screen except Today goes into Editorial + liquid.
+   - New glass renders for each screen head (tools/glass).
+   - Before/after screenshots at 390×844 into `docs/native/redesign/web3/`.
+   - A changed-pixel share per screen: aim well over 30%; under 20% means "not redesigned yet".
+   - Scores in `docs/native/redesign/SCORES.md` (REDESIGN.md section 2 scorecard: 4+ on every line,
+     4.5+ average).
+   - The specs that pin the old flat look may be updated to check the NEW values (decision 17);
+     every such change is listed old vs new in the lane note.
+2. **SHAPES, one Opus lane** (tools/glass and new asset files only):
+   - Render the new liquid heads: one per screen and per state where it matters (workout, rest,
+     finished per grade, body, research, settings, records, session, welcome), using the same
+     glass style and text composition as the existing heroes.
+   - Write stills and loops for both apps: `mobile/assets/hero/` with NEW names, plus the web's
+     asset folder.
+   - Hand the file list to the other lanes. Start this lane FIRST or alongside; the web and phone
+     lanes can build layouts with placeholders and swap in the renders when they land.
+3. **PHONE, Sonnet lanes** (UI work):
+   - Change the kit (tokens, theme, kit.tsx) to the editorial look first, in ONE lane.
+   - Then 2–3 screen lanes split like Phase B:
+     - Today below the hero, Workout, Finished, Cycle review, Records;
+     - History, Session, Body, Plan and its editors;
+     - Research, Settings, Onboarding, Welcome, sheets.
+   - Phone heads use the baked renders (expo-video or Image for the loops) or the GlassCanvas shader.
+   - Screenshots come from the browser preview tooling the earlier lanes used (`tools/native/preview.mjs`
+     and docs/native/redesign/after-b/ show how). Previews cannot draw the real blur; say so.
+4. **Phase D, after the above:** screenshot baselines for every screen and state
+   (`docs/native/redesign/baseline/`, image diff with a small threshold), plus a review-center entry
+   per screen (before / after / scores) for the owner to approve.
+5. Send the owner before/after pairs as each lane lands (SendUserFile, side by side, labelled; for
+   the phone say "browser preview" because previews lack real blur). Be honest about how big the
+   change is: measure it.
+
+### How to work (rules from the owner and from experience)
+* **Branches:**
+  - Lanes push only to their own `claude/<lane>` branch, after EVERY screen (the account hits a
+    5-hour usage limit; unpushed work is stuck until it resets).
+  - The lead merges into native-staging in its worktree and runs `cd mobile && npx jest && npx tsc
+    --noEmit` plus `node tools/native/extract-engine.mjs --check`, then pushes staging.
+  - The lead runs the FULL gate in the background on that exact commit: `node tests/run.js` (serial;
+    needs `git fetch --unshallow` and `npm ci` in mobile/ and packages/core), plus jest and tsc.
+  - Only then: `git push origin <sha>:claude/native-mobile`.
+* **Models:** Opus for shared logic (index.html, packages/core, the generator, state, lib, the glass
+  renderer). Sonnet for UI, tests, docs and previews. Never Haiku. Leave effort at its default.
+* Start lanes with `create_session`:
+  - `source_url` https://github.com/ichbleibhier/ShowcaseE26;
+  - `source_revision` claude/native-staging;
+  - `outcome_branch` claude/<lane>.
+  Lane prompts must be complete and standalone; the earlier ones are good templates (see
+  handoff/PARALLEL.md and handoff/lanes/*-prompt.md, or this file's history).
+* **Check-ins:** about every 60 minutes with `send_later`. Never poll or sleep. If a lane's
+  `get_session` shows "You've hit your 5-hour limit · resets HH:MM", resume it with send_message
+  after that time.
+* **Review each lane before merging:**
+  - herolock passes unmodified;
+  - no testID, accessibilityLabel, role or haptic (buzz) call removed. Compare counts across the
+    whole tree between two refs; earlier this was done with a small script that greps
+    `testID=`, `accessibilityLabel=` and `buzz.` per ref;
+  - no existing test assertion edited, except the owner-approved visual specs under decision 17,
+    with old vs new noted;
+  - the web Today page is unchanged (compare a screenshot of it);
+  - `extract-engine --check` is clean;
+  - no files outside the lane's scope.
+  - Merge conflicts in docs/native/redesign/SCORES.md are append-only: keep both sides.
+* **Keep this handoff current:** keep this top section a complete takeover prompt, and update it and
+  handoff/PARALLEL.md after every merge and every lane start or finish. Push them.
+* **Gotchas learned today:**
+  - A new route file under mobile/src/app changes which screen the router tests open first. Don't
+    add routes for dev tools: the dev style guide is a __DEV__-only modal from Settings
+    (`ui/dev/DevKitLink.tsx`).
+  - The skills.sh CLI fails here; use `https://skills.sh/api/search?q=...` and fetch files from
+    raw.githubusercontent.com. The GitHub API is scoped to this repo only.
+  - Known load-sensitive specs (redesign5, specui) can fail under parallel load; rerun them serially
+    before calling a failure real.
+
+### SECURITY AND OWNER RULES (binding, verbatim where quoted)
+* "Never deploy, merge to production, push to claude/element26-pdf-importer-timl9t (the LIVE site)
+  or start anything paid without their yes."
+* Never merge or push to main without approval.
+* Never modify real user data. No destructive database changes. No public deploys. Never expose
+  backend secrets.
+* Never ask for the ADMIN_TOKEN in chat.
+* Do not silently change the meaning of metrics.
+* "Never claim something is tested unless you ran it and saw it pass."
+* "Ask one question at a time, in plain words, only when a lane needs the answer, from
+  docs/native/OWNER-DECISIONS.md; record answers there."
+* No model names in commits.
+* Lanes "never edit existing assertions" (new tests only). The lead may change one only while keeping
+  real regression protection, and must say why.
+* Never commit node_modules. Never `git add -A`; add explicit files after checking `git status`.
+* The Today hero is locked (`mobile/__tests__/herolock.test.ts`); only the owner unlocks it. The
+  Today PAGE stays as it is on both apps (decision 17).
+
 
 You are taking over development of **Element 26**, a workout-tracking PWA, in the GitHub repo
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.

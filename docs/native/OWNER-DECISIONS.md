@@ -239,3 +239,16 @@ complete redesign but keeping the glass theme and the today page". So:
   card). Glass cards are now wanted on the web. The specs that pin the flat 12px cards, 12px .btn,
   28px sheets and .96 press (redesign6, dgresearch, dgfirst, redesign2, polish) may be updated to the
   new design, keeping a real check of the new values; each change is noted in handoff/lanes/RE2.md.
+
+## 18. The design direction: Editorial + liquid shapes (owner, 7 Dec 2026, ~14:00 UTC)
+
+DECIDED, after three mockup directions (A liquid glass, B editorial, C bento; pictures in
+docs/native/redesign/editorial/choose-*.png): "I like editorial but it needs the liquid shapes and it
+can't look ai". Then, on the editorial + liquid mockup (docs/native/redesign/editorial/editorial-liquid.png,
+source ed.html): "Okay good but you can rebake the shapes if needed", and: push this new design to the
+web app AND the real (phone) app.
+* Applies to every screen except the Today page, which stays as it is (decision 17; the phone's Today
+  hero is locked by mobile/__tests__/herolock.test.ts).
+* Glass shapes may be re-rendered (rebaked) with tools/glass/ for new screens; new assets only, the
+  Today hero's assets and code stay untouched.
+* "Can't look AI" is a hard rule: see handoff/HANDOFF.md MASTER PROMPT, section "The design".

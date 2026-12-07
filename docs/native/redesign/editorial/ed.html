@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IS;src:url(../../../../mobile/assets/fonts/InstrumentSans.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+/* one flat near-black, the exact black the glass renders were made on: no gradient blobs */
+body{width:390px;height:844px;overflow:hidden;background:#0a0a0a;color:#ebe6dc;font-family:IS,Inter,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+.scr{padding:0 22px 120px;height:844px;overflow:hidden;position:relative}
+.top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:baseline;padding:58px 0 0;font-size:15px}
+.top b{font-weight:600}.mute{color:#8c877e}.ink2{color:#bdb7ac}
+.hero{display:block;width:calc(100% + 44px);margin:0 -22px}
+/* the display face of the hero renders: heavy, lowercase, tight, ending in a full stop */
+.disp{font-family:"Inter Display";font-weight:800;letter-spacing:-.065em;line-height:.82;color:#ebe6dc}
+.num{font-family:"Inter Display";font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rule{height:1px;background:#262421}
+.row{display:flex;align-items:baseline;justify-content:space-between}
+.item{padding:15px 0;border-top:1px solid #262421}
+.ok{color:#9fd8b8}
+.btn{display:block;text-align:center;padding:17px;border-radius:999px;background:#ebe6dc;color:#0a0a0a;font-weight:600;font-size:16px}
+.ghost{background:none;color:#ebe6dc;border:1px solid #3a3733}
+/* tab bar: dark smoked glass, no glow */
+.tab{position:absolute;left:16px;right:16px;bottom:24px;height:62px;border-radius:31px;display:flex;justify-content:space-around;align-items:center;
+ background:rgba(24,23,21,.82);backdrop-filter:blur(20px);border:1px solid #2c2a27}
+.tab i{font-style:normal;font-size:12px;color:#8c877e;padding:8px 12px;border-radius:20px}
+.tab i.on{color:#0a0a0a;background:#ebe6dc;font-weight:600}
+.glass{position:absolute;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 80%,transparent);mask:radial-gradient(closest-side,#000 80%,transparent)}
+.set{display:grid;grid-template-columns:22px 1fr 1fr 46px;align-items:center;padding:13px 0;border-top:1px solid #262421}
+.tick{width:34px;height:34px;border-radius:50%;border:1.5px solid #3a3733;justify-self:end}
+.tick.d{background:#ebe6dc;border-color:#ebe6dc;position:relative}
+.tick.d::after{content:"";position:absolute;left:11px;top:8px;width:8px;height:14px;border:solid #0a0a0a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+</style></head><body><div class="scr" id="s"></div>
+<script>
+const P=new URLSearchParams(location.search).get("p");
+const H="../../../../mobile/assets/hero/";
+const tab=on=>`<div class="tab">${["today","history","body","plan","research"].map(n=>`<i class="${n==on?'on':''}">${n}</i>`).join("")}</div>`;
+const pages={
+history:`<div class="top"><b>history</b><span class="mute">74 sessions</span></div>
+<img class="hero" src="${H}hero-history.webp" style="margin-top:-40px;height:440px">
+<div class="row" style="margin:-14px 0 22px"><div><div class="num" style="font-size:30px">57</div><div class="mute">trained</div></div><div><div class="num" style="font-size:30px">4.1</div><div class="mute">a week</div></div><div><div class="num" style="font-size:30px">12</div><div class="mute">records</div></div></div>
+<div class="row" style="margin-bottom:10px"><span style="font-weight:600">This week</span><span class="mute">3 sessions · 2h 51m</span></div>
+${[["Push A","Mon 7 Dec","A","58 min · new best on shoulder press"],["Legs","Fri 5 Dec","B+","64 min"],["Pull A","Wed 3 Dec","A−","52 min"]].map(s=>`<div class="item row"><div><div style="font-size:18px;font-weight:600">${s[0]}</div><div class="mute" style="margin-top:3px">${s[1]} · ${s[3]}</div></div><div class="num" style="font-size:30px">${s[2]}</div></div>`).join("")}`+tab("history"),
+plan:`<div class="top"><b>plan</b><span class="mute">week 3 of 6</span></div>
+<img class="hero" src="${H}hero-program.webp" style="height:300px;object-fit:cover;object-position:50% 30%">
+<div style="margin-top:4px"><div class="mute">Today</div><div class="disp" style="font-size:64px;margin-top:6px">pull a.</div><div class="ink2" style="margin-top:10px">Six lifts, about an hour. Rows go up 5 lb.</div></div>
+<div class="btn" style="margin:20px 0 22px">Start workout</div>
+${[["Tue","Rest",""],["Thu","Legs","5 lifts · 65 min"],["Fri","Push B","5 lifts · 50 min"],["Sat","Pull B","6 lifts · 55 min"]].map(d=>`<div class="item row"><div style="display:flex;gap:18px;align-items:baseline"><span class="mute" style="width:32px">${d[0]}</span><span style="font-size:18px;${d[1]=='Rest'?'color:#8c877e':''}">${d[1]}</span></div><span class="mute">${d[2]}</span></div>`).join("")}`+tab("plan"),
+workout:`<div class="top"><b>push a</b><span class="mute">Finish</span></div>
+<div style="position:relative;margin-top:14px"><div class="disp num" style="font-size:118px;letter-spacing:-.07em">18:43</div>
+<img class="glass" src="g-small.png" style="width:128px;right:-10px;top:-26px"></div>
+<div class="row" style="margin:18px 0 4px"><span class="ink2">2 of 6 lifts · aim rpe 8</span><span class="mute"></span></div>
+<div style="display:flex;gap:4px;margin-bottom:26px">${[1,1,0,0,0,0].map(d=>`<i style="flex:1;height:2px;background:${d?'#ebe6dc':'#2c2a27'}"></i>`).join("")}</div>
+<div class="mute">01</div><div style="font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:2px">Smith flat bench</div><div class="mute" style="margin-top:4px">Last time 105 × 11, 12, 11, 10. Aim for 12.</div>
+<div style="margin-top:14px">${[[1,"12",1],[2,"11",1],[3,"—",0],[4,"—",0]].map(([n,r,d])=>`<div class="set"><span class="mute">${n}</span><span class="num" style="font-size:24px">105<span class="mute" style="font-size:13px;font-family:IS;letter-spacing:0"> lb</span></span><span class="num" style="font-size:24px;${d?'':'color:#4a4641'}">${r}<span class="mute" style="font-size:13px;font-family:IS;letter-spacing:0"> reps</span></span><span class="tick ${d?'d':''}"></span></div>`).join("")}</div>
+<div class="row" style="margin-top:22px;align-items:center"><div><div class="mute">Rest</div><div class="num" style="font-size:40px">1:24</div></div><div style="display:flex;gap:8px"><span class="btn ghost" style="padding:13px 16px">+30s</span><span class="btn" style="padding:13px 22px">I'm ready</span></div></div>`,
+finished:`<div class="top"><b>push a</b><span class="mute">Mon 7 Dec</span></div>
+<div style="position:relative;margin-top:30px;height:250px"><div class="disp" style="font-size:300px;line-height:.8;position:absolute;left:-10px;top:0">a.</div>
+<img class="glass" src="g-small.png" style="width:200px;left:150px;top:10px"></div>
+<div style="font-size:24px;font-weight:600;letter-spacing:-.02em;margin-top:8px">Every set landed in range.</div>
+<div class="ink2" style="margin-top:6px">Your best push day this cycle.</div>
+<div class="row" style="margin:26px 0 18px"><div><div class="num" style="font-size:34px">58</div><div class="mute">minutes</div></div><div><div class="num" style="font-size:34px">21</div><div class="mute">sets</div></div><div><div class="num" style="font-size:34px">9,410</div><div class="mute">lb lifted</div></div></div>
+<div class="item row"><span>Smith shoulder press</span><span><span class="num" style="font-size:18px">60 × 17</span> <span class="ok">new best</span></span></div>
+<div class="item row" style="border-bottom:1px solid #262421"><span>Cable fly</span><span><span class="num" style="font-size:18px">45 × 15</span> <span class="ok">new best</span></span></div>
+<div class="btn" style="margin-top:24px">Done</div>`
+};
+document.getElementById("s").innerHTML=pages[P];
+</script></body></html>
