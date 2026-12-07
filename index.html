@@ -896,9 +896,10 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 @media (prefers-reduced-motion:reduce){ .set-tile{transition:none} }
 .set-row{
   display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;min-height:112px;min-width:0;
-  padding:14px 14px 13px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:none;cursor:pointer;color:var(--text);text-align:left;font:inherit;position:relative;
-  transition:background 140ms ease;
+  padding:14px 14px 13px;background:var(--slab);border:1px solid transparent;border-radius:var(--slab-r);box-shadow:var(--slab-shadow);cursor:pointer;color:var(--text);text-align:left;font:inherit;position:relative;
+  transition:background 140ms ease, transform var(--ds-dur-slow) var(--ds-spring-snap);
 }
+.set-row:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 .set-row:active{background:linear-gradient(rgba(233,230,225,.08), rgba(233,230,225,.08)) padding-box, linear-gradient(rgba(233,230,225,.35), rgba(233,230,225,.35)) border-box}
 
 .set-row-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -991,15 +992,17 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .sd-says b{color:var(--dim);font-weight:600}
 
 /* segmented pill: 2 or 3 mutually exclusive choices */
-.sd-seg{display:flex;gap:3px;padding:3px;background:var(--bg);
-  border:1px solid var(--line);border-radius:var(--r-sm);margin:11px 0 0}
+/* PHASE E: a thin-glass track; the chosen option is a lit glass tile with the accent rim
+   and a faint accent wash (the phone's accent-selected rows), not a grey slab. */
+.sd-seg{display:flex;gap:3px;padding:3px;background:var(--ds-glass-thin);
+  border:1px solid var(--ds-glass-thin-line);border-radius:var(--ds-r-inner);margin:11px 0 0}
 .sd-seg button{flex:1 1 0;min-width:0;min-height:44px;padding:9px 6px;border:0;
-  border-radius:5px;background:none;color:var(--dim);cursor:pointer;
+  border-radius:var(--ds-r-control);background:none;color:var(--dim);cursor:pointer;
   font-family:var(--sans);font-size:var(--fs-3);font-weight:600;letter-spacing:0;
-  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
-.sd-seg button[aria-pressed="true"]{background:var(--acc-soft);color:var(--acc);
-  box-shadow:inset 0 0 0 1px var(--acc-line)}
-.sd-seg button:active{transform:scale(.97)}
+  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),box-shadow var(--ds-dur-base) var(--ds-ease-out),transform var(--ds-dur-slow) var(--ds-spring-snap)}
+.sd-seg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 70%),var(--ds-acc-soft);color:var(--acc);
+  box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 0 18px rgba(124,147,255,.10)}
+.sd-seg button:active{transform:scale(var(--ds-press));transition-duration:var(--ds-dur-press)}
 /* Stacked when three choices carry words rather than one. */
 /* AND flex:1 1 0 IS A ROW'S RULE. Turned on its side it makes the options share the
    height equally instead of sizing to their own text, so the longest description spills
@@ -1031,9 +1034,12 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 .sd-tog-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;
   border-radius:50%;background:var(--dim);
   transition:transform var(--t-mid) cubic-bezier(.34,1.56,.64,1),background var(--t-fast) var(--ease)}
-.sd-tog[aria-pressed="true"] .sd-tog-sw{background:var(--acc-soft);
-  box-shadow:inset 0 0 0 1px var(--acc-line)}
-.sd-tog[aria-pressed="true"] .sd-tog-sw::after{transform:translateX(18px);background:var(--acc)}
+/* PHASE E: on is the accent, lit, with a white thumb that lands on the liquid spring */
+.sd-tog-sw{background:var(--ds-glass-thin);box-shadow:inset 0 0 0 1px var(--ds-glass-line)}
+.sd-tog[aria-pressed="true"] .sd-tog-sw{background:linear-gradient(180deg,#93A7FF,var(--ds-acc-solid));
+  box-shadow:inset 0 0 0 1px var(--ds-acc-line),0 0 14px rgba(124,147,255,.35)}
+.sd-tog[aria-pressed="true"] .sd-tog-sw::after{transform:translateX(18px);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sd-tog-sw::after{transition:transform var(--ds-dur-slow) var(--ds-spring-liquid),background var(--t-fast) var(--ease)}
 
 /* dial: one value, with detents at the real stops */
 .sd-dial{position:relative;width:236px;height:236px;margin:4px auto 0;touch-action:none;
@@ -1092,20 +1098,20 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
 
 /* chips, styled like the thing they describe */
 .sd-chips{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 0}
-.sd-chip{min-height:44px;padding:10px 14px;border-radius:var(--r-sm);
-  border:1px solid var(--line);background:var(--bg);color:var(--dim);cursor:pointer;
+.sd-chip{min-height:44px;padding:10px 16px;border-radius:var(--ds-r-pill);
+  border:1px solid var(--ds-glass-thin-line);background:var(--ds-glass-thin);color:var(--dim);cursor:pointer;
   font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:var(--fs-4);
   transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),
              border-color var(--t-fast) var(--ease)}
-.sd-chip[aria-pressed="true"]{background:var(--acc-soft);color:var(--acc);
-  border-color:var(--acc-line)}
+.sd-chip[aria-pressed="true"]{background:var(--e26-ink);color:var(--e26-bg);
+  border-color:var(--e26-ink);box-shadow:0 0 18px rgba(233,230,225,.18)}
 .sd-chip:active{transform:scale(.97)}
 .sd-chip.is-word{font-family:var(--sans);font-size:var(--fs-3)}
 /* A plate chip reads as a plate: round, and heavier plates sit taller. */
 .sd-plate{border-radius:var(--r-pill);min-width:56px;text-align:center}
 
 /* a row that expands in place (variation C's language) */
-.sd-list{border:1px solid var(--line);border-radius:var(--r);background:var(--card2);
+.sd-list{border:1px solid transparent;border-radius:var(--ds-r-inner);background:var(--slab);box-shadow:var(--slab-shadow);
   overflow:hidden}
 .sd-r{border-top:1px solid var(--line)}
 .sd-r:first-child{border-top:0}
