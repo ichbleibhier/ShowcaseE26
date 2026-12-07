@@ -19,3 +19,6 @@ review/feedback/
 # the publish step (tools/build) writes here; never committed
 dist/
 tools/build/node_modules/
+
+# node_modules folders and links (a pattern ending in / does not match a symlink)
+node_modules
