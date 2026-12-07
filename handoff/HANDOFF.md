@@ -12,6 +12,26 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 `ichbleibhier/showcasee26`. The previous developer was an AI agent; this is its handover.
 
 
+## >>> CODEX TAKEOVER (7 Dec 2026, ~02:10 UTC) — READ THIS FIRST, THEN THE MASTER PROMPT BELOW <<<
+The Claude lead stopped here. Newer than the MASTER TAKEOVER PROMPT below:
+* claude/native-mobile = 61207a6 (last gated). claude/native-staging has since merged L13b, L8, CE
+  and the engine root defaultProgram (baf3ad8) plus docs. The full gate on baf3ad8 was started but
+  its result was NOT recorded: rerun `node tests/run.js` and `cd mobile && npx jest && npx tsc
+  --noEmit` on the staging head before any fast-forward.
+* Three Claude lane sessions are running and push to their own branches; Codex cannot message them,
+  so watch the branches for the lane note (handoff/lanes/V1.md, V2.md, W1.md) and then review/merge:
+  - V1 `claude/native-look1`: web nav icons on the phone tab bar, Today, Workout, Finished, Settings,
+    Welcome, shared kit (kit.tsx, tokens.ts, theme.ts) made to look like the web.
+  - V2 `claude/native-look2`: History, Session, Body, Plan, Research, Records, Onboarding look like the web.
+  - W1 `claude/web-firstrun-adopt`: web first run "Use this plan" reopens the importer (G finding 2).
+  Merge V1 before V2. Review: V1/V2 are looks only (no testID, accessibility label, haptic or test
+  assertion changes; check `git diff` for those words). W1: small index.html diff, its new spec failed
+  before the fix, `node tools/native/extract-engine.mjs --check` passes, REQUIRED += firstrunadopt.
+  Send the owner the web vs phone pairs in docs/native/look/.
+* If a lane branch never gets a lane note, finish that work yourself on the same branch.
+* Owner's latest words: "they don't really look like the web app, only some pages, and the nav
+  doesn't have the icons". Matching the web's look on every screen is the top priority.
+
 ## >>> MASTER TAKEOVER PROMPT (7 Dec 2026, ~02:00 UTC) — NEW LEAD STARTS HERE <<<
 You are the new LEAD developer and COORDINATOR for the ELEMENT 26 native iPhone app (Expo, `mobile/`),
 repo ichbleibhier/ShowcaseE26. The previous lead (`session_014aeDUxBkp3gsryYU5nhi82`) has stopped.
