@@ -30,6 +30,9 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
   3a5cd93 running (gate11-web.log); native-mobile still at fc0c8ce until it passes.
 * LANES (all resumed ~23:50 UTC after the second usage limit, 19:30-23:40):
   - RS shapes DONE, merged (1b7c944): 23 loops + stills, new names only (handoff/lanes/RS.md table). Workout's live clock sits under a text-free plate layer (seen through, not refracted). Phone assets now 37 MB in mobile/assets/hero (watch app size).
+  - PI AI import DONE, merged + Plan tab wired ("Import a plan"); phone gate 479/479. Its proxy change (9467809, `if (origin && !allowed)`) is NOT deployed: phone imports fail until the owner says yes to deploying proxy/gemini-worker.js. ASK THE OWNER.
+  - DT backup file + CSV + careful restore (#10), Opus, `session_01DDE6rdBM57Lwr8uPZEdHns`, `claude/native-data`. Lead adds its Settings row.
+  - Lead fix 8060d7e: kit Sheet called useLit() after an early return (hook order) and unmounted a timer tick late without motion (the ds.test flake under load). Both fixed; eslint rules-of-hooks now clean.
   - RH wire heads into phone screens, Sonnet, `session_01DDE6revVAVUBTTYgRzLivc`, `claude/native-heads`. RW wires the web heads after its round.
   - RW web, `session_01DDE6rdyvkwCKKpuSaqXxXc`: review fixes + Gym mode only pushed (2bc9c04); finishing.
   - PI AI import, `session_01DDE6reAPo3TBFQeWSqRTPF`: 76d93df; includes a proxy Worker change (9467809)
