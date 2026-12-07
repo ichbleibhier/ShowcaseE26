@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
 import { Button, Card, Label } from "../kit";
+import { CardLabel, PageLabel, Seg, WebCard, W } from "../look2/parts";
 import { C, T } from "../theme";
 import { announce, useFocusOnChange, useLargeText } from "../a11y";
 import { isFresh, loadBook, plural, rbDays, rbSince, rbVal, shortDate, trendText, type Unit } from "./model";
@@ -42,30 +43,33 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
       keyboardShouldPersistTaps="handled" testID="records-screen">
       {one ? <Lift r={one} unit={unit} onBack={() => setOpen(null)} head={head} /> : (<>
         <View style={{ paddingHorizontal: GUTTER, marginBottom: SP.md, flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between" }}>
-          <Text ref={head} style={[T.h2, { marginRight: SP.md }]} accessibilityRole="header">Record book</Text>
+          <Text ref={head} style={[T.h2, { fontSize: 26, marginRight: SP.md }]} accessibilityRole="header">Record book</Text>
           <Text style={T.small} testID="records-count">{plural(total, "record")}</Text>
         </View>
-        {onBack ? <View style={{ paddingHorizontal: SP.lg }}><Button kind="quiet" title="‹ History" onPress={onBack} /></View> : null}
+        {onBack ? <Seg value="records" items={[{ id: "sessions", label: "Sessions", onPress: onBack }, { id: "records", label: "Records", onPress: () => {} }]} /> : null}
         {!book.length ? (
           <Card><Text style={T.h2} testID="records-empty">Nothing to record yet</Text>
             <Text style={[T.small, { marginTop: SP.sm }]}>Finish a session and every lift in it starts a page here. A record is kept for each rep range you train in. The first set in a range is your baseline, and beating it is what makes a record.</Text></Card>
         ) : (<>
           {reach.length ? (
-            <Card>
-              <Label>In reach next session</Label>
+            <WebCard>
+              <CardLabel>in reach next session</CardLabel>
               {reach.map((x: Any, i: number) => (
-                <View key={i} style={{ paddingVertical: SP.sm }} accessible
+                <View key={i} style={{ paddingVertical: SP.sm, flexDirection: "row", gap: SP.md, alignItems: "center", borderTopWidth: i ? 0.5 : 0, borderTopColor: C.rule }} accessible
                   accessibilityLabel={`${x.r.name}, ${x.band.t} reps. ${x.gap} ${x.unit} short of your record of ${rbVal(x.r, x.best, unit)}. You did ${rbVal(x.r, x.last, unit)} on ${shortDate(x.last.date)}.`}>
-                  <Text style={T.body}>{x.gap} {x.unit} · {x.r.name} · {x.band.t}</Text>
-                  <Text style={T.small}>Record {rbVal(x.r, x.best, unit)} · you did {rbVal(x.r, x.last, unit)} on {shortDate(x.last.date)}</Text>
+                  <View style={{ width: 48, height: 40, borderRadius: 8, borderWidth: 1, borderColor: W.line, alignItems: "center", justifyContent: "center" }}>
+                    <Text style={[T.body, { fontWeight: "700", lineHeight: 20 }]}>{x.gap}</Text><Text style={[T.small, { fontSize: 12, lineHeight: 14 }]}>{x.unit}</Text></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[T.body, { fontWeight: "600" }]}>{x.r.name} · {x.band.t}</Text>
+                    <Text style={T.small}>Record {rbVal(x.r, x.best, unit)} · you did {rbVal(x.r, x.last, unit)} on {shortDate(x.last.date)}</Text></View>
                 </View>))}
-            </Card>) : null}
+            </WebCard>) : null}
           {book.length > 4 ? (
             <TextInput testID="records-search" value={q} onChangeText={setQ} placeholder="Find a movement" placeholderTextColor={C.faint}
               accessibilityLabel="Find a movement" autoCorrect={false}
-              style={{ marginHorizontal: SP.lg, marginBottom: SP.md, padding: SP.md, borderRadius: R.control, backgroundColor: C.card2, color: C.text, fontSize: FS.body }} />) : null}
-          <View style={{ paddingHorizontal: GUTTER }}><Label>Your best on each lift</Label></View>
-          <Card style={{ paddingVertical: SP.sm }}>
+              style={{ marginHorizontal: SP.lg, marginBottom: SP.sm, paddingVertical: 12, paddingHorizontal: 16, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card2, color: C.text, fontSize: 16 }} />) : null}
+          <PageLabel>your best on each lift</PageLabel>
+          <WebCard pad={false} style={{ paddingVertical: SP.sm, paddingHorizontal: SP.lg }}>
             {q.trim() && !shown.length ? <Text testID="records-no-match" style={[T.body, { paddingVertical: SP.lg, paddingHorizontal: SP.xs }]}>No matching movements</Text> : null}
             {shown.map((r: Any) => {
               const b = r.bands[r.mainBand.k];
@@ -74,13 +78,13 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
                 <Pressable key={r.key} testID={`records-row-${r.key}`} onPress={() => setOpen(r.key)} accessibilityRole="button"
                   accessibilityLabel={`${r.name}, best ${val}${fresh ? ", beaten in the last month" : ""}. Opens the page for this lift.`}
                   style={{ flexDirection: "row", alignItems: "center", minHeight: 48, borderBottomWidth: 0.5, borderBottomColor: C.rule }}>
-                  <View style={{ width: 8, height: 8, borderRadius: 4, marginRight: SP.md, backgroundColor: fresh ? C.ok : "transparent" }} />
-                  <Text style={[T.body, { flex: 1 }]}>{r.name}</Text>
+                  <View style={{ width: 8, height: 8, borderRadius: 4, marginRight: SP.md, backgroundColor: fresh ? C.text : "transparent" }} />
+                  <Text numberOfLines={1} style={[T.body, { flex: 1, fontWeight: "600" }]}>{r.name}</Text>
                   <Text style={[T.body, { color: C.dim }]}>{val}</Text>
                   <Text style={[T.body, { color: C.faint, marginLeft: SP.sm }]}>›</Text>
                 </Pressable>);
             })}
-          </Card>
+          </WebCard>
           <Text style={[T.small, { marginHorizontal: GUTTER }]}>A dot means beaten in the last month. Tap a lift for the rest.</Text>
         </>)}
       </>)}
