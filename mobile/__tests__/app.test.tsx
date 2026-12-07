@@ -146,7 +146,9 @@ test("the workout cards carry the web's advice: the Beat line, a warm-up to tick
   await fireEvent.changeText(screen.getByTestId("r-0-0"), "5");
   await act(async () => { await fireEvent.press(screen.getByTestId("d-0-0")); });
   await waitFor(() => expect(screen.getByTestId("pr-0-0")).toHaveTextContent("WEIGHT PR"));
-  expect(screen.getByTestId("rest")).toHaveTextContent(/0:0\d\s*rest after .+\d:\d\d–\d:\d\d/);
+  /* counts down by default, as the web's rest clock (prefs.restClock "down"; lead, 7 Dec): the
+     target minus a few seconds, then "left", the movement and the window */
+  expect(screen.getByTestId("rest")).toHaveTextContent(/\d:\d\d\s*left, rest after .+\d:\d\d–\d:\d\d/);
   // a light set straight after is not a record
   await fireEvent.changeText(screen.getByTestId("w-0-1"), "5");
   await fireEvent.changeText(screen.getByTestId("r-0-1"), "1");

@@ -106,7 +106,16 @@ function WorkoutHero({ startedAt, day, done }: { startedAt: number; day: string;
   return <GlassHero scene="workout" text={t} label={`${t} elapsed, since ${since}`}
     top={{ title: day, right: `${done} ${done === 1 ? "set" : "sets"} done` }} />;
 }
-export function RestBar({ since, w, name }: { since: number; w: RestWindow; name: string }) {
+/* The clock runs as Settings > The rest clock says (prefs.restClock, the web's restClockNow):
+   "down" (the web's default) counts from this rest's target to zero and on into overtime as
+   "−0:12"; "up" is a stopwatch from zero. The target is the web's restTargetSec(): a hand
+   override (±30s) on the timer, else the low end of the rest window, else 90 s. */
+export function restClockText(sec: number, target: number, down: boolean): { text: string; over: boolean } {
+  if (!down) return { text: clock(sec), over: target > 0 && sec > target };
+  const left = Math.round(target - sec), a = Math.abs(left);
+  return { text: (left < 0 ? "\u2212" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0"), over: left < 0 };
+}
+export function RestBar({ since, w, name, down = false, target }: { since: number; w: RestWindow; name: string; down?: boolean; target?: number | null }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const sec = Math.max(0, Math.round((now - since) / 1000));
@@ -122,13 +131,16 @@ export function RestBar({ since, w, name }: { since: number; w: RestWindow; name
     else if (phase === "over") announce(`Rest is over the target for ${name}`, { queue: true });
   }, [phase, since, name]);
   const why = w.why && w.why.includes(clock(w.lo)) ? w.why : `${clock(w.lo)}–${clock(w.hi)}${w.why ? " · " + w.why : ""}`;
+  const tgt = target && target > 0 ? Math.round(target) : (w.lo > 0 ? Math.round(w.lo) : 90);
+  const face = restClockText(sec, tgt, down);
+  const left = tgt - sec;
   const state = phase === "over" ? "Over the target" : phase === "in" ? "In the rest window" : "Still resting";
   return (
-    <View testID="rest" accessible accessibilityLabel={joinLabel([`Rest after ${name}`, spokenSecs(sec), state, `Target ${spokenSecs(w.lo)} to ${spokenSecs(w.hi)}`], ". ")}
+    <View testID="rest" accessible accessibilityLabel={joinLabel([`Rest after ${name}`, down ? (left >= 0 ? `${spokenSecs(left)} left` : `${spokenSecs(-left)} over`) : spokenSecs(sec), state, `Target ${spokenSecs(w.lo)} to ${spokenSecs(w.hi)}`], ". ")}
       style={{ backgroundColor: C.card, borderTopWidth: 1, borderColor: C.line, paddingHorizontal: 20, paddingVertical: 12 }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 10 }}>
-        <Text style={[T.h2, { color, fontVariant: ["tabular-nums"] }]}>{clock(sec)}</Text>
-        <Text style={[T.small, { flexShrink: 1 }]}>rest after {name}</Text>
+        <Text testID="rest-clock" style={[T.h2, { color, fontVariant: ["tabular-nums"] }]}>{face.text}</Text>
+        <Text style={[T.small, { flexShrink: 1 }]}>{down ? (face.over ? "overtime, " : "left, ") : ""}rest after {name}</Text>
       </View>
       {/* the web's reason, which usually names the window; the bare window when it does not */}
       <Text style={T.small}>{why}</Text>
@@ -353,7 +365,8 @@ export default function Workout() {
       {notice ? <View testID="notice" accessibilityLiveRegion="polite" style={{ backgroundColor: C.card2, paddingHorizontal: 20, paddingVertical: 10 }}>
         <Text style={T.body}>{notice.text}</Text></View> : null}
       {rt && a.entries[rt.e] ? <View style={{ paddingBottom: insets.bottom, backgroundColor: C.card }}>
-        <RestBar since={rt.start} w={restW || { lo: 90, hi: 90, why: "", band: "" }} name={a.entries[rt.e].name} />
+        <RestBar since={rt.start} w={restW || { lo: 90, hi: 90, why: "", band: "" }} name={a.entries[rt.e].name}
+          down={((app.state as any).prefs?.restClock ?? "down") !== "up"} target={rt.target} />
         <RestControls start={rt.start} target={rt.target} lo={restW ? restW.lo : null} alerted={rt.alerted} name={a.entries[rt.e].name}
           mode={restAlertMode(app.state)} onStop={() => app.stopRest()} onAlerted={onAlerted}
           onAdjust={(d, now) => { app.adjustRest(d, now); say(d > 0 ? "Thirty seconds more" : "Thirty seconds less"); }} />
