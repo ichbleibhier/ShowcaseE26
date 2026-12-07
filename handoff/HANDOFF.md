@@ -27,8 +27,11 @@ You are taking over development of **Element 26**, a workout-tracking PWA, in th
 * Checks on staging 70dd0ba: jest 37 suites 343/343, tsc clean, core 17/17, extract-engine
   --check current. Full suite: running on 96113f7 (70dd0ba changes only mobile/ and docs); rerun on
   the final commit before fast-forwarding native-mobile (still 6842ab4).
-* Lead TODO from lane notes: H -> workout.tsx should skip haptics when prefs.haptics === "off" and
-  follow prefs.restClock; E0c -> optional library rows in SwapSheet; G -> optional defaultProgram
+* Owner, 7 Dec: "very satisfying haptics across the app": `mobile/src/lib/haptics.ts` (select, tap,
+  press, warn, success, restUp, record, finish), every kit Button, tabs, selection controls, set
+  ticks, rest end, records, finish; all off with Settings > Buzz (prefs.haptics). Test hapticsfeel.
+  Device checks H-1, H-2, N-1. jest 347/347 on 06e4f98.
+* Lead TODO from lane notes: H -> follow prefs.restClock in the rest bar; E0c -> optional library rows in SwapSheet; G -> optional defaultProgram
   root. Then L13b previews, L8 design pass.
 
 ## >>> HANDOVER TO CODEX #2 (6 Dec 2026, ~21:55 UTC) — Claude lead `session_014aeDUxBkp3gsryYU5nhi82` at its usage limit. READ FIRST <<<

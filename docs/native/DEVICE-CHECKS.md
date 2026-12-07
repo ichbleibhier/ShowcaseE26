@@ -116,6 +116,11 @@ The Apple privacy manifest in `handoff/lanes/L7.md` has no Expo Go check: its ge
 * E0b-c: a coach link made on the phone shows the same plan, volume and records in the web reader,
   and no weight/sleep/niggles/notes unless switched on.
 
+## Haptics and navigation (lead, 7 Dec)
+- [ ] **H-1. Feel.** With Settings > Buzz on: switching tabs ticks; every button taps softly; Start workout presses firmer; ticking a set gives a quick two-step click; the rest ending gives a buzz plus two knocks (feel it in a pocket); a record on the grade card rolls up; finishing gives a long rising roll. Tell us any that feel too strong, too weak or too often.
+- [ ] **H-2. Off means off.** Settings > Buzz off: nothing buzzes anywhere, including mid-workout.
+- [ ] **N-1. Settings.** The tab bar shows Today, History, Body, Plan, Research. The gear at the top right of Today opens Settings; "‹ Today" comes back.
+
 ## How to report what you saw
 
 For each problem, send the **item number**, one sentence about what you tapped and what happened, and a screenshot. Press the iPhone **side button + volume up** together to take one. Hide recovery keys, account IDs and personal details first. If the app did not open, or the issue is hard to show, run option **4** in `START_HERE.bat` on the PC and attach its `Element26-problem-report.txt` too. Say which iPhone model you used and whether VoiceOver or Largest Text was on. Source: `docs/native/IPHONE-PREVIEW.md` (Report a problem).
