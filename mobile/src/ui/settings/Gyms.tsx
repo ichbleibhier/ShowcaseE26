@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 import { useApp } from "../../state/AppState";
 import { Button, Card, Label } from "../kit";
-import { C, FONT, T } from "../theme";
+import { C, FONT, GLASS, T, TYPE } from "../theme";
 import { Chip, ChipRow, Item, Seg } from "./controls";
 import { useEdit } from "./useEdit";
 import {
@@ -90,7 +90,7 @@ export function Gyms() {
                 <Chip testID="gym-rename-cancel" title="Cancel" onPress={() => setRenaming(null)} />
               </ChipRow>
             </>) : (<>
-              <Text style={[T.body, { fontWeight: "700" }]}>{x.name}</Text>
+              <Text style={TYPE.bodyStrong}>{x.name}</Text>
               <Text style={T.small}>{bits.length ? bits.join(" · ") : "not trained at yet"}</Text>
               <ChipRow>
                 <Chip testID={"gym-home-" + x.id} on={isHome} title={isHome ? "★ Home" : "☆ Home"} label={isHome ? "Stop treating " + x.name + " as home" : "Make " + x.name + " my home gym"}
@@ -105,7 +105,7 @@ export function Gyms() {
       {gs.length ? <Text style={[T.small, { marginTop: SP.xs }]}>{home
         ? "★ marks your home gym, " + home.name + ". Sessions logged before you set gyms up carry no gym at all, and those are read as " + home.name + ", shown as \"" + home.name + " (assumed)\", so you can see where the app is guessing."
         : "No home gym set. Tap ☆ on the one you train at most, and sessions logged before you set gyms up will be read as that gym rather than as nowhere."}</Text> : null}
-      <Text style={[T.body, { fontWeight: "700", marginTop: SP.md }]}>Add a gym</Text>
+      <Text style={[TYPE.bodyStrong, { marginTop: SP.lg }]}>Add a gym</Text>
       <Text style={T.small}>Just a label, so sessions logged here say where they were. Type the name: the phone never reads your location for this.</Text>
       <TextInput testID="gym-add-input" accessibilityLabel="Gym name" value={adding} onChangeText={setAdding} maxLength={40} placeholder="e.g. home gym" placeholderTextColor={C.faint} style={s.input} />
       <Button testID="gym-add" kind="quiet" title="Add this gym" onPress={doAdd} />
@@ -175,6 +175,6 @@ export function Gyms() {
   </>);
 }
 const s = StyleSheet.create({
-  gym: { paddingVertical: SP.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.rule },
-  input: { minHeight: 44, borderRadius: R.control, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, backgroundColor: C.card2, color: C.text, paddingHorizontal: SP.md, fontFamily: FONT, fontSize: FS.strong, marginVertical: SP.sm },
+  gym: { padding: SP.md, marginBottom: SP.sm, borderRadius: R.inner, borderCurve: "continuous", backgroundColor: GLASS.thin.tint, borderWidth: StyleSheet.hairlineWidth, borderColor: GLASS.regular.border },
+  input: { minHeight: 48, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border, backgroundColor: GLASS.thin.tint, color: C.text, paddingHorizontal: SP.md, fontFamily: FONT, fontSize: FS.strong, marginVertical: SP.sm },
 });

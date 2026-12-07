@@ -4,8 +4,8 @@
 import { useEffect, useRef, useState } from "react";
 import * as buzz from "../../lib/haptics";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Button, Card, Label } from "../kit";
-import { C, FONT, T } from "../theme";
+import { Button, Card, Label, PressableScale } from "../kit";
+import { ACCENT, C, ELEV, FONT, GLASS, T, TYPE } from "../theme";
 import { announce, useFocusNow } from "../a11y";
 
 import { BTN_HEIGHT, FS, R, SP } from "../tokens";
@@ -48,17 +48,17 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
           {KINDS.map((o) => {
             const on = o.k === kind;
             return (
-              <Pressable key={o.k} testID={"kind-" + o.k} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
+              <PressableScale key={o.k} testID={"kind-" + o.k} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} feel="none"
                 accessibilityLabel={o.t} onPress={buzz.withSelect(() => setKind(o.k))}
-                style={[s.btn, on ? s.primary : s.quiet]}>
+                style={{ marginVertical: SP.xs }} contentStyle={[s.btn, on ? s.primary : s.quiet]}>
                 <Text style={[s.btnText, on && { color: C.bg }]}>{o.t}</Text>
-              </Pressable>);
+              </PressableScale>);
           })}
         </View>
         <Text style={[T.body, { marginTop: SP.sm }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{ko.q}</Text>
         <TextInput testID="report-text" accessibilityLabel={ko.q} placeholder={ko.ph} placeholderTextColor={C.faint}
           multiline value={text} onChangeText={setText}
-          style={{ minHeight: 110, marginTop: SP.sm, padding: SP.md, borderRadius: R.control, borderWidth: 1, borderColor: C.line, backgroundColor: C.card2, color: C.text, fontFamily: FONT, fontSize: FS.body, textAlignVertical: "top" }} />
+          selectionColor={ACCENT.solid} style={{ minHeight: 120, marginTop: SP.sm, padding: SP.lg, borderRadius: R.inner, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border, backgroundColor: GLASS.thin.tint, color: C.text, fontFamily: FONT, fontSize: FS.body, textAlignVertical: "top" }} />
         <Text style={[T.small, { marginTop: SP.sm }]}>Sent with it: the app version, your phone's system, your units, how many sessions you have logged, your split, any recent error messages, and your Element 26 ID, so a reply can reach you. No workouts, loads or notes are sent.</Text>
         <Button testID="report-send" title="Send to support" onPress={send} />
         <Button kind="quiet" title="Cancel" onPress={() => { setOpen(false); setMsg(""); }} />
@@ -68,8 +68,8 @@ export function ReportProblem({ onSend }: { onSend?: Sender }) {
   );
 }
 const s = StyleSheet.create({
-  btn: { minHeight: BTN_HEIGHT, borderRadius: R.control, alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl, marginVertical: SP.sm },
-  primary: { backgroundColor: C.text },
-  quiet: { backgroundColor: C.card2, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  btn: { minHeight: BTN_HEIGHT, borderRadius: R.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", paddingHorizontal: SP.xl },
+  primary: { backgroundColor: C.text, borderWidth: 1, borderColor: C.text, boxShadow: ELEV.glow("rgba(233,230,225,.22)") },
+  quiet: { backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
   btnText: { fontFamily: FONT, fontSize: FS.body, fontWeight: "600", color: C.text },
 });
