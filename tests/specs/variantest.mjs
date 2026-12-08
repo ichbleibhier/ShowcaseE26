@@ -77,7 +77,7 @@ console.log("4 - THE ROUNDING USES YOUR DUMBBELLS");
   ck("2.5 lb steps: 31.2 rounds down to 30, never up", r.ph[0] === "30", r.ph.join(","));
   const r3 = await run("Smith Machine Shoulder Press", "Dumbbell Shoulder Press", {dbStep: 1});
   ck("1 lb steps give 31", r3.ph[0] === "31", r3.ph.join(","));
-  const r2 = await p.evaluate(()=> movementCore("Barbell Overhead Press") === movementCore("Seated Dumbbell Shoulder Press"));
+  const r2 = await p.evaluate(()=> variantCore("Barbell Overhead Press") === variantCore("Seated Dumbbell Shoulder Press"));
   ck("an overhead press and a seated dumbbell shoulder press are the same movement", r2 === true, String(r2));
 }
 

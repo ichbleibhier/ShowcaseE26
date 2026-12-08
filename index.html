@@ -72969,7 +72969,7 @@ function warmWorkingLoad(e, ctx){
    never written into the plan: the first logged session replaces it. */
 const VARIANT_SAFETY = 0.90;
 const VARIANT_IMPL = {barbell: 1, smith: 1, dumbbell: 1};
-function movementCore(name){
+function variantCore(name){
   let n = " " + structNorm(nrmRaw(name || "")) + " ";
   n = n.replace(/\b(overhead|military) press\b/g, "shoulder press");
   n = n.replace(/\b(smith machine|smith|machine|barbell|bb|dumbbells?|db|kettlebells?|kb|flat|seated|standing|free ?weight)\b/g, " ");
@@ -72979,7 +72979,7 @@ function variantEstimate(name, reps){
   try{
     const eq = equipmentOf(name);
     if(!VARIANT_IMPL[eq]) return null;
-    const core = movementCore(name);
+    const core = variantCore(name);
     if(!core || core.split(" ").length < 2) return null;
     const k = nrm(name);
     const ss = S.sessions || [];
@@ -72991,7 +72991,7 @@ function variantEstimate(name, reps){
         if(!en || !en.name || nrm(en.name) === k) return;
         const srcEq = equipmentOf(en.name);
         if(!VARIANT_IMPL[srcEq]) return;
-        if(movementCore(en.name) !== core) return;
+        if(variantCore(en.name) !== core) return;
         const add = entryBarAdd(en);
         (en.sets || []).forEach(st=>{
           if(!isWorkingSet(st)) return;
