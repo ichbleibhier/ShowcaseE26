@@ -18,6 +18,7 @@ await go('#slotLog'); await p.click('.tick >> nth=0'); await p.waitForTimeout(12
 await go('#slotBar'); await p.fill('#target', '315'); await p.waitForTimeout(1500); await p.fill('#target', '135'); await p.waitForTimeout(1500); await p.click('[data-bu=kg]'); await p.waitForTimeout(1500);
 await go('#belt-h'); await p.fill('#blt', '35'); await p.waitForTimeout(1200);
 await go('#slotWhy', 2200); await p.click('[data-i="1"][data-k="r"][data-d="-1"]'); await p.waitForTimeout(1200);
+await go('#screens', 1800); await p.evaluate(() => [...document.querySelectorAll('#deck img')].every(i => i.complete && i.naturalWidth > 0) || new Promise(r => setTimeout(r, 1500))); await p.click('#next'); await p.waitForTimeout(1500); await p.click('#next'); await p.waitForTimeout(1500);
 await go('#index', 1200); await p.click('.row >> nth=1'); await p.waitForTimeout(1000); await p.click('.row >> nth=3'); await p.waitForTimeout(1000);
 await go('#slotClose'); await p.click('[data-cr=amber]'); await p.click('[data-cu=kg]'); await p.waitForTimeout(1600);
 await go('#finale', 5200);

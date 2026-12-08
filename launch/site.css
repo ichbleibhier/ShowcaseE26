@@ -2,7 +2,7 @@
    only for "done" and "new best". Fonts are the app's files, served from /fonts. */
 @font-face{font-family:"Inter Display";font-weight:800;font-display:swap;src:url(fonts/InterDisplay-ExtraBold.woff2) format("woff2")}
 @font-face{font-family:"Inter Display";font-weight:700;font-display:swap;src:url(fonts/InterDisplay-Bold.woff2) format("woff2")}
-@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(fonts/InstrumentSans.ttf) format("truetype")}
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(fonts/InstrumentSans-subset.woff2) format("woff2")}
 
 :root{
   --bg:#0a0a0a;--ink:#ebe6dc;--ink2:#bdb7ac;--mute:#8c877e;--line:#262421;--line2:#3a3733;--ok:#9fd8b8;
