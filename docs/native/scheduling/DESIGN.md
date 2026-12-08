@@ -48,10 +48,14 @@ Only Same-days plans get offers; an In-order plan never needs one.
 1. Nothing missed, or help is off, or a workout is in progress, or today already has a session: `null`.
 2. A pain/illness niggle is active or today's energy check-in is "Empty"/"Low": the offer leads with
    **Rest today** and says why. (Safety, RESEARCH 2.)
-3. **Today is a rest day** and the missed workout was in the last 2 days:
+3. **Today is a rest day** and a workout was missed earlier this week (any day since the week began; the
+   first draft said "the last 2 days", and the simulation showed that let a Monday miss go every single
+   week, see REPORT.md). Among the missed workouts, newest first, the first that does not overlap is offered:
    - default **Do Legs today** (make-up), unless *overlap*: Legs' main muscles were the main muscles of the
-     session done yesterday or are tomorrow's workout's main muscles; then the default is **Keep the rest**
-     and "Do it today" stays available with the reason shown.
+     session done yesterday (then the default is **Keep the rest**), or they are tomorrow's workout's main
+     muscles and those muscles are NOT behind over the last two weeks (also **Keep the rest**). When they
+     are behind, the deficit outweighs the rule of thumb and the make-up stays the default, with that reason
+     shown. "Do it today" is always available.
    - other options: *Keep the rest day*, *Let it go*.
 4. **Today is a training day** (Same days) and something was missed in the last 2 days:
    - default **Do today's workout** (the plan's day), with *Do Legs instead* (today's workout then becomes the
@@ -65,8 +69,8 @@ already has a session.
 
 ### 2.3 Overlap (the only recovery rule)
 
-"Main muscles" of a workout = muscles with at least 40% of that workout's fractional sets, using the app's
-`muscleFrac`. Two workouts overlap when they share a main muscle. Labelled as a heuristic in "Why this?".
+"Main muscles" of a workout = muscles given at least half as many fractional sets as the workout's
+most-trained muscle, and at least 2, using the app's `muscleFrac`. Two workouts overlap when they share a main muscle. Labelled as a heuristic in "Why this?".
 
 ### 2.4 Coverage (`schedCoverage(now)`)
 
@@ -109,11 +113,17 @@ session's own `date`. Missed = `schedMissed`; skipped = `skipLog` (a day without
 row; rescheduled = `makeup`/`swap` rows; partial = a session with undone sets (already visible); extra = a
 session with no slot that day (unchanged); rest = `restLog`.
 
-## 4. Same-days cycles close with the week (fixes AUDIT case D)
+## 4. Same-days cycles close with the week (fixes AUDIT case D; owner decision 22b)
 
-A Same-days plan's cycle now closes when its calendar week ends, done or not, instead of staying open until
-every workout has been done. The missed workout is let go (or was made up). The end-of-cycle review then
-describes one week, as the plan does. In-order plans are unchanged. **Owner question 1.**
+A Same-days plan's cycle closes at the END OF SUNDAY (local Monday 00:00, whatever weekday the plan's layout
+starts on), done or not, instead of staying open until every workout has been done. The close is written as
+a `weekclose` row in `schedLog`; the end-of-cycle review then describes one week. In-order plans are
+unchanged. `schedWeekReport()` gives every plan, either way of scheduling, a calendar-week "planned against
+done" line with misses named (Settings > Your week, "Last week").
+
+Existing users: a pinned cycle left open by the old rule (opened before last week) is NOT closed by itself.
+`schedReconcilePreview()` and `tests/sim/as-reconcile.mjs` are the dry run (read-only; sessions are never
+touched); the repair is the constant `SCHED_RECONCILE_LEGACY` in index.html, off until the lead reviews it.
 
 ## 5. Screens
 
@@ -141,10 +151,13 @@ lines only from facts the engine actually computed.
 * **A weighted score over options**: replaced by ordered rules; each decision is explainable in one line.
 * **Auto-applying pattern changes**: never; suggestions only.
 
-## 7. Owner-level questions
+## 7. Owner-level questions (answered 8 Dec 2026)
 
-1. Same-days plans: close the cycle at the end of the calendar week even when a workout was missed (section 4)?
-   Recommended: yes. It changes when end-of-cycle reviews appear for pinned plans.
-2. Default for "When I miss a workout": *Ask me* (recommended) or the owner's own habit *Let it go*?
-3. Names: "Same days each week" / "In order". Fine, or other words?
-4. Confirm rejecting "redistribute missed volume" (section 6).
+1. Close a Same-days cycle at the end of the week even with a miss: **yes** (decision 22b: "the training week
+   closes automatically at the end of Sunday").
+2. Default for "When I miss a workout": **Ask me** (decision 22a: "if you miss a workout it should ask you
+   what to do").
+3. Names "Same days each week" / "In order": **fine** (lead).
+4. Redistributing missed volume into later sessions: **rejected**, agreeing with the brief ("never compensate
+   for missed workouts by performing excessive training volume") and RESEARCH 1.1/1.3: a short gap costs
+   little, cramming adds fatigue and breaks progression comparisons.

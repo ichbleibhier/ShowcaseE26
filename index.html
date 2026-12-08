@@ -11077,8 +11077,13 @@ function schedMondayMs(at){
 const SCHED_RECONCILE_LEGACY = false;
 function schedCloseWeek(){
   const ws = schedWeekStartMs();
-  if(ws == null || !S.cycleStart || S.cycleStart >= ws) return false;
-  const legacy = S.cycleStart < ws - 7 * 86400000;
+  if(ws == null || !S.cycleStart) return false;
+  /* "Legacy" means left open by the OLD rule. Once this rule has seen the state in a
+     healthy week it marks it (schedWeekV), so a person who simply stays away for three
+     weeks is rolled over normally when they come back, not mistaken for old data. */
+  const legacy = !S.schedWeekV && S.cycleStart < ws - 7 * 86400000;
+  if(!legacy && !S.schedWeekV) S.schedWeekV = 1;
+  if(S.cycleStart >= ws) return false;
   if(legacy && !SCHED_RECONCILE_LEGACY) return false;
   const had = (S.sessions || []).some(s=> s && s.startedAt >= S.cycleStart && s.startedAt < ws);
   if(had){
@@ -11105,7 +11110,7 @@ function schedReconcilePreview(){
   let uncounted = 0;
   since.forEach(s=>{ if(seen[s.workoutId]) uncounted++; seen[s.workoutId] = 1; });
   const notDone = ROTATION.filter(w=> !seen[w]);
-  return {stuck: true, legacy: S.cycleStart < ws - 7 * 86400000, openSince: dayKey(S.cycleStart),
+  return {stuck: true, legacy: !S.schedWeekV && S.cycleStart < ws - 7 * 86400000, openSince: dayKey(S.cycleStart),
     weeksOpen: Math.ceil((ws - S.cycleStart) / (7 * 86400000)),   // whole weeks before this one sessionsSince: since.length,
     sessionsNotCounted: uncounted, workoutsNeverDone: notDone.map(w=> dayName(w)),
     wouldSet: {cycleStart: dayKey(ws), cycleDone: "recounted from this week's sessions", review: since.length > 0},

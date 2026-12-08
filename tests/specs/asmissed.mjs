@@ -193,11 +193,16 @@ await go(at("2026-12-09"), (S)=>{ S.customSplit = Object.assign({}, S.customSpli
 r = await p.evaluate(()=>({start: dayKey(S.cycleStart), row: (S.schedLog || []).find((x)=> x.kind === "weekclose")}));
 ck("a plan whose week starts on Wednesday still closes at the end of Sunday", r.start === "2026-12-07", r.start);
 ck("and the close is written down, not hidden", !!r.row && r.row.from === "2026-11-30" && r.row.to === "2026-12-07", JSON.stringify(r.row));
-await go(at("2026-12-23"));
+/* old data: a state the new rule has never seen (no schedWeekV), its cycle open for weeks */
+await go(at("2026-12-23"), (S)=>{ delete S.schedWeekV; });
 r = await p.evaluate(()=>({start: dayKey(S.cycleStart), dry: schedReconcilePreview(), n: S.sessions.length}));
 ck("a cycle left open since before last week is NOT closed by itself", r.start === "2026-11-30", r.start);
 ck("the dry run says what a repair would do", r.dry.stuck && r.dry.legacy && r.dry.weeksOpen === 3 && r.dry.sessionsChanged === 0
    && r.dry.wouldSet.cycleStart === "2026-12-21", JSON.stringify(r.dry));
+await go(at("2026-12-23"), (S)=>{ S.schedWeekV = 1; });
+r = await p.evaluate(()=>({start: dayKey(S.cycleStart), row: (S.schedLog || []).find((x)=> x.kind === "weekclose")}));
+ck("but someone back after three weeks away, on a state the new rule has seen, rolls over normally",
+   r.start === "2026-12-21" && !!r.row && !r.row.legacy, JSON.stringify(r));
 await go(at("2026-12-09"), (S)=>{ S.sessions.push({id: "w1", workoutId: "upper", date: "2026-12-04", startedAt: new Date("2026-12-04T17:00:00").getTime(), entries: []});
   S.schedLog.push({id: "lg", at: 1, kind: "letgo", date: "2026-12-03", workoutId: "legs", from: "2026-12-02"}); });
 r = await p.evaluate(()=> schedWeekReport("2026-11-30"));

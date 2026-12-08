@@ -124,8 +124,9 @@ so once and offer to move Monday, not to keep reminding them. Patterns are sugge
 | Coverage shown as bands over 14 days, not decimals | Assumption (window length) |
 | A muscle is "short" when its 14-day done sets are below half of planned sets **and** below the app's maintenance floor (3 sets/week) | Assumption anchored on Bickel 2011 / Pelland floor |
 | Same main muscles as yesterday's session = overlap, avoided when an alternative exists | Heuristic (1.4, 1.5) |
-| A missed session older than 7 days is let go automatically (no backlog) | Assumption, safe by 1.3 |
-| At most one missed session carried at a time in "every workout in order" mode | Assumption, prevents backlog |
-| Back after 14+ days off: start at the beginning of the rotation, suggest lighter loads for the first session | Heuristic (detraining + repeated-bout effect) |
+| A missed session is offered only within its own calendar week; the week's close lets the rest go (no backlog) | Assumption, safe by 1.3 |
+| One missed workout offered at a time; never two sessions on one day | Assumption + safety, prevents cramming |
+| Overlap with yesterday blocks a make-up as the default; overlap with tomorrow does not when the muscles are behind | Heuristic (1.4, 1.5) weighed against 1.1 |
+| Back after a long break: the week close starts a fresh week; the existing deload and stall rules handle loads (no new load rule was added) | Heuristic (detraining + repeated-bout effect) |
 | A pattern needs at least 3 occurrences in the last 6 weeks before it is suggested | Assumption |
 | Pain, illness, low energy reported: rest is always offered first | Safety |
