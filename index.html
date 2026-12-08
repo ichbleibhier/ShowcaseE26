@@ -62296,6 +62296,13 @@ function openScoreCard(sess, onDone){
     if(!el) return fallback;
     const v = parseFloat(el.value);
     if(!isFinite(v) || v < 0) return fallback;
+    /* A belt box holds the belt; the plan is written as the total at today's weight. */
+    const beltBw = parseFloat(el.dataset.progbelt);
+    if(beltBw > 0){
+      const b = snapBelt(v, "near");
+      if(b !== v) el.value = b;
+      return Math.round((beltBw + b) * 100) / 100;
+    }
     const r = roundLoadable(v, name);
     if(r !== v) el.value = r;
     return r;
@@ -62750,7 +62757,8 @@ function impossibleLoadCheck(target, entry, sess){
     entry.sets.forEach((st, i)=>{
       const q = proves(st, add, i);
       // the LAST such set in the session: the one the session ended on
-      if(q) cited = Object.assign(q, {date: (sess && sess.date) || todayStr(), here: true});
+      if(q) cited = Object.assign(q, {date: (sess && sess.date) || todayStr(), here: true,
+                                      on: entryBwOn(entry)});
     });
   }
   if(!cited){
@@ -62761,7 +62769,7 @@ function impossibleLoadCheck(target, entry, sess){
         const add = entryBarAdd(en);
         (en.sets || []).forEach((st, ix)=>{
           const q = proves(st, add, ix);
-          if(q) cited = Object.assign(q, {date: s.date, here: false});
+          if(q) cited = Object.assign(q, {date: s.date, here: false, on: entryBwOn(en)});
         });
       });
     }
@@ -62789,7 +62797,12 @@ function impossibleLoadCheck(target, entry, sess){
       (parseFloat(st.reps) || 0) >= bottom && setLoad(st, add) >= minLoad - 0.01);
   };
   const beaten = reachedAt(entry, cited.load) || S.sessions.some(s=>{
-    if(!s || s.date <= cited.date) return false;
+    /* THE QUOTED SESSION ITSELF IS EVIDENCE TOO (lane WB, owner screenshot 3). When the
+       failing set comes out of the history rather than the session in front of you, the
+       sets before it in ITS session are the "two rows up" this rule is about: bw+15 x 6,
+       6, then a 1 at RPE 10 is a stopped set after two sets in the range, and it was
+       being quoted as proof the load could not be reached. `<` and not `<=`. */
+    if(!s || s.date < cited.date) return false;
     return (s.entries || []).some(en=> reachedAt(en, cited.load));
   });
   if(beaten) return null;
@@ -62861,6 +62874,33 @@ function impossibleLoadCheck(target, entry, sess){
   });
   if(proven > suggest && proven < base) suggest = roundLoadableOn(entry, proven, target.name);
   const when = cited.here ? "in this session" : "on " + fmtDate(cited.date);
+  /* ON A BELT THE FIX IS SAID AS THE BELT, AND ROUNDS DOWN (owner decision 23).
+     "Drop to about 153.4 lb (you 138.4 + 15 on the belt)" was a 1.4 lb "drop" that was
+     only the body weight moving, and Apply wrote it. What somebody at the dip station can
+     act on is the plate: what is on the belt now, and what to put there instead. */
+  const bwB = bwPartOf(entry);
+  if(onBeltMove(target.name) && bwB > 0){
+    const me = {name: target.name, bwOn: bwB};
+    const beltFrom = beltOfTotal(me, target.weight, "near") || 0;
+    let beltTo = snapBelt(suggest - bwB, "down");
+    if(!(beltTo < beltFrom)) beltTo = Math.max(0, snapBelt(beltFrom - beltStep(), "down"));
+    if(beltTo < beltFrom || beltFrom === 0){
+      const say = (on, w)=> on > 0 ? bwLoadText(on, w, true) : fmtLoad(w);
+      return {
+        at: {w: cited.raw, load: cited.load, reps: cited.reps, rpe: cited.rpe,
+             date: cited.date, set: cited.set},
+        reps: (target && target.reps) || null,
+        to: Math.round((bwB + beltTo) * 100) / 100,
+        from: target.weight,
+        beltFrom, beltTo, beltBw: bwB,
+        msg: bwLoadText(bwB, bwB + beltFrom, true) + " for " + bottom + "-" + range[1]
+           + " reps is not reachable: " + when + " set " + cited.set + " was "
+           + say(cited.on, cited.raw) + " for " + cited.reps + " rep"
+           + (cited.reps === 1 ? "" : "s") + " at RPE " + cited.rpe + ".",
+        fix: beltBeltFix(beltFrom, beltTo)
+      };
+    }
+  }
   return {
     // `load` as well as `w`: the true load is what H4's arithmetic needs, and toohardTarget
     // redoes that arithmetic from this record alone.
@@ -65571,6 +65611,32 @@ function progReason(p){
   if(p.stall && p.stall.msg) return p.stall.msg;
   return p.msg || null;
 }
+/* The belt half of a cut, at TODAY'S body weight: the plan's belt now, the belt the
+   verdict asks for (rounded down), and the total that makes at what you weigh today.
+   A verdict written before the belt rule carries no beltTo, so it is worked out from
+   its total against the body weight on the session's own day. */
+function toohardBelt(p){
+  try{
+    if(!p || !p.detail || !onBeltMove(p.name)) return null;
+    const bw = bodyWeightNow() || 0;
+    if(!(bw > 0) || !bwRemembered(p.name)) return null;
+    const d = p.detail;
+    const me = {name: p.name, bwOn: bw};
+    const pw = findProgramEntryWhere(p.name, p.wid);
+    const prog = pw && pw.e;
+    const from = prog && prog.weight != null ? beltOfTotal(me, prog.weight, "near")
+               : (d.beltFrom != null ? d.beltFrom : null);
+    let to = d.beltTo != null ? parseFloat(d.beltTo) : null;
+    if(to == null){
+      const t = toohardTarget(p);
+      const then = d.beltBw || bodyWeightOn(d.at && d.at.date) || bw;
+      if(!isFinite(parseFloat(t))) return null;
+      to = parseFloat(t) >= then ? snapBelt(parseFloat(t) - then, "down") : snapBelt(t, "down");
+    }
+    if(from == null || !isFinite(to)) return null;
+    return {from, to, bw, total: Math.round((bw + to) * 100) / 100, fix: beltBeltFix(from, to)};
+  }catch(e){ return null; }
+}
 function toohardTarget(p){
   const d = p && p.detail;
   if(!d) return null;
@@ -65625,6 +65691,12 @@ function progressionApplied(p){
   const pe = findProgramEntryWhere(p.name, p.wid);
   const e = (pe && (!p.wid || pe.wid === p.wid)) ? pe.e : null;
   if(!e || e.weight == null) return false;
+  /* A belt cut is applied when the plan's belt is the belt it asked for, whatever the
+     total came to at the weigh-in of the day it was written. */
+  if(p.kind === "toohard" && e.beltAdd != null && Math.abs(parseFloat(e.beltOf) - parseFloat(e.weight)) < 0.05){
+    const bt = toohardBelt(p);
+    if(bt) return Math.abs(parseFloat(e.beltAdd) - bt.to) < 0.01;
+  }
   const now = parseFloat(e.weight), t = parseFloat(to);
   return !isNaN(now) && !isNaN(t) && now === t;
 }
@@ -65723,9 +65795,27 @@ function progressionHTML(list){
         <span class="wp-body">
           <span class="wp-do">${esc(p.name)}</span>
           <span class="wp-why">${esc(p.detail.msg)}</span>
-          <span class="wp-why" style="color:var(--text)">${esc(p.detail.fix)}</span>
+          <span class="wp-why" style="color:var(--text)">${esc((toohardBelt(p) || {}).fix || p.detail.fix)}</span>
         </span></div>`;
-      if(to != null){
+      /* A BELT ROW SPEAKS BELT (owner decision 23): what is on it in the plan now, what
+         goes on it instead, in plates, and the box takes the belt. The total is worked
+         out at today's body weight when Apply is pressed, never typed. */
+      const bt = toohardBelt(p);
+      if(to != null && bt){
+        h += `<div class="pg-row">
+          <div class="pg-main"><b>${esc(p.name)}</b>
+            <div class="pg-sub">${bt.to > 0
+              ? `Put ${esc(fmtLoad(bt.to))} on the belt in your programme, ${bt.to > bt.from ? "up" : "down"} from ${esc(fmtLoad(bt.from))}.`
+              : `Take the belt off in your programme (${esc(fmtLoad(bt.from))} on it now).`}</div>
+          </div>
+          <span class="pg-to">
+            <input inputmode="decimal" data-progtoin="${esc(p.name)}" data-progbelt="${esc(String(bt.bw))}" value="${bt.to}"
+              aria-label="Weight on the belt to write into your plan for ${esc(p.name)}">
+            <i>${esc(unitWord())} belt</i>
+          </span>
+          <button class="pg-apply" data-progapply="${esc(p.name)}" data-progto="${bt.total}">Apply</button>
+        </div>`;
+      } else if(to != null){
         h += `<div class="pg-row">
           <div class="pg-main"><b>${esc(p.name)}</b>
             <div class="pg-sub">Write ${esc(fmtLoad(to))} into your programme${
@@ -66442,8 +66532,9 @@ function applyProgression(name, to, why, reason, opts){
      one that quietly does nothing. */
   const undo = where.alt ? null : [planSnapOne(where.wid, e, e.name)];
   const from = e.weight;
-  const v = parseFloat(to);
+  let v = parseFloat(to);
   if(isNaN(v)) return false;
+  const down0 = from != null && v < parseFloat(from);
   /* A LOAD THAT LOOKS WRONG IS ASKED ABOUT IN THE APP'S OWN SHEET. This function is
      synchronous and a dozen callers read its answer, so it does not wait: it declines
      now, asks, and on yes makes the same call again with `force`, then redraws. */
@@ -66478,6 +66569,19 @@ function applyProgression(name, to, why, reason, opts){
     }
   }
   e.weight = v;
+  /* THE BELT TRAVELS WITH THE TOTAL (owner decision 23). On a belt movement the plan
+     remembers the plates as well as the total, paired with the total it was written next
+     to (`beltOf`), so the next session reads bw+15 whatever the scale says and any other
+     edit of `weight` simply unpairs it. A total below what you weigh is an old belt-only
+     number and is left exactly as it was. */
+  try{
+    const bwNow = bodyWeightNow() || 0;
+    if(onBeltMove(e.name) && bwNow > 0 && v >= bwNow && bwRemembered(e.name)){
+      const belt = snapBelt(beltRawOf(e.name, v, bwNow, where.wid), down0 ? "down" : "near");
+      e.weight = v = Math.round((bwNow + belt) * 100) / 100;
+      e.beltAdd = belt; e.beltOf = e.weight;
+    } else if(e.beltAdd != null){ delete e.beltAdd; delete e.beltOf; }
+  }catch(err){}
   /* THE FLAG HAS TO SURVIVE THE GRADE SCREEN. "Rebuild from 6 reps at the new load" is
      an instruction about the NEXT session, and said once on a card you close it may as
      well not exist — the following week the reps have dropped, nothing on screen
@@ -71836,6 +71940,13 @@ function beltTotalOf(entry, total, how){
   const b = beltOfTotal(entry, total, how);
   if(b == null) return total;
   return Math.round((bwPartOf(entry) + b) * 100) / 100;
+}
+/* "Take the belt from 15 to 10 lb", the one sentence a cut on a belt needs. */
+function beltBeltFix(from, to){
+  const u = unitWord();
+  if(!(to > 0)) return "Take the belt off (" + r1(from) + " " + u + " on it now) and earn the range back at just you.";
+  return "Take the belt " + (to < from ? "down" : "up") + " from " + r1(from) + " to " + r1(to)
+       + " " + u + " and earn the range back.";
 }
 /* A STEP UP, LANDED ON THE GRID WITHOUT GROWING.
 
