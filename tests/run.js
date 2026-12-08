@@ -60,7 +60,9 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
      web's byte for byte, and a restore lands where the web's own restore lands. */
   "backupparity",
   /* Lane DM, the own domain (decision 21): the app works at a domain root and under /ShowcaseE26/. */
-  "domainroot", "domainmoved"
+  "domainroot", "domainmoved",
+  /* Lane WB, the owner's workout screenshots of 8 Dec 2026 (decision 23: a belt is plates). */
+  "beltplates"
 ];
 
 const onDisk = existsSync(DIR)
