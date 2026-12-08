@@ -146,19 +146,17 @@ Note: the web suite needs a full clone (spec `actionpref` reads commit b2d3d69):
 * The legacy repair is off by design until reviewed; such users keep the old behaviour until then.
 * Time zones and midnight: dates are local calendar days throughout (the session's own `date`), the same as
   the rest of the app. Changing time zone mid-week can shift which weekday "today" is; nothing is rewritten.
-* Multi-device: `schedLog` rows have unique ids and are append-only, so a union merge is safe; the existing
-  merge (`mergeDiskInto`, the account merge) does not yet union `schedLog` by id; it is taken with the rest of
-  the state (see section 9).
+* Multi-device: `schedLog` rows have unique ids and are append-only, and every sync path takes the union by id
+  (`mergeSchedLog`: the web's tab merge, account merges and backup restore; the phone's `reconcile`), checked
+  against each other in `packages/core/test/schedmerge.test.ts`. `schedDismiss` and the prefs travel with the
+  rest of the state (newest copy wins), as other preferences do.
 
 ## 9. Open items for the lead and the owner
 
 1. **Turn on the legacy repair?** Run `node tests/sim/as-reconcile.mjs <a real backup>` first. Lead decision.
 2. **The training-day card under Today's start button** (web and phone): keep, or show it only on rest days?
    Owner decision (Today page).
-3. **Sync**: add `schedLog` (union by id) and `schedDismiss` (newest per key) to the web's `mergeDiskInto` and
-   the account merge, so two devices making changes on the same day both keep their rows. Small, but it touches
-   the merge code other lanes own; left for the lead.
-4. Weekly review as its own screen or notification (decision 22b mentions "end-of-week review"): today it is a
+3. Weekly review as its own screen or notification (decision 22b mentions "end-of-week review"): today it is a
    line in Settings.
 
 ## 10. How to try it yourself
@@ -183,6 +181,8 @@ Developers: `node tests/sim/as-repro.mjs` (the original bug on the old behaviour
   `packages/core/src/engine.ts` (types), `packages/core/src/schedule.ts` (the hand port honours "in order").
 * `mobile/src/ui/today/sched.ts`, `SchedCard.tsx`, `RestDay.tsx`, `rest.ts`, `mobile/src/app/(tabs)/index.tsx`,
   `mobile/src/app/settings.tsx`, `mobile/src/ui/settings/WeekPrefs.tsx`.
-* Tests: `tests/specs/asmissed.mjs`, `mobile/__tests__/sched.test.tsx`; tools: `tests/sim/as-repro.mjs`,
+* Sync: `mergeSchedLog` in index.html (tab, account and backup merges; `BACKUP_FIELDS`), `packages/core/src/merge.ts`,
+  `mobile/src/lib/sync.ts`.
+* Tests: `tests/specs/asmissed.mjs`, `mobile/__tests__/sched.test.tsx`, `packages/core/test/schedmerge.test.ts`; tools: `tests/sim/as-repro.mjs`,
   `as-sim.mjs`, `as-reconcile.mjs`, `as-shots.mjs`, `as-phone-shots.mjs`.
 * Docs: `docs/native/scheduling/` (AUDIT, RESEARCH, DESIGN, REPORT, sim-results.json, shots/).
