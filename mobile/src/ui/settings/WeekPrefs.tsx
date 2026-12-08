@@ -46,6 +46,12 @@ export function WeekPrefs({ now = () => new Date() }: { now?: () => Date }) {
         say="The missed-workout card, the muscle coverage below and suggestions when something keeps happening. Nothing in your plan changes without you."
         onChange={(on) => edit((s) => setPref(s, "schedHelp", on), on ? "Schedule help on" : "Schedule help off")} />
     </Card>
+    {v.week.planned || v.week.done ? (
+      <Card>
+        <Label>Last week</Label>
+        <Text style={T.body} testID="week-last">{v.week.say}</Text>
+      </Card>
+    ) : null}
     {v.help && cov.length ? (
       <Card>
         <Label>Last two weeks, planned against done</Label>

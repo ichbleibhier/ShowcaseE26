@@ -187,6 +187,24 @@ ck("and counts this week's Push and Pull", r.done.join() === "push,pull", r.done
 ck("last week closed with a review", r.end === "2026-12-07" && r.review, JSON.stringify(r));
 ck("no session was touched", r.n === 6);
 
+console.log("\n7b - DECISION 22b: THE WEEK ENDS ON SUNDAY; OLD STUCK CYCLES WAIT FOR THE DRY RUN");
+await go(at("2026-12-09"), (S)=>{ S.customSplit = Object.assign({}, S.customSplit, {startDow: 3,
+  layout: ["legs", "rest", "upper", "lower", "rest", "push", "pull"]}); });
+r = await p.evaluate(()=>({start: dayKey(S.cycleStart), row: (S.schedLog || []).find((x)=> x.kind === "weekclose")}));
+ck("a plan whose week starts on Wednesday still closes at the end of Sunday", r.start === "2026-12-07", r.start);
+ck("and the close is written down, not hidden", !!r.row && r.row.from === "2026-11-30" && r.row.to === "2026-12-07", JSON.stringify(r.row));
+await go(at("2026-12-23"));
+r = await p.evaluate(()=>({start: dayKey(S.cycleStart), dry: schedReconcilePreview(), n: S.sessions.length}));
+ck("a cycle left open since before last week is NOT closed by itself", r.start === "2026-11-30", r.start);
+ck("the dry run says what a repair would do", r.dry.stuck && r.dry.legacy && r.dry.weeksOpen === 3 && r.dry.sessionsChanged === 0
+   && r.dry.wouldSet.cycleStart === "2026-12-21", JSON.stringify(r.dry));
+await go(at("2026-12-09"), (S)=>{ S.sessions.push({id: "w1", workoutId: "upper", date: "2026-12-04", startedAt: new Date("2026-12-04T17:00:00").getTime(), entries: []});
+  S.schedLog.push({id: "lg", at: 1, kind: "letgo", date: "2026-12-03", workoutId: "legs", from: "2026-12-02"}); });
+r = await p.evaluate(()=> schedWeekReport("2026-11-30"));
+ck("last week's review counts planned against done and names the miss", r.planned === 5 && r.done === 3
+   && r.missed.length === 2 && r.missed.some((m)=> m.workoutId === "legs" && m.how === "letgo"), JSON.stringify(r));
+ck("in plain words", /^3 of 5 workouts\. Legs was let go, Lower was not done\.$/.test(r.say), r.say);
+
 console.log("\n8 - COVERAGE AND A WEEKDAY PATTERN");
 await go(at("2026-12-03"));
 r = await p.evaluate(()=> schedCoverage());

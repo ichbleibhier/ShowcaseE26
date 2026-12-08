@@ -67,8 +67,8 @@ export function schedOnOpen(st: State, now: Date): State | null {
   return JSON.stringify(state) === before ? null : state;
 }
 /* Settings > Your week */
-export function schedSettings(st: State, now: Date): { mode: "days" | "order"; canPin: boolean; habit: string; help: boolean; coverage: Coverage; patterns: Pattern[] } {
-  return withEngine(st, now, (e) => ({ mode: e.schedMode(), canPin: e.schedCanPin(), habit: e.schedHabit(), help: e.schedHelpOn(),
+export function schedSettings(st: State, now: Date): { mode: "days" | "order"; canPin: boolean; habit: string; help: boolean; coverage: Coverage; patterns: Pattern[]; week: { planned: number; done: number; say: string } } {
+  return withEngine(st, now, (e) => ({ mode: e.schedMode(), canPin: e.schedCanPin(), habit: e.schedHabit(), help: e.schedHelpOn(), week: e.schedWeekReport(),
     coverage: e.schedHelpOn() ? e.schedCoverage() : {}, patterns: e.schedPatterns() })).result as any;
 }
 export function schedSetMode(st: State, now: Date, mode: "days" | "order"): State | null {

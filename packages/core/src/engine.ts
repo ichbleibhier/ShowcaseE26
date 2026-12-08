@@ -193,6 +193,10 @@ export interface Engine {
   schedCloseWeek(): boolean;
   schedNextTraining(): { day: string; wid: string } | null;
   schedDayAdd(day: string, n: number): string;
+  /* decision 22b: one calendar week planned against done; the dry run for existing data */
+  schedWeekReport(mondayDay?: string): { week: string; planned: number; done: number; missed: Any[]; say: string; madeUp: number };
+  schedReconcilePreview(): Any;
+  schedMondayMs(at?: number): number;
   /* Does the plan put a rest on today (pinned week or the rotation), not trained yet? */
   scheduledRestToday(): boolean;
   /* a rest taken today, or one scheduled */
