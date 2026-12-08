@@ -289,3 +289,16 @@ the long page may be moved to Gym mode under this decision, keeping the same beh
 each such change is listed old vs new in the lane note.
 
 **DECIDED (owner, 8 Dec 2026, ~00:05 UTC): "Deploy it"** (plan-reader proxy change: a request with no Origin, i.e. the phone, is let through). Finding when deploying: it was ALREADY live. Cloudflare Workers Builds builds element26-gemini on pushes to repo branches (check runs on native-staging 3a5cd93 at 23:50 UTC and b17729c, version ce20e55c-0476-49d2-8000-e8cd8c1f9d1b). Checked live 8 Dec 00:05 UTC: no Origin passes the origin check (answers 400 "model not allowed" for an empty body), a foreign Origin still gets 403. Risk: a push of any branch with an older proxy/gemini-worker.js may redeploy the old code. Owner step to remove it: Cloudflare dashboard, Workers, element26-gemini, Settings, Build, limit builds to the production branch `main`.
+
+## 21. Own domain for the site, share links and app launch
+
+**DECIDED (owner, 8 Dec 2026): move off GitHub.** "We are gonna have to move the link address to something not in GitHub so it's not public and I will have a domain and it will also be the same site for the launch of the app." The web app, coach share links (#share=token) and the app's launch page will live on the owner's own domain.
+
+Plan (lead):
+- Hosting: Cloudflare Pages on the owner's domain (free, same account as the Workers). Setting it up is the owner's dashboard step, or done here with their yes.
+- Code: one site address constant on web and phone (share links, support/privacy links), plus the new domain added to the allowed origins of the three Workers. Keep the github.io addresses allowed during the move.
+- Moving users: web data is stored per address, so the old github.io site becomes a "we moved" page that carries people across (same approach as tools/moved-site/ from the account rename). Signed-in users keep their data through sync.
+- Note: the repository itself is public. Moving the hosting does not hide the code; making the repo private is a separate decision (GitHub Pages on a private repo needs a paid GitHub plan, which no longer matters once hosting moves).
+- Nothing goes live, and no DNS or Pages setting changes, without the owner's yes.
+
+Open: the domain name.
