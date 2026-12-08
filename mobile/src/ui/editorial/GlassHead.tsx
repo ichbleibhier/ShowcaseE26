@@ -57,7 +57,7 @@ export function GlassHead({ head, label, children, testID, style, scale }:
   const w = Math.round(art.w * k), h = Math.round(art.h * k);
   const bandH = Math.round((bottom - top) * k);
   return (
-    <View testID={testID ?? "glass-head"} accessible accessibilityRole="header" accessibilityLabel={label ?? art.word.replace(/\./g, "").replace(/\s*\/\s*/g, "")}
+    <View testID={testID ?? "glass-head"} accessible accessibilityRole="header" accessibilityLabel={label ?? art.say}
       style={[{ height: bandH, overflow: "hidden", width: "100%" }, style]}>
       <View style={{ position: "absolute", left: 0, top: -Math.round(top * k), width: w, height: h }}>
         <GlassArt head={head} width={w} height={h} />

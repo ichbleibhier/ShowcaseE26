@@ -6,8 +6,10 @@
    Today, Plan and the Today hero files (ui/heroes.ts) are not touched: History keeps its shipped capsule. */
 import { GLASS_DAY } from "../heroes";
 
-type Head = { video: number; poster: number; word: string; w: number; h: number; crop: readonly [number, number]; blend?: boolean };
-const mk = (video: number, poster: number, word: string, crop: readonly [number, number], h = 420, blend = false): Head => ({ video, poster, word, w: 390, h, crop, blend });
+type Head = { video: number; poster: number; word: string; w: number; h: number; crop: readonly [number, number]; blend?: boolean; say: string };
+const mk = (video: number, poster: number, word: string, crop: readonly [number, number], h = 420, blend = false): Head => ({ video, poster, word, w: 390, h, crop, blend,
+  /* what a screen reader says: the baked word without its full stop, and a split word ("re / search.") joined, except where it is two words */
+  say: word === "day / one." ? "day one" : word.replace(/\./g, "").replace(/\s*\/\s*/g, "") });
 
 export const HEADS = {
   /* the text-free plate: the live clock is drawn under it; the clip is blended with `screen` so its black adds nothing */
@@ -37,9 +39,9 @@ export const HEADS = {
 export type HeadKey = keyof typeof HEADS;
 export type HeadArt = Head;
 
-/* The workout head is the live clock with the plate over it. The plate canvas is drawn at WORKOUT.scale so the 142 pt clock of the
-   canvas becomes a 57 pt live clock; `top`/`bottom` are the canvas rows shown (the plate's extent), `baseline` and `left` where the canvas puts the clock. */
-export const WORKOUT = { scale: 0.4, fontSize: 57, lineHeight: 48, baseline: 250, left: -4, top: 92, bottom: 335 } as const;
+/* The workout head is the live clock with the plate over it. The plate canvas is drawn at WORKOUT.scale (right edge on the screen's right edge, as its plate bleeds off the canvas there) so the
+   142 pt clock of the canvas becomes a 99 pt live clock; `top`/`bottom` are the canvas rows shown (the plate's extent), `baseline` and `left` where the canvas puts the clock. */
+export const WORKOUT = { scale: 0.7, fontSize: 99, lineHeight: 83, baseline: 250, left: -4, top: 92, bottom: 335 } as const;
 
 /* Finished: one head per grade letter (a, b, c, d, f). A plus or minus is not baked: the live grade line shows the exact grade. */
 export function finishedHead(grade: string | null | undefined): HeadKey | null {

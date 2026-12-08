@@ -12,7 +12,7 @@
    the Beat line, the warm-up ramp, a PR badge on a record set, and after a tick the rest
    window for that movement. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import * as buzz from "../lib/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -105,6 +105,7 @@ function WorkoutHero({ startedAt, day, done, topInset }: { startedAt: number; da
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const t = elapsed(startedAt, now);
+  const artLeft = Math.round(useWindowDimensions().width - 390 * WORKOUT.scale);   /* the plate bleeds off the canvas's right edge: that edge is the screen's */
   const since = new Date(startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   /* GYM HEAD: the session name and the clock on one compact band (the sets you tap stay above the fold on a 390x844 phone).
      GLASS SLOT: a small liquid shape from the shapes lane goes at the right of the clock (absoluteFill of the right half). */
@@ -119,9 +120,9 @@ function WorkoutHero({ startedAt, day, done, topInset }: { startedAt: number; da
       <View testID="glass-workout" accessible accessibilityRole="header" accessibilityLabel={`${t} elapsed, since ${since}`}
         style={{ height: Math.round((WORKOUT.bottom - WORKOUT.top) * WORKOUT.scale), overflow: "hidden", marginHorizontal: -ED.gutter }}>
         <Text testID="glass-figure-workout" maxFontSizeMultiplier={1.15} numberOfLines={1}
-          style={[ETYPE.num, { position: "absolute", left: ED.gutter + Math.round(WORKOUT.left * WORKOUT.scale), top: Math.round((WORKOUT.baseline - WORKOUT.top) * WORKOUT.scale - WORKOUT.lineHeight * 0.5 - WORKOUT.fontSize * 0.365),
+          style={[ETYPE.num, { position: "absolute", left: artLeft + Math.round(WORKOUT.left * WORKOUT.scale), top: Math.round((WORKOUT.baseline - WORKOUT.top) * WORKOUT.scale - WORKOUT.lineHeight * 0.5 - WORKOUT.fontSize * 0.365),
             fontSize: WORKOUT.fontSize, lineHeight: WORKOUT.lineHeight }]}>{t}</Text>
-        <View style={{ position: "absolute", left: ED.gutter, top: -Math.round(WORKOUT.top * WORKOUT.scale), width: Math.round(390 * WORKOUT.scale), height: Math.round(420 * WORKOUT.scale) }}>
+        <View style={{ position: "absolute", left: artLeft, top: -Math.round(WORKOUT.top * WORKOUT.scale), width: Math.round(390 * WORKOUT.scale), height: Math.round(420 * WORKOUT.scale) }}>
           <GlassArt head="workout" width={Math.round(390 * WORKOUT.scale)} height={Math.round(420 * WORKOUT.scale)} />
         </View>
       </View>
