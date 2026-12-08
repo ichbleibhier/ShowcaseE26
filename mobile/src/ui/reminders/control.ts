@@ -11,21 +11,15 @@
 
    Turning on asks iOS for permission first and stores nothing until iOS says yes; the defaults it
    then fills in are the web's (pushEnable: 18:00, bedtime on, morning on). */
-import { SQLiteStorage } from "expo-sqlite/kv-store";
 import type { State } from "@element26/core";
 import { reminderFacts } from "./facts";
 import { askPermission, cancelReminders, permission, scheduleReminders, type Permission } from "./notify";
 import { plannedReminders, predictedWake, type Reminder, type ReminderPrefs } from "./schedule";
 
-const KEY = "e26.native.reminders";
-const db = new SQLiteStorage("element26");
+import { readSwitch, writeSwitch } from "./switch";
 
-export async function isOn(): Promise<boolean> {
-  try { const raw = await db.getItemAsync(KEY); return !!(raw && JSON.parse(raw).on); } catch { return false; }
-}
-async function setOn(on: boolean): Promise<void> {
-  try { await db.setItemAsync(KEY, JSON.stringify({ on, at: Date.now() })); } catch { /* the switch reads off next time */ }
-}
+export const isOn = readSwitch;
+const setOn = writeSwitch;
 
 export const prefsOf = (st: State | null | undefined): ReminderPrefs => {
   const s: any = st || {};

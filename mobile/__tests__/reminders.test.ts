@@ -166,7 +166,7 @@ test("nothing in the past is scheduled; sleep tracking off drops bedtime and mor
 });
 
 test("the pure schedule: the switches, the hour, and the phone never plans the rest clock", () => {
-  const st = withDefaults(clone(FX));
+  const st: any = withDefaults(clone(FX));
   st.active = { restTimer: { start: NOW, e: 0 } };
   st.prefs.restAlert = "notify";
   const facts = { trainedToday: false, trainText: { today: { title: "A", body: "a" }, tomorrow: { title: "B", body: "b" } },
