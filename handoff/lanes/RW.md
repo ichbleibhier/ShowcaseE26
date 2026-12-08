@@ -269,3 +269,59 @@ Full `node tests/run.js`, serial, at 8c836f2: **378 of 380 passed**. The two fai
   one played. The torus is shown again and History's three figures moved below it (96px under the hero
   band) so no glass sits on a figure. spin, web3, history pass.
 The suite is run once more, in full, after the glass heads are wired (next section).
+
+## The glass heads from lane RS (staging e207764, handoff/lanes/RS.md)
+
+| Screen | Head | How |
+|---|---|---|
+| Body | `hero-body` ("body.", two cells) | baked head in the hero band (420), layer steps aside |
+| Research | `hero-research` ("re / search.", lens) | baked head (420); the count stays in the header in words |
+| A paper | `hero-research-paper` ("paper.", knot) | baked head (300) above the title |
+| Settings | `hero-settings-band` ("set / tings.", band) | baked head (420), replacing the layer's video |
+| Records | `hero-records` ("rec / ords.", amber star) | baked head on the page |
+| Finished | `hero-finished-{a,b,c,d,f}` | the grade's letter picks the head; the plus or minus is said live in the top line ("Mon, Nov 16 · B+") |
+| Cycle review | `hero-cycle` ("cycle.", discs) | baked head in the sheet; its h3 stays for screen readers |
+| History, empty | `hero-history-empty` ("day / one.", jack) | baked head; the layer steps aside when nothing is logged |
+| Welcome (account, first screen) | `hero-welcome` ("hello.") | baked head in dgFirstHead |
+| Last first-run step | `hero-welcome-26` ("26.", atom) | baked head in dgFirstHead |
+| Workout | `hero-workout-plate-glass` (text-free plate) | over the live clock; see below |
+| History, Plan | shipped art | unchanged |
+
+* `edBakeHTML(name, word, h, cls)`: a box of the render's proportions; a muted, inline, looping
+  `<video>` from `assets/hero-video/<name>.mp4` with the still as its poster, or the still alone when
+  Reduce Motion is on. The baked word is the element's `aria-label` (role img); the screen's own
+  heading stays the heading. No live display word is drawn where the word is baked (no doubling).
+* **Loops copied** byte for byte from `mobile/assets/hero/` into `assets/hero-video/` under their own
+  (new) names: body, research, research-paper, settings-band, records, cycle, history-empty,
+  finished-a/b/c/d/f, welcome, welcome-26 (9.2 MB). Nothing overwritten. **sw.js unchanged**: it does
+  not precache hero media (neither assets/heroes nor assets/hero-video), so the new files follow suit.
+* **The glass layer steps aside** on Body, Research (and a paper), Settings, Workout and empty History
+  (`glassSceneFor()` returns ""), and those five are dropped from `GLASS_LIVE_SCREENS`, so they are not
+  warmed (redesign4's rule: nothing warmed that is never drawn). The live WebGL glass (live3d) is now
+  History's alone.
+* **Workout**: the clock is set exactly where the plate was composed (Inter Display 700, 142 at 390
+  wide, 4 left, baseline 250 on the 420 canvas, using Inter's .863em baseline), inside the unchanged
+  340 band, so the first content below does not move. The plate is the transparent still in every
+  motion setting (its loop is on black and needs screen blending, which made the cream digits read as
+  printed on top of the glass), and it sits BEHIND the digits: in front, its near-opaque rim hid the
+  minutes. Honest limit (RS.md): the digits are not bent by the glass.
+* **Not wired, and why**: *Session* (`hero-session-<day>`): the web has no session detail screen, a
+  past session opens inline as a row in History, so there is no head to put it in. *Rest*
+  (`hero-rest-drop`): the web's "rest." head is Today on a rest day, which is the locked Today page.
+  The day editor keeps its placeholder (RS rendered no head for it); a lift's records page has no head.
+* **Spec assertions changed (lane RS, old vs new)**: dgbody 1b (layer glass + live word body. -> the
+  baked head counts as the glass, its word read from aria-label); dgresearch 2 (layer glass; "lab." or
+  the count as the word -> the baked head is the glass, the word research. in both states, the count in
+  the header only); dgsettings 1 (layer .hero-media -> or the baked settings head); dgtoday (Settings
+  mounts the layer hero -> Settings shows its baked head, GLASS_AT ""); redesign4 2 (Body, Research,
+  Settings draw a layer scene; the warm list includes body, research, research-paper, settings,
+  workout -> they show baked heads with scene ""; the warm list is history, intro, move, program, rest,
+  today); spin 1 (art counted from layer glass -> layer glass plus baked heads); live3d (live canvas on
+  history, sync and workout; Research and Body keep layer art -> live canvas on History only; Settings
+  and Workout show their heads with no live glass; Research and Body their baked heads); dgworkout (one
+  glass layer -> the plate in the workout's hero band); web3 (Records' live word and cut-out star ->
+  the baked records head, named records.).
+
+### Final full suite
+
+FULL5_PLACEHOLDER
