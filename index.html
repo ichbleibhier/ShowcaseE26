@@ -16941,6 +16941,12 @@ function defaultProgram(){
    See proxy/accountworker.js and proxy/README.md. Never put a key or token here: this
    file is public, and the Worker exists precisely so that credentials are not in it. */
 const E26_API = "https://element26-accounts.ferbyablon.workers.dev";
+/* THE PUBLIC SITE ADDRESS, the one place the web app names it (owner decision 21). Share links do
+   NOT use it: shareUrlFor() builds off the page's own location, so a link made on github.io, on
+   getelement26.com or on localhost opens where it was made. This is for anything that has to name
+   the site from somewhere else (the "we moved" page, docs). Switch-over: this line becomes
+   "https://getelement26.com/" (docs/native/DOMAIN-MOVE.md). Keep the trailing slash. */
+const E26_SITE = "https://ichbleibhier.github.io/ShowcaseE26/";
 
 const ACCT_KEY = "e26.account";
 /* Which account owns the ORIGINAL, un-namespaced storage on this device. Recorded once,

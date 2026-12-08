@@ -52,6 +52,16 @@ try{
     ck(o + " is answered 200 and its CORS header names it", r.status === 200 && r.headers.get("Access-Control-Allow-Origin") === o, r.status);
   }
 
+  console.log("\n2b - THE OWN DOMAIN (decision 21) IS LET IN, LOOK-ALIKES ARE NOT");
+  for(const o of ["https://getelement26.com", "https://www.getelement26.com"]){
+    const r = await worker.fetch(req({Origin: o}), env());
+    ck(o + " is answered 200 and its CORS header names it", r.status === 200 && r.headers.get("Access-Control-Allow-Origin") === o, r.status);
+  }
+  for(const o of ["https://getelement26.com.evil.example", "http://getelement26.com", "https://xgetelement26.com"]){
+    const r = await worker.fetch(req({Origin: o}), env());
+    ck(o + " is refused", r.status === 403, r.status);
+  }
+
   console.log("\n3 - A BROWSER PAGE ON ANOTHER SITE IS STILL REFUSED");
   {
     upstream.length = 0; allowCalls = 0;
