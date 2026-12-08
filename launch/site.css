@@ -257,11 +257,10 @@ footer a{color:var(--ink2)}
 .lines-in .ln>span{transform:none}
 @media (prefers-reduced-motion:reduce){.ln>span{transform:none}.shake{animation:none}}
 
-/* the last thing on the page: the logo, with its full stop dropped in as a glass ball */
+/* the last thing on the page: the real logo (the app's own mark and sphere), the ball dropped in */
 .finale{padding-block:clamp(56px,8vw,120px) clamp(72px,10vw,140px)}
-h2.logo.disp{font-size:clamp(150px,min(40vw,58svh),620px);line-height:.8;letter-spacing:-.065em;margin:0 0 .04em -.04em;white-space:nowrap}
-.dotball{display:inline-block;width:.17em;height:.17em;border-radius:50%;background:var(--ink);margin-left:.035em}
-.live3d .dotball{background:transparent}
-.fin-ctl{margin-bottom:0}
-.live3d .fin-ctl{display:flex}
-.fin-ctl{display:none}
+.logo-mark{position:relative;width:min(88vw,56svh,540px);aspect-ratio:1;margin:0 0 20px -3%;color:var(--ink)}
+.logo-mark svg{display:block;width:100%;height:100%;overflow:visible}
+.logo-mark img{position:absolute;left:0;top:0;width:0;height:auto;aspect-ratio:1;max-width:none;pointer-events:none;filter:drop-shadow(0 .6vmin 1.4vmin rgba(0,0,0,.5));will-change:transform}
+.fin-ctl{display:flex;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.logo-mark img{transition:none}}

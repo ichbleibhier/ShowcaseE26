@@ -331,7 +331,6 @@
         if (!st) return; await st.ready; E.stage = st;
         document.documentElement.classList.add('live3d');
         $('#dropBtn').addEventListener('click', () => { st.drop(); const sl = $('#slotLog'); sl.classList.remove('shake'); void sl.offsetWidth; sl.classList.add('shake'); });
-        $('#dropAgain').addEventListener('click', () => st.ball());
         $('#flipBtn').addEventListener('click', () => st.flip()); $('#flipBtn2').addEventListener('click', () => st.flip());
         if ('ondeviceorientation' in window && matchMedia('(pointer:coarse)').matches) { $('#tiltRow').hidden = false; $('#tiltRow').style.display = 'block';
           $('#tiltBtn').addEventListener('click', async () => { const ok = await st.tilt(); $('#tiltBtn').textContent = ok ? 'Tilt is on' : 'Tilt was not allowed'; }); }
@@ -340,5 +339,43 @@
       } catch (err) { console.warn('3D stage not started', err && err.message); }
     };
     addEventListener('load', () => { (window.requestIdleCallback || (f => setTimeout(f, 600)))(boot, { timeout: 2500 }); });
+  }
+
+  /* ---------- the last thing: the real logo. The sphere sits where the icon has it, measured from the
+     numerals' own bounding box (centre 53.7% across and 54.1% down, 50.2% of their width, as the app's
+     opening does). It drops in once as you reach it, bounces, and stays: the finished picture is the logo. ---------- */
+  const lm = $('#logoMark'), ls = $('#logoSvg'), lb = $('#logoBall');
+  let ballGo = null, ballD = 0, ballX = 0, ballY = 0;
+  function placeBall() {
+    const g = $('g', ls), bb = g.getBBox(), k = ls.getBoundingClientRect().width / 100;
+    ballD = .502 * bb.width * k; ballX = (bb.x + .537 * bb.width) * k - ballD / 2; ballY = (bb.y + .541 * bb.height) * k - ballD / 2;
+    lb.style.width = ballD + 'px'; lb.style.left = ballX + 'px'; lb.style.top = ballY + 'px';
+  }
+  function dropBall() {
+    if (reduced()) { lb.style.transform = 'none'; lb.style.opacity = 1; return; }
+    cancelAnimationFrame(ballGo);
+    const lift = lm.getBoundingClientRect().top + ballD + 120; /* start above the top of the screen */
+    let y = -Math.max(lift, innerHeight * .6), vy = 0, x = -Math.min(lm.clientWidth * .32, 180), t0 = performance.now(), last = t0, rest = false, rot = -240;
+    lb.style.opacity = 1;
+    (function step(now) {
+      const dt = Math.min(.04, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+      vy += 3400 * dt; y += vy * dt;
+      if (y >= 0) { y = 0; if (vy > 170) vy = -vy * .4; else { vy = 0; rest = true; } }
+      const ex = Math.exp(-t * 3.6); x = -Math.min(lm.clientWidth * .32, 180) * ex; rot = -240 * ex;
+      lb.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`;
+      if (rest && Math.abs(x) < .5) { lb.style.transform = 'none'; buzz(18); return; }
+      ballGo = requestAnimationFrame(step);
+    })(t0);
+  }
+  if (lm && lb && ls) {
+    const ready = () => { placeBall(); };
+    (lb.complete ? Promise.resolve() : new Promise(r => lb.addEventListener('load', r, { once: true }))).then(ready);
+    addEventListener('resize', () => placeBall());
+    if (!reduced() && 'IntersectionObserver' in window) {
+      lb.style.opacity = 0;
+      const lo = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lo.disconnect(); placeBall(); dropBall(); } }), { threshold: .55 });
+      lo.observe(lm);
+    }
+    $('#dropAgain').addEventListener('click', () => { placeBall(); lb.style.opacity = 0; dropBall(); });
   }
 })();

@@ -73,12 +73,14 @@ console.log('1b - THE LIVE 3D STAGE, AND THE LOGO AS THE LAST THING');
   if (live) {
     ck('exactly one canvas, one renderer', await v.p.locator('canvas.stage3d').count() === 1);
     ck('the canvas is hidden from assistive tech and never takes a click', await v.p.evaluate(() => { const c = document.querySelector('canvas.stage3d'); return c.getAttribute('aria-hidden') === 'true' && getComputedStyle(c).pointerEvents === 'none'; }));
-    ck('the logo is the last section', await v.p.evaluate(() => { const s = [...document.querySelectorAll('main > section')]; return s[s.length - 1].id === 'finale' && !!s[s.length - 1].querySelector('.logo'); }));
+    ck('the logo is the last section', await v.p.evaluate(() => { const s = [...document.querySelectorAll('main > section')]; return s[s.length - 1].id === 'finale' && !!s[s.length - 1].querySelector('#logoMark svg') && !!s[s.length - 1].querySelector('#logoBall'); }));
     ck('the logo reads "Element 26" to a screen reader', (await v.p.innerText('#fin-h')).includes('Element 26'));
     await v.p.evaluate(() => document.getElementById('finale').scrollIntoView({ block: 'center' })); await v.p.waitForTimeout(4500);
-    ck('the ball has dropped in and landed', await v.p.evaluate(() => document.getElementById('finDot').classList.contains('landed')));
+    ck('the ball has dropped in and settled on the logo', await v.p.evaluate(() => { const b = document.getElementById('logoBall'); return getComputedStyle(b).opacity === '1' && (b.style.transform === 'none' || b.style.transform === ''); }));
     await v.p.click('#dropAgain'); await v.p.waitForTimeout(300);
     ck('and can be dropped again', await v.p.isVisible('#dropAgain'));
+    await v.p.waitForTimeout(4000);
+    ck('and lands back in the same place', await v.p.evaluate(() => { const b = document.getElementById('logoBall'); return b.style.transform === 'none'; }));
     await v.p.evaluate(() => document.getElementById('slotLog').scrollIntoView({ block: 'center' })); await v.p.waitForTimeout(800);
     await v.p.click('#dropBtn');
     ck('the plate drop and flip are real buttons', await v.p.isEnabled('#flipBtn'));
@@ -90,7 +92,8 @@ console.log('1b - THE LIVE 3D STAGE, AND THE LOGO AS THE LAST THING');
   await v.ctx.close();
   const st = await visit(base + '/?static', null, 2500);
   ck('?static keeps the still page: no canvas', await st.p.locator('canvas.stage3d').count() === 0);
-  ck('and the logo still ends it, full stop drawn in CSS', await st.p.evaluate(() => getComputedStyle(document.getElementById('finDot')).backgroundColor === 'rgb(235, 230, 220)'));
+  await st.p.evaluate(() => document.getElementById('finale').scrollIntoView({ block: 'center' })); await st.p.waitForTimeout(4500);
+  ck('and the logo still ends it, ball in place', await st.p.evaluate(() => { const b = document.getElementById('logoBall'); return b.getBoundingClientRect().width > 20 && getComputedStyle(b).opacity === '1'; }));
   await st.ctx.close();
 }
 console.log('2 - REDUCED MOTION KEEPS EVERYTHING');
