@@ -16,7 +16,7 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
 
 ## Branches
 - `claude/native-staging` (head 7ca435d): merge target for all work.
-- `claude/native-mobile` (3a5cd93): the GATED branch. Fast-forward only after a full gate passes on the
+- `claude/native-mobile` (5ff7b5f, full gate green 8 Dec: web suite + engine check, phone 66/523 + tsc): the GATED branch. Fast-forward only after a full gate passes on the
   exact commit. The owner updates the iPhone from it.
 - LIVE WEB SITE = GitHub Pages from `claude/element26-pdf-importer-timl9t` (fe67790, same as `main`).
   Never push there or to `main` without the owner's explicit yes.
@@ -60,6 +60,7 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   (#21). Owner is buying the domain; nothing switches without their yes.
 - Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM (reminders 72fc2ed; lead added the Settings row open-reminders and mounted ReminderKeeper in app/_layout.tsx; engine roots for soreness reminders left out on purpose until the phone has a soreness check-in). Phone gate 66 suites / 523 tests, tsc clean.
   DT (backup file, CSV, careful restore, c4b3723) merged; lead added Settings row open-data. New deps expo-file-system + expo-sharing (expo-sharing app.json plugin left out; only needed to receive shares). Phone gate 67 suites / 538 tests, tsc clean, backupparity all good.
+Usage limits hit again 13:15-17:50 UTC 8 Dec; WB, AS, DM, RW resumed 17:58.
 Lanes stop at the 5-hour usage limit; resume them with a short "continue" message after the reset.
 
 ## Merge checklist for a lane branch
