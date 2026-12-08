@@ -48,7 +48,13 @@ console.log('1 - THE ROOT PAGE');
   ck('no console errors', v.errs.length === 0, v.errs.join('\n'));
   ck('no horizontal overflow at 393', await v.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(await v.p.evaluate(() => document.documentElement.scrollWidth)));
   /* the demos work */
+  ck('the rest dock is idle before a set is ticked', /tick a set/.test(await v.p.innerText('#restL')) && await v.p.isDisabled('#ready'));
+  ck('the hero line is lowercase', (await v.p.innerText('h1')) === (await v.p.innerText('h1')).toLowerCase());
+  await v.p.evaluate(() => document.getElementById('log').scrollIntoView());
+  const cream = await v.p.evaluate(() => [...document.querySelectorAll('a,button')].filter(e => { const r = e.getBoundingClientRect(); const bg = getComputedStyle(e).backgroundColor; return r.bottom > 0 && r.top < innerHeight && r.width && bg === 'rgb(235, 230, 220)' && getComputedStyle(e).opacity > .5; }).length);
+  ck('at most one cream primary in view (log section)', cream <= 1, String(cream));
   await v.p.click('.tick >> nth=0');
+  ck('ticking a set starts the rest clock', /^\d:\d\d$/.test(await v.p.innerText('#restT')) && !(await v.p.isDisabled('#ready')));
   ck('ticking a set marks it', (await v.p.getAttribute('.tick >> nth=0', 'aria-pressed')) === 'true');
   await v.p.fill('#target', '315');
   ck('315 lb: three 45s a side', (await v.p.innerText('#per')).replace(/\s+/g, ' ').includes('45 + 45 + 45'), await v.p.innerText('#per'));

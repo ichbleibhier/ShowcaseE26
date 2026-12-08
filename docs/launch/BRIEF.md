@@ -28,3 +28,27 @@ Signature: the glass lens and the plate settle (a 500 ms spring, the app's own c
 - Glass renders: lane RS (assets/heroes). Screens: tools/site/appshots.mjs from the web app and tests/fixtures/state-2026-11-17.json (sample data, 74 sessions).
 - Patterns borrowed as ideas only, from the uncommon references: circular reveal lens, editorial image follow, magnetic-free controls, native-scroll deck. No third-party code or assets.
 - Facts: store/privacy-policy.md, store/app-store-listing.md, docs/native/FEATURE-GAPS.md, and index.html (progression rule comments, load totals for bodyweight lifts).
+
+## Feature availability: what each row claims, and the file that proves it
+Checked 8 Dec against `origin/claude/native-staging` (the phone app in `mobile/`, the shared engine in `packages/core/`) and `index.html` (web). Every row is tagged "web + iPhone" on the page.
+
+| Row | Web | iPhone (staging) |
+|---|---|---|
+| gym mode | `index.html` | `mobile/src/app/workout.tsx` |
+| progression and its reasons | `index.html` (`progressionFor`) | `mobile/src/app/finished.tsx` (prints `session.progression`, the web's own words); rule in `packages/core/src/engine.generated.js` (`progressionStep`) |
+| bodyweight lifts | `index.html` (`loadTotalOf`) | `mobile/src/lib/workout.ts` (`applyRememberedBodyweight`), `mobile/src/ui/body/BodySheets.tsx` |
+| your plan (import and builder) | `index.html` | `mobile/src/lib/planimport.ts`, `mobile/src/ui/plan/import/ImportPlanSheet.tsx`, `mobile/src/ui/onboarding/Builder.tsx`, `mobile/src/app/(tabs)/plan.tsx` |
+| research | `index.html` | `mobile/src/app/(tabs)/research.tsx` |
+| records | `index.html` | `mobile/src/app/records.tsx` |
+| history | `index.html` | `mobile/src/app/(tabs)/history.tsx` |
+| body | `index.html` | `mobile/src/app/(tabs)/body.tsx` |
+| coach link | `index.html` (`shareSnapshot`) | `mobile/src/ui/shares/ShareSheet.tsx`, `client.ts` |
+| backup and CSV | `index.html` | `mobile/src/ui/data/DataSheet.tsx` (`backupFile`, `csvFile`) |
+| reminders | `index.html` (`plannedReminders`) | `mobile/src/ui/reminders/ReminderKeeper.tsx` |
+
+Caveat: these are file-level checks by search, not a run of the phone app. The store docs in `store/` were written earlier and still say several of these are missing on the phone; they predate the staging merges and should be refreshed by whoever owns them.
+
+## Decisions on the lead's review (8 Dec)
+- Hero line is lowercase, ending in a full stop, like every other display word.
+- Header "Open the web app" is a hairline outline; the cream button is the hero's, then the closing one. The "I'm ready" dock button is cream only while it is live.
+- Edge probe: `node tools/site/probe.mjs` reads the pixels on a ring at each glass render's box. The renders' own black was 8 to 10; they are clamped to exactly 10 and blended with `lighten`. Result at 1440 and 393: 0 to 3 levels off #0a0a0a at and outside the edge, for the hero and the feature image.

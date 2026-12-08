@@ -87,22 +87,20 @@
       setsEl.appendChild(li);
     });
   }
-  /* rest clock: starts after a tick, counts down for real */
-  let restLeft = 90, restOn = false, tim = 0;
-  const showRest = () => { restT.textContent = Math.floor(restLeft / 60) + ':' + String(restLeft % 60).padStart(2, '0'); };
-  function startRest() {
-    clearInterval(tim); restLeft = 90; restOn = true; restL.textContent = 'Rest'; showRest();
-    tim = setInterval(() => {
-      if (document.hidden) return;
-      restLeft = Math.max(0, restLeft - 1); showRest();
-      if (restLeft === 0) { clearInterval(tim); restOn = false; restL.textContent = 'Ready when you are'; buzz(20); }
-    }, 1000);
-  }
-  function stopRest() { clearInterval(tim); restOn = false; restL.textContent = 'Rest'; restLeft = 90; showRest(); }
-  $('#plus30').addEventListener('click', () => { restLeft += 30; restOn = restOn || false; showRest(); if (!restOn) startRestFrom(); });
-  function startRestFrom() { clearInterval(tim); restOn = true; tim = setInterval(() => { restLeft = Math.max(0, restLeft - 1); showRest(); if (!restLeft) { clearInterval(tim); restOn = false; } }, 1000); }
-  $('#ready').addEventListener('click', () => { stopRest(); const n = sets.findIndex(s => !s.done); if (n >= 0) { const t = $$('.tick', setsEl)[n]; t && t.focus(); } });
-  function onDone(i) { if (sets[i].done) startRest(); else stopRest(); }
+  /* rest clock: idle until a set is ticked, then counts down for real */
+  const plus = $('#plus30'), ready = $('#ready');
+  let restLeft = 0, tim = 0;
+  const showRest = () => { restT.textContent = restLeft ? Math.floor(restLeft / 60) + ':' + String(restLeft % 60).padStart(2, '0') : '–:––'; };
+  const idle = () => { clearInterval(tim); restLeft = 0; restL.textContent = 'Rest starts when you tick a set'; showRest(); plus.disabled = ready.disabled = true; restT.classList.add('mute'); };
+  const tick = () => {
+    if (document.hidden) return;
+    restLeft = Math.max(0, restLeft - 1); showRest();
+    if (!restLeft) { clearInterval(tim); restL.textContent = 'Ready when you are'; buzz(20); }
+  };
+  function startRest() { clearInterval(tim); restLeft = 90; restL.textContent = 'Rest'; plus.disabled = ready.disabled = false; restT.classList.remove('mute'); showRest(); tim = setInterval(tick, 1000); }
+  plus.addEventListener('click', () => { restLeft += 30; restL.textContent = 'Rest'; showRest(); clearInterval(tim); tim = setInterval(tick, 1000); });
+  ready.addEventListener('click', () => { idle(); const n = sets.findIndex(x => !x.done); if (n >= 0) { const t = $$('.tick', setsEl)[n]; t && t.focus(); } });
+  function onDone(i) { if (sets[i].done) startRest(); else if (!sets.some(x => x.done)) idle(); }
   function summary() {
     const d = sets.filter(s => s.done);
     if (!d.length) { verdict.textContent = ''; return; }
@@ -119,7 +117,7 @@
     $('#lastLine').textContent = `Last time ${fmt(toU(105))} × ${LAST.join(', ')}. Aim for 12.`;
     drawSets(); summary();
   }));
-  drawSets(); showRest();
+  drawSets(); idle();
 
   /* ---------- the bar: plate maths ---------- */
   const SYS = {
