@@ -122,7 +122,7 @@ export const ROOTS = [
   "aiCheckPrompt", "aiSystemPrompt", "aiMatchPrompt", "aiOwnRateLimit", "aiPlanToProgram", "aiBuildQuestions",
   "aiQNum", "aiCleanName", "aiKnownName", "aiSnapName", "canonEx", "aiApplyPrefs", "adoptImportedPlan",
   "notePriorWeeks", "levelToWeeks", "invalidateTableOrigin", "invalidateMultiDay", "applySplit",
-  "todayStr", "dayName",
+  "todayStr", "dayName", "buildCSV", "backupObject", "payload", "backupLooksReal", "mergeBackup", "defaultState", "inferCycleStart", "recomputeCycle", "rebuildStalls",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
