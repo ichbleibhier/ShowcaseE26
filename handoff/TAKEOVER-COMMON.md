@@ -19,7 +19,7 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
   docs/native/OWNER-DECISIONS.md (latest: #24).
 
 ## Branches
-- `claude/native-staging` (head 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
+- `claude/native-staging` (head fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
   (web 386/386 specs, jest 67 suites / 538 tests, tsc clean, engine current).
 - `claude/native-mobile` (70824ca = RW merged, full gate green 8 Dec ~19:25 UTC): the GATED branch. Fast-forward only after a full gate passes on the
   exact commit. The owner updates the iPhone from it.
@@ -57,9 +57,12 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   (bw+16.4), "The load is wrong here" must speak belt and Apply must work, predict weights for a dumbbell
   variant of a known lift, overlapping workout layout. Decision 23 (beltAdd on the plate grid; bwauto.mjs
   belt moves approved, logged old -> new). Prompt handoff/lanes/WB-prompt.md. HIGHEST PRIORITY.
-- AS `claude/adaptive-schedule` (Opus, session_01VNSYhqxXGcDEVaTckJ1DqN, restarted 18:51 from 0627102):
-  engine, web card, phone SchedCard, Settings > Your week, sims, RECONCILE dry run (repair OFF, reversible)
-  already pushed. Finishing against #22a/#22b, merging staging, full gate, writing handoff/lanes/AS.md.
+- AS `claude/adaptive-schedule` (Opus, session_01VNSYhqxXGcDEVaTckJ1DqN): MERGED fd08872 (missed-workout
+  offer web + phone, Settings > Your week, week closes Sunday, schedLog union sync, reconcile dry run; legacy
+  repair OFF, SCHED_RECONCILE_LEGACY=false, reversible). Lead: >2-week repairs skip calibration. Follow-up in
+  progress: phone Your week design debt (card per group, blue/teal switch). Owner questions (ask one at a
+  time): (1) missed card under Today's start button on training days, or rest days only? (2) weekly review as a
+  line in Settings > Your week, or its own screen / Monday reminder?
 - LS `claude/launch-site` (Sonnet, session_01VNSYhsZN3UwXJVQo12uw87, restarted 18:51; the earlier
   session pushed nothing): the getelement26.com launch site in launch/, owner's uncommon skill
   (ichbleibhier/uncommon-), site-dist build, docs/launch/DEPLOY.md. Live only after the owner connects
@@ -71,7 +74,7 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   Today (todaylock.mjs: 0 pixels differ above the bar); show the owner.
 - DM own domain: MERGED 426f8d3. Decision 24: launch site at getelement26.com/, web app at /app/.
   Still to switch: E26_SITE / SITE_URL to /app/ (shares.test.tsx pin needs owner OK).
-- Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM, DT, DM, RW.
+- Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM, DT, DM, RW, AS.
 Lanes stop at the 5-hour usage limit; resume them with a short "continue" message after the reset.
 
 ## Merge checklist for a lane branch
