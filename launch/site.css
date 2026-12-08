@@ -212,3 +212,4 @@ footer a{color:var(--ink2)}
 .btn:disabled{opacity:.35;cursor:default}.btn:disabled:active{transform:none}
 .rest .t.mute{color:var(--mute)}
 .hero h1{max-width:12ch}
+.rest .acts .btn{white-space:nowrap}@media(max-width:480px){.rest .acts .btn{padding:0 14px;font-size:15px}.rest{flex-wrap:wrap}}
