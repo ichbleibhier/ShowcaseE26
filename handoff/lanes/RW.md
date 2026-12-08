@@ -324,4 +324,38 @@ The suite is run once more, in full, after the glass heads are wired (next secti
 
 ### Final full suite
 
-FULL5_PLACEHOLDER
+`node tests/run.js`, serial, at 1a67558 (clone unshallowed, `npm ci` done in mobile/ and
+packages/core/): **382 specs passed, 0 failed, exit 0.**
+
+Screenshots retaken at that commit (`docs/native/redesign/web3/after-*.png`; `before-welcome-first.png`
+added from 6bf87a8). Changed pixels, plain share of the first 844 rows and share of the inked area:
+
+```
+body              33.3%   of the inked area:  93.0%   below the hero:  22.0%
+cycle-review      32.0%   of the inked area:  94.7%
+finished          21.8%   of the inked area:  96.4%
+history           19.7%   of the inked area:  61.5%   below the hero:  23.1%
+history-empty     25.2%   of the inked area:  92.4%
+paper             26.2%   of the inked area:  94.8%
+plan              10.2%   of the inked area:  42.6%   below the hero:  19.8%
+plan-edit         15.8%   of the inked area:  92.6%
+record-one        12.8%   of the inked area:  94.4%
+records           28.8%   of the inked area:  93.8%
+research          22.7%   of the inked area:  78.6%   below the hero:  14.4%
+session           15.7%   of the inked area:  52.3%   below the hero:  22.1%
+settings          19.1%   of the inked area:  69.7%   below the hero:   9.0%
+settings-page     19.8%   of the inked area:  90.5%
+settings-units    11.7%   of the inked area:  88.2%
+sheet             17.8%   of the inked area:  69.0%
+toast             38.3%   of the inked area:  87.6%
+today              1.6%   of the inked area:   4.8%
+today-below        1.6%   of the inked area:   4.9%
+today-rest         1.9%   of the inked area:   9.5%
+welcome           16.2%   of the inked area:  66.7%
+welcome-first     19.9%   of the inked area:  74.6%
+workout           23.1%   of the inked area:  88.7%   below the hero:  13.5%
+workout-rest      25.5%   of the inked area:  89.9%   below the hero:  16.4%
+```
+
+Today lock re-proved with `todaylock.mjs` after the heads: today and today-rest, **0 pixels differ above
+row 724** (the bar's top edge is 758; rows 724-757 are the old bar's drop shadow).
