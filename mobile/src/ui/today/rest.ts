@@ -92,9 +92,9 @@ export const REST_TAKE = (credits: number, used: number) => ({
 export const REST_CANCEL = { title: "Cancel today's rest day?", body: "The rest credit goes back.", yes: "Cancel rest day", no: "Keep resting" };
 export const restSay = (doneN: number, scheduled: boolean) =>
   doneN ? doneN + (doneN === 1 ? " day" : " days") + " done" + (scheduled ? " in a row" : "") + ". Nothing to do today." : "Nothing to do today.";
-export const restBody = (scheduled: boolean, doneN: number, tomorrow: string) =>
+export const restBody = (scheduled: boolean, doneN: number, tomorrow: string, onDay?: string) =>
   (scheduled ? "Your plan puts a rest here, after " + doneN + " training day" + (doneN === 1 ? "" : "s") + "." : "Recovery is where the growth happens.")
-  + (tomorrow ? " Your rotation picks back up tomorrow with " + tomorrow + "." : "");
+  + (tomorrow ? (onDay ? " Your plan picks back up on " + onDay + " with " + tomorrow + "." : " Your rotation picks back up tomorrow with " + tomorrow + ".") : "");
 export const missedTitle = (n: number) => "You missed " + (n === 1 ? "a workout" : n + " workouts") + " this cycle";
 
 /* ---- sleep ---- */

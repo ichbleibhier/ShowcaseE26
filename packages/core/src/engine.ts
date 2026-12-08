@@ -166,6 +166,33 @@ export interface Engine {
   releaseSkipDay(date: string): void;
   /* Is one of the cycle's rests owed right now? (floating plan: any credit left) */
   restOwedNow(): boolean;
+  /* LANE AS, adaptive scheduling (index.html, docs/native/scheduling/DESIGN.md). Shapes are the web's. */
+  fillMissedRestDays(now?: number): number;
+  recomputeCycle(announce: boolean): boolean;
+  schedMode(): "days" | "order";
+  schedHelpOn(): boolean;
+  schedHabit(): "ask" | "letgo" | "fit";
+  schedMissed(): { date: string; workoutId: string }[];
+  schedOffer(): Any;
+  schedPreview(k: string): Any;
+  schedApply(k: string): Any;
+  schedUndo(id: string): boolean;
+  schedUndoable(): Any;
+  schedCanUndo(row: Any): boolean;
+  schedAuto(): Any;
+  schedCoverage(): Any;
+  schedPatterns(): Any[];
+  schedDismiss(key: string, n?: number): void;
+  schedMovePlan(dow: number): Any;
+  schedApplyMove(dow: number): Any;
+  schedSetMode(mode: "days" | "order"): boolean;
+  schedCanPin(): boolean;
+  schedMainMuscles(workoutId: string): string[];
+  schedRows(): Any[];
+  schedWeekday(day: string): string;
+  schedCloseWeek(): boolean;
+  schedNextTraining(): { day: string; wid: string } | null;
+  schedDayAdd(day: string, n: number): string;
   /* Does the plan put a rest on today (pinned week or the rotation), not trained yet? */
   scheduledRestToday(): boolean;
   /* a rest taken today, or one scheduled */

@@ -7,6 +7,8 @@ import { Button, GlassCard, Rise, Row, Stat } from "../kit";
 import { SEM, TYPE } from "../theme";
 import { planFor } from "../../lib/workout";
 import type { Commit } from "./CheckIns";
+import { SchedCard } from "./SchedCard";
+import type { SchedTodayView } from "./sched";
 import { missedTitle, REST_CANCEL, REST_TAKE, releaseRest, releaseSkip, restBody, restSay, takeRest, trainInstead, type TodayRest } from "./rest";
 
 import { GAP, GUTTER, SP } from "../tokens";
@@ -18,9 +20,15 @@ function ask(q: { title: string; body: string; yes: string; no: string }, yes: (
   Alert.alert(q.title, q.body, [{ text: q.no, style: "cancel" }, { text: q.yes, onPress: yes }]);
 }
 
-export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep }:
-  { state: State; view: TodayRest; commit: Commit; now: Date; onTrain: () => void; dismissed: boolean; onKeep: () => void }) {
-  const tom = view.tomorrow;
+export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep, sched }:
+  { state: State; view: TodayRest; commit: Commit; now: Date; onTrain: () => void; dismissed: boolean; onKeep: () => void; sched?: SchedTodayView }) {
+  /* lane AS: on a same-days plan the next session is the calendar's, not the pointer's */
+  const nx = sched && sched.next;
+  const tom = nx ? { id: nx.wid, name: nx.name } : view.tomorrow;
+  const onDay = nx && !nx.tomorrow ? nx.weekday : undefined;
+  /* a same-days plan gets the engine's offer; the older card stays for in-order plans */
+  const offer = sched && !dismissed ? sched.offer : null;
+  const oldCard = view.offerTrain && !dismissed && !(sched && sched.mode === "days");
   const rows = tom ? planFor(state, tom.id) : [];
   const sets = rows.reduce((n, e) => n + (Number(e.sets) || 0), 0);
   return (
@@ -33,8 +41,8 @@ export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep }
       <Rise index={1}>
         <GlassCard blur={false} tone="accent" pad={SP.xl}>
           <Text accessibilityRole="header" style={TYPE.title} testID="rest-title">Rest day</Text>
-          <Text style={[TYPE.callout, { marginTop: SP.sm }]} testID="rest-body">{restBody(view.scheduled, view.doneDays, tom ? tom.name : "")}</Text>
-          {view.scheduled && !view.offerTrain ? (
+          <Text style={[TYPE.callout, { marginTop: SP.sm }]} testID="rest-body">{restBody(view.scheduled, view.doneDays, tom ? tom.name : "", onDay)}</Text>
+          {view.scheduled && !view.offerTrain && !offer ? (
             <View style={{ marginTop: SP.md, alignSelf: "stretch" }}>
               <Button testID="start" kind="quiet" title="Train today instead" onPress={() => { commit((st) => trainInstead(st, now), "Rest skipped, training today"); onTrain(); }} />
             </View>
@@ -47,7 +55,8 @@ export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep }
           ) : null}
         </GlassCard>
       </Rise>
-      {view.offerTrain && !dismissed ? (
+      {offer ? <SchedCard state={state} offer={offer} commit={commit} now={now} onHide={onKeep} /> : null}
+      {oldCard ? (
         <Rise index={2}>
           <GlassCard blur={false} tone="warn" pad={SP.xl}>
             <Text accessibilityRole="header" style={[TYPE.caption, { color: SEM.warn.ink, marginBottom: SP.sm }]}>{missedTitle(view.missed.length)}</Text>
@@ -77,7 +86,7 @@ export function RestDay({ state, view, commit, now, onTrain, dismissed, onKeep }
       {tom && rows.length ? (
         <Rise index={4}>
           <GlassCard blur={false}>
-            <Text accessibilityRole="header" style={TYPE.caption}>Tomorrow</Text>
+            <Text accessibilityRole="header" style={TYPE.caption}>{onDay || "Tomorrow"}</Text>
             <Text style={[TYPE.headline, { marginTop: SP.xs }]} testID="rest-tomorrow">{tom.name}</Text>
             <Text style={[TYPE.caption, { marginBottom: SP.sm }]}>{rows.length} exercises · {sets} sets</Text>
             {rows.slice(0, 6).map((e, i) => (
