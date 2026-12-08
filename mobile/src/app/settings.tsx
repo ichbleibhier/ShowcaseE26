@@ -18,6 +18,8 @@ import { Button, Card, GlassCard, Label, PressableScale, Row } from "../ui/kit";
 import { router } from "expo-router";
 import { DevKitLink } from "../ui/dev/DevKitLink";
 import { TrainingPrefs } from "../ui/settings/TrainingPrefs";
+import { WeekPrefs } from "../ui/settings/WeekPrefs";
+import { schedSettings } from "../ui/today/sched";
 import { RestTimer } from "../ui/settings/RestTimer";
 import { Gyms } from "../ui/settings/Gyms";
 import { Help, Licensing } from "../ui/settings/LicenceHelp";
@@ -35,9 +37,11 @@ const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just n
 
 /* The pages behind Settings, in the web's order and words (index.html setGroups). Shown in this
    screen with a way back, so no route is added. */
-type Page = "training" | "rest" | "gyms" | "licence" | "help";
+type Page = "training" | "week" | "rest" | "gyms" | "licence" | "help";
 const PAGES: { k: Page; title: string; sub: string; icon: SetIcon }[] = [
   { k: "training", title: "Training preferences", sub: "Your goal, progression, warm-ups and how sets are rated.", icon: "repeat" },
+  /* lane AS */
+  { k: "week", title: "Your week", sub: "Same days or in order, what happens to a missed workout, and how each muscle is covered.", icon: "repeat" },
   { k: "rest", title: "Rest timer", sub: "How long to rest, the alert when it is up, and the buzz.", icon: "timer" },
   { k: "gyms", title: "Gyms and equipment", sub: "Where you train, and the bar, plates and machines there.", icon: "barbell" },
   { k: "licence", title: "Licensing", sub: "What Element 26 is built on, and under what terms.", icon: "book" },
@@ -49,6 +53,7 @@ const clockMin = (sec: number) => Math.floor(sec / 60) + ":" + String(sec % 60).
 function tileValue(k: Page, st: any, unit: string, version: string): string {
   const p = prefsOf(st);
   if (k === "training") return p.progression === "auto" ? "weights go up on their own" : p.progression === "hold" ? "you manage the weights" : "asks before adding weight";
+  if (k === "week") { try { const v = schedSettings(st, new Date()); return (v.mode === "days" ? "same days" : "in order") + " · " + ({ ask: "asks", letgo: "lets go", fit: "fits it in" } as any)[v.habit]; } catch { return ""; } }
   if (k === "rest") return p.restDefault ? clockMin(Number(p.restDefault)) : "automatic";
   if (k === "gyms") return (unit === "kg" ? "kilograms" : "pounds") + (p.barWeight ? " · " + p.barWeight + " " + unit + " bar" : "");
   if (k === "help") return "v" + version;
@@ -118,7 +123,7 @@ export default function Settings() {
         <Text accessibilityRole="header" style={[TYPE.title, { marginTop: SP.lg }]}>{open.title}</Text>
         <Text style={[TYPE.callout, { marginTop: SP.xs }]}>{open.sub}</Text>
       </View>
-      {open.k === "training" ? <TrainingPrefs /> : open.k === "rest" ? <RestTimer /> : open.k === "gyms" ? <Gyms />
+      {open.k === "training" ? <TrainingPrefs /> : open.k === "week" ? <WeekPrefs /> : open.k === "rest" ? <RestTimer /> : open.k === "gyms" ? <Gyms />
         : open.k === "licence" ? <Licensing /> : <Help />}
     </ScrollView>
   );

@@ -51,6 +51,8 @@ export function weekPinnedToday(st: S | null, now: Date = new Date()): string | 
   const sp = currentSplit(st);
   const { layout } = rotationOf(sp);
   if (!sp || sp.startDow == null || layout.length !== 7) return null;
+  /* "In order" chosen in Settings (index.html weekPinnedDow, lane AS) */
+  if (st && (st as any).prefs && (st as any).prefs.schedMode === "order") return null;
   const i = (now.getDay() - sp.startDow + 7) % 7;
   return layout[i] || null;
 }
