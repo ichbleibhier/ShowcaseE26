@@ -301,4 +301,6 @@ Plan (lead):
 - Note: the repository itself is public. Moving the hosting does not hide the code; making the repo private is a separate decision (GitHub Pages on a private repo needs a paid GitHub plan, which no longer matters once hosting moves).
 - Nothing goes live, and no DNS or Pages setting changes, without the owner's yes.
 
-Open: the domain name.
+Open: the domain name. Owner (8 Dec): not bought yet; wants something like element26.app, "or whatever is best for SEO".
+Registry check 8 Dec 2026 (RDAP): element26.app, element26.com and element26app.com are already registered. Not found, so likely free: getelement26.com, tryelement26.com, element26lifts.com, element26.co, element26.fit.
+Lead recommendation: getelement26.com, bought through Cloudflare Registrar (at cost, about $10 a year, and DNS for Cloudflare Pages is set up automatically). A paid step, so the owner buys it.
