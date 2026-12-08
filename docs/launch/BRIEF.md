@@ -1,0 +1,30 @@
+# Creative brief and source ledger (launch site)
+
+Method: the owner's `uncommon` skill (ichbleibhier/uncommon-, read-only), its art direction, interaction, motion and QA references, plus the anti-AI checklist in handoff/lanes/_common.md and the voice rules in tools/copy/tells.mjs.
+
+**Thesis.** For people who lift and are tired of apps that hide their reasoning, make Element 26 feel heavy and exact through the app's own editorial type and refractive glass, and one defining interaction: a real set you can tick, with the working shown. The primary action, "Open the web app", is in the top bar and twice in the page.
+
+**Tension.** Heavy (800 weight display words) against exact (tabular numbers, hairlines, plate maths).
+
+**Directions considered.** (1) A scroll film of the glass shapes, rejected: decoration with no task. (2) A feature grid, rejected: it is the default pattern. (3) Chosen: an editorial page where every section holds one working demo, with the plain feature index last.
+
+**What is not done, on purpose.** No gradient washes, no glow, no card per feature, no stats, ratings, reviews or prices, no store badge, no emoji or icon fonts, no cursor takeover, no scroll hijack.
+
+## Page
+| Section | One job | Interaction and purpose |
+|---|---|---|
+| hero | say what it is, give the true action | glass lens follows a fine pointer or Enter on the focused art, to show the material; the loop plays only when seen |
+| log a set. | show gym mode | the app's set row: load and reps steppers, tick with the app's spring, a rest clock that really counts, units lb/kg, a "new best" in green only when reps beat last time |
+| the bar. | show the plate maths and bodyweight rule | slider to a target load; greedy plates per side with lb and kg gyms; belt adds to bodyweight |
+| why +5? | show progression explains itself | edit three sessions, the rule decides and names the session that failed |
+| what's in it. | the honest feature list | an index; the open row drives one image (hover, focus, tap) |
+| the app. | real screens | sideways scroll with buttons and a counter |
+
+## Motion score
+Signature: the glass lens and the plate settle (a 500 ms spring, the app's own curve). Supporting: entrance fades below the fold, row slide. Feedback: press-scale on every control, tick pop. Reduced Motion: no entrances, no video, no lens, no slide, only 200 ms opacity changes. Cleanup: one rAF for the lens, one interval for the rest clock (cleared on stop), the video pauses offscreen and when the tab is hidden.
+
+## Sources
+- Inter Display and Instrument Sans: the app's own files (SIL OFL, licence beside them). No CDN.
+- Glass renders: lane RS (assets/heroes). Screens: tools/site/appshots.mjs from the web app and tests/fixtures/state-2026-11-17.json (sample data, 74 sessions).
+- Patterns borrowed as ideas only, from the uncommon references: circular reveal lens, editorial image follow, magnetic-free controls, native-scroll deck. No third-party code or assets.
+- Facts: store/privacy-policy.md, store/app-store-listing.md, docs/native/FEATURE-GAPS.md, and index.html (progression rule comments, load totals for bodyweight lifts).

@@ -31,7 +31,7 @@
         vid.play().then(() => vid.classList.add('on')).catch(() => {});
       } else vid.pause();
     }), { threshold: .25 });
-    vo.observe(art);
+    addEventListener('load', () => setTimeout(() => vo.observe(art), 1200)); /* the still paints first; the loop comes after */
     document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); });
   }
   const Z = 1.7;
