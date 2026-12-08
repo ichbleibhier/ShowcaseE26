@@ -25,6 +25,7 @@ import { prefsOf } from "../ui/settings/prefs";
 import { Tile, type SetIcon } from "../ui/settings/Tiles";
 import { ShareSheet } from "../ui/shares";
 import { RemindersSheet } from "../ui/reminders";
+import { DataSheet } from "../ui/data";
 import { HairlineRow } from "../ui/editorial";
 import { ACCENT, C, FONT, GLASS, T, TYPE } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
@@ -62,6 +63,7 @@ export default function Settings() {
   const [page, setPage] = useState<Page | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [remOpen, setRemOpen] = useState(false);
+  const [dataOpen, setDataOpen] = useState(false);
   const m = app.meta;
   const { ref: msgRef, focus: focusMsg } = useFocusNow();
   /* a result is said once, when it appears: "Synced." / a failure (focused) / a deletion error */
@@ -142,6 +144,8 @@ export default function Settings() {
       </View>
       <HairlineRow testID="open-reminders" label="Reminders" sub="Notices on this phone for training days, bedtime and weigh-ins." onPress={() => setRemOpen(true)} />
       <RemindersSheet visible={remOpen} onClose={() => setRemOpen(false)} />
+      <HairlineRow testID="open-data" label="Your data" sub="Save a backup file, export a CSV, or restore from a file." onPress={() => setDataOpen(true)} />
+      <DataSheet visible={dataOpen} onClose={() => setDataOpen(false)} />
       <HairlineRow testID="open-share" label="Share with a coach" value={app.cred ? undefined : "needs an account"} sub="A read-only link to your plan and lifts, opened in a browser." onPress={() => setShareOpen(true)} last />
       <ShareSheet visible={shareOpen} onClose={() => setShareOpen(false)} />
       <Card>
