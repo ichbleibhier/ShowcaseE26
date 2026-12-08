@@ -41293,7 +41293,9 @@ function openSchedPreview(k){
   m.querySelector("[data-schedno]").onclick = ()=> hideModal();
 }
 function bindSched(){
-  document.querySelectorAll("[data-schedopt]").forEach(b=> b.onclick = ()=>{
+  document.querySelectorAll("[data-schedopt]").forEach(b=> b.onclick = (ev)=>{
+    /* the same click would otherwise reach the sheet's outside-tap dismiss */
+    if(ev) ev.stopPropagation();
     const k = b.dataset.schedopt;
     if(k === "rest" || k === "today"){
       SCHED_HIDDEN = todayStr();

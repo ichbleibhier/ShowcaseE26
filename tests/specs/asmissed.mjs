@@ -71,6 +71,8 @@ const reset = (when, extra)=> p.evaluate(([seed, extra])=>{
   if(extra) (0, eval)("(" + extra + ")")(S);
   recomputeCycle(false); TAB = "today"; render();
 }, [SEED, extra ? String(extra) : null]).then(()=> null);
+/* The move notice opens over the page by itself after boot; the taps go to the element. */
+const tap = (sel)=> p.evaluate((sel)=> document.querySelector(sel).click(), sel);
 const go = async (when, extra)=>{ await p.clock.setFixedTime(when); await reset(when, extra); };
 
 console.log("1 - BROUGHT BACK FROM THE BACKGROUND ON THE REST DAY, THE MISSED WORKOUT IS OFFERED");
@@ -90,20 +92,20 @@ ck("\"Why this?\" names only real facts", r.why.length >= 3 && r.why.some((w)=> 
 
 console.log("\n2 - PREVIEW, APPLY, UNDO");
 const before = await p.evaluate(()=> JSON.stringify(S.sessions));
-await p.click(".sch-go");
+await tap(".sch-go");
 r = await p.evaluate(()=>({modal: !!document.querySelector(".sch-pv"), rows: [...document.querySelectorAll(".sch-pv-r")].map((x)=> x.textContent),
   on: [...document.querySelectorAll(".sch-pv-r.on")].map((x)=> x.textContent)}));
 ck("a preview opens before anything changes", r.modal && r.rows.length === 7, JSON.stringify(r.rows));
 ck("and it shows only today changing, rest to Legs", r.on.length === 1 && /Thursday.*Rest.*Legs/.test(r.on[0]), JSON.stringify(r.on));
 ck("nothing has been written yet", await p.evaluate(()=> (S.schedLog || []).length === 0 && !S.override));
-await p.click("[data-schedyes]");
+await tap("[data-schedyes]");
 r = await p.evaluate(()=>({wid: todaysWorkoutId(), rest: isRestToday(), log: S.schedLog.slice(), ov: S.override,
   undo: !!document.querySelector("[data-schedundo]"), sessions: JSON.stringify(S.sessions)}));
 ck("today is Legs", r.wid === "legs" && r.rest === false, r.wid + " " + r.rest);
 ck("one row says it came from Wednesday", r.log.length === 1 && r.log[0].kind === "makeup" && r.log[0].from === "2026-12-02", JSON.stringify(r.log));
 ck("the sessions are untouched", r.sessions === before);
 ck("and an undo is offered", r.undo);
-await p.click("[data-schedundo]");
+await tap("[data-schedundo]");
 r = await p.evaluate(()=>({wid: todaysWorkoutId(), rest: isRestToday(), ov: S.override, tomb: S.restDeleted.slice(),
   rows: schedRows().length, log: S.schedLog.length, card: !!document.querySelector(".sch-go")}));
 ck("undo puts the rest day back", r.rest === true && !r.ov && r.tomb.indexOf("2026-12-03") < 0, JSON.stringify(r));
