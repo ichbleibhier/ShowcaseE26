@@ -62,7 +62,7 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   /* Lane DM, the own domain (decision 21): the app works at a domain root and under /ShowcaseE26/. */
   "domainroot", "domainmoved",
   /* Lane WB, the owner's workout screenshots of 8 Dec 2026 (decision 23: a belt is plates). */
-  "beltplates"
+  "beltplates", "variantest"
 ];
 
 const onDisk = existsSync(DIR)

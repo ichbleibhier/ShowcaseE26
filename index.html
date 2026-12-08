@@ -72934,9 +72934,103 @@ function warmWorkingLoad(e, ctx){
   }
   // programme entries carry `weight`; live session entries carry `planWeight`
   const w = parseFloat(e && (e.weight != null ? e.weight : e.planWeight));
-  if(!(w > 0)) return null;
+  if(!(w > 0)){
+    const est = variantEstimateFor(e);
+    return est ? {w: est.w, src: "est", from: est.from} : null;
+  }
   const bare = w - barWeightFor(e.name);
   return bare > 0 ? {w: bare, src: "plan"} : null;
+}
+/* =====================================================================
+   A VARIANT OF A LIFT YOU ALREADY DO (lane WB, owner screenshot 2)
+
+   "It should try to predict the weight for the warm-ups and the working sets if you're
+   doing like a dumbbell version of an exercise you already do." Swapping a Smith shoulder
+   press for dumbbells because the station is busy gave "these are placeholders" and four
+   empty boxes, while the log held months of the same movement on another implement.
+
+   THE CONVERSION, and how much it is worth. The one figure this app already uses for it
+   is DB_HAND_OF_WHOLE: a pair of dumbbells totals about 80% of the barbell version, 40%
+   in each hand. That is a coaching rule of thumb, not a measured constant; the published
+   comparisons of barbell, Smith and dumbbell presses (bench-press 1RM studies on trained
+   lifters) put the pair anywhere from the mid-70s to the mid-80s per cent of the bar and
+   disagree about whether a Smith machine reads heavier or lighter than a free bar. The
+   evidence is thin, so this is deliberately conservative:
+     * bar or Smith -> dumbbells: estimated max x 0.40 a hand, then x 0.90 for a movement
+       the stabilisers are not used to;
+     * dumbbells -> bar or Smith: max / 0.40 for the pair, then x 0.90;
+     * Smith <-> free bar: x 0.90 either way (the direction of the difference is the part
+       the studies disagree on, so it is always taken as a loss);
+     * machines and cables are never a source: stacks are not calibrated to anything.
+   The max comes from the newest session of the related lift (Epley with RPE, est1RM),
+   the working load from the top of today's range at two reps in reserve, and the answer
+   is rounded DOWN to something you can pick up. A Smith number written as plates only
+   leaves the carriage out, which also errs light. Marked everywhere as an estimate and
+   never written into the plan: the first logged session replaces it. */
+const VARIANT_SAFETY = 0.90;
+const VARIANT_IMPL = {barbell: 1, smith: 1, dumbbell: 1};
+function movementCore(name){
+  let n = " " + structNorm(nrmRaw(name || "")) + " ";
+  n = n.replace(/\b(overhead|military) press\b/g, "shoulder press");
+  n = n.replace(/\b(smith machine|smith|machine|barbell|bb|dumbbells?|db|kettlebells?|kb|flat|seated|standing|free ?weight)\b/g, " ");
+  return n.replace(/\s+/g, " ").trim();
+}
+function variantEstimate(name, reps){
+  try{
+    const eq = equipmentOf(name);
+    if(!VARIANT_IMPL[eq]) return null;
+    const core = movementCore(name);
+    if(!core || core.split(" ").length < 2) return null;
+    const k = nrm(name);
+    const ss = S.sessions || [];
+    for(let i = ss.length - 1, seen = 0; i >= 0 && seen < 160; i--, seen++){
+      const s = ss[i];
+      if(!s) continue;
+      let best = null;
+      (s.entries || []).forEach(en=>{
+        if(!en || !en.name || nrm(en.name) === k) return;
+        const srcEq = equipmentOf(en.name);
+        if(!VARIANT_IMPL[srcEq]) return;
+        if(movementCore(en.name) !== core) return;
+        const add = entryBarAdd(en);
+        (en.sets || []).forEach(st=>{
+          if(!isWorkingSet(st)) return;
+          const e1 = est1RM(setLoad(st, add), repsToFailure(st));
+          if(e1 > 0 && (!best || e1 > best.e1)) best = {e1, name: en.name, date: s.date, eq: srcEq};
+        });
+      });
+      if(!best) continue;
+      let e1 = best.e1;
+      if(eq === "dumbbell" && best.eq !== "dumbbell") e1 = e1 * DB_HAND_OF_WHOLE;
+      else if(eq !== "dumbbell" && best.eq === "dumbbell") e1 = e1 / DB_HAND_OF_WHOLE;
+      e1 *= VARIANT_SAFETY;
+      const rr = repRange(reps) || [8, 12];
+      const w = e1 / (1 + Math.min(E1RM_RTF_CAP, rr[1] + 2) / 30) - entryBarAdd({name});
+      if(!(w > 0)) return null;
+      let out;
+      if(eq === "dumbbell"){
+        const st = loadStepFor(name) || (inKg() ? 2 : 5);
+        out = capToRack(Math.max(st, Math.floor(w / st + 1e-6) * st), name);
+      } else {
+        out = roundLoadableDown(w, name);
+        if(!(loadStepFor(name) > 0)) out = Math.max(5, Math.floor(w / 5) * 5);
+      }
+      return out > 0 ? {w: Math.round(out * 100) / 100, from: best.name, date: best.date} : null;
+    }
+  }catch(e){}
+  return null;
+}
+/* Only for a lift with nothing of its own: no load in the plan or the session, and no
+   session of it in the log. */
+function variantEstimateFor(en){
+  if(!en || !en.name) return null;
+  if(en.planWeight != null && en.planWeight !== "") return null;
+  const pe = findProgramEntry(en.name, entryDayOf(en));
+  if(pe && pe.weight != null && pe.weight !== "") return null;
+  const k = nrm(en.name);
+  if((S.sessions || []).some(s=> s && (s.entries || []).some(x=> x && nrm(x.name) === k
+       && (x.sets || []).some(st=> parseFloat(st && st.weight) > 0)))) return null;
+  return variantEstimate(en.name, en.reps || (pe && pe.reps));
 }
 /* progressionUpFor() lived here. H8 replaced it with earnedLoadPending(), which answers
    the same question with the guard built in and is asked by the set boxes too — the two
@@ -73147,7 +73241,7 @@ function warmupPlan(e, kind, ctx){
     out.push({label: rw + " " + unitWord(), reps: x.reps, w: rw,
               pct: Math.round((rw / w) * 100),
               capped: rw !== warmRound(w * x.pct, e.name),
-              src: src.src, uni});
+              src: src.src, from: src.from, uni});
   });
   return out;
 }
@@ -73224,6 +73318,10 @@ function warmupHTML(e, kind, ctx){
             ? (kind === "full" ? "easy reps to warm the joint, no added load. Not counted."
                                : "one easy set. Not counted.")
             : "<b>these are placeholders.</b> Element 26 doesn't know what you lift here yet, so it can't give you numbers. Work up to your first real set however you normally would. Log one full session and every rung above becomes a real weight off your own working load. Not counted.")
+        /* A VARIANT'S RAMP IS AIMED AT AN ESTIMATE, and says whose (variantEstimate). */
+        : plan[0] && plan[0].src === "est"
+        ? "ramping to an estimate from your " + esc(plan[0].from || "other lift")
+          + ", rounded down. Not a number you have lifted here: the first set tells you. Not counted."
         /* Saying WHICH load it is aiming at matters on the session you step up: the
            numbers jump, and "your new load" is the difference between that reading as
            the plan working and reading as the app having lost track of your weights. */
@@ -74387,7 +74485,10 @@ function planLoadPhRaw(en, last, si){
     return phCap(en, plan);
   }
   const l = last && last[si];
-  return (l && l.weight != null && l.weight !== "") ? phCap(en, l.weight) : unitWord();
+  if(l && l.weight != null && l.weight !== "") return phCap(en, l.weight);
+  /* A variant of a lift you already do opens on an estimate from it (variantEstimate). */
+  const est = variantEstimateFor(en);
+  return est ? String(est.w) : unitWord();
 }
 /* AND IT SAYS SO, rather than quietly showing a number the programme does not contain.
    Only when the gap is real: the last session's top working load above the prescription,
@@ -74966,6 +75067,16 @@ function plateLineHTML(en, last){
     const planned = last !== undefined ? planLoadPh(en, last, 0) : planLoadFor(en);
   const want = typed != null ? typed : parseFloat(planned);
   if(!(want > 0)) return "";
+  /* AN ESTIMATE SAYS IT IS ONE, and where it came from (variantEstimate). */
+  if(typed == null && planLoadFor(en) === ""){
+    const est = variantEstimateFor(en);
+    if(est && Math.abs(est.w - want) < 0.01){
+      return `<div class="plate-line plate-est"><div class="pl-say"><b>${esc(fmtLoad(want))}${
+        heldInBothHands(en.name) ? " a hand" : ""}</b> is an estimate from your ${esc(est.from)}${
+        est.date ? " (" + esc(fmtDate(est.date)) + ")" : ""}, rounded down. Nothing logged here
+        yet, so treat the first set as the test and adjust.</div></div>`;
+    }
+  }
   const gap = plateGapFor(en.name, want);
   if(gap) return `<div class="plate-line plate-gap">${plateGapHTML(gap, want, en.name)}</div>`;
   const line = plateLine(want, en.name);
