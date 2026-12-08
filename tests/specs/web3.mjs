@@ -31,8 +31,11 @@ function selectors(text){
   let t = text.replace(/@(font-face|keyframes\s+[\w-]+)\s*\{(?:[^{}]*|\{[^{}]*\})*\}/g, "");
   t = t.replace(/@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, "$1");
   /* split a selector list on its top-level commas only: :is(a, b) is one selector */
-  const split = sel=>{ const parts = []; let depth = 0, cur = "";
-    for(const ch of sel){ if(ch === "(") depth++; if(ch === ")") depth--;
+  const split = sel=>{ const parts = []; let depth = 0, cur = "", q = "";
+    for(const ch of sel){
+      if(q){ if(ch === q) q = ""; cur += ch; continue; }
+      if(ch === '"' || ch === "'"){ q = ch; cur += ch; continue; }
+      if(ch === "(" || ch === "[") depth++; if(ch === ")" || ch === "]") depth--;
       if(ch === "," && !depth){ parts.push(cur); cur = ""; } else cur += ch; }
     parts.push(cur); return parts; };
   for(const r of t.matchAll(/([^{}]+)\{[^{}]*\}/g)) split(r[1]).forEach(s=> out.push(s.trim()));
@@ -46,14 +49,17 @@ ck("every selector is scoped under .ed3", unscoped.length === 0, unscoped.length
 const today = sels.filter(s=> /data-dg-screen="?today|\[data-today/.test(s));
 ck("and none of them names Today", today.length === 0, today.join(" | ") || "none");
 /* The control: the scanner must catch a planted unscoped rule. */
-const planted = selectors(".ed3 .a{color:red}\n.b .c{color:red}\n@media (x){.ed3 .d{color:red}}");
+const planted = selectors(".ed3 .a{color:red}\n.b .c{color:red}\n@media (x){.ed3 .d{color:red}}\n.ed3 [title=\"a, b\"]{color:red}");
 ck("CONTROL: an unscoped rule is caught", planted.filter(s=> !/\.ed3\b/.test(s)).join() === ".b .c", planted.join(" | "));
 
 console.log("\n2. THE DISPLAY FACE IS IN THE REPOSITORY, WITH ITS LICENCE");
 ["assets/fonts/InterDisplay-ExtraBold.woff2", "assets/fonts/InterDisplay-Bold.woff2", "assets/fonts/InterDisplay-LICENSE.txt"].forEach(f=>
   ck(f + " is present", existsSync(appFile(f))));
 ck("the licence is the SIL Open Font License", /SIL Open Font License/.test(readFileSync(appFile("assets/fonts/InterDisplay-LICENSE.txt"), "utf8")));
-ck("no font is loaded from a font host by this layer", !/fonts\.googleapis|fonts\.gstatic|https?:\/\//.test(css));
+const faces = [...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map(m=> m[0]);
+ck("no font is loaded from a font host by this layer",
+   faces.length >= 2 && faces.every(f=> /src:url\(assets\/fonts\//.test(f)) && !/fonts\.googleapis|fonts\.gstatic/.test(css),
+   faces.length + " @font-face");
 
 console.log("\n3. IN THE BROWSER");
 const b = await chromium.launch();
@@ -75,18 +81,21 @@ await p.evaluate(fx=>{
 }, FX);
 await p.evaluate(()=> document.fonts.ready);
 
-const t = await p.evaluate(()=>{
+const t = await p.evaluate(async ()=>{
   go('today');
+  await new Promise(res=> setTimeout(res, 450));
   const scr = document.querySelector('#app [data-dg-screen="today"]');
   const word = document.querySelector('#app [data-dg-screen="today"] .dg-top h1');
   return {screen: !!scr, ed3: document.querySelectorAll('#app .ed3').length,
     face: word ? getComputedStyle(word).fontFamily : "",
-    navOn: (()=>{ const n = document.querySelector('nav button.on'); return n ? getComputedStyle(n).backgroundImage.slice(0, 15) : ""; })()};
+    navOn: (()=>{ const n = document.querySelector('nav button.on .nav-lbl'); return n ? getComputedStyle(n).backgroundColor : ""; })()};
 });
 ck("CONTROL: Today rendered", t.screen);
 ck("Today carries no .ed3 anywhere", t.ed3 === 0, t.ed3);
 ck("Today's header keeps Instrument Sans", /Instrument Sans/.test(t.face) && !/Inter Display/.test(t.face), t.face.split(",")[0]);
-ck("Today's tab bar keeps its own selected tab (the cream gradient)", /linear-gradient/.test(t.navOn), t.navOn);
+/* The tab bar is shared chrome, not the locked page (lead, 7 Dec): Today has the editorial
+   bar too, its selected tab a cream pill. todaylock.mjs proves nothing above the bar moved. */
+ck("the tab bar is the editorial one on Today too", t.navOn === "rgb(235, 230, 220)", t.navOn);
 
 const TABS = [["history"], ["body"], ["program"], ["research"], ["sync"], ["sync", "sess"]];
 for(const [tab, page] of TABS){
@@ -116,13 +125,15 @@ for(const [tab, page] of TABS){
 
 const rec = await p.evaluate(()=>{
   TAB = 'history'; RECORDS_OPEN = true; render();
-  const w = document.querySelector('#app .ed3 [data-ed-shape="records"] .ed-word');
-  const g = document.querySelector('#app .ed3 [data-ed-shape="records"] .ed-glass');
-  return {word: w ? w.textContent : "", face: w ? getComputedStyle(w).fontFamily : "", weight: w ? getComputedStyle(w).fontWeight : "",
-    hidden: w ? w.getAttribute('aria-hidden') : "", glass: !!g};
+  const h = document.querySelector('#app .ed3 [data-ed-bake="hero-records"]');
+  const m = h && h.querySelector('.ed-bake-m');
+  return {head: !!h, label: h ? h.getAttribute('aria-label') : "", media: m ? m.tagName : "",
+          src: m ? (m.getAttribute('poster') || m.getAttribute('src')) : ""};
 });
-ck("Records opens on its display word", rec.word === "records." && /Inter Display/.test(rec.face) && rec.weight === "800", rec.word + " / " + rec.face.split(",")[0] + " / " + rec.weight);
-ck("the word is decoration to a screen reader, and a glass shape crosses it", rec.hidden === "true" && rec.glass);
+/* Lane RS delivered the heads: Records opens on its baked "rec / ords." under the amber star
+   (was: a live "records." word with a cut-out star pasted over it). */
+ck("Records opens on its baked head, the star refracting the word", rec.head && /hero-records\.webp$/.test(rec.src), rec.src);
+ck("and the baked word is named to a screen reader", rec.label === "records.", rec.label);
 
 const sheet = await p.evaluate(async ()=>{
   go('program');

@@ -81,8 +81,15 @@ try{
     window.scrollTo(0, 0);
   });
 
+  /* OWNER-DECISIONS #20: gym mode is the only workout screen. Was: the five exercises drawn
+     as four cards on one page, a superset among them. Now: the lift index has four stops
+     (the superset is one), each step draws one card, and the superset's step draws the
+     superset card. */
   const cards = page.locator('[data-workout-lift]');
-  assert.equal(await cards.count(), 4, 'CONTROL: five exercises rendered as four cards, including a superset');
+  assert.equal(await page.locator('[data-fjump]').count(), 4, 'CONTROL: five exercises are four stops in the lift index, including a superset');
+  assert.equal(await cards.count(), 1, 'gym mode draws one lift');
+  await page.locator('[data-lift-index] > summary').click();
+  await page.locator('[data-fjump="2"]').click();
   assert.equal(await page.locator('[data-workout-lift="superset"]').count(), 1);
   assert.equal(await page.locator('#sbSets').textContent(), '2');
   assert.equal(await page.locator('#sbCount').textContent(), '0 / 5');
@@ -93,7 +100,9 @@ try{
 
   /* GLASS ON EVERY TAB (owner, 2026-12-06, reversing redesign decision 1): the elapsed
      clock is the hero again, under the turning glass, and is still the live element. */
-  assert.equal(await page.locator('#stage .glass-layer').count(), 1, 'a glass layer on the workout screen');
+  /* LANE RS: the workout's glass is the plate laid over the live clock in the hero band
+     (assets/heroes/hero-workout-plate-glass.webp); the layer steps aside. Was: one glass layer. */
+  assert.equal(await page.locator('[data-dg-screen="workout"] .dg-ghero .ed-plate').count(), 1, 'the plate over the workout clock');
   assert.equal(await clock.evaluate(c=> !!c.closest('.dg-ghero')), true, 'the clock is the hero');
   assert.equal(await page.locator('[data-dg-screen="workout"] .dg-ghero:not(.dg-noart)').count(), 1, 'over a reserved hero band');
   assert.equal(await page.locator('#workoutElapsed').count(), 1, 'and there is exactly one live clock');
@@ -101,14 +110,18 @@ try{
   assert.equal(await page.locator('body').evaluate(body=> body.classList.contains('modal-live')), false);
   await page.screenshot({path:shot('dgworkout.png'),fullPage:true});
 
-  const pecDeck = page.locator('details[data-workout-preview]').filter({hasText:'Pec Deck'});
+  /* #20: the superset's remaining rounds still fold; Pec Deck, which the long page folded as a
+     preview (details[data-workout-preview]), is reached from the lift index instead. */
   const remaining = page.locator('details[data-workout-rounds]');
-  assert.equal(await pecDeck.evaluate(details=> details.open), false);
   assert.equal(await remaining.evaluate(details=> details.open), false);
-  await pecDeck.locator(':scope > summary').click();
-  assert.equal(await pecDeck.locator('input[data-f="weight"]').first().isVisible(), true);
   await remaining.locator(':scope > summary').click();
   assert.equal(await remaining.locator('input[data-f="weight"]').first().isVisible(), true);
+  await page.locator('[data-lift-index] > summary').click();
+  await page.locator('[data-fjump="4"]').click();
+  assert.match(await cards.first().textContent(), /Pec Deck/);
+  assert.equal(await cards.first().locator('input[data-f="weight"]').first().isVisible(), true);
+  await page.locator('[data-lift-index] > summary').click();
+  await page.locator('[data-fjump="0"]').click();
 
   const reps = page.locator('input[data-e="0"][data-s="2"][data-f="reps"]');
   await reps.focus();

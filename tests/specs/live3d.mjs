@@ -53,7 +53,10 @@ const state = page=> page.evaluate(()=>{
 
 try{
   const {page, errors} = await open();
-  const expect = {history:'torus', sync:'rbox', workout:'torus'};
+  /* LANE RS: Settings and Workout draw baked heads now (the twisted band, the plate over the
+     live clock), so the live canvas is History's alone. Was: history torus, sync rbox, workout
+     torus. The two are checked below for drawing their head and no live glass instead. */
+  const expect = {history:'torus'};
   for(const [tab, type] of Object.entries(expect)){
     await page.evaluate(([t, a])=> __go(t, a), [tab, tab === 'workout']);
     await page.waitForTimeout(400);
@@ -74,6 +77,13 @@ try{
       const cx = (s.wordBox.l + s.wordBox.r) / 2, cy = (s.wordBox.t + s.wordBox.b) / 2;
       ok(Math.hypot(s.shape.x - cx, s.shape.y - cy) > s.shape.r, `${tab}: the number's centre is not under the glass`);
     }
+  }
+  for(const tab of ['sync', 'workout']){
+    await page.evaluate(([t, a])=> __go(t, a), [tab, tab === 'workout']);
+    await page.waitForTimeout(400);
+    const s = await state(page);
+    const head = await page.evaluate(()=> !!document.querySelector('#app [data-ed-bake], #app .ed-plate'));
+    ok(head && !s.shapes, `${tab}: its baked head, and no live glass on top (got ${s.shapes || 0} shapes)`);
   }
   /* TODAY KEEPS THE ORIGINAL X (owner, D-017): with live glass on, Today and a rest day
      draw the pre-rendered clip, and the live canvas is hidden there, not stacked on it. */
@@ -98,10 +108,13 @@ try{
     const t = await page.evaluate(()=>{
       const cv = document.querySelector('#stage > canvas.live3d-canvas');
       return {at: GLASS_AT, canvas: !!cv && cv.style.display !== 'none',
-        layers: document.querySelectorAll('#stage .glass-layer').length};
+        layers: document.querySelectorAll('#stage .glass-layer').length,
+        bake: !!document.querySelector('#app [data-ed-bake]')};
     });
-    ok(!t.canvas && t.layers === 1 && t.at.split(/[:#]/)[0].indexOf(tab) === 0,
-       `${tab}: the original pre-rendered glass, no live canvas (${t.at})`);
+    /* LANE RS: Research and Body show their pre-rendered baked heads in the screen (the layer
+       steps aside); Plan keeps its layer art. Was: all three in the layer. Still no live canvas. */
+    ok(!t.canvas && (tab === 'program' ? t.layers === 1 && t.at.split(/[:#]/)[0].indexOf(tab) === 0 : t.bake),
+       `${tab}: the original pre-rendered glass, no live canvas (${t.at || "baked head"})`);
   }
   /* and leaving Today brings the live glass back, with the clip gone */
   await page.evaluate(()=> __go('history'));

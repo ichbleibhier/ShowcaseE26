@@ -39,6 +39,9 @@ const side = await p.evaluate(async()=>{
   startWorkout(day); document.getElementById('preflight')?.remove(); PF = null;
   document.body.classList.remove('pfl-open'); TAB = 'workout'; render();
   const ei = S.active.entries.findIndex(e=> entryPerSide(e));
+  /* OWNER-DECISIONS #20: gym mode draws one lift; this one is brought on screen as the lift
+     index does (was: already on the long page). */
+  S.active.focusIdx = ei; render();
   const en = S.active.entries[ei];
   const card = [...document.querySelectorAll('[data-workout-lift]')].find(c=> c.textContent.indexOf(en.name) > -1);
   const open = card && card.querySelector('.pair-open');

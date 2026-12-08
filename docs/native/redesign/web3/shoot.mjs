@@ -90,6 +90,7 @@ const SCREENS = {
   'cycle-review': ()=> page.evaluate(()=>{ boot('today'); try{ openCycleReviewSimple(buildCycleReview()); }catch(e){ console.log(e.message); } }),
   'settings-units': ()=> page.evaluate(()=> boot('sync', (SET_SECTIONS[1]||SET_SECTIONS[0]||{keys:[null]}).keys[0])),
   welcome: ()=> page.evaluate(()=>{ boot('today'); localStorage.removeItem('e26.account'); try{ startOnboarding(); }catch(e){ console.log(e.message); } }),
+  'welcome-first': ()=> page.evaluate(()=>{ boot('today'); localStorage.removeItem('e26.account'); try{ ACCT_UI = {step:'signup'}; render(); glassSync(); }catch(e){ console.log(e.message); } }),
   sheet: async ()=>{ await page.evaluate(()=>{ boot('program'); showModal('<h3>Swap this exercise?</h3><p class="sub">Your logged sets stay where they are. The new lift picks up from its own history.</p><div class="btn-row"><button class="btn ghost">Cancel</button><button class="btn">Swap</button></div>'); }); },
   toast: async ()=>{ await page.evaluate(()=>{ boot('today'); toast('Saved. 14 sets, 9,840 kg moved'); }); },
 };

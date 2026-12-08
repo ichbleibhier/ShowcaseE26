@@ -104,8 +104,10 @@ console.log("\n2. RESEARCH HAS ITS GLASS HERO (owner, 2026-12-06: glass on every
     const band = document.querySelector('.dg-ghero');
     return {papers: (researchCacheRead() || {papers:[]}).papers.length,
             noart: !!band && band.classList.contains('dg-noart'),
-            glass: document.querySelectorAll('#stage .glass-layer .glass, #stage .hero-media').length,
-            word: ((document.querySelector('[data-dg-screen="research"] .hero-word') || {}).textContent || ""),
+            /* LANE RS: Research's glass is its baked head ("re / search." under the lens), so
+               the head counts as the glass; was the glass layer only. */
+            glass: document.querySelectorAll('#stage .glass-layer .glass, #stage .hero-media, [data-dg-screen="research"] [data-ed-bake]').length,
+            word: ((document.querySelector('[data-dg-screen="research"] [data-ed-bake]') || {getAttribute: ()=> ""}).getAttribute('aria-label') || ""),
             right: ((document.querySelector('.dg-top-r') || {}).textContent || "").trim()};
   });
   const e = await look(empty), f = await look(full);
@@ -113,8 +115,11 @@ console.log("\n2. RESEARCH HAS ITS GLASS HERO (owner, 2026-12-06: glass on every
   ck("CONTROL: with the feed it has papers", f.papers > 1, String(f.papers));
   ck("both states mount glass", e.glass > 0 && f.glass > 0, e.glass + " / " + f.glass);
   ck("both reserve a hero band", e.noart === false && f.noart === false);
-  ck("with no papers the hero says lab., never a made-up count", e.word === "lab.", e.word);
-  ck("with papers it is the count", f.word === String(f.papers), f.word);
+  /* LANE RS: the head is the baked word research. in both states (was: "lab." with no papers,
+     the count with papers). The count is still never made up: it is said in the header only
+     when there are papers (checked below and in section 1). */
+  ck("with no papers the head says research., never a made-up count", e.word === "research." && !/\d/.test(e.right), e.word + " / " + e.right);
+  ck("with papers it is the same head, the count in the header", f.word === "research." && f.right === f.papers + " papers", f.word + " / " + f.right);
   ck("the count is still stated, in the header", f.right === f.papers + " papers", f.right);
 }
 
