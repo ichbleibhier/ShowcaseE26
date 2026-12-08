@@ -55,7 +55,9 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   /* Lane PI, the plan reader on the phone (owner decision 8): the web and the engine turn
      the same model answer into the same programme, and the proxy lets the phone (no
      Origin) through while still refusing other sites. */
-  "importparity", "planreaderworker"
+  "importparity", "planreaderworker",
+  /* Lane DM, the own domain (decision 21): the app works at a domain root and under /ShowcaseE26/. */
+  "domainroot", "domainmoved"
 ];
 
 const onDisk = existsSync(DIR)
