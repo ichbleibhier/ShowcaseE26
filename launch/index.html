@@ -44,6 +44,7 @@
         <a class="btn main" href="https://getelement26.com/app/">Open the web app</a>
         <span class="soon"><b>iPhone:</b> coming to the App Store</span>
       </div>
+      <p class="fine" id="tiltRow" hidden><button type="button" class="linkbtn" id="tiltBtn">Tilt the atom with your phone</button></p>
     </div>
     <div class="hero-art" id="heroArt" tabindex="0" role="img" aria-label="The number 26 in heavy cream type with a clear glass atom turning in front of it. Move over it to magnify.">
       <img src="img/glass/hero-welcome-26.webp" width="1170" height="1260" alt="" fetchpriority="high" decoding="async">
@@ -57,6 +58,8 @@
   <div class="wrap">
     <header><h2 class="disp" id="log-h">log a set.</h2>
       <p class="lede">This is the set row from the app, with the same tap. Change the load and reps, tick a set, and the rest clock starts. Nothing here is saved.</p></header>
+    <div class="slot slot-log" id="slotLog" tabindex="0" role="img" aria-label="A glass weight plate standing on the floor. Drag to spin it, or use the arrow keys. It drops each time you tick a set."></div>
+    <div class="slot-ctl" id="logCtl"><button type="button" class="btn ghost small" id="dropBtn">Drop the plate</button><button type="button" class="btn ghost small" id="flipBtn">Flip it</button></div>
     <div class="log">
       <div class="demo" id="logger">
         <div class="unit" role="group" aria-label="Units"><button type="button" data-u="lb" aria-pressed="true">lb</button><button type="button" data-u="kg" aria-pressed="false">kg</button></div>
@@ -84,7 +87,9 @@
       <p class="lede">Pick a number. The app works out what goes on each side, with the plates a gym actually has. Bodyweight lifts count your body plus the belt.</p></header>
     <div class="bar-grid">
       <div>
-        <svg class="beam" id="beam" viewBox="0 0 640 260" role="img" aria-label="The bar loaded" ></svg>
+        <div class="slot-bar" id="slotBar" tabindex="0" role="img" aria-label="The bar with plates on each side. Drag to turn it, or use the arrow keys.">
+          <svg class="beam" id="beam" viewBox="0 0 640 260" role="img" aria-label="The bar loaded"></svg>
+        </div>
         <p class="per" id="per"></p>
       </div>
       <div>
@@ -98,7 +103,8 @@
       <div><h3 class="num" id="belt-h" style="font-size:28px;line-height:1.1">Pull-ups, dips</h3><p class="fine" style="margin-top:6px">Your total is bodyweight plus what hangs off the belt.</p></div>
       <div class="field"><label for="bw">Bodyweight, lb</label><input id="bw" inputmode="decimal" value="180" aria-describedby="beltOut"></div>
       <div class="field"><label for="blt">On the belt, lb</label><input id="blt" inputmode="decimal" value="25"></div>
-      <div class="total" style="grid-column:1/-1"><span class="mute" id="beltLabel">Moved per rep</span><div class="num" id="beltOut" role="status">205 lb</div></div>
+      <div class="slot slot-belt" id="slotBelt" role="img" aria-label="A belt with the plates you can hang from it, swinging."></div>
+      <div class="total" style="grid-column:1/-1"><span class="mute" id="beltLabel">Moved per rep</span><div class="num" id="beltOut" role="status">205 lb</div><p class="fine" id="beltNote"></p></div>
     </div>
   </div>
 </section>
@@ -113,6 +119,9 @@
         <div id="sessions"></div>
       </div>
       <div>
+        <div class="slot slot-why" id="slotWhy" tabindex="0" role="img" aria-label="A 450 millimetre plate with a measuring ring drawn around it. Drag to spin it.">
+          <svg class="hud" id="hud" aria-hidden="true" focusable="false"></svg>
+        </div>
         <div class="answer" id="answer" aria-live="polite"></div>
         <p class="reason" id="reason"></p>
         <p class="fine">A simplified version of the app’s double progression. The app also looks at every set, your gear and your plan.</p>
@@ -161,7 +170,18 @@
 <section class="close" aria-labelledby="close-h">
   <div class="wrap">
     <h2 class="disp" id="close-h">lift.</h2>
-    <p class="lede" style="margin-bottom:28px">Open the web app in your browser. The iPhone app is coming to the App Store.</p>
+    <div class="slot slot-close" id="slotClose" tabindex="0" role="img" aria-label="Your plate, as configured below. Drag to spin it."></div>
+    <div class="cfg" role="group" aria-label="Build your plate">
+      <div class="cfg-row"><span class="cfg-k">Units</span>
+        <div class="unit" role="group" aria-label="Plate units"><button type="button" data-cu="lb" aria-pressed="true">lb</button><button type="button" data-cu="kg" aria-pressed="false">kg</button></div></div>
+      <div class="cfg-row"><span class="cfg-k">Plate</span>
+        <div class="unit wrapu" role="group" aria-label="Plate weight" id="cfgW"></div></div>
+      <div class="cfg-row"><span class="cfg-k">Ring</span>
+        <div class="unit" role="group" aria-label="Ring colour"><button type="button" data-cr="cream" aria-pressed="true">cream</button><button type="button" data-cr="graphite" aria-pressed="false">graphite</button><button type="button" data-cr="amber" aria-pressed="false">amber</button></div></div>
+      <p class="cfg-out" id="cfgOut" role="status"></p>
+      <button type="button" class="btn ghost small" id="flipBtn2">Flip it</button>
+    </div>
+    <p class="lede" style="margin:28px 0">Open the web app in your browser. The iPhone app is coming to the App Store.</p>
     <div class="cta-row"><a class="btn main" href="https://getelement26.com/app/">Open the web app</a><span class="soon"><b>iPhone:</b> coming to the App Store</span></div>
   </div>
 </section>

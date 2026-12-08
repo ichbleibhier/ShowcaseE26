@@ -10,6 +10,7 @@
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const fmt = n => (Math.round(n * 100) / 100).toString();
+  const E = { stage: null }; /* the live 3D stage, once (and only if) it has started */
 
   /* ---------- entrances: only what is below the fold starts hidden ---------- */
   if (!reduced() && 'IntersectionObserver' in window) {
@@ -77,7 +78,7 @@
         <button type="button" class="tick" aria-pressed="${s.done}" aria-label="Set ${i + 1} done"></button>`;
       li.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
-        if (b.classList.contains('tick')) { s.done = !s.done; buzz(8); onDone(i); }
+        if (b.classList.contains('tick')) { s.done = !s.done; buzz(8); onDone(i); if (s.done && E.stage) { E.stage.drop(); const sl = $('#slotLog'); sl.classList.remove('shake'); void sl.offsetWidth; sl.classList.add('shake'); } }
         else if (b.dataset.k === 'w') { s.w = Math.max(0, s.w + (stepU() * +b.dataset.d) * (unit === 'lb' ? 1 : KG)); s.w = unit === 'lb' ? s.w : Math.round(s.w / KG * 2) / 2 * KG; }
         else s.r = clamp(s.r + +b.dataset.d, 0, 40);
         const f = b.className.includes('tick') ? '.tick' : `[data-k="${b.dataset.k}"][data-d="${b.dataset.d}"]`;
@@ -149,6 +150,7 @@
     beam.innerHTML = svg;
     beam.setAttribute('aria-label', out.length ? `The bar loaded to ${fmt(total)} ${bsys}, each side ${out.join(', ')}` : `The empty bar, ${S.bar} ${bsys}`);
     const txt = out.length ? out.join(' + ') : 'nothing, just the bar';
+    if (E.stage) E.stage.setBar(out, bsys);
     $('#per').innerHTML = `Each side: <b>${txt}</b>` + (short > 0 ? `<br><span class="mute">With these plates the closest you can load below ${fmt(total)} is ${fmt(total - short)} ${bsys}.</span>` : '');
   }
   range.addEventListener('input', drawBar);
@@ -161,7 +163,15 @@
   }));
   function belt() {
     const a = parseFloat($('#bw').value.replace(',', '.')), b = parseFloat($('#blt').value.replace(',', '.'));
-    $('#beltOut').textContent = (isFinite(a) && isFinite(b) && a >= 0 && b >= 0) ? fmt(a + b) + ' ' + bsys : 'Enter two numbers';
+    const ok = isFinite(a) && isFinite(b) && a >= 0 && b >= 0;
+    $('#beltOut').textContent = ok ? fmt(a + b) + ' ' + bsys : 'Enter two numbers';
+    /* a belt only takes whole plates: say what can actually hang from it */
+    const list = []; let left = ok ? b : 0; SYS[bsys].plates.forEach(p => { while (left + 1e-9 >= p) { list.push(p); left -= p; } });
+    left = Math.round(left * 100) / 100;
+    $('#beltNote').textContent = !ok ? '' : b === 0 ? 'Nothing on the belt.' : left > 0
+      ? `With these plates you can hang ${fmt(b - left)} ${bsys}, not ${fmt(b)}. The closest step below is ${fmt(b - left)}.`
+      : `Hangs as ${list.join(' + ')}.`;
+    if (E.stage) E.stage.setBelt(list, bsys);
   }
   $('#bw').addEventListener('input', belt); $('#blt').addEventListener('input', belt);
   drawBar(); belt();
@@ -215,6 +225,7 @@
   function open(r) {
     rows.forEach(x => x.setAttribute('aria-expanded', x === r));
     imgs.forEach((im, x) => im.classList.toggle('on', x === r));
+    if (E.stage) E.stage.feat(rows.indexOf(r));
   }
   rows.forEach(r => {
     r.addEventListener('click', () => open(r));
@@ -230,4 +241,103 @@
   $('#prev').addEventListener('click', () => go(-1)); $('#next').addEventListener('click', () => go(1));
   deck.addEventListener('scroll', () => { dn.textContent = (cur() + 1) + ' of ' + figs.length; }, { passive: true });
   deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); } });
+
+  /* ---------- type motion: display words settle into place once; ledes reveal line by line ---------- */
+  const GLYPHS = 'abcdefghijklmnopqrstuvwxyz0123456789.';
+  function scramble(el) {
+    const final = el.textContent; if (!final.trim()) return;
+    el.setAttribute('aria-label', final); el.removeAttribute('role');
+    el.innerHTML = '<span class="sc" aria-hidden="true"></span>'; const sc = $('.sc', el);
+    const n = final.length, t0 = performance.now(), dur = 520 + n * 38;
+    (function step(now) {
+      const p = clamp((now - t0) / dur, 0, 1), settled = Math.floor(p * n * 1.15);
+      let o = ''; for (let i = 0; i < n; i++) { const c = final[i]; o += (i < settled || c === ' ' || c === '’' || c === '+' || c === '?') ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]; }
+      sc.textContent = o; if (p < 1) requestAnimationFrame(step); else sc.textContent = final;
+    })(t0);
+  }
+  function splitLines(el) {
+    const words = el.textContent.trim().split(/\s+/); el.setAttribute('aria-label', el.textContent.trim());
+    el.innerHTML = words.map(w => '<span class="w">' + w + '</span>').join(' ');
+    const ws = $$('.w', el); let lines = [], cy = null;
+    ws.forEach(w => { const y = w.offsetTop; if (cy === null || Math.abs(y - cy) > 4) { lines.push([]); cy = y; } lines[lines.length - 1].push(w.textContent); });
+    el.innerHTML = '<span aria-hidden="true">' + lines.map((l, i) => '<span class="ln"><span style="--ld:' + (i * .09) + 's">' + l.join(' ') + '</span></span>').join('') + '</span>';
+  }
+  if (!reduced() && 'IntersectionObserver' in window) {
+    const settle = () => {
+      const targets = $$('section header h2.disp'), leds = $$('section header .lede');
+      leds.forEach(splitLines);
+      const io2 = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return; io2.unobserve(e.target);
+        if (e.target.matches('h2')) scramble(e.target); else e.target.classList.add('lines-in');
+      }), { rootMargin: '0px 0px -10% 0px' });
+      [...targets, ...leds].forEach(t => { if (t.getBoundingClientRect().top > innerHeight * .9) io2.observe(t); else if (t.matches('.lede')) t.classList.add('lines-in'); });
+    };
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(settle);
+  }
+
+  /* ---------- the why section's measuring ring: true numbers, drawn as you scroll ---------- */
+  const hud = $('#hud'), slotWhy = $('#slotWhy');
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); (p || hud).appendChild(e); return e; };
+  let ringEl = null, hudParts = null;
+  function buildHud() {
+    const r = slotWhy.getBoundingClientRect(); const cx = r.width / 2, cy = r.height / 2, R = Math.min(r.height * .3, r.width * .25);
+    hud.innerHTML = ''; hud.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+    mk('circle', { class: 'dash', cx, cy, r: R * 1.22 });
+    ringEl = mk('circle', { class: 'ring', cx, cy, r: R * 1.1, pathLength: 1, 'stroke-dasharray': '0 1', transform: `rotate(-90 ${cx} ${cy})` });
+    mk('line', { class: 'thin', x1: cx - R * 1.35, x2: cx + R * 1.35, y1: cy, y2: cy }); mk('line', { class: 'thin', x1: cx, x2: cx, y1: cy - R * 1.35, y2: cy + R * 1.35 });
+    for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, l = i % 6 === 0 ? 10 : 5, r1 = R * 1.1 + 4; mk('line', { class: 'thin', x1: cx + Math.cos(a) * r1, y1: cy + Math.sin(a) * r1, x2: cx + Math.cos(a) * (r1 + l), y2: cy + Math.sin(a) * (r1 + l) }); }
+    const lab = (x, y, t, anchor) => { const e = mk('text', { x, y, 'text-anchor': anchor || 'start' }); e.textContent = t; return e; };
+    /* diameter: a dimension line across the plate; hole: the bar's 50 mm sleeve; the load of the demo plate */
+    mk('line', { class: 'thin', x1: cx - R, x2: cx + R, y1: cy + R * 1.5, y2: cy + R * 1.5 });
+    mk('line', { class: 'thin', x1: cx - R, x2: cx - R, y1: cy + R * 1.45, y2: cy + R * 1.55 }); mk('line', { class: 'thin', x1: cx + R, x2: cx + R, y1: cy + R * 1.45, y2: cy + R * 1.55 });
+    lab(cx, cy + R * 1.5 + 18, 'Ø 450 mm, a full-size plate', 'middle');
+    lab(cx + R * 1.42, cy - R * .2, 'hole Ø 50 mm'); lab(cx + R * 1.42, cy - R * .2 + 16, 'fits the 50 mm sleeve');
+    lab(cx - R * 1.42, cy - R * .2, '45 lb = 20.4 kg', 'end');
+    hudParts = { R };
+  }
+  function drawHud() {
+    if (!ringEl) return; const r = slotWhy.getBoundingClientRect();
+    const p = clamp((innerHeight * .85 - r.top) / (r.height + innerHeight * .35), 0, 1);
+    ringEl.setAttribute('stroke-dasharray', p + ' 1');
+  }
+
+  /* ---------- the stage: WebGL, only if it can run well ---------- */
+  function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2')); } catch (e) { return false; } }
+  const calm = () => reduced() || (navigator.connection && navigator.connection.saveData) || !webgl() || /[?&]static\b/.test(location.search);
+  function cfgUI() {
+    let cu = 'lb', cr = 'cream', cw = 45;
+    const W = { lb: [45, 35, 25, 10, 5, 2.5], kg: [25, 20, 15, 10, 5, 2.5] };
+    const box = $('#cfgW'), out = $('#cfgOut');
+    const full = (w, u) => (u === 'lb' ? w === 45 : w >= 20);
+    const draw = () => {
+      box.innerHTML = W[cu].map(w => `<button type="button" data-cw="${w}" aria-pressed="${w === cw}">${w} ${cu}</button>`).join('');
+      const lb = cu === 'lb' ? cw : cw * 2.20462, kg = cu === 'kg' ? cw : cw / 2.20462;
+      out.innerHTML = `<b>${cw} ${cu} plate.</b> ${cu === 'lb' ? fmt(Math.round(kg * 10) / 10) + ' kg' : fmt(Math.round(lb * 10) / 10) + ' lb'}. ` +
+        (full(cw, cu) ? 'A full-size plate is 450 mm across.' : 'Smaller plates are smaller across; sizes vary by maker.');
+      $$('[data-cu]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cu === cu)); $$('[data-cr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cr === cr));
+      if (E.stage) E.stage.config({ unit: cu, ring: cr, w: cw });
+    };
+    $('.cfg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.cu) { cu = b.dataset.cu; cw = W[cu][0]; } if (b.dataset.cr) cr = b.dataset.cr; if (b.dataset.cw) cw = +b.dataset.cw; draw(); const f = b.dataset.cw ? `[data-cw="${cw}"]` : null; if (f) $(f, box).focus(); });
+    draw(); return draw;
+  }
+  const cfgDraw = cfgUI();
+  if (!calm()) {
+    const boot = async () => {
+      try {
+        const mod = await import('./stage.js');
+        const st = mod.startStage({ buzz });
+        if (!st) return; await st.ready; E.stage = st;
+        document.documentElement.classList.add('live3d');
+        $('#dropBtn').addEventListener('click', () => { st.drop(); const sl = $('#slotLog'); sl.classList.remove('shake'); void sl.offsetWidth; sl.classList.add('shake'); });
+        $('#flipBtn').addEventListener('click', () => st.flip()); $('#flipBtn2').addEventListener('click', () => st.flip());
+        if ('ondeviceorientation' in window && matchMedia('(pointer:coarse)').matches) { $('#tiltRow').hidden = false; $('#tiltRow').style.display = 'block';
+          $('#tiltBtn').addEventListener('click', async () => { const ok = await st.tilt(); $('#tiltBtn').textContent = ok ? 'Tilt is on' : 'Tilt was not allowed'; }); }
+        drawBar(); belt(); cfgDraw(); buildHud(); drawHud(); open(rows[rows.findIndex(r => r.getAttribute('aria-expanded') === 'true')] || rows[0]);
+        addEventListener('resize', () => { buildHud(); drawHud(); }); addEventListener('scroll', drawHud, { passive: true });
+      } catch (err) { console.warn('3D stage not started', err && err.message); }
+    };
+    addEventListener('load', () => { (window.requestIdleCallback || (f => setTimeout(f, 600)))(boot, { timeout: 2500 }); });
+  }
 })();

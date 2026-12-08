@@ -213,3 +213,46 @@ footer a{color:var(--ink2)}
 .rest .t.mute{color:var(--mute)}
 .hero h1{max-width:12ch}
 .rest .acts .btn{white-space:nowrap}@media(max-width:480px){.rest .acts .btn{padding:0 14px;font-size:15px}.rest{flex-wrap:wrap}}
+
+/* ---------- the live 3D layer. None of this shows unless the stage started. ---------- */
+.stage3d{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:6;pointer-events:none}
+.slot,.slot-belt,.slot-why,.slot-close,.slot-ctl,#tiltRow,.cfg{display:none}
+.live3d .slot,.live3d .slot-ctl,.live3d .cfg{display:block}
+.live3d .slot-ctl{display:flex}
+.slot{position:relative;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+.slot:active{cursor:grabbing}
+.slot-log{height:clamp(240px,30vw,380px);border-bottom:1px solid var(--line);margin-bottom:14px}
+.slot-ctl{gap:10px;margin-bottom:clamp(24px,4vw,48px)}
+.btn.small{min-height:44px;padding:0 18px;font-size:15px}
+.slot-bar{position:relative;touch-action:pan-y;min-height:260px;cursor:grab}
+.live3d .slot-bar .beam{opacity:0}
+.live3d .slot-bar{min-height:clamp(260px,30vw,360px)}
+.live3d .slot-bar .beam{position:absolute;inset:0;width:100%;height:100%}
+.slot-belt{height:240px;grid-column:1/-1;cursor:default}
+.slot-why{height:clamp(300px,34vw,440px);margin-bottom:12px}
+.hud{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.hud text{font:500 12px var(--body);fill:var(--mute)}
+.hud .dash{fill:none;stroke:var(--line2);stroke-width:1;stroke-dasharray:2 7}
+.hud .ring{fill:none;stroke:var(--ink2);stroke-width:1.25}
+.hud .thin{stroke:var(--line2);stroke-width:1;fill:none}
+.slot-close{height:clamp(300px,38vw,480px);margin-bottom:8px}
+.cfg{max-width:640px;margin-bottom:6px}
+.cfg-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.cfg-k{color:var(--mute);width:56px;font-size:15px}
+.cfg .unit{margin:0}
+.unit.wrapu{border-radius:22px;flex-wrap:wrap}
+.cfg-out{padding:14px 0 16px;border-top:1px solid var(--line);color:var(--ink2);min-height:3.4em}
+.cfg-out b{color:var(--ink);font-weight:600}
+.linkbtn{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0}
+.shake{animation:shake .22s linear}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
+/* with the stage live, the baked hero and feature renders step aside */
+.live3d .hero-art img,.live3d .hero-art video,.live3d .hero-art .lens{opacity:0!important;transition:opacity .4s}
+.live3d .feat-img img:not(.shot){opacity:0!important}
+.live3d .hero-art,.live3d .feat-img{-webkit-mask-image:none;mask-image:none}
+.sc{display:inline}
+/* lines that reveal on scroll */
+.ln{display:block;overflow:hidden}
+.ln>span{display:block;transform:translateY(110%);transition:transform .8s var(--ease);transition-delay:var(--ld,0s)}
+.lines-in .ln>span{transform:none}
+@media (prefers-reduced-motion:reduce){.ln>span{transform:none}.shake{animation:none}}
