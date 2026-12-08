@@ -78,7 +78,7 @@
         <button type="button" class="tick" aria-pressed="${s.done}" aria-label="Set ${i + 1} done"></button>`;
       li.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
-        if (b.classList.contains('tick')) { s.done = !s.done; buzz(8); onDone(i); if (s.done && E.stage) { E.stage.drop(); const sl = $('#slotLog'); sl.classList.remove('shake'); void sl.offsetWidth; sl.classList.add('shake'); } }
+        if (b.classList.contains('tick')) { s.done = !s.done; buzz(8); onDone(i); if (s.done && E.stage) dropPlate(); }
         else if (b.dataset.k === 'w') { s.w = Math.max(0, s.w + (stepU() * +b.dataset.d) * (unit === 'lb' ? 1 : KG)); s.w = unit === 'lb' ? s.w : Math.round(s.w / KG * 2) / 2 * KG; }
         else s.r = clamp(s.r + +b.dataset.d, 0, 40);
         const f = b.className.includes('tick') ? '.tick' : `[data-k="${b.dataset.k}"][data-d="${b.dataset.d}"]`;
@@ -330,8 +330,8 @@
         const st = mod.startStage({ buzz });
         if (!st) return; await st.ready; E.stage = st;
         document.documentElement.classList.add('live3d');
-        $('#dropBtn').addEventListener('click', () => { st.drop(); const sl = $('#slotLog'); sl.classList.remove('shake'); void sl.offsetWidth; sl.classList.add('shake'); });
-        $('#flipBtn').addEventListener('click', () => st.flip()); $('#flipBtn2').addEventListener('click', () => st.flip());
+        $('#dropBtn').addEventListener('click', dropPlate);
+        $('#flipBtn').addEventListener('click', () => $('#plateWrap').classList.toggle('flipped')); $('#flipBtn2').addEventListener('click', () => st.flip());
         if ('ondeviceorientation' in window && matchMedia('(pointer:coarse)').matches) { $('#tiltRow').hidden = false; $('#tiltRow').style.display = 'block';
           $('#tiltBtn').addEventListener('click', async () => { const ok = await st.tilt(); $('#tiltBtn').textContent = ok ? 'Tilt is on' : 'Tilt was not allowed'; }); }
         drawBar(); belt(); cfgDraw(); buildHud(); drawHud(); open(rows[rows.findIndex(r => r.getAttribute('aria-expanded') === 'true')] || rows[0]);
@@ -377,5 +377,25 @@
       lo.observe(lm);
     }
     $('#dropAgain').addEventListener('click', () => { placeBall(); lb.style.opacity = 0; dropBall(); });
+  }
+
+  /* ---------- log section: the baked glass plate (the app's own render) loops while seen; a tick drops it ---------- */
+  const pv = $('#plateBake'), pw = $('#plateWrap'), pslot = $('#slotLog');
+  let pAnim = 0;
+  function dropPlate() {
+    if (!pw || reduced()) return; cancelAnimationFrame(pAnim);
+    const H0 = Math.max(120, pslot.clientHeight * .42); let y = -H0, vy = 0, last = performance.now(), rest = false;
+    pslot.classList.remove('shake'); void pslot.offsetWidth;
+    (function step(now) {
+      const dt = Math.min(.04, (now - last) / 1000); last = now; vy += 3600 * dt; y += vy * dt;
+      if (y >= 0) { y = 0; if (vy > 160) { vy = -vy * .36; pslot.classList.add('shake'); buzz(10); } else { vy = 0; rest = true; } }
+      pw.style.translate = '0 ' + y + 'px'; if (rest) { pw.style.translate = ''; return; } pAnim = requestAnimationFrame(step);
+    })(last);
+  }
+  if (pv && !reduced() && 'IntersectionObserver' in window) {
+    const po = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !document.hidden) { if (!pv.src) pv.src = pv.dataset.src; pv.play().catch(() => {}); } else pv.pause();
+    }), { threshold: .2 });
+    po.observe(pslot);
   }
 })();

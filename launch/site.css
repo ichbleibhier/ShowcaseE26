@@ -264,3 +264,9 @@ footer a{color:var(--ink2)}
 .logo-mark img{position:absolute;left:0;top:0;width:0;height:auto;aspect-ratio:1;max-width:none;pointer-events:none;filter:drop-shadow(0 .6vmin 1.4vmin rgba(0,0,0,.5));will-change:transform}
 .fin-ctl{display:flex;margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.logo-mark img{transition:none}}
+
+/* the log section's plate is the app's own glass renderer (tools/glass, "bubble" look), baked and looped */
+.slot-log{overflow:visible;cursor:default}
+.plate-wrap{position:absolute;left:50%;top:50%;height:150%;aspect-ratio:1/1;transform:translate(-50%,-50%);pointer-events:none;perspective:900px;mix-blend-mode:lighten}
+.plate-wrap .plate-bake{width:100%;height:100%;transition:transform .7s var(--spring);will-change:transform;background:transparent;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.plate-wrap.flipped .plate-bake{transform:rotateY(180deg)}

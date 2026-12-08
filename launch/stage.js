@@ -194,7 +194,7 @@ export function startStage(api) {
       moving = true;
     }
     /* the travelling plate: lands in whichever slot is active */
-    const tk = (active === 'log' || active === 'why' || active === 'close' || (active === 'feat' && !shotRows.has(featRow) && FEAT[featRow].shape === 'plate')) ? active : null;
+    const tk = (active === 'why' || active === 'close' || (active === 'feat' && !shotRows.has(featRow) && FEAT[featRow].shape === 'plate')) ? active : null;
     const ar = tk ? rects[tk] : null;
     const ts = st.trav;
     if (ar) {
@@ -296,7 +296,7 @@ export function startStage(api) {
 
   /* ---------- the API the page uses ---------- */
   const out = {
-    drop() { dropping = true; dropY = (rects.log ? rects.log.height : 300) * .4; dropV = 0; wobV += 1.4; request(); api.buzz && api.buzz(10); },
+    drop() { if (active !== 'why' && active !== 'close' && active !== 'feat') return; dropping = true; dropY = (rects.log ? rects.log.height : 300) * .4; dropV = 0; wobV += 1.4; request(); api.buzz && api.buzz(10); },
     flip,
     setBar(list, u) { setBarLoad(list, u); request(); },
     setBelt(list, u) { setBelt(list, u); beltKick = spinIdle; request(); },
