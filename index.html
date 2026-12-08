@@ -10676,7 +10676,8 @@ function schedLog(){
 }
 /* Rows that still stand: an undo row cancels the row it names. */
 function schedRows(){
-  const log = schedLog();
+  /* reading must not create the list: a state that never scheduled anything stays as it was */
+  const log = Array.isArray(S.schedLog) ? S.schedLog : [];
   const undone = {};
   log.forEach(r=>{ if(r && r.kind === "undo" && r.undoes) undone[r.undoes] = 1; });
   return log.filter(r=> r && r.kind !== "undo" && !undone[r.id]);
@@ -10889,7 +10890,7 @@ function schedCanUndo(row){
   return row.date === todayStr() && !schedSessionsOn(row.date).length && !S.active;
 }
 function schedUndo(id){
-  const row = schedLog().find(r=> r && r.id === id);
+  const row = (Array.isArray(S.schedLog) ? S.schedLog : []).find(r=> r && r.id === id);
   if(!schedCanUndo(row)) return false;
   if(row.kind === "makeup" || row.kind === "swap"){
     if(S.override && S.override.date === row.date && S.override.workoutId === row.workoutId) S.override = row.prevOverride || null;
@@ -11075,6 +11076,8 @@ function schedMondayMs(at){
    and switched on only after review. This is that switch. Until it is on, such a cycle
    behaves exactly as before; every cycle opened since closes with its week. */
 const SCHED_RECONCILE_LEGACY = false;
+/* the day the app last came back from the background (the resume hook redraws on a new day) */
+let SCHED_RESUME_DAY = todayStr();
 function schedCloseWeek(force){
   const ws = schedWeekStartMs();
   if(ws == null || !S.cycleStart) return false;
@@ -41484,7 +41487,7 @@ function schedSettingsHTML(p){
       <p class="sch-cov-n">Sets that work a muscle indirectly count as part of a set, the way the research counted them. A guide, not a measurement.</p></div>`;
   }
   const pts = schedPatterns();
-  const undo = SCHED_LAST_MOVE ? schedLog().find(r=> r.id === SCHED_LAST_MOVE && schedCanUndo(r)) : null;
+  const undo = SCHED_LAST_MOVE ? schedRows().find(r=> r.id === SCHED_LAST_MOVE && schedCanUndo(r)) : null;
   if(pts.length || undo){
     h += `<div class="sd-group">${undo ? `<div class="sch-pat"><p>${esc(dayName(undo.workoutId) + " is on " + WEEKDAY_LONG[undo.toDow] + "s now.")}</p>
       <button class="nb-link" data-schedmoveundo="${esc(undo.id)}">Undo</button></div>` : ""}${
@@ -52048,7 +52051,7 @@ function setGroupRowHTML(g){
    as a wall and hunted. Three short sections give the hunt a first step: is this about
    training, about the day around it, or about the app itself. */
 const SET_SECTIONS = [
-  {t:"Training",   keys:["sess", "screen", "rest", "plan", "targets", "gym"]},
+  {t:"Training",   keys:["sess", "screen", "rest", "plan", "week", "targets", "gym"]},
   {t:"Day to day", keys:["day", "remind", "where"]},
   {t:"You and the app", keys:["acct", "share", "data", "help", "legal"]}
 ];
@@ -81032,7 +81035,17 @@ document.addEventListener("visibilitychange", ()=>{
   /* LANE AS: a day can turn over while the app sits in the background, and the missed
      day, the week's roll-over and the missed-workout card must not wait for a cold start
      (that wait is what left a user unable to do a missed workout on his rest day). */
-  try{ if(!S.active){ fillMissedRestDays(Date.now()); recomputeCycle(false); schedAuto(); render(); } }catch(e){}
+  /* Only redrawn when something did change (or the day turned over): an unconditional
+     render here restarted the hero video that had been paused off screen. */
+  try{ if(!S.active){
+    const snap = ()=> JSON.stringify([S.cycleStart, S.cycleDone, S.pointer, S.restDays, S.skipLog, S.override,
+                                      (S.schedLog || []).length, S.lastCycle]);
+    const before = snap();
+    fillMissedRestDays(Date.now()); recomputeCycle(false); schedAuto();
+    const day = todayStr();
+    if(snap() !== before || SCHED_RESUME_DAY !== day){ save(); render(); }
+    SCHED_RESUME_DAY = day;
+  } }catch(e){}
   if(accountAuth()) accountPull().then(ok=>{ if(ok) render(); });
   /* A timer set with setTimeout does not survive a phone that suspends the page, so
      coming back re-arms the one that is still ahead of us and quietly settles the one
