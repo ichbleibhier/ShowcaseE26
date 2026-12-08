@@ -1,4 +1,8 @@
-# ELEMENT 26: shared state for whoever leads (updated 8 Dec 2026, ~13:05 UTC)
+# ELEMENT 26: shared state for whoever leads (updated 8 Dec 2026, ~19:10 UTC)
+
+LEAD NOW: session_01VNSYhtrTDt9zCL42VdryTo (took over 18:50 UTC from session_01DDE6raLf5KYzUg2gFbYPyB, out of usage).
+The old lane sessions (session_01DDE6...) are on another account and cannot be reached; lanes were restarted
+under the new lead (ids below).
 
 Read this, then your own file (TAKEOVER-CLAUDE.md or TAKEOVER-CODEX.md). Where this disagrees with
 older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it after every merge.
@@ -12,10 +16,11 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
   element26-gemini from pushed branches (seen on claude/native-staging pushes), so any push that changes
   proxy/gemini-worker.js can go live. Owner was asked to limit builds to `main` (not confirmed done).
 - The owner is not a developer. Plain short sentences. One question at a time. Record every answer in
-  docs/native/OWNER-DECISIONS.md (latest: #21).
+  docs/native/OWNER-DECISIONS.md (latest: #24).
 
 ## Branches
-- `claude/native-staging` (head 7ca435d): merge target for all work.
+- `claude/native-staging` (head 70824ca = RW merged): merge target for all work. Phone gate on 70824ca green
+  (jest 67 suites / 538 tests, tsc clean, engine current); full web suite on 70824ca running.
 - `claude/native-mobile` (5ff7b5f, full gate green 8 Dec: web suite + engine check, phone 66/523 + tsc): the GATED branch. Fast-forward only after a full gate passes on the
   exact commit. The owner updates the iPhone from it.
 - LIVE WEB SITE = GitHub Pages from `claude/element26-pdf-importer-timl9t` (fe67790, same as `main`).
@@ -46,21 +51,25 @@ tabular numbers; hairline rows, not a card per item; one cream primary button pe
 case; plain real copy; real refractive glass shapes per screen. Must not look AI-made. Gym mode is the
 only workout view (decision 20). Reference: docs/native/redesign/editorial/.
 
-## Work in flight (Claude lane sessions; branch -> state)
-- WB `claude/workout-bugs` (session_01DDE6rcPkfw8xfRyJ9yENm5): owner's iPhone bugs 8 Dec, screenshots
-  in docs/bugs/2026-12-08/: belt weight that cannot exist (bw+16.4), "The load is wrong here" must
-  speak belt and Apply must work, predict weights for a dumbbell variant of a known lift, overlapping
-  workout layout. Prompt handoff/lanes/WB-prompt.md. HIGHEST PRIORITY.
-- AS `claude/adaptive-schedule` (session_01DDE6rcuWKtAWWoTaUZKfcw): adaptive scheduling and missed
-  workouts. Brief docs/native/ADAPTIVE-SCHEDULING-BRIEF.md, prompt handoff/lanes/AS-prompt.md. Stops
-  after DESIGN.md for owner-level questions.
-- RW `claude/redesign-web3` (session_01DDE6rdyvkwCKKpuSaqXxXc): web editorial redesign, review fixes,
-  Gym mode only, then wire the web glass heads (names in handoff/lanes/RS.md).
-- DM own domain: MERGED 426f8d3 (owner bought getelement26.com 8 Dec). Decision 24: launch site at getelement26.com/, web app at getelement26.com/app/ (same origin, no Worker change). Still to switch: E26_SITE / SITE_URL to /app/ (shares.test.tsx pin needs owner OK); build SKIP for mobile/, packages/, store/ (lane LS).
-- LS `claude/launch-site` (Sonnet, session_01DDE6rebQwkAhnFHSAfyDtU): the launch site in launch/, built with the owner's uncommon skill (repo ichbleibhier/uncommon-), site-dist build, docs/launch/DEPLOY.md. Live only after the owner connects Cloudflare Pages and says yes.
-- Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM (reminders 72fc2ed; lead added the Settings row open-reminders and mounted ReminderKeeper in app/_layout.tsx; engine roots for soreness reminders left out on purpose until the phone has a soreness check-in). Phone gate 66 suites / 523 tests, tsc clean.
-  DT (backup file, CSV, careful restore, c4b3723) merged; lead added Settings row open-data. New deps expo-file-system + expo-sharing (expo-sharing app.json plugin left out; only needed to receive shares). Phone gate 67 suites / 538 tests, tsc clean, backupparity all good.
-Usage limits hit again 13:15-17:50 UTC 8 Dec; WB, AS, DM, RW resumed 17:58.
+## Work in flight (Claude lane sessions under lead session_01VNSYhtrTDt9zCL42VdryTo; branch -> state)
+- WB `claude/workout-bugs` (Opus, session_01VNSYhsKuAb64p8iQevJfGb, restarted 18:51; the earlier session
+  pushed nothing): owner's iPhone bugs 8 Dec (docs/bugs/2026-12-08/): belt weight that cannot exist
+  (bw+16.4), "The load is wrong here" must speak belt and Apply must work, predict weights for a dumbbell
+  variant of a known lift, overlapping workout layout. Decision 23 (beltAdd on the plate grid; bwauto.mjs
+  belt moves approved, logged old -> new). Prompt handoff/lanes/WB-prompt.md. HIGHEST PRIORITY.
+- AS `claude/adaptive-schedule` (Opus, session_01VNSYhqxXGcDEVaTckJ1DqN, restarted 18:51 from 0627102):
+  engine, web card, phone SchedCard, Settings > Your week, sims, RECONCILE dry run (repair OFF, reversible)
+  already pushed. Finishing against #22a/#22b, merging staging, full gate, writing handoff/lanes/AS.md.
+- LS `claude/launch-site` (Sonnet, session_01VNSYhsZN3UwXJVQo12uw87, restarted 18:51; the earlier
+  session pushed nothing): the getelement26.com launch site in launch/, owner's uncommon skill
+  (ichbleibhier/uncommon-), site-dist build, docs/launch/DEPLOY.md. Live only after the owner connects
+  Cloudflare Pages and says yes.
+- RW web redesign: MERGED 70824ca (review fixes, Gym mode only #20, web glass heads; spec moves under
+  #17/#19/#20 logged in handoff/lanes/RW.md, checked by the lead). It also puts the editorial tab bar on
+  Today (todaylock.mjs: 0 pixels differ above the bar); show the owner.
+- DM own domain: MERGED 426f8d3. Decision 24: launch site at getelement26.com/, web app at /app/.
+  Still to switch: E26_SITE / SITE_URL to /app/ (shares.test.tsx pin needs owner OK).
+- Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM, DT, DM, RW.
 Lanes stop at the 5-hour usage limit; resume them with a short "continue" message after the reset.
 
 ## Merge checklist for a lane branch
@@ -70,7 +79,8 @@ Lanes stop at the 5-hour usage limit; resume them with a short "continue" messag
 4. Send the owner labelled screenshots for anything visible.
 
 ## Owner decisions still open (ask one at a time, in this order)
-- #21 domain: owner buying getelement26.com at Cloudflare Registrar; then the switch-over (DM's guide).
+- Launch: when LS is ready, screenshots, then the owner sets up Cloudflare Pages (docs/launch/DEPLOY.md);
+  live only on their yes. Then the app links to getelement26.com/app/ and the "we moved" page.
 - Cloudflare: limit element26-gemini builds to `main` (owner's dashboard step).
 - #11 release news; #3 v1 scope; store #1/#2/#4/#15 and [OWNER TO FILL] items; #12 glass shading;
   #13 research backfill + Cloudflare credential roll-over.

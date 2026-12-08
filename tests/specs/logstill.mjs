@@ -50,6 +50,9 @@ console.log("1 - TICKING A SET DOES NOT MOVE THE PAGE");
   const r = await ev(async ()=>{
     const ei = S.active.entries.findIndex(e=> /leg press/i.test(e.name));
     const st = S.active.entries[ei].sets[0];
+    /* OWNER-DECISIONS #20: gym mode draws one lift; the leg press is brought on screen the
+       way the lift index does (was: already on the long page). */
+    S.active.focusIdx = ei;
     st.weight = "50"; st.reps = "8"; save(); render();
     const row = document.querySelector('.chk[data-e="'+ei+'"][data-s="0"]');
     row.scrollIntoView({block:"center"});

@@ -139,6 +139,26 @@ Scored from the web app in Chromium at 390x844 against `docs/native/redesign/edi
 
 Mean before 4.2, after 4.5. Every line is 4 or more. Under 4.5: Session, Body, Plan, Day editor, Research, Settings, A lift's records, Cycle review, Tab bar (4.5 exactly). **The plain changed-pixel share is under 20% on most screens**: on a near-black design almost the whole frame is black in both builds and cannot change, so the second figure (changed pixels as a share of the inked area, new in diff.py) is the one that says whether a screen was redrawn; it is 45-97% on every redesigned screen except Settings (34%), Sheets (26%) and Toasts (36%), where an unchanged hero video or the page behind fills most of the frame.
 
+### Phase W3, rescored after the lead's review (fixes a-d)
+
+Same method and shots (`docs/native/redesign/web3/after-*.png`, retaken after the fixes). Only the rows that changed.
+
+| Screen | Was | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Now | Changed (first 844 / inked) | What moved it |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Tab bar | 4.5 | 5 | 5 | 5 | 5 | 5 | 4 | 4 | 5 | 4 | 4 | 4.6 | in every shot | The same editorial bar on Today too (lead decision); consistency 5. |
+| Session | 4.3 | 5 | 4 | 5 | 5 | 4 | 4 | 4 | 5 | 5 | 4 | 4.5 | 15.8% / 52.7% | The move-earlier/later arrows lost their circles; the opened lifts read as plain lines. |
+| A lift's records | 4.4 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.5 | 12.3% / 92.5% | The chart and the session list lost their panels; hairlines only. |
+| Workout | 4.5 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 5 | 5 | 4 | 4.6 | 16.4% / 78.3% | Set rows as the mockup: number, 26px weight with a small unit, reps with "reps", a 36px cream-outlined tick filled when done; the head as plain text. |
+| Finished | 4.7 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 5 | 5 | 5 | 4.7 | 15.7% / 97.2% | Sets / lb moved / records as one row of three; the score a quiet line under it, once. |
+| Cycle review | 4.4 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.5 | 18.3% / 91.3% | The drop reads in ink2, not coral: colour 5. |
+| Plan | 4.4 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 5 | 4 | 4.5 | 10.0% / 41.9% | No glass over the rotation rows any more; day names in sentence case. Consistency still 4: the ppl. video is in the old face. |
+| Day editor | 4.4 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.5 | 15.6% / 92.0% | Rows lost the double padding; one rhythm. |
+| Body | 4.2 | 5 | 4 | 5 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.4 | 16.5% / 70.9% | Every panel below is a hairline block now (weigh-in, trend, before-you-start, nothing-due), no grey band, no coloured rail. Spacing 4: the long see-all-details page still nests one indent too many. |
+| Research | 4.4 | 4 | 5 | 5 | 5 | 4 | 4 | 4 | 5 | 4 | 4 | 4.4 | 14.3% / 65.9% | No glass over the papers. Hierarchy still 4: the glass 4 fills the first screen (its composition is the shapes lane's). |
+| Settings | 4.3 | 4 | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 4.3 | 5.4% / 26.3% | No glass under the rows any more. Held: the settings. hero is the baked video in the old face and half the first screen. |
+
+Mean over the 20 scored screens now 4.54. **Still under 4.5, honestly: Body 4.4, Research 4.4, Settings 4.3.** Research and Settings are held by their hero bands (a glass composition and a baked video that the shapes lane is re-rendering); Body by the depth of its detail page. Lines 6 and 7 stay at 4 everywhere until a phone pass.
+
 ## Phase P (RP1)
 Self-scored from browser previews (docs/native/redesign/phone/rp1/after/), not an iPhone. Dimensions as in REDESIGN.md section 2.
 
