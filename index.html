@@ -9174,6 +9174,11 @@ body:has(#app .ed3) .nav-pair::before{display:none}
 /* the progress: one plain line of words, a rule cut into one segment per lift, Finish */
 #app .ed3 .sess-bar{background:var(--ed-bg);margin:0 -20px 14px;padding:10px 20px 8px;gap:10px 12px;
   border-bottom:1px solid transparent}
+/* LANE WB (owner screenshot 1): the bar is pinned var(--sat) + 6px from the top, and the
+   strip above it (the status bar on an iPhone) showed the cards scrolling underneath as
+   "+ set / - set" behind the clock. A band of the page colour fills it. */
+#app .ed3 .sess-bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;
+  height:calc(var(--sat, 0px) + 7px);background:var(--ed-bg)}
 #app .ed3 .sb-chips{gap:0;font:400 15px/1.3 var(--ed-body);color:var(--ed-ink2)}
 #app .ed3 .sb-chips > span{padding:0;min-height:0;border:0;background:none;border-radius:0;font-weight:400}
 #app .ed3 .sb-chips > span + span:not([hidden])::before{content:"\00b7";margin:0 7px;color:var(--ed-mute)}
@@ -9209,6 +9214,24 @@ body:has(#app .ed3) .nav-pair::before{display:none}
 #app .ed3 .set input{background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;padding:8px 2px;text-align:left;
   font:700 24px/1 var(--ed-disp);letter-spacing:-.03em;color:var(--ed-ink);font-variant-numeric:tabular-nums}
 #app .ed3 .set input::placeholder{color:var(--ed-dim)}
+/* LANE WB (owner screenshot 1): "bw+" was drawn on top of the number. The rule above
+   resets every set box to 2px of side padding, which took back the room .wx-wrap keeps
+   for the label. Beside the figure it left room for "1" of a 15 at 320 pt and for no
+   22.5 at all in gym mode, so the label rides above the figure inside the same field,
+   and the figure has the whole width at every size. */
+#app .ed3 .set .wx-wrap input, #app .ed3 .card.focus .set .wx-wrap input{padding:16px 2px 4px;font-size:21px}
+#app .ed3 .set .wx-pre{left:2px;top:3px;transform:none;font:600 11px/1 var(--ed-body);letter-spacing:0;color:var(--ed-ink2)}
+/* Gym mode's wider set number and RPE columns left the weight and reps about 30px each,
+   which holds one digit of a belt like 22.5. */
+#app .ed3 .card.focus .set, #app .ed3 .card.focus .set-labels{grid-template-columns:26px 1fr 1fr 74px 48px;gap:6px}
+#app .ed3 .card.focus .set.no-rpe, #app .ed3 .card.focus .set-labels.no-rpe{grid-template-columns:26px 1fr 1fr 48px}
+@media (max-width:379px){
+  /* the four tools are words on a hairline; four of them do not fit on one line at 320 */
+  #app .ed3 .ws-tools{flex-wrap:wrap}
+  #app .ed3 .ws-tool{flex:1 1 50%;min-width:50%}
+  #app .ed3 .ws-tool:nth-child(3){border-left:0}
+  #app .ed3 .ws-tool:nth-child(n+3){border-top:1px solid var(--ed-line)}
+}
 #app .ed3 .set input:focus{outline:none;box-shadow:inset 0 -2px 0 var(--ed-ink)}
 #app .ed3 .set select{background:transparent;border:1px solid var(--ed-line2);border-radius:999px;color:var(--ed-ink2)}
 #app .ed3 [data-workout-lift] .set .chk, #app .ed3 .set .chk{width:48px;height:48px;border-radius:50%;justify-self:end;
