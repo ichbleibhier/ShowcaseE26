@@ -96,6 +96,19 @@ console.log('1b - THE LIVE 3D STAGE, AND THE LOGO AS THE LAST THING');
   ck('and the logo still ends it, ball in place', await st.p.evaluate(() => { const b = document.getElementById('logoBall'); return b.getBoundingClientRect().width > 20 && getComputedStyle(b).opacity === '1'; }));
   await st.ctx.close();
 }
+console.log('1c - THE APP SCREENS SHOW');
+{
+  const v = await visit(base + '/', null, 1500);
+  await v.p.evaluate(() => document.getElementById('deck').scrollIntoView({ block: 'center' })); await v.p.waitForTimeout(1500);
+  const shown = await v.p.evaluate(() => { const d = document.getElementById('deck'), c = d.scrollLeft + d.clientWidth / 2;
+    return [...d.querySelectorAll('figure')].map(f => { const i = f.querySelector('img'); return { d: Math.abs(f.offsetLeft + f.offsetWidth / 2 - c), w: i.naturalWidth, vis: +getComputedStyle(i).opacity }; }).sort((a, b) => a.d - b.d)[0]; });
+  ck('the slide in view has an image that loaded', shown.w > 0 && shown.vis > 0, JSON.stringify(shown));
+  await v.p.click('#next'); await v.p.waitForTimeout(1200);
+  const second = await v.p.evaluate(() => { const d = document.getElementById('deck'), c = d.scrollLeft + d.clientWidth / 2;
+    return [...d.querySelectorAll('figure')].map(f => ({ d: Math.abs(f.offsetLeft + f.offsetWidth / 2 - c), w: f.querySelector('img').naturalWidth })).sort((a, b) => a.d - b.d)[0]; });
+  ck('and so does the next one', second.w > 0, JSON.stringify(second));
+  await v.ctx.close();
+}
 console.log('2 - REDUCED MOTION KEEPS EVERYTHING');
 {
   const ctx = await br.newContext({ reducedMotion: 'reduce', viewport: { width: 393, height: 852 } }); const p = await ctx.newPage();

@@ -326,14 +326,11 @@
   if (!calm()) {
     const boot = async () => {
       try {
-        const mod = await import('./stage.js');
+        const mod = await import('./stage.min.js');
         const st = mod.startStage({ buzz });
         if (!st) return; await st.ready; E.stage = st;
         document.documentElement.classList.add('live3d');
-        $('#dropBtn').addEventListener('click', dropPlate);
         $('#flipBtn').addEventListener('click', () => $('#plateWrap').classList.toggle('flipped')); $('#flipBtn2').addEventListener('click', () => st.flip());
-        if ('ondeviceorientation' in window && matchMedia('(pointer:coarse)').matches) { $('#tiltRow').hidden = false; $('#tiltRow').style.display = 'block';
-          $('#tiltBtn').addEventListener('click', async () => { const ok = await st.tilt(); $('#tiltBtn').textContent = ok ? 'Tilt is on' : 'Tilt was not allowed'; }); }
         drawBar(); belt(); cfgDraw(); buildHud(); drawHud(); open(rows[rows.findIndex(r => r.getAttribute('aria-expanded') === 'true')] || rows[0]);
         addEventListener('resize', () => { buildHud(); drawHud(); }); addEventListener('scroll', drawHud, { passive: true });
       } catch (err) { console.warn('3D stage not started', err && err.message); }
@@ -392,10 +389,32 @@
       pw.style.translate = '0 ' + y + 'px'; if (rest) { pw.style.translate = ''; return; } pAnim = requestAnimationFrame(step);
     })(last);
   }
+  const dropBtn = $('#dropBtn'), flipBtn = $('#flipBtn');
+  if (dropBtn) dropBtn.addEventListener('click', dropPlate);
+  if (flipBtn) flipBtn.addEventListener('click', () => pw.classList.toggle('flipped'));
   if (pv && !reduced() && 'IntersectionObserver' in window) {
     const po = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting && !document.hidden) { if (!pv.src) pv.src = pv.dataset.src; pv.play().catch(() => {}); } else pv.pause();
     }), { threshold: .2 });
     po.observe(pslot);
+  }
+
+  /* ---------- hero: drag (or arrow keys) scrubs the baked glass loop; on a phone, tilt moves the picture ---------- */
+  if (art && vid && !reduced()) {
+    let sx = 0, scrubbing = false;
+    const step = f => { if (!vid.duration) return; vid.currentTime = ((vid.currentTime + f * vid.duration) % vid.duration + vid.duration) % vid.duration; };
+    art.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; scrubbing = true; sx = e.clientX; vid.pause(); try { art.setPointerCapture(e.pointerId); } catch (x) {} });
+    art.addEventListener('pointermove', e => { if (!scrubbing) return; step(-(e.clientX - sx) / art.clientWidth); sx = e.clientX; });
+    const end = () => { if (scrubbing) { scrubbing = false; vid.play().catch(() => {}); } };
+    art.addEventListener('pointerup', end); art.addEventListener('pointercancel', end);
+    art.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { step(.04); e.preventDefault(); } if (e.key === 'ArrowLeft') { step(-.04); e.preventDefault(); } });
+    if ('ondeviceorientation' in window && matchMedia('(pointer:coarse)').matches) {
+      const row = $('#tiltRow'); row.hidden = false; row.style.display = 'block';
+      $('#tiltBtn').addEventListener('click', async () => {
+        try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') throw 0; }
+          addEventListener('deviceorientation', e => { art.style.transform = `perspective(900px) rotateY(${clamp((e.gamma || 0) * .25, -12, 12)}deg) rotateX(${clamp(-((e.beta || 45) - 45) * .2, -12, 12)}deg)`; });
+          $('#tiltBtn').textContent = 'Tilt is on'; } catch (x) { $('#tiltBtn').textContent = 'Tilt was not allowed'; }
+      });
+    }
   }
 })();

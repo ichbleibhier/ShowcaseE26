@@ -74,8 +74,8 @@ h2.disp{font-size:clamp(64px,13vw,188px);margin-bottom:.14em}
 }
 @media(max-width:899px){.hero-art{order:-1;width:min(112%,560px);margin:-8px -4% -20px auto}.hero{align-items:start}}
 
-section{padding-block:clamp(72px,11vw,160px);border-top:1px solid var(--line)}
-section>.wrap>header{margin-bottom:clamp(28px,5vw,64px)}
+section{padding-block:clamp(56px,7vw,112px);border-top:1px solid var(--line)}
+section>.wrap>header{margin-bottom:clamp(24px,3.4vw,48px)}
 
 /* set logger: the app's own set row */
 .log{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,5vw,72px)}
@@ -221,7 +221,7 @@ footer a{color:var(--ink2)}
 .live3d .slot-ctl{display:flex}
 .slot{position:relative;touch-action:pan-y;cursor:grab;outline-offset:-3px}
 .slot:active{cursor:grabbing}
-.slot-log{height:clamp(240px,30vw,380px);border-bottom:1px solid var(--line);margin-bottom:14px}
+.slot-log{height:clamp(240px,24vw,340px);border-bottom:1px solid var(--line);margin-bottom:14px}
 .slot-ctl{gap:10px;margin-bottom:clamp(24px,4vw,48px)}
 .btn.small{min-height:44px;padding:0 18px;font-size:15px}
 .slot-bar{position:relative;touch-action:pan-y;min-height:260px;cursor:grab}
@@ -247,9 +247,8 @@ footer a{color:var(--ink2)}
 .shake{animation:shake .22s linear}
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
 /* with the stage live, the baked hero and feature renders step aside */
-.live3d .hero-art img,.live3d .hero-art video,.live3d .hero-art .lens{opacity:0!important;transition:opacity .4s}
 .live3d .feat-img img:not(.shot){opacity:0!important}
-.live3d .hero-art,.live3d .feat-img{-webkit-mask-image:none;mask-image:none}
+.live3d .feat-img{-webkit-mask-image:none;mask-image:none}
 .sc{display:inline}
 /* lines that reveal on scroll */
 .ln{display:block;overflow:hidden}
@@ -270,3 +269,5 @@ footer a{color:var(--ink2)}
 .plate-wrap{position:absolute;left:50%;top:50%;height:150%;aspect-ratio:1/1;transform:translate(-50%,-50%);pointer-events:none;perspective:900px;mix-blend-mode:lighten}
 .plate-wrap .plate-bake{width:100%;height:100%;transition:transform .7s var(--spring);will-change:transform;background:transparent;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
 .plate-wrap.flipped .plate-bake{transform:rotateY(180deg)}
+.hero-art{will-change:transform;touch-action:pan-y;cursor:grab}
+.stage3d{position:fixed;z-index:6;pointer-events:none}
