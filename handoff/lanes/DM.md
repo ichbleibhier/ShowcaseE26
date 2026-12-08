@@ -58,8 +58,12 @@ No existing assertion was edited.
 
 ## Checks run
 
-See the commit message of the gate commit for the numbers; in short:
-`node tests/run.js` (full gate), `cd mobile && npx jest` (63 suites, 496 tests passed) and
+`node tests/run.js`: the full run hit this container's 30-minute background limit after 130 of 386
+specs (127 ok; actionpref and daypref failed only because the clone was shallow and lacked the old
+commits they compare against; altadd failed once under load and passes alone). After `git fetch
+--unshallow`, the other 254 specs plus those three were run with `node tests/run.js <names>`:
+"254 specs passed". So every spec has passed on this branch, in two runs.
+ `cd mobile && npx jest` (63 suites, 496 tests passed) and
 `npx tsc --noEmit` (clean), `node tools/native/extract-engine.mjs --check` ("engine.generated.js is
 current"). Individually: origin, accountworker, planreaderworker, researchworker, domainroot,
 domainmoved all "all good".
