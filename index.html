@@ -17894,6 +17894,7 @@ function mergeDiskInto(disk){
     S.skipLog  = (S.skipLog||[]).filter(d=> S.restDeleted.indexOf(d) < 0);
   }
   if(Array.isArray(disk.planLog)) S.planLog = mergePlanLog(S.planLog, disk.planLog);
+  if(Array.isArray(disk.schedLog)) S.schedLog = mergeSchedLog(S.schedLog, disk.schedLog);
   if(disk.checkins && typeof disk.checkins === "object") S.checkins = Object.assign({}, disk.checkins, S.checkins||{});
   /* RESEARCH BOOKMARKS UNION RATHER THAN CLOBBER, which they would otherwise do. saved,
      read and seen are append-only maps of paper id to the moment it happened, so two
@@ -76794,6 +76795,8 @@ const BACKUP_FIELDS = [
   /* Which gym is home. Said once, deliberately, and never inferred from session counts
      — see homeGym(). A backup without it would re-open that question on a restore. */
   "homeGym","exMuscles","rpeSugSkip","maxes","bodyLog","hurts","reviews","sessions","savedAt",
+  /* lane AS: the schedule log, what was dismissed, and the week-close marker */
+  "schedLog","schedDismiss","schedWeekV",
   /* P0-2 \u2014 where the log changed convention. A fact about how the numbers in
      `sessions` are to be READ, so a backup carrying the sessions without it restores a
      log whose loads can no longer be compared with each other. bwEx, just below, learned
@@ -76933,6 +76936,13 @@ function mergeStalls(local, remote){
 /* The change log is append-only, so merging is a union. Two devices editing the same
    exercise in the same millisecond is the only collision possible, and keeping both
    entries is the honest answer to it. */
+/* Lane AS: the schedule log is append-only rows with unique ids (an undo is a row of its
+   own), so two devices merge by taking the union by id. Nothing is ever dropped. */
+function mergeSchedLog(localArr, remoteArr){
+  const byId = new Map();
+  [...(localArr || []), ...(remoteArr || [])].forEach(r=>{ if(r && r.id && !byId.has(r.id)) byId.set(r.id, r); });
+  return [...byId.values()].sort((a, b)=> (a.at || 0) - (b.at || 0));
+}
 function mergePlanLog(localArr, remoteArr){
   const byKey = new Map();
   [...(localArr||[]), ...(remoteArr||[])].forEach(c=>{
@@ -77038,6 +77048,7 @@ async function pullFromGist(){
     S.restAuto = [...new Set([...(S.restAuto||[]), ...(remote.restAuto||[])])]
       .filter(d=>S.restDeleted.indexOf(d) < 0).sort();
     S.planLog = mergePlanLog(S.planLog, remote.planLog);
+    S.schedLog = mergeSchedLog(S.schedLog, remote.schedLog);
     S.restDays = pickRestDay(S.restDays, remote.restDays || remote.restDay)
       .filter(d=>(S.restDeleted||[]).indexOf(d) < 0);
     S.deleted = [...tomb];
@@ -77117,6 +77128,7 @@ async function syncNow(announce){
     S.restAuto = [...new Set([...(S.restAuto||[]), ...(remote.restAuto||[])])]
       .filter(d=>S.restDeleted.indexOf(d) < 0).sort();
       S.planLog = mergePlanLog(S.planLog, remote.planLog);
+      S.schedLog = mergeSchedLog(S.schedLog, remote.schedLog);
       S.deleted = [...tomb];
       S.sessions = mergeSessions(S.sessions, remote.sessions||[], tomb);
       reconcileCycleAfterMerge(remote.cycleStart);
@@ -77142,6 +77154,7 @@ async function syncNow(announce){
     S.restAuto = [...new Set([...(S.restAuto||[]), ...(remote.restAuto||[])])]
       .filter(d=>S.restDeleted.indexOf(d) < 0).sort();
       S.planLog = mergePlanLog(S.planLog, remote.planLog);
+      S.schedLog = mergeSchedLog(S.schedLog, remote.schedLog);
       S.restDays = pickRestDay(S.restDays, remote.restDays || remote.restDay)
       .filter(d=>(S.restDeleted||[]).indexOf(d) < 0);
       S.deleted = [...tomb];
@@ -78391,6 +78404,7 @@ function mergeBackup(into, d){
   ["restDays","restLog","skipLog","restDeleted","restAuto","deleted","planLog"].forEach(k=>{
     if(d[k]) into[k] = uniqDates(into[k], d[k]);
   });
+  if(Array.isArray(d.schedLog)) into.schedLog = mergeSchedLog(into.schedLog, d.schedLog);
   ["checkins","exAliases","stalls","asymRetired","exMuscles","rpeSugSkip","maxes","bodyLog"].forEach(k=>{
     if(d[k] && typeof d[k] === "object") into[k] = Object.assign({}, into[k]||{}, d[k]);
   });

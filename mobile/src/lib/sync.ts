@@ -8,7 +8,7 @@
    yet are merged in with the web's own mergeSessions() (the rule the GitHub sync already
    uses), so a workout logged offline is never dropped by a pull. Deletions still win. */
 import NetInfo from "@react-native-community/netinfo";
-import { mergeSessions, shouldAdoptRemote, type AccountCredential, type State } from "@element26/core";
+import { mergeSchedLog, mergeSessions, shouldAdoptRemote, type AccountCredential, type State } from "@element26/core";
 import * as api from "./api";
 import type { SyncMeta } from "./storage";
 
@@ -25,10 +25,14 @@ export function reconcile(local: State | null, remote: { savedAt: number; data: 
   const sessions = mergeSessions((local && local.sessions) || [], r.sessions || [], tomb);
   const extra = sessions.length !== (r.sessions || []).filter((s) => !tomb.has(s.id)).length;
   const state: State = { ...r, sessions, deleted: [...tomb] };
+  /* lane AS: the schedule log is append-only rows; this phone's rows are kept (union by id) */
+  const sched = mergeSchedLog((local as any)?.schedLog, (r as any).schedLog);
+  const schedExtra = sched.length !== (((r as any).schedLog as unknown[]) || []).length;
+  if (sched.length) (state as any).schedLog = sched;
   /* the GitHub token was stripped on the way up; keep this phone's (port of accountPull) */
   const tok = local && local.sync && (local.sync as any).token;
   if (tok) state.sync = { ...(state.sync as object || {}), token: tok };
-  return { state, changed: true, push: extra };
+  return { state, changed: true, push: extra || schedExtra };
 }
 
 export interface SyncDeps {
