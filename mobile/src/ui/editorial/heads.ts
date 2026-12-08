@@ -38,8 +38,8 @@ export type HeadKey = keyof typeof HEADS;
 export type HeadArt = Head;
 
 /* The workout head is the live clock with the plate over it. The plate canvas is drawn at WORKOUT.scale so the 142 pt clock of the
-   canvas becomes a 57 pt live clock; `clock` is where that clock sits in the shown band (pt), measured from the canvas. */
-export const WORKOUT = { scale: 0.4, fontSize: 57, lineHeight: 48, baseline: 250, left: -4 } as const;
+   canvas becomes a 57 pt live clock; `top`/`bottom` are the canvas rows shown (the plate's extent), `baseline` and `left` where the canvas puts the clock. */
+export const WORKOUT = { scale: 0.4, fontSize: 57, lineHeight: 48, baseline: 250, left: -4, top: 92, bottom: 335 } as const;
 
 /* Finished: one head per grade letter (a, b, c, d, f). A plus or minus is not baked: the live grade line shows the exact grade. */
 export function finishedHead(grade: string | null | undefined): HeadKey | null {
