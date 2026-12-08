@@ -33,6 +33,7 @@ export async function pickBackup(): Promise<{ name: string; text: string } | nul
   const a = res.assets[0];
   const name = String(a.name || "file");
   if (typeof a.size === "number" && a.size > MAX_BACKUP_BYTES) throw new PickError(name + " is too big to be a backup from this app.");
-  try { return { name, text: await new File(a.uri).text() }; }
+  /* the browser preview's picker hands over a web File; the phone gives a file:// copy */
+  try { return { name, text: a.file && typeof a.file.text === "function" ? await a.file.text() : await new File(a.uri).text() }; }
   catch { throw new PickError("Couldn't read that file."); }
 }
