@@ -39,6 +39,14 @@ folder. Owner decisions 22a and 22b are in docs/native/OWNER-DECISIONS.md.
   `tests/specs/asmissed.mjs` section 7b: `sessionsSince` matches the sessions in the stretch; the repair closes the
   stretch and stores `prev`; reverting restores every cycle field exactly (absent stays absent) with sessions untouched
   and an `undo` row; a revert is refused once a session was logged after the repair.
+* **Three regressions found by the full gate after the merge, fixed:**
+  * `onboardparity`: `schedLog()` created an empty `S.schedLog = []` even when only read, so the web wrote a field the
+    phone did not. Reads (`schedRows`, `schedCanUndo`, the Settings undo lookup) no longer create it; only a write does.
+  * `dgsettings`: the new "Your week" page was not filed in `SET_SECTIONS`, so it fell into a stray "More" group. It is
+    now under Training, after "plan".
+  * `dgtoday`: the resume hook (visibilitychange) redrew unconditionally, restarting the hero video that had paused off
+    screen. It now redraws only when the schedule state changed or the day turned over (`SCHED_RESUME_DAY`).
+* Phone previews produced (Expo web export + `tests/sim/as-phone-shots.mjs`), added to REPORT.md section 6.
 
 ## Files
 
@@ -55,13 +63,21 @@ The Today hero files hashed by `mobile/__tests__/herolock.test.ts` are untouched
 No existing assertion was changed. New spec files: `tests/specs/asmissed.mjs`, `mobile/__tests__/sched.test.tsx`,
 `packages/core/test/schedmerge.test.ts`. This session only **added** checks to `asmissed.mjs` (listed above).
 
-## Gate (head GATE_HEAD, 8 Dec 2026, real output)
+## Gate (head 2957053, 8 Dec 2026, real output, after merging claude/native-staging)
 
-GATE_RESULTS
+* `node tests/run.js` (full clone, `npm ci` in mobile/ and packages/core/): **386 specs passed**, exit 0.
+  The first run on 59a36e7 (right after the merge) had **3 of 386 failed: dgsettings, dgtoday, onboardparity**. All three
+  passed on staging alone, so this branch caused them; fixed in 2957053 (see below), each re-run alone ("All good" /
+  "all good"), then the whole suite again: 386/386.
+* `cd mobile && npx jest`: **68 suites, 546 tests passed** (herolock included). `npx tsc --noEmit`: no output, exit 0.
+* `node tools/native/extract-engine.mjs --check`: "engine.generated.js is current".
+* Also: `cd packages/core && npm test`: 19 pass, 0 fail; `npm run typecheck`: exit 0.
 
 ## Not done / limits
 
-* **Phone previews** (REPORT.md section 6): PHONE_SHOTS
+* **Phone previews** exist (REPORT.md section 6), but they are browser previews, not iPhone screenshots. Design debt seen in
+  them: the phone's Your week page uses a rounded card per group and the kit's blue/teal switch track; the Editorial
+  checklist prefers hairline rows. Left for a design pass (I did not restyle shared kit pieces).
 * Nothing ran on an iPhone.
 * The overlap rule, the main-muscle threshold, the two-week coverage window and the weekday-pattern rule are heuristics
   or assumptions (RESEARCH.md section 3).

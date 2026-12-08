@@ -122,8 +122,20 @@ Reading it honestly:
 
 ## 6. Phone previews
 
-`node tests/sim/as-phone-shots.mjs` after an Expo web export. See the section's status in the lane note
-(handoff/lanes/AS.md): whether they were produced in this session, and the files.
+`node tests/sim/as-phone-shots.mjs` after an Expo web export. Browser previews of the native code
+(react-native-web), each bannered "BROWSER PREVIEW, not an iPhone screenshot"; produced 8 Dec 2026 on 2957053.
+
+| | |
+|---|---|
+| ![](shots/phone-1-rest-day-offer.png) | ![](shots/phone-3-preview.png) |
+| Rest day, the missed workout offered | Preview before anything changes |
+| ![](shots/phone-4-applied-with-undo.png) | ![](shots/phone-2-why-this.png) |
+| Applied, with an undo | "Why this?" |
+| ![](shots/phone-5-settings-week.png) | ![](shots/phone-6-settings-coverage.png) |
+| Settings > Your week | Coverage |
+
+Design debt seen in these: the phone's Your week page puts each group in its own rounded card and the switch
+uses the kit's blue/teal track; the Editorial checklist prefers hairline rows. Left for a design pass.
 
 ## 7. Regression
 
