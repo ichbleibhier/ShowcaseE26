@@ -30,10 +30,12 @@ Dec 3 = bw+15 x 6, 6, 1 @ RPE 10) on the live commit fe67790 and on native-stagi
    * `roundLoadableOn` snaps a belt to plates (it did no rounding at all: a dip has no gear step).
    * `planLoadPh` (now a wrapper over `planLoadPhRaw`) says every suggestion at today's weight with the belt
      on plates, so the boxes, the load line and the tick-to-copy all agree.
-   * Warm-up ramp on a belt reads the same belt and rungs are plates, all below the working belt.
+   * Warm-up ramp on a belt reads the same belt and rungs are plates, all below the working belt, never
+     lighter than the old 5 lb smallest rung (so bw+5 still warms up at bodyweight, warmbw.mjs).
    * "Why?" hint: `bw+15 lb · last time bw+15 × 6, 6, 1` (last time said at the weight it was logged at).
 2. **Load is wrong here** (`impossibleLoadCheck`): when the failing set is quoted from history, that
-   session's own earlier sets now count as proof (`s.date < cited.date`, was `<=`). Six, six, then a 1 at
+   session's own earlier sets now count as proof (the quoted session itself, matched by identity; other
+   sessions on or before its date stay out as before). Six, six, then a 1 at
    RPE 10 is a stopped set and no longer flags. On a belt the verdict carries `beltFrom/beltTo/beltBw`,
    quotes belts ("bw+25 lb for 6-8 reps is not reachable ... set 3 was bw+25 lb for 4 reps"), and the fix
    is "Take the belt down from 25 to 5 lb", rounded down. The grade card row says "Put 5 lb on the belt in
@@ -75,7 +77,12 @@ Existing assertions changed (owner-approved under decision 23, off-grid belt -> 
 
 ## Commands and results
 
-FULL_SUITE_PLACEHOLDER
+All on the final commit 5e9a796 (unshallowed clone, `npm ci` in mobile/ and packages/core/):
+* `node tests/run.js`: **388 specs passed, exit 0** (2 failed on the previous commit, bwsay and warmbw,
+  both from this lane's changes; fixed in 5e9a796, then the whole suite re-run).
+* `cd mobile && npx jest`: 67 suites, 538 tests passed. `npx tsc --noEmit`: exit 0.
+* `cd packages/core && npm test`: 17 pass, 0 fail.
+* `node tools/native/extract-engine.mjs --check`: engine.generated.js is current.
 
 ## Screenshots (393 pt, deviceScaleFactor 2), docs/bugs/2026-12-08/after/
 
