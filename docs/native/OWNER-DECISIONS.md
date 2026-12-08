@@ -310,7 +310,15 @@ Lead recommendation: getelement26.com, bought through Cloudflare Registrar (at c
 
 Root cause of the missed-workout report (AUDIT.md on claude/adaptive-schedule): on a weekday-pinned plan, the only way to train on a rest day is the "missed a workout" card, and that card is only built at cold start; an iPhone resuming the web app from the background never shows it, so the user was stuck. The phone app never builds it at all.
 Lead decisions (8 Dec): two ways, "Same days each week" / "In order", plus a Help switch (instead of Fixed/Rolling/Adaptive); missed volume is NOT redistributed into later sessions (no evidence of benefit, more fatigue; matches the brief).
-(a) DECIDED (owner, 8 Dec 2026, ~18:00 UTC): "if you miss a workout it should ask you what to do" (default "Ask me"; the brief's section 5 says so). Still open: (b) on weekday-pinned plans, close the cycle at the end of the calendar week even when a workout was missed (recommended yes; changes when end-of-cycle reviews appear).
+(a) DECIDED (owner, 8 Dec 2026, ~18:00 UTC): "if you miss a workout it should ask you what to do" (default "Ask me"; the brief's section 5 says so). Still open: (b) DECIDED (owner, 8 Dec 2026, ~18:05 UTC): "Yes, I agree. Implement this." Owner's terms:
+- Fixed-weekday plans: the training week closes automatically at the end of Sunday, whether or not every workout was done.
+- Missed workouts show accurately in the end-of-week review, adherence, muscle coverage and planned vs completed volume; they never stop the next week from starting or being counted.
+- Calendar-week completion and workout-cycle completion are distinct; rolling and adaptive schedules still get calendar weekly reviews and analytics on time.
+- Missed workouts stay available for rescheduling where appropriate, with no duplicated volume, no corrupted history and no growing backlog.
+- Best behaviour per mode by scientific and technical judgment; keep progression, recovery-aware advice and user control.
+- Investigate whether existing users have weeks wrongly left open and whether they can be reconciled safely without losing data.
+- "A missed workout should never break the entire training program."
+Lead note: any reconciliation of existing data must be additive and reversible (sessions never rewritten), shown with a dry-run report first, and switched on only after the lead reviews it.
 
 ## 23. Bodyweight-plus lifts prescribe the belt in real plate steps (owner bug report, 8 Dec 2026)
 
