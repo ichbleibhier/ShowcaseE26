@@ -46,7 +46,7 @@ Full output: `reconcile-dryrun-state-2026-11-17.txt` next to this file.
 Yes, within these limits:
 
 * **Additive**: the repair writes derived cycle fields and one `weekclose` row in `S.schedLog`. It never writes a
-  session, a record, a grade or the plan.
+  session, a record, a grade or the plan, and it does not calibrate (below).
 * **Reversible**: the row keeps every field it changed (`prev`), and `schedRevertRepair(id)` puts them back
   exactly (fields that were absent become absent again) and appends an `undo` row. It refuses once a session has
   been logged after the repair, because by then the new week is real history.
@@ -56,8 +56,13 @@ Yes, within these limits:
 What the repair does not do, and why:
 * It writes **one** review for the whole open stretch, not one per week: rebuilding weekly reviews after the fact
   would mean re-running calibration and block decisions on old weeks, which is not additive.
-* It does not run the cycle-end calibration differently from a normal close; if the lead prefers, the repair can
-  skip calibration for stretches longer than two weeks (one line in `schedCloseWeek`).
+* **It does not run the cycle-end calibration (the rule, lead, 8 Dec 2026).** The lead's rule: a repair of a stretch
+  longer than two weeks skips calibration, the conservative choice, because weeks of drift folded into one "cycle"
+  would tune volume landmarks and the climb state on a cycle that never really happened. In code a repair skips it
+  **always**: every stretch a repair touches is already over a week long, and calibration writes landmark
+  observations and `S.volClimb`, which the revert cannot put back, so skipping keeps the repair exactly reversible.
+  The row says so (`calibration: "skipped"`); calibration resumes at the next ordinary weekly close. Checked in
+  `tests/specs/asmissed.mjs` 7b (no call, `lmCalRun` and `volClimb` unchanged, revert still exact).
 
 ## To switch it on (lead)
 
