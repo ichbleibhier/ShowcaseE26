@@ -56,13 +56,11 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   after DESIGN.md for owner-level questions.
 - RW `claude/redesign-web3` (session_01DDE6rdyvkwCKKpuSaqXxXc): web editorial redesign, review fixes,
   Gym mode only, then wire the web glass heads (names in handoff/lanes/RS.md).
-- RM `claude/native-reminders` (session_01DDE6raFGsnN5TxPJYnFdjd): phone-only reminders (#7). Lead adds
-  its Settings row after merge.
 - DT `claude/native-data` (session_01DDE6rdBM57Lwr8uPZEdHns): backup file, CSV, careful restore (#10);
   one separate approved commit adds 9 engine ROOTS. Lead adds its Settings row.
 - DM `claude/native-domain` (session_01DDE6rdhnA6XMKLpmWao7gM): prepare the move to getelement26.com
   (#21). Owner is buying the domain; nothing switches without their yes.
-- Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH.
+- Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM (reminders 72fc2ed; lead added the Settings row open-reminders and mounted ReminderKeeper in app/_layout.tsx; engine roots for soreness reminders left out on purpose until the phone has a soreness check-in). Phone gate 66 suites / 523 tests, tsc clean.
 Lanes stop at the 5-hour usage limit; resume them with a short "continue" message after the reset.
 
 ## Merge checklist for a lane branch
@@ -80,7 +78,7 @@ Lanes stop at the 5-hour usage limit; resume them with a short "continue" messag
 
 ## Still to build after the lanes
 Phase D (screenshot baselines + review-center entry per screen); FEATURE-GAPS items (first-run tour,
-add exercise mid-workout, plate maths, session editor, text size); Settings rows for RM and DT; PB's
+add exercise mid-workout, plate maths, session editor, text size); Settings row for DT; PB's
 library.ts should use the engine's allExerciseNames; Rest has no glass head; quality pass
 (accessibility, performance, offline, empty and error states, owner device checks); then TestFlight
 and App Store (paid steps only with a yes); web release only with a yes.
