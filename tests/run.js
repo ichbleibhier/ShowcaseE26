@@ -24,7 +24,7 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   "selftest", "phase2", "phase3", "phase4", "phase5", "phase6", "phase7", "phase9",
   "streak", "share", "budget", "science", "news", "weekword", "progtidy", "volrows", "polish", "motion", "logger", "rest2", "bodymap", "history", "sheets", "navstick",
   "restdays", "daypick", "bwsay", "bwoffer", "planlook", "gradeup", "volfix", "volmodel", "volmig", "trendnoise", "volsource", "volgloss", "volclimb", "volstep", "navresearch", "research", "researchworker",
-  "level", "caps", "eating", "volpairs", "movenotice", "live3d", "accountworker", "engineparity", "finishparity", "finish2parity", "unitswitchparity", "sessionparity", "restparity", "planparity", "bodyparity", "shareparity", "workout2parity", "engine3parity", "planlogparity", "notesparity", "onboardparity", "nativecoach", "nativeglass", "glassoriginal", "copytells", "copystatic", "researchcopy",
+  "level", "caps", "eating", "volpairs", "movenotice", "live3d", "accountworker", "engineparity", "finishparity", "finish2parity", "unitswitchparity", "sessionparity", "restparity", "planparity", "bodyparity", "shareparity", "workout2parity", "engine3parity", "planlogparity", "notesparity", "onboardparity", "reminderparity", "nativecoach", "nativeglass", "glassoriginal", "copytells", "copystatic", "researchcopy",
   /* The static guards and the load rules. These are listed for the same reason as the rest:
      a spec that silently vanishes from a clone is worse than one that fails, and these
      three are the ones a future change is most likely to want out of the way. */
@@ -55,7 +55,10 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   /* Lane PI, the plan reader on the phone (owner decision 8): the web and the engine turn
      the same model answer into the same programme, and the proxy lets the phone (no
      Origin) through while still refusing other sites. */
-  "importparity", "planreaderworker"
+  "importparity", "planreaderworker",
+  /* Lane DT, your data on the phone (owner decision 10): the backup file and the CSV are the
+     web's byte for byte, and a restore lands where the web's own restore lands. */
+  "backupparity"
 ];
 
 const onDisk = existsSync(DIR)

@@ -8,6 +8,13 @@ Paste everything below the line into the new tool as its first message.
 
 ---
 
+## >>> TAKEOVER (8 Dec 2026, ~13:05 UTC): READ handoff/TAKEOVER-COMMON.md FIRST <<<
+Takeover prompts: handoff/TAKEOVER-CLAUDE.md (Claude lead, runs lanes) and handoff/TAKEOVER-CODEX.md
+(Codex co-lead, own codex/* branches, merge protocol inside). TAKEOVER-COMMON.md is the current state
+and wins over the older blocks below. New since the block below: native-mobile = 3a5cd93 (full gate
+green); lanes WB (owner's workout bugs) and AS (adaptive scheduling) started; RW, RM, DT, DM resumed
+after the overnight usage limit.
+
 ## >>> CURRENT LEAD STATUS (7 Dec 2026, ~13:51 UTC by the server clock, lead `session_01DDE6raLf5KYzUg2gFbYPyB`) — READ FIRST <<<
 
 The lead role passed to session `session_01DDE6raLf5KYzUg2gFbYPyB` (branch of record for its own

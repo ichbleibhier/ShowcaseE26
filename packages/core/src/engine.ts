@@ -462,6 +462,20 @@ export interface Engine {
   applySplit(): void;
   todayStr(): string;
   dayName(id: string): string;
+  /* lane DT, Your data (owner decision 10): the web's history CSV (buildCSV), the backup
+     object and its file text (backupObject, payload: BACKUP_FIELDS, no sync token, the e26
+     stamp), the import check and merge (backupLooksReal, mergeBackup), and the pieces of
+     adoptBackup the phone repeats (defaultState, inferCycleStart, recomputeCycle,
+     rebuildStalls). adoptBackup itself cannot be copied: its migrate() reaches btoa. */
+  buildCSV(): string;
+  backupObject(): Any;
+  payload(): string;
+  backupLooksReal(d: unknown): boolean;
+  mergeBackup(into: Any, d: Any): { added: number; updated: number; kept: number };
+  defaultState(): Any;
+  inferCycleStart(newestMs: number): number;
+  recomputeCycle(announce?: boolean): void;
+  rebuildStalls(): void;
 }
 export interface ImportResult {
   program: Record<string, Any>;

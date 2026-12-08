@@ -305,3 +305,22 @@ Open: the domain name. Owner (8 Dec): not bought yet; wants something like eleme
 Registry check 8 Dec 2026 (RDAP): element26.app, element26.com and element26app.com are already registered. Not found, so likely free: getelement26.com, tryelement26.com, element26lifts.com, element26.co, element26.fit.
 Lead recommendation: getelement26.com, bought through Cloudflare Registrar (at cost, about $10 a year, and DNS for Cloudflare Pages is set up automatically). A paid step, so the owner buys it.
 **DECIDED (owner, 8 Dec 2026): "Yes sure", getelement26.com.** Owner buys it (paid step). Lane DM prepares the code; nothing switches over until the domain is bought and the owner says yes.
+
+## 22. Adaptive scheduling (lane AS, brief docs/native/ADAPTIVE-SCHEDULING-BRIEF.md)
+
+Root cause of the missed-workout report (AUDIT.md on claude/adaptive-schedule): on a weekday-pinned plan, the only way to train on a rest day is the "missed a workout" card, and that card is only built at cold start; an iPhone resuming the web app from the background never shows it, so the user was stuck. The phone app never builds it at all.
+Lead decisions (8 Dec): two ways, "Same days each week" / "In order", plus a Help switch (instead of Fixed/Rolling/Adaptive); missed volume is NOT redistributed into later sessions (no evidence of benefit, more fatigue; matches the brief).
+(a) DECIDED (owner, 8 Dec 2026, ~18:00 UTC): "if you miss a workout it should ask you what to do" (default "Ask me"; the brief's section 5 says so). Still open: (b) DECIDED (owner, 8 Dec 2026, ~18:05 UTC): "Yes, I agree. Implement this." Owner's terms:
+- Fixed-weekday plans: the training week closes automatically at the end of Sunday, whether or not every workout was done.
+- Missed workouts show accurately in the end-of-week review, adherence, muscle coverage and planned vs completed volume; they never stop the next week from starting or being counted.
+- Calendar-week completion and workout-cycle completion are distinct; rolling and adaptive schedules still get calendar weekly reviews and analytics on time.
+- Missed workouts stay available for rescheduling where appropriate, with no duplicated volume, no corrupted history and no growing backlog.
+- Best behaviour per mode by scientific and technical judgment; keep progression, recovery-aware advice and user control.
+- Investigate whether existing users have weeks wrongly left open and whether they can be reconciled safely without losing data.
+- "A missed workout should never break the entire training program."
+Lead note: any reconciliation of existing data must be additive and reversible (sessions never rewritten), shown with a dry-run report first, and switched on only after the lead reviews it.
+
+## 23. Bodyweight-plus lifts prescribe the belt in real plate steps (owner bug report, 8 Dec 2026)
+
+Owner, on screenshots of Weighted Chest Dips (docs/bugs/2026-12-08/): "This isn't really a possible weight to put on a belt" and "it should show the weight on the belt to change to increase or lower and what to lower to".
+DECIDED (owner, 8 Dec 2026, ~18:00 UTC): "Yes it should expect real plate amounts". Approved: lane WB may update the tests/specs/bwauto.mjs assertions that pin an off-grid belt (e.g. "bw+9.8") to the loadable value, each logged old -> new? Design: plan entries gain additive `beltAdd` on the plate grid; `weight` keeps its meaning (total at today's body weight); sessions are never rewritten. Rounding: prescriptions to the nearest loadable step; "lower the load" fixes round down.

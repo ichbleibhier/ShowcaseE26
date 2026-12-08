@@ -6,6 +6,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider, useApp } from "../state/AppState";
+import { ReminderKeeper } from "../ui/reminders";
 import { C } from "../ui/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -57,6 +58,7 @@ export default function Root() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
       <AppProvider>
         <StatusBar style="light" />
+        <ReminderKeeper />
         <Gate />
       </AppProvider>
     </GestureHandlerRootView>

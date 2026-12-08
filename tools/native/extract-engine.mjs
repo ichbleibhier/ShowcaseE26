@@ -122,11 +122,11 @@ export const ROOTS = [
   "aiCheckPrompt", "aiSystemPrompt", "aiMatchPrompt", "aiOwnRateLimit", "aiPlanToProgram", "aiBuildQuestions",
   "aiQNum", "aiCleanName", "aiKnownName", "aiSnapName", "canonEx", "aiApplyPrefs", "adoptImportedPlan",
   "notePriorWeeks", "levelToWeeks", "invalidateTableOrigin", "invalidateMultiDay", "applySplit",
-  "todayStr", "dayName",
-  // lane AS, adaptive scheduling (docs/native/scheduling/DESIGN.md): the gap filler the
+  "todayStr", "dayName", "buildCSV", "backupObject", "payload", "backupLooksReal", "mergeBackup", "defaultState", "inferCycleStart", "recomputeCycle", "rebuildStalls",
+    // lane AS, adaptive scheduling (docs/native/scheduling/DESIGN.md): the gap filler the
   // phone never ran, what was missed and what to offer, apply/undo, coverage, patterns,
   // the two ways and the week's roll-over
-  "fillMissedRestDays", "recomputeCycle", "schedMode", "schedHelpOn", "schedHabit", "schedMissed", "schedOffer",
+  "fillMissedRestDays", "schedMode", "schedHelpOn", "schedHabit", "schedMissed", "schedOffer",
   "schedPreview", "schedApply", "schedUndo", "schedUndoable", "schedCanUndo", "schedAuto", "schedCoverage",
   "schedPatterns", "schedDismiss", "schedMovePlan", "schedApplyMove", "schedSetMode", "schedCanPin",
   "schedMainMuscles", "schedRows", "schedWeekday", "schedCloseWeek", "schedNextTraining", "schedDayAdd",
