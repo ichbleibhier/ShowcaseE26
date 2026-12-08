@@ -41,8 +41,6 @@ const acorn = createRequire(new URL("packages/core/package.json", ROOT))("acorn"
 
 /* What the native app needs (native brief part 2 and the migration inventory). */
 export const ROOTS = [
-  // reminders (lane RM)
-  "reminderText", "sessionNameFor", "domsRemindFor", "domsCheckMin", "gName",
   // today and the cycle
   "todaysWorkoutId", "cycleSlots", "cycleProgress",
   // targets, load suggestions, RPE
