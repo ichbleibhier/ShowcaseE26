@@ -94,7 +94,10 @@ ck("and the header states it", r.right === "week " + r.week + (r.of ? " of " + r
 console.log("\n1b. BODY HAS ITS GLASS HERO (owner, 2026-12-06: glass on every tab, reversing redesign decision 1)");
 await p.waitForTimeout(600);
 r = await p.evaluate(()=>{
-  const shapes = [...document.querySelectorAll('#stage .glass-layer .glass')]
+  /* LANE RS (the owner's picked heads): Body's glass is its baked head now, "body." with the
+     two cells rendered together, and the glass layer steps aside. Was: shapes mounted in the
+     glass layer over a live "body." word. The art is read from whichever of the two is there. */
+  const shapes = [...document.querySelectorAll('#stage .glass-layer .glass, [data-dg-screen="body"] [data-ed-bake]')]
     .filter(g=> getComputedStyle(g).visibility !== 'hidden').map(g=> g.getBoundingClientRect());
   const verdict = [...document.querySelectorAll('[data-dg-screen="body"] *')]
     .find(el=> el.children.length <= 1 && /^(Ease off|Train as normal|Doing well)/.test((el.textContent || '').trim()));
@@ -102,13 +105,13 @@ r = await p.evaluate(()=>{
   const hit = v ? shapes.some(g=> g.right > v.left + 4 && g.left < v.right - 4 && g.bottom > v.top + 4 && g.top < v.bottom - 4) : null;
   return {layer: shapes.length,
     band: !!document.querySelector('[data-dg-screen="body"] .dg-ghero:not(.dg-noart)'),
-    word: ((document.querySelector('[data-dg-screen="body"] .hero-word') || {}).textContent || ''),
+    word: ((document.querySelector('[data-dg-screen="body"] [data-ed-bake="hero-body"]') || {getAttribute: ()=> ''}).getAttribute('aria-label') || ''),
     verdict: !!v, hit,
     map: !!document.querySelector('.nb-map .bm-fig')};
 });
 ck("CONTROL: the seeded Body still renders its anatomy map", r.map);
-ck("glass shapes are mounted on Body", r.layer > 0, String(r.layer));
-ck("over a hero band with the word body.", r.band === true && r.word === 'body.', r.word);
+ck("Body's glass head is mounted", r.layer > 0, String(r.layer));
+ck("in a hero band, its baked word named body.", r.band === true && r.word === 'body.', r.word);
 ck("CONTROL: the verdict headline was found", r.verdict);
 ck("and no shape sits on the verdict headline", r.hit === false);
 

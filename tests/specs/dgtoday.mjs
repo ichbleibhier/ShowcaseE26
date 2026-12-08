@@ -772,12 +772,15 @@ const noGlass = await phone.evaluate(()=>{
   for(const key of ["program", "sync"]){
     boot(S2=>{ S2.splitId = "ppl6"; S2.customSplit = null; });
     TAB = key; SET_PAGE = null; render(); glassSync();
-    out[key] = {at: GLASS_AT, layer: !!document.querySelector('#stage .glass-layer .hero-media')};
+    out[key] = {at: GLASS_AT, layer: !!document.querySelector('#stage .glass-layer .hero-media'),
+                bake: !!document.querySelector('#app [data-ed-bake]')};
   }
   boot(window.REST);
   return out;
 });
-ck("Plan and Settings mount their glass heroes", noGlass.program.at === "program" && noGlass.program.layer && noGlass.sync.at === "settings" && noGlass.sync.layer, JSON.stringify(noGlass));
+/* LANE RS: Settings' hero is its baked head in the screen (the layer steps aside: GLASS_AT
+   ""); Plan keeps its shipped layer hero. Was: both mounted in the layer. */
+ck("Plan and Settings mount their glass heroes", noGlass.program.at === "program" && noGlass.program.layer && noGlass.sync.at === "" && noGlass.sync.bake, JSON.stringify(noGlass));
 for(const [screen, expectedHeight] of [["rest",1560]]){
   if(screen !== "rest") await phone.evaluate(key=>{
     boot(S2=>{ S2.splitId = "ppl6"; S2.customSplit = null; });

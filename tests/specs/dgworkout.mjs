@@ -100,7 +100,9 @@ try{
 
   /* GLASS ON EVERY TAB (owner, 2026-12-06, reversing redesign decision 1): the elapsed
      clock is the hero again, under the turning glass, and is still the live element. */
-  assert.equal(await page.locator('#stage .glass-layer').count(), 1, 'a glass layer on the workout screen');
+  /* LANE RS: the workout's glass is the plate laid over the live clock in the hero band
+     (assets/heroes/hero-workout-plate-glass.webp); the layer steps aside. Was: one glass layer. */
+  assert.equal(await page.locator('[data-dg-screen="workout"] .dg-ghero .ed-plate').count(), 1, 'the plate over the workout clock');
   assert.equal(await clock.evaluate(c=> !!c.closest('.dg-ghero')), true, 'the clock is the hero');
   assert.equal(await page.locator('[data-dg-screen="workout"] .dg-ghero:not(.dg-noart)').count(), 1, 'over a reserved hero band');
   assert.equal(await page.locator('#workoutElapsed').count(), 1, 'and there is exactly one live clock');

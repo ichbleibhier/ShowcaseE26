@@ -9659,6 +9659,36 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
 #app .ed3 .wl-row.is-done .wl-c{color:var(--ed-ok)}
 #app .ed3 .wl-loader{margin:14px 0 4px}
 #app .ed3 .wl-step{margin:6px 0 18px}
+/* =====================================================================
+   W3: THE BAKED HEADS (lane RS). The word and its glass are one picture; the head is a box of
+   the render's own proportions (390 wide, 420 or 300 tall), edge to edge.
+   ===================================================================== */
+.ed3 .ed-bake{position:relative;display:block;aspect-ratio:390 / var(--bake-h);overflow:hidden;background:#0a0a0a}
+.ed3 .ed-bake-m{display:block;width:100%;height:100%;object-fit:cover}
+#app .ed3 .dg-ghero.ed-bake-band{display:block}
+#app .ed3 .dg-ghero.ed-bake-band > .ed-bake{width:100%;height:100%}
+#app .ed3 .ed-bake-page{margin:10px -20px 4px}
+.scf.ed3 .ed-bake-grade{margin:8px -22px 0}
+.modal.ed3 .ed-bake-sheet{margin:0 -20px 4px}
+#app .ed3 .ed-bake-paper{margin:4px calc(-1 * var(--e26-pad)) 8px;--bake-h:300}
+.ed3[data-dg-first] .ed-bake-first{margin:6px calc(-1 * var(--gut)) 0}
+.modal.ed3 > h3:has(+ .ed-bake){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the workout's plate over the live clock: the clock set where the plate was composed for it
+   (Inter Display 700, 142 at 390 wide, 4 left of the edge, baseline 250 down a 420 canvas) */
+#app .ed3[data-dg-screen="workout"] .dg-ghero{container-type:inline-size}
+#app .ed3[data-dg-screen="workout"] .ed-plate{position:absolute;left:0;top:0;width:100cqw;height:calc(100cqw * 420 / 390);
+  object-fit:cover;pointer-events:none;z-index:2}
+/* the clock where the plate was composed for it: Inter Display 700, 142 at 390 wide, 4 left of
+   the edge, baseline 250 down the 420 canvas (Inter's baseline sits .863em below the top of a
+   1.0 line box, so the box's top is 250 - 142 x .863 = 127.4). The band keeps its height, so the
+   first content under it does not move. */
+#app .ed3[data-dg-screen="workout"] .dg-ghero .dg-num{position:absolute;left:calc(-4 * 100cqw / 390);top:calc(127.4 * 100cqw / 390);
+  margin:0;padding:0;transform:none;font-size:calc(142 * 100cqw / 390);line-height:1;letter-spacing:-.065em;max-width:none}
+#app .ed3[data-dg-screen="workout"] .dg-ghero .dg-num[data-long]{font-size:calc(96 * 100cqw / 390);top:calc(170 * 100cqw / 390)}
+/* legibility first: the minutes are what you look up for, and the plate's rim and highlights
+   are near opaque, so the plate sits BEHIND the digits rather than over them */
+#app .ed3[data-dg-screen="workout"] .ed-plate{z-index:0}
+#app .ed3[data-dg-screen="workout"] .dg-ghero .dg-num{z-index:1}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -30147,8 +30177,14 @@ function fallbackCopy(s){
 const DGF_GLASS = {signup:"glass-torus-m", signin:"glass-capsule-m", id:"glass-x-s",
   units:"glass-jack", plan:"glass-star", check:"glass-blob", where:"glass-rbox-s",
   weight:"glass-capsule-xs", remind:"glass-links", ready:"glass-torus-m"};
+/* W3 / lane RS: the first screen ("hello.", the whole family meeting) and the last step (the
+   "26." atom, iron is element 26) have baked heads; the other steps keep their word and shape. */
+const DGF_BAKED = {signup: ["hero-welcome", "hello."], ready: ["hero-welcome-26", "26."]};
 function dgFirstHead(tag, word, shape, compact){
   const art = DGF_GLASS[shape];
+  const top = `<div class="dgf-top"><span class="dgf-brand">element <em>26</em></span>${
+      tag ? `<span class="dgf-tag">${esc(tag)}</span>` : ""}</div>`;
+  if(DGF_BAKED[shape]) return top + edBakeHTML(DGF_BAKED[shape][0], DGF_BAKED[shape][1], 420, "ed-bake-first");
   return `<div class="dgf-top"><span class="dgf-brand">element <em>26</em></span>${
       tag ? `<span class="dgf-tag">${esc(tag)}</span>` : ""}</div>
     <div class="dgf-hero${compact ? " dgf-compact" : ""}" aria-hidden="true"><span class="dgf-word" style="--dgf-len:${String(word).length}">${esc(word)}</span>${
@@ -37618,8 +37654,9 @@ let GLASS_AT = null;
    "hero" = the hero only, because layout.js places that screen's shapes against content
    that is not there yet and they would land on text. */
 /* The screens that still draw glass (redesign decision 1). scene.js warms only their art. */
-window.GLASS_LIVE_SCREENS = ["today", "rest", "history", "intro", "body", "program", "research",
-  "research-paper", "settings", "workout", "move"];
+/* W3 / lane RS: Body, Research and a paper, Settings and Workout draw baked heads of their own
+   now, so the layer is never built for them and they are not warmed. */
+window.GLASS_LIVE_SCREENS = ["today", "rest", "history", "intro", "program", "move"];
 const GLASS_READY = {today: 1, rest: 1, history: 1, body: 1, program: 1,
                      research: 1, "research-paper": 1, workout: 1,
                      settings: 1, "settings-rest-timer": 1};
@@ -37632,7 +37669,10 @@ function glassSceneFor(){
      that cannot arrive late or half-loaded. The splash keeps its own. */
   /* The record book is a list to read, and the History shapes landed on its "in reach"
      card. Glass belongs to the tab's own front page, not the pages under it. */
-  if(TAB === "history") return GLASS_READY.history && !RECORDS_OPEN ? "history" : "";
+  /* W3 / lane RS: the screens with a baked head draw it themselves, so the layer steps aside
+     there (Body, Research and a paper, Settings, Workout, and History with nothing logged). */
+  if(TAB === "history") return GLASS_READY.history && !RECORDS_OPEN && S.sessions.length ? "history" : "";
+  if(["body", "research", "sync", "workout"].indexOf(TAB) > -1) return "";
   /* GLASS ON EVERY TAB AGAIN (owner, 2026-12-06: "I want the overall theme to have the
      shapes"). Each tab's front page gets its designed hero back; pages under a tab (a
      settings page, the day editor, the record book) stay plain, because there the
@@ -40561,13 +40601,15 @@ function dgScreenHTML(o, inner){
   /* A LIVE-NUMBER HERO WITH NO NUMBER IS 440px OF NOTHING. Research has no papers
      until it has reached the service, so offline it reserved a blank band above the
      screen. No number, no hero. */
-  const show = o.heroH && (o.heroWord || !o.live);
-  const hero = show
+  const show = o.heroH && (o.heroWord || o.bake || !o.live);
+  const hero = show && o.bake
+    ? `<div class="dg-ghero ed-bake-band" style="--dg-hero-h:${o.heroH}">${edBakeHTML(o.bake, o.bakeWord, o.heroH)}</div>`
+    : show
     ? `<div class="dg-ghero" style="--dg-hero-h:${o.heroH}">${o.heroWord
         ? `<p class="hero-word dg-num"${o.screen === "workout" ? ' id="workoutElapsed"' : ""}${
           /^\d+$/.test(String(o.heroWord)) ? "" : " data-word"
           } style="--dg-num-len:${String(o.heroWord).length}">${esc(o.heroWord)}</p>` : ""}${o.heroSays
-        ? `<span class="dg-num-say">${esc(o.heroSays)}</span>` : ""}</div>`
+        ? `<span class="dg-num-say">${esc(o.heroSays)}</span>` : ""}${o.plate ? edPlateHTML() : ""}</div>`
     : `<div class="dg-ghero dg-noart"></div>`;
   /* ed3: the editorial layer (Phase W3). One class on every screen this shell draws, which
      is every screen but Today; the second stylesheet scopes every rule it has under it. */
@@ -41161,7 +41203,7 @@ function viewWorkoutTab(){
      on every tab). It keeps the id the ticker updates, so it stays live. */
   return dgScreenHTML({title: "workout", screen: "workout",
     right: `<span>${esc(m.name.toLowerCase())}</span>`,
-    heroH: dgHeroH("workout"), live: true,
+    heroH: dgHeroH("workout"), live: true, plate: true,
     heroWord: clock,
     heroSays: "since " + started}, body);
 }
@@ -41346,8 +41388,9 @@ function viewActiveSession(){
     const anyDay = en.fin || sharedAcrossDays(en.name);
     const last = lastSetsFor(a.workoutId, en.name, anyDay, occ, en.startSide);
     const ll = lastBox(a.workoutId, en.name, anyDay, occ);
-    /* counter-set: the chapter numeral is the lift's place in the session, not "01" */
-    h += `<div class="card ex${supersetInfo(a.entries, ei)?' ss-card':''}" data-glass-lift data-workout-lift style="counter-set:lift ${ei}">
+    /* counter-set: the chapter numeral is the lift's place in the session, not "01"
+       (counter-set applies after the card's own increment, so it is the number itself) */
+    h += `<div class="card ex${supersetInfo(a.entries, ei)?' ss-card':''}" data-glass-lift data-workout-lift style="counter-set:lift ${ei + 1}">
       <div class="ex-head">
         <b>${exNameHTML(en, ei)}${supersetBadge(supersetInfo(a.entries, ei))}${techBadges(en, {skipLpAll:true})}</b>
         <span class="ex-target">${en.sets.length} × ${esc(en.reps||"")}${en.rpe?' · <span class="rpe-help" title="Tap for what RPE means">'+esc(rpeTxt(en.rpe))+'</span>':""}${easeTagHTML(en)}</span>
@@ -44087,8 +44130,7 @@ function viewBody(){
   const w = (()=>{ try{ return planWeekNow(); }catch(e){ return null; } })();
   /* A hero band of its own, so the glass has somewhere to turn that is not the verdict
      underneath it (the layout's torus sat across "Train as normal"). */
-  return dgScreenHTML({title: "body", screen: "body", heroH: 380, heroWord: "body.",
-      heroSays: "Your body",
+  return dgScreenHTML({title: "body", screen: "body", heroH: 420, bake: "hero-body", bakeWord: "body.",
       right: w && w.week ? `<span>week ${w.week}${w.of ? " of " + w.of : ""}</span>` : ""},
     viewBodyBody());
 }
@@ -49090,21 +49132,38 @@ function histSegHTML(on){
 /* W3: THE HEAD OF A SCREEN THAT dgScreenHTML() DOES NOT DRAW. A display word, heavy and
    lower case and ending in a full stop, with a glass shape over it.
 
-   THE SHAPE IS A PLACEHOLDER until the shapes lane delivers this screen's own render: it is
-   one of the existing cut-out stills in assets/shapes/, named per screen in ED_SHAPES so the
-   swap is one line. data-ed-shape says which screen's slot it is. The word is decoration
-   (the screen's name is the <h1> above it), so a screen reader skips it. */
+   Only the day editor uses it now: every other head is a baked render (edBakeHTML below).
+   The shapes lane rendered no head for the day editor, so its glass is still one of the
+   existing cut-out stills in assets/shapes/ (ED_SHAPES), a placeholder pasted over the word
+   rather than refracting it. The word is decoration (the day's name is the <h1> above it),
+   so a screen reader skips it. */
 const ED_SHAPES = {
-  records: "assets/shapes/glass-star.webp",
-  lift: "assets/shapes/glass-x-s.webp",
-  dayedit: "assets/shapes/glass-capsule-xs.webp",
-  finished: "assets/shapes/glass-capsule-m.webp",
-  review: "assets/shapes/glass-torus-m.webp",
-  welcome: "assets/shapes/glass-jack.webp",
-  /* empty History keeps the glass layer's own shapes, so its head is the word alone */
-  paper: "assets/shapes/glass-rbox-s.webp",
-  setting: "assets/shapes/glass-links.webp"
+  dayedit: "assets/shapes/glass-capsule-xs.webp"
 };
+/* THE BAKED HEADS (lane RS, handoff/lanes/RS.md). Each is the word and its glass rendered
+   together, so the glass really refracts the word: a 3x still in assets/heroes/ and its
+   5-second loop in assets/hero-video/ (copied byte for byte from mobile/assets/hero/). The
+   loop plays muted and inline with the still as its poster; with Reduce Motion on, only the
+   still is drawn. The word is baked into the picture, so it is named to a screen reader here
+   (the screen's own heading stays the heading). */
+function edBakeHTML(name, word, h, cls){
+  const still = "assets/heroes/" + name + ".webp";
+  const media = reducedMotion()
+    ? `<img class="ed-bake-m" src="${still}" alt="" decoding="async">`
+    : `<video class="ed-bake-m" src="assets/hero-video/${name}.mp4" poster="${still}" muted loop playsinline
+        autoplay preload="metadata" disablepictureinpicture aria-hidden="true"></video>`;
+  return `<div class="ed-bake${cls ? " " + cls : ""}" data-ed-bake="${esc(name)}" style="--bake-h:${h || 420}"${
+    word ? ` role="img" aria-label="${attrSafe(word)}"` : ' aria-hidden="true"'}>${media}</div>`;
+}
+/* THE WORKOUT'S PLATE (lane RS): the clock is live text, so the glass is the text-free
+   layer, rendered with the same camera and canvas as the head and laid over the clock at the
+   same origin. The transparent STILL, in every motion setting: its loop is on black and has to
+   be screen-blended, and screen blending leaves the cream digits reading as if printed on top
+   of the glass rather than seen through it. Honest limit (RS.md): the live digits show through
+   the glass but are not bent by it. */
+function edPlateHTML(){
+  return `<img class="ed-plate" src="assets/heroes/hero-workout-plate-glass.webp" alt="" aria-hidden="true" decoding="async">`;
+}
 function edHeadHTML(word, slot, cls){
   const src = ED_SHAPES[slot];
   return `<div class="ed-head${cls ? " " + cls : ""}" data-ed-shape="${esc(slot)}">
@@ -49125,7 +49184,7 @@ function viewRecordsBody(){
   const n = all.reduce((t,r)=> t + r.records.length, 0);
   let h = `<div class="hdr"><h1>Record book</h1>${hdrRight(
       `<span class="date num">${n} record${n === 1 ? "" : "s"}</span>`)}</div>
-    ${edHeadHTML("records.", "records")}
+    ${edBakeHTML("hero-records", "records.", 420, "ed-bake-page")}
     ${histSegHTML("records")}`;
   if(!all.length){
     return h + `<div class="empty nb-empty"><div class="nb-empty-t">Nothing to record yet</div>
@@ -49396,7 +49455,8 @@ function viewHistory(){
   const n = S.sessions.length;
   return dgScreenHTML({title: "history",
     right: `<span>${n} session${n === 1 ? "" : "s"}</span>`,
-    screen: "history", heroH: dgHeroH("history"),
+    screen: "history", heroH: n ? dgHeroH("history") : 420,
+    bake: n ? "" : "hero-history-empty", bakeWord: "day one.",
     live: true,
     heroWord: n ? String(n) : "",
     heroSays: n === 1 ? "session logged" : "sessions logged"}, viewHistoryBody());
@@ -49450,7 +49510,7 @@ function histStatsHTML(){
 function viewHistoryBody(){
   let h = "";
   h += liveStripHTML();
-  if(!S.sessions.length) return h + edHeadHTML("day one.", "empty") + `<div class="empty nb-empty">
+  if(!S.sessions.length) return h + `<div class="empty nb-empty">
       <div class="nb-empty-t">No workouts yet</div>
       <p>Every session you finish lands here: what you lifted, how it went, and how it compares to last time.</p>
       <p class="nb-empty-w">That history is what lets Element 26 tell you when to add weight.</p>
@@ -50156,17 +50216,11 @@ function viewResearch(){
   if(RESEARCH_VIEW === "saved") return researchSavedHTML();
   const cache = researchCacheRead();
   const n = cache ? cache.papers.length : 0;
-  /* THE COUNT IS SAID TWICE, AND THE DESIGN MEANS IT TO BE. The hero is a sheet of
-     glass with the number under it \u2014 a bubble sits over the digits, which is the whole
-     composition \u2014 so the figure is half-read by design. The header states it in words
-     for anybody who wants to actually know. */
+  /* W3 / lane RS: the head is "re / search." under a glass lens, baked; the count is said
+     in the header in words. */
   return dgScreenHTML({title: "research", screen: "research",
-    heroH: dgHeroH("research"),
-    live: true,
-    right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : "",
-    /* No papers yet (offline, or before the first fetch): the lab's name instead of a
-       count, so the glass is still there rather than a blank screen top. */
-    heroWord: n ? String(n) : "lab."},
+    heroH: 420, bake: "hero-research", bakeWord: "research.",
+    right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : ""},
     viewResearchBody(cache));
 }
 function viewResearchBody(cache = researchCacheRead()){
@@ -50377,6 +50431,7 @@ function researchDetailHTML(id){
       data-rssave="${attrSafe(p.id)}" aria-pressed="${researchSaved(p.id) ? "true" : "false"}"
       aria-label="${researchSaved(p.id) ? "Saved, tap to remove" : "Save this paper"}"
       >${researchBookmarkGlyph()}</button></header>
+    ${edBakeHTML("hero-research-paper", "paper.", 300, "ed-bake-paper")}
     <h1 class="rs-dt">${esc(p.title)}</h1>
     <div class="rs-paper-byline">
       ${by ? `<div class="rs-dby">${esc(by)}</div>` : ""}
@@ -51538,7 +51593,7 @@ function viewSync(){
     left: `<button type="button" class="fx-back hdr-back" id="setToToday"
       aria-label="Back to Today">\u2039</button>`,
     right: `<span>v${esc(verLabel())}</span>`,
-    heroH: dgHeroH("settings"), heroWord: live3dOn() ? "you." : ""}, h);
+    heroH: 420, bake: "hero-settings-band", bakeWord: "settings."}, h);
 }
 /* Advanced stays open on the way back from one of its pages. */
 var SET_PAGE_ADV_OPEN = false;
@@ -62053,8 +62108,9 @@ function scoreCardHTML(q, sess){
     <b class="num"${countUp ? ' data-countup="slow"' : ""}>${esc(String(v))}</b><span>${esc(k)}</span></div>`;
   /* W3: the day and the date as the screen's top line, then the grade as the display word
      ("a." / "b+."), the glass crossing it. */
-  let p1 = `<div class="scf-kicker"><b>${esc(m.name)}</b> <span>${esc(fmtDate((sess&&sess.date)||todayStr()))}</span></div>
-  ${edHeadHTML(String(q.grade || "").toLowerCase() + ".", "finished", "ed-head-grade")}
+  /* the head bakes the letter; the plus or minus is said here, live */
+  let p1 = `<div class="scf-kicker"><b>${esc(m.name)}</b> <span>${esc(fmtDate((sess&&sess.date)||todayStr()))} \u00b7 ${esc(q.grade || "")}</span></div>
+  ${((g)=> edBakeHTML("hero-finished-" + (/^[abcd]/.test(g) ? g[0] : "f"), g + ".", 420, "ed-bake-grade"))(String(q.grade || "").toLowerCase())}
   <div class="sc-verdict" style="--scc:${col}">
     <div class="sc-lead">${esc(head ? head.title : lead)}</div>
     <div class="sc-say">${head
@@ -75588,7 +75644,7 @@ function openCycleReviewSimple(r){
   /* W3: the review opens on its display word and the cycle's volume as the big figure;
      the counts are figures on a ruled row; what moved and what held are hairline rows. */
   let h = `<h3>Cycle review</h3>
-  ${edHeadHTML("cycle.", "review", "ed-head-sheet")}
+  ${edBakeHTML("hero-cycle", "cycle.", 420, "ed-bake-sheet")}
   <div class="rev-stat ed-rev-vol"><span class="num ed-rev-n" data-countup>${r.cur.vol.toLocaleString()}</span> <span class="ed-rev-u">${unitWord()} moved</span>
     ${pct!=null?`<span class="num ed-rev-pct" style="color:${pct>=0?"var(--ok)":"var(--bad)"}">${pct>=0?"+":""}${pct}% vs last cycle</span>`:""}</div>
   <div class="rev-stat ed-rev-days">${r.cur.n} workouts, ${esc(dayLine)}</div>

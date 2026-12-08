@@ -125,13 +125,15 @@ for(const [tab, page] of TABS){
 
 const rec = await p.evaluate(()=>{
   TAB = 'history'; RECORDS_OPEN = true; render();
-  const w = document.querySelector('#app .ed3 [data-ed-shape="records"] .ed-word');
-  const g = document.querySelector('#app .ed3 [data-ed-shape="records"] .ed-glass');
-  return {word: w ? w.textContent : "", face: w ? getComputedStyle(w).fontFamily : "", weight: w ? getComputedStyle(w).fontWeight : "",
-    hidden: w ? w.getAttribute('aria-hidden') : "", glass: !!g};
+  const h = document.querySelector('#app .ed3 [data-ed-bake="hero-records"]');
+  const m = h && h.querySelector('.ed-bake-m');
+  return {head: !!h, label: h ? h.getAttribute('aria-label') : "", media: m ? m.tagName : "",
+          src: m ? (m.getAttribute('poster') || m.getAttribute('src')) : ""};
 });
-ck("Records opens on its display word", rec.word === "records." && /Inter Display/.test(rec.face) && rec.weight === "800", rec.word + " / " + rec.face.split(",")[0] + " / " + rec.weight);
-ck("the word is decoration to a screen reader, and a glass shape crosses it", rec.hidden === "true" && rec.glass);
+/* Lane RS delivered the heads: Records opens on its baked "rec / ords." under the amber star
+   (was: a live "records." word with a cut-out star pasted over it). */
+ck("Records opens on its baked head, the star refracting the word", rec.head && /hero-records\.webp$/.test(rec.src), rec.src);
+ck("and the baked word is named to a screen reader", rec.label === "records.", rec.label);
 
 const sheet = await p.evaluate(async ()=>{
   go('program');
