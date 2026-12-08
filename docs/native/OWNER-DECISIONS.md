@@ -287,3 +287,5 @@ removed; a stored "regular" view preference is read as Gym mode. Logging, data a
 change. The phone's workout screen follows the same one-exercise-at-a-time layout. Specs that drove
 the long page may be moved to Gym mode under this decision, keeping the same behaviour checks;
 each such change is listed old vs new in the lane note.
+
+**DECIDED (owner, 8 Dec 2026, ~00:05 UTC): "Deploy it"** (plan-reader proxy change: a request with no Origin, i.e. the phone, is let through). Finding when deploying: it was ALREADY live. Cloudflare Workers Builds builds element26-gemini on pushes to repo branches (check runs on native-staging 3a5cd93 at 23:50 UTC and b17729c, version ce20e55c-0476-49d2-8000-e8cd8c1f9d1b). Checked live 8 Dec 00:05 UTC: no Origin passes the origin check (answers 400 "model not allowed" for an empty body), a foreign Origin still gets 403. Risk: a push of any branch with an older proxy/gemini-worker.js may redeploy the old code. Owner step to remove it: Cloudflare dashboard, Workers, element26-gemini, Settings, Build, limit builds to the production branch `main`.
