@@ -54,7 +54,7 @@ new rule has seen once (`schedWeekV`) rolls over normally, so a long absence is 
 
 ## 3. Screens
 
-Web (390 x 844, Editorial look; the hero above the cards is unchanged):
+Web (393 x 852, Editorial look; the hero above the cards is unchanged):
 
 | | |
 |---|---|
@@ -123,7 +123,7 @@ Reading it honestly:
 ## 6. Phone previews
 
 `node tests/sim/as-phone-shots.mjs` after an Expo web export. Browser previews of the native code
-(react-native-web), each bannered "BROWSER PREVIEW, not an iPhone screenshot"; produced 8 Dec 2026 on 2957053.
+(react-native-web), each bannered "BROWSER PREVIEW, not an iPhone screenshot"; 393 x 852, retaken 8 Dec 2026 on c31b7c5.
 
 | | |
 |---|---|
@@ -134,8 +134,9 @@ Reading it honestly:
 | ![](shots/phone-5-settings-week.png) | ![](shots/phone-6-settings-coverage.png) |
 | Settings > Your week | Coverage |
 
-Design debt seen in these: the phone's Your week page puts each group in its own rounded card and the switch
-uses the kit's blue/teal track; the Editorial checklist prefers hairline rows. Left for a design pass.
+Your week is in the Editorial look: sentence-case labels over hairline rows (no card per group), a cream/hairline
+choice row and the kit's own Toggle in cream ink. Still not editorial, and not this lane's file: the shared settings
+page header (`mobile/src/app/settings.tsx`: the back pill's blue chevron and the title style), used by every settings page.
 
 ## 7. Regression
 

@@ -17,7 +17,7 @@ const PROGRAM = {
 const sess = (id, wid, day)=> ({id, workoutId: wid, date: day, startedAt: at(day, "17:00"), finishedAt: at(day, "18:00"),
   entries: (PROGRAM[wid] || []).map((e)=> ({name: e.name, sets: [1, 2, 3].map(()=> ({reps: "8", weight: String(e.weight), done: true}))}))});
 const b = await chromium.launch();
-const p = await b.newPage({timezoneId: "Europe/Berlin", viewport: {width: 390, height: 844}, deviceScaleFactor: 2});
+const p = await b.newPage({timezoneId: "Europe/Berlin", viewport: {width: 393, height: 852}, deviceScaleFactor: 2});
 await p.route(/^https?:/, (r)=> r.abort());
 await p.clock.install({time: at("2026-12-03")});
 await p.addInitScript(()=>{
