@@ -1,0 +1,235 @@
+/* ELEMENT 26 launch site. Plain JS, no libraries, no network. Every interaction has a job:
+   logger = the app's set row; bar = plate maths; why = the progression rule; index = features. */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => mq.matches;
+  const fine = matchMedia('(hover:hover) and (pointer:fine)');
+  const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fmt = n => (Math.round(n * 100) / 100).toString();
+
+  /* ---------- entrances: only what is below the fold starts hidden ---------- */
+  if (!reduced() && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    $$('section header, .demo, .beam, .big, .belt, .answer, .deck, .index').forEach((el, i) => {
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      el.style.setProperty('--d', (i % 3) * .06 + 's'); el.classList.add('pre'); io.observe(el);
+    });
+  }
+
+  /* ---------- hero: loop plays only when seen, lens follows a fine pointer ---------- */
+  const art = $('#heroArt'), vid = $('video', art), lens = $('#lens'), lensImg = $('img', lens);
+  if (vid && !reduced() && !(navigator.connection && navigator.connection.saveData)) {
+    const vo = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !document.hidden) {
+        if (!vid.src) vid.src = vid.dataset.src;
+        vid.play().then(() => vid.classList.add('on')).catch(() => {});
+      } else vid.pause();
+    }), { threshold: .25 });
+    vo.observe(art);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); });
+  }
+  const Z = 1.7;
+  const moveLens = (x, y) => {
+    const r = art.getBoundingClientRect();
+    const px = clamp(x - r.left, 0, r.width), py = clamp(y - r.top, 0, r.height);
+    lens.style.left = px + 'px'; lens.style.top = py + 'px';
+    lens.style.setProperty('--z', Z);
+    lensImg.style.left = (-(px * Z) + 85) + 'px'; lensImg.style.top = (-(py * Z) + 85) + 'px';
+  };
+  if (!reduced()) {
+    let raf = 0, last = null;
+    art.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      last = e; lens.classList.add('on');
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; moveLens(last.clientX, last.clientY); });
+    });
+    art.addEventListener('pointerleave', () => lens.classList.remove('on'));
+    art.addEventListener('keydown', e => { /* keyboard: Enter toggles the lens at the middle */
+      if (e.key === 'Enter') { const r = art.getBoundingClientRect(); moveLens(r.left + r.width / 2, r.top + r.height * .45); lens.classList.toggle('on'); }
+      if (e.key === 'Escape') lens.classList.remove('on');
+    });
+  }
+
+  /* ---------- log a set ---------- */
+  const setsEl = $('#sets'), verdict = $('#verdict'), restT = $('#restT'), restL = $('#restL');
+  const LAST = [11, 12, 11, 10];
+  const KG = 2.20462;
+  let unit = 'lb';
+  const sets = [105, 105, 105, 105].map((w, i) => ({ w, r: [12, 12, 12, 12][i], done: false }));
+  const toU = lb => unit === 'lb' ? lb : Math.round(lb / KG * 2) / 2;
+  const stepU = () => unit === 'lb' ? 5 : 2.5;
+  function drawSets() {
+    setsEl.innerHTML = '';
+    sets.forEach((s, i) => {
+      const li = document.createElement('li'); li.className = 'set' + (s.done ? ' done' : '');
+      const wv = unit === 'lb' ? s.w : Math.round(s.w / KG * 2) / 2;
+      li.innerHTML = `<span class="i">${i + 1}</span>
+        <div class="val"><output aria-label="Set ${i + 1} load">${fmt(wv)}</output><small>${unit}</small>
+          <div class="step"><button type="button" data-k="w" data-d="1" aria-label="Set ${i + 1} load up">▴</button><button type="button" data-k="w" data-d="-1" aria-label="Set ${i + 1} load down">▾</button></div></div>
+        <div class="val"><output aria-label="Set ${i + 1} reps">${s.r}</output><small>reps</small>
+          <div class="step"><button type="button" data-k="r" data-d="1" aria-label="Set ${i + 1} reps up">▴</button><button type="button" data-k="r" data-d="-1" aria-label="Set ${i + 1} reps down">▾</button></div></div>
+        <button type="button" class="tick" aria-pressed="${s.done}" aria-label="Set ${i + 1} done"></button>`;
+      li.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.classList.contains('tick')) { s.done = !s.done; buzz(8); onDone(i); }
+        else if (b.dataset.k === 'w') { s.w = Math.max(0, s.w + (stepU() * +b.dataset.d) * (unit === 'lb' ? 1 : KG)); s.w = unit === 'lb' ? s.w : Math.round(s.w / KG * 2) / 2 * KG; }
+        else s.r = clamp(s.r + +b.dataset.d, 0, 40);
+        const f = b.className.includes('tick') ? '.tick' : `[data-k="${b.dataset.k}"][data-d="${b.dataset.d}"]`;
+        drawSets(); const nb = $$('.set', setsEl)[i].querySelector(f); nb && nb.focus({ preventScroll: true });
+        summary();
+      });
+      setsEl.appendChild(li);
+    });
+  }
+  /* rest clock: starts after a tick, counts down for real */
+  let restLeft = 90, restOn = false, tim = 0;
+  const showRest = () => { restT.textContent = Math.floor(restLeft / 60) + ':' + String(restLeft % 60).padStart(2, '0'); };
+  function startRest() {
+    clearInterval(tim); restLeft = 90; restOn = true; restL.textContent = 'Rest'; showRest();
+    tim = setInterval(() => {
+      if (document.hidden) return;
+      restLeft = Math.max(0, restLeft - 1); showRest();
+      if (restLeft === 0) { clearInterval(tim); restOn = false; restL.textContent = 'Ready when you are'; buzz(20); }
+    }, 1000);
+  }
+  function stopRest() { clearInterval(tim); restOn = false; restL.textContent = 'Rest'; restLeft = 90; showRest(); }
+  $('#plus30').addEventListener('click', () => { restLeft += 30; restOn = restOn || false; showRest(); if (!restOn) startRestFrom(); });
+  function startRestFrom() { clearInterval(tim); restOn = true; tim = setInterval(() => { restLeft = Math.max(0, restLeft - 1); showRest(); if (!restLeft) { clearInterval(tim); restOn = false; } }, 1000); }
+  $('#ready').addEventListener('click', () => { stopRest(); const n = sets.findIndex(s => !s.done); if (n >= 0) { const t = $$('.tick', setsEl)[n]; t && t.focus(); } });
+  function onDone(i) { if (sets[i].done) startRest(); else stopRest(); }
+  function summary() {
+    const d = sets.filter(s => s.done);
+    if (!d.length) { verdict.textContent = ''; return; }
+    const vol = d.reduce((a, s) => a + s.w * s.r, 0);
+    const bestNow = Math.max(...d.map(s => s.r));
+    const beat = d.some((s, k) => s.r > LAST[sets.indexOf(s)] && s.w >= 105);
+    const volTxt = unit === 'lb' ? Math.round(vol).toLocaleString('en-US') + ' lb' : Math.round(vol / KG).toLocaleString('en-US') + ' kg';
+    verdict.innerHTML = `<strong>${d.length} of 4 sets done, ${volTxt} lifted.</strong> ` +
+      (beat ? `<span class="ok">New best</span> on set ${sets.findIndex(s => s.done && s.r > LAST[sets.indexOf(s)] && s.w >= 105) + 1}: more reps than last time at the same weight or more.`
+            : `Match or beat last time (${LAST.join(', ')}) at ${fmt(toU(105))} ${unit} and the app marks it.`);
+  }
+  $$('.unit [data-u]').forEach(b => b.addEventListener('click', () => {
+    unit = b.dataset.u; $$('.unit [data-u]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#lastLine').textContent = `Last time ${fmt(toU(105))} × ${LAST.join(', ')}. Aim for 12.`;
+    drawSets(); summary();
+  }));
+  drawSets(); showRest();
+
+  /* ---------- the bar: plate maths ---------- */
+  const SYS = {
+    lb: { bar: 45, plates: [45, 35, 25, 10, 5, 2.5], min: 45, max: 405, step: 5, def: 225 },
+    kg: { bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25], min: 20, max: 200, step: 2.5, def: 100 }
+  };
+  let bsys = 'lb';
+  const range = $('#target'), beam = $('#beam');
+  function perSide(total) {
+    const S = SYS[bsys]; let left = (total - S.bar) / 2; const out = [];
+    S.plates.forEach(p => { while (left + 1e-9 >= p) { out.push(p); left -= p; } });
+    return { out, short: Math.round(left * 2 * 100) / 100 };
+  }
+  function drawBar() {
+    const S = SYS[bsys], total = +range.value, { out, short } = perSide(total);
+    $('#bigN').textContent = fmt(total); $('#bigU').textContent = bsys;
+    const hmax = S.plates[0];
+    const H = p => 60 + 150 * (p / hmax), W = p => 12 + 16 * (p / hmax);
+    let x = 330, g = '';
+    const rects = [];
+    out.forEach((p, i) => { rects.push({ p, i, off: out.slice(0, i).reduce((a, q) => a + W(q) + 3, 0) }); });
+    const tone = p => { const t = 0.35 + 0.65 * (p / hmax); return `rgb(${Math.round(235 * t)},${Math.round(230 * t)},${Math.round(220 * t)})`; };
+    let svg = `<line x1="20" x2="620" y1="140" y2="140" stroke="#3a3733" stroke-width="10" stroke-linecap="round"/>
+      <rect x="296" y="124" width="48" height="32" rx="6" fill="#262421"/>`;
+    [-1, 1].forEach(side => rects.forEach(r => {
+      const w = W(r.p), h = H(r.p), cx = 320 + side * (46 + r.off + w / 2);
+      svg += `<rect class="plate" style="animation-delay:${r.i * 40}ms" x="${cx - w / 2}" y="${140 - h / 2}" width="${w}" height="${h}" rx="5" fill="${tone(r.p)}"/>`;
+    }));
+    beam.innerHTML = svg;
+    beam.setAttribute('aria-label', out.length ? `The bar loaded to ${fmt(total)} ${bsys}, each side ${out.join(', ')}` : `The empty bar, ${S.bar} ${bsys}`);
+    const txt = out.length ? out.join(' + ') : 'nothing, just the bar';
+    $('#per').innerHTML = `Each side: <b>${txt}</b>` + (short > 0 ? `<br><span class="mute">With these plates the closest you can load below ${fmt(total)} is ${fmt(total - short)} ${bsys}.</span>` : '');
+  }
+  range.addEventListener('input', drawBar);
+  $$('[data-bu]').forEach(b => b.addEventListener('click', () => {
+    bsys = b.dataset.bu; $$('[data-bu]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const S = SYS[bsys]; range.min = S.min; range.max = S.max; range.step = S.step; range.value = S.def;
+    $('#bw').previousElementSibling.textContent = `Bodyweight, ${bsys}`; $('#blt').previousElementSibling.textContent = `On the belt, ${bsys}`;
+    $('#bw').value = bsys === 'lb' ? 180 : 80; $('#blt').value = bsys === 'lb' ? 25 : 10;
+    drawBar(); belt();
+  }));
+  function belt() {
+    const a = parseFloat($('#bw').value.replace(',', '.')), b = parseFloat($('#blt').value.replace(',', '.'));
+    $('#beltOut').textContent = (isFinite(a) && isFinite(b) && a >= 0 && b >= 0) ? fmt(a + b) + ' ' + bsys : 'Enter two numbers';
+  }
+  $('#bw').addEventListener('input', belt); $('#blt').addEventListener('input', belt);
+  drawBar(); belt();
+
+  /* ---------- why +5: the rule, as the reader can change it ---------- */
+  const SESS = [{ d: 'Mon 23 Nov', r: 12, e: 8 }, { d: 'Fri 27 Nov', r: 12, e: 8 }, { d: 'Tue 1 Dec', r: 12, e: 9 }];
+  const TOP = 12, TGT = 8, LOAD = 105;
+  const box = $('#sessions');
+  SESS.forEach((s, i) => {
+    const row = document.createElement('div'); row.className = 'sess';
+    row.innerHTML = `<span class="d">${s.d}</span>
+      <div class="val"><output aria-label="Session ${i + 1} last set reps">${s.r}</output><small>reps</small><div class="step"><button type="button" data-i="${i}" data-k="r" data-d="1" aria-label="Session ${i + 1} reps up">▴</button><button type="button" data-i="${i}" data-k="r" data-d="-1" aria-label="Session ${i + 1} reps down">▾</button></div></div>
+      <div class="val"><output aria-label="Session ${i + 1} effort">${s.e}</output><small>effort</small><div class="step"><button type="button" data-i="${i}" data-k="e" data-d="1" aria-label="Session ${i + 1} effort up">▴</button><button type="button" data-i="${i}" data-k="e" data-d="-1" aria-label="Session ${i + 1} effort down">▾</button></div></div>
+      <span class="mark" aria-hidden="true"></span>`;
+    box.appendChild(row);
+  });
+  function why() {
+    const rows = $$('.sess', box); let n = 0;
+    SESS.forEach((s, i) => {
+      const earns = s.r >= TOP && s.e <= TGT; if (earns) n++;
+      const m = rows[i].querySelector('.mark'); m.textContent = earns ? '✓' : '·'; m.classList.toggle('y', earns);
+      rows[i].querySelectorAll('output')[0].textContent = s.r; rows[i].querySelectorAll('output')[1].textContent = s.e;
+    });
+    const ans = $('#answer'), rs = $('#reason');
+    if (n >= 2) {
+      ans.innerHTML = `<span class="ok">+5 lb.</span> ${LOAD + 5} next.`;
+      rs.textContent = `${n} of your last 3 sessions finished the last set at ${TOP} reps or more, at effort ${TGT} or easier. That is the bar for a raise.`;
+    } else {
+      const bad = SESS.map((s, i) => ({ s, i })).filter(x => !(x.s.r >= TOP && x.s.e <= TGT))[0];
+      ans.textContent = `Stay at ${LOAD}.`;
+      const why1 = bad.s.r < TOP ? `the last set got ${bad.s.r} reps and the top of the range is ${TOP}` : `the last set was effort ${bad.s.e} and the plan asks for ${TGT} or easier`;
+      rs.textContent = `Only ${n} of 3 sessions earned a raise. On ${bad.s.d}, ${why1}. Two of three have to.`;
+    }
+  }
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const s = SESS[+b.dataset.i], k = b.dataset.k;
+    s[k] = clamp(s[k] + +b.dataset.d, k === 'r' ? 0 : 5, k === 'r' ? 30 : 10);
+    why(); const f = `[data-i="${b.dataset.i}"][data-k="${k}"][data-d="${b.dataset.d}"]`; box.querySelector(f).focus({ preventScroll: true });
+  });
+  why();
+
+  /* ---------- features: one image follows the open row (focus or hover or tap) ---------- */
+  const rows = $$('.row'), fi = $('#featImg');
+  const imgs = new Map();
+  rows.forEach(r => {
+    const src = r.dataset.img, im = new Image(); im.alt = ''; im.decoding = 'async';
+    im.loading = 'lazy'; im.src = 'img/' + src; if (r.hasAttribute('data-shot')) im.className = 'shot';
+    fi.appendChild(im); imgs.set(r, im);
+  });
+  function open(r) {
+    rows.forEach(x => x.setAttribute('aria-expanded', x === r));
+    imgs.forEach((im, x) => im.classList.toggle('on', x === r));
+  }
+  rows.forEach(r => {
+    r.addEventListener('click', () => open(r));
+    r.addEventListener('focus', () => { if (fine.matches) open(r); });
+    r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(r); });
+  });
+  open(rows[0]);
+
+  /* ---------- screens deck: buttons and counter, native scroll underneath ---------- */
+  const deck = $('#deck'), figs = $$('figure', deck), dn = $('#deckN');
+  const cur = () => { const c = deck.scrollLeft + deck.clientWidth / 2; let b = 0, bd = 1e9; figs.forEach((f, i) => { const d = Math.abs(f.offsetLeft + f.offsetWidth / 2 - c); if (d < bd) { bd = d; b = i; } }); return b; };
+  const go = d => figs[clamp(cur() + d, 0, figs.length - 1)].scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+  $('#prev').addEventListener('click', () => go(-1)); $('#next').addEventListener('click', () => go(1));
+  deck.addEventListener('scroll', () => { dn.textContent = (cur() + 1) + ' of ' + figs.length; }, { passive: true });
+  deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); } });
+})();

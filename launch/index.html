@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Element 26: a lifting log that shows its working</title>
+<meta name="description" content="Element 26 is a strength training log. It runs the plan you already have, tells you why the weight goes up, and keeps your records. Use it in the browser today. The iPhone app is coming to the App Store.">
+<link rel="canonical" href="https://getelement26.com/">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Element 26">
+<meta property="og:title" content="Element 26: a lifting log that shows its working">
+<meta property="og:description" content="Log sets, see why the weight goes up, keep your records. Open it in the browser now. iPhone app coming to the App Store.">
+<meta property="og:url" content="https://getelement26.com/">
+<meta property="og:image" content="https://getelement26.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The word 26 in heavy cream type with a clear glass atom in front of it, on black.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/InterDisplay-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/glass/hero-welcome-26.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Element 26","url":"https://getelement26.com/","applicationCategory":"HealthApplication","operatingSystem":"Any (web browser)","description":"A strength training log that runs your plan, explains its progression and keeps your records."}</script>
+</head>
+<body>
+<a class="skip" href="#log">Skip to the demo</a>
+<header class="top">
+  <a class="brand" href="#top" aria-label="Element 26, top of page">element 26</a>
+  <nav aria-label="Sections">
+    <a href="#log">Log a set</a><a href="#bar">The bar</a><a href="#why">Why</a><a href="#features">Features</a>
+    <a class="open" href="https://getelement26.com/app/">Open the web app</a>
+  </nav>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Lift. Log it. See why the weight moved.</h1>
+      <p class="lede">Element 26 is a strength log that runs the plan you already have. When it adds weight, it tells you which sets earned it.</p>
+      <div class="cta-row">
+        <a class="btn main" href="https://getelement26.com/app/">Open the web app</a>
+        <span class="soon"><b>iPhone:</b> coming to the App Store</span>
+      </div>
+    </div>
+    <div class="hero-art" id="heroArt" tabindex="0" role="img" aria-label="The number 26 in heavy cream type with a clear glass atom turning in front of it. Move over it to magnify.">
+      <img src="img/glass/hero-welcome-26.webp" width="1170" height="1260" alt="" fetchpriority="high" decoding="async">
+      <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="video/hero-welcome-26.mp4"></video>
+      <div class="lens" id="lens" aria-hidden="true"><img src="img/glass/hero-welcome-26.webp" alt="" width="1170" height="1260"></div>
+    </div>
+  </div>
+</div>
+
+<section id="log" aria-labelledby="log-h">
+  <div class="wrap">
+    <header><h2 class="disp" id="log-h">log a set.</h2>
+      <p class="lede">This is the set row from the app, with the same tap. Change the load and reps, tick a set, and the rest clock starts. Nothing here is saved.</p></header>
+    <div class="log">
+      <div class="demo" id="logger">
+        <div class="unit" role="group" aria-label="Units"><button type="button" data-u="lb" aria-pressed="true">lb</button><button type="button" data-u="kg" aria-pressed="false">kg</button></div>
+        <h3 class="ex">Smith flat bench</h3>
+        <p class="last" id="lastLine">Last time 105 × 11, 12, 11, 10. Aim for 12.</p>
+        <ol class="sets" id="sets"></ol>
+        <div class="rest" aria-live="off">
+          <div><div class="l" id="restL">Rest</div><div class="t" id="restT">1:30</div></div>
+          <div class="acts"><button type="button" class="btn ghost" id="plus30">+30s</button><button type="button" class="btn main" id="ready">I’m ready</button></div>
+        </div>
+        <p class="verdict" id="verdict" role="status"></p>
+      </div>
+      <div>
+        <p class="lede" style="margin-bottom:18px">Every set has a load, reps and an effort number. The rest clock follows the set you just did, not a fixed timer. You can add 30 seconds or start the next set when you’re ready.</p>
+        <p class="lede">A set counts when you tick it. Beat your last time on a lift and the app marks it as a new best, in green. That is the only place the app uses green.</p>
+        <p class="fine">In the real app these rows come from your plan, with the weight already filled in.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bar" aria-labelledby="bar-h">
+  <div class="wrap">
+    <header><h2 class="disp" id="bar-h">the bar.</h2>
+      <p class="lede">Pick a number. The app works out what goes on each side, with the plates a gym actually has. Bodyweight lifts count your body plus the belt.</p></header>
+    <div class="bar-grid">
+      <div>
+        <svg class="beam" id="beam" viewBox="0 0 640 260" role="img" aria-label="The bar loaded" ></svg>
+        <p class="per" id="per"></p>
+      </div>
+      <div>
+        <div class="big"><span id="bigN">225</span><small id="bigU">lb</small></div>
+        <label class="vh" for="target">Target weight</label>
+        <input type="range" id="target" min="45" max="405" step="5" value="225">
+        <div class="unit" role="group" aria-label="Units"><button type="button" data-bu="lb" aria-pressed="true">lb bar, 45</button><button type="button" data-bu="kg" aria-pressed="false">kg bar, 20</button></div>
+      </div>
+    </div>
+    <div class="belt" aria-labelledby="belt-h">
+      <div><h3 class="num" id="belt-h" style="font-size:28px;line-height:1.1">Pull-ups, dips</h3><p class="fine" style="margin-top:6px">Your total is bodyweight plus what hangs off the belt.</p></div>
+      <div class="field"><label for="bw">Bodyweight, lb</label><input id="bw" inputmode="decimal" value="180" aria-describedby="beltOut"></div>
+      <div class="field"><label for="blt">On the belt, lb</label><input id="blt" inputmode="decimal" value="25"></div>
+      <div class="total" style="grid-column:1/-1"><span class="mute" id="beltLabel">Moved per rep</span><div class="num" id="beltOut" role="status">205 lb</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-h">
+  <div class="wrap">
+    <header><h2 class="disp" id="why-h">why +5?</h2>
+      <p class="lede">The app adds weight by a rule you can read. Change your last three sessions and watch the answer change.</p></header>
+    <div class="why-grid">
+      <div>
+        <p class="rule">Plan: Smith flat bench, 3 sets of 8 to 12, effort 8, at 105 lb. A session earns a raise when its last set reaches 12 reps at effort 8 or easier. Two of your last three sessions have to earn it.</p>
+        <div id="sessions"></div>
+      </div>
+      <div>
+        <div class="answer" id="answer" aria-live="polite"></div>
+        <p class="reason" id="reason"></p>
+        <p class="fine">A simplified version of the app’s double progression. The app also looks at every set, your gear and your plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="feat-h">
+  <div class="wrap">
+    <header><h2 class="disp" id="feat-h">what’s in it.</h2>
+      <p class="lede">Pick a row. The web app has all of it today. The iPhone app starts with logging, history and records.</p></header>
+    <div class="feat">
+      <ul class="index" id="index">
+        <li><button class="row" type="button" aria-expanded="true" data-img="glass/hero-workout-plate.webp"><span class="w">gym mode.</span><span class="where">web and iPhone</span><span class="p">One lift at a time. Load, reps and effort for each set, a rest clock that follows the set you just did, and last time’s numbers right above you.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="glass/hero-finished-a.webp"><span class="w">progression.</span><span class="where">web and iPhone</span><span class="p">When the weight goes up, it says which sets earned it. When it doesn’t, it says what was missing.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="glass/hero-today-pull-a.webp"><span class="w">bodyweight lifts.</span><span class="where">web</span><span class="p">Pull-ups and dips count your body plus the belt, so your numbers stay true when you add weight and when you take it off.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="app/plan.webp" data-shot><span class="w">your plan.</span><span class="where">web</span><span class="p">Bring a coach’s PDF, a spreadsheet or a photo of the sheet. The app reads it and shows you what it found before anything is added. No plan yet? Answer eight short questions and it builds one. Reading a document sends it through our server to Google’s Gemini; the privacy page has the details.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="glass/hero-research.webp"><span class="w">research.</span><span class="where">web</span><span class="p">New papers on training, picked for what you do. The picks are worked out on your device from your own log.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="glass/hero-records.webp"><span class="w">records.</span><span class="where">web and iPhone</span><span class="p">A record book with a page for each lift. New bests are marked the moment you set them.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="app/history.webp" data-shot><span class="w">history.</span><span class="where">web and iPhone</span><span class="p">Every session you saved, with a grade, your weeks at a glance and the lifts that moved.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="app/body.webp" data-shot><span class="w">body.</span><span class="where">web</span><span class="p">Which muscles are tired, which are ready, and whether to train as normal. Bodyweight and measurements live here too.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="glass/hero-cycle.webp"><span class="w">coach link.</span><span class="where">web</span><span class="p">Send your coach a read-only link to a snapshot of your training. Body, sleep and injury notes stay out unless you switch them on. The link can expire or be turned off.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="glass/hero-settings-band.webp"><span class="w">backup.</span><span class="where">web</span><span class="p">Back up your whole log to a file and restore it later. Export your sessions as a CSV to open anywhere.</span></button></li>
+        <li><button class="row" type="button" aria-expanded="false" data-img="glass/hero-rest-drop.webp"><span class="w">reminders.</span><span class="where">web</span><span class="p">Optional push reminders for training days, bedtime and wake time, once you allow notifications in your browser.</span></button></li>
+      </ul>
+      <div class="feat-img" id="featImg" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens" aria-labelledby="scr-h">
+  <div class="wrap">
+    <header><h2 class="disp" id="scr-h">the app.</h2>
+      <p class="lede">Real screens from the web app, with sample sessions in them.</p></header>
+    <div class="deck" id="deck" tabindex="0" role="group" aria-label="App screens, scroll sideways">
+      <figure><img loading="lazy" width="590" height="1278" src="img/app/today.webp" alt="Today screen: push a, a heavy glass shape over the day’s name, and a Start workout button."><figcaption>Today. Your next session and where you are in the cycle.</figcaption></figure>
+      <figure><img loading="lazy" width="590" height="1278" src="img/app/history.webp" alt="History screen: 74 sessions in large type, a glass ring, weekly totals and a new record on shoulder press."><figcaption>History. Sessions, weeks and records.</figcaption></figure>
+      <figure><img loading="lazy" width="590" height="1278" src="img/app/plan.webp" alt="Plan screen: the word ppl with glass capsules, today is push a, six lifts about 65 minutes, then the rotation."><figcaption>Plan. The rotation and what’s next.</figcaption></figure>
+      <figure><img loading="lazy" width="590" height="1278" src="img/app/body.webp" alt="Body screen: the word body, advice to train as normal, and a list of muscles by how tired they are."><figcaption>Body. What’s tired and what’s ready.</figcaption></figure>
+    </div>
+    <div class="deck-ctl"><button type="button" id="prev" aria-label="Previous screen">←</button><button type="button" id="next" aria-label="Next screen">→</button><output id="deckN" aria-live="polite">1 of 4</output></div>
+  </div>
+</section>
+
+<section class="close" aria-labelledby="close-h">
+  <div class="wrap">
+    <h2 class="disp" id="close-h">lift.</h2>
+    <p class="lede" style="margin-bottom:28px">Open the web app in your browser. The iPhone app is coming to the App Store.</p>
+    <div class="cta-row"><a class="btn main" href="https://getelement26.com/app/">Open the web app</a><span class="soon"><b>iPhone:</b> coming to the App Store</span></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Element 26</span><span><a href="privacy.html">Privacy</a></span></div></footer>
+<script src="site.js" defer></script>
+</body>
+</html>

@@ -24,7 +24,7 @@ import { gzipSync } from 'node:zlib';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = path.join(ROOT, 'dist');
 /* Folders and files that are for developers, not for phones. */
-const SKIP = new Set(['.git', '.github', 'dist', 'node_modules', 'tests', 'design', 'review', 'docs',
+const SKIP = new Set(['.git', '.github', 'dist', 'site-dist', 'launch', 'mobile', 'packages', 'store', 'node_modules', 'tests', 'design', 'review', 'docs',
   'handoff', 'tools', 'proxy', 'ad-kit', '.review-latest', 'LICENSE']);
 const SKIP_RE = /^wrangler\..*\.toml$|^wrangler\.toml$|\.md$|\.py$|\.sh$|^\./;
 

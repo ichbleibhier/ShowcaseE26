@@ -1,0 +1,88 @@
+/* THE LAUNCH SITE (lane LS, decision 24). Builds site-dist/ with tools/site/build.mjs, serves
+   it, and checks the root page, the app under /app/ and its service worker scope, that no
+   request leaves for a host that is not listed, and that nothing logs a console error. */
+import { chromium } from './_e26.mjs';
+import { spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { REPO } from './_e26.mjs';
+let bad = 0;
+const ck = (n, c, x) => { console.log((c ? '  ok  ' : '  BROKEN  ') + n + (c ? '' : ' :: ' + (x || ''))); if (!c) bad++; };
+const b = spawnSync('node', ['tools/site/build.mjs'], { cwd: REPO, encoding: 'utf8' });
+ck('site-dist builds', b.status === 0, (b.stderr || '').slice(-300));
+const ROOT = path.join(REPO, 'site-dist');
+const T = { html: 'text/html', css: 'text/css', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', ttf: 'font/ttf', mp4: 'video/mp4', xml: 'application/xml', txt: 'text/plain', webmanifest: 'application/manifest+json', json: 'application/json' };
+const srv = createServer(async (q, r) => {
+  let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html';
+  try { const buf = await readFile(path.join(ROOT, u)); r.writeHead(200, { 'content-type': T[u.split('.').pop()] || 'application/octet-stream' }); r.end(buf); }
+  catch { r.writeHead(404); r.end('no'); } }).listen(0);
+const base = `http://localhost:${srv.address().port}`;
+/* Hosts the page itself may contact. The root page: none. The app: its own Workers, which it
+   already contacts from github.io today, listed here so a new one cannot slip in. */
+const APP_HOSTS = new Set(['localhost']);
+/* fonts.googleapis.com: the app's own index.html asks for it today (not this lane's file; noted for the lead) */
+const ALLOWED_APP = (process.env.E26_APP_HOSTS || 'fonts.googleapis.com').split(',').filter(Boolean);
+const br = await chromium.launch();
+async function visit(url, allow, wait) {
+  const ctx = await br.newContext({ viewport: { width: 393, height: 852 } }); const p = await ctx.newPage();
+  const errs = [], hosts = new Set(), bad404 = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errs.push(m.text()));
+  p.on('response', r => { if (new URL(r.url()).host.startsWith('localhost') && r.status() >= 400) bad404.push(r.status() + ' ' + r.url()); });
+  await p.route(/^https?:/, r => { const h = new URL(r.request().url()).hostname; hosts.add(h); if (h === 'localhost') return r.continue(); r.abort(); });
+  await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(wait || 1200);
+  return { p, ctx, errs, hosts, bad404 };
+}
+console.log('1 - THE ROOT PAGE');
+{
+  const v = await visit(base + '/');
+  ck('title names the product', /Element 26/.test(await v.p.title()));
+  ck('one h1', await v.p.locator('h1').count() === 1);
+  const hrefs = await v.p.$$eval('a.btn.main', a => a.map(x => x.href));
+  ck('the call to action opens the web app', hrefs.length >= 1 && hrefs.every(h => h === 'https://getelement26.com/app/'), hrefs.join());
+  ck('iPhone is "coming to the App Store"', /coming to the App Store/.test(await v.p.innerText('main')));
+  ck('canonical is the root', (await v.p.getAttribute('link[rel=canonical]', 'href')) === 'https://getelement26.com/');
+  ck('no request leaves the site', [...v.hosts].every(h => h === 'localhost'), [...v.hosts].join());
+  ck('no failed local requests', v.bad404.length === 0, v.bad404.join('\n'));
+  ck('no console errors', v.errs.length === 0, v.errs.join('\n'));
+  ck('no horizontal overflow at 393', await v.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(await v.p.evaluate(() => document.documentElement.scrollWidth)));
+  /* the demos work */
+  await v.p.click('.tick >> nth=0');
+  ck('ticking a set marks it', (await v.p.getAttribute('.tick >> nth=0', 'aria-pressed')) === 'true');
+  await v.p.fill('#target', '315');
+  ck('315 lb: three 45s a side', (await v.p.innerText('#per')).replace(/\s+/g, ' ').includes('45 + 45 + 45'), await v.p.innerText('#per'));
+  await v.p.click('[data-bu=kg]');
+  ck('kg bar uses 20 kg', await v.p.evaluate(() => +document.getElementById('target').min === 20));
+  ck('why: two of three earn a raise', /\+5 lb/.test(await v.p.innerText('#answer')));
+  await v.p.click('[data-i="0"][data-k="r"][data-d="-1"]');
+  ck('why: lower reps, the raise goes away and says why', /Stay at 105/.test(await v.p.innerText('#answer')) && /Mon 23 Nov/.test(await v.p.innerText('#reason')));
+  await v.ctx.close();
+}
+console.log('2 - REDUCED MOTION KEEPS EVERYTHING');
+{
+  const ctx = await br.newContext({ reducedMotion: 'reduce', viewport: { width: 393, height: 852 } }); const p = await ctx.newPage();
+  await p.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+  await p.goto(base + '/'); await p.waitForTimeout(500);
+  const hidden = await p.evaluate(() => [...document.querySelectorAll('section header h2')].filter(e => +getComputedStyle(e.closest('header')).opacity < 1).length);
+  ck('nothing waits to fade in', hidden === 0, String(hidden));
+  ck('the hero video is not used', await p.evaluate(() => !document.querySelector('video').src));
+  await ctx.close();
+}
+console.log('3 - THE APP UNDER /app/');
+{
+  const v = await visit(base + '/app/', null, 2500);
+  const sw = await v.p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration('/app/'); return r ? r.scope : null; });
+  ck('its service worker is scoped to /app/', !!sw && sw.endsWith('/app/'), String(sw));
+  const rootReg = await v.p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration('/'); return r ? r.scope : null; });
+  ck('and not to the root', !rootReg || rootReg.endsWith('/app/'), String(rootReg));
+  ck('the app starts', await v.p.evaluate(() => typeof S !== 'undefined'));
+  const extra = [...v.hosts].filter(h => h !== 'localhost' && !ALLOWED_APP.includes(h));
+  console.log('     hosts the app tried:', [...v.hosts].join(', ') || '(none)');
+  ck('the app only reaches hosts that are listed (E26_APP_HOSTS)', extra.length === 0, extra.join());
+  ck('no console errors in the app', v.errs.length === 0, v.errs.join('\n'));
+  await v.ctx.close();
+}
+await br.close(); srv.close();
+console.log(bad ? 'BROKEN: ' + bad : 'all good');
+process.exit(bad ? 1 : 0);
