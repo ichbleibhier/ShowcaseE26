@@ -12,7 +12,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 export function startStage(api) {
-  const slots = { hero: $('#heroArt'), log: $('#slotLog'), bar: $('#slotBar'), belt: $('#slotBelt'), why: $('#slotWhy'), feat: $('#featImg'), close: $('#slotClose') };
+  const finDot = $('#finDot'), finale = $('#finale');
+  const slots = { hero: $('#heroArt'), log: $('#slotLog'), bar: $('#slotBar'), belt: $('#slotBelt'), why: $('#slotWhy'), feat: $('#featImg'), close: $('#slotClose'), fin: finale };
   if (!slots.hero || !slots.log) return null;
 
   /* ---------- renderer, camera, light ---------- */
@@ -93,6 +94,12 @@ export function startStage(api) {
   let unit = 'lb', ringName = 'cream', cfgWeight = 45, pScale = { rr: 1, th: .26 };
   const plate = makePlate('45', 'LB', 'cream'); const trav = new T.Group(); trav.add(plate); scene.add(trav);
 
+  /* ---------- the last thing: a glass ball drops into the logo and becomes its full stop ---------- */
+  const ballMat = glass(0xf3eee4); ballMat.iridescence = .25; ballMat.thickness = 1.1; ballMat.envMapIntensity = 1.3; ballMat.attenuationColor = new T.Color(0xebe6dc); ballMat.attenuationDistance = 1.4; ballMat.emissive = new T.Color(0x6a655a);
+  const ball = new T.Mesh(new T.SphereGeometry(1, 64, 48), ballMat); ball.visible = false; scene.add(ball);
+  const B = { phase: 'idle', t: 0, y: 0, vy: 0, x0: 0, rest: false, rot: 0, played: false, lastX: 0 };
+  function startBall() { B.phase = 'drop'; B.t = 0; B.vy = 0; B.rest = false; B.played = true; B.y = H * .95; request(); }
+
   /* ---------- the bar: sleeves with plates that slide on ---------- */
   const barG = new T.Group(); scene.add(barG);
   const barLen = 14;
@@ -162,7 +169,7 @@ export function startStage(api) {
   const shotRows = new Set(); document.querySelectorAll('.row').forEach((r, i) => { if (r.hasAttribute('data-shot')) shotRows.add(i); });
 
   function pickActive() {
-    const order = ['hero', 'log', 'bar', 'belt', 'why', 'feat', 'close'];
+    const order = ['hero', 'log', 'bar', 'belt', 'why', 'feat', 'close', 'fin'];
     let best = null, bd = 1e9;
     order.forEach(k => { const r = rects[k]; if (!vis(r)) return; const d = Math.abs(mid(r) - H * .5) / (k === 'hero' ? 1.4 : 1); if (d < bd) { bd = d; best = k; } });
     return best;
@@ -259,11 +266,31 @@ export function startStage(api) {
       swing.rotation.z = Math.sin(spinIdle * 1.6) * .08 * Math.exp(-((spinIdle - beltKick) % 40) * .0) ;
       beltG.rotation.y = .5; moving = true;
     }
-    if (hero.visible || trav.visible || barG.visible || beltG.visible) renderer.render(scene, cam);
+    /* the ball: falls, bounces twice, rolls onto the full stop of the logo and stays there */
+    if (finDot) {
+      const d = finDot.getBoundingClientRect(), fr = rects.fin;
+      if (!B.played && fr && fr.top < H * .62 && fr.bottom > H * .38) startBall();
+      const R = d.width / 2, tx = d.left + R, ty = H - (d.top + d.height / 2);
+      if (B.phase === 'drop') {
+        B.t += dt; B.vy -= 3000 * dt; B.y += B.vy * dt;
+        const floor = ty;
+        if (B.y <= floor) { B.y = floor; if (Math.abs(B.vy) > 140) B.vy = -B.vy * .42; else { B.vy = 0; B.rest = true; } }
+        if (!B.x0) B.x0 = tx - Math.min(W * .22, 220);
+        const x = tx + (B.x0 - tx) * Math.exp(-B.t * 3.4);
+        B.rot += (x - B.lastX) / Math.max(R, 1); B.lastX = x;
+        ball.position.set(x, B.y, 0);
+        if (B.rest && Math.abs(x - tx) < .5) { B.phase = 'done'; api.buzz && api.buzz(18); finDot.classList.add('landed'); }
+        moving = true;
+      } else if (B.phase === 'done') { ball.position.set(tx, ty, 0); }
+      ball.visible = B.phase !== 'idle' && d.width > 0 && vis(rects.fin);
+      ball.scale.setScalar(R); ball.rotation.z = B.rot;
+      if (ball.visible && B.phase === 'done' && scrollMoving) moving = false;
+    }
+    if (hero.visible || trav.visible || barG.visible || beltG.visible || ball.visible) renderer.render(scene, cam);
     else renderer.clear();
     if (moving && !document.hidden) request();
   }
-  const barSpin = { yaw: 0, v: 0, drag: false }; let beltKick = 0;
+  const barSpin = { yaw: 0, v: 0, drag: false }; let beltKick = 0; const scrollMoving = false;
   const request = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
 
   /* ---------- sizes ---------- */
@@ -298,6 +325,7 @@ export function startStage(api) {
   const out = {
     drop() { dropping = true; dropY = (rects.log ? rects.log.height : 300) * .4; dropV = 0; wobV += 1.4; request(); api.buzz && api.buzz(10); },
     flip,
+    ball() { B.phase = 'idle'; B.x0 = 0; B.played = false; startBall(); },
     setBar(list, u) { setBarLoad(list, u); request(); },
     setBelt(list, u) { setBelt(list, u); beltKick = spinIdle; request(); },
     feat(i) { featRow = i; request(); },

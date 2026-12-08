@@ -256,3 +256,12 @@ footer a{color:var(--ink2)}
 .ln>span{display:block;transform:translateY(110%);transition:transform .8s var(--ease);transition-delay:var(--ld,0s)}
 .lines-in .ln>span{transform:none}
 @media (prefers-reduced-motion:reduce){.ln>span{transform:none}.shake{animation:none}}
+
+/* the last thing on the page: the logo, with its full stop dropped in as a glass ball */
+.finale{padding-block:clamp(56px,8vw,120px) clamp(72px,10vw,140px)}
+h2.logo.disp{font-size:clamp(150px,min(40vw,58svh),620px);line-height:.8;letter-spacing:-.065em;margin:0 0 .04em -.04em;white-space:nowrap}
+.dotball{display:inline-block;width:.17em;height:.17em;border-radius:50%;background:var(--ink);margin-left:.035em}
+.live3d .dotball{background:transparent}
+.fin-ctl{margin-bottom:0}
+.live3d .fin-ctl{display:flex}
+.fin-ctl{display:none}

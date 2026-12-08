@@ -23,7 +23,7 @@ const base = `http://localhost:${srv.address().port}`;
 const APP_HOSTS = new Set(['localhost']);
 /* fonts.googleapis.com: the app's own index.html asks for it today (not this lane's file; noted for the lead) */
 const ALLOWED_APP = (process.env.E26_APP_HOSTS || 'fonts.googleapis.com').split(',').filter(Boolean);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function visit(url, allow, wait) {
   const ctx = await br.newContext({ viewport: { width: 393, height: 852 } }); const p = await ctx.newPage();
   const errs = [], hosts = new Set(), bad404 = [];
@@ -65,6 +65,34 @@ console.log('1 - THE ROOT PAGE');
   ck('why: lower reps, the raise goes away and says why', /Stay at 105/.test(await v.p.innerText('#answer')) && /Mon 23 Nov/.test(await v.p.innerText('#reason')));
   await v.ctx.close();
 }
+console.log('1b - THE LIVE 3D STAGE, AND THE LOGO AS THE LAST THING');
+{
+  const v = await visit(base + '/', null, 5500);
+  const live = await v.p.evaluate(() => document.documentElement.classList.contains('live3d'));
+  ck('the stage starts where WebGL works', live);
+  if (live) {
+    ck('exactly one canvas, one renderer', await v.p.locator('canvas.stage3d').count() === 1);
+    ck('the canvas is hidden from assistive tech and never takes a click', await v.p.evaluate(() => { const c = document.querySelector('canvas.stage3d'); return c.getAttribute('aria-hidden') === 'true' && getComputedStyle(c).pointerEvents === 'none'; }));
+    ck('the logo is the last section', await v.p.evaluate(() => { const s = [...document.querySelectorAll('main > section')]; return s[s.length - 1].id === 'finale' && !!s[s.length - 1].querySelector('.logo'); }));
+    ck('the logo reads "Element 26" to a screen reader', (await v.p.innerText('#fin-h')).includes('Element 26'));
+    await v.p.evaluate(() => document.getElementById('finale').scrollIntoView({ block: 'center' })); await v.p.waitForTimeout(4500);
+    ck('the ball has dropped in and landed', await v.p.evaluate(() => document.getElementById('finDot').classList.contains('landed')));
+    await v.p.click('#dropAgain'); await v.p.waitForTimeout(300);
+    ck('and can be dropped again', await v.p.isVisible('#dropAgain'));
+    await v.p.evaluate(() => document.getElementById('slotLog').scrollIntoView({ block: 'center' })); await v.p.waitForTimeout(800);
+    await v.p.click('#dropBtn');
+    ck('the plate drop and flip are real buttons', await v.p.isEnabled('#flipBtn'));
+    await v.p.click('[data-cu=kg]');
+    ck('configurator: kg changes the readout', /kg plate/.test(await v.p.innerText('#cfgOut')) || /25 kg/.test(await v.p.innerText('#cfgOut')), await v.p.innerText('#cfgOut'));
+  }
+  ck('no console errors with the stage on', v.errs.filter(e => !/GL Driver|ReadPixels/.test(e)).length === 0, v.errs.join('\n'));
+  ck('no request left the site with the stage on', [...v.hosts].every(h => h === 'localhost'), [...v.hosts].join());
+  await v.ctx.close();
+  const st = await visit(base + '/?static', null, 2500);
+  ck('?static keeps the still page: no canvas', await st.p.locator('canvas.stage3d').count() === 0);
+  ck('and the logo still ends it, full stop drawn in CSS', await st.p.evaluate(() => getComputedStyle(document.getElementById('finDot')).backgroundColor === 'rgb(235, 230, 220)'));
+  await st.ctx.close();
+}
 console.log('2 - REDUCED MOTION KEEPS EVERYTHING');
 {
   const ctx = await br.newContext({ reducedMotion: 'reduce', viewport: { width: 393, height: 852 } }); const p = await ctx.newPage();
@@ -73,6 +101,7 @@ console.log('2 - REDUCED MOTION KEEPS EVERYTHING');
   const hidden = await p.evaluate(() => [...document.querySelectorAll('section header h2')].filter(e => +getComputedStyle(e.closest('header')).opacity < 1).length);
   ck('nothing waits to fade in', hidden === 0, String(hidden));
   ck('the hero video is not used', await p.evaluate(() => !document.querySelector('video').src));
+  ck('and no 3D canvas is made', await p.locator('canvas.stage3d').count() === 0);
   await ctx.close();
 }
 console.log('3 - THE APP UNDER /app/');

@@ -331,6 +331,7 @@
         if (!st) return; await st.ready; E.stage = st;
         document.documentElement.classList.add('live3d');
         $('#dropBtn').addEventListener('click', () => { st.drop(); const sl = $('#slotLog'); sl.classList.remove('shake'); void sl.offsetWidth; sl.classList.add('shake'); });
+        $('#dropAgain').addEventListener('click', () => st.ball());
         $('#flipBtn').addEventListener('click', () => st.flip()); $('#flipBtn2').addEventListener('click', () => st.flip());
         if ('ondeviceorientation' in window && matchMedia('(pointer:coarse)').matches) { $('#tiltRow').hidden = false; $('#tiltRow').style.display = 'block';
           $('#tiltBtn').addEventListener('click', async () => { const ok = await st.tilt(); $('#tiltBtn').textContent = ok ? 'Tilt is on' : 'Tilt was not allowed'; }); }
