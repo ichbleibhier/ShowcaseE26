@@ -19,9 +19,9 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
   docs/native/OWNER-DECISIONS.md (latest: #24).
 
 ## Branches
-- `claude/native-staging` (head 70824ca = RW merged): merge target for all work. Phone gate on 70824ca green
-  (jest 67 suites / 538 tests, tsc clean, engine current); full web suite on 70824ca running.
-- `claude/native-mobile` (5ff7b5f, full gate green 8 Dec: web suite + engine check, phone 66/523 + tsc): the GATED branch. Fast-forward only after a full gate passes on the
+- `claude/native-staging` (head 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
+  (web 386/386 specs, jest 67 suites / 538 tests, tsc clean, engine current).
+- `claude/native-mobile` (70824ca = RW merged, full gate green 8 Dec ~19:25 UTC): the GATED branch. Fast-forward only after a full gate passes on the
   exact commit. The owner updates the iPhone from it.
 - LIVE WEB SITE = GitHub Pages from `claude/element26-pdf-importer-timl9t` (fe67790, same as `main`).
   Never push there or to `main` without the owner's explicit yes.
@@ -63,7 +63,9 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
 - LS `claude/launch-site` (Sonnet, session_01VNSYhsZN3UwXJVQo12uw87, restarted 18:51; the earlier
   session pushed nothing): the getelement26.com launch site in launch/, owner's uncommon skill
   (ichbleibhier/uncommon-), site-dist build, docs/launch/DEPLOY.md. Live only after the owner connects
-  Cloudflare Pages and says yes.
+  Cloudflare Pages and says yes. First version f3dca81 reviewed; then the OWNER asked for a truly
+  interactive 3D site like a scroll-driven product site (decision 24 addendum): persistent photoreal or
+  bubble-look glass object (Blender / three.js / tools/glass), HUD overlays, physics, configurator. In progress.
 - RW web redesign: MERGED 70824ca (review fixes, Gym mode only #20, web glass heads; spec moves under
   #17/#19/#20 logged in handoff/lanes/RW.md, checked by the lead). It also puts the editorial tab bar on
   Today (todaylock.mjs: 0 pixels differ above the bar); show the owner.
@@ -87,6 +89,8 @@ Lanes stop at the 5-hour usage limit; resume them with a short "continue" messag
 - AS's owner-level questions when it sends them.
 
 ## Still to build after the lanes
+Self-host the web app's Google Fonts (IBM Plex, Instrument Sans; index.html lines ~45-58, 76762, 77054; sw.js FONT_HOSTS).
+store/ docs say the phone lacks features it now has: refresh them.
 Phase D (screenshot baselines + review-center entry per screen); FEATURE-GAPS items (first-run tour,
 add exercise mid-workout, plate maths, session editor, text size); PB's
 library.ts should use the engine's allExerciseNames; Rest has no glass head; quality pass
