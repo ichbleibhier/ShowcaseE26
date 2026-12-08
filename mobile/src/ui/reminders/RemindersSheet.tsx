@@ -65,7 +65,7 @@ export function RemindersSheet({ visible, onClose, now = Date.now }: RemindersSh
       const r = await turnOn(replaceState, state, now());
       setStatus(r.status);
       if (r.status === "granted") say(r.count ? `Reminders on. ${r.count === 1 ? "One is" : r.count + " are"} scheduled on this phone.` : "Reminders on.");
-      else say(r.status === "unavailable" ? UNAVAILABLE : DENIED);
+      else { setMsg(""); announce(r.status === "unavailable" ? UNAVAILABLE : DENIED); }   // the blocked panel already says it
     } finally { setBusy(false); }
   };
   const stop = async () => { setBusy(true); try { await turnOff(); setStatus("off"); say("Reminders off. Nothing is scheduled on this phone."); } finally { setBusy(false); } };
@@ -128,14 +128,14 @@ export function RemindersSheet({ visible, onClose, now = Date.now }: RemindersSh
       <Text style={[ETYPE.callout]} accessibilityLiveRegion="polite" testID="rm-count">
         {count === 0 ? "Reminders are on, but none of the three are. Each one is switched on its own below." : `${count} of 3 on. Nothing arrives that isn't listed here.`}
       </Text>
-      <SectionLabel>Training</SectionLabel>
+      <SectionLabel style={{ marginHorizontal: 0, marginTop: SP.xl }}>Training</SectionLabel>
       {row("train", "Which session is up", "At an hour you choose. Skipped on a day you've already trained.", !!s.remindAt, (v) => flip("train", v),
         s.remindAt ? <>{stepper}{preview(at("train"), "Pick a time.")}</> : null)}
-      <SectionLabel>Bedtime</SectionLabel>
+      <SectionLabel style={{ marginHorizontal: 0, marginTop: SP.xl }}>Bedtime</SectionLabel>
       {row("bed", "Start the sleep clock", `At ${off ? "your night-start time" : hmWords(String((s.prefs && s.prefs.sleepTime) || "22:30"))}, the hour the app already treats as your night. Not sent on a night you've already answered.`,
         !!s.remindBed && !off, (v) => flip("bed", v),
         off ? <Text style={[ETYPE.callout, { marginTop: SP.xs }]}>Sleep tracking is off, so there's nothing to remind you about.</Text> : s.remindBed ? preview(at("bed"), "Off.") : null)}
-      <SectionLabel>Morning</SectionLabel>
+      <SectionLabel style={{ marginHorizontal: 0, marginTop: SP.xl }}>Morning</SectionLabel>
       {row("wake", "The morning check-in", "To log the night while you still remember it. The time comes from the mornings you've logged, so there's no alarm to set.",
         !!s.remindWake && !off && !!wake, (v) => flip("wake", v),
         off ? <Text style={[ETYPE.callout, { marginTop: SP.xs }]}>Sleep tracking is off, so there's nothing to remind you about.</Text>
