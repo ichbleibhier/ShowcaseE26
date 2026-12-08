@@ -37,6 +37,7 @@ block, then the master prompt, then handoff/PARALLEL.md "Wave R".
   - RW web, `session_01DDE6rdyvkwCKKpuSaqXxXc`: review fixes + Gym mode only pushed (2bc9c04); finishing.
   - PI AI import, `session_01DDE6reAPo3TBFQeWSqRTPF`: 76d93df; includes a proxy Worker change (9467809)
     that lets the phone through. NOT deployed; needs the owner's yes before any deploy.
+  - RH phone glass heads: DONE, merged (from f1c141d). Spec moves under decision 17 (old -> new): rp1-editorial RecordBook `DisplayWord word="records"` -> `GlassHead head="records"`; rp2 Body `getByText("body.")` -> `getByLabelText("Body")`. Phone gate 64/506 + tsc clean. Open: Rest has no head (hero-rest-drop unused); no low-power detection (expo-battery absent); not seen on a device.
   - Lane DM (Opus) `session_01DDE6rdhnA6XMKLpmWao7gM`, `claude/native-domain`: prepare move to getelement26.com (decision 21; owner buying it).
   - Decision 21: own domain getelement26.com for site, share links, app launch; SHARE_PAGE must move to it.
   - CS coach sharing: DONE, merged 03c70c1 (Settings row open-share, ShareSheet; SHARE_PAGE = https://ichbleibhier.github.io/ShowcaseE26/ confirmed; no expo-clipboard). Phone gate 63/496 + tsc clean.
