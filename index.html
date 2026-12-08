@@ -7131,6 +7131,22 @@ body.move-open nav{display:none}
 
 /* the "you missed a workout, train instead?" offer under a rest-day card */
 .rest-skip{margin-top:12px;border-left:3px solid var(--arms)}
+/* lane AS: the missed-workout card, editorial: hairlines, one cream button, no tint */
+.sch{margin-top:18px;padding:18px 0 4px;border-top:1px solid var(--line)}
+.sch-t{margin:0 0 6px;font-size:var(--fs-1);font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.sch-b{margin:0 0 14px;color:var(--dim);line-height:1.5}
+.sch-go{width:100%}
+.sch-alt{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.sch-why{margin-top:12px;color:var(--dim)}
+.sch-why summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--text)}
+.sch-why ul{margin:4px 0 8px;padding-left:18px;line-height:1.5}
+.sch-done{padding-bottom:0}
+.sch-done .sch-b{margin-bottom:4px}
+.sch-pv h3{margin:0 0 6px}
+.sch-pv-h,.sch-pv-r{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.sch-pv-h{color:var(--faint);border-top:0;padding-top:14px}
+.sch-pv-r.on span:last-child{color:var(--text);font-weight:700}
+.sch-pv-r span{color:var(--dim)}
 .rs-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--arms);margin-bottom:6px}
 
 /* 7b. side balance — the asymmetry rule's state, and the switch for it */
@@ -10610,6 +10626,425 @@ function fillMissedRestDays(now){
   }
   if(added){ auto.sort(); }
   return added;
+}
+/* =====================================================================
+   ADAPTIVE SCHEDULING (lane AS; docs/native/scheduling/DESIGN.md)
+
+   WHY THIS EXISTS. A user missed Wednesday's Legs; Thursday was his plan's rest day; he
+   wanted to do Legs and could not. On a plan pinned to weekdays the only way to train on
+   a rest day was the "you missed a workout" card, and that card read `skipLog`, which was
+   written only by fillMissedRestDays() during a cold start. Brought back from the
+   background, the app had no skip, no card, every plate locked and no start button.
+
+   So what was missed is now worked out LIVE, from the plan and the sessions, every time
+   it is asked, and it says WHAT was missed (a workout), not only that a day passed. The
+   answer is offered, never applied silently (unless the person chose "fit it in"), and
+   every change is a row in an append-only log with an undo.
+
+   Two ways to schedule, one switch for help:
+     * SAME DAYS EACH WEEK: a pinned week (weekPinnedDow() != null). The weekday decides.
+     * IN ORDER: the rotation. A missed workout is simply still next, so nothing is lost
+       and nothing needs offering.
+   Help (prefs.schedHelp, on unless switched off) is the card, "Why this?", coverage and
+   patterns. prefs.missedHabit: "ask" (default) | "letgo" | "fit".
+
+   Nothing here touches a session. A make-up is today's session done on today's date; it
+   is linked to the day it came from only by its row in S.schedLog. */
+const SCHED_MISS_DAYS = 7;        // a missed workout older than this is let go (no backlog)
+const SCHED_OFFER_DAYS = 2;       // offered for a make-up only this soon after
+const SCHED_COVER_DAYS = 14;      // coverage window
+const SCHED_PATTERN_DAYS = 42;    // patterns look back six weeks
+const SCHED_PATTERN_MIN = 3;      // and need three occurrences
+function schedHelpOn(){ return trainPrefs().schedHelp !== false; }
+function schedHabit(){
+  const h = trainPrefs().missedHabit;
+  return h === "letgo" || h === "fit" ? h : "ask";
+}
+function schedMode(){ return weekPinnedDow() != null ? "days" : "order"; }
+function schedLog(){
+  if(!Array.isArray(S.schedLog)) S.schedLog = [];
+  return S.schedLog;
+}
+/* Rows that still stand: an undo row cancels the row it names. */
+function schedRows(){
+  const log = schedLog();
+  const undone = {};
+  log.forEach(r=>{ if(r && r.kind === "undo" && r.undoes) undone[r.undoes] = 1; });
+  return log.filter(r=> r && r.kind !== "undo" && !undone[r.id]);
+}
+/* Local dates by noon arithmetic, so a clock change never lands on the wrong day. */
+function schedDayAdd(day, n){
+  const ms = new Date(day + "T12:00:00").getTime() + n * 86400000;
+  return dayKey(ms);
+}
+function schedDow(day){ return new Date(day + "T12:00:00").getDay(); }
+/* What a pinned week has on a date: a workout id, "rest", or null when not pinned. */
+function schedSlotOn(day){
+  const dow = weekPinnedDow();
+  if(dow == null) return null;
+  return CYCLE_LAYOUT[(schedDow(day) - dow + 7) % 7] || null;
+}
+function schedSessionsOn(day){
+  return (S.sessions || []).filter(s=> s && s.date === day);
+}
+/* THE WORKOUTS THAT DID NOT HAPPEN, newest first: [{date, workoutId}].
+
+   Same-days plans only: on an in-order plan the missed workout is still the next one.
+   A weekday's workout is missed when no session of it was logged that day or since
+   (done the next day, it was made up whatever route got it there), the day is not one you
+   said you trained on (a tombstone), and nobody resolved it in the log. Bounded to the
+   last week, and never before the current cycle began. */
+function schedMissed(){
+  if(schedMode() !== "days") return [];
+  const today = todayStr();
+  /* Never before the current cycle: a same-days cycle is its week, so a new week starts
+     clean, and adopting a plan mid-week does not invent misses before it. */
+  const floor = dayKey(S.cycleStart || Date.now());
+  const tomb = restTombstones();
+  const resolved = {};
+  schedRows().forEach(r=>{ if(r.from && (r.kind === "letgo" || r.kind === "makeup" || r.kind === "swap")) resolved[r.from] = 1; });
+  const out = [];
+  for(let i = 1; i <= SCHED_MISS_DAYS; i++){
+    const d = schedDayAdd(today, -i);
+    if(d < floor) break;
+    const wid = schedSlotOn(d);
+    if(!wid || wid === "rest") continue;
+    if(resolved[d] || tomb.indexOf(d) > -1) continue;
+    const done = (S.sessions || []).some(s=> s && s.workoutId === wid && s.date >= d && s.date <= today);
+    if(done) continue;
+    out.push({date: d, workoutId: wid});
+  }
+  return out;
+}
+/* The muscles a workout is mostly about: those given at least half as many fractional
+   sets as its most-trained muscle, and at least two. A heuristic, said as one. */
+function schedMainMuscles(wid){
+  const tot = {};
+  (S.program && S.program[wid] || []).forEach(e=>{
+    const n = parseInt(e && e.sets, 10) || 0;
+    if(!n || !e.name) return;
+    GKEYS.forEach(g=>{ const f = muscleFrac(e.name, g); if(f) tot[g] = (tot[g] || 0) + f * n; });
+  });
+  const top = Math.max(0, ...Object.values(tot));
+  return Object.keys(tot).filter(g=> tot[g] >= 2 && tot[g] >= top / 2).sort((a, b)=> tot[b] - tot[a]);
+}
+function schedOverlap(a, b){
+  if(!a || !b || a === "rest" || b === "rest") return [];
+  const mb = schedMainMuscles(b);
+  return schedMainMuscles(a).filter(g=> mb.indexOf(g) > -1);
+}
+function schedMuscleWords(list){
+  const w = list.map(g=> (GROUPS[g] && (GROUPS[g].lc || GROUPS[g].name.toLowerCase())) || g);
+  return w.length < 2 ? (w[0] || "") : w.slice(0, -1).join(", ") + " and " + w[w.length - 1];
+}
+function schedWeekday(day){ return WEEKDAY_LONG[schedDow(day)]; }
+function schedWhen(day){
+  const today = todayStr();
+  return day === schedDayAdd(today, -1) ? "yesterday" : "on " + schedWeekday(day);
+}
+/* Is there a reason to rest that outranks any make-up? Only what the person told the app:
+   a niggle still open, or today's energy check-in at the bottom of the scale. */
+function schedRestReason(){
+  try{ if(activeHurts().length) return "You have a niggle logged. Resting is always fine, and nothing here will push you to train through it."; }catch(e){}
+  const ci = (S.checkins || {})[todayStr()];
+  const en = ci && parseFloat(ci.energy);
+  if(en > 0 && en <= 4) return "You said your energy is low today. Another rest day costs you very little.";
+  return null;
+}
+/* WHAT TO OFFER TODAY. null, or one offer the card draws as it is: every sentence in it
+   comes from something this function actually checked. */
+function schedOffer(){
+  if(!schedHelpOn() || schedMode() !== "days") return null;
+  if(S.active) return null;
+  const today = todayStr();
+  if(schedSessionsOn(today).length) return null;
+  if(S.override && S.override.date === today) return null;     // today is already decided
+  const missed = schedMissed().filter(m=> m.date >= schedDayAdd(today, -SCHED_OFFER_DAYS));
+  if(!missed.length) return null;
+  const m = missed[0];
+  const name = dayName(m.workoutId);
+  const slot = schedSlotOn(today);
+  const restDay = slot === "rest" || !slot;
+  const why = [];
+  const caution = schedRestReason();
+  /* Recovery, the one rule: the missed workout's main muscles against yesterday's
+     session and tomorrow's plan. */
+  const y = schedSessionsOn(schedDayAdd(today, -1)).map(s=> s.workoutId);
+  const tmr = schedSlotOn(schedDayAdd(today, 1));
+  const ovY = [].concat(...y.map(w=> schedOverlap(m.workoutId, w)));
+  const ovT = schedOverlap(m.workoutId, tmr);
+  const overlap = ovY.length ? {when: "yesterday", muscles: ovY} : ovT.length ? {when: "tomorrow", muscles: ovT} : null;
+  why.push(name + " was planned for " + schedWeekday(m.date) + " and no session of it was logged since.");
+  if(restDay) why.push("Today is a rest day in your plan.");
+  else why.push("Today your plan has " + dayName(slot) + ".");
+  if(overlap){
+    why.push(overlap.when === "yesterday"
+      ? "Yesterday's session already worked your " + schedMuscleWords(overlap.muscles) + ", which " + name + " trains too."
+      : "Tomorrow's " + dayName(tmr) + " trains your " + schedMuscleWords(overlap.muscles) + " as well.");
+    why.push("Training the same main muscles two days running is what coaches usually avoid. This is a rule of thumb, not a measurement of your recovery.");
+  } else {
+    why.push("Nothing you trained yesterday" + (tmr && tmr !== "rest" ? " or have planned tomorrow" : "") + " mainly works the same muscles.");
+  }
+  const cov = schedCoverage();
+  const short = schedMainMuscles(m.workoutId).filter(g=> cov[g] && cov[g].band !== "ok");
+  if(short.length) why.push("Over the last two weeks your " + schedMuscleWords(short) + " got less work than planned.");
+  why.push("Missing one session costs very little. Doing it, or letting it go, are both sound.");
+  const off = {kind: restDay ? "rest" : "train", missed: m, name, today: slot, restDay, overlap, caution, why};
+  if(restDay){
+    off.best = caution || overlap ? "rest" : "makeup";
+    off.title = name + " didn't happen " + schedWhen(m.date) + ".";
+    off.body = caution ? caution
+      : overlap ? "Today is a rest day. You can still do " + name + " today, but " + (overlap.when === "yesterday"
+          ? "yesterday's session worked the same muscles, so keeping the rest is the better fit."
+          : "tomorrow's session works the same muscles, so keeping the rest is the better fit.")
+      : "Today is a rest day, and doing " + name + " today fits: it does not overlap with what you trained yesterday" + (tmr && tmr !== "rest" ? " or tomorrow." : ".");
+    off.options = [
+      {k: "makeup", label: "Do " + name + " today"},
+      {k: "rest", label: "Keep the rest day"},
+      {k: "letgo", label: "Let it go"},
+    ];
+  } else {
+    off.best = "today";
+    off.title = name + " didn't happen " + schedWhen(m.date) + ".";
+    off.body = caution ? caution
+      : "Today's " + dayName(slot) + " stays the plan. If you would rather do " + name + " now, "
+        + dayName(slot) + " moves to your next free day instead. Nothing gets doubled.";
+    off.options = [
+      {k: "today", label: "Do " + dayName(slot)},
+      {k: "swap", label: "Do " + name + " instead"},
+      {k: "letgo", label: "Let " + name + " go"},
+    ];
+  }
+  return off;
+}
+function schedRowId(){ return "sch" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+/* THE PREVIEW: the next seven days as the plan has them, and after the change. */
+function schedPreview(k){
+  const off = schedOffer();
+  const today = todayStr();
+  const rows = [];
+  for(let i = 0; i < 7; i++){
+    const d = schedDayAdd(today, i);
+    const slot = schedSlotOn(d) || "rest";
+    let after = slot;
+    if(off && i === 0 && (k === "makeup" || k === "swap")) after = off.missed.workoutId;
+    rows.push({date: d, day: schedWeekday(d), now: slot === "rest" ? "Rest" : dayName(slot),
+               after: after === "rest" ? "Rest" : dayName(after), changed: after !== slot});
+  }
+  return {rows, missed: off ? {day: schedWeekday(off.missed.date), name: off.name} : null,
+          letgo: k === "letgo"};
+}
+/* Apply an option. Returns the log row, or null when nothing was written. "rest" and
+   "today" write nothing: the plan already says so. */
+function schedApply(k){
+  const off = schedOffer();
+  if(!off) return null;
+  const today = todayStr();
+  const m = off.missed;
+  if(k === "rest" || k === "today") return null;
+  const row = {id: schedRowId(), at: Date.now(), kind: k === "letgo" ? "letgo" : k, date: today,
+               workoutId: m.workoutId, from: m.date};
+  if(k === "makeup" || k === "swap"){
+    row.prevOverride = S.override || null;
+    S.override = {date: today, workoutId: m.workoutId, at: Date.now(), from: m.date};
+    if(off.restDay){
+      const t = restTombstones();
+      if(t.indexOf(today) < 0){ t.push(today); row.tomb = today; }
+    }
+    if(k === "swap") row.displaced = off.today;
+  } else if(k !== "letgo") return null;
+  schedLog().push(row);
+  save(); queueSync();
+  return row;
+}
+/* Undo, while it is still a plan: once a session is logged on the day, that is history. */
+function schedCanUndo(row){
+  if(!row || row.kind === "undo") return false;
+  if(schedRows().indexOf(row) < 0) return false;
+  if(row.kind === "letgo") return row.date === todayStr();
+  if(row.kind === "move") return true;
+  return row.date === todayStr() && !schedSessionsOn(row.date).length && !S.active;
+}
+function schedUndo(id){
+  const row = schedLog().find(r=> r && r.id === id);
+  if(!schedCanUndo(row)) return false;
+  if(row.kind === "makeup" || row.kind === "swap"){
+    if(S.override && S.override.date === row.date && S.override.workoutId === row.workoutId) S.override = row.prevOverride || null;
+    if(row.tomb) S.restDeleted = restTombstones().filter(d=> d !== row.tomb);
+  }
+  if(row.kind === "move" && Array.isArray(row.before)) setSplitLayout(row.before);
+  schedLog().push({id: schedRowId(), at: Date.now(), kind: "undo", undoes: id, date: todayStr()});
+  save(); queueSync();
+  return true;
+}
+/* The newest row of today that can still be undone, for the card's "Undo". */
+function schedUndoable(){
+  const rows = schedRows().filter(r=> r.date === todayStr() && schedCanUndo(r));
+  return rows.length ? rows[rows.length - 1] : null;
+}
+/* "Let it go" and "fit it in", done without asking because the person said so. Returns
+   the row written, or null. Never acts on a reason to rest or an overlap. */
+function schedAuto(){
+  const h = schedHabit();
+  if(h === "ask") return null;
+  const off = schedOffer();
+  if(!off) return null;
+  if(h === "letgo") return schedApply("letgo");
+  if(h === "fit" && off.restDay && off.best === "makeup") return schedApply("makeup");
+  return null;
+}
+/* COVERAGE: each muscle the plan trains, planned against done over the last two weeks,
+   in fractional sets (muscleFrac, the app's own table). Planned is the plan's cycle
+   scaled to the window; done is logged working sets, warm-ups excluded. Bands, not
+   decimals: the fractions are averages, and a decimal would claim more than they know. */
+function schedCoverage(){
+  const days = SCHED_COVER_DAYS;
+  const cutDay = schedDayAdd(todayStr(), -days);
+  const plan = {}, done = {};
+  const cycleLen = Math.max(1, CYCLE_LAYOUT.length);
+  ROTATION.forEach(w=> (S.program && S.program[w] || []).forEach(e=>{
+    const n = parseInt(e && e.sets, 10) || 0;
+    if(!n || !e.name) return;
+    GKEYS.forEach(g=>{ const f = muscleFrac(e.name, g); if(f) plan[g] = (plan[g] || 0) + f * n * days / cycleLen; });
+  }));
+  (S.sessions || []).forEach(s=>{
+    if(!s || !s.date || s.date <= cutDay || s.date > todayStr()) return;
+    (s.entries || []).forEach(e=>{
+      if(!e || !e.name) return;
+      const n = (e.sets || []).filter((x, i)=> x && x.done && !setIsWarmup(e, i)).length;
+      if(!n) return;
+      GKEYS.forEach(g=>{ const f = muscleFrac(e.name, g); if(f) done[g] = (done[g] || 0) + f * n; });
+    });
+  });
+  const out = {};
+  Object.keys(plan).forEach(g=>{
+    if(plan[g] < 2) return;              // the plan barely touches it: not judged
+    const r = (done[g] || 0) / plan[g];
+    const band = r >= 0.8 ? "ok" : (r >= 0.5 || (done[g] || 0) >= 6) ? "light" : "short";
+    out[g] = {planned: Math.round(plan[g]), done: Math.round(done[g] || 0), band,
+              name: GROUPS[g] ? GROUPS[g].name : g};
+  });
+  return out;
+}
+/* PATTERNS: things seen three times in six weeks, as suggestions. Never applied here. */
+function schedPatterns(){
+  if(!schedHelpOn()) return [];
+  const today = todayStr();
+  const from = schedDayAdd(today, -SCHED_PATTERN_DAYS);
+  const out = [];
+  const skips = skipLog().filter(d=> d >= from && d < today);
+  const byDow = {};
+  skips.forEach(d=>{ const w = schedDow(d); byDow[w] = (byDow[w] || 0) + 1; });
+  Object.keys(byDow).forEach(w=>{
+    const n = byDow[w];
+    if(n < SCHED_PATTERN_MIN) return;
+    const day = WEEKDAY_LONG[w];
+    const p = {key: "dow:" + w, kind: "weekday", dow: +w, n,
+      title: day + "s are often missed",
+      body: "No session on " + n + " of the last six " + day + "s your plan had a workout on."};
+    if(schedMode() === "days" && schedMovePlan(+w)){
+      const mv = schedMovePlan(+w);
+      p.body += " Moving " + dayName(mv.workoutId) + " to " + WEEKDAY_LONG[mv.toDow] + " keeps the rest of your week as it is.";
+      p.action = {k: "move", dow: +w, label: "Move it to " + WEEKDAY_LONG[mv.toDow]};
+    }
+    out.push(p);
+  });
+  if(schedMode() === "days"){
+    const byW = {};
+    skips.forEach(d=>{ const w = schedSlotOn(d); if(w && w !== "rest") byW[w] = (byW[w] || 0) + 1; });
+    Object.keys(byW).forEach(w=>{
+      if(byW[w] < SCHED_PATTERN_MIN) return;
+      out.push({key: "wid:" + w, kind: "workout", workoutId: w, n: byW[w],
+        title: dayName(w) + " is the workout most often missed",
+        body: dayName(w) + " was missed " + byW[w] + " times in six weeks. Its muscles are the ones that go short first."});
+    });
+    const mk = schedRows().filter(r=> (r.kind === "makeup" || r.kind === "swap") && r.date >= from).length;
+    if(mk >= SCHED_PATTERN_MIN) out.push({key: "order", kind: "order", n: mk,
+      title: "Your week moves around a lot",
+      body: "You moved a workout " + mk + " times in six weeks. In order, your plan just carries on from the next workout, whatever the day.",
+      action: {k: "order", label: "Switch to in order"}});
+  }
+  const cov = schedCoverage();
+  const short = Object.keys(cov).filter(g=> cov[g].band === "short");
+  if(short.length) out.push({key: "short:" + short.sort().join(","), kind: "muscle", n: short.length,
+    title: "Some muscles got less work than planned",
+    body: "Over the last two weeks: " + short.map(g=> cov[g].name + " " + cov[g].done + " of about " + cov[g].planned + " sets").join(", ") + ". Indirect work is counted at part of a set."});
+  const dis = S.schedDismiss || {};
+  return out.filter(p=> !(dis[p.key] && p.n < 2 * dis[p.key]));
+}
+function schedDismiss(key, n){
+  if(!S.schedDismiss || typeof S.schedDismiss !== "object") S.schedDismiss = {};
+  S.schedDismiss[key] = Math.max(1, n || 1);
+  save(); queueSync();
+}
+/* Moving a weekday's workout to the nearest rest day of the same week (forward first). */
+function schedMovePlan(dow){
+  const pin = weekPinnedDow();
+  if(pin == null) return null;
+  const i = (dow - pin + 7) % 7;
+  const L = CYCLE_LAYOUT.slice();
+  if(!L[i] || L[i] === "rest") return null;
+  for(let k = 1; k < 7; k++){
+    for(const j of [i + k, i - k]){
+      if(j < 0 || j > 6 || L[j] !== "rest") continue;
+      const next = L.slice(); next[j] = L[i]; next[i] = "rest";
+      return {workoutId: L[i], toDow: (pin + j) % 7, before: L, after: next};
+    }
+  }
+  return null;
+}
+function schedApplyMove(dow){
+  const mv = schedMovePlan(dow);
+  if(!mv) return null;
+  if(!setSplitLayout(mv.after)) return null;
+  logPlanChange("schedule", null, "Rest days", [mv.before.map(k=> k === "rest" ? "rest" : dayMeta(k).short).join(" → ")
+    + "  ⇒  " + mv.after.map(k=> k === "rest" ? "rest" : dayMeta(k).short).join(" → ")],
+    {note: dayName(mv.workoutId) + " moved from " + WEEKDAY_LONG[dow] + " to " + WEEKDAY_LONG[mv.toDow] + "."});
+  const row = {id: schedRowId(), at: Date.now(), kind: "move", date: todayStr(), workoutId: mv.workoutId,
+               fromDow: dow, toDow: mv.toDow, before: mv.before, after: mv.after};
+  schedLog().push(row);
+  save(); queueSync();
+  return row;
+}
+/* The two ways, switched. In order on a pinned plan sets prefs.schedMode "order", which
+   weekPinnedDow() honours; back to same days clears it. Only a seven-slot plan with a
+   start weekday can be same-days, which is why the choice is offered only then. */
+function schedCanPin(){
+  const sp = currentSplit();
+  return !!(sp && sp.startDow != null && CYCLE_LAYOUT.length === 7);
+}
+function schedSetMode(mode){
+  const p = trainPrefs();
+  if(mode === "order") p.schedMode = "order";
+  else if(mode === "days" && schedCanPin()) delete p.schedMode;
+  else return false;
+  save(); queueSync();
+  return true;
+}
+/* The start of this pinned week (local midnight of its first weekday), or null. */
+function schedWeekStartMs(){
+  const dow = weekPinnedDow();
+  if(dow == null) return null;
+  const d = new Date(Date.now());
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() - dow + 7) % 7));
+  return d.getTime();
+}
+function schedCloseWeek(){
+  const ws = schedWeekStartMs();
+  if(ws == null || !S.cycleStart || S.cycleStart >= ws) return false;
+  const had = (S.sessions || []).some(s=> s && s.startedAt >= S.cycleStart && s.startedAt < ws);
+  if(had){
+    S.lastReview = buildCycleReview();
+    S.lastCycle = {start: S.cycleStart, end: ws};
+    try{ runCycleCalibration(S.lastCycle.end); }catch(e){}
+  }
+  S.cycleStart = ws;
+  S.cycleDone = [];
+  S.restDays = [];
+  S.cycleManual = false;
+  S.pointer = 0;
+  return true;
 }
 // short label for a rest plate that has already been spent
 function restPlateLabel(date){
@@ -38309,6 +38744,9 @@ const WEEKDAY_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday
 function weekPinnedDow(){
   const sp = currentSplit();
   if(!sp || sp.startDow == null) return null;
+  /* "In order" chosen in Settings (lane AS): the plan's weekdays stay in the plan, and the
+     rotation runs as an ordinary cycle. */
+  if(S && S.prefs && S.prefs.schedMode === "order") return null;
   if(CYCLE_LAYOUT.length !== 7) return null;
   return sp.startDow;
 }
@@ -40666,7 +41104,12 @@ function viewToday(){
        training days never happened, you have had the day off already, and the honest
        thing is to say so and let you choose. Only shown when a workout in THIS cycle
        was actually skipped — otherwise the card is exactly what it was. */
-    const missed = skipsThisCycle();
+    /* LANE AS: on a same-days plan the missed WORKOUT is offered, with a preview and an
+       undo (schedOffer). The older card below stays for in-order plans, where a skip
+       means the rest was already had. */
+    const sOff = (()=>{ try{ return SCHED_HIDDEN === todayStr() ? null : schedOffer(); }catch(e){ return null; } })();
+    if(sOff) h += schedCardHTML(sOff);
+    const missed = schedMode() === "days" ? [] : skipsThisCycle();
     if(missed.length && !isRestDay(todayStr()) && REST_SKIP_DISMISSED !== todayStr()){
       h += `<div class="card rest-skip">
         <div class="rs-k">You missed ${missed.length === 1 ? "a workout" : missed.length + " workouts"} this cycle</div>
@@ -40786,9 +41229,86 @@ function viewToday(){
      is not in the reference either. It is drawn on the rest day, which has room for it,
      and under the rotation on Program, which is the screen about the cycle. Its two
      controls are reachable from there. */
+  /* LANE AS: a workout missed this week, offered on a training day; or the undo for a
+     change made today. Drawn only when there is something to say. */
+  try{
+    if(SCHED_HIDDEN !== todayStr()) h += schedCardHTML(schedOffer());
+    h += schedUndoHTML();
+  }catch(e){}
   h += `</div></div>`;
   return h;
 }
+/* ---------- LANE AS: THE MISSED-WORKOUT CARD AND ITS PREVIEW (web) ----------
+   Every sentence comes from schedOffer() / schedPreview(), which the phone reads too, so
+   the two apps say the same thing. One cream button (the offer's best option), the rest
+   as text buttons, "Why this?" folded. */
+function schedCardHTML(off){
+  if(!off) return "";
+  const best = off.options.find(o=> o.k === off.best) || off.options[0];
+  const rest = off.options.filter(o=> o !== best);
+  return `<section class="sch" data-sched="${esc(off.kind)}" aria-label="Missed workout">
+    <h3 class="sch-t">${esc(off.title)}</h3>
+    <p class="sch-b">${esc(off.body)}</p>
+    <button class="btn sch-go" data-schedopt="${esc(best.k)}">${esc(best.label)}</button>
+    <div class="sch-alt">${rest.map(o=> `<button class="nb-link" data-schedopt="${esc(o.k)}">${esc(o.label)}</button>`).join("")}</div>
+    <details class="sch-why"><summary>Why this?</summary>
+      <ul>${off.why.map(w=> `<li>${esc(w)}</li>`).join("")}</ul></details>
+  </section>`;
+}
+/* After a change: one line and an undo, until the session starts. */
+function schedUndoHTML(){
+  const r = schedUndoable();
+  if(!r || r.kind === "move") return "";
+  const say = r.kind === "letgo"
+    ? dayName(r.workoutId) + " from " + schedWeekday(r.from) + " is let go."
+    : dayName(r.workoutId) + " is today, moved from " + schedWeekday(r.from) + ".";
+  return `<section class="sch sch-done" aria-label="Schedule change">
+    <p class="sch-b">${esc(say)}</p>
+    <div class="sch-alt"><button class="nb-link" data-schedundo="${esc(r.id)}">Undo</button></div></section>`;
+}
+function openSchedPreview(k){
+  const off = schedOffer();
+  if(!off) return;
+  const pv = schedPreview(k);
+  const opt = off.options.find(o=> o.k === k);
+  showModal(`<div class="sch-pv">
+    <h3>${esc(opt ? opt.label : "Change")}</h3>
+    <p class="sub">${k === "letgo"
+      ? esc(off.name + " from " + pv.missed.day + " is let go. Your week carries on as planned.")
+      : k === "swap"
+      ? esc(dayName(off.today) + " is the one that waits now. It will be offered on your next rest day.")
+      : esc("Only today changes. The rest of your week stays as it is.")}</p>
+    <div class="sch-pv-h"><span></span><span>Planned</span><span>After</span></div>
+    ${pv.rows.map(r=> `<div class="sch-pv-r${r.changed ? " on" : ""}"><span>${esc(r.day)}</span><span>${esc(r.now)}</span><span>${esc(r.after)}</span></div>`).join("")}
+    <div class="btn-row" style="margin-top:16px"><button class="btn" data-schedyes="${esc(k)}">Apply</button></div>
+    <div style="text-align:center;margin-top:10px"><button class="nb-link" data-schedno>Cancel</button></div>
+  </div>`);
+  const m = $("#modal");
+  m.querySelector("[data-schedyes]").onclick = ()=>{
+    hideModal();
+    const row = schedApply(k);
+    if(row) toast(k === "letgo" ? "Let go. Your week carries on" : dayName(off.missed.workoutId) + " is today", "good");
+    render();
+  };
+  m.querySelector("[data-schedno]").onclick = ()=> hideModal();
+}
+function bindSched(){
+  document.querySelectorAll("[data-schedopt]").forEach(b=> b.onclick = ()=>{
+    const k = b.dataset.schedopt;
+    if(k === "rest" || k === "today"){
+      SCHED_HIDDEN = todayStr();
+      render();
+      return;
+    }
+    openSchedPreview(k);
+  });
+  document.querySelectorAll("[data-schedundo]").forEach(b=> b.onclick = ()=>{
+    if(schedUndo(b.dataset.schedundo)){ toast("Put back"); render(); }
+  });
+}
+/* "Keep the rest" / "do today's" hides the card for today only: a choice about this
+   screen, not a preference. Tomorrow the offer is asked again (and has usually expired). */
+let SCHED_HIDDEN = null;
 /* B6 — WHAT TODAY LOOKS LIKE FROM THE BODY'S SIDE.
 
    readinessToday() has existed since the landmark rework and has never been shown to
@@ -53434,6 +53954,7 @@ function bind(){
     save(); queueSync(); render();
     toast("Rest skipped, training today");
   };
+  try{ bindSched(); }catch(e){}
   const rskK = $("#restSkipKeep");
   // Keeping it is the default, so this only has to get the offer off the screen.
   if(rskK) rskK.onclick = ()=>{ REST_SKIP_DISMISSED = todayStr(); render(); };
@@ -58000,6 +58521,12 @@ function recomputeCycle(announce){
   /* 2.13 — the block's own weekly set, for a plan the builder wrote. After the week has
      advanced, so it is the new week that gets the step. */
   try{ mesoVolumeStep(); }      catch(e){}
+  /* A SAME-DAYS PLAN'S CYCLE IS ITS WEEK (lane AS, docs/native/scheduling AUDIT case D).
+     The roll-over below waits for every workout to be done, which is right for a rotation
+     and wrong for a week pinned to weekdays: miss Legs once and the cycle stayed open for
+     good, next week's Push and Pull were not counted, and the strip sat on Legs. So when
+     the pinned week has turned over, the old cycle closes with the week, done or not. */
+  try{ schedCloseWeek(); }      catch(e){}
   // the cycle's checkmarks are always derived from actual logged sessions since cycleStart
   const done = [];
   S.sessions
@@ -80262,6 +80789,9 @@ if(hasAccount() && accountAuth()) accountPull().then(ok=>{ if(ok) render(); });
 if(S.pushOn) setTimeout(pushSyncSchedule, 1500);
 /* A report that could not be sent last time goes now, quietly. */
 setTimeout(flushReports, 2500);
+/* Lane AS: "let it go" / "fit it in" act on their own once the app is up (not inside
+   migrate(), which runs before the weekday names exist). */
+setTimeout(()=>{ try{ if(!S.active && schedAuto()) render(); }catch(e){} }, 1200);
 /* Element 26 is moving off the web: the notice opens by itself until the data is saved. */
 setTimeout(()=>{ try{ moveNoticeAuto(0); }catch(e){} }, 1800);
 /* Coming back to the app after a while: pull the account's copy, in case the last
@@ -80271,6 +80801,10 @@ document.addEventListener("visibilitychange", ()=>{
   /* A week can lapse while the app is in the background, and the deload that ran out
      while it was away is closed here rather than by whichever render happens next. */
   try{ if(appHeartbeat()) render(); }catch(e){}
+  /* LANE AS: a day can turn over while the app sits in the background, and the missed
+     day, the week's roll-over and the missed-workout card must not wait for a cold start
+     (that wait is what left a user unable to do a missed workout on his rest day). */
+  try{ if(!S.active){ fillMissedRestDays(Date.now()); recomputeCycle(false); schedAuto(); render(); } }catch(e){}
   if(accountAuth()) accountPull().then(ok=>{ if(ok) render(); });
   /* A timer set with setTimeout does not survive a phone that suspends the page, so
      coming back re-arms the one that is still ahead of us and quietly settles the one
