@@ -304,3 +304,4 @@ Plan (lead):
 Open: the domain name. Owner (8 Dec): not bought yet; wants something like element26.app, "or whatever is best for SEO".
 Registry check 8 Dec 2026 (RDAP): element26.app, element26.com and element26app.com are already registered. Not found, so likely free: getelement26.com, tryelement26.com, element26lifts.com, element26.co, element26.fit.
 Lead recommendation: getelement26.com, bought through Cloudflare Registrar (at cost, about $10 a year, and DNS for Cloudflare Pages is set up automatically). A paid step, so the owner buys it.
+**DECIDED (owner, 8 Dec 2026): "Yes sure", getelement26.com.** Owner buys it (paid step). Lane DM prepares the code; nothing switches over until the domain is bought and the owner says yes.
