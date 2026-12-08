@@ -26,3 +26,13 @@ Branch `claude/launch-site` (merged with staging 9b00d36 at 9d16816). Nothing de
 * Not checked in Safari or Firefox. axe was not re-run on the final page.
 * privacy.html still has `[OWNER TO FILL]` marks. Stale `store/` docs (they say the phone lacks features it now has) were left to the lead.
 * The app's `index.html` requests `fonts.googleapis.com` at runtime (noted; allowed in the spec; lead said they will handle it).
+
+## Update after the lead's fixes (supersedes the lines above where they differ)
+* **Hero is the baked glass again** (the RS render, "26." with the atom). Drag or arrow keys scrub the loop; on a phone a tap on "Tilt the picture" asks for motion permission and tilts it. No live atom, so nothing renders at rest.
+* **Log a set** uses the plate baked with the app's own renderer (`tools/site/render_plate.py`), as described in BRIEF.md.
+* **Live 3D (why, features, the configurator, the bar, the belt)** is `tools/site/src/stage.js`, bundled by `cd tools/site && npm ci && node build-stage.mjs` into `launch/stage.min.js` (committed): 486 KB raw, 125 KB gzip, down from 675 KB raw and 171 KB gzip. Raw size did not reach the lead's 250 KB aim: the three.js shader chunks that a physical material needs are most of it. `launch/vendor/` now holds only the licence.
+* **Look:** the transmission version could not match the baked glass (it read milky and costly), so I dropped the transmission pass. The plate is now glossy dark glass with a clear coat, thin-film colour at the rim, bright soft-box strips in it, a cream ring and the weight printed on the face. That is closer to the app's dark glass but is NOT the same quality as the baked plate; the A/B stills are only in my scratch space, not committed. A real HDRI was not used (not tried); the environment is a few procedural soft-box strips.
+* **Cost:** the canvas is now only as big as the visible slot, draws only while something moves, and the configurator no longer spins by itself. Not re-measured: perf.mjs was not re-run (the owner stopped that run earlier, so I left it to the lead).
+* **Carousel:** the images no longer use lazy loading; the spec now checks that the slide in view and the next one have `naturalWidth > 0` (it passes here; I could not reproduce the empty slide).
+* **Spacing:** section padding and the log slot are smaller. Not re-checked against the lead's recording.
+* **Still not done:** the recordings (`tools/site/record.mjs`) were not run by me, so no webm is committed.
