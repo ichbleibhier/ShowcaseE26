@@ -11075,7 +11075,7 @@ function schedMondayMs(at){
    and switched on only after review. This is that switch. Until it is on, such a cycle
    behaves exactly as before; every cycle opened since closes with its week. */
 const SCHED_RECONCILE_LEGACY = false;
-function schedCloseWeek(){
+function schedCloseWeek(force){
   const ws = schedWeekStartMs();
   if(ws == null || !S.cycleStart) return false;
   /* "Legacy" means left open by the OLD rule. Once this rule has seen the state in a
@@ -11084,20 +11084,42 @@ function schedCloseWeek(){
   const legacy = !S.schedWeekV && S.cycleStart < ws - 7 * 86400000;
   if(!legacy && !S.schedWeekV) S.schedWeekV = 1;
   if(S.cycleStart >= ws) return false;
-  if(legacy && !SCHED_RECONCILE_LEGACY) return false;
+  if(legacy && !SCHED_RECONCILE_LEGACY && force !== true) return false;
   const had = (S.sessions || []).some(s=> s && s.startedAt >= S.cycleStart && s.startedAt < ws);
+  /* A repair of old data keeps everything it is about to change on its own row, so
+     schedRevertRepair() can put it back exactly. Sessions are not among them: never touched. */
+  const prev = legacy ? JSON.parse(JSON.stringify(Object.fromEntries(
+    ["cycleStart", "cycleDone", "pointer", "cycleManual", "restDays", "lastCycle", "lastReview", "reviewPending"]
+      .filter(k=> k in S && S[k] !== undefined).map(k=> [k, S[k]])))) : undefined;
   if(had){
     S.lastReview = buildCycleReview();
     S.lastCycle = {start: S.cycleStart, end: ws};
     try{ runCycleCalibration(S.lastCycle.end); }catch(e){}
   }
   schedLog().push({id: schedRowId(), at: Date.now(), kind: "weekclose", date: todayStr(),
-                   from: dayKey(S.cycleStart), to: dayKey(ws), legacy: legacy || undefined});
+                   from: dayKey(S.cycleStart), to: dayKey(ws), legacy: legacy || undefined, prev});
   S.cycleStart = ws;
   S.cycleDone = [];
   S.restDays = [];
   S.cycleManual = false;
   S.pointer = 0;
+  return true;
+}
+/* The repair, run on purpose (the dry-run tool runs it on a copy; a future Settings or
+   support action could run it on one person's data with their say-so). */
+function schedRepairNow(){ return schedCloseWeek(true); }
+/* Putting a repair back: the cycle fields as they were, and an undo row. Only for a repair
+   of old data, and only while no session has been logged since it ran. */
+function schedRevertRepair(id){
+  const row = schedRows().find(r=> r.id === id && r.kind === "weekclose" && r.legacy && r.prev);
+  if(!row) return false;
+  if((S.sessions || []).some(s=> s && s.startedAt > row.at)) return false;
+  /* a field that was absent before the repair is absent again (JSON drops undefined) */
+  ["cycleStart", "cycleDone", "pointer", "cycleManual", "restDays", "lastCycle", "lastReview", "reviewPending"].forEach(k=>{
+    if(k in row.prev) S[k] = JSON.parse(JSON.stringify(row.prev[k])); else delete S[k];
+  });
+  schedLog().push({id: schedRowId(), at: Date.now(), kind: "undo", undoes: id, date: todayStr()});
+  save(); queueSync();
   return true;
 }
 /* THE DRY RUN for existing data: what schedCloseWeek would do to this state, without

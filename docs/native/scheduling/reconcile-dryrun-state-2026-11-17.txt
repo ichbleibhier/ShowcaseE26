@@ -1,0 +1,3670 @@
+{
+ "file": "fixtures/state-2026-11-17.json",
+ "day": "2026-12-08",
+ "pinnedForTheRun": true,
+ "mode": "days",
+ "before": {
+  "stuck": true,
+  "legacy": true,
+  "openSince": "2026-11-10",
+  "weeksOpen": 4,
+  "sessionsNotCounted": 0,
+  "workoutsNeverDone": [
+   "Pull B",
+   "Legs B"
+  ],
+  "wouldSet": {
+   "cycleStart": "2026-12-07",
+   "cycleDone": "recounted from this week's sessions",
+   "review": true
+  },
+  "sessionsChanged": 0
+ },
+ "after": {
+  "cycleStart": "2026-12-07",
+  "cycleDone": 0,
+  "lastCycle": {
+   "start": "2026-11-10",
+   "end": "2026-12-07"
+  },
+  "reviewWritten": true,
+  "row": {
+   "id": "schmxend6o09z1q",
+   "at": 1796731200000,
+   "kind": "weekclose",
+   "date": "2026-12-08",
+   "from": "2026-11-10",
+   "to": "2026-12-07",
+   "legacy": true,
+   "prev": {
+    "cycleStart": 1794272045450,
+    "cycleDone": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "cycleManual": false,
+    "restDays": [
+     "2026-11-10"
+    ],
+    "lastCycle": {
+     "start": 1793148030763,
+     "end": 1794272045347
+    },
+    "lastReview": {
+     "cur": {
+      "vol": 105919,
+      "n": 6,
+      "perDay": {
+       "pushA": 1,
+       "pullA": 1,
+       "legsA": 1,
+       "pushB": 1,
+       "pullB": 1,
+       "legsB": 1
+      },
+      "exTop": {
+       "Smith Flat Bench Press": 105,
+       "Incline Dumbbell Bench Press": 35,
+       "Weighted Chest Dips": 154.8,
+       "Mid Cable Fly (on bench)": 55,
+       "Dumbbell Lateral Raise": 15,
+       "Overhead Cable Triceps Extension": 90,
+       "Chest Supported Row Machine": 160,
+       "Lat Pulldown": 140,
+       "Cable Lat Prayer": 80,
+       "Cable Reverse Rear Delt Fly": 32.5,
+       "Dumbbell Shrug": 50,
+       "Incline Dumbbell Curl": 25,
+       "Single-Arm Cable Hammer Curl": 35,
+       "Smith Machine Squat": 80,
+       "Leg Extension": 50,
+       "Dumbbell Bulgarian Split Squat": 189.8,
+       "Seated Leg Curl": 160,
+       "Standing Calf Raise (Smith)": 195,
+       "Cable Ab Crunch": 160,
+       "Flat Dumbbell Bench Press": 40,
+       "Smith Machine Shoulder Press": 75,
+       "Cable Lateral Raise": 20,
+       "Overhead Cable Triceps Extension (V-bar)": 90,
+       "Single-Arm Dumbbell Row": 50,
+       "Single-Arm Cable Pulldown": 95,
+       "Cable Face Pull (two D-handles)": 110,
+       "Preacher Curl": 25,
+       "Bayesian Cable Curl": 35,
+       "Dumbbell RDL": 50,
+       "Smith Machine Hip Thrust": 120,
+       "Standing Cable Hip Abduction": 50,
+       "Captain's Chair Leg Raise": 159.8
+      },
+      "avgDurMin": 60,
+      "avgFeel": 4.4,
+      "totalReps": 1142,
+      "totalSets": 106,
+      "heaviest": {
+       "name": "Standing Calf Raise (Smith)",
+       "w": 195,
+       "reps": 14
+      },
+      "topVolEx": {
+       "name": "Seated Leg Curl",
+       "vol": 11680
+      },
+      "restCount": 1
+     },
+     "prevVol": 94264,
+     "moved": [
+      {
+       "name": "Weighted Chest Dips",
+       "from": 144.6,
+       "to": 154.8
+      },
+      {
+       "name": "Lat Pulldown",
+       "from": 135,
+       "to": 140
+      },
+      {
+       "name": "Smith Machine Squat",
+       "from": 70,
+       "to": 80
+      }
+     ],
+     "stalled": [
+      {
+       "name": "Smith Flat Bench Press",
+       "w": 105
+      },
+      {
+       "name": "Incline Dumbbell Bench Press",
+       "w": 35
+      },
+      {
+       "name": "Mid Cable Fly (on bench)",
+       "w": 55
+      },
+      {
+       "name": "Dumbbell Lateral Raise",
+       "w": 15
+      },
+      {
+       "name": "Overhead Cable Triceps Extension",
+       "w": 90
+      },
+      {
+       "name": "Chest Supported Row Machine",
+       "w": 160
+      }
+     ],
+     "when": 1794272045346,
+     "cov": {
+      "days": 13,
+      "sessions": 6,
+      "nights": 3,
+      "weighs": 0,
+      "weighList": [],
+      "sess": [
+       {
+        "id": "mvu7d3vgkw50e",
+        "workoutId": "pushA",
+        "date": "2026-10-29",
+        "startedAt": 1793318216669,
+        "finishedAt": 1793322455176,
+        "entries": [
+         {
+          "name": "Smith Flat Bench Press",
+          "reps": "9-13",
+          "rpe": "7-9",
+          "note": "25 lb bar + 45 a side. Touch chest, no bounce",
+          "rpes": [
+           7,
+           8,
+           8,
+           9
+          ],
+          "warm": "full",
+          "planWeight": 105,
+          "rest": [
+           180,
+           240
+          ],
+          "sets": [
+           {
+            "weight": "105",
+            "reps": "10",
+            "rpe": "7.5",
+            "done": true,
+            "at": 1793318510334,
+            "rest": 166
+           },
+           {
+            "weight": "105",
+            "reps": "12",
+            "rpe": "8",
+            "done": true,
+            "pr": "STRENGTH PR",
+            "at": 1793318746644,
+            "rest": 175
+           },
+           {
+            "weight": "105",
+            "reps": "10",
+            "rpe": "8",
+            "done": true,
+            "at": 1793318987339,
+            "rest": 177
+           },
+           {
+            "weight": "105",
+            "reps": "10",
+            "rpe": "9",
+            "done": true,
+            "at": 1793319232902,
+            "rest": 176
+           }
+          ],
+          "planKey": "smith flat bench press#0",
+          "warmDone": [
+           true,
+           true,
+           true
+          ]
+         },
+         {
+          "name": "Incline Dumbbell Bench Press",
+          "reps": "11-13",
+          "rpe": "7-9",
+          "note": "35 lb a hand, 30 degree bench",
+          "rpes": [
+           7,
+           8,
+           9
+          ],
+          "warm": "light",
+          "planWeight": 35,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "35",
+            "reps": "9",
+            "rpe": "7",
+            "done": true,
+            "at": 1793319624137,
+            "rest": 138
+           },
+           {
+            "weight": "35",
+            "reps": "10",
+            "rpe": "8",
+            "done": true,
+            "at": 1793319847355,
+            "rest": 141
+           },
+           {
+            "weight": "35",
+            "reps": "11",
+            "rpe": "9",
+            "done": true,
+            "at": 1793320072968,
+            "rest": 121
+           }
+          ],
+          "planKey": "incline dumbbell bench press#0"
+         },
+         {
+          "name": "Weighted Chest Dips",
+          "reps": "4-8",
+          "rpe": "7-9",
+          "note": "",
+          "rpes": [
+           7,
+           8,
+           9
+          ],
+          "planWeight": 149.6,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "149.8",
+            "reps": "7",
+            "rpe": "7.5",
+            "done": true,
+            "pr": "WEIGHT PR",
+            "gov": "rebuild",
+            "at": 1793320253050,
+            "rest": 133
+           },
+           {
+            "weight": "149.8",
+            "reps": "8",
+            "rpe": "8",
+            "done": true,
+            "pr": "REP PR",
+            "gov": "rebuild",
+            "at": 1793320427501,
+            "rest": 131
+           },
+           {
+            "weight": "149.8",
+            "reps": "8",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793320608439,
+            "rest": 470
+           }
+          ],
+          "planKey": "weighted chest dip#0",
+          "bwOn": 139.8
+         },
+         {
+          "name": "Mid Cable Fly (on bench)",
+          "reps": "8-11",
+          "rpe": "8-9",
+          "note": "Hold the stretch behind the torso line, cables at 14 in Palma Vista gym.",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "planWeight": 55,
+          "rest": [
+           90,
+           150
+          ],
+          "sets": [
+           {
+            "weight": "55",
+            "reps": "8",
+            "rpe": "8",
+            "done": true,
+            "at": 1793321140533,
+            "rest": 106
+           },
+           {
+            "weight": "55",
+            "reps": "8",
+            "rpe": "9",
+            "done": true,
+            "at": 1793321304047,
+            "rest": 117
+           },
+           {
+            "weight": "55",
+            "reps": "8",
+            "rpe": "9",
+            "done": true,
+            "at": 1793321489183,
+            "rest": 149
+           }
+          ],
+          "planKey": "mid cable fly on bench#0"
+         },
+         {
+          "name": "Dumbbell Lateral Raise",
+          "reps": "8-16",
+          "rpe": "8-10",
+          "note": "Both dumbbells together",
+          "rpes": [
+           8,
+           9,
+           10,
+           10
+          ],
+          "rest": [
+           90,
+           150
+          ],
+          "superset": true,
+          "sets": [
+           {
+            "weight": "15",
+            "reps": "15",
+            "rpe": "8",
+            "done": true,
+            "at": 1793321710970
+           },
+           {
+            "weight": "15",
+            "reps": "12",
+            "rpe": "9",
+            "done": true,
+            "at": 1793321917751
+           },
+           {
+            "weight": "15",
+            "reps": "14",
+            "rpe": "9",
+            "done": true,
+            "at": 1793322202596
+           },
+           {
+            "weight": "15",
+            "reps": "14",
+            "rpe": "10",
+            "done": true,
+            "at": 1793322451907
+           }
+          ],
+          "planKey": "dumbbell lateral raise#0"
+         },
+         {
+          "name": "Overhead Cable Triceps Extension",
+          "reps": "8-12",
+          "rpe": "8-9",
+          "note": "Straight bar behind head, elbows high and close",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "planWeight": 90,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "90",
+            "reps": "6",
+            "rpe": "9",
+            "done": true,
+            "at": 1793321761677,
+            "rest": 93
+           },
+           {
+            "weight": "90",
+            "reps": "10",
+            "rpe": "9",
+            "done": true,
+            "at": 1793321982401,
+            "rest": 144
+           },
+           {
+            "weight": "90",
+            "reps": "10",
+            "rpe": "9",
+            "done": true,
+            "at": 1793322261409,
+            "rest": 118
+           }
+          ],
+          "planKey": "overhead cable tricep extension v-bar#0"
+         }
+        ],
+        "note": "",
+        "feel": 5,
+        "gymId": "mtkouenwcchhx",
+        "gymName": "Palma Vista Gym",
+        "progression": [
+         {
+          "name": "Smith Flat Bench Press",
+          "kind": "hold",
+          "msg": "Need 12-13 on every set at this load",
+          "sub": "10, 12, 10, 10 at 105 lb. Every set at the load wants to be within a rep of 13, and the last one at 13, before the weight goes up 10 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 4,
+           "of": 4
+          }
+         },
+         {
+          "name": "Incline Dumbbell Bench Press",
+          "kind": "hold",
+          "msg": "Need 12-13 on every set at this load",
+          "sub": "9, 10, 11 at 35 lb. Every set at the load wants to be within a rep of 13, and the last one at 13, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 13,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Weighted Chest Dips",
+          "kind": "up",
+          "from": 149.8,
+          "to": 154.8,
+          "step": {
+           "amount": 5,
+           "unit": "lb",
+           "why": "one pin on the stack"
+          },
+          "overCap": null,
+          "endsStretch": false,
+          "msg": "Add weight next time: bw+10 lb → bw+15 lb (you 139.8 + 15 on the belt)",
+          "sub": "All 3 sets at 149.8 lb were within a rep of 8, and the last one hit 8, at RPE 9 against a target of 9. Rebuild from 4 reps at the new load.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 11,
+           "logged": 3,
+           "of": 3
+          },
+          "applied": true
+         },
+         {
+          "name": "Mid Cable Fly (on bench)",
+          "kind": "hold",
+          "msg": "Need 10-11 on every set at this load",
+          "sub": "8, 8, 8 at 55 lb. Every set at the load wants to be within a rep of 11, and the last one at 11, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 12,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Dumbbell Lateral Raise",
+          "kind": "hold",
+          "msg": "Need 15-16 on every set at this load",
+          "sub": "15, 12, 14, 14 at 15 lb. Every set at the load wants to be within a rep of 16, and the last one at 16, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 11,
+           "logged": 4,
+           "of": 4
+          }
+         },
+         {
+          "name": "Overhead Cable Triceps Extension",
+          "kind": "hold",
+          "msg": "Need 11-12 on every set at this load",
+          "sub": "6, 10, 10 at 90 lb. Every set at the load wants to be within a rep of 12, and the last one at 12, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 11,
+           "logged": 3,
+           "of": 3
+          }
+         }
+        ],
+        "quality": {
+         "total": 86,
+         "max": 100,
+         "pct": 0.86,
+         "grade": "B",
+         "sections": [
+          {
+           "key": "completion",
+           "label": "Completion",
+           "max": 14,
+           "pts": 14,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "20 working sets logged against 20 planned (100%).",
+            "Everything on the card got done."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "max": 20,
+           "pts": 8.7,
+           "pct": 0.4366666666666667,
+           "grade": "F",
+           "why": [
+            "2 of 6 lifts went up, 1 held, 3 went down.",
+            "Each lift is measured against the best of its last 3 sessions, not just the one before, so a good day cannot be flattered by a bad one before it.",
+            "Anything within about 1.5% of your recent best counts as holding.",
+            "Personal records today: Smith Flat Bench Press, Weighted Chest Dips.",
+            "Up: Smith Flat Bench Press (151→154 work index, best of 3), Weighted Chest Dips (198→200 work index, best of 3).",
+            "Down: Incline Dumbbell Bench Press (53→49 work index, best of 3), Mid Cable Fly (on bench) (75→73 work index, best of 3), Overhead Cable Triceps Extension (135→123 work index, best of 3).",
+            "On Overhead Cable Triceps Extension: the comparison comes from a push b session rather than the same rotation day."
+           ],
+           "tip": "More lifts went backwards than forwards. Look at the running order: whatever sits at the end of the session pays for everything in front of it.",
+           "ex": "Overhead Cable Triceps Extension",
+           "fix": {
+            "k": "earlier"
+           }
+          },
+          {
+           "key": "intensity",
+           "label": "Effective intensity",
+           "max": 16,
+           "pts": 15.8,
+           "pct": 0.9852941176470589,
+           "grade": "A+",
+           "why": [
+            "16 of 17 sets hit their prescribed RPE target (within 0.5).",
+            "1 set went harder than prescribed, mostly Overhead Cable Triceps Extension. Training past the target costs recovery this plan has already budgeted.",
+            "Average RPE 8.6 across 17 scored sets (3 unscored).",
+            "3 sets were left out: rebuilding at a new load, so the effort was set by the rule rather than by you."
+           ],
+           "tip": null,
+           "ex": "Overhead Cable Triceps Extension",
+           "fix": null
+          },
+          {
+           "key": "rest",
+           "label": "Rest discipline",
+           "max": 12,
+           "pts": 10.7,
+           "pct": 0.8951128472222222,
+           "grade": "B+",
+           "why": [
+            "9 of 16 timed rests sat inside the window that set's load called for.",
+            "1 rest ran well past the window, which stretches the session without adding stimulus.",
+            "Set mix: 4 heavy, 9 compound, 3 isolation.",
+            "4 of 20 sets weren't timed, so this is graded on the ones that were."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "max": 10,
+           "pts": 9,
+           "pct": 0.9029411764705882,
+           "grade": "A−",
+           "why": [
+            "14 of 17 sets finished inside their prescribed rep range.",
+            "3 sets fell short (mostly Incline Dumbbell Bench Press), so the load is likely too heavy for that range.",
+            "3 sets left out of this, because they were run to a rule rather than to the range (3 rebuilding at a new load)."
+           ],
+           "tip": "Dropping below the range means the load is winning. Come down slightly and earn the reps back.",
+           "ex": "Incline Dumbbell Bench Press",
+           "fix": null
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Reps fell -16% on average from first set to last at the same load. Up to about 25% is normal.",
+            "Performance held well across sets, so rest and load were matched to the work."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "efficiency",
+           "label": "Session efficiency",
+           "max": 8,
+           "pts": 7.8,
+           "pct": 0.9774914138398261,
+           "grade": "A+",
+           "why": [
+            "71 minutes for 20 working sets, 17 sets per hour.",
+            "Duration sits in the productive 40-80 minute window."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "logquality",
+           "label": "Log quality",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Captured: RPE logged on 100% of sets, rest timed on most sets, session feel rated.",
+            "This is what makes every other section, and your Body map, accurate rather than guesswork.",
+            "A session note and the day's check-in are not part of this score — they are not facts about the workout — but both feed what the app can tell you later."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          }
+         ],
+         "skipped": [],
+         "prs": [
+          {
+           "name": "Smith Flat Bench Press",
+           "set": 2,
+           "kind": "STRENGTH PR",
+           "weight": "105",
+           "reps": "12"
+          },
+          {
+           "name": "Weighted Chest Dips",
+           "set": 2,
+           "kind": "REP PR",
+           "weight": "149.8",
+           "reps": "8"
+          }
+         ],
+         "flags": [],
+         "advice": [
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "text": "More lifts went backwards than forwards. Look at the running order: whatever sits at the end of the session pays for everything in front of it.",
+           "ex": "Overhead Cable Triceps Extension",
+           "fix": {
+            "k": "earlier"
+           },
+           "lost": 11.3,
+           "na": false
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "text": "Dropping below the range means the load is winning. Come down slightly and earn the reps back.",
+           "ex": "Incline Dumbbell Bench Press",
+           "fix": null,
+           "lost": 1,
+           "na": false
+          }
+         ],
+         "when": 1793322455194,
+         "v": 2
+        }
+       },
+       {
+        "id": "mvx2b0fe2ob5d",
+        "workoutId": "pullA",
+        "date": "2026-10-31",
+        "startedAt": 1793491119340,
+        "finishedAt": 1793494898482,
+        "entries": [
+         {
+          "name": "Chest Supported Row Machine",
+          "reps": "6-10",
+          "rpe": "7-9",
+          "note": "Lower back stays out of it",
+          "rpes": [
+           7,
+           8,
+           8,
+           9
+          ],
+          "warm": "full",
+          "planWeight": 160,
+          "rest": [
+           180,
+           240
+          ],
+          "sets": [
+           {
+            "weight": "160",
+            "reps": "9",
+            "rpe": "7",
+            "done": true,
+            "at": 1793491369972,
+            "rest": 203
+           },
+           {
+            "weight": "160",
+            "reps": "10",
+            "rpe": "8",
+            "done": true,
+            "at": 1793491624394,
+            "rest": 180
+           },
+           {
+            "weight": "160",
+            "reps": "10",
+            "rpe": "8",
+            "done": true,
+            "at": 1793491857414,
+            "rest": 210
+           },
+           {
+            "weight": "160",
+            "reps": "11",
+            "rpe": "9",
+            "done": true,
+            "pr": "REP PR",
+            "at": 1793492143600,
+            "rest": 171
+           }
+          ],
+          "planKey": "chest supported row machine#0",
+          "warmDone": [
+           true,
+           true,
+           true
+          ]
+         },
+         {
+          "name": "Lat Pulldown",
+          "reps": "8-12",
+          "rpe": "7-9",
+          "note": "Neutral or slightly wide grip",
+          "rpes": [
+           7,
+           8,
+           9
+          ],
+          "warm": "light",
+          "planWeight": 140,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "140",
+            "reps": "8",
+            "rpe": "8.5",
+            "done": true,
+            "pr": "WEIGHT PR",
+            "gov": "rebuild",
+            "at": 1793492416254,
+            "rest": 153
+           },
+           {
+            "weight": "140",
+            "reps": "8",
+            "rpe": "8",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793492628253,
+            "rest": 131
+           },
+           {
+            "weight": "140",
+            "reps": "8",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793492810451,
+            "rest": 128
+           }
+          ],
+          "planKey": "lat pulldown#0",
+          "warmDone": [
+           true
+          ]
+         },
+         {
+          "name": "Cable Lat Prayer",
+          "reps": "12-15",
+          "rpe": "8-9",
+          "note": "Straight arms, hinged at hip, shoulders fully overhead",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "planWeight": 80,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "80",
+            "reps": "14",
+            "rpe": "8",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793492993724,
+            "rest": 123
+           },
+           {
+            "weight": "80",
+            "reps": "14",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793493176409,
+            "rest": 100
+           },
+           {
+            "weight": "80",
+            "reps": "14",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793493331864,
+            "rest": 151
+           }
+          ],
+          "planKey": "cable lat prayer#0"
+         },
+         {
+          "name": "Cable Reverse Rear Delt Fly",
+          "reps": "15-20",
+          "rpe": "8-9",
+          "note": "Crossover, swap which arm is on top each set · both arms, alternate which arm crosses on top each set",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "planWeight": 30,
+          "rest": [
+           120,
+           180
+          ],
+          "superset": "pullA-delt-trap",
+          "altStyle": "cross",
+          "startSide": "R",
+          "sets": [
+           {
+            "weight": "32.5",
+            "reps": "14",
+            "rpe": "8",
+            "done": true,
+            "at": 1793493567049
+           },
+           {
+            "weight": "32.5",
+            "reps": "8",
+            "rpe": "8",
+            "done": true,
+            "at": 1793493815404,
+            "why": {
+             "code": "form",
+             "note": "",
+             "at": 1793493818948,
+             "missBy": 7
+            }
+           }
+          ],
+          "planKey": "cable reverse rear delt fly#0",
+          "whyAsked": true
+         },
+         {
+          "name": "Dumbbell Shrug",
+          "reps": "10-15",
+          "rpe": "9",
+          "note": "50 lb a hand. Straight up, 1-sec squeeze, no rolling",
+          "rpes": [
+           9,
+           9
+          ],
+          "planWeight": 50,
+          "rest": [
+           90,
+           150
+          ],
+          "sets": [
+           {
+            "weight": "50",
+            "reps": "12",
+            "rpe": "8",
+            "done": true,
+            "at": 1793493632831,
+            "rest": 113
+           },
+           {
+            "weight": "50",
+            "reps": "10",
+            "rpe": "9",
+            "done": true,
+            "at": 1793493868886,
+            "rest": 107
+           }
+          ],
+          "planKey": "dumbbell shrug#0"
+         },
+         {
+          "name": "Incline Dumbbell Curl",
+          "reps": "8-12",
+          "rpe": "8-9",
+          "note": "30 lb a hand, 45 degree bench, arms behind torso",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "planWeight": 30,
+          "rest": [
+           150,
+           210
+          ],
+          "sets": [
+           {
+            "weight": "25",
+            "reps": "10",
+            "rpe": "8",
+            "done": true,
+            "at": 1793494041517,
+            "rest": 188
+           },
+           {
+            "weight": "25",
+            "reps": "10",
+            "rpe": "9",
+            "done": true,
+            "at": 1793494298485,
+            "rest": 157
+           },
+           {
+            "weight": "25",
+            "reps": "10",
+            "rpe": "9.5",
+            "done": true,
+            "at": 1793494531901,
+            "rest": 145
+           }
+          ],
+          "planKey": "incline dumbbell curl#0"
+         },
+         {
+          "name": "Single-Arm Cable Hammer Curl",
+          "reps": "10-15",
+          "rpe": "9-10",
+          "note": "Low pulley, D-handle, elbow pinned · single arm, alternate L/R each set",
+          "rpes": [
+           9,
+           10
+          ],
+          "planWeight": 35,
+          "rest": [
+           90,
+           150
+          ],
+          "altStyle": "side",
+          "startSide": "R",
+          "sets": [
+           {
+            "weight": "35",
+            "reps": "11",
+            "rpe": "8",
+            "done": true,
+            "at": 1793494729749,
+            "rest": 85
+           },
+           {
+            "weight": "35",
+            "reps": "13",
+            "rpe": "10",
+            "done": true,
+            "side": "R",
+            "at": 1793494896292
+           }
+          ],
+          "planKey": "single-arm cable hammer curl#0"
+         }
+        ],
+        "note": "Took GU Energy Gel Strawberry Kiwi No-Caffeine before the Reverse Rear Delt Flies Superset and didn’t have my gloves.",
+        "feel": 4,
+        "gymId": "mtkouenwcchhx",
+        "gymName": "Palma Vista Gym",
+        "progression": [
+         {
+          "name": "Chest Supported Row Machine",
+          "kind": "up",
+          "from": 160,
+          "to": 165,
+          "step": {
+           "amount": 5,
+           "unit": "lb",
+           "why": "one pin on the stack"
+          },
+          "overCap": null,
+          "endsStretch": false,
+          "msg": "Add weight next time: 160 lb → 165 lb",
+          "sub": "All 4 sets at 160 lb were within a rep of 10, and the last one hit 11, at RPE 9 against a target of 9. Rebuild from 6 reps at the new load.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 4,
+           "of": 4
+          },
+          "applied": true
+         },
+         {
+          "name": "Lat Pulldown",
+          "kind": "hold",
+          "msg": "Need 11-12 on every set at this load",
+          "sub": "8, 8, 8 at 140 lb. Every set at the load wants to be within a rep of 12, and the last one at 12, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 13,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Cable Lat Prayer",
+          "kind": "hold",
+          "msg": "Need 15 on the last set to move up",
+          "sub": "14, 14, 14 at 80 lb. 1 more and the load goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 11,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Cable Reverse Rear Delt Fly",
+          "kind": "hold",
+          "msg": "Need 19-20 on every set at this load",
+          "sub": "14, 8 at 32.5 lb. Every set at the load wants to be within a rep of 20, and the last one at 20, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 11,
+           "logged": 2,
+           "of": 2
+          }
+         },
+         {
+          "name": "Dumbbell Shrug",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "12, 10 at 50 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 2,
+           "of": 2
+          }
+         },
+         {
+          "name": "Incline Dumbbell Curl",
+          "kind": "hold",
+          "msg": "Need 11-12 on every set at this load",
+          "sub": "10, 10, 10 at 25 lb. Every set at the load wants to be within a rep of 12, and the last one at 12, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 13,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Single-Arm Cable Hammer Curl",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "11, 13 at 35 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 2,
+           "of": 2
+          }
+         }
+        ],
+        "quality": {
+         "total": 88,
+         "max": 100,
+         "pct": 0.878,
+         "grade": "B+",
+         "sections": [
+          {
+           "key": "completion",
+           "label": "Completion",
+           "max": 14,
+           "pts": 14,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "19 working sets logged against 19 planned (100%).",
+            "Everything on the card got done."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "max": 20,
+           "pts": 10.3,
+           "pct": 0.5171428571428571,
+           "grade": "F",
+           "why": [
+            "3 of 7 lifts went up, 1 held, 3 went down.",
+            "Each lift is measured against the best of its last 3 sessions, not just the one before, so a good day cannot be flattered by a bad one before it.",
+            "Anything within about 1.5% of your recent best counts as holding.",
+            "Personal records today: Chest Supported Row Machine, Lat Pulldown.",
+            "Up: Chest Supported Row Machine (224→224 work index, best of 3), Lat Pulldown (189→187 work index, best of 3), Cable Reverse Rear Delt Fly (49→50 work index, best of 3).",
+            "Down: Dumbbell Shrug (83→73 work index, best of 3), Incline Dumbbell Curl (39→35 work index, best of 3), Single-Arm Cable Hammer Curl (53→50 work index, best of 3)."
+           ],
+           "tip": "Most things moved, but Dumbbell Shrug, Incline Dumbbell Curl and 1 other went backwards. If that keeps happening, try moving Dumbbell Shrug earlier, while you're still fresh.",
+           "ex": "Dumbbell Shrug",
+           "fix": {
+            "k": "earlier"
+           }
+          },
+          {
+           "key": "intensity",
+           "label": "Effective intensity",
+           "max": 16,
+           "pts": 15.4,
+           "pct": 0.9596153846153845,
+           "grade": "A",
+           "why": [
+            "10 of 13 sets hit their prescribed RPE target (within 0.5).",
+            "3 sets stopped further from failure than prescribed, mostly Cable Reverse Rear Delt Fly.",
+            "Average RPE 8.4 across 13 scored sets (6 unscored).",
+            "6 sets were left out: rebuilding at a new load, so the effort was set by the rule rather than by you."
+           ],
+           "tip": null,
+           "ex": "Cable Reverse Rear Delt Fly",
+           "fix": null
+          },
+          {
+           "key": "rest",
+           "label": "Rest discipline",
+           "max": 12,
+           "pts": 11.4,
+           "pct": 0.9462673611111111,
+           "grade": "A",
+           "why": [
+            "12 of 16 timed rests sat inside the window that set's load called for.",
+            "Set mix: 4 heavy, 9 compound, 3 isolation.",
+            "3 of 19 sets weren't timed, so this is graded on the ones that were."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "max": 10,
+           "pts": 8.7,
+           "pct": 0.873076923076923,
+           "grade": "B+",
+           "why": [
+            "10 of 13 sets finished inside their prescribed rep range.",
+            "1 set went over the top of the range (mostly Chest Supported Row Machine), so that load has become too light.",
+            "2 sets fell short (mostly Cable Reverse Rear Delt Fly), so the load is likely too heavy for that range.",
+            "6 sets left out of this, because they were run to a rule rather than to the range (6 rebuilding at a new load)."
+           ],
+           "tip": "Dropping below the range means the load is winning. Come down slightly and earn the reps back.",
+           "ex": "Cable Reverse Rear Delt Fly",
+           "fix": null
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Reps fell 3% on average from first set to last at the same load. Up to about 25% is normal.",
+            "Steep drop-off on Cable Reverse Rear Delt Fly (14→8)."
+           ],
+           "tip": "A collapse like that is nearly always too little rest or too heavy an opening set. Rest longer, or start about 5 lb lighter and hold the reps.",
+           "ex": "Cable Reverse Rear Delt Fly",
+           "fix": null
+          },
+          {
+           "key": "efficiency",
+           "label": "Session efficiency",
+           "max": 8,
+           "pts": 8,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "63 minutes for 19 working sets, 18.1 sets per hour.",
+            "Duration sits in the productive 40-80 minute window."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "logquality",
+           "label": "Log quality",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Captured: RPE logged on 100% of sets, rest timed on most sets, session feel rated.",
+            "This is what makes every other section, and your Body map, accurate rather than guesswork.",
+            "A session note and the day's check-in are not part of this score — they are not facts about the workout — but both feed what the app can tell you later."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          }
+         ],
+         "skipped": [],
+         "prs": [
+          {
+           "name": "Chest Supported Row Machine",
+           "set": 4,
+           "kind": "REP PR",
+           "weight": "160",
+           "reps": "11"
+          },
+          {
+           "name": "Lat Pulldown",
+           "set": 1,
+           "kind": "WEIGHT PR",
+           "weight": "140",
+           "reps": "8"
+          }
+         ],
+         "flags": [
+          {
+           "name": "Cable Reverse Rear Delt Fly",
+           "set": 2,
+           "code": "form",
+           "note": "",
+           "at": 1793493818948,
+           "missBy": 7
+          }
+         ],
+         "advice": [
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "text": "Most things moved, but Dumbbell Shrug, Incline Dumbbell Curl and 1 other went backwards. If that keeps happening, try moving Dumbbell Shrug earlier, while you're still fresh.",
+           "ex": "Dumbbell Shrug",
+           "fix": {
+            "k": "earlier"
+           },
+           "lost": 9.7,
+           "na": false
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "text": "Dropping below the range means the load is winning. Come down slightly and earn the reps back.",
+           "ex": "Cable Reverse Rear Delt Fly",
+           "fix": null,
+           "lost": 1.3000000000000007,
+           "na": false
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "text": "A collapse like that is nearly always too little rest or too heavy an opening set. Rest longer, or start about 5 lb lighter and hold the reps.",
+           "ex": "Cable Reverse Rear Delt Fly",
+           "fix": null,
+           "lost": 0,
+           "na": false
+          }
+         ],
+         "when": 1793494898504,
+         "v": 2
+        }
+       },
+       {
+        "id": "mw2qxxx05ayry",
+        "workoutId": "legsA",
+        "date": "2026-11-04",
+        "startedAt": 1793834830836,
+        "finishedAt": 1793838502369,
+        "entries": [
+         {
+          "name": "Smith Machine Squat",
+          "reps": "9-13",
+          "rpe": "7-9",
+          "note": "Heels elevated on plates, full depth",
+          "rpes": [
+           7,
+           8,
+           8,
+           9
+          ],
+          "warm": "full",
+          "planWeight": 80,
+          "rest": [
+           180,
+           300
+          ],
+          "sets": [
+           {
+            "weight": "80",
+            "reps": "9",
+            "rpe": "8.5",
+            "done": true,
+            "pr": "STRENGTH PR",
+            "gov": "rebuild",
+            "at": 1793835106956,
+            "rest": 182
+           },
+           {
+            "weight": "80",
+            "reps": "9",
+            "rpe": "8.5",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793835369246,
+            "rest": 199
+           },
+           {
+            "weight": "80",
+            "reps": "7",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793835633325,
+            "rest": 312
+           }
+          ],
+          "planKey": "smith machine squat#0",
+          "warmDone": [
+           true,
+           true,
+           true
+          ]
+         },
+         {
+          "name": "Leg Extension",
+          "reps": "10-15",
+          "rpe": "8-9",
+          "note": "Load cut from 85, which was failure at 9 reps, seat at 3",
+          "rpes": [
+           8,
+           9
+          ],
+          "planWeight": 70,
+          "rest": [
+           90,
+           150
+          ],
+          "sets": [
+           {
+            "weight": "50",
+            "reps": "14",
+            "rpe": "8",
+            "done": true,
+            "at": 1793836008591,
+            "rest": 102
+           },
+           {
+            "weight": "50",
+            "reps": "12",
+            "rpe": "9",
+            "done": true,
+            "at": 1793836177795,
+            "rest": 148
+           }
+          ],
+          "planKey": "leg extension#0"
+         },
+         {
+          "name": "Dumbbell Bulgarian Split Squat",
+          "reps": "4-8",
+          "rpe": "7-9",
+          "note": "25 lb a hand. Upright torso, long stride · single leg, alternate L/R each set",
+          "rpes": [
+           7,
+           8,
+           8,
+           9
+          ],
+          "warm": "light",
+          "planWeight": 189.8,
+          "rest": [
+           120,
+           180
+          ],
+          "altStyle": "side",
+          "startSide": "R",
+          "sets": [
+           {
+            "weight": "189.8",
+            "reps": "10",
+            "rpe": "7.5",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793836453516,
+            "rest": 127
+           },
+           {
+            "weight": "189.8",
+            "reps": "11",
+            "rpe": "8",
+            "done": true,
+            "pr": "REP PR",
+            "gov": "rebuild",
+            "at": 1793836641706,
+            "rest": 126
+           },
+           {
+            "weight": "189.8",
+            "reps": "13",
+            "rpe": "8",
+            "done": true,
+            "pr": "REP PR",
+            "gov": "rebuild",
+            "at": 1793836827288,
+            "rest": 127
+           },
+           {
+            "weight": "189.8",
+            "reps": "12",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793837013816,
+            "rest": 207
+           }
+          ],
+          "planKey": "dumbbell bulgarian split squat#0",
+          "bwOn": 139.8,
+          "warmDone": [
+           true
+          ]
+         },
+         {
+          "name": "Seated Leg Curl",
+          "reps": "8-12",
+          "rpe": "7-9",
+          "note": "Seated, not lying. Hip flexion means a longer, chair to 6 in Palma Vista gym",
+          "rpes": [
+           7,
+           8,
+           9
+          ],
+          "planWeight": 160,
+          "rest": [
+           150,
+           210
+          ],
+          "sets": [
+           {
+            "weight": "160",
+            "reps": "13",
+            "rpe": "8",
+            "done": true,
+            "at": 1793837300721,
+            "rest": 153
+           },
+           {
+            "weight": "160",
+            "reps": "11",
+            "rpe": "7.5",
+            "done": true,
+            "at": 1793837516860,
+            "rest": 156
+           },
+           {
+            "weight": "160",
+            "reps": "12",
+            "rpe": "9",
+            "done": true,
+            "at": 1793837765193,
+            "rest": 247
+           }
+          ],
+          "planKey": "leg curl#0"
+         },
+         {
+          "name": "Standing Calf Raise (Smith)",
+          "reps": "8-12",
+          "rpe": "8-10",
+          "note": "Knee straight for gastrocnemius. 2-sec bottom pause",
+          "rpes": [
+           8,
+           9,
+           10
+          ],
+          "planWeight": 195,
+          "rest": [
+           120,
+           180
+          ],
+          "superset": true,
+          "sets": [
+           {
+            "weight": "195",
+            "reps": "14",
+            "rpe": "8",
+            "done": true,
+            "pr": "REP PR",
+            "gov": "rebuild",
+            "at": 1793838072220
+           },
+           {
+            "weight": "195",
+            "reps": "13",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793838266648
+           },
+           {
+            "weight": "195",
+            "reps": "10",
+            "rpe": "10",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793838498848
+           }
+          ],
+          "planKey": "standing calf raise smith#0"
+         },
+         {
+          "name": "Cable Ab Crunch",
+          "reps": "10-15",
+          "rpe": "9-10",
+          "note": "Round the spine against the load",
+          "rpes": [
+           9,
+           10
+          ],
+          "planWeight": 160,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "160",
+            "reps": "14",
+            "rpe": "8",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793838133154,
+            "rest": 86
+           },
+           {
+            "weight": "160",
+            "reps": "12",
+            "rpe": "9.5",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793838332386,
+            "rest": 113
+           }
+          ],
+          "planKey": "cable ab crunch#0"
+         }
+        ],
+        "note": "",
+        "feel": 5,
+        "gymId": "mtkouenwcchhx",
+        "gymName": "Palma Vista Gym",
+        "progression": [
+         {
+          "name": "Smith Machine Squat",
+          "kind": "hold",
+          "msg": "Need 12-13 on every set at this load",
+          "sub": "9, 9, 7 at 80 lb. Every set at the load wants to be within a rep of 13, and the last one at 13, before the weight goes up 10 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 14,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Leg Extension",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "14, 12 at 50 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 10,
+           "logged": 2,
+           "of": 2
+          }
+         },
+         {
+          "name": "Dumbbell Bulgarian Split Squat",
+          "kind": "hold",
+          "msg": "Hold this load — the rack stops here",
+          "sub": "You earned the next weight up, and 189.8 lb is the heaviest (the rack at Palma Vista Gym ends at 50 lb). Keep the load and take the reps higher, or make the set harder: slower lowering, a pause, or a longer stretch at the bottom.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 4,
+           "of": 4
+          }
+         },
+         {
+          "name": "Seated Leg Curl",
+          "kind": "hold",
+          "msg": "Hold this load one more session",
+          "sub": "You reached 12 reps, but every set at 160 lb was not at the prescribed effort — RPE 8, RPE 7.5, RPE 9 against a target of 9. Get the top of the range at the prescribed effort before adding weight.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 17,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Standing Calf Raise (Smith)",
+          "kind": "hold",
+          "msg": "Need 11-12 on every set at this load",
+          "sub": "14, 13, 10 at 195 lb. Every set at the load wants to be within a rep of 12, and the last one at 12, before the weight goes up 10 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 15,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Cable Ab Crunch",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "14, 12 at 160 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 22,
+           "logged": 2,
+           "of": 2
+          }
+         }
+        ],
+        "quality": {
+         "total": 93,
+         "max": 100,
+         "pct": 0.934,
+         "grade": "A",
+         "sections": [
+          {
+           "key": "completion",
+           "label": "Completion",
+           "max": 14,
+           "pts": 14,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "17 working sets logged against 17 planned (100%).",
+            "Everything on the card got done."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "max": 20,
+           "pts": 16.2,
+           "pct": 0.8099999999999999,
+           "grade": "B−",
+           "why": [
+            "3 of 6 lifts went up, 1 held, 0 went down, and 2 came in lower for a reason that isn't going backwards.",
+            "Each lift is measured against the best of its last 3 sessions, not just the one before, so a good day cannot be flattered by a bad one before it.",
+            "Anything within about 1.5% of your recent best counts as holding.",
+            "You'd been away — 3 sessions missed in a row before this one. Lifts that came in under where you left them are scored as holding, not as going backwards.",
+            "Personal records today: Smith Machine Squat, Dumbbell Bulgarian Split Squat, Standing Calf Raise (Smith).",
+            "Up: Smith Machine Squat (95→108 work index, best of 3), Dumbbell Bulgarian Split Squat (271→285 work index, best of 3), Standing Calf Raise (Smith) (286→299 work index, best of 3).",
+            "Not counted as going backwards, Leg Extension (78→77 work index, best of 3): you came back from a break — 3 sessions missed in a row before this one, and strength dips over time off without anything having gone wrong. Credited the same as holding.",
+            "Not counted as going backwards, Cable Ab Crunch (263→245 work index, best of 3): those sets were rebuilding at a new load, so the reps were set by the rule rather than by what you had left; and you came back from a break — 3 sessions missed in a row before this one, and strength dips over time off without anything having gone wrong. Credited the same as holding."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "intensity",
+           "label": "Effective intensity",
+           "max": 16,
+           "pts": 15.2,
+           "pct": 0.95,
+           "grade": "A",
+           "why": [
+            "4 of 5 sets hit their prescribed RPE target (within 0.5).",
+            "1 set went harder than prescribed, mostly Seated Leg Curl. Training past the target costs recovery this plan has already budgeted.",
+            "Average RPE 8.3 across 5 scored sets (12 unscored).",
+            "12 sets were left out: rebuilding at a new load, so the effort was set by the rule rather than by you."
+           ],
+           "tip": null,
+           "ex": "Seated Leg Curl",
+           "fix": null
+          },
+          {
+           "key": "rest",
+           "label": "Rest discipline",
+           "max": 12,
+           "pts": 11.3,
+           "pct": 0.944749149659864,
+           "grade": "A",
+           "why": [
+            "9 of 14 timed rests sat inside the window that set's load called for.",
+            "Set mix: 3 heavy, 2 isolation, 9 compound.",
+            "3 of 17 sets weren't timed, so this is graded on the ones that were."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "max": 10,
+           "pts": 8.9,
+           "pct": 0.89,
+           "grade": "B+",
+           "why": [
+            "4 of 5 sets finished inside their prescribed rep range.",
+            "1 set went over the top of the range (mostly Seated Leg Curl), so that load has become too light.",
+            "12 sets left out of this, because they were run to a rule rather than to the range (12 rebuilding at a new load)."
+           ],
+           "tip": null,
+           "ex": "Seated Leg Curl",
+           "fix": null
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Reps fell 11% on average from first set to last at the same load. Up to about 25% is normal.",
+            "Performance held well across sets, so rest and load were matched to the work."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "efficiency",
+           "label": "Session efficiency",
+           "max": 8,
+           "pts": 7.8,
+           "pct": 0.9704174795650755,
+           "grade": "A+",
+           "why": [
+            "61 minutes for 17 working sets, 16.7 sets per hour.",
+            "Duration sits in the productive 40-80 minute window."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "logquality",
+           "label": "Log quality",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Captured: RPE logged on 100% of sets, rest timed on most sets, session feel rated.",
+            "This is what makes every other section, and your Body map, accurate rather than guesswork.",
+            "A session note and the day's check-in are not part of this score — they are not facts about the workout — but both feed what the app can tell you later."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          }
+         ],
+         "skipped": [],
+         "prs": [
+          {
+           "name": "Smith Machine Squat",
+           "set": 1,
+           "kind": "STRENGTH PR",
+           "weight": "80",
+           "reps": "9"
+          },
+          {
+           "name": "Dumbbell Bulgarian Split Squat",
+           "set": 3,
+           "kind": "REP PR",
+           "weight": "189.8",
+           "reps": "13"
+          },
+          {
+           "name": "Standing Calf Raise (Smith)",
+           "set": 1,
+           "kind": "REP PR",
+           "weight": "195",
+           "reps": "14"
+          }
+         ],
+         "flags": [],
+         "advice": [],
+         "when": 1793838502387,
+         "v": 2
+        }
+       },
+       {
+        "id": "mw48cd660xi6g",
+        "workoutId": "pushB",
+        "date": "2026-11-05",
+        "startedAt": 1793924523439,
+        "finishedAt": 1793927630532,
+        "entries": [
+         {
+          "name": "Incline Dumbbell Bench Press",
+          "reps": "9-13",
+          "rpe": "7-9",
+          "rpes": [
+           7,
+           8
+          ],
+          "warm": "full",
+          "rest": [
+           180,
+           240
+          ],
+          "sets": [
+           {
+            "weight": "35",
+            "reps": "10",
+            "rpe": "7",
+            "done": true,
+            "at": 1793924832789,
+            "rest": 169
+           }
+          ],
+          "planKey": "incline smith machine bench press#0",
+          "swapFrom": "Incline Smith Machine Bench Press",
+          "swapWhy": {
+           "code": "busy",
+           "text": null
+          },
+          "warmDone": [
+           true,
+           true,
+           true
+          ]
+         },
+         {
+          "name": "Weighted Chest Dips",
+          "reps": "4-8",
+          "rpe": "7-9",
+          "note": "Bodyweight to start. Forward lean, elbows out, full depth",
+          "rpes": [
+           7,
+           8,
+           9
+          ],
+          "warm": "light",
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "154.8",
+            "reps": "6",
+            "rpe": "7",
+            "done": true,
+            "pr": "WEIGHT PR",
+            "gov": "rebuild",
+            "at": 1793925034258,
+            "rest": 110
+           },
+           {
+            "weight": "154.8",
+            "reps": "7",
+            "rpe": "8",
+            "done": true,
+            "pr": "REP PR",
+            "gov": "rebuild",
+            "at": 1793925189398,
+            "rest": 112
+           },
+           {
+            "weight": "154.8",
+            "reps": "7",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1793925344992,
+            "rest": 164
+           }
+          ],
+          "planKey": "weighted chest dip#0",
+          "bwOn": 139.8,
+          "warmDone": [
+           true
+          ]
+         },
+         {
+          "name": "Flat Dumbbell Bench Press",
+          "reps": "6-11",
+          "rpe": "9",
+          "note": "40 lb a hand. Accessory now, not max effort. Deep stretch, no lockout",
+          "rpes": [
+           9,
+           9
+          ],
+          "planWeight": 40,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "40",
+            "reps": "10",
+            "rpe": "9",
+            "done": true,
+            "pr": "REP PR",
+            "at": 1793925645432,
+            "rest": 112
+           },
+           {
+            "weight": "40",
+            "reps": "9",
+            "rpe": "9",
+            "done": true,
+            "at": 1793925863483,
+            "rest": 126
+           }
+          ],
+          "planKey": "flat dumbbell bench press#0"
+         },
+         {
+          "name": "Smith Machine Shoulder Press",
+          "reps": "9-13",
+          "rpe": "7-9",
+          "note": "25 lb bar + 10 a side",
+          "rpes": [
+           7,
+           8,
+           9
+          ],
+          "planWeight": 95,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "75",
+            "reps": "8",
+            "rpe": "8",
+            "done": true,
+            "at": 1793926061729,
+            "rest": 141
+           },
+           {
+            "weight": "75",
+            "reps": "8",
+            "rpe": "8",
+            "done": true,
+            "at": 1793926260186,
+            "rest": 114
+           },
+           {
+            "weight": "75",
+            "reps": "5",
+            "rpe": "9.5",
+            "done": true,
+            "at": 1793926426811,
+            "why": {
+             "code": "heavy",
+             "note": "",
+             "at": 1793926439471,
+             "missBy": 4
+            },
+            "rest": 701
+           }
+          ],
+          "planKey": "smith machine shoulder press#0",
+          "whyAsked": true
+         },
+         {
+          "name": "Cable Lateral Raise",
+          "reps": "8-21",
+          "rpe": "8-10",
+          "note": "Cable behind the body, lead with the elbow. · single arm, alternate L/R each set",
+          "rpes": [
+           8,
+           9,
+           10
+          ],
+          "rest": [
+           90,
+           150
+          ],
+          "superset": true,
+          "altStyle": "side",
+          "startSide": "R",
+          "sets": [
+           {
+            "weight": "20",
+            "reps": "16",
+            "rpe": "7.5",
+            "done": true,
+            "at": 1793927132070
+           },
+           {
+            "weight": "20",
+            "reps": "19",
+            "rpe": "9",
+            "done": true,
+            "at": 1793927383415
+           },
+           {
+            "weight": "20",
+            "reps": "16",
+            "rpe": "10",
+            "done": true,
+            "at": 1793927579324
+           }
+          ],
+          "planKey": "cable lateral raise#0"
+         },
+         {
+          "name": "Overhead Cable Triceps Extension (V-bar)",
+          "reps": "10-14",
+          "rpe": "8-9",
+          "note": "",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "rest": [
+           90,
+           150
+          ],
+          "sets": [
+           {
+            "weight": "90",
+            "reps": "8",
+            "rpe": "8",
+            "done": true,
+            "at": 1793927204269,
+            "rest": 89
+           },
+           {
+            "weight": "90",
+            "reps": "9",
+            "rpe": "9",
+            "done": true,
+            "at": 1793927436565,
+            "rest": 60
+           },
+           {
+            "weight": "90",
+            "reps": "5",
+            "rpe": "10",
+            "done": true,
+            "at": 1793927627678,
+            "why": {
+             "code": "heavy",
+             "note": "",
+             "at": 1793927628755,
+             "missBy": 5
+            }
+           }
+          ],
+          "planKey": "overhead cable tricep extension v-bar#0",
+          "whyAsked": true
+         }
+        ],
+        "note": "",
+        "feel": 4,
+        "gymId": "mtkouenwcchhx",
+        "gymName": "Palma Vista Gym",
+        "progression": [
+         {
+          "name": "Incline Dumbbell Bench Press",
+          "kind": "hold",
+          "msg": "Need 12-13 on every set at this load",
+          "sub": "The set at 35 lb was 10 reps. Every set at the load wants to be within a rep of 13, and the last one at 13, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 14,
+           "logged": 1,
+           "of": 1
+          }
+         },
+         {
+          "name": "Weighted Chest Dips",
+          "kind": "hold",
+          "msg": "Need 7-8 on every set at this load",
+          "sub": "6, 7, 7 at 154.8 lb. Every set at the load wants to be within a rep of 8, and the last one at 8, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 12,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Flat Dumbbell Bench Press",
+          "kind": "hold",
+          "msg": "Need 10-11 on every set at this load",
+          "sub": "10, 9 at 40 lb. Every set at the load wants to be within a rep of 11, and the last one at 11, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 2,
+           "of": 2
+          }
+         },
+         {
+          "name": "Smith Machine Shoulder Press",
+          "kind": "toohard",
+          "detail": {
+           "at": {
+            "w": 75,
+            "load": 75,
+            "reps": 5,
+            "rpe": 9.5,
+            "date": "2026-11-05",
+            "set": 3
+           },
+           "reps": "9-13",
+           "to": 60,
+           "from": 95,
+           "msg": "95 lb for 9-13 reps is not reachable: in this session set 3 was 75 lb for 5 reps at RPE 9.5.",
+           "fix": "Drop to about 60 lb and earn the range back."
+          },
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 11,
+           "logged": 3,
+           "of": 3
+          },
+          "applied": true
+         },
+         {
+          "name": "Cable Lateral Raise",
+          "kind": "hold",
+          "msg": "Need 20-21 on every set at this load",
+          "sub": "16, 19, 16 at 20 lb. Every set at the load wants to be within a rep of 21, and the last one at 21, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 5,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Overhead Cable Triceps Extension (V-bar)",
+          "kind": "hold",
+          "msg": "Need 13-14 on every set at this load",
+          "sub": "8, 9, 5 at 90 lb. Every set at the load wants to be within a rep of 14, and the last one at 14, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 12,
+           "logged": 3,
+           "of": 3
+          }
+         }
+        ],
+        "quality": {
+         "total": 83,
+         "max": 100,
+         "pct": 0.825,
+         "grade": "B−",
+         "sections": [
+          {
+           "key": "completion",
+           "label": "Completion",
+           "max": 14,
+           "pts": 14,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "15 working sets logged against 15 planned (100%).",
+            "Everything on the card got done."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "max": 20,
+           "pts": 8.7,
+           "pct": 0.4366666666666667,
+           "grade": "F",
+           "why": [
+            "2 of 6 lifts went up, 0 held, 3 went down, and 1 came in lower for a reason that isn't going backwards.",
+            "Each lift is measured against the best of its last 3 sessions, not just the one before, so a good day cannot be flattered by a bad one before it.",
+            "Anything within about 1.5% of your recent best counts as holding.",
+            "Personal records today: Weighted Chest Dips, Flat Dumbbell Bench Press.",
+            "Up: Weighted Chest Dips (200→201 work index, best of 3), Flat Dumbbell Bench Press (53→55 work index, best of 3).",
+            "Down: Smith Machine Shoulder Press (103→100 work index, best of 3), Cable Lateral Raise (36→33 work index, best of 3), Overhead Cable Triceps Extension (V-bar) (126→120 work index, best of 3).",
+            "Not counted as going backwards, Incline Dumbbell Bench Press (53→50 work index, best of 3): 1 working set today against 3 last time, so the best set had fewer goes at being the best one. Credited the same as holding.",
+            "On Smith Machine Shoulder Press: you logged too heavy on it.",
+            "On Overhead Cable Triceps Extension (V-bar): you logged too heavy on it, and the comparison comes from a push a session rather than the same rotation day."
+           ],
+           "tip": "More lifts went backwards than forwards. Look at the running order: whatever sits at the end of the session pays for everything in front of it.",
+           "ex": "Cable Lateral Raise",
+           "fix": {
+            "k": "earlier"
+           }
+          },
+          {
+           "key": "intensity",
+           "label": "Effective intensity",
+           "max": 16,
+           "pts": 15.3,
+           "pct": 0.9583333333333334,
+           "grade": "A",
+           "why": [
+            "10 of 12 sets hit their prescribed RPE target (within 0.5).",
+            "2 sets went harder than prescribed, mostly Smith Machine Shoulder Press. Training past the target costs recovery this plan has already budgeted.",
+            "Average RPE 8.7 across 12 scored sets (3 unscored).",
+            "3 sets were left out: rebuilding at a new load, so the effort was set by the rule rather than by you."
+           ],
+           "tip": null,
+           "ex": "Smith Machine Shoulder Press",
+           "fix": null
+          },
+          {
+           "key": "rest",
+           "label": "Rest discipline",
+           "max": 12,
+           "pts": 9.7,
+           "pct": 0.8116919191919192,
+           "grade": "B−",
+           "why": [
+            "3 of 11 timed rests sat inside the window that set's load called for.",
+            "1 rest ran well past the window, which stretches the session without adding stimulus.",
+            "Set mix: 1 heavy, 8 compound, 2 isolation.",
+            "4 of 15 sets weren't timed, so this is graded on the ones that were."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "max": 10,
+           "pts": 7.3,
+           "pct": 0.725,
+           "grade": "C−",
+           "why": [
+            "6 of 12 sets finished inside their prescribed rep range.",
+            "6 sets fell short (mostly Smith Machine Shoulder Press), so the load is likely too heavy for that range.",
+            "3 sets left out of this, because they were run to a rule rather than to the range (3 rebuilding at a new load)."
+           ],
+           "tip": "You said the weight was too heavy on Smith Machine Shoulder Press. Take about 10% off it next session and earn it back from there.",
+           "ex": "Smith Machine Shoulder Press",
+           "fix": null
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Reps fell 14% on average from first set to last at the same load. Up to about 25% is normal.",
+            "Steep drop-off on Smith Machine Shoulder Press (8→5), Overhead Cable Triceps Extension (V-bar) (8→5)."
+           ],
+           "tip": "A collapse like that is nearly always too little rest or too heavy an opening set. Rest longer, or start about 5 lb lighter and hold the reps.",
+           "ex": "Smith Machine Shoulder Press",
+           "fix": null
+          },
+          {
+           "key": "efficiency",
+           "label": "Session efficiency",
+           "max": 8,
+           "pts": 7.5,
+           "pct": 0.9333333333333333,
+           "grade": "A",
+           "why": [
+            "52 minutes for 15 working sets, 15 sets per hour.",
+            "Duration sits in the productive 40-80 minute window."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "logquality",
+           "label": "Log quality",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Captured: RPE logged on 100% of sets, rest timed on most sets, session feel rated.",
+            "This is what makes every other section, and your Body map, accurate rather than guesswork.",
+            "A session note and the day's check-in are not part of this score — they are not facts about the workout — but both feed what the app can tell you later."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          }
+         ],
+         "skipped": [],
+         "prs": [
+          {
+           "name": "Weighted Chest Dips",
+           "set": 2,
+           "kind": "REP PR",
+           "weight": "154.8",
+           "reps": "7"
+          },
+          {
+           "name": "Flat Dumbbell Bench Press",
+           "set": 1,
+           "kind": "REP PR",
+           "weight": "40",
+           "reps": "10"
+          }
+         ],
+         "flags": [
+          {
+           "name": "Smith Machine Shoulder Press",
+           "set": 3,
+           "code": "heavy",
+           "note": "",
+           "at": 1793926439471,
+           "missBy": 4
+          },
+          {
+           "name": "Overhead Cable Triceps Extension (V-bar)",
+           "set": 3,
+           "code": "heavy",
+           "note": "",
+           "at": 1793927628755,
+           "missBy": 5
+          }
+         ],
+         "advice": [
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "text": "More lifts went backwards than forwards. Look at the running order: whatever sits at the end of the session pays for everything in front of it.",
+           "ex": "Cable Lateral Raise",
+           "fix": {
+            "k": "earlier"
+           },
+           "lost": 11.3,
+           "na": false
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "text": "You said the weight was too heavy on Smith Machine Shoulder Press. Take about 10% off it next session and earn it back from there.",
+           "ex": "Smith Machine Shoulder Press",
+           "fix": null,
+           "lost": 2.7,
+           "na": false
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "text": "A collapse like that is nearly always too little rest or too heavy an opening set. Rest longer, or start about 5 lb lighter and hold the reps.",
+           "ex": "Smith Machine Shoulder Press",
+           "fix": null,
+           "lost": 0,
+           "na": false
+          }
+         ],
+         "when": 1793927630550,
+         "v": 2
+        }
+       },
+       {
+        "id": "mw75e3d7yssoy",
+        "workoutId": "pullB",
+        "date": "2026-11-07",
+        "startedAt": 1794100963724,
+        "finishedAt": 1794104445942,
+        "entries": [
+         {
+          "name": "Lat Pulldown",
+          "reps": "5-10",
+          "rpe": "7-9",
+          "note": "Pull the elbows down and back, chest up.",
+          "rpes": [
+           7,
+           8,
+           8,
+           9
+          ],
+          "warm": "full",
+          "rest": [
+           210,
+           270
+          ],
+          "sets": [
+           {
+            "weight": "140",
+            "reps": "9",
+            "rpe": "7",
+            "done": true,
+            "pr": "REP PR",
+            "gov": "rebuild",
+            "at": 1794101215654,
+            "rest": 201
+           },
+           {
+            "weight": "140",
+            "reps": "9",
+            "rpe": "8",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1794101471421,
+            "rest": 190
+           },
+           {
+            "weight": "140",
+            "reps": "10",
+            "rpe": "8.5",
+            "done": true,
+            "pr": "REP PR",
+            "gov": "rebuild",
+            "at": 1794101716420,
+            "rest": 218
+           },
+           {
+            "weight": "140",
+            "reps": "11",
+            "rpe": "9",
+            "done": true,
+            "pr": "REP PR",
+            "gov": "rebuild",
+            "at": 1794101998185,
+            "rest": 192
+           }
+          ],
+          "planKey": "lat pulldown#0",
+          "warmDone": [
+           true,
+           true
+          ]
+         },
+         {
+          "name": "Single-Arm Dumbbell Row",
+          "reps": "8-12",
+          "rpe": "7-9",
+          "note": "Pull to hip, shoulder blade travels forward at the bottom · single arm, alternate L/R each set",
+          "rpes": [
+           7,
+           8,
+           9
+          ],
+          "warm": "light",
+          "planWeight": 55,
+          "rest": [
+           120,
+           180
+          ],
+          "altStyle": "side",
+          "startSide": "R",
+          "sets": [
+           {
+            "weight": "50",
+            "reps": "11",
+            "rpe": "7",
+            "done": true,
+            "at": 1794102283243,
+            "rest": 141
+           },
+           {
+            "weight": "50",
+            "reps": "12",
+            "rpe": "8",
+            "done": true,
+            "at": 1794102485533,
+            "rest": 139
+           },
+           {
+            "weight": "50",
+            "reps": "12",
+            "rpe": "8.5",
+            "done": true,
+            "at": 1794102687410,
+            "rest": 111
+           }
+          ],
+          "planKey": "single-arm dumbbell row#0",
+          "warmDone": [
+           true
+          ]
+         },
+         {
+          "name": "Single-Arm Cable Pulldown",
+          "reps": "12-15",
+          "rpe": "9",
+          "note": "Kneeling, full overhead reach, slight lean away · single arm, alternate L/R each set",
+          "rpes": [
+           9,
+           9
+          ],
+          "planWeight": 95,
+          "rest": [
+           90,
+           150
+          ],
+          "altStyle": "side",
+          "startSide": "R",
+          "sets": [
+           {
+            "weight": "95",
+            "reps": "12",
+            "rpe": "9",
+            "done": true,
+            "pr": "REP PR",
+            "at": 1794102860940,
+            "rest": 88
+           },
+           {
+            "weight": "95",
+            "reps": "12",
+            "rpe": "9",
+            "done": true,
+            "at": 1794102994975,
+            "rest": 148
+           }
+          ],
+          "planKey": "single-arm cable pulldown#0"
+         },
+         {
+          "name": "Cable Face Pull (two D-handles)",
+          "reps": "15-20",
+          "rpe": "8-9",
+          "note": "Bilateral, one D-handle a tower at eye height. Pull toward the ears, rotate knuckles back",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "planWeight": 110,
+          "rest": [
+           90,
+           150
+          ],
+          "superset": "pullB-face-curl",
+          "sets": [
+           {
+            "weight": "110",
+            "reps": "15",
+            "rpe": "8",
+            "done": true,
+            "at": 1794103204162
+           },
+           {
+            "weight": "110",
+            "reps": "15",
+            "rpe": "9",
+            "done": true,
+            "at": 1794103489935
+           },
+           {
+            "weight": "110",
+            "reps": "16",
+            "rpe": "9",
+            "done": true,
+            "at": 1794103781449,
+            "rest": 268
+           }
+          ],
+          "planKey": "cable face pull two d-handles#0"
+         },
+         {
+          "name": "Preacher Curl",
+          "reps": "8-12",
+          "rpe": "8-9",
+          "note": "No preacher bench here: set the adjustable bench to about 75 degrees, stand behind it, drape the upper arm over the top pad · single arm, alternate L/R each set",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "planWeight": 25,
+          "rest": [
+           150,
+           210
+          ],
+          "altStyle": "side",
+          "startSide": "R",
+          "sets": [
+           {
+            "weight": "25",
+            "reps": "12",
+            "rpe": "8",
+            "done": true,
+            "at": 1794103288535,
+            "rest": 130
+           },
+           {
+            "weight": "25",
+            "reps": "11",
+            "rpe": "9",
+            "done": true,
+            "at": 1794103564404,
+            "rest": 154
+           }
+          ],
+          "planKey": "preacher curl#0"
+         },
+         {
+          "name": "Bayesian Cable Curl",
+          "reps": "10-15",
+          "rpe": "8-10",
+          "note": "Cable low and behind, elbow behind torso for a full stretch",
+          "rpes": [
+           8,
+           9,
+           10
+          ],
+          "planWeight": 35,
+          "rest": [
+           90,
+           150
+          ],
+          "sets": [
+           {
+            "weight": "35",
+            "reps": "12",
+            "rpe": "8",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1794104111953,
+            "rest": 89
+           },
+           {
+            "weight": "35",
+            "reps": "11",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1794104262554,
+            "rest": 108
+           },
+           {
+            "weight": "35",
+            "reps": "10",
+            "rpe": "10",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1794104436888
+           }
+          ],
+          "planKey": "bayesian cable curl#0"
+         }
+        ],
+        "note": "",
+        "feel": 4,
+        "gymId": "mtkouenwcchhx",
+        "gymName": "Palma Vista Gym",
+        "progression": [
+         {
+          "name": "Lat Pulldown",
+          "kind": "up",
+          "from": 140,
+          "to": 145,
+          "step": {
+           "amount": 5,
+           "unit": "lb",
+           "why": "one pin on the stack"
+          },
+          "overCap": null,
+          "endsStretch": false,
+          "msg": "Add weight next time: 140 lb → 145 lb",
+          "sub": "All 4 sets at 140 lb were within a rep of 10, and the last one hit 11, at RPE 9 against a target of 9. Rebuild from 5 reps at the new load.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 14,
+           "logged": 4,
+           "of": 4
+          },
+          "applied": true
+         },
+         {
+          "name": "Single-Arm Dumbbell Row",
+          "kind": "hold",
+          "msg": "Hold this load — the rack stops here",
+          "sub": "You earned the next weight up, and 50 lb is the heaviest (the rack at Palma Vista Gym ends at 50 lb). Keep the load and take the reps higher, or make the set harder: slower lowering, a pause, or a longer stretch at the bottom.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 9,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Single-Arm Cable Pulldown",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "12, 12 at 95 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 2,
+           "of": 2
+          }
+         },
+         {
+          "name": "Cable Face Pull (two D-handles)",
+          "kind": "hold",
+          "msg": "Need 19-20 on every set at this load",
+          "sub": "15, 15, 16 at 110 lb. Every set at the load wants to be within a rep of 20, and the last one at 20, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Preacher Curl",
+          "kind": "hold",
+          "msg": "Need 12 on the last set to move up",
+          "sub": "12, 11 at 25 lb. 1 more and the load goes up 2.5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 12,
+           "logged": 2,
+           "of": 2
+          }
+         },
+         {
+          "name": "Bayesian Cable Curl",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "12, 11, 10 at 35 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 7,
+           "logged": 3,
+           "of": 3
+          }
+         }
+        ],
+        "quality": {
+         "total": 93,
+         "max": 100,
+         "pct": 0.9259999999999999,
+         "grade": "A−",
+         "sections": [
+          {
+           "key": "completion",
+           "label": "Completion",
+           "max": 14,
+           "pts": 14,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "17 working sets logged against 17 planned (100%).",
+            "Everything on the card got done."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "max": 20,
+           "pts": 14.1,
+           "pct": 0.7066666666666667,
+           "grade": "C−",
+           "why": [
+            "3 of 6 lifts went up, 0 held, 1 went down, and 2 came in lower for a reason that isn't going backwards.",
+            "Each lift is measured against the best of its last 3 sessions, not just the one before, so a good day cannot be flattered by a bad one before it.",
+            "Anything within about 1.5% of your recent best counts as holding.",
+            "Personal records today: Lat Pulldown, Single-Arm Cable Pulldown.",
+            "Up: Lat Pulldown (189→196 work index, best of 3), Single-Arm Cable Pulldown (138→136 work index, best of 3), Preacher Curl (36→37 work index, best of 3).",
+            "Down: Single-Arm Dumbbell Row (79→73 work index, best of 3).",
+            "Not counted as going backwards, Cable Face Pull (two D-handles) (182→172 work index, best of 3): you noted it at the time — you said the form felt off. Credited the same as holding.",
+            "Not counted as going backwards, Bayesian Cable Curl (53→51 work index, best of 3): those sets were rebuilding at a new load, so the reps were set by the rule rather than by what you had left. Credited the same as holding."
+           ],
+           "tip": "Most things moved, but Single-Arm Dumbbell Row went backwards. If that keeps happening, try moving Single-Arm Dumbbell Row earlier, while you're still fresh.",
+           "ex": "Single-Arm Dumbbell Row",
+           "fix": {
+            "k": "earlier"
+           }
+          },
+          {
+           "key": "intensity",
+           "label": "Effective intensity",
+           "max": 16,
+           "pts": 16,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "10 of 10 sets hit their prescribed RPE target (within 0.5).",
+            "Average RPE 8.5 across 10 scored sets (7 unscored).",
+            "7 sets were left out: rebuilding at a new load, so the effort was set by the rule rather than by you."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "rest",
+           "label": "Rest discipline",
+           "max": 12,
+           "pts": 10.7,
+           "pct": 0.8887957875457876,
+           "grade": "B+",
+           "why": [
+            "6 of 13 timed rests sat inside the window that set's load called for.",
+            "Set mix: 4 heavy, 5 compound, 4 isolation.",
+            "4 of 17 sets weren't timed, so this is graded on the ones that were."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "10 of 10 sets finished inside their prescribed rep range.",
+            "7 sets left out of this, because they were run to a rule rather than to the range (7 rebuilding at a new load)."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Reps fell -2% on average from first set to last at the same load. Up to about 25% is normal.",
+            "Performance held well across sets, so rest and load were matched to the work."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "efficiency",
+           "label": "Session efficiency",
+           "max": 8,
+           "pts": 7.8,
+           "pct": 0.9777777777777777,
+           "grade": "A+",
+           "why": [
+            "58 minutes for 17 working sets, 17 sets per hour.",
+            "Duration sits in the productive 40-80 minute window."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "logquality",
+           "label": "Log quality",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Captured: RPE logged on 100% of sets, rest timed on most sets, session feel rated.",
+            "This is what makes every other section, and your Body map, accurate rather than guesswork.",
+            "A session note and the day's check-in are not part of this score — they are not facts about the workout — but both feed what the app can tell you later."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          }
+         ],
+         "skipped": [],
+         "prs": [
+          {
+           "name": "Lat Pulldown",
+           "set": 4,
+           "kind": "REP PR",
+           "weight": "140",
+           "reps": "11"
+          },
+          {
+           "name": "Single-Arm Cable Pulldown",
+           "set": 1,
+           "kind": "REP PR",
+           "weight": "95",
+           "reps": "12"
+          }
+         ],
+         "flags": [],
+         "advice": [
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "text": "Most things moved, but Single-Arm Dumbbell Row went backwards. If that keeps happening, try moving Single-Arm Dumbbell Row earlier, while you're still fresh.",
+           "ex": "Single-Arm Dumbbell Row",
+           "fix": {
+            "k": "earlier"
+           },
+           "lost": 5.9,
+           "na": false
+          }
+         ],
+         "when": 1794104445966,
+         "v": 2
+        }
+       },
+       {
+        "id": "mw9x6c9scdxgt",
+        "workoutId": "legsB",
+        "date": "2026-11-09",
+        "startedAt": 1794268563616,
+        "finishedAt": 1794272045328,
+        "entries": [
+         {
+          "name": "Dumbbell RDL",
+          "reps": "8-12",
+          "rpe": "7-9",
+          "note": "50 lb a hand. Hips back, stop when the hamstrings stop lengthening. Straps ok",
+          "rpes": [
+           7,
+           8,
+           8,
+           9
+          ],
+          "warm": "full",
+          "planWeight": 50,
+          "rest": [
+           180,
+           240
+          ],
+          "sets": [
+           {
+            "weight": "50",
+            "reps": "13",
+            "rpe": "7",
+            "done": true,
+            "at": 1794268919863,
+            "rest": 174
+           },
+           {
+            "weight": "50",
+            "reps": "13",
+            "rpe": "8",
+            "done": true,
+            "at": 1794269164963,
+            "rest": 184
+           },
+           {
+            "weight": "50",
+            "reps": "12",
+            "rpe": "8",
+            "done": true,
+            "at": 1794269411398,
+            "rest": 174
+           }
+          ],
+          "planKey": "dumbbell rdl#0",
+          "warmDone": [
+           true,
+           true,
+           true
+          ]
+         },
+         {
+          "name": "Smith Machine Hip Thrust",
+          "reps": "8-12",
+          "rpe": "7-9",
+          "note": "Chin tucked, 1-sec squeeze at lockout",
+          "rpes": [
+           7,
+           8,
+           9
+          ],
+          "warm": "light",
+          "planWeight": 120,
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "120",
+            "reps": "11",
+            "rpe": "7",
+            "done": true,
+            "at": 1794269738166,
+            "rest": 106
+           },
+           {
+            "weight": "120",
+            "reps": "13",
+            "rpe": "8",
+            "done": true,
+            "pr": "STRENGTH PR",
+            "at": 1794269918054,
+            "rest": 113
+           },
+           {
+            "weight": "120",
+            "reps": "11",
+            "rpe": "9",
+            "done": true,
+            "at": 1794270087111,
+            "rest": 290
+           }
+          ],
+          "planKey": "smith machine hip thrust#0",
+          "warmDone": [
+           true
+          ]
+         },
+         {
+          "name": "Smith Machine Squat",
+          "reps": "4-8",
+          "rpe": "8",
+          "note": "",
+          "rpes": [
+           8,
+           8
+          ],
+          "rest": [
+           120,
+           180
+          ],
+          "sets": [
+           {
+            "weight": "80",
+            "reps": "9",
+            "rpe": "8.5",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1794270273613,
+            "rest": 144
+           },
+           {
+            "weight": "80",
+            "reps": "3",
+            "rpe": "9",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1794270457188,
+            "rest": 118
+           }
+          ],
+          "planKey": "smith machine squat#0"
+         },
+         {
+          "name": "Seated Leg Curl",
+          "reps": "12-20",
+          "rpe": "8-9",
+          "note": "Seated, not lying. Hip flexion means a longer, chair to 6 in Palma Vista gym",
+          "rpes": [
+           8,
+           9,
+           9
+          ],
+          "planWeight": 75,
+          "rest": [
+           90,
+           150
+          ],
+          "sets": [
+           {
+            "weight": "160",
+            "reps": "12",
+            "rpe": "8",
+            "done": true,
+            "at": 1794270631321,
+            "rest": 88
+           },
+           {
+            "weight": "160",
+            "reps": "12",
+            "rpe": "9",
+            "done": true,
+            "at": 1794270774218,
+            "rest": 96
+           },
+           {
+            "weight": "160",
+            "reps": "13",
+            "rpe": "9.5",
+            "done": true,
+            "at": 1794270932118,
+            "rest": 192
+           }
+          ],
+          "planKey": "leg curl#0"
+         },
+         {
+          "name": "Standing Calf Raise (Smith)",
+          "reps": "10-15",
+          "rpe": "8-9",
+          "note": "",
+          "rpes": [
+           8,
+           9
+          ],
+          "rest": [
+           90,
+           150
+          ],
+          "superset": true,
+          "sets": [
+           {
+            "weight": "195",
+            "reps": "11",
+            "rpe": "8",
+            "done": true,
+            "gov": "rebuild",
+            "at": 1794271176591
+           },
+           {
+            "weight": "195",
+            "reps": "11",
+            "rpe": "9",
+            "done": true
+           }
+          ],
+          "planKey": "standing calf raise smith#0"
+         },
+         {
+          "name": "Standing Cable Hip Abduction",
+          "reps": "12-15",
+          "rpe": "9-10",
+          "note": "single leg, alternate L/R each set",
+          "rpes": [
+           9,
+           9,
+           10
+          ],
+          "planWeight": 50,
+          "rest": [
+           120,
+           120
+          ],
+          "altStyle": "side",
+          "startSide": "R",
+          "sets": [
+           {
+            "weight": "50",
+            "reps": "17",
+            "rpe": "9",
+            "done": true,
+            "at": 1794271251658,
+            "rest": 110
+           },
+           {
+            "weight": "50",
+            "reps": "10",
+            "rpe": "9",
+            "done": true,
+            "at": 1794271485350,
+            "rest": 106
+           },
+           {
+            "weight": "50",
+            "reps": "12",
+            "rpe": "10",
+            "done": true,
+            "at": 1794271651853,
+            "rest": 120
+           }
+          ],
+          "planKey": "standing cable hip abduction#0"
+         },
+         {
+          "name": "Captain's Chair Leg Raise",
+          "reps": "8-15",
+          "rpe": "9-10",
+          "rpes": [
+           9,
+           10
+          ],
+          "rest": [
+           90,
+           150
+          ],
+          "sets": [
+           {
+            "weight": "159.8",
+            "reps": "10",
+            "rpe": "8",
+            "done": true,
+            "pr": "REP PR",
+            "at": 1794271999485
+           },
+           {
+            "weight": "159.8",
+            "reps": "6",
+            "rpe": "8",
+            "done": true,
+            "at": 1794272002197,
+            "noteCodes": [],
+            "unote": "Slipped through feet"
+           }
+          ],
+          "planKey": "captains chair leg raise#0",
+          "bwOn": 139.8
+         }
+        ],
+        "note": "I had a toe injury.",
+        "feel": null,
+        "planEdits": [
+         {
+          "k": "edit",
+          "name": "Smith Machine Squat",
+          "how": "RPE now 8, a new RPE ramp"
+         }
+        ],
+        "gymId": "mtkouenwcchhx",
+        "gymName": "Palma Vista Gym",
+        "progression": [
+         {
+          "name": "Dumbbell RDL",
+          "kind": "hold",
+          "msg": "Hold this load — the rack stops here",
+          "sub": "You earned the next weight up, and 50 lb is the heaviest (the rack at Palma Vista Gym ends at 50 lb). Keep the load and take the reps higher, or make the set harder: slower lowering, a pause, or a longer stretch at the bottom.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 11,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Smith Machine Hip Thrust",
+          "kind": "hold",
+          "msg": "Need 12 on the last set to move up",
+          "sub": "11, 13, 11 at 120 lb. 1 more and the load goes up 10 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 8,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Smith Machine Squat",
+          "kind": "hold",
+          "msg": "Need 7-8 on every set at this load",
+          "sub": "9, 3 at 80 lb. Every set at the load wants to be within a rep of 8, and the last one at 8, before the weight goes up 10 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 15,
+           "logged": 2,
+           "of": 2
+          }
+         },
+         {
+          "name": "Seated Leg Curl",
+          "kind": "hold",
+          "msg": "Need 19-20 on every set at this load",
+          "sub": "12, 12, 13 at 160 lb. Every set at the load wants to be within a rep of 20, and the last one at 20, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 18,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Standing Calf Raise (Smith)",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "11, 11 at 195 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 10 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 16,
+           "logged": 2,
+           "of": 2
+          }
+         },
+         {
+          "name": "Standing Cable Hip Abduction",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "17, 10, 12 at 50 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 6,
+           "logged": 3,
+           "of": 3
+          }
+         },
+         {
+          "name": "Captain's Chair Leg Raise",
+          "kind": "hold",
+          "msg": "Need 14-15 on every set at this load",
+          "sub": "10, 6 at 159.8 lb. Every set at the load wants to be within a rep of 15, and the last one at 15, before the weight goes up 5 lb.",
+          "conf": {
+           "score": 1,
+           "band": "firm",
+           "before": 5,
+           "logged": 2,
+           "of": 2
+          }
+         }
+        ],
+        "quality": {
+         "total": 86,
+         "max": 100,
+         "pct": 0.861,
+         "grade": "B",
+         "sections": [
+          {
+           "key": "completion",
+           "label": "Completion",
+           "max": 14,
+           "pts": 14,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "18 working sets logged against 18 planned (100%).",
+            "Everything on the card got done."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "max": 20,
+           "pts": 12.8,
+           "pct": 0.64,
+           "grade": "D",
+           "why": [
+            "2 of 7 lifts went up, 2 held, 1 went down, and 2 came in lower for a reason that isn't going backwards.",
+            "Each lift is measured against the best of its last 3 sessions, not just the one before, so a good day cannot be flattered by a bad one before it.",
+            "Anything within about 1.5% of your recent best counts as holding.",
+            "Personal records today: Smith Machine Hip Thrust, Captain's Chair Leg Raise.",
+            "Up: Smith Machine Hip Thrust (176→180 work index, best of 3), Captain's Chair Leg Raise (237→224 work index, best of 3).",
+            "Down: Seated Leg Curl (243→235 work index, best of 3).",
+            "Not counted as going backwards, Dumbbell RDL (78→77 work index, best of 3): 3 working sets today against 4 last time, so the best set had fewer goes at being the best one. Credited the same as holding.",
+            "Not counted as going backwards, Standing Calf Raise (Smith) (299→280 work index, best of 3): 2 working sets today against 3 last time, so the best set had fewer goes at being the best one; and those sets were rebuilding at a new load, so the reps were set by the rule rather than by what you had left. Credited the same as holding.",
+            "On Seated Leg Curl: the comparison comes from a legs a session rather than the same rotation day."
+           ],
+           "tip": "Most things moved, but Seated Leg Curl went backwards. If that keeps happening, try moving Seated Leg Curl earlier, while you're still fresh.",
+           "ex": "Seated Leg Curl",
+           "fix": {
+            "k": "earlier"
+           }
+          },
+          {
+           "key": "intensity",
+           "label": "Effective intensity",
+           "max": 16,
+           "pts": 15.3,
+           "pct": 0.9533333333333333,
+           "grade": "A",
+           "why": [
+            "13 of 15 sets hit their prescribed RPE target (within 0.5).",
+            "2 sets stopped further from failure than prescribed, mostly Captain's Chair Leg Raise.",
+            "Average RPE 8.4 across 15 scored sets (3 unscored).",
+            "3 sets were left out: rebuilding at a new load, so the effort was set by the rule rather than by you."
+           ],
+           "tip": null,
+           "ex": "Captain's Chair Leg Raise",
+           "fix": null
+          },
+          {
+           "key": "rest",
+           "label": "Rest discipline",
+           "max": 12,
+           "pts": 10.2,
+           "pct": 0.8532837301587302,
+           "grade": "B",
+           "why": [
+            "4 of 14 timed rests sat inside the window that set's load called for.",
+            "Set mix: 3 heavy, 8 compound, 3 isolation.",
+            "4 of 18 sets weren't timed, so this is graded on the ones that were."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "max": 10,
+           "pts": 7.8,
+           "pct": 0.7799999999999999,
+           "grade": "C+",
+           "why": [
+            "9 of 15 sets finished inside their prescribed rep range.",
+            "4 sets went over the top of the range (mostly Dumbbell RDL), so that load has become too light.",
+            "2 sets fell short (mostly Standing Cable Hip Abduction), so the load is likely too heavy for that range.",
+            "3 sets left out of this, because they were run to a rule rather than to the range (3 rebuilding at a new load)."
+           ],
+           "tip": "Sets finishing above the range are your cue to add weight. Move those up about 5 lb next session.",
+           "ex": "Dumbbell RDL",
+           "fix": null
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "max": 10,
+           "pts": 10,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "Reps fell 19% on average from first set to last at the same load. Up to about 25% is normal.",
+            "Steep drop-off on Smith Machine Squat (9→3), Captain's Chair Leg Raise (10→6)."
+           ],
+           "tip": "On Smith Machine Squat the last set came in under the 4 reps it asks for. More rest is the usual fix — it buys the reps back at the same load; taking the weight down does it the other way round.",
+           "ex": "Smith Machine Squat",
+           "fix": null
+          },
+          {
+           "key": "efficiency",
+           "label": "Session efficiency",
+           "max": 8,
+           "pts": 8,
+           "pct": 1,
+           "grade": "A+",
+           "why": [
+            "58 minutes for 18 working sets, 18 sets per hour.",
+            "Duration sits in the productive 40-80 minute window."
+           ],
+           "tip": null,
+           "ex": null,
+           "fix": null
+          },
+          {
+           "key": "logquality",
+           "label": "Log quality",
+           "max": 10,
+           "pts": 8,
+           "pct": 0.8,
+           "grade": "B−",
+           "why": [
+            "Captured: RPE logged on 100% of sets, rest timed on most sets.",
+            "Missing: no feel rating.",
+            "This is what makes every other section, and your Body map, accurate rather than guesswork.",
+            "A session note and the day's check-in are not part of this score — they are not facts about the workout — but both feed what the app can tell you later."
+           ],
+           "tip": "Each missing field is a place the analysis has to guess. RPE and rest are the two that matter most.",
+           "ex": null,
+           "fix": null
+          }
+         ],
+         "skipped": [],
+         "prs": [
+          {
+           "name": "Smith Machine Hip Thrust",
+           "set": 2,
+           "kind": "STRENGTH PR",
+           "weight": "120",
+           "reps": "13"
+          },
+          {
+           "name": "Captain's Chair Leg Raise",
+           "set": 1,
+           "kind": "REP PR",
+           "weight": "159.8",
+           "reps": "10"
+          }
+         ],
+         "flags": [],
+         "advice": [
+          {
+           "key": "overload",
+           "label": "Progressive overload",
+           "text": "Most things moved, but Seated Leg Curl went backwards. If that keeps happening, try moving Seated Leg Curl earlier, while you're still fresh.",
+           "ex": "Seated Leg Curl",
+           "fix": {
+            "k": "earlier"
+           },
+           "lost": 7.199999999999999,
+           "na": false
+          },
+          {
+           "key": "reprange",
+           "label": "Rep-range adherence",
+           "text": "Sets finishing above the range are your cue to add weight. Move those up about 5 lb next session.",
+           "ex": "Dumbbell RDL",
+           "fix": null,
+           "lost": 2.2,
+           "na": false
+          },
+          {
+           "key": "logquality",
+           "label": "Log quality",
+           "text": "Each missing field is a place the analysis has to guess. RPE and rest are the two that matter most.",
+           "ex": null,
+           "fix": null,
+           "lost": 2,
+           "na": false
+          },
+          {
+           "key": "fatigue",
+           "label": "Fatigue management",
+           "text": "On Smith Machine Squat the last set came in under the 4 reps it asks for. More rest is the usual fix — it buys the reps back at the same load; taking the weight down does it the other way round.",
+           "ex": "Smith Machine Squat",
+           "fix": null,
+           "lost": 0,
+           "na": false
+          }
+         ],
+         "when": 1794272045345,
+         "v": 2
+        }
+       }
+      ],
+      "startAt": 1793148030763,
+      "endAt": 1794272045346
+     },
+     "weight": {
+      "thin": true,
+      "n": 0,
+      "line": "No weigh-ins this cycle. Two is enough to draw a line between."
+     },
+     "sleep": {
+      "n": 3,
+      "avg": 8.1,
+      "points": [
+       7.4,
+       7.1,
+       9.8
+      ],
+      "thin": true,
+      "target": 8
+     },
+     "hurts": null
+    }
+   }
+  },
+  "sessionsUnchanged": true,
+  "revert": {
+   "ok": true,
+   "cycleStartBack": true,
+   "differs": []
+  }
+ },
+ "sessionsUnchangedByTheDryRun": true
+}
+Left open by the old rule; the repair would close it as shown (off until reviewed).
