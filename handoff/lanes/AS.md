@@ -48,6 +48,30 @@ folder. Owner decisions 22a and 22b are in docs/native/OWNER-DECISIONS.md.
     screen. It now redraws only when the schedule state changed or the day turned over (`SCHED_RESUME_DAY`).
 * Phone previews produced (Expo web export + `tests/sim/as-phone-shots.mjs`), added to REPORT.md section 6.
 
+### Follow-up after the merge into staging (fd08872), lead's request
+
+* **Phone Settings > Your week restyled** (`mobile/src/ui/settings/WeekPrefs.tsx` only): sentence-case labels over
+  hairline rows, no card per group; the two choices are a cream/hairline row (the chosen one cream ink on near-black,
+  the others hairline outlines) that keeps the radiogroup/radio roles, labels and every testID of the settings `Seg` it
+  replaced; "Schedule help" uses the kit's own `Toggle` (cream in the editorial look) instead of the blue/teal system
+  switch, same testID and label (the visible explanation stays next to it; the old switch's accessibilityHint is gone
+  with it). Patterns sit under a "Noticed" label. Engine, words and behaviour unchanged.
+* **Web checked for the same tells**: Your week already uses hairline rows, a cream switch and an underline choice; the
+  missed card has one cream button and text links. No change needed. Copy: every user-facing string in the web's
+  schedule engine, its card and Settings, and the phone's WeekPrefs/SchedCard/sched.ts through `tools/copy/tells.mjs`
+  `lint`: 89 strings, **0 findings** (plus the existing Jest copy check in `sched.test.tsx`).
+* **Calibration rule (lead)**: a repair of old data skips the cycle-end calibration and writes `calibration: "skipped"`
+  on its row. The lead's rule is "stretches longer than two weeks"; the code skips for **every** repair, because every
+  stretch a repair touches is already over a week and calibration writes `lmCalRun`, landmark observations and
+  `S.volClimb`, which the revert cannot restore; skipping keeps the repair exactly reversible. Normal weekly closes
+  calibrate as before. Written into RECONCILE.md; new check in `asmissed.mjs` 7b. The repair stays OFF.
+* **New 393 x 852 previews**, web and phone, in `docs/native/scheduling/shots/` (`tests/sim/as-shots.mjs` viewport
+  changed from 390 x 844 to 393 x 852).
+* Gate on c31b7c5 (real output): `cd mobile && npx jest` 68 suites / 546 tests passed; `npx tsc --noEmit` exit 0;
+  `packages/core` npm test 19 pass / 0 fail; `extract-engine --check` current; alone: `asmissed` "all good",
+  `dgsettings` "All good", `dgtoday` "All good", `onboardparity` "all good". The full `node tests/run.js` was not
+  re-run for this follow-up (the lead's full run on fd08872 is the last full web result).
+
 ## Files
 
 `index.html`; `tools/native/extract-engine.mjs`; `packages/core/src/{engine.generated.js,engine.ts,merge.ts,schedule.ts}`;
@@ -75,9 +99,9 @@ No existing assertion was changed. New spec files: `tests/specs/asmissed.mjs`, `
 
 ## Not done / limits
 
-* **Phone previews** exist (REPORT.md section 6), but they are browser previews, not iPhone screenshots. Design debt seen in
-  them: the phone's Your week page uses a rounded card per group and the kit's blue/teal switch track; the Editorial
-  checklist prefers hairline rows. Left for a design pass (I did not restyle shared kit pieces).
+* **Phone previews** (REPORT.md section 6) are browser previews, not iPhone screenshots.
+* The shared settings page header on the phone (`mobile/src/app/settings.tsx`: back pill with a blue chevron, old title
+  style) is used by every settings page and is not this lane's file; left for whoever owns Settings.
 * Nothing ran on an iPhone.
 * The overlap rule, the main-muscle threshold, the two-week coverage window and the weekday-pattern rule are heuristics
   or assumptions (RESEARCH.md section 3).

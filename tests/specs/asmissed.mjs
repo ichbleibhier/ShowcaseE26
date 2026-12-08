@@ -217,6 +217,19 @@ r = await p.evaluate(()=>{
 ck("the repair closes the stretch and keeps what it changed on its row", r.did && r.hasPrev && r.mid.start === "2026-12-21" && r.mid.sameSessions, JSON.stringify(r));
 ck("and reverting it puts every cycle field back exactly, with an undo row", r.back && r.same && r.sessSame && r.undo, JSON.stringify(r));
 r = await p.evaluate(()=>{
+  const cal = JSON.stringify(S.lmCalRun || null), climb = JSON.stringify(S.volClimb || null);
+  let calls = 0; const real = window.runCycleCalibration;
+  window.runCycleCalibration = (...a)=>{ calls++; return real(...a); };
+  schedRepairNow();
+  window.runCycleCalibration = real;
+  const row = (S.schedLog || []).filter(x=> x.kind === "weekclose" && x.legacy).pop();
+  const out = {calls, said: row && row.calibration, sameCal: JSON.stringify(S.lmCalRun || null) === cal,
+               sameClimb: JSON.stringify(S.volClimb || null) === climb, back: schedRevertRepair(row.id)};
+  return out;
+});
+ck("a repair of old data does not run the cycle-end calibration, and says so on its row (lead's rule, RECONCILE.md)",
+   r.calls === 0 && r.said === "skipped" && r.sameCal && r.sameClimb && r.back, JSON.stringify(r));
+r = await p.evaluate(()=>{
   schedRepairNow();
   const row = (S.schedLog || []).filter(x=> x.kind === "weekclose" && x.legacy).pop();
   S.sessions.push({id: "after", workoutId: "push", date: todayStr(), startedAt: Date.now() + 1000, entries: []});
