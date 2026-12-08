@@ -11133,7 +11133,8 @@ function schedReconcilePreview(){
   since.forEach(s=>{ if(seen[s.workoutId]) uncounted++; seen[s.workoutId] = 1; });
   const notDone = ROTATION.filter(w=> !seen[w]);
   return {stuck: true, legacy: !S.schedWeekV && S.cycleStart < ws - 7 * 86400000, openSince: dayKey(S.cycleStart),
-    weeksOpen: Math.ceil((ws - S.cycleStart) / (7 * 86400000)),   // whole weeks before this one sessionsSince: since.length,
+    weeksOpen: Math.ceil((ws - S.cycleStart) / (7 * 86400000)),   // whole weeks before this one
+    sessionsSince: since.length,
     sessionsNotCounted: uncounted, workoutsNeverDone: notDone.map(w=> dayName(w)),
     wouldSet: {cycleStart: dayKey(ws), cycleDone: "recounted from this week's sessions", review: since.length > 0},
     sessionsChanged: 0};

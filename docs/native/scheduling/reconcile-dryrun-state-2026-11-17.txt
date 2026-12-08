@@ -8,6 +8,7 @@
   "legacy": true,
   "openSince": "2026-11-10",
   "weeksOpen": 4,
+  "sessionsSince": 4,
   "sessionsNotCounted": 0,
   "workoutsNeverDone": [
    "Pull B",
@@ -29,7 +30,7 @@
   },
   "reviewWritten": true,
   "row": {
-   "id": "schmxend6o09z1q",
+   "id": "schmxend6o0zrqx",
    "at": 1796731200000,
    "kind": "weekclose",
    "date": "2026-12-08",

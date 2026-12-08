@@ -199,6 +199,30 @@ r = await p.evaluate(()=>({start: dayKey(S.cycleStart), dry: schedReconcilePrevi
 ck("a cycle left open since before last week is NOT closed by itself", r.start === "2026-11-30", r.start);
 ck("the dry run says what a repair would do", r.dry.stuck && r.dry.legacy && r.dry.weeksOpen === 3 && r.dry.sessionsChanged === 0
    && r.dry.wouldSet.cycleStart === "2026-12-21", JSON.stringify(r.dry));
+r.since = await p.evaluate(()=> S.sessions.filter(s=> s.startedAt >= S.cycleStart).length);
+ck("and how many sessions fall in the open stretch", r.dry.sessionsSince === r.since
+   && r.dry.sessionsSince >= r.dry.sessionsNotCounted, JSON.stringify(r.dry));
+/* the repair, run on purpose, then put back: every cycle field exactly as before, sessions untouched */
+r = await p.evaluate(()=>{
+  const keys = ["cycleStart", "cycleDone", "pointer", "cycleManual", "restDays", "lastCycle", "lastReview", "reviewPending"];
+  const snap = ()=> JSON.stringify(keys.map(k=> [k, k in S ? S[k] : "(absent)"]));
+  const before = snap(), sess = JSON.stringify(S.sessions);
+  const did = schedRepairNow();
+  const row = (S.schedLog || []).find(x=> x.kind === "weekclose" && x.legacy);
+  const mid = {start: dayKey(S.cycleStart), sameSessions: JSON.stringify(S.sessions) === sess};
+  const back = row ? schedRevertRepair(row.id) : false;
+  const undo = (S.schedLog || []).find(x=> x.kind === "undo" && row && x.undoes === row.id);
+  return {did, hasPrev: !!(row && row.prev), mid, back, same: snap() === before, sessSame: JSON.stringify(S.sessions) === sess, undo: !!undo};
+});
+ck("the repair closes the stretch and keeps what it changed on its row", r.did && r.hasPrev && r.mid.start === "2026-12-21" && r.mid.sameSessions, JSON.stringify(r));
+ck("and reverting it puts every cycle field back exactly, with an undo row", r.back && r.same && r.sessSame && r.undo, JSON.stringify(r));
+r = await p.evaluate(()=>{
+  schedRepairNow();
+  const row = (S.schedLog || []).filter(x=> x.kind === "weekclose" && x.legacy).pop();
+  S.sessions.push({id: "after", workoutId: "push", date: todayStr(), startedAt: Date.now() + 1000, entries: []});
+  return {back: schedRevertRepair(row.id), start: dayKey(S.cycleStart)};
+});
+ck("a repair is not reverted once a session was logged after it", r.back === false && r.start === "2026-12-21", JSON.stringify(r));
 await go(at("2026-12-23"), (S)=>{ S.schedWeekV = 1; });
 r = await p.evaluate(()=>({start: dayKey(S.cycleStart), row: (S.schedLog || []).find((x)=> x.kind === "weekclose")}));
 ck("but someone back after three weeks away, on a state the new rule has seen, rolls over normally",
