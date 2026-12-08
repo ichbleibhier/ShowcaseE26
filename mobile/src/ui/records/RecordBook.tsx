@@ -9,7 +9,7 @@ import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
 import { Button, Chip, Field, PressableScale, ProgressTrack, Rise, Segmented } from "../kit";
 import { E, ETYPE } from "../theme";
-import { DisplayWord } from "../editorial";
+import { GlassHead } from "../editorial/GlassHead";
 import { ED } from "../tokens";
 import { announce, useFocusOnChange, useLargeText } from "../a11y";
 import { isFresh, loadBook, plural, rbDays, rbSince, rbVal, shortDate, trendText, type Unit } from "./model";
@@ -48,9 +48,9 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
             <Text ref={head} style={ETYPE.title} accessibilityRole="header">Record book</Text>
             <Text style={[ETYPE.meta, { color: total ? E.green : E.ink3 }]} testID="records-count">{plural(total, "record")}</Text>
           </View>
-          <View style={{ paddingHorizontal: ED.gutter, paddingTop: SP.sm, paddingBottom: ED.headGap }}>
-            {/* GLASS SLOT: the shapes lane's render for this screen goes behind this word */}
-            <DisplayWord word="records" size="l" label="Records" />
+          <View style={{ paddingTop: SP.sm, paddingBottom: SP.md }}>
+            {/* the amber star head has "rec / ords." baked in, so the word is not drawn a second time */}
+            <GlassHead head="records" label="Records" testID="records-head" />
           </View>
         </Rise>
         {onBack ? <Segmented value="records" items={[{ id: "sessions", label: "Sessions", onPress: onBack }, { id: "records", label: "Records", onPress: () => {} }]} /> : null}

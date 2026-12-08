@@ -31,7 +31,7 @@ test("Body: lowercase head word, the verdict, flat sections, no glow", async () 
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   render(<SafeAreaProvider initialMetrics={frame}><AppProvider><BodyScreen nowMs={() => new Date("2026-11-17T12:00:00").getTime()} /></AppProvider></SafeAreaProvider>);
   await waitFor(() => screen.getByTestId("body-verdict"));
-  expect(screen.getByText("body.")).toBeTruthy();
+  expect(screen.getByLabelText("Body")).toBeTruthy();   /* RH: "body." is baked into the glass head, which carries the word as its label */
   noGlow();
 });
 

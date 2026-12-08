@@ -13,7 +13,8 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { Button, Chip, PressableScale, ProgressTrack, Rise } from "../kit";
-import { DisplayWord, ScreenHead } from "../editorial";
+import { DisplayWord } from "../editorial";
+import { GlassHead } from "../editorial/GlassHead";
 import { eDelay } from "../anim";
 import { CardLabel as Label } from "../look2/parts";
 import { E, ETYPE } from "../theme";
@@ -165,8 +166,8 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
           <Text accessibilityRole="header" style={ETYPE.title}>body</Text>
           {wk && wk.week ? <Text testID="hero-top-right" style={ETYPE.meta}>{`week ${wk.week}${wk.of ? ` of ${wk.of}` : ""}`}</Text> : null}
         </View>
-        {/* GLASS SLOT: the shapes lane's render for Body goes in `glass` (behind the word) */}
-        <ScreenHead word="body" size="xl" height={170} />
+        {/* the two-cells head has "body." baked in, so the word is not drawn a second time */}
+        <GlassHead head="body" label="Body" testID="body-head" />
 
         {/* 1. AM I OK? The verdict is the screen's moment: the verdict's own word, big, the reason under it. Green only when it is good. */}
         <Rise delay={eDelay(2)}>

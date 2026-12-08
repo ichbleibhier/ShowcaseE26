@@ -24,6 +24,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { Hero } from "../Hero";
+import { GlassHead } from "../editorial/GlassHead";
 import { Button, GlassCard as Card, PressableScale, Rise } from "../kit";
 import { ACCENT, C, ELEV, FONT, GLASS, T, TYPE } from "../theme";
 import { announce, joinLabel, useFocusOnChange } from "../a11y";
@@ -60,7 +61,7 @@ export default function Onboarding({ now = Date.now }: { now?: () => number }) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 40 }}>
       <View>
-        <Hero word={step === "units" ? "units." : "plan."} height={200} />
+        {step === "units" ? <Hero word="units." height={200} /> : <GlassHead head="welcome26" label="26" testID="onboarding-head" />}
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 12, paddingHorizontal: 20, flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
           <Text style={{ fontFamily: FONT, fontSize: 17, fontWeight: "600", color: C.text }}>element 26</Text>
           <Text style={{ fontFamily: FONT, fontSize: 14, color: C.dim }}>getting started</Text>
