@@ -42,6 +42,8 @@
 const ALLOWED_ORIGINS = [
   "https://ichbleibhier.github.io",   // the GitHub account was renamed from brother12334
   "https://brother12334.github.io",   // old address: keeps copies still installed from it syncing
+  "https://getelement26.com",         // the owner's own domain (decision 21): the site's new home
+  "https://www.getelement26.com",     // the same site under www, in case a link or bookmark uses it
 ];
 
 /* Models this proxy will forward when the APP asks for one by name. The allowlist stops

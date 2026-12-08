@@ -125,5 +125,21 @@ console.log("\n4 - DELETE /account LEAVES NOTHING OF THE ACCOUNT BEHIND");
      && (await call("GET", "/data", {cred: B})).j.data.who === "B");
 }
 
+console.log("\n9 - THE OWN DOMAIN (decision 21): getelement26.com, with and without www, is let in");
+{
+  for(const o of ["https://getelement26.com", "https://www.getelement26.com", "https://ichbleibhier.github.io"]){
+    const r = await call("GET", "/data", {cred: A, origin: o});
+    ck(o + " reads its data and the CORS header names it", r.status === 200 && r.acao === o, r.status + " " + r.acao);
+  }
+  const sh = await call("POST", "/share", {cred: A, origin: "https://getelement26.com", body: {days: 7, data: {snap: 1}}});
+  ck("a share link can be made from the new site", sh.status === 201 && !!sh.j.token, sh.status);
+  const open = sh.j && sh.j.token ? await call("GET", "/share/" + sh.j.token, {origin: "https://www.getelement26.com"}) : {status: 0};
+  ck("and a coach opening it on www.getelement26.com can read it", open.status === 200, open.status);
+  for(const o of ["https://getelement26.com.evil.example", "https://evilgetelement26.com", "http://getelement26.com"]){
+    const r = await call("GET", "/data", {cred: A, origin: o});
+    ck("a look-alike (" + o + ") is still refused", r.status === 403, r.status);
+  }
+}
+
 console.log(bad ? ("BROKEN: " + bad) : "all good");
 process.exit(bad ? 1 : 0);

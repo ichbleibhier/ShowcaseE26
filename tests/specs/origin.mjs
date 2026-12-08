@@ -147,5 +147,22 @@ console.log("5 - THE CONTROL: this spec can actually tell a bad list from a good
      "a known-good list was rejected");
 }
 
+console.log("6 - THE OWN DOMAIN (decision 21): ADDED, NOT SWAPPED");
+{
+  /* The site is moving to the owner's own domain. During the move both the github.io
+     address and the new one must be allowed, or whichever copy a user has open stops
+     syncing. This checks the new entries are exact literals in every Worker and that the
+     live github.io origin was kept beside them. */
+  const DOMAIN = ["https://getelement26.com", "https://www.getelement26.com"];
+  for(const f of FILES.filter(f=> f.endsWith(".js"))){
+    const body = (read(f).match(/(?:ALLOWED_)?ORIGINS\s*=\s*\[([\s\S]*?)\]/) || ["",""])[1];
+    const entries = (body.match(/"[^"]+"/g) || []).map(e=> e.slice(1, -1));
+    for(const d of DOMAIN) ck(f + " allows " + d + " exactly", entries.includes(d), entries.join(" "));
+    ck(f + " still allows " + ORIGIN + " during the move", entries.includes(ORIGIN), entries.join(" "));
+    ck(f + " has no http:// or look-alike entry for the domain",
+       !entries.some(e=> /getelement26/.test(e) && DOMAIN.indexOf(e) < 0), entries.join(" "));
+  }
+}
+
 console.log(bad ? "BROKEN: " + bad : "all good");
 process.exit(bad ? 1 : 0);
