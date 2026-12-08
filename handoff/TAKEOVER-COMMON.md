@@ -21,7 +21,8 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
 ## Branches
 - `claude/native-staging` (head 2440f89 = AS + its follow-up; fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
   (web 386/386 specs, jest 67 suites / 538 tests, tsc clean, engine current).
-- `claude/native-mobile` (70824ca = RW merged, full gate green 8 Dec ~19:25 UTC): the GATED branch. Fast-forward only after a full gate passes on the
+- `claude/native-mobile` (34068e5 = RW + AS + follow-up; full gate green 8 Dec ~23:59 UTC: web 386/387 with altadd
+  (load-sensitive) passing alone, jest 68/546, tsc clean, engine current): the GATED branch. Fast-forward only after a full gate passes on the
   exact commit. The owner updates the iPhone from it.
 - LIVE WEB SITE = GitHub Pages from `claude/element26-pdf-importer-timl9t` (fe67790, same as `main`).
   Never push there or to `main` without the owner's explicit yes.
@@ -81,6 +82,8 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
 - DM own domain: MERGED 426f8d3. Decision 24: launch site at getelement26.com/, web app at /app/.
   Still to switch: E26_SITE / SITE_URL to /app/ (shares.test.tsx pin needs owner OK).
 - Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM, DT, DM, RW, AS.
+Usage limit stopped every lane and the lead ~20:10-23:55 UTC 8 Dec; all resumed 23:59. WB reviewed by the lead
+(only spec move: bwauto 9.8 -> 10, decision 23, logged); merge when its full suite is green.
 Lanes stop at the 5-hour usage limit; resume them with a short "continue" message after the reset.
 
 ## Merge checklist for a lane branch
