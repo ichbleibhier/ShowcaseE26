@@ -55,7 +55,10 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   /* Lane PI, the plan reader on the phone (owner decision 8): the web and the engine turn
      the same model answer into the same programme, and the proxy lets the phone (no
      Origin) through while still refusing other sites. */
-  "importparity", "planreaderworker"
+  "importparity", "planreaderworker",
+  /* Lane DT, your data on the phone (owner decision 10): the backup file and the CSV are the
+     web's byte for byte, and a restore lands where the web's own restore lands. */
+  "backupparity"
 ];
 
 const onDisk = existsSync(DIR)
