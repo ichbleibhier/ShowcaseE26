@@ -71738,12 +71738,104 @@ function roundLoadableOn(entry, w, name, sess){
      that was "not even possible with my weight and the dumbbells I have". Only where the
      load is held in both hands: a goblet squat is one dumbbell and steps by one. */
   const nm = name || (entry && entry.name);
+  /* A BELT IS PLATES (owner decision 23). */
+  if(onBeltMove(nm)) return Math.round((bw + snapBelt(added, "near", sess)) * 100) / 100;
   const kDb = kitNow(sess).dbStep;
   const pairStep = heldInBothHands(nm) && kDb > 0 ? kDb * 2 : 0;
   const loadable = pairStep > 0
     ? capToRack(Math.max(pairStep, Math.round(added / pairStep) * pairStep), nm)
     : roundLoadable(added, nm);
   return Math.round((bw + loadable) * 10) / 10;
+}
+/* =====================================================================
+   REAL PLATES ON THE BELT (owner decision 23, 8 Dec 2026)
+
+   "bw+16.4 lb, you 138.4 + 16.4 lb on the belt" is not a weight anybody can hang off a
+   dip belt. The programme stored a TOTAL, 154.8, written when the lifter weighed 139.8
+   with 15 on the belt; the body weight moved to 138.4 and the difference was handed to
+   the belt as 16.4. A belt is plates, so the belt is the number that is prescribed and
+   the total follows the body weight, not the other way round.
+
+   The rules:
+   * The belt moves in the smallest plate you own (Where you train, or the smallest
+     plate chip), and in 2.5 lb / 1.25 kg when nobody has said. One plate hangs off a
+     chain; unlike a bar, there is no "each side".
+   * A stored total is read back as the belt it was written WITH, not as the difference
+     from today's weigh-in. Where the plan entry carries `beltAdd` (paired with the total
+     it was written next to, `beltOf`), that is the answer. Otherwise the log answers:
+     the newest session of this lift stamped with the body weight it counted (`bwOn`)
+     that holds this total, as a set or as a verdict's target. Failing both, the total
+     less today's body weight, snapped to the plates.
+   * Prescriptions land on the nearest plate; a cut ("the load is wrong here") lands on
+     the plate below, so a fix never asks for more than it says.
+   * Nothing logged is rewritten. `weight` on a plan entry stays the total at the body
+     weight of the day it was written; `beltAdd` is additive and an old app ignores it.
+   A movement held in the hands (split squats, lunges) keeps its dumbbell-pair rule in
+   roundLoadableOn(); this is only the belt. */
+function onBeltMove(name){
+  const n = String(name || "");
+  if(!n || !isBodyweightMove(n)) return false;
+  try{ if(/\bassist/i.test(nrm(n))) return false; }catch(e){ return false; }
+  return addedLoadWhere(n) === "on the belt";
+}
+function beltStep(sess){
+  const sp = smallestPlate(sess);
+  return sp > 0 ? sp : (inKg() ? 1.25 : 2.5);
+}
+/* The belt on the plate grid. how: "near" for a prescription, "down" for a cut, "up" for
+   the next plate above. Never negative: an empty belt is the floor. */
+function snapBelt(added, how, sess){
+  const a = parseFloat(added);
+  if(!isFinite(a) || !(a > 0.05)) return 0;
+  const st = beltStep(sess);
+  const k = a / st;
+  const n = how === "down" ? Math.floor(k + 1e-6) : how === "up" ? Math.ceil(k - 1e-6) : Math.round(k);
+  return Math.max(0, Math.round(n * st * 100) / 100);
+}
+/* THE BELT A STORED TOTAL WAS WRITTEN WITH, unsnapped. `bw` is today's figure. */
+function beltRawOf(name, t, bw, wid){
+  const near = (a, b)=> Math.abs(parseFloat(a) - parseFloat(b)) < 0.05;
+  try{
+    const pe = findProgramEntry(name, wid);
+    if(pe && pe.beltAdd != null && isFinite(parseFloat(pe.beltAdd)) && near(pe.beltOf, t))
+      return parseFloat(pe.beltAdd);
+  }catch(e){}
+  const k = nrm(name);
+  const ss = S.sessions || [];
+  for(let i = ss.length - 1, seen = 0; i >= 0 && seen < 80; i--, seen++){
+    const s = ss[i];
+    if(!s) continue;
+    let hit = null;
+    (s.entries || []).forEach(en=>{
+      if(hit != null || !en || nrm(en.name) !== k) return;
+      const on = entryBwOn(en);
+      if(!(on > 0)) return;
+      if((en.sets || []).some(st=> st && near(st.weight, t))) hit = t - on;
+      else if((s.progression || []).some(p=> p && nrm(p.name) === k
+                && (near(p.to, t) || (p.detail && near(p.detail.to, t))))) hit = t - on;
+    });
+    if(hit != null) return hit;
+  }
+  // a number below what you weigh was only ever the belt on its own (bwTotalOf)
+  return t < bw ? t : t - bw;
+}
+/* The belt, on the plates, for a total on a belt movement; null where there is no belt. */
+function beltOfTotal(entry, total, how){
+  const name = entry && entry.name;
+  if(!onBeltMove(name)) return null;
+  const bw = bwPartOf(entry);
+  if(!(bw > 0)) return null;
+  const t = parseFloat(total);
+  if(!isFinite(t) || !(t > 0)) return null;
+  let wid = null;
+  try{ wid = entryDayOf(entry); }catch(e){}
+  return snapBelt(beltRawOf(name, t, bw, wid), how || "near");
+}
+/* The same total, said again at today's body weight with the belt on the plates. */
+function beltTotalOf(entry, total, how){
+  const b = beltOfTotal(entry, total, how);
+  if(b == null) return total;
+  return Math.round((bwPartOf(entry) + b) * 100) / 100;
 }
 /* A STEP UP, LANDED ON THE GRID WITHOUT GROWING.
 
@@ -72895,8 +72987,13 @@ function warmupPlan(e, kind, ctx){
   if(bwPart > 0){
     /* Same reading as the load line: a working number below your own weight is the belt,
        not a total, so the ramp runs over it as the added load it is. */
-    const wTot = bwTotalOf(bwPart, w);
-    const added = Math.round((wTot - bwPart) * 10) / 10;
+    /* On a belt the working figure is read back as the belt it was written with and the
+       rungs are plates (owner decision 23): 154.8 written at 139.8 is 15 on the belt,
+       whatever today's weigh-in says. */
+    const belt = onBeltMove(e && e.name);
+    const wTot = belt ? beltTotalOf(Object.assign({}, e, {bwOn: bwPart}), bwTotalOf(bwPart, w))
+                      : bwTotalOf(bwPart, w);
+    const added = Math.round((wTot - bwPart) * 100) / 100;
     if(!(added > 0)){
       return kind === "full"
         ? [{label:"bodyweight", reps:"8", bwAdd:true}, {label:"bodyweight", reps:"5", bwAdd:true}]
@@ -72904,10 +73001,10 @@ function warmupPlan(e, kind, ctx){
     }
     const capTotal = warmCeiling(e, ctx, w);
     const capAdd = capTotal > 0 ? Math.round((capTotal - bwPart) * 10) / 10 : 0;
-    const bstep = warmStep(e && e.name);
+    const bstep = belt ? beltStep() : warmStep(e && e.name);
     const outBw = [];
     spec.forEach(x=>{
-      let a = warmRound(added * x.pct, e.name);
+      let a = belt ? snapBelt(added * x.pct, "near") : warmRound(added * x.pct, e.name);
       let guard = 0;
       while(capAdd > 0 && a >= capAdd && a > bstep && guard++ < 50) a = Math.max(bstep, a - bstep);
       /* Nothing loadable below what you will be holding: the rung is the movement itself,
@@ -73877,12 +73974,26 @@ function exHintHTML(en, last, why){
   try{ load = String(planLoadPh(en, last, 0) || ""); }catch(e){ load = ""; }
   const u = unitWord();
   const sets = (Array.isArray(last) ? last : []).filter(l=> l && parseFloat(l.reps) > 0);
+  /* ON A BELT BOTH NUMBERS ARE SAID AS THE BELT (owner decision 23). "153.4 lb · last time
+     154.8 × 6, 6, 1" put today's total next to a total from another weigh-in, and read as
+     a 1.4 lb drop nobody asked for. Last time is said with the body weight it was
+     logged at; nothing logged is rewritten. */
+  const bwNow = bwBoxOn(en), belt = bwNow > 0 && onBeltMove(en && en.name);
+  const lastOn = belt ? (()=>{
+    for(let i = (S.sessions || []).length - 1; i >= 0; i--){
+      const hit = ((S.sessions[i] || {}).entries || []).find(x=> x && x.sets === last);
+      if(hit) return entryBwOn(hit);
+    }
+    return 0;
+  })() : 0;
+  const wSay = w=> lastOn > 0 ? bwLoadText(lastOn, w) : String(w);
+  if(belt && load && isFinite(parseFloat(load))) load = bwLoadText(bwNow, parseFloat(load));
   let lt = "";
   if(sets.length){
     const ws = sets.map(l=> parseFloat(l.weight)).filter(w=> w > 0);
     const same = ws.length === sets.length && ws.every(w=> w === ws[0]);
-    lt = same ? ws[0] + " \u00d7 " + sets.map(l=> l.reps).join(", ")
-              : sets.map(l=> (parseFloat(l.weight) > 0 ? l.weight + "\u00d7" : "") + l.reps).join(", ");
+    lt = same ? wSay(ws[0]) + " \u00d7 " + sets.map(l=> l.reps).join(", ")
+              : sets.map(l=> (parseFloat(l.weight) > 0 ? wSay(l.weight) + "\u00d7" : "") + l.reps).join(", ");
   }
   return `<details class="ex-hint">
     <summary><span class="ex-hint-t">${load ? `<b class="num">${esc(load)} ${esc(u)}</b>` : `<b>Today</b>`}${
@@ -74097,7 +74208,25 @@ function phCap(en, v){
   const capped = capToRack(n + add, en && en.name) - add;
   return capped < n - 0.001 ? String(r1(capped)) : v;
 }
+/* ON A BELT THE SUGGESTION IS SAID AT TODAY'S BODY WEIGHT, WITH THE BELT ON THE PLATES
+   (owner decision 23). Every source below — the plan, the raise the last session earned,
+   what you lifted last time — is a total written at the body weight of its own day, so
+   each is read back as the belt it was written with and put on you as you are now. */
 function planLoadPh(en, last, si){
+  const v = planLoadPhRaw(en, last, si);
+  try{
+    const bw = bwBoxOn(en);
+    if(bw > 0 && onBeltMove(en && en.name)){
+      const n = parseFloat(v);
+      if(isFinite(n) && n > 0){
+        const t = beltTotalOf(en, n);
+        if(isFinite(t) && t > 0) return String(t);
+      }
+    }
+  }catch(e){}
+  return v;
+}
+function planLoadPhRaw(en, last, si){
   /* M9 — A WAVED SET'S LOAD IS NOT A SUGGESTION, IT IS THE PRESCRIPTION. 85% of the
      training max is the whole instruction for that set: there is nothing for the "heavier
      of the plan and what you did last time" rule below to improve on, and applying it
