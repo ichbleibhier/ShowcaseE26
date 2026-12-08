@@ -56,8 +56,7 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   after DESIGN.md for owner-level questions.
 - RW `claude/redesign-web3` (session_01DDE6rdyvkwCKKpuSaqXxXc): web editorial redesign, review fixes,
   Gym mode only, then wire the web glass heads (names in handoff/lanes/RS.md).
-- DM `claude/native-domain` (session_01DDE6rdhnA6XMKLpmWao7gM): prepare the move to getelement26.com
-  (#21). Owner is buying the domain; nothing switches without their yes.
+- DM `claude/native-domain`: DONE, NOT MERGED ON PURPOSE (held until the owner owns getelement26.com). Reason: merging puts getelement26.com in the gemini Worker's allowed origins, and Workers Builds deploys that file from staging pushes; until the owner owns the domain, whoever holds it could use our AI proxy. Merge it right after the purchase. Owner guide docs/native/DOMAIN-MOVE.md; lane note handoff/lanes/DM.md. Also at switch-over: add mobile/, packages/, store/ to SKIP in tools/build/build.mjs, and change the shares.test.tsx SITE_URL assertion only with the owner's OK.
 - Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM (reminders 72fc2ed; lead added the Settings row open-reminders and mounted ReminderKeeper in app/_layout.tsx; engine roots for soreness reminders left out on purpose until the phone has a soreness check-in). Phone gate 66 suites / 523 tests, tsc clean.
   DT (backup file, CSV, careful restore, c4b3723) merged; lead added Settings row open-data. New deps expo-file-system + expo-sharing (expo-sharing app.json plugin left out; only needed to receive shares). Phone gate 67 suites / 538 tests, tsc clean, backupparity all good.
 Usage limits hit again 13:15-17:50 UTC 8 Dec; WB, AS, DM, RW resumed 17:58.
