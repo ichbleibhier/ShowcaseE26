@@ -6,7 +6,7 @@
    Nothing in this file logs. The account key and the link's token are secrets: they go only into the
    Authorization header and the one URL the person is shown. Errors carry plain sentences, never the request. */
 import { authHeader, createEngine, type AccountCredential, type ShareOpts, type State } from "@element26/core";
-import { API_TIMEOUT_MS, E26_API } from "../../lib/config";
+import { API_TIMEOUT_MS, E26_API, SITE_URL } from "../../lib/config";
 
 export const SHARE_DAYS_DEFAULT = 30;
 export const SHARE_DAYS_MAX = 90;
@@ -21,8 +21,8 @@ export const SHARE_EXTRAS = [
 export type ExtraKey = (typeof SHARE_EXTRAS)[number]["k"];
 
 /* The page a link opens, in a browser (owner decision 6: no universal links). The web builds it off its own
-   location; the phone has none, so it is the live site. The viewer reads "#share=<token>". */
-export const SHARE_PAGE = "https://ichbleibhier.github.io/ShowcaseE26/";
+   location; the phone has none, so it is the public site (SITE_URL, lib/config.ts). The viewer reads "#share=<token>". */
+export const SHARE_PAGE = SITE_URL;
 export const shareUrlFor = (token: string): string => SHARE_PAGE + "#share=" + token;
 
 export interface LiveShare { token: string; at: number; expiresAt: number; label: string; size?: number }

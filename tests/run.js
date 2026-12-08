@@ -58,7 +58,9 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   "importparity", "planreaderworker",
   /* Lane DT, your data on the phone (owner decision 10): the backup file and the CSV are the
      web's byte for byte, and a restore lands where the web's own restore lands. */
-  "backupparity"
+  "backupparity",
+  /* Lane DM, the own domain (decision 21): the app works at a domain root and under /ShowcaseE26/. */
+  "domainroot", "domainmoved"
 ];
 
 const onDisk = existsSync(DIR)
