@@ -9015,7 +9015,8 @@ body nav.ed3 .nav-pair::before{display:none}
 /* =====================================================================
    W3: HISTORY (and its Records half, which shares the switch)
    ===================================================================== */
-#app .ed3 .ed-stats{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:60px 0 30px}
+/* below the hero's small torus (it ends 538px down the page), so no glass sits on a figure */
+#app .ed3 .ed-stats{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:96px 0 30px}
 #app .ed3 .ed-stats > div{display:flex;flex-direction:column;gap:4px}
 #app .ed3 .ed-stats > div:nth-child(2){align-items:center}
 #app .ed3 .ed-stats > div:nth-child(3){align-items:flex-end;text-align:right}
@@ -9585,8 +9586,7 @@ body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
 body:has(#app .ed3[data-dg-screen="program"]) #stage > .glass-layer .glass:not([data-glass-hero]),
 body:has(#app .ed3[data-dg-screen="settings"]) #stage > .glass-layer .glass:not([data-glass-hero]),
 body:has(#app .ed3[data-dg-screen="research"]) #stage > .glass-layer .glass:not([data-glass-hero]),
-body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-still$="glass-star"],
-body:has(#app .ed3[data-dg-screen="history"]) #stage > .glass-layer .glass[data-still$="glass-torus-m"]{display:none}
+body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-still$="glass-star"]{display:none}
 /* sentence case where the old design lowered labels (the mockup: "Push B", "Your muscles") */
 #app .ed3 :is(.pg-n,.nb-sec-k,.nb-adv,.nb-know-k,.hw-k,.set-sec,.sd-sec,.pv-lab){text-transform:none}
 #app .ed3 :is(.pg-n,.nb-sec-k,.nb-adv,.nb-know-k)::first-letter{text-transform:uppercase}
@@ -54436,6 +54436,9 @@ function bind(){
     S.active.entries = idx.map(k=> list[k]);
     const rt = S.active.restTimer;
     if(rt && pos.has(rt.e)) rt.e = pos.get(rt.e);
+    /* gym mode (decision #20): the screen follows the lift you moved, rather than staying on
+       whichever lift slid into its old place */
+    if(S.active.focusIdx != null && pos.has(S.active.focusIdx)) S.active.focusIdx = pos.get(S.active.focusIdx);
     save(); render();
     return true;
   };

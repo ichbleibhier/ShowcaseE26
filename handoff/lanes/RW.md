@@ -257,4 +257,15 @@ default". Staging (940f44a) merged into this branch first.
 
 ### Full suite after the review fixes and decision #20
 
-FULL3_PLACEHOLDER
+Environment first: `git fetch --unshallow` (done), `npm ci` in `mobile/` and `packages/core/` (done;
+engineparity, glassoriginal and nativeglass then pass).
+
+Full `node tests/run.js`, serial, at 8c836f2: **378 of 380 passed**. The two failures, both fixed after:
+* **addsetdd**: a superset's +set menu and its move arrows were read off the long page. The spec now
+  brings the pair on screen (focusIdx), and the APP now keeps you on the lift you moved: `moveEntry()`
+  carries `focusIdx` to the moved lift's new place (in gym mode, moving a lift used to leave you looking
+  at whichever lift slid into its old slot). addsetdd passes.
+* **spin**: History's two ornaments must take turns playing; fix b had hidden the small torus, so only
+  one played. The torus is shown again and History's three figures moved below it (96px under the hero
+  band) so no glass sits on a figure. spin, web3, history pass.
+The suite is run once more, in full, after the glass heads are wired (next section).
