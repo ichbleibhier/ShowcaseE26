@@ -114,7 +114,23 @@ export const ROOTS = [
   "commitExEdit", "removePlanEx", "moveEx",
   // lane B's advice stack on Today (each {k, act, label, line, body}; body is HTML)
   "deloadNote", "sleepNote", "asymNote", "focusNote", "ruleNotes", "todayNotes",
+  // lane PI, the plan reader on the phone (owner decision 8): the proxy's address and the
+  // model asked for, the three prompts and response schemas (screening, reading, name
+  // matching), the reading turned into a programme, the questions it leaves open, the
+  // names snapped onto the app's own, the plan's preferences, and what adopting it writes
+  // (index.html aiUsePlan; the phone repeats its body, see mobile/src/lib/planimport.ts)
+  "aiCheckPrompt", "aiSystemPrompt", "aiMatchPrompt", "aiOwnRateLimit", "aiPlanToProgram", "aiBuildQuestions",
+  "aiQNum", "aiCleanName", "aiKnownName", "aiSnapName", "canonEx", "aiApplyPrefs", "adoptImportedPlan",
+  "notePriorWeeks", "levelToWeeks", "invalidateTableOrigin", "invalidateMultiDay", "applySplit",
+  "todayStr", "dayName",
 ];
+/* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
+   declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
+   the plan reader's proxy address, the model it asks for and the three response schemas,
+   so the phone sends exactly the request the web sends; the reading screen's stage words and
+   the retry budget, so it waits and words a wait exactly as the web does. */
+export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SCHEMA", "AI_MATCH_SCHEMA", "AI_STEPS",
+  "AI_RETRY_MAX", "AI_RETRY_DELAYS"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",
@@ -241,7 +257,11 @@ export function generate(html){
     const line = src.slice(0, stmt.start).split("\n").length;
     loadStmts.push({stmt, writes, refs, browser, label: "the load-time statement at script line " + line + " (writes " + [...writes].join(", ") + ")"});
   }
-  const via = new Map(); const queue = [...ROOTS, ...SET_STATE_USES].map((r)=> [r, null]);
+  for(const c of CONSTANTS){
+    const st = top.has(c) && top.get(c).stmt;
+    if(!st || st.type !== "VariableDeclaration" || st.kind !== "const") throw new Error("CONSTANTS: index.html has no top-level const " + c);
+  }
+  const via = new Map(); const queue = [...ROOTS, ...CONSTANTS, ...SET_STATE_USES].map((r)=> [r, null]);
   const taken = new Set();
   for(;;){
     while(queue.length){
@@ -303,7 +323,7 @@ export function generate(html){
     "    setState(state){ S = state; USER_ALIASES = S.exAliases; invalidateTableOrigin(); applySplit(); },",
     "    getState(){ return S; },",
     "    setClock(nowMs){ clock.nowMs = typeof nowMs === \"function\" ? nowMs : null; },",
-    "    " + ROOTS.join(", "),
+    "    " + ROOTS.concat(CONSTANTS).join(", "),
     "  };",
     "}",
     "",

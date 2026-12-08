@@ -79,6 +79,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `index.html:8859–8895` puts web Today, History, Body, Plan and Research in its bar; `mobile/src/app/(tabs)/_layout.tsx:17–21` puts phone Today, Plan, History, Research, Settings. `docs/native/FEATURE-GAPS.md:84–89` still lists Body as native work. **Web today:** five tabs in that web order. **SUGGESTED, owner decides:** match the web once Body exists, subject to a real-phone tab-target check.
 
 ## 6. Native coach sharing and link behavior
+**DECIDED (owner, 7 Dec 2026, ~23:50 UTC): "Yes links open in browser".** Signed-in users can create, list and revoke expiring read-only coach links on the phone, with the web's privacy defaults (body, sleep, injury and notes off unless turned on). Links open in a browser; no universal links in this release.
+
 
 **Question:** Should the phone create coach links, and should links open inside the phone app?
 
@@ -93,6 +95,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/FEATURE-GAPS.md:126–131` says the native route is missing and universal links need a choice. `index.html:67001–67027,67169–67180,67199–67229` shows expiry, extras off by default, credential checks and create/list/revoke calls. `proxy/accountworker.js:614–715` has share routes. **Web today:** signed-in users can make expiring, revocable read-only links; the usual window is 30 days (`index.html:67001–67021`). **SUGGESTED, owner decides:** browser-opening links first, with web privacy defaults and explicit review before adding app links.
 
 ## 7. Reminders: on-phone alerts or server push
+**DECIDED (owner, 8 Dec 2026, ~00:00 UTC): "Yes phone only".** Opt-in reminders scheduled on the phone (local notifications); no server push, no Worker change, in this release.
+
 
 **Question:** Should the first phone release schedule reminders on the device, add server push, or wait?
 
@@ -123,6 +127,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/FEATURE-GAPS.md:103–110` lists the missing importer and document picker. `index.html:9002,33872–33907,34064–34085` shows the proxy, screening and confirmation before replacing a plan. `proxy/gemini-worker.js:1–35,89–95` keeps the model key server-side. **Web today:** users can attach or paste a plan, have it checked, and confirm adding it. **SUGGESTED, owner decides:** web import first; add native import only with approved file/privacy text and an owner-approved service budget.
 
 ## 9. Multiple local profiles
+**DECIDED (owner, 8 Dec 2026, ~00:00 UTC): "One person per phone".** No profile picker on the phone in this release; switching people means signing out (and clearing the local copy).
+
 
 **Question:** Should one phone hold separate training profiles for different people?
 
@@ -137,6 +143,8 @@ This is a decision queue, not an instruction to buy, deploy or publish. It uses 
 **Facts:** `docs/native/FEATURE-GAPS.md:120–122` notes one native credential/state and no picker. `index.html:37822–37843` shows web profiles and blocks switching during a workout. **Web today:** a local profile picker separates people's workouts and history. **SUGGESTED, owner decides:** one profile per phone until the account namespace and deletion design are reviewed.
 
 ## 10. Legacy files, CSV and GitHub gist/repo backup
+**DECIDED (owner, 8 Dec 2026, ~00:10 UTC): "Save a backup file and export a CSV from the phone, plus a careful 'restore from file'. No GitHub."** The phone gets: save a backup file (the web's JSON format, so files move between web and phone), export the history CSV, and restore from a backup file with a preview, a safety copy of the current data first, and an undo. No GitHub token on the phone.
+
 
 **Question:** Which older backup and export methods should be available in the phone app?
 
@@ -279,3 +287,21 @@ removed; a stored "regular" view preference is read as Gym mode. Logging, data a
 change. The phone's workout screen follows the same one-exercise-at-a-time layout. Specs that drove
 the long page may be moved to Gym mode under this decision, keeping the same behaviour checks;
 each such change is listed old vs new in the lane note.
+
+**DECIDED (owner, 8 Dec 2026, ~00:05 UTC): "Deploy it"** (plan-reader proxy change: a request with no Origin, i.e. the phone, is let through). Finding when deploying: it was ALREADY live. Cloudflare Workers Builds builds element26-gemini on pushes to repo branches (check runs on native-staging 3a5cd93 at 23:50 UTC and b17729c, version ce20e55c-0476-49d2-8000-e8cd8c1f9d1b). Checked live 8 Dec 00:05 UTC: no Origin passes the origin check (answers 400 "model not allowed" for an empty body), a foreign Origin still gets 403. Risk: a push of any branch with an older proxy/gemini-worker.js may redeploy the old code. Owner step to remove it: Cloudflare dashboard, Workers, element26-gemini, Settings, Build, limit builds to the production branch `main`.
+
+## 21. Own domain for the site, share links and app launch
+
+**DECIDED (owner, 8 Dec 2026): move off GitHub.** "We are gonna have to move the link address to something not in GitHub so it's not public and I will have a domain and it will also be the same site for the launch of the app." The web app, coach share links (#share=token) and the app's launch page will live on the owner's own domain.
+
+Plan (lead):
+- Hosting: Cloudflare Pages on the owner's domain (free, same account as the Workers). Setting it up is the owner's dashboard step, or done here with their yes.
+- Code: one site address constant on web and phone (share links, support/privacy links), plus the new domain added to the allowed origins of the three Workers. Keep the github.io addresses allowed during the move.
+- Moving users: web data is stored per address, so the old github.io site becomes a "we moved" page that carries people across (same approach as tools/moved-site/ from the account rename). Signed-in users keep their data through sync.
+- Note: the repository itself is public. Moving the hosting does not hide the code; making the repo private is a separate decision (GitHub Pages on a private repo needs a paid GitHub plan, which no longer matters once hosting moves).
+- Nothing goes live, and no DNS or Pages setting changes, without the owner's yes.
+
+Open: the domain name. Owner (8 Dec): not bought yet; wants something like element26.app, "or whatever is best for SEO".
+Registry check 8 Dec 2026 (RDAP): element26.app, element26.com and element26app.com are already registered. Not found, so likely free: getelement26.com, tryelement26.com, element26lifts.com, element26.co, element26.fit.
+Lead recommendation: getelement26.com, bought through Cloudflare Registrar (at cost, about $10 a year, and DNS for Cloudflare Pages is set up automatically). A paid step, so the owner buys it.
+**DECIDED (owner, 8 Dec 2026): "Yes sure", getelement26.com.** Owner buys it (paid step). Lane DM prepares the code; nothing switches over until the domain is bought and the owner says yes.

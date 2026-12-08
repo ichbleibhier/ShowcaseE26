@@ -57,3 +57,47 @@ test("the last set of a lift moves the focus to the next unfinished lift", async
   await waitFor(() => expect(screen.getByTestId("set-1-0")).toBeTruthy());
   expect(screen.queryByTestId("set-0-0")).toBeNull();
 });
+
+/* a PanResponder drag, driven through its responder handlers with a hand-made touch history */
+const drag = async (id: string, dx: number) => {
+  const node = screen.getByTestId(id);
+  const th = (x: number, t: number) => ({ indexOfSingleActiveTouch: 0, mostRecentTimeStamp: t, numberActiveTouches: 1,
+    touchBank: [{ touchActive: true, startPageX: 200, startPageY: 300, startTimeStamp: 0, currentPageX: x, currentPageY: 300, currentTimeStamp: t, previousPageX: 200, previousPageY: 300, previousTimeStamp: 0 }] });
+  const ev = (x: number, t: number) => ({ nativeEvent: { touches: [], changedTouches: [], pageX: x, pageY: 300, timestamp: t }, touchHistory: th(x, t) });
+  await act(async () => {
+    node.props.onMoveShouldSetResponder?.(ev(200 + dx, 50));
+    node.props.onResponderGrant?.(ev(200 + dx, 50));
+    node.props.onResponderMove?.(ev(200 + dx, 60));
+    node.props.onResponderRelease?.(ev(200 + dx, 80));
+  });
+};
+test("a left swipe shows the next lift, a right swipe the one before", async () => {
+  await start();
+  await drag("gym-focus", -120);
+  expect(screen.getByTestId("set-1-0")).toBeTruthy();
+  await drag("gym-focus", 120);
+  expect(screen.getByTestId("set-0-0")).toBeTruthy();
+  await drag("gym-focus", -10);   /* a small drag is not a swipe */
+  expect(screen.getByTestId("set-0-0")).toBeTruthy();
+});
+
+test("when a superset is the lift that finishes, focus moves on to the next unfinished lift", async () => {
+  const st = JSON.parse(JSON.stringify(FX)); st.program.pushA[5].perSide = true;
+  kv.set("e26.state", JSON.stringify(st)); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
+  const r = await renderRouter("./src/app");
+  await waitFor(() => screen.getByTestId("start"));
+  await press("start");
+  await waitFor(() => expect(r.getPathname()).toBe("/workout"));
+  await press("lift-4");
+  const act0 = JSON.parse(kv.get("e26.native.active")!);
+  const raise = act0.entries[4].sets.length, pair = act0.entries[5].sets.length;
+  for (let k = 0; k < Math.max(raise, pair); k++) {
+    if (k < raise) { await type(`r-4-${k}`, "12"); await press(`d-4-${k}`); }
+    if (k < pair) {
+      await type(`sr-5-${k}-L`, "10"); await type(`sr-5-${k}-R`, "10"); await type(`sp-5-${k}-L`, "8"); await type(`sp-5-${k}-R`, "8");
+      await press(`pd-5-${k}`);
+    }
+  }
+  await waitFor(() => expect(screen.getByTestId("set-0-0")).toBeTruthy());
+  expect(screen.queryByTestId("superset-4")).toBeNull();
+});

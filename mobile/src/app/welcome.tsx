@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../state/AppState";
-import { Hero } from "../ui/Hero";
+import { GlassHead } from "../ui/editorial/GlassHead";
 import { Button, Card, Field, GlassCard, Label, Rise } from "../ui/kit";
 import { C, GLASS, T, TYPE } from "../ui/theme";
 import { announce, focusElement, useFocusOnChange } from "../ui/a11y";
@@ -36,7 +36,7 @@ export default function Welcome() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: SP.huge }} keyboardShouldPersistTaps="handled">
-        <Hero word="element 26." height={240} />
+        <GlassHead head="welcome" label="hello" testID="welcome-head" />
         {step === "start" && <Rise key="start"><Card>
           <Text ref={head} style={[TYPE.body, { marginBottom: SP.md }]}>Already training with Element 26? Sign in with your ID and recovery key and your plan and history come across.</Text>
           <Button testID="go-signin" hero block title="Sign in" onPress={() => setStep("signin")} />

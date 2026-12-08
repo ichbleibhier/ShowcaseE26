@@ -13,7 +13,8 @@
  *
  * What it does, and deliberately nothing else:
  *   • answers the CORS preflight
- *   • refuses anything that is not a POST from an origin you listed
+ *   • refuses anything that is not a POST, and any browser page from an origin you
+ *     did not list (a request with no Origin, the phone app, is let through)
  *   • caps how many requests one address may make, because the origin check alone is
  *     not a wall — see below
  *   • caps the body so it cannot be used to relay something enormous
@@ -242,7 +243,21 @@ export default {
          it is the publisher's to fix. */
       return fail(403, "Proxy has no allowed origins configured.", "");
     }
-    if (!allowed) {
+    /* NO ORIGIN IS THE PHONE APP, AND IT IS LET THROUGH (owner decision 8, prepared by
+       lane PI; deployed only after the owner's separate yes).
+
+       A browser puts an Origin on every cross-origin POST and labels it honestly, so a
+       copy of the web app hosted somewhere else still arrives with its own Origin and is
+       still refused below: the wall against clones stands. A request with NO Origin is
+       not a browser page at all. It is the native app (iOS and Android send none), or a
+       script — and a script could always get in by typing the website's Origin into a
+       header, so refusing an empty one never kept a script out. It only kept the phone
+       out, or pushed it into pretending to be the website, which the native app does not
+       do (docs/native/SERVER-SECURITY.md, the same rule the account Worker follows).
+
+       What actually bounds a script is unchanged and still runs on this path: the
+       per-address rate limit, the body cap and the model allowlist below. */
+    if (origin && !allowed) {
       return fail(403, "Origin not allowed.", "");
     }
     /* After the origin check so a refused clone never consumes anybody's allowance, and

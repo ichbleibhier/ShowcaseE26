@@ -45,7 +45,7 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
     return () => { live = false; cancelRestNotice(id); };
   }, [mode, start, goal, name, alerted]);
   return (
-    <View testID="rest-controls" style={{ paddingHorizontal: SP.lg, paddingBottom: SP.lg }}>
+    <View testID="rest-controls" style={{ paddingHorizontal: SP.lg, paddingBottom: SP.md }}>
       {up && mode !== "off" ? <Text testID="rest-up" style={[ETYPE.bodyStrong, { color: E.green, marginBottom: SP.sm }]}>{restUpWords(name)}</Text> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, alignItems: "center" }}>
         <PressableScale testID="rest-minus" accessibilityRole="button" accessibilityLabel="Thirty seconds less rest" onPress={() => onAdjust(-30, goal)} feel="tap" contentStyle={glass}>
@@ -59,7 +59,6 @@ export function RestControls({ start, target, lo, alerted, name, mode, onStop, o
           <Text style={[ETYPE.bodyStrong, { color: E.bg }]}>{"I'm ready"}</Text>
         </PressableScale>
       </View>
-      <Text style={[ETYPE.label, { marginTop: SP.sm }]}>Target {Math.floor(goal / 60)}:{String(goal % 60).padStart(2, "0")}</Text>
     </View>
   );
 }

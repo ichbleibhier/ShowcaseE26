@@ -393,6 +393,68 @@ export interface Engine {
   /* The whole stack in the web's order: deloadNote, sleepNote, asymNote, focusNote, then
      ruleNotes, empty ones left out. */
   todayNotes(workoutId: string): TodayNote[];
+  /* ---- the plan reader (lane PI, owner decision 8). index.html "THE IMPORTER" ----
+     The proxy's address and the model the app asks for; the request is built by
+     mobile/src/lib/planimport.ts exactly as index.html aiCall builds it. */
+  AI_PROXY: string;
+  AI_MODEL: string;
+  /* stage 1, screening: is this a usable training plan at all */
+  aiCheckPrompt(): string;
+  AI_CHECK_SCHEMA: Any;
+  /* stage 2, reading the plan into the schema's document */
+  aiSystemPrompt(): string;
+  AI_PLAN_SCHEMA: Any;
+  /* the quiet third pass: names the database did not know, matched to its own */
+  aiMatchPrompt(): string;
+  AI_MATCH_SCHEMA: Any;
+  /* the reading screen's stages, {k, s}: step 0 is the screening call */
+  AI_STEPS: Array<{ k: string; s: string }>;
+  /* retries of a transient failure (a dropped connection, a 5xx; never a 429), and the wait before each */
+  AI_RETRY_MAX: number;
+  AI_RETRY_DELAYS: number[];
+  /* the proxy's own per-address limit (as opposed to the provider's quota) */
+  aiOwnRateLimit(body: Any): boolean;
+  /* the document and the answers to the questions -> {program, customSplit, splitId, warnings,
+     attention, matches, meta, prefs, stated, ...}; throws "There were no training days in that." */
+  aiPlanToProgram(doc: Any, answers?: Record<string, Any>): ImportResult;
+  /* the questions this document leaves open, each {id, title, sub, detected, type?, options?,
+     rec?, def?, picks?, when?(answers)} */
+  aiBuildQuestions(doc: Any, result: ImportResult): ImportQuestion[];
+  aiQNum(v: Any, fallback: Any): Any;
+  aiCleanName(n: Any): string;
+  aiKnownName(n: Any): boolean;
+  aiSnapName(n: Any): string;
+  canonEx(n: Any): string;
+  aiApplyPrefs(p: Any): void;
+  /* onboarding's adoption of an imported plan or a bare program / export file */
+  adoptImportedPlan(d: Any): boolean;
+  notePriorWeeks(weeks: number): boolean;
+  levelToWeeks(level: Any): number;
+  invalidateTableOrigin(): void;
+  invalidateMultiDay(): void;
+  applySplit(): void;
+  todayStr(): string;
+  dayName(id: string): string;
+}
+export interface ImportResult {
+  program: Record<string, Any>;
+  customSplit: { name: string; tag?: string; days: Array<{ id: string; name: string; short?: string }>; layout?: string[]; [k: string]: Any };
+  splitId: string | null;
+  warnings: string[];
+  attention: Any[];
+  matches: Array<{ dayId: string; idx: number; given: string; name: string; matched: boolean; auto?: boolean; [k: string]: Any }>;
+  meta: Any;
+  prefs: Any;
+  doc: Any;
+  answers: Record<string, Any>;
+  [k: string]: Any;
+}
+export interface ImportQuestion {
+  id: string; title: string; sub?: string; detected?: string; type?: string;
+  options?: Array<{ v: Any; t: string; s?: string }>;
+  rec?: { v: Any; why?: string } | null; def?: Any; picks?: Any[];
+  when?: (answers: Record<string, Any>) => boolean;
+  [k: string]: Any;
 }
 export interface PairFacts {
   per: Array<{ sd: "L" | "R"; reps: string; rpe: string; weight: string; done: boolean }>;

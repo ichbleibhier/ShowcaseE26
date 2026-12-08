@@ -54,7 +54,11 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
   "web3",
   /* Owner decision #20: gym mode is the only workout screen, and nothing the long page
      offered is unreachable from it. */
-  "gymonly"
+  "gymonly",
+  /* Lane PI, the plan reader on the phone (owner decision 8): the web and the engine turn
+     the same model answer into the same programme, and the proxy lets the phone (no
+     Origin) through while still refusing other sites. */
+  "importparity", "planreaderworker"
 ];
 
 const onDisk = existsSync(DIR)

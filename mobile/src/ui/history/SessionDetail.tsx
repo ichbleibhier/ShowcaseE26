@@ -15,6 +15,8 @@ import { FEEL_WORDS, TECH, dayLabel, engineFor, figures, fmtDate, setLines, supe
 import { gradeTone } from "../scales";
 import { eDelay } from "../anim";
 import { ED, SP } from "../tokens";
+import { GlassHead } from "../editorial/GlassHead";
+import { sessionHead } from "../editorial/heads";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -46,6 +48,7 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
   const supersets = ss.filter((x) => x && x.pos === 1).map((x) => x!.letter);
   const sections = q && Array.isArray(q.sections) ? (q.sections as Any[]).filter((x) => !x.skipped) : [];
   const name = dayLabel(state, s);
+  const head = sessionHead(s.workoutId);
   const gt = q ? gradeTone(q.pct) : "neutral";
   const gradeInk = gt === "good" ? E.green : E.ink;
   /* one VoiceOver element per figure, read as it always was ("1,234 lb moved"); the number inside is drawing only */
@@ -64,13 +67,18 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
         {onBack ? <Button testID="session-back" title="Back to history" kind="quiet" onPress={onBack} /> : null}
         <Text style={[ETYPE.meta, { marginTop: SP.sm }]}>{fmtDate(s.date)}</Text>
         {/* GLASS SLOT: the shapes lane's render for the session word goes behind this word */}
-        <Rise delay={eDelay(0)}>
+        {head ? <Rise delay={eDelay(0)}>
+          {/* the six days with art: the word is baked into the glass head; the live title stays (testID) but is drawn invisible */}
+          <GlassHead head={head} label={name} testID="session-head" style={{ marginHorizontal: -ED.gutter, marginTop: SP.sm }}>
+            <Text testID="session-title" numberOfLines={2} maxFontSizeMultiplier={1.15} style={[ETYPE.displayM, { textTransform: "lowercase" }]}>{name}</Text>
+          </GlassHead>
+        </Rise> : <Rise delay={eDelay(0)}>
           <View style={{ flexDirection: "row", alignItems: "flex-end", marginTop: SP.sm }}>
             <Text testID="session-title" accessibilityRole="header" accessibilityLabel={name} numberOfLines={2} maxFontSizeMultiplier={1.15}
               style={[ETYPE.displayM, { textTransform: "lowercase", flexShrink: 1 }]}>{name}</Text>
             <Text importantForAccessibility="no" accessibilityElementsHidden style={ETYPE.displayM}>{"."}</Text>
           </View>
-        </Rise>
+        </Rise>}
         {s.feel ? <Text testID="session-feel" style={[ETYPE.callout, { marginTop: SP.sm }]}>{FEEL_WORDS[s.feel - 1]}</Text> : null}
         {s.note ? <Text testID="session-note" style={[ETYPE.body, { fontStyle: "italic", marginTop: SP.sm, color: E.ink2 }]}>“{s.note}”</Text> : null}
       </View>

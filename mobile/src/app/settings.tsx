@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as buzz from "../lib/haptics";
 import { useApp } from "../state/AppState";
 import { unitsOf } from "../lib/workout";
-import { GlassHero } from "../ui/glass/GlassHero";
+import { GlassHead } from "../ui/editorial/GlassHead";
 import { ReportProblem, type Sender } from "../ui/settings/ReportProblem";
 import { REPORT_WHY, sendReport } from "../lib/api";
 import { clearProblems, problems } from "../lib/diagnostics";
@@ -23,6 +23,8 @@ import { Gyms } from "../ui/settings/Gyms";
 import { Help, Licensing } from "../ui/settings/LicenceHelp";
 import { prefsOf } from "../ui/settings/prefs";
 import { Tile, type SetIcon } from "../ui/settings/Tiles";
+import { ShareSheet } from "../ui/shares";
+import { HairlineRow } from "../ui/editorial";
 import { ACCENT, C, FONT, GLASS, T, TYPE } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
 
@@ -57,6 +59,7 @@ export default function Settings() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState<Page | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const m = app.meta;
   const { ref: msgRef, focus: focusMsg } = useFocusNow();
   /* a result is said once, when it appears: "Synced." / a failure (focused) / a deletion error */
@@ -128,13 +131,15 @@ export default function Settings() {
         </PressableScale>
         <Text style={[TYPE.caption, { color: C.faint }]} accessible={false}>v{Constants.expoConfig?.version}</Text>
       </View>
-      <GlassHero scene="settings" text="you." label="settings" />
+      <GlassHead head="settings" label="settings" testID="glass-settings" />
       {/* the web's tiles in its order (training pages, then the app's own); one label, as the existing screen test expects */}
       <View style={{ paddingHorizontal: GUTTER + SP.xs, marginTop: GAP.group }}><Label>More settings</Label></View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: GUTTER, gap: SP.md, marginBottom: GAP.group }}>
         {PAGES.map((x, i) => <Tile key={x.k} testID={"open-" + x.k} icon={x.icon} title={x.title} sub={tileValue(x.k, app.state, unitsOf(app.state), String(Constants.expoConfig?.version || ""))} hint={x.sub}
           wide={PAGES.length % 2 === 1 && i === PAGES.length - 1} onPress={() => setPage(x.k)} />)}
       </View>
+      <HairlineRow testID="open-share" label="Share with a coach" value={app.cred ? undefined : "needs an account"} sub="A read-only link to your plan and lifts, opened in a browser." onPress={() => setShareOpen(true)} last />
+      <ShareSheet visible={shareOpen} onClose={() => setShareOpen(false)} />
       <Card>
         <Label>Account</Label>
         {app.cred ? (<>

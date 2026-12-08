@@ -14,7 +14,7 @@ import {
   search, sortFeed, typeLabel, waitWords, type Paper,
 } from "./model";
 import { useResearch } from "./useResearch";
-import { GlassHero } from "../glass/GlassHero";
+import { GlassHead } from "../editorial/GlassHead";
 import { GAP, GUTTER, HIT, R, SP } from "../tokens";
 /* labels read lowercase (the web's voice) without changing the text itself */
 const SectionLabel = ({ children }: { children: React.ReactNode }) => <Text accessibilityRole="header" style={[TYPE.caption, { marginHorizontal: GUTTER + SP.xs, marginTop: GAP.section, marginBottom: SP.sm, textTransform: "lowercase" }]}>{children}</Text>;
@@ -96,7 +96,12 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     <ScrollView testID="research-screen" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: tabInset }}
       keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentOffset={{ x: 0, y: view.v === "feed" ? scroll : 0 }} onScrollEndDrag={(e) => view.v === "feed" && setScroll(e.nativeEvent.contentOffset.y)}>
       {view.v === "feed" && heroN > 0 ? <View style={{ marginTop: -(insets.top + 8) }}><View style={{ paddingTop: insets.top }}>
-        <GlassHero scene="history" text={String(heroN)} label={`Research, ${heroN} ${heroN === 1 ? "paper" : "papers"}`} top={{ title: "research", right: `${heroN} ${heroN === 1 ? "paper" : "papers"}` }} /></View></View> : null}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingHorizontal: GUTTER, paddingTop: SP.md }}>
+          <Text accessibilityRole="header" style={TYPE.bodyStrong}>research</Text>
+          <Text testID="hero-top-right" style={TYPE.caption}>{`${heroN} ${heroN === 1 ? "paper" : "papers"}`}</Text>
+        </View>
+        {/* the lens head has "re / search." baked in; the paper count is in the meta line above */}
+        <GlassHead head="research" label={`Research, ${heroN} ${heroN === 1 ? "paper" : "papers"}`} testID="research-head" /></View></View> : null}
       {view.v === "feed" && heroN > 0 ? null : <View style={s.head}>
         {back && (onBack || view.v !== "feed") ? (
           <PressableScale testID="research-back" accessibilityRole="button" accessibilityLabel={view.v === "paper" ? "Back to Research" : view.v === "saved" ? "Back to Research" : "Back"} hitSlop={10}
@@ -122,6 +127,8 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const url = safeUrl(p.url);
     return body(
       <View style={{ paddingHorizontal: GUTTER }}>
+        {/* the trefoil head, "paper." baked in */}
+        <GlassHead head="paper" label="Paper" testID="paper-head" style={{ marginHorizontal: -GUTTER }} />
         <Rise><View style={s.tags}><Chip tone={evidence(p.type)}>{typeLabel(p.type).toLowerCase()}</Chip></View>
           <Text style={s.dt} accessibilityRole="header">{p.title}</Text>
           {by ? <Text style={TYPE.callout}>{by}</Text> : null}
