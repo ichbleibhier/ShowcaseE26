@@ -67,8 +67,10 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
   const close = () => { if (busy) return; onClose(); reset(); };
   const sum = exportSummary(app.state);
 
+  /* nothing acts on the state before the app has loaded it (Settings only opens once it has) */
+  const notReady = app.mode !== "ready";
   const out = async (kind: "backup" | "csv") => {
-    if (busy) return;
+    if (busy || notReady) return;
     setBusy(kind); say("");
     try {
       const f = kind === "backup" ? backupFile(app.state, app.meta.name, now()) : csvFile(app.state, app.meta.name, now());
@@ -80,7 +82,7 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
   };
 
   const pick = async () => {
-    if (busy) return;
+    if (busy || notReady) return;
     if (app.active) { say("Finish or discard the workout in progress first."); return; }
     setBusy("pick"); say("");
     try {
@@ -98,7 +100,7 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
   };
 
   const doRestore = async () => {
-    if (!file || busy) return;
+    if (!file || busy || notReady) return;
     if (app.active) { say("Finish or discard the workout in progress first."); return; }
     setBusy("restore");
     try {
@@ -129,7 +131,7 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
   };
 
   const undo = async () => {
-    if (busy) return;
+    if (busy || notReady) return;
     if (app.active) { say("Finish or discard the workout in progress first."); return; }
     setBusy("undo");
     try {
