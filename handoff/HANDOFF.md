@@ -8,6 +8,9 @@ Paste everything below the line into the new tool as its first message.
 
 ---
 
+## >>> MASTER HANDOVER (8 Dec 2026, ~18:35 UTC): START WITH handoff/MASTER-HANDOVER.md <<<
+The previous lead ran out of usage. handoff/MASTER-HANDOVER.md is the complete takeover prompt; it wins over everything below.
+
 ## >>> TAKEOVER (8 Dec 2026, ~13:05 UTC): READ handoff/TAKEOVER-COMMON.md FIRST <<<
 Takeover prompts: handoff/TAKEOVER-CLAUDE.md (Claude lead, runs lanes) and handoff/TAKEOVER-CODEX.md
 (Codex co-lead, own codex/* branches, merge protocol inside). TAKEOVER-COMMON.md is the current state
