@@ -7147,6 +7147,14 @@ body.move-open nav{display:none}
 .sch-pv-h{color:var(--faint);border-top:0;padding-top:14px}
 .sch-pv-r.on span:last-child{color:var(--text);font-weight:700}
 .sch-pv-r span{color:var(--dim)}
+.sch-cov-h{color:var(--dim);padding:12px 16px 6px}
+.sch-cov-r{display:grid;grid-template-columns:1fr auto 6.5em;gap:10px;padding:9px 16px;border-top:1px solid var(--line);color:var(--text)}
+.sch-cov-r span:last-child{color:var(--dim);text-align:right}
+.sch-cov-r.b-ok span:last-child{color:var(--ok)}
+.sch-cov-n{color:var(--faint);padding:8px 16px 12px;margin:0;line-height:1.45}
+.sch-pat{padding:12px 16px;border-top:1px solid var(--line)}
+.sch-pat:first-child{border-top:0}
+.sch-pat p{margin:4px 0 0;color:var(--dim);line-height:1.45}
 .rs-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--arms);margin-bottom:6px}
 
 /* 7b. side balance — the asymmetry rule's state, and the switch for it */
@@ -10968,7 +10976,8 @@ function schedPatterns(){
   const short = Object.keys(cov).filter(g=> cov[g].band === "short");
   if(short.length) out.push({key: "short:" + short.sort().join(","), kind: "muscle", n: short.length,
     title: "Some muscles got less work than planned",
-    body: "Over the last two weeks: " + short.map(g=> cov[g].name + " " + cov[g].done + " of about " + cov[g].planned + " sets").join(", ") + ". Indirect work is counted at part of a set."});
+    body: "Over the last two weeks: " + short.sort((a, b)=> cov[a].done / cov[a].planned - cov[b].done / cov[b].planned).slice(0, 3).map(g=> cov[g].name + " " + cov[g].done + " of about " + cov[g].planned + " sets").join(", ") + (short.length > 3 ? ", and " + (short.length - 3) + " more in the list above" : "")
+      + ". Indirect work is counted at part of a set."});
   const dis = S.schedDismiss || {};
   return out.filter(p=> !(dis[p.key] && p.n < 2 * dis[p.key]));
 }
@@ -11020,6 +11029,17 @@ function schedSetMode(mode){
   else return false;
   save(); queueSync();
   return true;
+}
+/* The next training day after today: {day, wid}. On a same-days plan it is the
+   calendar's next workout; on an in-order plan, tomorrow and the pointer's workout. */
+function schedNextTraining(){
+  const today = todayStr();
+  if(schedMode() !== "days") return {day: schedDayAdd(today, 1), wid: ROTATION[S.pointer]};
+  for(let i = 1; i <= 7; i++){
+    const d = schedDayAdd(today, i), w = schedSlotOn(d);
+    if(w && w !== "rest") return {day: d, wid: w};
+  }
+  return null;
 }
 /* The start of this pinned week (local midnight of its first weekday), or null. */
 function schedWeekStartMs(){
@@ -41093,7 +41113,9 @@ function viewToday(){
       <div class="sub">${sched
         ? `Your plan puts a rest here, after ${S.cycleDone.length} training day${S.cycleDone.length===1?"":"s"}.`
         : "Recovery is where the growth happens."}
-        Your rotation picks back up tomorrow with <b>${esc(m.name)}</b>.</div>
+        ${(()=>{ const nx = schedNextTraining(); return nx && nx.day !== schedDayAdd(todayStr(), 1)
+          ? "Your plan picks back up on " + esc(schedWeekday(nx.day)) + " with <b>" + esc(dayName(nx.wid)) + "</b>."
+          : "Your rotation picks back up tomorrow with <b>" + esc(nx ? dayName(nx.wid) : m.name) + "</b>."; })()}</div>
     </div>`;
     /* Normally there is no "actually, train today" here: a rest day the plan scheduled
        is not a prompt, and offering to undo it on the same screen that announces it
@@ -41124,7 +41146,8 @@ function viewToday(){
        a screen with nothing on it reads as a screen that failed to load. Tomorrow's
        session is the one thing genuinely worth knowing today — it is what you are
        resting for, and seeing it is how somebody decides whether to go to bed early. */
-    const tw = ROTATION[S.pointer];
+    /* lane AS: on a same-days plan the next session is the calendar's, not the pointer's */
+    const tw = (()=>{ const nx = schedNextTraining(); return nx ? nx.wid : ROTATION[S.pointer]; })();
     /* resolvedProgram() returns {chosen, other, isFinisher} per slot, not the entries
        themselves — the wrapper is what carries the ⇄ alternative. The exercise is
        `chosen`, and the finisher belongs to whatever day it is run on rather than to
@@ -41232,8 +41255,8 @@ function viewToday(){
   /* LANE AS: a workout missed this week, offered on a training day; or the undo for a
      change made today. Drawn only when there is something to say. */
   try{
-    if(SCHED_HIDDEN !== todayStr()) h += schedCardHTML(schedOffer());
-    h += schedUndoHTML();
+    const sx = (SCHED_HIDDEN !== todayStr() ? schedCardHTML(schedOffer()) : "") + schedUndoHTML();
+    if(sx) h += `<div class="dg-extra" data-sched-extra>${sx}</div>`;
   }catch(e){}
   h += `</div></div>`;
   return h;
@@ -41311,6 +41334,54 @@ function bindSched(){
 /* "Keep the rest" / "do today's" hides the card for today only: a choice about this
    screen, not a preference. Tomorrow the offer is asked again (and has usually expired). */
 let SCHED_HIDDEN = null;
+let SCHED_LAST_MOVE = null;
+/* Settings: how the week works, what happens to a missed workout, help on or off,
+   coverage and what the app has noticed. */
+function schedSettingsHTML(p){
+  const mode = schedMode();
+  let h = "";
+  let g = "";
+  if(schedCanPin()){
+    g += sdItem("How your week works", "",
+      sdSeg([
+        {v:"days", t:"Same days each week", d:"Your plan's weekdays decide. A missed workout can be done on a rest day, swapped in, or let go."},
+        {v:"order", t:"In order", d:"The next workout is always the next one not done, whatever the day."}
+      ], "data-schedmode", mode, true), "");
+  } else {
+    g += sdItem("How your week works", "In order: the next workout is the next one not done, so a missed day moves nothing. "
+      + "Same days each week needs a plan that names its weekdays.", "", "");
+  }
+  g += sdItem("When I miss a workout", "",
+    sdSeg([{v:"ask", t:"Ask me"}, {v:"letgo", t:"Let it go"}, {v:"fit", t:"Fit it in"}],
+      "data-schedhabit", schedHabit()),
+    schedHabit() === "letgo" ? "It is let go, and the week carries on as planned. Missing one session costs very little."
+      : schedHabit() === "fit" ? "It goes on your next rest day when nothing you trained the day before, or have planned the day after, works the same muscles. You can undo it."
+      : "A card on Today offers to do it, move it or let it go, with a preview first.");
+  g += sdTog("Schedule help",
+    "The missed-workout card, the muscle coverage below and suggestions when something keeps happening. Nothing in your plan changes without you.",
+    schedHelpOn(), "data-schedhelp", schedHelpOn() ? "off" : "on");
+  h += sdGroup(g);
+  if(!schedHelpOn()) return h;
+  const cov = schedCoverage();
+  const keys = Object.keys(cov).sort((a, b)=> (cov[a].done / cov[a].planned) - (cov[b].done / cov[b].planned));
+  if(keys.length){
+    const word = {ok: "on track", light: "a bit light", short: "short"};
+    h += `<div class="sd-group sch-cov"><div class="sch-cov-h">Last two weeks, planned against done</div>${
+      keys.map(g2=> `<div class="sch-cov-r b-${cov[g2].band}"><span>${esc(cov[g2].name)}</span><span class="num">${
+        cov[g2].done} of ${cov[g2].planned}</span><span>${word[cov[g2].band]}</span></div>`).join("")}
+      <p class="sch-cov-n">Sets that work a muscle indirectly count as part of a set, the way the research counted them. A guide, not a measurement.</p></div>`;
+  }
+  const pts = schedPatterns();
+  const undo = SCHED_LAST_MOVE ? schedLog().find(r=> r.id === SCHED_LAST_MOVE && schedCanUndo(r)) : null;
+  if(pts.length || undo){
+    h += `<div class="sd-group">${undo ? `<div class="sch-pat"><p>${esc(dayName(undo.workoutId) + " is on " + WEEKDAY_LONG[undo.toDow] + "s now.")}</p>
+      <button class="nb-link" data-schedmoveundo="${esc(undo.id)}">Undo</button></div>` : ""}${
+      pts.map(x=> `<div class="sch-pat"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><div class="sch-alt">${
+        x.action ? `<button class="nb-link" data-schedpat="${esc(x.key)}">${esc(x.action.label)}</button>` : ""}
+        <button class="nb-link" data-schedpatno="${esc(x.key)}">Not now</button></div></div>`).join("")}</div>`;
+  }
+  return h;
+}
 /* B6 — WHAT TODAY LOOKS LIKE FROM THE BODY'S SIDE.
 
    readinessToday() has existed since the landmark rework and has never been shown to
@@ -51781,6 +51852,10 @@ function setGroups(){
      val: (S.viewMode === "focus" ? "focus" : "regular") + " \u00b7 rest counts " + (p.restClock === "down" ? "down" : "up"),
      body: prefsScreenHTML},
     {k:"rest", icon:"timer", title:"Rest timer", val:p.restDefault ? fmtClock(p.restDefault) : "automatic"},
+    /* lane AS: the week, missed workouts, coverage, patterns */
+    {k:"week", icon:"repeat", title:"Your week", sub:"Same days or in order, what happens to a missed workout, and how each muscle is covered.",
+     val: (()=>{ try{ return (schedMode() === "days" ? "same days" : "in order") + " \u00b7 " + ({ask: "asks", letgo: "lets go", fit: "fits it in"})[schedHabit()]; }catch(e){ return ""; } })(),
+     body: ()=> schedSettingsHTML(trainPrefs())},
     {k:"sess", icon:"repeat", title:"How training is run", sub:"Warm-ups, RPE, deloads, one-limb work, and when weights go up.",
      val: p.progression === "auto" ? "weights go up on their own"
         : p.progression === "hold" ? "you manage the weights" : "asks before adding weight",
@@ -55264,6 +55339,32 @@ function bind(){
   document.querySelectorAll("[data-prefrpicks]").forEach(b=> b.onclick=()=>
     setPref("researchPicks", b.dataset.prefrpicks === "on",
       b.dataset.prefrpicks === "on" ? "Research picks on" : "Research picks off"));
+  /* lane AS */
+  document.querySelectorAll("[data-schedmode]").forEach(b=> b.onclick=()=>{
+    if(schedSetMode(b.dataset.schedmode)){ recomputeCycle(false); render();
+      toast(b.dataset.schedmode === "order" ? "In order: the next workout is the next one not done" : "Same days each week"); }
+  });
+  document.querySelectorAll("[data-schedhabit]").forEach(b=> b.onclick=()=>
+    setPref("missedHabit", b.dataset.schedhabit,
+      b.dataset.schedhabit === "letgo" ? "Missed workouts are let go" : b.dataset.schedhabit === "fit"
+        ? "Missed workouts go on your next free rest day" : "You'll be asked about a missed workout"));
+  document.querySelectorAll("[data-schedhelp]").forEach(b=> b.onclick=()=>
+    setPref("schedHelp", b.dataset.schedhelp === "on", b.dataset.schedhelp === "on" ? "Schedule help on" : "Schedule help off"));
+  document.querySelectorAll("[data-schedpat]").forEach(b=> b.onclick=()=>{
+    const pt = schedPatterns().find(x=> x.key === b.dataset.schedpat);
+    if(!pt || !pt.action) return;
+    if(pt.action.k === "move"){ const row = schedApplyMove(pt.action.dow);
+      if(row){ toast(dayName(row.workoutId) + " moved to " + WEEKDAY_LONG[row.toDow]); SCHED_LAST_MOVE = row.id; } }
+    else if(pt.action.k === "order"){ schedSetMode("order"); recomputeCycle(false); toast("In order from now on"); }
+    render();
+  });
+  document.querySelectorAll("[data-schedpatno]").forEach(b=> b.onclick=()=>{
+    const pt = schedPatterns().find(x=> x.key === b.dataset.schedpatno);
+    if(pt){ schedDismiss(pt.key, pt.n); render(); }
+  });
+  document.querySelectorAll("[data-schedmoveundo]").forEach(b=> b.onclick=()=>{
+    if(schedUndo(b.dataset.schedmoveundo)){ SCHED_LAST_MOVE = null; toast("Week put back"); render(); }
+  });
   document.querySelectorAll("[data-prefclimb]").forEach(b=> b.onclick=()=>
     setPref("volClimb", b.dataset.prefclimb,
       b.dataset.prefclimb === "off" ? "One set a block, whatever happens"

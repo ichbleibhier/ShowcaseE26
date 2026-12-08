@@ -129,7 +129,7 @@ export const ROOTS = [
   "fillMissedRestDays", "recomputeCycle", "schedMode", "schedHelpOn", "schedHabit", "schedMissed", "schedOffer",
   "schedPreview", "schedApply", "schedUndo", "schedUndoable", "schedCanUndo", "schedAuto", "schedCoverage",
   "schedPatterns", "schedDismiss", "schedMovePlan", "schedApplyMove", "schedSetMode", "schedCanPin",
-  "schedMainMuscles", "schedRows", "schedWeekday", "schedCloseWeek",
+  "schedMainMuscles", "schedRows", "schedWeekday", "schedCloseWeek", "schedNextTraining", "schedDayAdd",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
