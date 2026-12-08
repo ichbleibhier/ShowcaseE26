@@ -1,8 +1,0 @@
-{
-  "name": "e26-site",
-  "private": true,
-  "type": "module",
-  "description": "Builds launch/stage.min.js: stage.js plus only the parts of three.js it uses.",
-  "scripts": { "stage": "node build-stage.mjs" },
-  "devDependencies": { "esbuild": "0.24.2", "three": "0.170.0" }
-}

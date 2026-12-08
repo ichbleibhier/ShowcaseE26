@@ -10,7 +10,10 @@
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const fmt = n => (Math.round(n * 100) / 100).toString();
-  const E = { stage: null }; /* the live 3D stage, once (and only if) it has started */
+  /* shared state for the baked bar and belt (declared first: the demos below call into them while the page builds) */
+  const barCv = $('#barCanvas'), beltCv = $('#beltCanvas'), spr = {}, items = { '-1': [], '1': [] };
+  let man = null, barWant = { list: [], u: 'lb' }, beltWant = { list: [], u: 'lb' }, barRaf = 0, beltRaf = 0, beltKick = -9, spritesState = 0;
+  const calmNow = reduced() || (navigator.connection && navigator.connection.saveData) || /[?&]static\b/.test(location.search);
 
   /* ---------- entrances: only what is below the fold starts hidden ---------- */
   if (!reduced() && 'IntersectionObserver' in window) {
@@ -78,7 +81,7 @@
         <button type="button" class="tick" aria-pressed="${s.done}" aria-label="Set ${i + 1} done"></button>`;
       li.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
-        if (b.classList.contains('tick')) { s.done = !s.done; buzz(8); onDone(i); if (s.done && E.stage) dropPlate(); }
+        if (b.classList.contains('tick')) { s.done = !s.done; buzz(8); onDone(i); if (s.done) dropPlate(); }
         else if (b.dataset.k === 'w') { s.w = Math.max(0, s.w + (stepU() * +b.dataset.d) * (unit === 'lb' ? 1 : KG)); s.w = unit === 'lb' ? s.w : Math.round(s.w / KG * 2) / 2 * KG; }
         else s.r = clamp(s.r + +b.dataset.d, 0, 40);
         const f = b.className.includes('tick') ? '.tick' : `[data-k="${b.dataset.k}"][data-d="${b.dataset.d}"]`;
@@ -150,7 +153,7 @@
     beam.innerHTML = svg;
     beam.setAttribute('aria-label', out.length ? `The bar loaded to ${fmt(total)} ${bsys}, each side ${out.join(', ')}` : `The empty bar, ${S.bar} ${bsys}`);
     const txt = out.length ? out.join(' + ') : 'nothing, just the bar';
-    if (E.stage) E.stage.setBar(out, bsys);
+    setBarLoad(out, bsys);
     $('#per').innerHTML = `Each side: <b>${txt}</b>` + (short > 0 ? `<br><span class="mute">With these plates the closest you can load below ${fmt(total)} is ${fmt(total - short)} ${bsys}.</span>` : '');
   }
   range.addEventListener('input', drawBar);
@@ -171,7 +174,7 @@
     $('#beltNote').textContent = !ok ? '' : b === 0 ? 'Nothing on the belt.' : left > 0
       ? `With these plates you can hang ${fmt(b - left)} ${bsys}, not ${fmt(b)}. The closest step below is ${fmt(b - left)}.`
       : `Hangs as ${list.join(' + ')}.`;
-    if (E.stage) E.stage.setBelt(list, bsys);
+    setBelt(list, bsys);
   }
   $('#bw').addEventListener('input', belt); $('#blt').addEventListener('input', belt);
   drawBar(); belt();
@@ -225,7 +228,6 @@
   function open(r) {
     rows.forEach(x => x.setAttribute('aria-expanded', x === r));
     imgs.forEach((im, x) => im.classList.toggle('on', x === r));
-    if (E.stage) E.stage.feat(rows.indexOf(r));
   }
   rows.forEach(r => {
     r.addEventListener('click', () => open(r));
@@ -281,7 +283,7 @@
   const mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); (p || hud).appendChild(e); return e; };
   let ringEl = null, hudParts = null;
   function buildHud() {
-    const r = slotWhy.getBoundingClientRect(); const cx = r.width / 2, cy = r.height / 2, R = Math.min(r.height * .3, r.width * .25);
+    const r = slotWhy.getBoundingClientRect(); const cx = r.width / 2, cy = r.height / 2, R = Math.min(r.height * .35, r.width * .3);
     hud.innerHTML = ''; hud.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
     mk('circle', { class: 'dash', cx, cy, r: R * 1.22 });
     ringEl = mk('circle', { class: 'ring', cx, cy, r: R * 1.1, pathLength: 1, 'stroke-dasharray': '0 1', transform: `rotate(-90 ${cx} ${cy})` });
@@ -302,13 +304,10 @@
     ringEl.setAttribute('stroke-dasharray', p + ' 1');
   }
 
-  /* ---------- the stage: WebGL, only if it can run well ---------- */
-  function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2')); } catch (e) { return false; } }
-  const calm = () => reduced() || (navigator.connection && navigator.connection.saveData) || !webgl() || /[?&]static\b/.test(location.search);
   function cfgUI() {
-    let cu = 'lb', cr = 'cream', cw = 45;
+    let cu = 'lb', cr = 'clear', cw = 45;
     const W = { lb: [45, 35, 25, 10, 5, 2.5], kg: [25, 20, 15, 10, 5, 2.5] };
-    const box = $('#cfgW'), out = $('#cfgOut');
+    const box = $('#cfgW'), out = $('#cfgOut'), cv = $('#cfgVideo');
     const full = (w, u) => (u === 'lb' ? w === 45 : w >= 20);
     const draw = () => {
       box.innerHTML = W[cu].map(w => `<button type="button" data-cw="${w}" aria-pressed="${w === cw}">${w} ${cu}</button>`).join('');
@@ -316,27 +315,85 @@
       out.innerHTML = `<b>${cw} ${cu} plate.</b> ${cu === 'lb' ? fmt(Math.round(kg * 10) / 10) + ' kg' : fmt(Math.round(lb * 10) / 10) + ' lb'}. ` +
         (full(cw, cu) ? 'A full-size plate is 450 mm across.' : 'Smaller plates are smaller across; sizes vary by maker.');
       $$('[data-cu]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cu === cu)); $$('[data-cr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cr === cr));
-      if (E.stage) E.stage.config({ unit: cu, ring: cr, w: cw });
+      const src = `video/cfg/${cu}-${cw}-${cr}.mp4`;
+      if (cv && cv.getAttribute('src') !== src) { cv.setAttribute('src', src); cv.load(); if (!reduced()) cv.play().catch(() => {}); }
     };
     $('.cfg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.cu) { cu = b.dataset.cu; cw = W[cu][0]; } if (b.dataset.cr) cr = b.dataset.cr; if (b.dataset.cw) cw = +b.dataset.cw; draw(); const f = b.dataset.cw ? `[data-cw="${cw}"]` : null; if (f) $(f, box).focus(); });
+    /* drag sideways (or arrow keys) turns the loop; it plays again on release */
+    const sl = $('#slotClose'); let sx = 0, dragging = false;
+    const step = f => { if (!cv.duration) return; cv.currentTime = ((cv.currentTime + f * cv.duration) % cv.duration + cv.duration) % cv.duration; };
+    sl.addEventListener('pointerdown', e => { dragging = true; sx = e.clientX; cv.pause(); try { sl.setPointerCapture(e.pointerId); } catch (x) {} });
+    sl.addEventListener('pointermove', e => { if (!dragging) return; step(-(e.clientX - sx) / sl.clientWidth); sx = e.clientX; });
+    const end = () => { if (dragging) { dragging = false; if (!reduced()) cv.play().catch(() => {}); } };
+    sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', end);
+    sl.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { step(.06); e.preventDefault(); } if (e.key === 'ArrowLeft') { step(-.06); e.preventDefault(); } });
     draw(); return draw;
   }
   const cfgDraw = cfgUI();
-  if (!calm()) {
-    const boot = async () => {
-      try {
-        const mod = await import('./stage.min.js');
-        const st = mod.startStage({ buzz });
-        if (!st) return; await st.ready; E.stage = st;
-        document.documentElement.classList.add('live3d');
-        $('#flipBtn').addEventListener('click', () => $('#plateWrap').classList.toggle('flipped')); $('#flipBtn2').addEventListener('click', () => st.flip());
-        drawBar(); belt(); cfgDraw(); buildHud(); drawHud(); open(rows[rows.findIndex(r => r.getAttribute('aria-expanded') === 'true')] || rows[0]);
-        addEventListener('resize', () => { buildHud(); drawHud(); }); addEventListener('scroll', drawHud, { passive: true });
-      } catch (err) { console.warn('3D stage not started', err && err.message); }
-    };
-    addEventListener('load', () => { (window.requestIdleCallback || (f => setTimeout(f, 600)))(boot, { timeout: 2500 }); });
+  $('#flipBtn2').addEventListener('click', () => $('#cfgWrap').classList.toggle('flipped'));
+  document.documentElement.classList.add('baked');
+
+  /* ---------- the bar and the belt: baked plate sprites (the app's glass renderer), stacked in 2D ---------- */
+  function fit(cv) { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); const w = Math.round(r.width * d), h = Math.round(r.height * d);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return { w: r.width, h: r.height, d }; }
+  function loadSprites() {
+    if (spritesState) return; spritesState = 1;
+    fetch('img/bar/manifest.json').then(r => r.json()).then(m => Promise.all(Object.keys(m.sprites).map(k => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = 'img/bar/' + k + '.webp'; spr[k] = im; }))).then(() => {
+      man = m; spritesState = 2; document.documentElement.classList.add('baked-bar'); setBarLoad(barWant.list, barWant.u); setBelt(beltWant.list, beltWant.u); })).catch(() => { spritesState = 0; });
   }
+  function setBarLoad(list, u) {
+    barWant = { list, u }; barCv.dataset.load = list.join('+'); if (spritesState < 2) { loadSprites(); return; }
+    [-1, 1].forEach(side => {
+      const arr = items[side]; arr.length = Math.min(arr.length, list.length);
+      list.forEach((p, i) => { const key = u + '-' + p; if (!arr[i] || arr[i].key !== key) arr[i] = { key, e: calm() ? 0 : 260, v: 0 }; });
+    });
+    if (!barRaf) barRaf = requestAnimationFrame(drawBar2d);
+  }
+  const calm = () => calmNow;
+  let lastB = 0;
+  function drawBar2d(now) {
+    barRaf = 0; if (spritesState < 2) return; const dt = Math.min(.04, (now - lastB) / 1000 || .016); lastB = now;
+    const { w, h, d } = fit(barCv), ctx = barCv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h);
+    const k = Math.min(h * .6 / 300, w / 1150), cx = w / 2, cy = h / 2, ax = man.axis[0], ay = man.axis[1], L = Math.hypot(ax, ay), ux = ax / L, uy = ay / L, vx = -uy, vy = ux;
+    /* the bar: a steel shaft along the plates' axis */
+    const half = w * .48, g = ctx.createLinearGradient(cx - vx * 8 * k, cy - vy * 8 * k, cx + vx * 8 * k, cy + vy * 8 * k);
+    g.addColorStop(0, '#3a3733'); g.addColorStop(.45, '#ebe6dc'); g.addColorStop(1, '#4a463f');
+    ctx.lineCap = 'round'; ctx.strokeStyle = g; ctx.lineWidth = 15 * k; ctx.beginPath(); ctx.moveTo(cx - ux * half, cy - uy * half); ctx.lineTo(cx + ux * half, cy + uy * half); ctx.stroke();
+    ctx.lineWidth = 24 * k; ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(cx + ux * 170 * k, cy + uy * 170 * k); ctx.lineTo(cx + ux * half, cy + uy * half); ctx.moveTo(cx - ux * 170 * k, cy - uy * 170 * k); ctx.lineTo(cx - ux * half, cy - uy * half); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighten'; let moving = false;
+    [-1, 1].forEach(side => { let dist = 190;
+      items[side].forEach(it => { const m = man.sprites[it.key]; if (!m) return; const spring = -it.e * 150 - it.v * 17; it.v += spring * dt; it.e += it.v * dt;
+        if (Math.abs(it.e) < .3 && Math.abs(it.v) < .5) { it.e = 0; it.v = 0; } else moving = true;
+        const c = dist + m.thick / 2 + it.e; const px = cx + side * ax * c * k, py = cy + side * ay * c * k, s = 360 * k;
+        const im = spr[it.key]; if (im && im.complete) ctx.drawImage(im, px - s / 2, py - s / 2, s, s); dist += m.thick + 2; }); });
+    ctx.globalCompositeOperation = 'source-over';
+    if (moving && !document.hidden) barRaf = requestAnimationFrame(drawBar2d);
+  }
+  function setBelt(list, u) {
+    beltWant = { list, u }; if (spritesState < 2) { loadSprites(); return; } beltKick = performance.now() / 1000; if (!beltRaf) beltRaf = requestAnimationFrame(drawBelt2d);
+  }
+  function drawBelt2d(now) {
+    beltRaf = 0; if (spritesState < 2) return; const t = now / 1000, since = t - beltKick;
+    const { w, h, d } = fit(beltCv), ctx = beltCv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, loopY = h * .2, rx = Math.min(h * .2, w * .16), ry = rx * .65, ang = calm() ? 0 : Math.sin(since * 5) * .14 * Math.exp(-since * 1.6);
+    ctx.strokeStyle = '#3a3733'; ctx.lineWidth = Math.max(6, rx * .18); ctx.beginPath(); ctx.ellipse(cx, loopY, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.save(); ctx.translate(cx, loopY + ry); ctx.rotate(ang);
+    ctx.strokeStyle = '#8c877e'; ctx.lineWidth = 3; ctx.setLineDash([9, 5]); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, h * .18); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalCompositeOperation = 'lighten'; let y = h * .16;
+    beltWant.list.slice(0, 3).forEach(p => { const m = man.sprites[beltWant.u + '-' + p], im = spr[beltWant.u + '-' + p]; if (!m || !im) return; const s = h * .7 * (m.size / 300); ctx.drawImage(im, -s / 2, y - s * .1, s, s); y += s * .4; });
+    ctx.restore();
+    if (since < 3.2 && !calm() && !document.hidden) beltRaf = requestAnimationFrame(drawBelt2d);
+  }
+  addEventListener('resize', () => { if (spritesState === 2) { barRaf = barRaf || requestAnimationFrame(drawBar2d); beltRaf = beltRaf || requestAnimationFrame(drawBelt2d); } });
+  if ('IntersectionObserver' in window) { const so = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { loadSprites(); so.disconnect(); } }, { rootMargin: '400px' }); so.observe($('#slotBar')); } else loadSprites();
+
+  /* ---------- the why section's plate: the same baked loop as log a set, with the measuring ring ---------- */
+  const wv = $('#whyBake');
+  if (wv) { if (!calmNow && 'IntersectionObserver' in window) { const wo = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !document.hidden) { if (!wv.src) { wv.src = wv.dataset.src; wv.addEventListener('loadedmetadata', () => { wv.currentTime = wv.duration / 2; }, { once: true }); } wv.play().catch(() => {}); } else wv.pause(); }), { threshold: .2 }); wo.observe($('#slotWhy')); } else { wv.src = wv.dataset.src; } }
+  drawBar(); belt(); buildHud(); drawHud(); open(rows[rows.findIndex(r => r.getAttribute('aria-expanded') === 'true')] || rows[0]);
+  addEventListener('resize', () => { buildHud(); drawHud(); }); addEventListener('scroll', drawHud, { passive: true });
+  if (!calmNow) { const cvv = $('#cfgVideo'); const co = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !document.hidden) cvv.play().catch(() => {}); else cvv.pause(); }), { threshold: .2 }); co.observe($('#slotClose')); }
 
   /* ---------- the last thing: the real logo. The sphere sits where the icon has it, measured from the
      numerals' own bounding box (centre 53.7% across and 54.1% down, 50.2% of their width, as the app's
@@ -392,7 +449,8 @@
   const dropBtn = $('#dropBtn'), flipBtn = $('#flipBtn');
   if (dropBtn) dropBtn.addEventListener('click', dropPlate);
   if (flipBtn) flipBtn.addEventListener('click', () => pw.classList.toggle('flipped'));
-  if (pv && !reduced() && 'IntersectionObserver' in window) {
+  if (pv && calmNow) { pv.preload = 'metadata'; pv.src = pv.dataset.src; }
+  else if (pv && 'IntersectionObserver' in window) {
     const po = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting && !document.hidden) { if (!pv.src) pv.src = pv.dataset.src; pv.play().catch(() => {}); } else pv.pause();
     }), { threshold: .2 });

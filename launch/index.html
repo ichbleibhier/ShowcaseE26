@@ -87,7 +87,8 @@
       <p class="lede">Pick a number. The app works out what goes on each side, with the plates a gym actually has. Bodyweight lifts count your body plus the belt.</p></header>
     <div class="bar-grid">
       <div>
-        <div class="slot-bar" id="slotBar" tabindex="0" role="img" aria-label="The bar with plates on each side. Drag to turn it, or use the arrow keys.">
+        <div class="slot-bar" id="slotBar">
+          <canvas id="barCanvas" aria-hidden="true"></canvas>
           <svg class="beam" id="beam" viewBox="0 0 640 260" role="img" aria-label="The bar loaded"></svg>
         </div>
         <p class="per" id="per"></p>
@@ -103,7 +104,7 @@
       <div><h3 class="num" id="belt-h" style="font-size:28px;line-height:1.1">Pull-ups, dips</h3><p class="fine" style="margin-top:6px">Your total is bodyweight plus what hangs off the belt.</p></div>
       <div class="field"><label for="bw">Bodyweight, lb</label><input id="bw" inputmode="decimal" value="180" aria-describedby="beltOut"></div>
       <div class="field"><label for="blt">On the belt, lb</label><input id="blt" inputmode="decimal" value="25"></div>
-      <div class="slot slot-belt" id="slotBelt" role="img" aria-label="A belt with the plates you can hang from it, swinging."></div>
+      <div class="slot slot-belt" id="slotBelt" role="img" aria-label="A belt with the plates you can hang from it, swinging."><canvas id="beltCanvas" aria-hidden="true"></canvas></div>
       <div class="total" style="grid-column:1/-1"><span class="mute" id="beltLabel">Moved per rep</span><div class="num" id="beltOut" role="status">205 lb</div><p class="fine" id="beltNote"></p></div>
     </div>
   </div>
@@ -119,7 +120,8 @@
         <div id="sessions"></div>
       </div>
       <div>
-        <div class="slot slot-why" id="slotWhy" tabindex="0" role="img" aria-label="A 450 millimetre plate with a measuring ring drawn around it. Drag to spin it.">
+        <div class="slot slot-why" id="slotWhy" tabindex="0" role="img" aria-label="A 450 millimetre plate with a measuring ring drawn around it.">
+          <div class="plate-wrap why-wrap"><video class="plate-bake" id="whyBake" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="video/plate-glass.mp4"></video></div>
           <svg class="hud" id="hud" aria-hidden="true" focusable="false"></svg>
         </div>
         <div class="answer" id="answer" aria-live="polite"></div>
@@ -170,14 +172,14 @@
 <section class="close" aria-labelledby="close-h">
   <div class="wrap">
     <h2 class="disp" id="close-h">make it yours.</h2>
-    <div class="slot slot-close" id="slotClose" tabindex="0" role="img" aria-label="Your plate, as configured below. Drag to spin it."></div>
+    <div class="slot slot-close" id="slotClose" tabindex="0" role="img" aria-label="Your plate, as configured below. Drag sideways to turn it."><div class="plate-wrap cfg-wrap" id="cfgWrap"><video class="plate-bake" id="cfgVideo" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div></div>
     <div class="cfg" role="group" aria-label="Build your plate">
       <div class="cfg-row"><span class="cfg-k">Units</span>
         <div class="unit" role="group" aria-label="Plate units"><button type="button" data-cu="lb" aria-pressed="true">lb</button><button type="button" data-cu="kg" aria-pressed="false">kg</button></div></div>
       <div class="cfg-row"><span class="cfg-k">Plate</span>
         <div class="unit wrapu" role="group" aria-label="Plate weight" id="cfgW"></div></div>
-      <div class="cfg-row"><span class="cfg-k">Ring</span>
-        <div class="unit" role="group" aria-label="Ring colour"><button type="button" data-cr="cream" aria-pressed="true">cream</button><button type="button" data-cr="graphite" aria-pressed="false">graphite</button><button type="button" data-cr="amber" aria-pressed="false">amber</button></div></div>
+      <div class="cfg-row"><span class="cfg-k">Glass</span>
+        <div class="unit" role="group" aria-label="Glass tint"><button type="button" data-cr="clear" aria-pressed="true">clear</button><button type="button" data-cr="amber" aria-pressed="false">amber</button><button type="button" data-cr="cool" aria-pressed="false">cool</button></div></div>
       <p class="cfg-out" id="cfgOut" role="status"></p>
       <button type="button" class="btn ghost small" id="flipBtn2">Flip it</button>
     </div>

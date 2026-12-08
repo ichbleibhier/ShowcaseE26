@@ -215,19 +215,16 @@ footer a{color:var(--ink2)}
 .rest .acts .btn{white-space:nowrap}@media(max-width:480px){.rest .acts .btn{padding:0 14px;font-size:15px}.rest{flex-wrap:wrap}}
 
 /* ---------- the live 3D layer. None of this shows unless the stage started. ---------- */
-.stage3d{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:6;pointer-events:none}
 .slot,.slot-belt,.slot-why,.slot-close,.slot-ctl,#tiltRow,.cfg{display:none}
-.live3d .slot,.live3d .slot-ctl,.live3d .cfg{display:block}
-.live3d .slot-ctl{display:flex}
+.baked .slot,.baked .slot-ctl,.baked .cfg{display:block}
+.baked .slot-ctl{display:flex}
 .slot{position:relative;touch-action:pan-y;cursor:grab;outline-offset:-3px}
 .slot:active{cursor:grabbing}
 .slot-log{height:clamp(240px,24vw,340px);border-bottom:1px solid var(--line);margin-bottom:14px}
 .slot-ctl{gap:10px;margin-bottom:clamp(24px,4vw,48px)}
 .btn.small{min-height:44px;padding:0 18px;font-size:15px}
 .slot-bar{position:relative;touch-action:pan-y;min-height:260px;cursor:grab}
-.live3d .slot-bar .beam{opacity:0}
-.live3d .slot-bar{min-height:clamp(260px,30vw,360px)}
-.live3d .slot-bar .beam{position:absolute;inset:0;width:100%;height:100%}
+.baked .slot-bar{min-height:clamp(260px,30vw,360px)}
 .slot-belt{height:240px;grid-column:1/-1;cursor:default}
 .slot-why{height:clamp(300px,34vw,440px);margin-bottom:12px}
 .hud{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -247,8 +244,6 @@ footer a{color:var(--ink2)}
 .shake{animation:shake .22s linear}
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
 /* with the stage live, the baked hero and feature renders step aside */
-.live3d .feat-img img:not(.shot){opacity:0!important}
-.live3d .feat-img{-webkit-mask-image:none;mask-image:none}
 .sc{display:inline}
 /* lines that reveal on scroll */
 .ln{display:block;overflow:hidden}
@@ -270,4 +265,13 @@ footer a{color:var(--ink2)}
 .plate-wrap .plate-bake{width:100%;height:100%;transition:transform .7s var(--spring);will-change:transform;background:transparent;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
 .plate-wrap.flipped .plate-bake{transform:rotateY(180deg)}
 .hero-art{will-change:transform;touch-action:pan-y;cursor:grab}
-.stage3d{position:fixed;z-index:6;pointer-events:none}
+
+/* the bar and belt are drawn in 2D from baked plate sprites; the svg is the fallback */
+.slot-bar canvas,.slot-belt canvas{display:none;width:100%;height:100%}
+.baked-bar .slot-bar canvas{display:block}
+.baked-bar .slot-bar .beam{display:none}
+.slot-bar{height:clamp(260px,28vw,340px)}
+.slot-belt canvas{display:block}
+.why-wrap{height:100%;top:50%}
+.cfg-wrap{height:100%;top:50%;pointer-events:none}
+.slot-close .plate-wrap{left:50%}
