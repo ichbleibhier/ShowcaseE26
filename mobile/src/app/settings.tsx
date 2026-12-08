@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as buzz from "../lib/haptics";
 import { useApp } from "../state/AppState";
 import { unitsOf } from "../lib/workout";
-import { GlassHero } from "../ui/glass/GlassHero";
+import { GlassHead } from "../ui/editorial/GlassHead";
 import { ReportProblem, type Sender } from "../ui/settings/ReportProblem";
 import { REPORT_WHY, sendReport } from "../lib/api";
 import { clearProblems, problems } from "../lib/diagnostics";
@@ -128,7 +128,7 @@ export default function Settings() {
         </PressableScale>
         <Text style={[TYPE.caption, { color: C.faint }]} accessible={false}>v{Constants.expoConfig?.version}</Text>
       </View>
-      <GlassHero scene="settings" text="you." label="settings" />
+      <GlassHead head="settings" label="settings" testID="glass-settings" />
       {/* the web's tiles in its order (training pages, then the app's own); one label, as the existing screen test expects */}
       <View style={{ paddingHorizontal: GUTTER + SP.xs, marginTop: GAP.group }}><Label>More settings</Label></View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: GUTTER, gap: SP.md, marginBottom: GAP.group }}>

@@ -13,7 +13,8 @@ import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
 import { Empty, PressableScale, Rise, Segmented } from "../../ui/kit";
 import { E, ETYPE } from "../../ui/theme";
-import { DisplayWord, ScreenHead, StatTriplet } from "../../ui/editorial";
+import { ScreenHead, StatTriplet } from "../../ui/editorial";
+import { GlassHead } from "../../ui/editorial/GlassHead";
 import { eDelay } from "../../ui/anim";
 import { HeatGrid, RecordTeaser } from "../../ui/history/Heat";
 import { FEEL_WORDS, fmtDate } from "../../ui/history/model";
@@ -116,7 +117,8 @@ export default function History() {
             { value: stats.recs, caption: "records" }]} />
           {thisWeekLine ? <Text testID="history-thisweek" style={[ETYPE.meta, { marginHorizontal: ED.gutter, marginTop: SP.lg }]}>This week · {thisWeekLine}</Text> : null}
         </>
-          : <View style={{ marginHorizontal: ED.gutter, marginTop: SP.xl }}><DisplayWord word="history" size="xl" /></View>}
+          /* empty state: the jack head, "day / one." baked in (History itself keeps the shipped capsule) */
+          : <GlassHead head="historyEmpty" label="History, day one" testID="history-empty-head" style={{ marginTop: SP.md }} />}
         {/* the web's Sessions | Records switch: the Record Book is its own screen here */}
         <View style={{ marginTop: SP.xl, marginHorizontal: ED.gutter }}>
           <Segmented value="sessions" items={[{ id: "sessions", label: "Sessions", onPress: () => {} },
