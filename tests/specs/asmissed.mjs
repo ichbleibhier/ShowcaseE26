@@ -126,14 +126,19 @@ ck("nothing is missed and nothing is offered", r.missed.length === 0 && r.offer 
 ck("a change with a session logged cannot be undone", r.undo === false);
 ck("the cycle counts Legs once", r.done.join() === "push,pull,legs", r.done.join());
 
-console.log("\n4 - OVERLAP WITH TOMORROW TURNS THE ADVICE TO REST, AND SAYS WHY");
+console.log("\n4 - OVERLAP: WITH YESTERDAY IT ADVISES REST; WITH TOMORROW, A DEFICIT WINS");
 await go(at("2026-12-03"), (S)=>{ S.program.upper = [{name: "Back Squat", sets: 4, reps: "6", weight: 100}, {name: "Leg Press", sets: 3, reps: "10", weight: 150}];
-  S.skipLog = ["2026-12-02"]; });
+  S.sessions.push({id: "sy", workoutId: "upper", date: "2026-12-02", startedAt: new Date("2026-12-02T18:00:00").getTime(),
+    entries: [{name: "Back Squat", sets: [{reps: "6", weight: "100", done: true}]}]}); S.skipLog = []; });
 r = await p.evaluate(()=>{ const o = schedOffer(); return o && {best: o.best, body: o.body, why: o.why, opts: o.options.map((x)=> x.k)}; });
 ck("still offered", !!r, "null");
-ck("the better fit is keeping the rest", r && r.best === "rest", r && r.best);
-ck("the reason names the overlap", r && /tomorrow's session works the same muscles/.test(r.body) && r.why.some((w)=> /rule of thumb/.test(w)), r && r.body);
+ck("yesterday worked the same muscles, so keeping the rest is advised", r && r.best === "rest" && /yesterday's session worked the same muscles/.test(r.body), r && r.body);
+ck("labelled a rule of thumb, not a measurement", r && r.why.some((w)=> /rule of thumb/.test(w)));
 ck("and doing it today is still an option", r && r.opts.indexOf("makeup") > -1);
+await go(at("2026-12-03"), (S)=>{ S.program.upper = [{name: "Back Squat", sets: 4, reps: "6", weight: 100}, {name: "Leg Press", sets: 3, reps: "10", weight: 150}]; S.skipLog = ["2026-12-02"]; });
+r = await p.evaluate(()=>{ const o = schedOffer(); return o && {best: o.best, body: o.body}; });
+ck("tomorrow overlaps, but the muscles are behind: making it up is still advised, and it says why",
+   r && r.best === "makeup" && /less work than planned lately/.test(r.body), JSON.stringify(r));
 await go(at("2026-12-03"), (S)=>{ S.hurts = [{id: "h1", at: Date.now() - 864e5, exKey: "back squat", level: "sharp", area: "knee"}]; });
 r = await p.evaluate(()=>{ const o = schedOffer(); return o && {best: o.best, body: o.body}; });
 ck("a niggle makes rest the advice", r && r.best === "rest" && /niggle/.test(r.body), JSON.stringify(r));
