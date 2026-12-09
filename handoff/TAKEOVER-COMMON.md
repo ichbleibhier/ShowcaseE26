@@ -19,7 +19,8 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
   docs/native/OWNER-DECISIONS.md (latest: #24).
 
 ## Branches
-- `claude/native-staging` (head 2440f89 = AS + its follow-up; fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
+- `claude/native-staging` (newest 2a49ae0: + FG batch 1, RB, AS rest-days-only; jest 74/591, tsc; full web suite
+  on it not yet run. Older head 2440f89 = AS + its follow-up; fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
   (web 386/386 specs, jest 67 suites / 538 tests, tsc clean, engine current).
 - `claude/native-mobile` (34068e5 = RW + AS + follow-up; full gate green 8 Dec ~23:59 UTC: web 386/387 with altadd
   (load-sensitive) passing alone, jest 68/546, tsc clean, engine current): the GATED branch. Fast-forward only after a full gate passes on the
@@ -86,7 +87,7 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   per screen on the main button only; spec moves dgfirst + rp1-editorial C.prism approved by the owner.
   MERGED (narrowed, da732f9) into staging; jest 590/590, tsc, rainbow + dgfirst pass. Owner shots pending.
 - Owner decisions 9 Dec: #25 soreness reminder on the phone (FG moves reminders.test.ts:164, approved);
-  #22 follow-up: missed card on rest days only (AS doing it); text size on the phone = follows iOS (lead).
+  #22 follow-up: missed card on rest days only (AS MERGED 2a49ae0; lane AS done); text size on the phone = follows iOS (lead).
 - Usage limit stopped every lane and the lead again ~00:30-05:05 UTC 9 Dec; all resumed 05:08.
 - FW `claude/workout-features` (Opus, session_01VNSYhupxxqQitBtqbZ5NA1, started 00:03 9 Dec): phone workout
   screen: bw+ belt like the web, plate maths, add/reorder/travel, start check, Rest glass head, voice if free
