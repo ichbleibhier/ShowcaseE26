@@ -8,6 +8,9 @@ import { Card, Label } from "../kit";
 import { T, TYPE } from "../theme";
 import { Chip } from "./controls";
 import { MIT_MUSCLEMAP } from "./prefs";
+import { useApp } from "../../state/AppState";
+import { Tour } from "../tour/Tour";
+import { markTourDone } from "../tour/tour";
 
 import { SP } from "../tokens";
 const link = (url: string) => () => { Linking.openURL(url).catch(() => {}); };
@@ -44,6 +47,8 @@ export function Licensing() {
 }
 
 export function Help() {
+  const { state, replaceState } = useApp();
+  const [tour, setTour] = useState(false);
   return (<>
     <Card>
       <Label>Element 26</Label>
@@ -56,5 +61,12 @@ export function Help() {
       <Text style={T.small}>A question, something broken, or an idea. It goes to the Element 26 team with the version you are on and any errors the app caught. Use "Report a problem" on the Settings page.</Text>
       <Text style={[T.small, { marginTop: SP.xs, fontWeight: "700" }]}>Never your workouts.</Text>
     </Card>
+    {/* lane FG: the web's "Take the tour" / "Show the tour again" in Help */}
+    <Card>
+      <Label>The tour</Label>
+      <Text style={T.small}>Five short cards on how Element 26 works.</Text>
+      <Chip testID="help-tour" title={(state as any)?.tourDone ? "Show the tour again" : "Take the tour"} onPress={() => setTour(true)} />
+    </Card>
+    <Tour visible={tour} onDone={() => { setTour(false); void replaceState((st) => markTourDone(st)); }} />
   </>);
 }

@@ -151,8 +151,10 @@ Note: the web suite needs a full clone (spec `actionpref` reads commit b2d3d69):
   pattern rule are assumptions or heuristics (RESEARCH.md section 3), not measured facts.
 * Coverage counts logged working sets with the app's fractional table; it says nothing about effort or
   recovery, and the screen says so ("a guide, not a measurement").
-* The training-day card sits below Today's start button on both apps. The Today page is meant to stay as it is;
-  this card appears only when a workout was missed this week and help is on. Flagged for the owner (section 9).
+* The missed-workout card shows on **rest days only** (decision 22 follow-up, 9 Dec 2026): on a training day Today
+  shows just the planned workout; a later rest day this week offers the miss; with no rest day left it is let go at the
+  week's close and counted as missed. The engine still computes a training-day offer (and "Let it go" as a habit still
+  acts on it); only the card is gone. Checked in `asmissed.mjs` 5b and `sched.test.tsx`.
 * The weekly review is a line in Settings > Your week, not a notification or a separate screen.
 * "Move it" (a weekday pattern) moves the workout to the nearest rest day of the same week; it does not
   re-plan the split.
@@ -167,8 +169,7 @@ Note: the web suite needs a full clone (spec `actionpref` reads commit b2d3d69):
 ## 9. Open items for the lead and the owner
 
 1. **Turn on the legacy repair?** Run `node tests/sim/as-reconcile.mjs <a real backup>` first. Lead decision.
-2. **The training-day card under Today's start button** (web and phone): keep, or show it only on rest days?
-   Owner decision (Today page).
+2. ~~The training-day card under Today's start button~~: decided, rest days only (decision 22 follow-up).
 3. Weekly review as its own screen or notification (decision 22b mentions "end-of-week review"): today it is a
    line in Settings.
 

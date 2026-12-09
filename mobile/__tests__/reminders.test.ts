@@ -161,7 +161,7 @@ test("nothing in the past is scheduled; sleep tracking off drops bedtime and mor
   ours().forEach((n) => expect(n.trigger.date.getTime()).toBeGreaterThan(NOW));
   await replaceState((s: any) => ({ ...s, prefs: { ...s.prefs, sleepPrompt: false } }));
   await applyReminders(box.s, NOW);
-  expect(ours().map((n) => n.content.data.kind)).toEqual(["train"]);
+  expect(ours().map((n) => n.content.data.kind)).toEqual(["train", "sore", "sore2"]);
   expect(sleepSwitchRefusal(box.s, "bed")).toMatch(/Sleep tracking is off/);
 });
 

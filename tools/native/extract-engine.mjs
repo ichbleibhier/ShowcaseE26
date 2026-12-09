@@ -141,6 +141,23 @@ export const ROOTS = [
   "travelPlan", "applyTravel", "trainPrefs",
   // the start check: which gym today (setSessionGym), and the swaps that gym has taught the app
   "setSessionGym", "applyGymPlan",
+  // lane FG, the soreness check and the weigh-in line on Today (index.html soreDueHTML, weighDueHTML and
+  // their handlers) and the reminders' own words, so the phone asks the same muscles at the same hour,
+  // and the soreness reminder is sent (ui/reminders/facts.ts takes these over by itself; owner, 9 Dec:
+  // "Turn the soreness reminder on for the phone")
+  "domsDueToday", "domsCheckOpen", "domsCheckTime", "domsCheckTimeLearn", "soreWrite", "soreSkipMark", "bodyLogDue", "bodyDueLine", "rbDays",
+  "reminderText", "sessionNameFor", "domsRemindFor", "domsCheckMin", "gName",
+  // lane FG, fixing a past session from History (index.html renderSessEditor / setEditSaved and the
+  // History card's delete): re-grade, re-sweep its records, put back or restore what a "not a normal
+  // day" mark suppresses; rebuildStalls and recomputeCycle are already roots
+  "sweepSessionPRs", "scoreWorkout", "suppressFromSession", "unsuppressFromSession", "sideTarget", "bwSeedSet",
+  // lane FG, the Record Book lift page: every session on the lift, for its chart and list (index.html liftHistoryHTML)
+  "liftSessions",
+  // lane FG, the plan as a document to share (index.html downloadPlanDoc: buildPlanHTML)
+  "buildPlanHTML",
+  // lane FG, research picked for you (index.html researchPicks / researchSignals): computed on the phone from
+  // its own log, after the anonymous feed arrives; nothing about the reader is sent anywhere
+  "researchPicks", "researchSignals", "researchPersonalOn",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
@@ -150,7 +167,12 @@ export const ROOTS = [
 export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SCHEMA", "AI_MATCH_SCHEMA", "AI_STEPS",
   "AI_RETRY_MAX", "AI_RETRY_DELAYS",
   // lane FW: the room's kit, for the travel sheet
-  "TRAVEL_GEAR", "TRAVEL_PRESETS", "GEAR_TIERS"];
+  "TRAVEL_GEAR", "TRAVEL_PRESETS", "GEAR_TIERS",
+  // lane FG: the four soreness words and the tag a rest-day answer carries
+  "SORE_WORDS", "SORE_BY_PEAK",
+  // lane FG: the whole exercise library ({slot: [{name, gear, cue}]}, after the catalogue's load-time merges),
+  // so the phone's plan builder searches the web's own list instead of rebuilding one (ui/plan/build/library.ts)
+  "EX_LIBRARY"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",
@@ -162,10 +184,11 @@ export const CUTS = {
   queueSync: "the web's sync timer; the phone has its own sync queue",
   askConfirm: "the web's yes/no sheet (a load that looks wrong); with no host answer the plan is left alone",
   flushHeldCycleReview: "shows the held end-of-cycle review on the web; the phone shows its own",
+  profileName: "the web's list of local profiles (PROF); the phone has one person, whose name the host hands in (lane FG, the plan document)",
 };
 /* What a cut gives back when the host has no function for it, where undefined would break
    the copied code (askConfirm(...).then). */
-export const CUT_DEFAULTS = { askConfirm: "Promise.resolve(false)", flushHeldCycleReview: "false" };
+export const CUT_DEFAULTS = { askConfirm: "Promise.resolve(false)", flushHeldCycleReview: "false", profileName: '"Me"' };
 /* What the web does when its state is replaced (an account pull, index.html "USER_ALIASES
    = S.exAliases; invalidateTableOrigin();") and on load (applySplit), so setState() does it
    too: your own exercise renames go live and the name caches are cleared. */

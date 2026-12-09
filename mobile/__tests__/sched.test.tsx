@@ -131,3 +131,20 @@ describe("Settings > Your week", () => {
     await waitFor(() => expect(JSON.parse(kv.get("e26.state")!).prefs.schedMode).toBe("order"));
   });
 });
+
+/* Decision 22 follow-up (rest days only): on a training day Today shows just the planned workout, no missed-workout card;
+   the rest screen still offers it (checked above, "the rest screen"). The full app render cannot be moved to a Friday in Jest
+   (a faked clock hangs it), so the Today tab is checked at its source; the behaviour itself is checked end to end on the
+   web (tests/specs/asmissed.mjs, section 5b). */
+describe("a training day with a workout missed this week", () => {
+  const FRI = at(2026, 12, 4);
+  it("the engine still knows the miss, and the Today tab draws no card for it", () => {
+    const s = Object.assign(base(), { skipLog: ["2026-12-02"] });
+    const v = schedToday(s, FRI);
+    expect(v.offer && v.offer.missed.workoutId).toBe("legs");   // CONTROL: there is something the card could have shown
+    expect(v.offer!.restDay).toBeFalsy();                       // and Friday is a training day
+    const src = readFileSync(__dirname + "/../src/app/(tabs)/index.tsx", "utf8");
+    expect(src).not.toMatch(/<SchedCard\b/);
+    expect(src).toMatch(/<RestDay\b[\s\S]{0,300}?sched=\{sched\}/);   // the rest screen still gets the offer
+  });
+});

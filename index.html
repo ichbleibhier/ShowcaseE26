@@ -8970,6 +8970,7 @@ select, textarea{ font-size:max(16px, 1em) }
   --card:#121110; --card2:#161513;
   --slab:transparent; --slab-r:0px; --slab-shadow:none;
   --prism:linear-gradient(var(--ed-line2),var(--ed-line2));
+  --ed-rim:linear-gradient(105deg,#ff4f4f 0%,#ffb13b 22%,#ffe86b 40%,#5fe0ff 66%,#6f7dff 86%,#c86bff 100%);
 }
 /* ---- W3: the page. One flat black, the black the glass renders were made on. ---- */
 /* transparent, not black: the hero art and the back glass shapes sit UNDER #app */
@@ -9037,6 +9038,10 @@ body nav.ed3 button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600
 body nav.ed3 #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
   border-radius:50%;background:#9fd8b8;margin-left:6px;vertical-align:1px}
 body nav.ed3 .nav-pair::before{display:none}
+/* ---- RB (owner decision 26, narrowed): ONE thin prism rim per screen, on its single cream main
+   button. Not on segments, tabs, ghost buttons, sheets or rows. Rim only; the fill stays flat cream. ---- */
+.scf.ed3 .btn:not(.ghost):not(.danger):not(.small), #app .ed3 .btn:not(.ghost):not(.danger):not(.small):not(.dgf-go):not(.dg-start){border:1.5px solid transparent;
+  background:linear-gradient(var(--ed-ink),var(--ed-ink)) padding-box,var(--ed-rim) border-box;padding:15.5px 19.5px}
 /* =====================================================================
    W3: HISTORY (and its Records half, which shares the switch)
    ===================================================================== */
@@ -9523,7 +9528,7 @@ body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
 .ed3[data-dg-first] .btn{box-shadow:none;font-family:var(--ed-body)}
 .ed3[data-dg-first] .btn:not(.ghost){background:var(--ed-ink);border-color:var(--ed-ink);color:var(--ed-bg)}
 .ed3[data-dg-first] .btn.ghost{background:transparent;border:1px solid var(--ed-line2);color:var(--ed-ink)}
-.ed3[data-dg-first] .btn.dgf-go{border:1px solid var(--ed-ink);background:var(--ed-ink)}
+.ed3[data-dg-first] .btn.dgf-go, #app .ed3[data-dg-first] .btn.dgf-go{border:1.5px solid transparent;background:linear-gradient(var(--ed-ink),var(--ed-ink)) padding-box,var(--ed-rim) border-box}
 .ed3[data-dg-first] .ai-sub-cta{text-align:left;font:400 15px var(--ed-body);color:var(--ed-mute)}
 .ed3[data-dg-first] .ai-reassure{background:none;border:0;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);border-radius:0;
   padding:14px 0;font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2)}
@@ -9603,6 +9608,11 @@ body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
 #app .ed3 [data-workout-lift] .set input[data-f="weight"][aria-label$=", kg"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ctext x='20' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Ekg%3C/text%3E%3C/svg%3E")}
 #app .ed3 [data-workout-lift] .set input[data-f="reps"]{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'%3E%3Ctext x='30' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Ereps%3C/text%3E%3C/svg%3E")}
 #app .ed3 [data-workout-lift] .set input::placeholder{color:var(--ed-dim)}
+/* LANE WB, after the RW heads: a bw+ box keeps its label above the figure. The rule two
+   above (same specificity, later) took the top padding back and put "lb" in the right
+   one, which left a belt like 22.5 no room; the line over the sets already says the unit. */
+#app .ed3 [data-workout-lift] .set .wx-wrap input{padding:16px 2px 4px 0;background-image:none}
+#app .ed3 [data-workout-lift] .set .wx-pre{left:0}
 #app .ed3 [data-workout-lift] .rpe-cell{gap:3px;justify-content:flex-end}
 #app .ed3 [data-workout-lift] .rpe-cell select{border:0;background:none;padding:0;min-height:44px;font:400 16px var(--ed-body);color:var(--ed-mute);
   text-decoration:underline dotted #3a3733;text-underline-offset:4px;text-align:right}
@@ -41526,10 +41536,12 @@ function viewToday(){
      is not in the reference either. It is drawn on the rest day, which has room for it,
      and under the rotation on Program, which is the screen about the cycle. Its two
      controls are reachable from there. */
-  /* LANE AS: a workout missed this week, offered on a training day; or the undo for a
-     change made today. Drawn only when there is something to say. */
+  /* LANE AS: the undo for a change made today, drawn only when there is one. A workout
+     missed this week is NOT offered on a training day (decision 22 follow-up, rest days
+     only): Today shows just the planned workout; a later rest day this week offers the
+     miss, and with no rest day left it is let go at the week's close and counted as missed. */
   try{
-    const sx = (SCHED_HIDDEN !== todayStr() ? schedCardHTML(schedOffer()) : "") + schedUndoHTML();
+    const sx = schedUndoHTML();
     if(sx) h += `<div class="dg-extra" data-sched-extra>${sx}</div>`;
   }catch(e){}
   h += `</div></div>`;
@@ -51310,6 +51322,13 @@ function researchSignals(){
   }catch(e){}
   return sig;
 }
+/* exById() WAS NEVER DEFINED ANYWHERE, so the "what they actually train" block above has
+   always thrown inside its try and left sig.muscles unset. This stub returns what that line
+   has always produced, nothing, so the web behaves exactly as before and the shared engine
+   can carry researchSignals() to the phone (lane FG). Making the block real (sessions carry
+   a name, not an ex id; RESEARCH_MUSCLE_WORDS uses its own muscle keys) is a separate,
+   visible change to the research order, left for a decision. */
+function exById(id){ return null; }
 /* Each rule names the topic it wants and the sentence it would say. Deliberately a small
    explicit table rather than a scorer: a reader should be able to read the reason and
    recognise it as true of their own training. */

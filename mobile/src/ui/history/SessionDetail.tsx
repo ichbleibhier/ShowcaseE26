@@ -1,10 +1,10 @@
 /* One logged session, read-only: the web's opened history card (showHistorySession), its stat card
    (sessionCardHTML), the grade breakdown (the sections of session.quality) and sessionTechLegend.
-   Editing, deleting and exporting are not here. Figures come from the shared engine.
+   Fixing it (lane FG): a quiet "Fix this session" row at the foot opens SessionEditor. Figures come from the shared engine.
    Editorial + liquid shapes (lane RP2): the session's name is the big lowercase word, the grade is a big number (green when it is a
    good one), the figures are a stat triplet, each exercise is a heading over hairline set rows, the grade parts are hairline rows
    with a thin bar. No card per item, no glow. */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
@@ -17,6 +17,8 @@ import { eDelay } from "../anim";
 import { ED, SP } from "../tokens";
 import { GlassHead } from "../editorial/GlassHead";
 import { sessionHead } from "../editorial/heads";
+import { HairlineRow } from "../editorial";
+import { SessionEditor } from "./SessionEditor";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -25,6 +27,7 @@ const GUT = { marginHorizontal: ED.gutter } as const;
 export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void }) {
   const { state } = useApp();
   const insets = useSafeAreaInsets();
+  const [fixing, setFixing] = useState(false);
   const unit = unitsOf(state);
   const s = (state.sessions || []).find((x) => x.id === id) as Any;
   const engine = useMemo(() => (s ? engineFor(state) : null), [state, s]);
@@ -166,6 +169,11 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
           {[...techs].map((k) => <Text key={k} style={[ETYPE.callout, { marginBottom: SP.sm }]}>{TECH[k].label}. {TECH[k].cue}{TECH[k].sub ? ` Each ${TECH[k].sub} is listed on its own line under the set it came from.` : " It changes how the set is taken rather than adding pieces to it."}</Text>)}
         </View>
       ) : null}
+      {/* lane FG: correct what was logged */}
+      <View style={{ marginTop: ED.section - SP.md }}>
+        <HairlineRow testID="session-fix" label="Fix this session" sub="Weights, reps, date, or delete it" onPress={() => setFixing(true)} last />
+      </View>
+      {id ? <SessionEditor id={id} visible={fixing} onClose={() => setFixing(false)} onDeleted={() => { setFixing(false); onBack?.(); }} /> : null}
     </ScrollView>
   );
 }

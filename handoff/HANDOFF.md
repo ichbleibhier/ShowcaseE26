@@ -9,6 +9,7 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+9 Dec ~05:30 UTC: RB f8124c5 merged, staging = 9f0266b; rainbow owner shots sent; lane RB done. Web gate on eb7ee9d running.
 RW merged into staging (70824ca). FULL GATE GREEN on 70824ca (web 386/386, jest 67/538, tsc, engine); native-mobile fast-forwarded to 70824ca. AS merged = fd08872; follow-up 2440f89. native-mobile = 34068e5 (full gate green). Lane FG started (session_01VNSYhrbhA9HDrS4Mun2Uvs).
 Lanes restarted under the new lead: WB session_01VNSYhsKuAb64p8iQevJfGb, AS session_01VNSYhqxXGcDEVaTckJ1DqN,
 LS session_01VNSYhsZN3UwXJVQo12uw87. handoff/TAKEOVER-COMMON.md is the current state.

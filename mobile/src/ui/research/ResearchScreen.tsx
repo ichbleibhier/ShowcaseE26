@@ -1,7 +1,7 @@
 /* RESEARCH ON THE PHONE (web: viewResearch, researchDetailHTML, researchSavedHTML). One
    screen with three views — the feed, a paper, and Saved/Read — as on the web. Papers are
    public and read from the offline copy; what is the reader's own (saved, read, seen,
-   filters) lives in the synced state. Personalised picks are not here.
+   filters) lives in the synced state. Relevant to your training (lane FG): up to three picks, first, from ./picks.
    Redesign (lane RB3): papers first. One search row, a "Filters · N on" glass sheet, glass reading cards. */
 import { useTabInset } from "../inset";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -15,6 +15,8 @@ import {
 } from "./model";
 import { useResearch } from "./useResearch";
 import { GlassHead } from "../editorial/GlassHead";
+import { useApp } from "../../state/AppState";
+import { researchPicksFor } from "./picks";
 import { GAP, GUTTER, HIT, R, SP } from "../tokens";
 /* labels read lowercase (the web's voice) without changing the text itself */
 const SectionLabel = ({ children }: { children: React.ReactNode }) => <Text accessibilityRole="header" style={[TYPE.caption, { marginHorizontal: GUTTER + SP.xs, marginTop: GAP.section, marginBottom: SP.sm, textTransform: "lowercase" }]}>{children}</Text>;
@@ -35,7 +37,7 @@ function Note({ title, body, onRetry }: { title: string; body: string; onRetry?:
 }
 /* memoised: the feed re-renders on every keystroke in the search box, and a card only changes when its own flags do.
    The callbacks are stable (they take the id), so memo can skip the cards that did not change. */
-const PaperCard = memo(function PaperCard({ p, saved, read, isNew, open, save, i = 0 }: { p: Paper; saved: boolean; read: boolean; isNew: boolean; open: (id: string) => void; save: (id: string) => void; i?: number }) {
+const PaperCard = memo(function PaperCard({ p, saved, read, isNew, open, save, i = 0, why }: { p: Paper; saved: boolean; read: boolean; isNew: boolean; open: (id: string) => void; save: (id: string) => void; i?: number; why?: string }) {
   const onOpen = () => open(p.id), onSave = () => save(p.id);
   const hasSum = !!(p.whatTheyStudied && p.whatTheyFound);
   const who = byline(p);
@@ -44,12 +46,13 @@ const PaperCard = memo(function PaperCard({ p, saved, read, isNew, open, save, i
       <GlassCard blur={false} pad={false} tone={isNew && !read ? "accent" : "neutral"} style={{ opacity: read ? 0.72 : 1 }}>
         <View style={s.paper}>
           <PressableScale testID={`research-paper-${p.id}`} onPress={onOpen} accessibilityRole="button" scale={false}
-            accessibilityLabel={`${p.title}. ${who ? who + ". " : ""}${typeLabel(p.type).toLowerCase()}.${isNew ? " New." : ""}${read ? " Read." : ""}`}
+            accessibilityLabel={`${why ? why + " " : ""}${p.title}. ${who ? who + ". " : ""}${typeLabel(p.type).toLowerCase()}.${isNew ? " New." : ""}${read ? " Read." : ""}`}
             style={{ flex: 1 }} contentStyle={{ paddingVertical: SP.lg, paddingLeft: SP.lg }}>
             <View style={s.tags}>
               <Chip tone={evidence(p.type)}>{typeLabel(p.type).toLowerCase()}</Chip>
               {isNew ? <Chip tone="accent">new</Chip> : null}
             </View>
+            {why ? <Text testID={`research-why-${p.id}`} style={[TYPE.caption, { marginBottom: SP.xs }]}>{why}</Text> : null}
             <Text style={s.pt}>{p.title}</Text>
             {who ? <Text style={[TYPE.caption, { marginTop: SP.xs }]} numberOfLines={1}>{who}</Text> : null}
             {p.quickTakeaway ? <Text style={[TYPE.callout, { marginTop: SP.sm }]} numberOfLines={3}>{p.quickTakeaway}</Text> : null}
@@ -85,6 +88,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
   const papers = R.cache?.papers || [];
   const heroN = R.loaded ? papers.length : 0;
   const f = R.rs.filters;
+  const app = useApp();
   useEffect(() => { setShown(RESEARCH_PAGE); }, [q, f.topics.length, f.types.length, f.recency]);
   /* stable handlers for the memoised cards: they call whatever the hook returned last render */
   const act = useRef({ markSeen: R.markSeen, toggleSave: R.toggleSave });
@@ -189,9 +193,12 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const matched = search(filterList(papers, f), q);
     const sorted = sortFeed(matched);
     const week = Date.now() - 7 * 86400000;
-    const fresh = sorted.filter((p) => (p.addedAt || p.publishedAt || 0) >= week);
+    /* lane FG: the web's "Relevant to your training", first, only with no search and no topic or type filter */
+    const picks = !q && !f.topics.length && !f.types.length ? researchPicksFor(app.state, sorted) : [];
+    const picked = new Set(picks.map((x) => x.p.id));
+    const fresh = sorted.filter((p) => (p.addedAt || p.publishedAt || 0) >= week && !picked.has(p.id));
     const fset = new Set(fresh);
-    const rest = sorted.filter((p) => !fset.has(p));
+    const rest = sorted.filter((p) => !fset.has(p) && !picked.has(p.id));
     const card = (p: Paper, i: number) => <PaperCard key={p.id} i={i} p={p} saved={!!R.rs.saved[p.id]} read={!!R.rs.read[p.id]} isNew={!R.rs.seen[p.id]}
       open={openPaper} save={savePaper} />;
     const Sec = ({ t }: { t: string }) => <SectionLabel>{t}</SectionLabel>;
@@ -206,6 +213,8 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
       const page = sorted.length ? fresh.concat(rest).slice(0, shown) : [];
       const nFresh = Math.min(fresh.length, page.length);
       list = (<>
+        {picks.length ? <View testID="research-picks"><Sec t="Relevant to your training" />{picks.map((x, i) => <PaperCard key={x.p.id} i={i} p={x.p} why={x.why}
+          saved={!!R.rs.saved[x.p.id]} read={!!R.rs.read[x.p.id]} isNew={!R.rs.seen[x.p.id]} open={openPaper} save={savePaper} />)}</View> : null}
         {nFresh ? <Sec t="New this week" /> : null}{page.slice(0, nFresh).map(card)}
         {page.length > nFresh ? <Sec t="Recent research" /> : null}{page.slice(nFresh).map(card)}
         {fresh.length + rest.length > page.length ? <Button testID="research-more" kind="secondary" title={`Show more ${fresh.length + rest.length - page.length}`} onPress={() => setShown(shown + RESEARCH_PAGE)} /> : null}

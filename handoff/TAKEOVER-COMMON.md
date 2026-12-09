@@ -19,7 +19,8 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
   docs/native/OWNER-DECISIONS.md (latest: #24).
 
 ## Branches
-- `claude/native-staging` (head 2440f89 = AS + its follow-up; fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
+- `claude/native-staging` (newest 9f0266b: + RB f8124c5 (web Finished 'Got it' rim + owner shots); before it 42bf969 = FG batch 2; 2a49ae0: + FG batch 1, RB, AS rest-days-only; jest 77/600, tsc; full web suite
+  on newest not yet run. Older head 2440f89 = AS + its follow-up; fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
   (web 386/386 specs, jest 67 suites / 538 tests, tsc clean, engine current).
 - `claude/native-mobile` (34068e5 = RW + AS + follow-up; full gate green 8 Dec ~23:59 UTC: web 386/387 with altadd
   (load-sensitive) passing alone, jest 68/546, tsc clean, engine current): the GATED branch. Fast-forward only after a full gate passes on the
@@ -74,11 +75,25 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   bubble-look glass object (Blender / three.js / tools/glass), HUD overlays, physics, configurator. Hero = RS bake;
   log plate baked with tools/site/render_plate.py (A/B vs app plate matched, 70005fe). Now baking every plate
   size (lb + kg) so bar/belt/configurator compose any load; three.js only if still needed. Owner has v2 videos.
+- FG first batch MERGED 2f8cee0 (Today soreness/weigh-in rows, fix a past session, lift chart, tour, plan
+  share, soreness reminder with the owner-approved reminders.test.ts:164 move; text size = follows iOS by design;
+  jest 73/577, tsc, core 19/19, engine 1241 names; full web suite on 2f8cee0 not yet run). Batch 2 MERGED a6c6cd9:
+  research picks (exById stub, web behaviour unchanged; making that signal real = owner decision), full
+  EX_LIBRARY in the builder, Low Power Mode stills (NEW dependency expo-battery: the next iPhone build needs it).
+  Lane FG DONE. jest 77/600, tsc, core 19/19, engine 1247 names.
 - FG `claude/features` (Opus, session_01VNSYhrbhA9HDrS4Mun2Uvs, started 20:05 at the owner's request "make a lane
   for all the features that need to be added"): re-audit FEATURE-GAPS, then build the missing features outside
-  the workout screen (prompt handoff/lanes/FG-prompt.md). WB MERGED 43e52c7 (phone gate 546/546, tsc, core 19/19, engine regenerated 1184 names; web suite running).
-  Lane FW (workout-screen features: add/reorder/travel,
-  plate maths, bodyweight mode, preflight) starts after WB merges.
+  the workout screen (prompt handoff/lanes/FG-prompt.md). WB MERGED 43e52c7 + its bw+ box fix (eb7ee9d; lead restored the tools guard in wblayout). WB's own full
+  suite on fde1c21 390/390; lead's full web gate on eb7ee9d running; native-mobile still 34068e5.
+- RB `claude/rainbow` (Sonnet, session_01VNSYhuRjxTLJHDfAu1RUsp): rainbow rim back (decision 26): ONE thin rim
+  per screen on the main button only; spec moves dgfirst + rp1-editorial C.prism approved by the owner.
+  MERGED (narrowed, da732f9) into staging; jest 590/590, tsc, rainbow + dgfirst pass. f8124c5 merged (9f0266b); owner shots sent 9 Dec. Lane RB done.
+- Owner decisions 9 Dec: #25 soreness reminder on the phone (FG moves reminders.test.ts:164, approved);
+  #22 follow-up: missed card on rest days only (AS MERGED 2a49ae0; lane AS done); text size on the phone = follows iOS (lead).
+- Usage limit stopped every lane and the lead again ~00:30-05:05 UTC 9 Dec; all resumed 05:08.
+- FW `claude/workout-features` (Opus, session_01VNSYhupxxqQitBtqbZ5NA1, started 00:03 9 Dec): phone workout
+  screen: bw+ belt like the web, plate maths, add/reorder/travel, start check, Rest glass head, voice if free
+  (prompt handoff/lanes/FW-prompt.md).
 - RW web redesign: MERGED 70824ca (review fixes, Gym mode only #20, web glass heads; spec moves under
   #17/#19/#20 logged in handoff/lanes/RW.md, checked by the lead). It also puts the editorial tab bar on
   Today (todaylock.mjs: 0 pixels differ above the bar); show the owner.

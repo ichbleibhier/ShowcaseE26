@@ -24,7 +24,10 @@ import { FS, GAP, GUTTER, R, SP } from "../../ui/tokens";
 import { TYPE } from "../../ui/theme";
 import { useTabInset } from "../../ui/inset";
 import { schedOnOpen, schedToday } from "../../ui/today/sched";
-import { SchedCard, SchedUndo } from "../../ui/today/SchedCard";
+import { SchedUndo } from "../../ui/today/SchedCard";
+import { DueRows } from "../../ui/today/DueRows";
+import { Tour } from "../../ui/tour/Tour";
+import { markTourDone, tourSeen } from "../../ui/tour/tour";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 export default function Today() {
@@ -51,7 +54,6 @@ export default function Today() {
   const view = facts.view;
   /* lane AS: the missed workout, live (docs/native/scheduling). On open and on coming back from the
      background the days that went by are recorded and a same-days week rolls over, as on the web. */
-  const [schedHidden, setSchedHidden] = useState("");
   const sched = useMemo(() => schedToday(state, now), [state, tick]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const run = () => { void replaceState((s) => schedOnOpen(s, new Date()) || s); };
@@ -59,7 +61,6 @@ export default function Today() {
     const sub = RNAppState.addEventListener("change", (a) => { if (a === "active") { run(); setTick((x) => x + 1); } });
     return () => sub.remove();
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
-  const schedOffer = schedHidden === todayStr(now) ? null : sched.offer;
   const brief = useMemo(() => (hasPlan && wid ? briefOf(state, wid, plan, now) : { left: null, right: null }),
     [state, wid, hasPlan, tick]);  // eslint-disable-line react-hooks/exhaustive-deps
   const resting = !!view && view.restToday && !active;
@@ -68,9 +69,12 @@ export default function Today() {
   const pendAt: number | null = running ? (state as any).sleepPend.startedAt : null;
   /* On open, once: the morning sheet when the clock ran a night (or a first open before noon),
      else "turning in?" in the night window. The web's openingPrompts(). */
+  /* lane FG: the first-run tour, once, before anything else is asked (the web starts it after onboarding) */
+  const [tour, setTour] = useState(false);
   useEffect(() => {
     if (!hasPlan || auto.current || active) return;
     auto.current = true;
+    if (!tourSeen(state)) { setTour(true); return; }
     if (state.prefs && (state.prefs as any).sleepPrompt === false) return;
     const m = morningDue(state, now);
     if (m.kind === "drop") { void replaceState((s) => dropSleep(s)); return; }
@@ -139,14 +143,17 @@ export default function Today() {
             {plan.length > 8 ? <Text style={[TYPE.caption, { marginTop: SP.sm }]}>and {plan.length - 8} more</Text> : null}
           </GlassCard>
         </Rise>
-        {schedOffer ? <SchedCard state={state} offer={schedOffer} commit={commit} now={now} onHide={() => setSchedHidden(todayStr(now))} /> : null}
+        {/* lane AS: no missed-workout card on a training day (decision 22 follow-up, rest days only); the rest screen offers it */}
       </>)}
       {hasPlan && sched.undo ? <SchedUndo row={sched.undo} say={sched.undoSay} commit={commit} now={now} /> : null}
       {askEnergy ? <EnergyCard commit={commit} now={now} /> : null}
+      {/* lane FG: the soreness check and the weigh-in, one quiet row each, only when due */}
+      {hasPlan && !active ? <DueRows state={state} commit={commit} now={now} /> : null}
       {hasPlan && view && !resting ? <TakeRest view={view} commit={commit} now={now} blocked={!!active || !!done} /> : null}
       {hasPlan ? <CycleStrip state={state} /> : null}
       <SleepSheet open={sheet === "sleep"} onClose={() => setSheet("")} commit={commit} now={now} />
       <SleepRunningSheet open={sheet === "running"} onClose={() => setSheet("")} commit={commit} startedAt={pendAt || now.getTime()} now={now} />
+      <Tour visible={tour} onDone={() => { setTour(false); void replaceState((st) => markTourDone(st)); }} />
       <MorningSheet key={String(pendAt)} open={sheet === "morning"} onClose={() => setSheet("")} commit={commit} pend={pendAt} now={now} />
 
     </ScrollView>
