@@ -142,6 +142,8 @@ export const ROOTS = [
   "sweepSessionPRs", "scoreWorkout", "suppressFromSession", "unsuppressFromSession", "sideTarget", "bwSeedSet",
   // lane FG, the Record Book lift page: every session on the lift, for its chart and list (index.html liftHistoryHTML)
   "liftSessions",
+  // lane FG, the plan as a document to share (index.html downloadPlanDoc: buildPlanHTML)
+  "buildPlanHTML",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
@@ -163,10 +165,11 @@ export const CUTS = {
   queueSync: "the web's sync timer; the phone has its own sync queue",
   askConfirm: "the web's yes/no sheet (a load that looks wrong); with no host answer the plan is left alone",
   flushHeldCycleReview: "shows the held end-of-cycle review on the web; the phone shows its own",
+  profileName: "the web's list of local profiles (PROF); the phone has one person, whose name the host hands in (lane FG, the plan document)",
 };
 /* What a cut gives back when the host has no function for it, where undefined would break
    the copied code (askConfirm(...).then). */
-export const CUT_DEFAULTS = { askConfirm: "Promise.resolve(false)", flushHeldCycleReview: "false" };
+export const CUT_DEFAULTS = { askConfirm: "Promise.resolve(false)", flushHeldCycleReview: "false", profileName: '"Me"' };
 /* What the web does when its state is replaced (an account pull, index.html "USER_ALIASES
    = S.exAliases; invalidateTableOrigin();") and on load (applySplit), so setState() does it
    too: your own exercise renames go live and the name caches are cleared. */

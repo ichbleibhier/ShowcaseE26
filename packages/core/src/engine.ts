@@ -29,6 +29,8 @@ export interface EngineHost {
   askConfirm?: (q: { title: string; body: string; yes: string; no: string }) => Promise<boolean>;
   /* the web shows a held end-of-cycle review here; without it the review stays pending */
   flushHeldCycleReview?: () => boolean;
+  /* the person's name where the web reads its profile list (the plan document's title); "Me" without it */
+  profileName?: () => string;
 }
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /* THE ENGINE'S CLOCK. Every "now" the copied code reads (Date.now(), new Date()) comes from
@@ -224,6 +226,8 @@ export interface Engine {
   bwSeedSet(entry: Entry, set: Any): void;
   /* lane FG: every session on a lift, oldest first: {at, date, gym, add, top {w, reps, rpe}, sets, reps, vol, hurt, why, from} */
   liftSessions(name: string): Any[];
+  /* lane FG: the whole plan as one HTML document (index.html buildPlanHTML; downloadPlanDoc saves it as .doc) */
+  buildPlanHTML(): string;
   /* Does the plan put a rest on today (pinned week or the rotation), not trained yet? */
   scheduledRestToday(): boolean;
   /* a rest taken today, or one scheduled */

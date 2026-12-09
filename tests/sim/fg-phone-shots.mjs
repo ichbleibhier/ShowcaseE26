@@ -108,4 +108,16 @@ const fxTour = Object.assign(clone(FX), {prefs: Object.assign({}, FX.prefs, {sle
 await shot('fg-5-tour-first', {fx: fxTour, before: async p=>{ await p.getByTestId('tour').first().waitFor(); }});
 await shot('fg-5-tour-last', {fx: fxTour, before: async p=>{ for(let i = 0; i < 4; i++) await click(p, 'tour-next'); }});
 
+/* 6. THE PLAN AS A DOCUMENT: the entry on the Plan tab, and the document itself (the engine's buildPlanHTML, the
+   file the share sheet receives) opened at phone width */
+await shot('fg-6-plan-doc-entry', {fx: fxNoPrompt, before: async p=>{
+  await p.getByRole('tab', {name: /plan/i}).first().click(); await p.waitForTimeout(1200); await scrollTo(p, 'plan-doc'); }});
+if(!shots || shots.includes('fg-6-plan-document')){
+  const { createEngine } = await import('../../packages/core/src/engine.generated.js');
+  const e = createEngine({profileName: ()=> 'Sam'}, {nowMs: ()=> T('2026-12-09T12:00:00')}); e.setState(clone(fxNoPrompt));
+  const ctx = await b.newContext({viewport: {width: 393, height: 852}, deviceScaleFactor: 2});
+  const p = await ctx.newPage(); await p.setContent(e.buildPlanHTML()); await p.evaluate(BANNER.replace('BROWSER PREVIEW, not an iPhone screenshot', 'The shared document, opened at phone width'));
+  await p.screenshot({path: path.join(OUT, 'fg-6-plan-document.png')}); await ctx.close(); console.log('ok  fg-6-plan-document');
+}
+
 await b.close(); srv.close();

@@ -19,6 +19,8 @@ import { SplitEditor } from "../../ui/plan/SplitEditor";
 import { PlanHistory } from "../../ui/plan/PlanHistory";
 import { BuildPlanSheet } from "../../ui/plan/build";
 import { ImportPlanSheet } from "../../ui/plan/import";
+import { planDocFile } from "../../ui/plan/planDoc";
+import { shareFile } from "../../ui/data/files";
 import { announce, joinLabel, repsSpoken, useLargeText } from "../../ui/a11y";
 import { ED, SP } from "../../ui/tokens";
 import { useTabInset } from "../../ui/inset";
@@ -29,7 +31,8 @@ const splitWord = (name?: string) => { const n = (name || "").trim(); if (!n) re
 const lifts = (n: number) => `${n} ${n === 1 ? "lift" : "lifts"}`;
 export default function Plan() {
   const tabInset = useTabInset();
-  const { state, active, begin } = useApp();
+  const { state, active, begin, meta: who } = useApp();
+  const [doc, setDoc] = useState("");
   const insets = useSafeAreaInsets();
   const large = useLargeText();
   const unit = unitsOf(state);
@@ -91,6 +94,14 @@ export default function Plan() {
         <Button title="What changed your plan" kind="quiet" testID="plan-history" onPress={() => setView({ k: "history" })} />
         <Button title="Build a plan by hand" kind="quiet" testID="plan-build" onPress={() => setBuilding(true)} />
         <Button title="Import a plan" kind="quiet" testID="plan-import" onPress={() => setImporting(true)} />
+        {/* lane FG: the web's "Save as .doc", through the share sheet (Files, Mail, AirDrop, Print) */}
+        <Button title="Share the plan as a document" kind="quiet" testID="plan-doc" onPress={async () => {
+          try {
+            const r = await shareFile(planDocFile(state, who && who.name, Date.now()));
+            setDoc(r === "shared" ? "" : "Sharing is not available on this device.");
+          } catch { setDoc("Couldn't make the document. Try again."); }
+        }} />
+        {doc ? <Text testID="plan-doc-msg" accessibilityLiveRegion="polite" style={[ETYPE.callout, { marginTop: SP.xs }]}>{doc}</Text> : null}
       </View>
       <BuildPlanSheet visible={building} onClose={() => setBuilding(false)} />
       <ImportPlanSheet visible={importing} onClose={() => setImporting(false)} onAdopted={(name: string) => announce("Plan added: " + name, { queue: true })} />
