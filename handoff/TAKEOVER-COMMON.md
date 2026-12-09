@@ -64,7 +64,9 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   (phone Your week in the editorial look; every repair skips calibration so the revert stays exact). Lane done. Owner questions (ask one at a
   time): (1) missed card under Today's start button on training days, or rest days only? (2) weekly review as a
   line in Settings > Your week, or its own screen / Monday reminder?
-- LS `claude/launch-site` (Sonnet, session_01VNSYhsZN3UwXJVQo12uw87, restarted 18:51; the earlier
+- LS PAUSED by the owner 9 Dec ~00:10 UTC ("stop the launch site for now I'll work on that later"); work stays on
+  claude/launch-site, not merged. Do not restart it until the owner asks.
+  Was: LS `claude/launch-site` (Sonnet, session_01VNSYhsZN3UwXJVQo12uw87, restarted 18:51; the earlier
   session pushed nothing): the getelement26.com launch site in launch/, owner's uncommon skill
   (ichbleibhier/uncommon-), site-dist build, docs/launch/DEPLOY.md. Live only after the owner connects
   Cloudflare Pages and says yes. First version f3dca81 reviewed; then the OWNER asked for a truly
@@ -74,7 +76,8 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   size (lb + kg) so bar/belt/configurator compose any load; three.js only if still needed. Owner has v2 videos.
 - FG `claude/features` (Opus, session_01VNSYhrbhA9HDrS4Mun2Uvs, started 20:05 at the owner's request "make a lane
   for all the features that need to be added"): re-audit FEATURE-GAPS, then build the missing features outside
-  the workout screen (prompt handoff/lanes/FG-prompt.md). Lane FW (workout-screen features: add/reorder/travel,
+  the workout screen (prompt handoff/lanes/FG-prompt.md). WB MERGED 43e52c7 (phone gate 546/546, tsc, core 19/19, engine regenerated 1184 names; web suite running).
+  Lane FW (workout-screen features: add/reorder/travel,
   plate maths, bodyweight mode, preflight) starts after WB merges.
 - RW web redesign: MERGED 70824ca (review fixes, Gym mode only #20, web glass heads; spec moves under
   #17/#19/#20 logged in handoff/lanes/RW.md, checked by the lead). It also puts the editorial tab bar on
