@@ -25,6 +25,7 @@ import { TYPE } from "../../ui/theme";
 import { useTabInset } from "../../ui/inset";
 import { schedOnOpen, schedToday } from "../../ui/today/sched";
 import { SchedCard, SchedUndo } from "../../ui/today/SchedCard";
+import { DueRows } from "../../ui/today/DueRows";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 export default function Today() {
@@ -143,6 +144,8 @@ export default function Today() {
       </>)}
       {hasPlan && sched.undo ? <SchedUndo row={sched.undo} say={sched.undoSay} commit={commit} now={now} /> : null}
       {askEnergy ? <EnergyCard commit={commit} now={now} /> : null}
+      {/* lane FG: the soreness check and the weigh-in, one quiet row each, only when due */}
+      {hasPlan && !active ? <DueRows state={state} commit={commit} now={now} /> : null}
       {hasPlan && view && !resting ? <TakeRest view={view} commit={commit} now={now} blocked={!!active || !!done} /> : null}
       {hasPlan ? <CycleStrip state={state} /> : null}
       <SleepSheet open={sheet === "sleep"} onClose={() => setSheet("")} commit={commit} now={now} />

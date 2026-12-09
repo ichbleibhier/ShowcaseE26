@@ -130,6 +130,12 @@ export const ROOTS = [
   "schedPreview", "schedApply", "schedUndo", "schedUndoable", "schedCanUndo", "schedAuto", "schedCoverage",
   "schedPatterns", "schedDismiss", "schedMovePlan", "schedApplyMove", "schedSetMode", "schedCanPin",
   "schedMainMuscles", "schedRows", "schedWeekday", "schedCloseWeek", "schedNextTraining", "schedDayAdd", "schedWeekReport", "schedReconcilePreview", "schedRevertRepair", "schedRepairNow", "schedMondayMs",
+  // lane FG, the soreness check and the weigh-in line on Today (index.html soreDueHTML, weighDueHTML and
+  // their handlers) and the reminders' own words, so the phone asks the same muscles at the same hour
+  // (ui/reminders/facts.ts takes these over by itself). domsRemindFor, which turns on the soreness
+  // REMINDER, waits for the lead (an old test pins the phone without it; handoff/lanes/FG.md)
+  "domsDueToday", "domsCheckOpen", "domsCheckTime", "domsCheckTimeLearn", "soreWrite", "soreSkipMark", "bodyLogDue", "bodyDueLine", "rbDays",
+  "reminderText", "sessionNameFor", "domsCheckMin", "gName",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
@@ -137,7 +143,9 @@ export const ROOTS = [
    so the phone sends exactly the request the web sends; the reading screen's stage words and
    the retry budget, so it waits and words a wait exactly as the web does. */
 export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SCHEMA", "AI_MATCH_SCHEMA", "AI_STEPS",
-  "AI_RETRY_MAX", "AI_RETRY_DELAYS"];
+  "AI_RETRY_MAX", "AI_RETRY_DELAYS",
+  // lane FG: the four soreness words and the tag a rest-day answer carries
+  "SORE_WORDS", "SORE_BY_PEAK"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",
