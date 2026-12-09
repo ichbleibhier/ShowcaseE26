@@ -21,7 +21,7 @@ Expo's guide says Apple does not reliably read manifests of static CocoaPods, so
 ## Not declared, on purpose
 
 - `Health` (body measurements, sleep, injuries pulled from a web account), and `CrashData`: `store/app-privacy-answers.md` lists these as "potentially" or "recheck". Declaring either is a business decision. [OWNER TO FILL: decide whether the phone's re-upload of web body, sleep and injury data counts as Health, and whether a crash message in a problem report counts as Crash Data; then add the type to `ios.privacyManifests` and to `mobile/__tests__/privacy.test.ts`]
-- `expo-notifications` ships its own manifest, but no native screen registers for push (`mobile/src/app/`). No push-related data type is declared. [OWNER TO FILL: final iPhone feature and SDK inventory before submission]
+- `expo-notifications` ships its own manifest; the phone only schedules local notifications (reminders, rest alarm: `mobile/src/ui/reminders/notify.ts`, `mobile/src/ui/workout/restAlarm.ts`) and never registers for push. No push-related data type is declared. [OWNER TO FILL: final iPhone feature and SDK inventory before submission]
 - `expo-dev-client` / dev launcher use `UserDefaults` too but belong to development builds only. [OWNER TO FILL: confirm the release build excludes dev-client code]
 
 ## Release checks for the owner

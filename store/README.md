@@ -27,4 +27,6 @@ Drafts for the iPhone app on `claude/native-mobile`, reviewed against source on 
 14. `[OWNER TO FILL: decide whether to declare Health and Crash Data in the manifest]` (see `privacy-manifest-notes.md`)
 15. `[OWNER TO FILL: confirm the release build excludes dev-client code]`
 
-The account record and data blob have no TTL in `proxy/accountworker.js`. The current phone screens in `mobile/src/app/` do not include the web app's research, AI import or share-link screens (`index.html`); the release feature inventory needs checking before publication.
+The account record and data blob have no TTL in `proxy/accountworker.js`.
+
+**Refreshed 9 December 2026 (lane QP).** The phone now has a plan builder and plan import, the Research tab, coach share links and local reminders (see the policy's feature paragraph). The earlier drafts said these were web-only; the policy, terms, listing, privacy answers and manifest notes now match the code. Still the owner's: every placeholder above, the final App Store Connect answers (plan import to Google Gemini is the one to look at twice), and a check of the release build. Nothing has been submitted.
