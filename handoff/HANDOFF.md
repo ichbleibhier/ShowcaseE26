@@ -9,6 +9,7 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+9 Dec ~17:10 UTC: owner approved bodymap.mjs:87 move + map restyle + Body release; then asked for MANY layout variations (simple, up front). Lane BV started (Sonnet, session_01VNSYhtCUE1wM7uQ1dwdXJi, claude/body-variations): 10 mockups + contact sheet. Body release HELD until the owner picks. BD doing the map restyle + the one approved move.
 9 Dec ~16:45 UTC: owner picked C (swipeable cards + liquid shapes). BD built web + phone on claude/body-redo (phone f71ee2b, then web/phone polish; jest 83/626, tsc, body specs pass). WAITING ON OWNER: (1) bodymap.mjs:87 'map in the first screen' (<844px, now ~974) -> recommended: allow just below the cards; (2) yes to release the Body redo on the web. Not merged yet.
 9 Dec ~14:46 UTC: owner unhappy with the Body tab (decision 28). Lane BD started (Sonnet, session_01VNSYhsYvW5NiDqqVbD7YCh, claude/body-redo): step 1 = 3 mockup directions, owner picks, then build web + phone.
 9 Dec ~13:05 UTC: WEB RELEASE 2026.12.09.1 PUBLISHED (owner yes, decision 27). Full gate on e6325b7: web 395/395, jest 83/626, tsc, engine current. claude/element26-pdf-importer-timl9t (live Pages) and claude/native-mobile fast-forwarded to e6325b7. main NOT touched (still fe67790; a main push may rebuild the gemini worker). Rollback if needed: push fe67790 to the live branch (needs owner yes, force). Lanes WR and QP done; QP 3a40719 (store docs) to merge next.
