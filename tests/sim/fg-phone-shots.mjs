@@ -125,4 +125,10 @@ const FEED = JSON.parse(readFileSync(path.join(ROOT, 'tests/fixtures/research-fe
 await shot('fg-7-research-picks', {fx: fxNoPrompt, local: {'e26.research.v1': JSON.stringify({papers: FEED.papers || FEED, at: Date.parse('2026-12-06T15:00:00Z')})},
   before: async p=>{ await p.getByRole('tab', {name: /research/i}).first().click(); await p.waitForTimeout(1500); await scrollTo(p, 'research-picks'); }});
 
+/* 8. THE BUILDER'S LIBRARY, NOW THE WEB'S WHOLE LIST: Plan > Build a plan by hand > Add lifts > "row" */
+await shot('fg-8-library-search', {fx: fxNoPrompt, before: async p=>{
+  await p.getByRole('tab', {name: /plan/i}).first().click(); await p.waitForTimeout(1200);
+  await click(p, 'plan-build'); await p.waitForTimeout(900); await click(p, 'pb-next'); await p.waitForTimeout(700);
+  await p.getByTestId('pb-search').first().fill('row'); await p.waitForTimeout(800); await p.keyboard.press('Tab'); }});
+
 await b.close(); srv.close();

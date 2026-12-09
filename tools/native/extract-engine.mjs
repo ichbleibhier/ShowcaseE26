@@ -156,7 +156,10 @@ export const ROOTS = [
 export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SCHEMA", "AI_MATCH_SCHEMA", "AI_STEPS",
   "AI_RETRY_MAX", "AI_RETRY_DELAYS",
   // lane FG: the four soreness words and the tag a rest-day answer carries
-  "SORE_WORDS", "SORE_BY_PEAK"];
+  "SORE_WORDS", "SORE_BY_PEAK",
+  // lane FG: the whole exercise library ({slot: [{name, gear, cue}]}, after the catalogue's load-time merges),
+  // so the phone's plan builder searches the web's own list instead of rebuilding one (ui/plan/build/library.ts)
+  "EX_LIBRARY"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",

@@ -233,6 +233,8 @@ export interface Engine {
   researchPicks(sorted: Any[], sig?: Any): { p: Any; why: string }[];
   researchSignals(): Any;
   researchPersonalOn(): boolean;
+  /* lane FG: the web's whole exercise library, {slot: [{name, gear, cue}]} */
+  EX_LIBRARY: Record<string, { name: string; gear: string; cue: string }[]>;
   /* Does the plan put a rest on today (pinned week or the rotation), not trained yet? */
   scheduledRestToday(): boolean;
   /* a rest taken today, or one scheduled */
