@@ -51322,6 +51322,13 @@ function researchSignals(){
   }catch(e){}
   return sig;
 }
+/* exById() WAS NEVER DEFINED ANYWHERE, so the "what they actually train" block above has
+   always thrown inside its try and left sig.muscles unset. This stub returns what that line
+   has always produced, nothing, so the web behaves exactly as before and the shared engine
+   can carry researchSignals() to the phone (lane FG). Making the block real (sessions carry
+   a name, not an ex id; RESEARCH_MUSCLE_WORDS uses its own muscle keys) is a separate,
+   visible change to the research order, left for a decision. */
+function exById(id){ return null; }
 /* Each rule names the topic it wants and the sentence it would say. Deliberately a small
    explicit table rather than a scorer: a reader should be able to read the reason and
    recognise it as true of their own training. */

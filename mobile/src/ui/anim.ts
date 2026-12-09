@@ -36,6 +36,22 @@ export function useReduceMotion(): boolean {
   return r;
 }
 
+/* iOS Low Power Mode, live (lane FG): when it is on, the glass heads show their still and do not play their loop.
+   expo-battery is read inside a try, so a build or a test without it simply reads "off". */
+let Bat: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
+try { Bat = require("expo-battery"); } catch { Bat = null; }
+export function useLowPower(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    let sub: { remove: () => void } | undefined;
+    try { Bat?.isLowPowerModeEnabledAsync?.().then((v: boolean) => { if (live) setOn(!!v); }).catch(() => {}); } catch { /* no module */ }
+    try { sub = Bat?.addLowPowerModeListener?.((e: { lowPowerMode: boolean }) => setOn(!!(e && e.lowPowerMode))); } catch { /* no module */ }
+    return () => { live = false; try { sub?.remove(); } catch { /* gone */ } };
+  }, []);
+  return on;
+}
+
 const bez = (c: readonly number[]) => RA!.Easing.bezier(c[0], c[1], c[2], c[3]);
 
 /* PRESS: 0 at rest, 1 fully pressed. Returns the style to put on the pressed view and the two handlers.
