@@ -24,7 +24,7 @@ export function createEngine(host = {}, clock = {}){
   const askConfirm = (...args)=> (typeof host.askConfirm === "function" ? host.askConfirm(...args) : Promise.resolve(false));   // the web's yes/no sheet (a load that looks wrong); with no host answer the plan is left alone
   const flushHeldCycleReview = (...args)=> (typeof host.flushHeldCycleReview === "function" ? host.flushHeldCycleReview(...args) : false);   // shows the held end-of-cycle review on the web; the phone shows its own
   const profileName = (...args)=> (typeof host.profileName === "function" ? host.profileName(...args) : "Me");   // the web's list of local profiles (PROF); the phone has one person, whose name the host hands in (lane FG, the plan document)
-const APP_VERSION = "2026.12.06.1";
+const APP_VERSION = "2026.12.09.1";
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
 const AI_PROXY = "https://element26-gemini.ferbyablon.workers.dev";
 const AI_MODEL = "gemini-3.6-flash";

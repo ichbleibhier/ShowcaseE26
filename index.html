@@ -9979,7 +9979,7 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.06.1";
+const APP_VERSION = "2026.12.09.1";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
@@ -69480,8 +69480,11 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.06.1";
+const NEWS_FOR = "2026.12.09.1";
 const NEWS = [
+  {k:"A new look", s:["Every screen has the new finish: flat cards on a quiet dark page, one clean tab bar, and one thin rainbow rim on the main button of each screen. Gym mode is the one workout screen now, with every lift and every action in reach.",
+    "Your week is under Settings \u203a Training: a missed workout is offered a make-up day, and a missed card shows on rest days only. A day after a hard session, Element 26 can ask how sore a muscle is, one tap each. Research opens on the papers most relevant to your training, and the exercise library is complete.",
+    "Belts and bodyweight loads read right on the plate steps, and a variant of a lift you already do starts on a careful estimate, marked as one."]},
   {k:"Element 26 is moving", s:["Element 26 is moving to the App Store and Google Play and will no longer be hosted here. Download a copy of your data before the date on the announcement: it opens on its own, and you can open it again any time from Settings \u203a Help and support."]},
   {k:"Contact support", s:["Settings \u203a Help and support \u203a Contact support sends a message straight to the Element 26 team: ask for help, report a problem, or suggest an idea."]},
   {k:"A new finish", s:["Cards are made like the glass now: a dark pane with an edge that catches the light. Settings are a card each, two across. Muscles carry ring gauges, Plan\u2019s bars glow at the tip, and the last of the copper is gone."]},
