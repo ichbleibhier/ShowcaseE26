@@ -334,3 +334,11 @@ Lead choices: Cloudflare Pages, one project for the whole domain. The launch sit
 Then (owner, 8 Dec 2026, ~19:20 UTC): "You may also use blender or 3js and stuff like that for 3d effect but it should be photorealistic or the bubble theme". Lead to LS: Blender (free, headless Cycles bakes), three.js with a physical glass material and a real HDR, or the app's own tools/glass renderer ("A-bubble" style = the bubble theme); one section shown at photoreal quality before building them all.
 Then (owner, 8 Dec 2026, ~20:00 UTC), on the v2 recordings: "I don't like it first of all it's should be easy for the users like automatically or show what to click and stuff and laps I don't like the animation it's too complicated". Lead to LS: each section plays its point by itself on scroll (sets tick, plates load, the answer appears); touch is optional and labelled in plain words ("Tap a circle to tick a set"); cut the scramble headings, HUD rings, flip/drop buttons, shake and line reveals; one calm movement per section. (Lead read this as about the launch site; the owner may correct.)
 Then (owner, 9 Dec 2026, ~00:10 UTC): "Okay stop the launch site for now I'll work on that later". Lane LS paused; its work stays on claude/launch-site (not merged). Nothing goes live.
+
+## 25. Soreness reminder on the phone (owner, 9 Dec 2026, ~00:15 UTC)
+
+Asked: "Should I turn the soreness reminder on for the iPhone and update that test?" (the one assertion mobile/__tests__/reminders.test.ts:164, which pinned the phone's old gap of no soreness reminder). DECIDED: "Turn the soreness reminder on for the phone". Lane FG adds the engine roots and moves that one line ["train"] -> ["train", "sore", "sore2"], logged in handoff/lanes/FG.md.
+
+## 26. The rainbow highlight comes back (owner, 9 Dec 2026, ~00:10 UTC)
+
+Owner: "Also add the rainbow highlight back to the app on the web and the real one". The prism rim that the editorial redesign flattened (web: `.ed3 { --prism: flat hairline }`) returns on the web app and the iPhone app where the app had it before the redesign (main cream button rim, selected segment, selected tab). Today already has it. OPEN: two existing checks forbid it (tests/specs/dgfirst.mjs main action "no prism stop"; mobile/__tests__/rp1-editorial.test.tsx C.prism ban). Changing them needs the owner's explicit yes; asked 9 Dec.
