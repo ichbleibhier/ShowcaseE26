@@ -84,7 +84,7 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   suite on fde1c21 390/390; lead's full web gate on eb7ee9d running; native-mobile still 34068e5.
 - RB `claude/rainbow` (Sonnet, session_01VNSYhuRjxTLJHDfAu1RUsp): rainbow rim back (decision 26): ONE thin rim
   per screen on the main button only; spec moves dgfirst + rp1-editorial C.prism approved by the owner.
-  d93be75 had the old wider scope; told to narrow it.
+  MERGED (narrowed, da732f9) into staging; jest 590/590, tsc, rainbow + dgfirst pass. Owner shots pending.
 - Owner decisions 9 Dec: #25 soreness reminder on the phone (FG moves reminders.test.ts:164, approved);
   #22 follow-up: missed card on rest days only (AS doing it); text size on the phone = follows iOS (lead).
 - Usage limit stopped every lane and the lead again ~00:30-05:05 UTC 9 Dec; all resumed 05:08.
