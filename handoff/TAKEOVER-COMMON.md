@@ -19,9 +19,11 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
   docs/native/OWNER-DECISIONS.md (latest: #24).
 
 ## Branches
-- `claude/native-staging` (head 2440f89 = AS + its follow-up; fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
+- `claude/native-staging` (newest 2a49ae0: + FG batch 1, RB, AS rest-days-only; jest 74/591, tsc; full web suite
+  on it not yet run. Older head 2440f89 = AS + its follow-up; fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
   (web 386/386 specs, jest 67 suites / 538 tests, tsc clean, engine current).
-- `claude/native-mobile` (70824ca = RW merged, full gate green 8 Dec ~19:25 UTC): the GATED branch. Fast-forward only after a full gate passes on the
+- `claude/native-mobile` (34068e5 = RW + AS + follow-up; full gate green 8 Dec ~23:59 UTC: web 386/387 with altadd
+  (load-sensitive) passing alone, jest 68/546, tsc clean, engine current): the GATED branch. Fast-forward only after a full gate passes on the
   exact commit. The owner updates the iPhone from it.
 - LIVE WEB SITE = GitHub Pages from `claude/element26-pdf-importer-timl9t` (fe67790, same as `main`).
   Never push there or to `main` without the owner's explicit yes.
@@ -63,7 +65,9 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   (phone Your week in the editorial look; every repair skips calibration so the revert stays exact). Lane done. Owner questions (ask one at a
   time): (1) missed card under Today's start button on training days, or rest days only? (2) weekly review as a
   line in Settings > Your week, or its own screen / Monday reminder?
-- LS `claude/launch-site` (Sonnet, session_01VNSYhsZN3UwXJVQo12uw87, restarted 18:51; the earlier
+- LS PAUSED by the owner 9 Dec ~00:10 UTC ("stop the launch site for now I'll work on that later"); work stays on
+  claude/launch-site, not merged. Do not restart it until the owner asks.
+  Was: LS `claude/launch-site` (Sonnet, session_01VNSYhsZN3UwXJVQo12uw87, restarted 18:51; the earlier
   session pushed nothing): the getelement26.com launch site in launch/, owner's uncommon skill
   (ichbleibhier/uncommon-), site-dist build, docs/launch/DEPLOY.md. Live only after the owner connects
   Cloudflare Pages and says yes. First version f3dca81 reviewed; then the OWNER asked for a truly
@@ -71,16 +75,31 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   bubble-look glass object (Blender / three.js / tools/glass), HUD overlays, physics, configurator. Hero = RS bake;
   log plate baked with tools/site/render_plate.py (A/B vs app plate matched, 70005fe). Now baking every plate
   size (lb + kg) so bar/belt/configurator compose any load; three.js only if still needed. Owner has v2 videos.
+- FG first batch MERGED 2f8cee0 (Today soreness/weigh-in rows, fix a past session, lift chart, tour, plan
+  share, soreness reminder with the owner-approved reminders.test.ts:164 move; text size = follows iOS by design;
+  jest 73/577, tsc, core 19/19, engine 1241 names; full web suite on 2f8cee0 not yet run). Next: research picks
+  (exById stub approved), library from allExerciseNames, low power.
 - FG `claude/features` (Opus, session_01VNSYhrbhA9HDrS4Mun2Uvs, started 20:05 at the owner's request "make a lane
   for all the features that need to be added"): re-audit FEATURE-GAPS, then build the missing features outside
-  the workout screen (prompt handoff/lanes/FG-prompt.md). Lane FW (workout-screen features: add/reorder/travel,
-  plate maths, bodyweight mode, preflight) starts after WB merges.
+  the workout screen (prompt handoff/lanes/FG-prompt.md). WB MERGED 43e52c7 + its bw+ box fix (eb7ee9d; lead restored the tools guard in wblayout). WB's own full
+  suite on fde1c21 390/390; lead's full web gate on eb7ee9d running; native-mobile still 34068e5.
+- RB `claude/rainbow` (Sonnet, session_01VNSYhuRjxTLJHDfAu1RUsp): rainbow rim back (decision 26): ONE thin rim
+  per screen on the main button only; spec moves dgfirst + rp1-editorial C.prism approved by the owner.
+  MERGED (narrowed, da732f9) into staging; jest 590/590, tsc, rainbow + dgfirst pass. Owner shots pending.
+- Owner decisions 9 Dec: #25 soreness reminder on the phone (FG moves reminders.test.ts:164, approved);
+  #22 follow-up: missed card on rest days only (AS MERGED 2a49ae0; lane AS done); text size on the phone = follows iOS (lead).
+- Usage limit stopped every lane and the lead again ~00:30-05:05 UTC 9 Dec; all resumed 05:08.
+- FW `claude/workout-features` (Opus, session_01VNSYhupxxqQitBtqbZ5NA1, started 00:03 9 Dec): phone workout
+  screen: bw+ belt like the web, plate maths, add/reorder/travel, start check, Rest glass head, voice if free
+  (prompt handoff/lanes/FW-prompt.md).
 - RW web redesign: MERGED 70824ca (review fixes, Gym mode only #20, web glass heads; spec moves under
   #17/#19/#20 logged in handoff/lanes/RW.md, checked by the lead). It also puts the editorial tab bar on
   Today (todaylock.mjs: 0 pixels differ above the bar); show the owner.
 - DM own domain: MERGED 426f8d3. Decision 24: launch site at getelement26.com/, web app at /app/.
   Still to switch: E26_SITE / SITE_URL to /app/ (shares.test.tsx pin needs owner OK).
 - Done and merged: RK, RA2, RP1, RP2, RP3, PB, PI, CS, RS, RH, RM, DT, DM, RW, AS.
+Usage limit stopped every lane and the lead ~20:10-23:55 UTC 8 Dec; all resumed 23:59. WB reviewed by the lead
+(only spec move: bwauto 9.8 -> 10, decision 23, logged); merge when its full suite is green.
 Lanes stop at the 5-hour usage limit; resume them with a short "continue" message after the reset.
 
 ## Merge checklist for a lane branch
