@@ -275,3 +275,14 @@ footer a{color:var(--ink2)}
 .why-wrap{height:100%;top:50%}
 .cfg-wrap{height:100%;top:50%;pointer-events:none}
 .slot-close .plate-wrap{left:50%}
+
+/* v3: everything plays by itself; touch is optional and labelled */
+.later{opacity:0;transform:translateY(10px)}
+.sess,.answer,.reason{transition:opacity .6s var(--ease),transform .7s var(--ease)}
+.hint{color:var(--mute);font-size:15px;margin-top:16px;max-width:52ch}
+.demo{max-width:620px}
+.demo-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.demo-top .unit{margin-bottom:0}
+.slot-log{margin-bottom:clamp(20px,3vw,36px)}
+.feat+.hint{margin-top:20px}
+.slot-why,.slot-belt,.hud,.deck,.deck-ctl,.fin-ctl,#tiltRow{display:none!important}
