@@ -7,7 +7,8 @@ import { useTabInset } from "../inset";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Linking, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Chip, GlassCard, PressableScale, Rise, Sheet, Skeleton } from "../kit";
+import { LinearGradient } from "expo-linear-gradient";
+import { Button, Chip, GlassCard, PressableScale, Rise, Segmented, Sheet, Skeleton } from "../kit";
 import { ACCENT, C, DEPTH, FONT, GLASS, TYPE } from "../theme";
 import {
   RESEARCH_PAGE, RESEARCH_FRESH_MS, RESEARCH_RECENCY, RESEARCH_TOPICS, RESEARCH_TYPES, byline, filterList, relTime, safeUrl,
@@ -20,6 +21,24 @@ import { researchPicksFor } from "./picks";
 import { GAP, GUTTER, HIT, R, SP } from "../tokens";
 /* labels read lowercase (the web's voice) without changing the text itself */
 const SectionLabel = ({ children }: { children: React.ReactNode }) => <Text accessibilityRole="header" style={[TYPE.caption, { marginHorizontal: GUTTER + SP.xs, marginTop: GAP.section, marginBottom: SP.sm, textTransform: "lowercase" }]}>{children}</Text>;
+/* F1 (owner pick): ONE "filters · N" pill beside search opens the sheet; what is on shows as removable chips.
+   TOPIC_ON_PAGE keeps the scrolling Topic row on the page as well (the existing test presses research-topic-* there). Set it
+   false and Topic lives only in the sheet, which then takes the research-topic-* ids. */
+const TOPIC_ON_PAGE = true;
+const RECENCY_SHORT: Record<string, string> = { latest: "latest", m1: "month", m3: "3 mo", y1: "year", all: "all" };
+const GroupLabel = ({ label, hint }: { label: string; hint: string }) => (
+  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: SP.sm }}>
+    <Text accessibilityRole="header" style={[TYPE.bodyStrong, { fontSize: 15, textTransform: "lowercase" }]}>{label}</Text>
+    <Text style={[TYPE.caption, { textTransform: "lowercase" }]}>{hint}</Text>
+  </View>);
+function ActiveChip({ id, label, onRemove }: { id: string; label: string; onRemove: () => void }) {
+  return (
+    <PressableScale testID={id} accessibilityRole="button" accessibilityLabel={`Remove filter: ${label}`} feel="tap" onPress={onRemove}
+      contentStyle={{ minHeight: HIT - 8, flexDirection: "row", alignItems: "center", gap: SP.sm, borderRadius: R.pill, borderCurve: "continuous", borderWidth: 1, borderColor: GLASS.regular.border, paddingLeft: SP.md, paddingRight: SP.sm }}>
+      <Text style={[TYPE.callout, { color: C.text, textTransform: "lowercase" }]}>{label}</Text>
+      <Text style={[TYPE.callout, { color: C.faint }]}>×</Text>
+    </PressableScale>);
+}
 const CardLabel = ({ children }: { children: string }) => <Text accessibilityRole="header" style={[TYPE.caption, { marginBottom: SP.sm, textTransform: "lowercase" }]}>{children}</Text>;
 type View_ = { v: "feed" } | { v: "saved" } | { v: "paper"; id: string };
 
@@ -223,35 +242,56 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
     const moreOn = f.types.length + (f.recency !== "latest" ? 1 : 0);
     const any = f.topics.length || f.types.length || f.recency !== "latest";
     const onN = f.topics.length + moreOn;
+    const shownN = search(filterList(papers, f), q).length;
     const tog = (arr: string[], k: string) => { const i = arr.indexOf(k); if (i > -1) arr.splice(i, 1); else arr.push(k); };
     content = (<>
       <Text style={[TYPE.caption, { paddingHorizontal: GUTTER + SP.xs, textTransform: "lowercase" }]}>Research Lab · New science for better training.</Text>
       <View style={s.searchRow}>
         <View style={s.inputWrap}>
-          <TextInput testID="research-search" value={q} onChangeText={setQ} placeholder="training to failure, protein, rest periods…" placeholderTextColor={C.faint} selectionColor={ACCENT.solid}
+          <TextInput testID="research-search" value={q} onChangeText={setQ} placeholder="search papers" placeholderTextColor={C.faint} selectionColor={ACCENT.solid}
             accessibilityLabel="Search research" returnKeyType="search" autoCorrect={false} autoCapitalize="none" style={s.input} />
         </View>
         <PressableScale testID="research-more-filters" accessibilityRole="button" accessibilityLabel={`Filters${onN ? `, ${onN} on` : ""}`} accessibilityState={{ expanded: moreOpen }} feel="tap"
-          onPress={() => setMoreOpen(true)} contentStyle={[s.filterBtn, onN ? s.filterOn : null]}>
-          <Text style={[TYPE.bodyStrong, { fontSize: 15 }, onN ? { color: ACCENT.ink } : null]}>{onN ? `Filters · ${onN} on` : "Filters"}</Text>
+          onPress={() => setMoreOpen(true)}>
+          <LinearGradient colors={C.prism as any} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.7 }} style={s.rim}>
+            <View style={s.filterBtn}><Text style={[TYPE.bodyStrong, { fontSize: 15, textTransform: "lowercase" }]}>{onN ? `filters · ${onN}` : "filters"}</Text></View>
+          </LinearGradient>
         </PressableScale>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={s.topics}>
-        {RESEARCH_TOPICS.map((x) => <Chip key={x.k} testID={`research-topic-${x.k}`} label={x.t} on={f.topics.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.topics, x.k))}>{x.t.toLowerCase()}</Chip>)}
-      </ScrollView>
+      {any ? (
+        <View testID="research-active" style={s.chips}>
+          {f.topics.map((k) => <ActiveChip key={"t" + k} id={`research-active-topic-${k}`} label={RESEARCH_TOPICS.find((x) => x.k === k)?.t ?? k} onRemove={() => R.setFilters((ff) => tog(ff.topics, k))} />)}
+          {f.types.map((k) => <ActiveChip key={"y" + k} id={`research-active-type-${k}`} label={RESEARCH_TYPES.find((x) => x.k === k)?.t ?? k} onRemove={() => R.setFilters((ff) => tog(ff.types, k))} />)}
+          {f.recency !== "latest" ? <ActiveChip id="research-active-when" label={RESEARCH_RECENCY.find((x) => x.k === f.recency)?.t ?? f.recency} onRemove={() => R.setFilters((ff) => { ff.recency = "latest"; })} /> : null}
+          <PressableScale testID="research-active-clear" accessibilityRole="button" accessibilityLabel="Clear all filters" feel="tap"
+            onPress={() => R.setFilters((ff) => { ff.topics = []; ff.types = []; ff.recency = "latest"; })} contentStyle={{ minHeight: HIT, justifyContent: "center", paddingHorizontal: SP.xs }}>
+            <Text style={[TYPE.caption, { textDecorationLine: "underline", textTransform: "lowercase" }]}>clear all</Text>
+          </PressableScale>
+        </View>) : null}
+      {TOPIC_ON_PAGE ? (
+        <View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={s.topics}>
+            {RESEARCH_TOPICS.map((x) => <Chip key={x.k} testID={`research-topic-${x.k}`} label={x.t} on={f.topics.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.topics, x.k))}>{x.t.toLowerCase()}</Chip>)}
+          </ScrollView>
+          <LinearGradient pointerEvents="none" colors={["rgba(10,10,10,0)", "#0a0a0a"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 48 }} />
+        </View>) : null}
       {list}
       <PressableScale testID="research-saved-link" accessibilityRole="button" onPress={() => setView({ v: "saved" })} scale={false} style={{ marginTop: SP.lg }}>
         <GlassCard blur={false} pad={false}><View style={s.savedLink}><Text style={TYPE.bodyStrong}>Saved research</Text><Chip tone="accent">{String(Object.keys(R.rs.saved).length)}</Chip></View></GlassCard></PressableScale>
       <Text testID="research-asof" style={[TYPE.caption, { paddingHorizontal: GUTTER + SP.xs, marginTop: SP.sm, color: C.faint }]}>{asof}</Text>
       <Button testID="research-check" title="Check for new research" kind="quiet" disabled={R.loading} onPress={() => R.check(true)} />
-      <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title="Filters">
-        <Text style={[TYPE.caption, { marginBottom: SP.sm }]}>type of study</Text>
+      <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title="filters">
+        <GroupLabel label="topic" hint="pick any" />
+        <View style={s.wrap}>{RESEARCH_TOPICS.map((x) => <Chip big key={x.k} testID={`${TOPIC_ON_PAGE ? "research-sheet-topic" : "research-topic"}-${x.k}`} label={x.t} on={f.topics.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.topics, x.k))}>{x.t.toLowerCase()}</Chip>)}</View>
+        <View style={{ height: SP.lg }} />
+        <GroupLabel label="type of study" hint="pick any" />
         <View style={s.wrap}>{RESEARCH_TYPES.map((x) => <Chip big key={x.k} testID={`research-type-${x.k}`} label={x.t} on={f.types.includes(x.k)} onPress={() => R.setFilters((ff) => tog(ff.types, x.k))}>{x.t.toLowerCase()}</Chip>)}</View>
-        <Text style={[TYPE.caption, { marginTop: SP.lg, marginBottom: SP.sm }]}>published</Text>
-        <View style={s.wrap}>{RESEARCH_RECENCY.map((x) => <Chip big key={x.k} testID={`research-when-${x.k}`} label={x.t} on={f.recency === x.k} onPress={() => R.setFilters((ff) => { ff.recency = x.k; })}>{x.t.toLowerCase()}</Chip>)}</View>
+        <View style={{ height: SP.lg }} />
+        <GroupLabel label="published" hint="pick one" />
+        <Segmented compact value={f.recency} items={RESEARCH_RECENCY.map((x) => ({ id: x.k, label: RECENCY_SHORT[x.k] || x.t.toLowerCase(), testID: `research-when-${x.k}`, onPress: () => R.setFilters((ff) => { ff.recency = x.k; }) }))} />
         <View style={{ flexDirection: "row", gap: SP.sm, marginTop: SP.lg }}>
-          <View style={{ flex: 1 }}>{any ? <Button testID="research-clear" title="Clear all" kind="quiet" onPress={() => R.setFilters((ff) => { ff.topics = []; ff.types = []; ff.recency = "latest"; })} /> : null}</View>
-          <View style={{ flex: 1 }}><Button title="Done" onPress={() => setMoreOpen(false)} /></View>
+          <View style={{ flex: 0.4 }}>{any ? <Button testID="research-clear" title="clear" kind="quiet" onPress={() => R.setFilters((ff) => { ff.topics = []; ff.types = []; ff.recency = "latest"; })} /> : null}</View>
+          <View style={{ flex: 1 }}><Button testID="research-sheet-done" title={`show ${shownN} paper${shownN === 1 ? "" : "s"}`} onPress={() => setMoreOpen(false)} /></View>
         </View>
       </Sheet>
     </>);
@@ -270,8 +310,8 @@ const s = StyleSheet.create({
   searchRow: { flexDirection: "row", alignItems: "center", gap: SP.sm, paddingHorizontal: GUTTER, marginTop: SP.sm, marginBottom: SP.md },
   inputWrap: { flex: 1, borderRadius: R.pill, backgroundColor: GLASS.thin.tint, borderWidth: 1, borderColor: GLASS.regular.border, borderCurve: "continuous" },
   input: { ...TYPE.body, color: C.text, minHeight: 48, paddingHorizontal: SP.lg },
-  filterBtn: { minHeight: 48, borderRadius: R.pill, borderCurve: "continuous", paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: GLASS.regular.tint, borderWidth: 1, borderColor: GLASS.regular.border },
-  filterOn: { borderColor: ACCENT.line, backgroundColor: ACCENT.soft },
+  rim: { borderRadius: R.pill, borderCurve: "continuous", padding: 1.5 },
+  filterBtn: { minHeight: 45, borderRadius: R.pill, borderCurve: "continuous", paddingHorizontal: SP.lg, alignItems: "center", justifyContent: "center", backgroundColor: "#0a0a0a" },
   topics: { gap: SP.sm, paddingHorizontal: GUTTER, paddingVertical: SP.xs, alignItems: "center" },
   paper: { flexDirection: "row" },
   pt: { ...TYPE.bodyStrong, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },

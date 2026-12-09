@@ -306,7 +306,8 @@ export function Chip({ children, on, tone, lit, onPress, testID, label, big }: {
 /* ------------------------------------------------------------------------------------------ Segmented */
 /* A glass track with ONE cream thumb that slides (a spring with a little overshoot) to the chosen half; the prism edge rides on it.
    Each half is still its own tab button. */
-export function Segmented({ items, value }: { items: { id: string; label: string; onPress: () => void; testID?: string }[]; value: string }) {
+/* `compact`: for a control inside a sheet that already has its own gutter and for five short choices (no outer margin, tight halves) */
+export function Segmented({ items, value, compact }: { items: { id: string; label: string; onPress: () => void; testID?: string }[]; value: string; compact?: boolean }) {
   const reduce = useReduceMotion();
   const [w, setW] = useState(0);
   const n = Math.max(1, items.length), idx = Math.max(0, items.findIndex((i) => i.id === value));
@@ -314,7 +315,7 @@ export function Segmented({ items, value }: { items: { id: string; label: string
   const slide = useSlide(idx * seg, "liquid", reduce);
   const lit = useLit();
   return (
-    <View accessibilityRole="tablist" style={[s.seg, CONT, !lit && { backgroundColor: "transparent", borderColor: E.hair, borderWidth: 1 }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+    <View accessibilityRole="tablist" style={[s.seg, CONT, compact && { marginHorizontal: 0, marginBottom: 0 }, !lit && { backgroundColor: "transparent", borderColor: E.hair, borderWidth: 1 }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {w > 0 && !lit ? (
         <AView pointerEvents="none" style={[{ position: "absolute", top: pad, left: pad, width: seg, bottom: pad }, slide]}>
           <View style={{ flex: 1, borderRadius: R.pill, backgroundColor: E.ink }} />
@@ -329,7 +330,7 @@ export function Segmented({ items, value }: { items: { id: string; label: string
         const on = it.id === value;
         return (
           <PressableScale key={it.id} testID={it.testID} accessibilityRole="tab" accessibilityState={{ selected: on }} scale={false} onPress={on ? undefined : buzz.withSelect(it.onPress)} style={{ flex: 1 }}>
-            <View style={s.segIn}><Text style={[s.segText, !lit && { color: E.ink2 }, on && { color: C.bg }]}>{it.label}</Text></View>
+            <View style={[s.segIn, compact && { paddingHorizontal: SP.xs }]}><Text numberOfLines={1} style={[s.segText, compact && { fontSize: 14 }, !lit && { color: E.ink2 }, on && { color: C.bg }]}>{it.label}</Text></View>
           </PressableScale>);
       })}
     </View>
