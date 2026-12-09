@@ -386,3 +386,5 @@ Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo
 
 #28 follow-up 15 (owner, 9 Dec 2026, ~22:00 UTC): asked "Which one do you want: R1, R2 or R3?" (lead recommended R3). DECIDED: "I like r1 the best but it needs to be really improved". Base = R1.
 #28 follow-up 15b (owner, ~22:05 UTC): asked "What bothers you most in R1?" (multi-select). ANSWER: "The body looks flat/cheap, Too many numbers/labels, Bottom half is boring". Not chosen: "Too dark / too grey".
+
+#28 follow-up 16 (owner, 9 Dec 2026, 22:40 UTC, typed directly in lane BP from iOS; lead verified in its transcript): about round S (3D glass body): "Ugh no why is it so realistic it should be minimal and editorial like the theme of the app". 3D direction rejected. BP made round T (flat editorial, T1-T3, claude/body-premium 8b24a0e).
