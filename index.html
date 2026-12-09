@@ -41526,10 +41526,12 @@ function viewToday(){
      is not in the reference either. It is drawn on the rest day, which has room for it,
      and under the rotation on Program, which is the screen about the cycle. Its two
      controls are reachable from there. */
-  /* LANE AS: a workout missed this week, offered on a training day; or the undo for a
-     change made today. Drawn only when there is something to say. */
+  /* LANE AS: the undo for a change made today, drawn only when there is one. A workout
+     missed this week is NOT offered on a training day (decision 22 follow-up, rest days
+     only): Today shows just the planned workout; a later rest day this week offers the
+     miss, and with no rest day left it is let go at the week's close and counted as missed. */
   try{
-    const sx = (SCHED_HIDDEN !== todayStr() ? schedCardHTML(schedOffer()) : "") + schedUndoHTML();
+    const sx = schedUndoHTML();
     if(sx) h += `<div class="dg-extra" data-sched-extra>${sx}</div>`;
   }catch(e){}
   h += `</div></div>`;

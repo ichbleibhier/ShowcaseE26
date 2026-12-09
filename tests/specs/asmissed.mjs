@@ -157,6 +157,21 @@ ck("Friday became Legs", r.today === "legs");
 ck("on Saturday Upper is the missed one and Legs is not", r.missed.length === 1 && r.missed[0].workoutId === "upper", JSON.stringify(r.missed));
 ck("and Saturday is still Lower, nothing doubled", r.sat === "lower");
 
+console.log("\n5b - DECISION 22 FOLLOW-UP: THE MISSED CARD IS SHOWN ON REST DAYS ONLY");
+await go(at("2026-12-04"), (S)=>{ S.skipLog = ["2026-12-02"]; });
+r = await p.evaluate(()=>({today: todaysWorkoutId(), rest: isRestToday(), card: !!document.querySelector("#app .sch"),
+  missed: schedMissed().map((m)=> m.workoutId), text: document.getElementById("app").textContent}));
+ck("CONTROL: Friday is a training day with Legs missed on Wednesday", r.today === "upper" && !r.rest && r.missed.indexOf("legs") > -1, JSON.stringify({today: r.today, rest: r.rest, missed: r.missed}));
+ck("on a training day Today shows just the planned workout: no missed-workout card", r.card === false && !/didn't happen/.test(r.text));
+await go(at("2026-12-06"), (S)=>{ S.skipLog = ["2026-12-02"];
+  [["fri", "upper", "2026-12-04"], ["sat", "lower", "2026-12-05"]].forEach(([id, w, d])=> S.sessions.push({id, workoutId: w, date: d,
+    startedAt: new Date(d + "T17:00:00").getTime(), finishedAt: new Date(d + "T18:00:00").getTime(), entries: []})); });
+r = await p.evaluate(()=>({rest: isRestToday(), card: !!document.querySelector("#app .sch"), title: document.querySelector("#app .sch-t")?.textContent,
+  off: (schedOffer() || {}).kind}));
+ck("the next rest day this week still offers the missed workout", r.rest && r.card && /Legs/.test(r.title || "") && r.off === "rest", JSON.stringify(r));
+r = await p.evaluate(()=> schedWeekReport("2026-11-30"));
+ck("left alone, it is counted as missed in the week's review", r.missed.some((m)=> m.workoutId === "legs"), JSON.stringify(r.missed));
+
 console.log("\n6 - LET IT GO, THE TWO HABITS, HELP OFF, IN ORDER");
 await go(at("2026-12-03"));
 r = await p.evaluate(()=>{ const row = schedApply("letgo"); return {row: row && row.kind, missed: schedMissed().length, offer: schedOffer(), rest: isRestToday()}; });

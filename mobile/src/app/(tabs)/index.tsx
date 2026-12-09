@@ -24,7 +24,7 @@ import { FS, GAP, GUTTER, R, SP } from "../../ui/tokens";
 import { TYPE } from "../../ui/theme";
 import { useTabInset } from "../../ui/inset";
 import { schedOnOpen, schedToday } from "../../ui/today/sched";
-import { SchedCard, SchedUndo } from "../../ui/today/SchedCard";
+import { SchedUndo } from "../../ui/today/SchedCard";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 export default function Today() {
@@ -51,7 +51,6 @@ export default function Today() {
   const view = facts.view;
   /* lane AS: the missed workout, live (docs/native/scheduling). On open and on coming back from the
      background the days that went by are recorded and a same-days week rolls over, as on the web. */
-  const [schedHidden, setSchedHidden] = useState("");
   const sched = useMemo(() => schedToday(state, now), [state, tick]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const run = () => { void replaceState((s) => schedOnOpen(s, new Date()) || s); };
@@ -59,7 +58,6 @@ export default function Today() {
     const sub = RNAppState.addEventListener("change", (a) => { if (a === "active") { run(); setTick((x) => x + 1); } });
     return () => sub.remove();
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
-  const schedOffer = schedHidden === todayStr(now) ? null : sched.offer;
   const brief = useMemo(() => (hasPlan && wid ? briefOf(state, wid, plan, now) : { left: null, right: null }),
     [state, wid, hasPlan, tick]);  // eslint-disable-line react-hooks/exhaustive-deps
   const resting = !!view && view.restToday && !active;
@@ -139,7 +137,7 @@ export default function Today() {
             {plan.length > 8 ? <Text style={[TYPE.caption, { marginTop: SP.sm }]}>and {plan.length - 8} more</Text> : null}
           </GlassCard>
         </Rise>
-        {schedOffer ? <SchedCard state={state} offer={schedOffer} commit={commit} now={now} onHide={() => setSchedHidden(todayStr(now))} /> : null}
+        {/* lane AS: no missed-workout card on a training day (decision 22 follow-up, rest days only); the rest screen offers it */}
       </>)}
       {hasPlan && sched.undo ? <SchedUndo row={sched.undo} say={sched.undoSay} commit={commit} now={now} /> : null}
       {askEnergy ? <EnergyCard commit={commit} now={now} /> : null}
