@@ -82,7 +82,7 @@ function trained(){
   const s = clone(FX); const last = clone(s.sessions[s.sessions.length - 1]);
   last.id = 'fg-shot'; last.date = '2026-12-07'; last.startedAt = last.finishedAt = T('2026-12-07T18:00:00');
   s.sessions.push(last); s.active = null; delete s.sore; delete s.soreSkip; delete s.soreBy; delete s.domsCheckTime;
-  s.prefs = Object.assign({}, s.prefs, {sleepPrompt: false});
+  s.prefs = Object.assign({}, s.prefs, {sleepPrompt: false}); s.tourGen = 2;
   return s;
 }
 await shot('fg-1-today-checks', {fx: trained(), time: EVE, before: async p=>{ await scrollTo(p, 'today-due'); }});
@@ -90,7 +90,7 @@ await shot('fg-1-soreness-sheet', {fx: trained(), time: EVE, before: async p=>{ 
 
 /* 2. FIXING A PAST SESSION: the fixture's newest session, its page and the editor over it */
 const LAST = FX.sessions[FX.sessions.length - 1].id;
-const fxNoPrompt = Object.assign(clone(FX), {prefs: Object.assign({}, FX.prefs, {sleepPrompt: false})});
+const fxNoPrompt = Object.assign(clone(FX), {tourGen: 2, prefs: Object.assign({}, FX.prefs, {sleepPrompt: false})});
 const openLast = async (p)=>{ await p.getByRole('tab', {name: /history/i}).first().click(); await p.waitForTimeout(1200); await click(p, 'history-row-' + LAST); await p.waitForTimeout(900); };
 await shot('fg-2-session-fix-row', {fx: fxNoPrompt, before: async p=>{ await openLast(p); await scrollTo(p, 'session-fix'); }});
 await shot('fg-2-session-editor', {fx: fxNoPrompt, before: async p=>{ await openLast(p); await click(p, 'session-fix'); await p.waitForTimeout(900); }});
@@ -102,5 +102,10 @@ await shot('fg-3-lift-chart', {fx: fxNoPrompt, before: async p=>{
   await click(p, 'open-records'); await p.waitForTimeout(1000);
   await p.locator('[data-testid^="records-row-"]').first().click(); await p.waitForTimeout(1000);
   await scrollTo(p, 'lift-sessions'); }});
+
+/* 5. THE FIRST-RUN TOUR: somebody who has not seen this generation of it (the fixture has only the old flag) */
+const fxTour = Object.assign(clone(FX), {prefs: Object.assign({}, FX.prefs, {sleepPrompt: false})});
+await shot('fg-5-tour-first', {fx: fxTour, before: async p=>{ await p.getByTestId('tour').first().waitFor(); }});
+await shot('fg-5-tour-last', {fx: fxTour, before: async p=>{ for(let i = 0; i < 4; i++) await click(p, 'tour-next'); }});
 
 await b.close(); srv.close();
