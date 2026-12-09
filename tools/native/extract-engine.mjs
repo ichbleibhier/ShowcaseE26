@@ -136,6 +136,10 @@ export const ROOTS = [
   // REMINDER, waits for the lead (an old test pins the phone without it; handoff/lanes/FG.md)
   "domsDueToday", "domsCheckOpen", "domsCheckTime", "domsCheckTimeLearn", "soreWrite", "soreSkipMark", "bodyLogDue", "bodyDueLine", "rbDays",
   "reminderText", "sessionNameFor", "domsCheckMin", "gName",
+  // lane FG, fixing a past session from History (index.html renderSessEditor / setEditSaved and the
+  // History card's delete): re-grade, re-sweep its records, put back or restore what a "not a normal
+  // day" mark suppresses; rebuildStalls and recomputeCycle are already roots
+  "sweepSessionPRs", "scoreWorkout", "suppressFromSession", "unsuppressFromSession", "sideTarget", "bwSeedSet",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:

@@ -88,4 +88,12 @@ function trained(){
 await shot('fg-1-today-checks', {fx: trained(), time: EVE, before: async p=>{ await scrollTo(p, 'today-due'); }});
 await shot('fg-1-soreness-sheet', {fx: trained(), time: EVE, before: async p=>{ await click(p, 'due-sore'); await p.waitForTimeout(600); }});
 
+/* 2. FIXING A PAST SESSION: the fixture's newest session, its page and the editor over it */
+const LAST = FX.sessions[FX.sessions.length - 1].id;
+const fxNoPrompt = Object.assign(clone(FX), {prefs: Object.assign({}, FX.prefs, {sleepPrompt: false})});
+const openLast = async (p)=>{ await p.getByRole('tab', {name: /history/i}).first().click(); await p.waitForTimeout(1200); await click(p, 'history-row-' + LAST); await p.waitForTimeout(900); };
+await shot('fg-2-session-fix-row', {fx: fxNoPrompt, before: async p=>{ await openLast(p); await scrollTo(p, 'session-fix'); }});
+await shot('fg-2-session-editor', {fx: fxNoPrompt, before: async p=>{ await openLast(p); await click(p, 'session-fix'); await p.waitForTimeout(900); }});
+await shot('fg-2-session-editor-sets', {fx: fxNoPrompt, before: async p=>{ await openLast(p); await click(p, 'session-fix'); await p.waitForTimeout(900); await scrollTo(p, 'se-entry-1'); }});
+
 await b.close(); srv.close();

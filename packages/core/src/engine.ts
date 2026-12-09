@@ -215,6 +215,13 @@ export interface Engine {
   sessionNameFor(forTomorrow?: boolean): string | null;
   SORE_WORDS: string[];
   SORE_BY_PEAK: string;
+  /* lane FG: fixing a past session (index.html setEditSaved, renderSessEditor, the History delete) */
+  sweepSessionPRs(sess: Session): Any;
+  scoreWorkout(sess: Session): Any;
+  suppressFromSession(sess: Session): { flags: number; reverted: number; stuck: number };
+  unsuppressFromSession(sess: Session): number;
+  sideTarget(entry: Entry, setIndex: number, side?: "L" | "R"): Any;
+  bwSeedSet(entry: Entry, set: Any): void;
   /* Does the plan put a rest on today (pinned week or the rotation), not trained yet? */
   scheduledRestToday(): boolean;
   /* a rest taken today, or one scheduled */
