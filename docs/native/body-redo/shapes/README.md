@@ -23,3 +23,13 @@ Turn loops (3 s, 30 fps, seamless, #0a0a0a, H.264) for the three I think are str
 Regenerate (tools/glass): `python3 gs_shapes.py stills OUT`, `python3 gs_shapes.py sheets OUT <this dir>`,
 `python3 gs_shapes.py turn OUT <this dir>/turns G03 G02 G06`. New SDF kinds are in shapes.py
 (tdrop, heart, pebble, tknot, scube, gem, shell, glyph). A soft gem was tried and dropped: its flat facets read as dull plastic in this material.
+
+## G06-vibrant (owner request: the rainbow look of the rest raindrop)
+`G06-vibrant.png` (+ `-mask.png`): the same knot, the same 600 x 600 transparent centred box. `ring/G06-vibrant.png`,
+`turns/G06-vibrant-turn.mp4` (3 s, 30 fps, #0a0a0a), `G06-compare.png` = raindrop | G06 now | G06 vibrant.
+How: the raindrop's colour comes from refraction, not the surface. The glass bends the bright cream word behind it
+and splits red, green and blue, so every bright edge gets red/yellow and cyan/blue fringes. G06-vibrant does the
+same over a hidden cream backdrop (two heavy rounded blocks). Only the glass pixels are kept, so no word or
+backdrop is in the file. The colour split is widened (index 1.26 / 1.35 / 1.44, against 1.325 / 1.35 / 1.375 in
+the hero). The glass is opaque in the PNG: it carries its own dark interior, so on a light page it stays dark glass.
+`python3 gs_shapes.py vibrant OUT <this dir>` regenerates all four.

@@ -6,6 +6,7 @@ Same renderer, A-bubble material, light and tint as every other piece of glass a
     python3 gs_shapes.py stills OUT [G01 ...]   # transparent 3x stills + masks, alpha box centred
     python3 gs_shapes.py sheets OUT DOCS        # dark preview, ring shots, contact sheet -> DOCS
     python3 gs_shapes.py turn OUT DEST G03 [...] # 3 s seamless turn loop (MP4, #0a0a0a) per shape -> DEST
+    python3 gs_shapes.py vibrant OUT DOCS       # G06 in the rainbow rest-drop material: still, ring, turn, compare
 
 Each shape is a function of t in [0, 1): t = 0 is the still and t = 1 lands back on it.
 The turn spins the shape about the vertical axis; symmetric shapes also turn the studio
@@ -293,6 +294,179 @@ def turns(out, names, dest):
         print(n, 'turn done', flush=True)
 
 
+def vib_turn_job(args):
+    name, i, d = args
+    out = f'{d}/{i:03}.png'
+    if os.path.exists(out):
+        return None
+    tmp = f'{d}/.{i:03}.png'
+    render_vibrant(tmp, name, i / (FPS * SECONDS), S=2)
+    img = Image.open(tmp).convert('RGBA')
+    bg = Image.new('RGBA', img.size, BG + (255,))
+    Image.alpha_composite(bg, img).convert('RGB').save(out)
+    os.remove(tmp)
+    os.remove(tmp.replace('.png', '-mask.png'))
+    return None
+
+
+def vibrant(out, docs, name='G06', drop=None):
+    """G06-vibrant still + mask, ring shot, turn loop, and raindrop | now | vibrant comparison."""
+    tag = f'{name}-vibrant'
+    raw = f'{out}/.{tag}.png'
+    if not os.path.exists(f'{out}/{tag}.png'):
+        render_vibrant(raw, name)
+        img, mk = centre_crop(Image.open(raw).convert('RGBA'), Image.open(raw.replace('.png', '-mask.png')).convert('RGBA'), OUT_PX)
+        img.save(f'{out}/{tag}.png', optimize=True)
+        mk.save(f'{out}/{tag}-mask.png', optimize=True)
+    for f in (f'{tag}.png', f'{tag}-mask.png'):
+        shutil.copy(f'{out}/{f}', f'{docs}/{f}')
+    img = Image.open(f'{out}/{tag}.png').convert('RGBA')
+    shot = ring_shot(img)
+    lab = band(shot.size[0], tag, 192, 120)
+    full = Image.new('RGB', (shot.size[0], shot.size[1] + lab.size[1]))
+    full.paste(lab, (0, 0))
+    full.paste(shot, (0, lab.size[1]))
+    os.makedirs(f'{docs}/ring', exist_ok=True)
+    full.save(f'{docs}/ring/{tag}.png', optimize=True)
+    # side by side: the raindrop hero (cropped to the drop) | G06 now | G06 vibrant
+    t, bh = 600, 110
+    tiles = []
+    if drop:
+        dimg = Image.open(drop).convert('RGB')
+        w, h = dimg.size
+        c = dimg.crop((w - 600, 200, w, 1110))                     # the drop, right of the word
+        tiles.append(('raindrop', c.resize((round(t * c.size[0] / c.size[1]), t), Image.LANCZOS)))
+    now = Image.open(f'{docs}/{name}.png').convert('RGBA')
+    tiles.append((f'{name} now', on_dark(now, t)))
+    tiles.append((f'{name} vibrant', on_dark(img, t)))
+    W = sum(im.size[0] for _, im in tiles)
+    cmp_ = Image.new('RGB', (W, t + bh), BG)
+    x = 0
+    for lab_, im in tiles:
+        cmp_.paste(band(im.size[0], lab_, bh, 52), (x, 0))
+        cmp_.paste(im, (x, bh))
+        x += im.size[0]
+    d = ImageDraw.Draw(cmp_)
+    x = 0
+    for _, im in tiles[:-1]:
+        x += im.size[0]
+        d.line([(x, 0), (x, cmp_.size[1])], fill=(0, 0, 0), width=4)
+    cmp_.save(f'{docs}/{name}-compare.png', optimize=True)
+    # 3 s turn on #0a0a0a
+    dd = f'{out}/turn-{tag}'
+    os.makedirs(dd, exist_ok=True)
+    with Pool(os.cpu_count() or 1) as p:
+        list(p.imap_unordered(vib_turn_job, [(name, i, dd) for i in range(FPS * SECONDS)]))
+    os.makedirs(f'{docs}/turns', exist_ok=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{dd}/%03d.png',
+                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-movflags', '+faststart',
+                    f'{docs}/turns/{tag}-turn.mp4'], check=True)
+
+
+# ------------------------------------------------------------------ vibrant (rest-drop look)
+# The rainbow raindrop gets its colour from refraction, not from the surface: the glass bends
+# the bright cream word behind it and splits red, green and blue (transmission_points), so
+# every bright edge seen through it turns into red/yellow and cyan/blue fringes. With no
+# word allowed, the vibrant render puts a hidden bright backdrop behind the glass, keeps
+# only the glass pixels (the backdrop never reaches the output) and widens the split.
+CREAM = np.array([235, 230, 220], float)
+VIVID = dict(ior=(1.26, 1.35, 1.44), backdrop='blocks')   # chosen from bars / disc / blocks trials
+
+
+def backdrop(W, H, kind):
+    """Bright cream shapes on #0a0a0a, behind the glass only (never output)."""
+    S = G.S
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float64) / S
+    m = np.zeros((H, W))
+    if kind == 'bars':
+        # three bold diagonal bars, like heavy display type seen through the glass
+        u = (xx * 0.8 + yy * 0.6)
+        m = (np.sin(2 * np.pi * u / 70) > 0.15).astype(float)
+        m *= ((yy > 30) & (yy < CANVAS - 30)).astype(float)
+    elif kind == 'blocks':
+        # two heavy rounded blocks, left and lower-right, like big type behind the glass
+        def rbox(cx, cy, hw, hh, r):
+            dx = np.maximum(np.abs(xx - cx) - hw + r, 0)
+            dy = np.maximum(np.abs(yy - cy) - hh + r, 0)
+            return (np.hypot(dx, dy) < r).astype(float)
+        m = np.maximum(rbox(CANVAS * 0.22, CANVAS * 0.58, 52, 70, 24), rbox(CANVAS * 0.74, CANVAS * 0.70, 40, 34, 18))
+    elif kind == 'disc':
+        m = (np.hypot(xx - CANVAS * 0.62, yy - CANVAS * 0.42) < CANVAS * 0.26).astype(float)
+    from scipy import ndimage
+    m = ndimage.gaussian_filter(m, 0.6 * S)
+    img = np.array(BG, float)[None, None] * (1 - m[..., None]) + CREAM[None, None] * m[..., None]
+    return img
+
+
+def render_vibrant(out_png, name, t=0.0, S=3, ior=VIVID['ior'], kind=VIVID['backdrop']):
+    """Transparent RGBA of the glass alone, shaded like clear.render_clear_hero."""
+    from scipy import ndimage
+    G.S = C.S = S
+    C.set_style('A-bubble')
+    mode = SPECS[name][5]
+    C.ENV_ROT = ry(360 * t) if (mode == 'env' and t) else None
+    objs_ = objs(name, t)
+    W = H = CANVAS * S
+    bg = backdrop(W, H, kind)
+    bgb = np.dstack([ndimage.gaussian_filter(bg[..., i], 1.4 * S) for i in range(3)])
+    sc = G.Scene(objs_)
+    eye = np.array([W / 2, H * 0.45, 1500.0 * S])
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
+    P = np.stack([xx.ravel(), yy.ravel(), np.zeros(W * H)], 1)
+    D = P - eye
+    D /= np.linalg.norm(D, axis=1, keepdims=True)
+    cm = np.zeros(W * H, bool)
+    tin, tout = np.full(W * H, np.inf), np.zeros(W * H)
+    for o in objs_:
+        oc = eye - o.c
+        b = D @ oc
+        disc = b * b - (float(oc @ oc) - o.bound ** 2)
+        m = disc > 0
+        sq = np.sqrt(np.where(m, disc, 0))
+        tin = np.where(m, np.minimum(tin, np.clip(-b - sq, 0, None)), tin)
+        tout = np.where(m, np.maximum(tout, -b + sq), tout)
+        cm |= m
+    cand = np.where(cm)[0]
+    o_, d_ = np.repeat(eye[None], len(cand), 0), D[cand]
+    tt, hit = G.march(sc, o_, d_, tin[cand], tout[cand])
+    hidx = cand[hit]
+    o_, d, tt = o_[hit], d_[hit], tt[hit]
+    p1 = o_ + d * tt[:, None]
+    n1 = sc.normal(p1)
+    cosi = np.clip(-(d * n1).sum(1), 0, 1)
+    fres = 0.04 + 0.96 * (1 - cosi) ** 5
+    rmax = max(ob.r for ob in objs_)
+    d_in, n2, t2 = C.trace_glass_interior(sc, p1, d, n1, rmax, S)
+    thick = np.clip(t2 / (2 * rmax), 0, 1.6)
+    trans = np.zeros((len(p1), 3))
+    for ci, index in enumerate(ior):
+        inside = G.refract(d, n1, 1 / index)
+        ex = p1 + inside * (t2[:, None] + S)
+        og = G.refract(inside, n2, index)
+        reach = np.where(og[:, 2] < -1e-3, -ex[:, 2] / np.minimum(og[:, 2], -1e-3), 0)
+        ph = ex + og * reach[:, None]
+        trans[:, ci] = ndimage.map_coordinates(bgb[..., ci], [np.clip(ph[:, 1], 0, H - 1), np.clip(ph[:, 0], 0, W - 1)], order=1)
+    trans = trans * np.exp(-C.ST['absorb'] * thick)[:, None] * np.array(TINT)
+    col_r, _, band = C.clear_shade(d, n1, TINT, 1.0, C.back_reflection(d_in, n2))
+    trans = trans * (1 - C.ST['band_dark'] * band)[:, None]
+    col = np.clip(trans * (1 - fres[:, None]) + col_r, 0, 255)
+    C.ENV_ROT = None
+    rgb = np.zeros((W * H, 3))
+    rgb[hidx] = col
+    mask = np.zeros(W * H)
+    mask[hidx] = 1
+    m2 = mask.reshape(H, W)
+    soft = np.clip(ndimage.gaussian_filter(m2, 0.7) * 1.4, 0, 1)
+    rgb = rgb.reshape(H, W, 3)
+    # spread edge colour outward so the soft alpha edge never pulls in black
+    near = ndimage.distance_transform_edt(m2 == 0, return_distances=False, return_indices=True)
+    rgb = rgb[near[0], near[1]]
+    img = np.dstack([rgb, soft * 255]).astype(np.uint8)
+    mk = (soft * 255).astype(np.uint8)
+    Image.fromarray(img, 'RGBA').save(out_png)
+    Image.fromarray(np.dstack([np.zeros_like(mk)] * 3 + [mk]), 'RGBA').save(out_png.replace('.png', '-mask.png'))
+
+
 if __name__ == '__main__':
     cmd, out = sys.argv[1], os.path.abspath(sys.argv[2])
     os.makedirs(out, exist_ok=True)
@@ -304,5 +478,7 @@ if __name__ == '__main__':
         print()
     elif cmd == 'sheets':
         sheets(out, os.path.abspath(sys.argv[3]))
+    elif cmd == 'vibrant':
+        vibrant(out, os.path.abspath(sys.argv[3]), drop=os.path.join(HERE, '..', '..', 'assets', 'heroes', 'hero-rest-drop.webp'))
     elif cmd == 'turn':
         turns(out, sys.argv[4:], os.path.abspath(sys.argv[3]))
