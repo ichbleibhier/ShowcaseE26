@@ -55,7 +55,13 @@ No testID, accessibilityLabel, role or haptic was removed. No existing test asse
   BROKEN: 9, so it is pre-existing (font/environment dependent here). `extract-engine.mjs --check`: current.
 * F2-F4 commit 0e4a018, in a clean worktree: `npx tsc --noEmit` exit 0; `npx jest` 72 suites, 567 tests passed;
   engine `--check` current; web suite: see the update below.
-* F5 commit d53b0cf: `fw-rest.test.tsx` 2/2; full gate: see below.
+* F5 commits d53b0cf + 8525af3: in a clean worktree `npx tsc --noEmit` exit 0, `npx jest` 73 suites / 569 passed,
+  engine `--check` current. Pushed before its web suite finished, at the lead's request.
+* Merged `claude/native-staging` (9090969) at b0c0cc3: the only conflicts were the two root lists in
+  extract-engine.mjs (FW and FG kept side by side; FG's CONSTANTS after FW's), engine regenerated (1266 names).
+  On b0c0cc3: tsc 0; jest 82 suites / 623 tests passed (after `npm ci` for staging's new expo-battery);
+  engine `--check` current; `wblayout` alone: all good (staging's eb7ee9d fixed it). Full web suite on b0c0cc3:
+  PENDING when this was written (running).
 * Copy: every new string run through tools/copy/tells.mjs lint: 0 hits.
 
 ## Left / notes
@@ -65,7 +71,6 @@ No testID, accessibilityLabel, role or haptic was removed. No existing test asse
 * The travel/gym swaps are not undoable from the phone yet (the web has undoGymPlan); a single movement can be
   switched back with "Switch exercise".
 * The web's "load under your bodyweight" fix line on a bw lift is not on the phone (the box already says bw+).
-* `wblayout` fails on staging in this container; worth rerunning on the lead's machine.
 * Rest drop: blended with `screen` so the clip's black adds nothing to the dock's glass. In the browser preview a faint
   edge of the crop still shows (react-native-web blends a wrapper differently); check on the iPhone. The preview also
   shows the dock letting the set rows read through it: that is the kit's Dock (not this lane), the same problem WB
