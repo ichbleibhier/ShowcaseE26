@@ -9,6 +9,8 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+9 Dec ~22:50 UTC: Owner rejected 3D round S ("minimal and editorial like the theme of the app", typed in BP; verified, follow-up 16). BP round T (flat editorial). Owner in BP: "T3 is close but everything needs to be a bit bigger" (follow-up 17); T3 revised at claude/body-premium 6fd141d and sent with a before/after. Lead asked if T3 is final to build. The body title is small in T3; the lead will build it big unless the owner objects. Then BD builds.
+
 9 Dec ~21:50 UTC: Owner picked Q3, "heavily improved" (follow-up 14). BP round R: R1-R3 at claude/body-premium b330293, sent; lead recommends R3. Waiting on the owner; then BD builds.
 
 9 Dec ~19:50 UTC: GS done: vibrant G01-G12 at claude/glass-shapes 57be119 (owner liked vibrant, follow-up 12). BP: P1-P3 (15454f3), owner liked P1 but wants a big restructure with the map and data connected and visual (follow-up 13); Q1-Q3 at claude/body-premium 3d79c3d, sent; lead recommends Q2 (muscle dial). Waiting on the owner. Then BD builds the pick on web + phone.
