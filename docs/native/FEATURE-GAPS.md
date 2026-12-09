@@ -19,8 +19,8 @@ features). Most useful to a lifter first; smallest first on ties.
 2. **Fix a past session in History** (D, M-L): the web's `openSessionEditor` (change a set's weight or reps, delete a set
    or the session), behind a plain "Fix this session" row on the session page.
 3. **Per-lift chart** on the Record Book lift page (D, S-M): the web's `liftChartHTML` data, drawn as one thin line.
-4. **Text size** setting (H, S): Settings > Text size, standard / larger / largest, applied app-wide on top of the
-   system size.
+4. ~~Text size setting~~ (H): **by design, the phone follows iOS Text Size** (lead, 9 Dec). An in-app override would
+   need a global replacement of React Native's Text; not done.
 5. **First-run tour** (G, M): three or four plain cards after onboarding, skippable, shown once.
 6. **Plan document** share (C, S): the web's `downloadPlanDoc` text, through the share sheet already installed by DT.
 7. **Research picks** (F, M): "Picked for you" rows on Research when the existing `researchPicks` setting is on, from the

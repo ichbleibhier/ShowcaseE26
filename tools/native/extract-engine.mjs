@@ -131,11 +131,11 @@ export const ROOTS = [
   "schedPatterns", "schedDismiss", "schedMovePlan", "schedApplyMove", "schedSetMode", "schedCanPin",
   "schedMainMuscles", "schedRows", "schedWeekday", "schedCloseWeek", "schedNextTraining", "schedDayAdd", "schedWeekReport", "schedReconcilePreview", "schedRevertRepair", "schedRepairNow", "schedMondayMs",
   // lane FG, the soreness check and the weigh-in line on Today (index.html soreDueHTML, weighDueHTML and
-  // their handlers) and the reminders' own words, so the phone asks the same muscles at the same hour
-  // (ui/reminders/facts.ts takes these over by itself). domsRemindFor, which turns on the soreness
-  // REMINDER, waits for the lead (an old test pins the phone without it; handoff/lanes/FG.md)
+  // their handlers) and the reminders' own words, so the phone asks the same muscles at the same hour,
+  // and the soreness reminder is sent (ui/reminders/facts.ts takes these over by itself; owner, 9 Dec:
+  // "Turn the soreness reminder on for the phone")
   "domsDueToday", "domsCheckOpen", "domsCheckTime", "domsCheckTimeLearn", "soreWrite", "soreSkipMark", "bodyLogDue", "bodyDueLine", "rbDays",
-  "reminderText", "sessionNameFor", "domsCheckMin", "gName",
+  "reminderText", "sessionNameFor", "domsRemindFor", "domsCheckMin", "gName",
   // lane FG, fixing a past session from History (index.html renderSessEditor / setEditSaved and the
   // History card's delete): re-grade, re-sweep its records, put back or restore what a "not a normal
   // day" mark suppresses; rebuildStalls and recomputeCycle are already roots

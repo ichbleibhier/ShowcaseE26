@@ -207,6 +207,7 @@ export interface Engine {
   domsCheckTime(): string;                     // "HH:MM", learned from the first answer
   domsCheckTimeLearn(): string | null;         // the first answer sets the hour; null when it was already known
   domsCheckMin(): number;
+  domsRemindFor(day: string, strict?: boolean): string[];
   soreWrite(g: string, v: number | null, by?: string): void;
   soreSkipMark(list: string[]): number | void;
   bodyLogDue(kind: "weight" | "tape"): null | { kind: "weight" | "tape"; every: number; since?: number; first?: boolean; due: boolean; over: number; learned?: boolean; last?: Any };
