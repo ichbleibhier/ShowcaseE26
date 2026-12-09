@@ -383,3 +383,5 @@ Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo
 #28 follow-up 13 (owner, 9 Dec 2026, ~19:40 UTC): asked "Which one do you want: P1, P2 or P3?" (lead recommended P1). ANSWER: "My favorite is P1 but even then it doesn't look good and the Jaycee map is out of place they should look connected maybe and awesome like cool to look at all this data not just reading it needs huge restructuring". Lead reads "Jaycee map" as the body/muscle map (voice typing). Next: lane BP restructures P1 heavily: the map and the data visually connected, data shown as visuals, not text.
 
 #28 follow-up 14 (owner, 9 Dec 2026, ~20:50 UTC): asked "Which one do you want: Q1, Q2 or Q3?" (lead recommended Q2). DECIDED: "Q3 but it could be heavily improved". Next: lane BP does a heavy improvement round on Q3 (R1-R3), then the owner picks and BD builds.
+
+#28 follow-up 15 (owner, 9 Dec 2026, ~22:00 UTC): asked "Which one do you want: R1, R2 or R3?" (lead recommended R3). DECIDED: "I like r1 the best but it needs to be really improved". Base = R1.
