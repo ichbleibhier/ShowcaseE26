@@ -9,6 +9,7 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+9 Dec ~07:00 UTC: OWNER YES to web release + quality pass (decisions file, last entry). Lanes (Sonnet): WR session_01VNSYhtr9d3kVbRowVHt8tE claude/web-release; QP session_01VNSYht2RDyi3negYYaVr6a claude/quality. Lead publishes live by fast-forwarding claude/element26-pdf-importer-timl9t only (not main: worker-build risk).
 9 Dec ~06:30 UTC: native-mobile = 4a060eb. Evidence: full web gate on 2d3f0c4 390/391 (only reminderparity, fixed by owner-approved move in 64d8164); since then only phone kit Dock (dock-base opaque, FW d18d111), its test, the spec and docs; on 4a060eb: reminderparity, livejump, redesign3, kitscan, nativeglass, glassoriginal, webredesign pass, jest 82/624, tsc, engine current. All lanes done (FG, FW, RB, AS; LS paused). Device-test: rest drop shows a faint dark box (blend) in preview.
 9 Dec ~06:20 UTC: FW rest dock f90489c merged (staging = f90489c, jest 82/624, tsc); faint ghost remains, FW raising dock-base opacity.
 9 Dec ~06:10 UTC: reminderparity moved with owner OK (64d8164). FW asked to make the phone rest dock solid (rows read through). Device-test list: rest dock + rest drop blend on iPhone. Owner question later: voice logging needs an own build. Workout previews sent.
