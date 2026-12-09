@@ -15,7 +15,7 @@ for (const [w, h] of [[393, 852], [1440, 900]]) {
   p.on('console', () => {});
   await p.goto(`http://localhost:${port}/`, { waitUntil: 'load' }); await p.waitForTimeout(5000);
   await p.screenshot({ path: `${out}/hero-${w}.png` });
-  for (const id of ['log', 'bar', 'why', 'features', 'screens', 'close-h', 'finale']) {
+  for (const id of ['log', 'bar', 'why', 'features', 'close-h', 'finale']) {
     await p.evaluate(i => { document.querySelectorAll('.pre').forEach(e => e.classList.add('in')); document.getElementById(i).scrollIntoView(); }, id);
     await p.waitForTimeout(id === 'finale' ? 4500 : 1800); await p.screenshot({ path: `${out}/${id}-${w}.png` });
   }

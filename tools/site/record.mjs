@@ -1,5 +1,4 @@
-/* A short screen recording of the launch site: scroll, then each interaction (Playwright video,
-   software WebGL). Writes docs/launch/shots/walkthrough-<w>.webm. Run: node tools/site/record.mjs */
+/* A short screen recording of what a visitor sees who only scrolls (no clicks): Playwright video. Writes docs/launch/shots/walkthrough-<w>.webm. Run: node tools/site/record.mjs */
 import { chromium } from '../../tests/specs/_e26.mjs';
 import { createServer } from 'node:http'; import { readFile, rename, mkdir } from 'node:fs/promises'; import path from 'node:path';
 const ROOT = path.resolve('launch'), OUT = path.resolve('docs/launch/shots'); await mkdir(OUT, { recursive: true });
@@ -12,15 +11,7 @@ const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo:
 const p = await ctx.newPage();
 await p.goto(`http://localhost:${srv.address().port}/`, { waitUntil: 'load' }); await p.waitForTimeout(4500);
 const go = async (sel, ms = 1600) => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'smooth' }), sel); await p.waitForTimeout(ms); };
-const hero = await p.locator('#heroArt').boundingBox();
-await p.mouse.move(hero.x + hero.width * .3, hero.y + hero.height * .5); await p.mouse.down(); await p.mouse.move(hero.x + hero.width * .7, hero.y + hero.height * .5, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(1200);
-await go('#slotLog'); await p.click('.tick >> nth=0'); await p.waitForTimeout(1200); await p.click('.tick >> nth=1'); await p.waitForTimeout(1200);
-await go('#slotBar'); await p.fill('#target', '315'); await p.waitForTimeout(1500); await p.fill('#target', '135'); await p.waitForTimeout(1500); await p.click('[data-bu=kg]'); await p.waitForTimeout(1500);
-await go('#belt-h'); await p.fill('#blt', '35'); await p.waitForTimeout(1200);
-await go('#slotWhy', 2200); await p.click('[data-i="1"][data-k="r"][data-d="-1"]'); await p.waitForTimeout(1200);
-await go('#screens', 1800); await p.evaluate(() => [...document.querySelectorAll('#deck img')].every(i => i.complete && i.naturalWidth > 0) || new Promise(r => setTimeout(r, 1500))); await p.click('#next'); await p.waitForTimeout(1500); await p.click('#next'); await p.waitForTimeout(1500);
-await go('#index', 1200); await p.click('.row >> nth=1'); await p.waitForTimeout(1000); await p.click('.row >> nth=3'); await p.waitForTimeout(1000);
-await go('#slotClose'); await p.click('[data-cr=amber]'); await p.click('[data-cu=kg]'); await p.waitForTimeout(1600);
-await go('#finale', 5200);
+/* what a visitor sees who only scrolls: no clicks, no drags. Each stop waits long enough for the section to play itself. */
+for (const [sel, ms] of [['#slotLog', 1500], ['#logger', 7500], ['.bar-grid', 5500], ['.why-grid', 5500], ['.feat', 8000], ['#slotClose', 7000], ['#finale', 5500]]) await go(sel, ms);
 const v = p.video(); await ctx.close(); await rename(await v.path(), `${OUT}/walkthrough-${W}.webm`);
 await b.close(); srv.close(); console.log('wrote', `${OUT}/walkthrough-${W}.webm`);
