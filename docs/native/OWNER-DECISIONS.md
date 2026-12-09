@@ -377,3 +377,5 @@ Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo
 #28 follow-up 10 (owner, 9 Dec 2026, ~19:45 UTC, with a screenshot of M1 showing the rainbow raindrop): "Lao bring back like the vibrant look of the teardrop shape to the ne won win the body tab". Read as: give the new shape (G06) the same vibrant rainbow look as the raindrop. Lane GS re-renders G06 in that look; lane BV uses it in round 5.
 
 #28 follow-up 11 (owner, 9 Dec 2026, ~20:00 UTC): asked "Which one do you want: N1-N5?" (lead recommended N5). DECIDED: "Mix of N4 and 3 combined but it needs to be way more premium and not look like ai slop use find skills skill to find skills to enhance it as much as possible you may rebuild completely". Next: N3+N4 combined, premium, rebuilt from scratch if needed, using design skills found via skill search; G06 vibrant shape.
+
+#28 follow-up 12 (owner, 9 Dec 2026, ~19:25 UTC): "Yea the vibrant looks great maybe apply that to all other shapes show me before and after". Lane GS renders vibrant versions of G01-G12 and a labelled before/after.
