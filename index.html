@@ -81466,6 +81466,12 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
     navigator.serviceWorker.ready.then(reg=>{
       const w = reg.active || navigator.serviceWorker.controller;
       if(!w) return;
+      /* the stills this first visit already drew, so they are there offline too (see sw.js) */
+      try{
+        const art = performance.getEntriesByType("resource").map(e=> e.name)
+          .filter(u=> /\/assets\/.*\.(webp|png|jpg|svg)(\?|$)/.test(u));
+        if(art.length) w.postMessage({type:"e26-warm-art", urls:[...new Set(art)]});
+      }catch(e){}
       const ch = new MessageChannel();
       ch.port1.onmessage = ev=>{
         if(ev.data && ev.data.type === "e26-version") SW_VERSION = String(ev.data.version || "");

@@ -30,3 +30,17 @@ cycle plates (Today is locked), inline glossary terms, body goal chips (34px), k
 Contrast: already guarded by a11yfloor (passes).
 Checks: a11ynames, a11yfloor, web3, cssdupe, dgtoday, dgbody, dgsettings, dgworkout, dgprogram,
 dgresearch, polish, history, sheets pass; extract-engine --check current.
+
+## 3. Offline
+
+Web: new tests/specs/offlinelaunch.mjs uses a real service worker: load online, cut the network,
+reload, save, reload again. Before: the app started and saved offline, but the heroes/shapes the
+first visit had drawn failed to load offline (the first load is not controlled by the worker, so
+that art was never cached) -> 5 failed files, screens came back without their art. After: the
+page lists the stills it already loaded and posts `e26-warm-art`; sw.js stores them (same-origin
+assets/ images only, max 60). 0 failed files offline. The shell, glass files, sounds and fonts were
+already precached. Note for release: sw.js VERSION is unchanged (the lead owns version bumps; a
+bump reaches existing installs sooner).
+Phone: reviewed. Research, plan import and shares already check NetInfo and say "You're offline" /
+"No connection ... Nothing has left your phone" in one sentence; logging a workout needs no network.
+Checks: offlinelaunch, appload, autoload, storage, swap2, dupedecl, cssdupe, version pass; engine current.
