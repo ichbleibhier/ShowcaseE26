@@ -143,12 +143,14 @@ function WorkoutHero({ startedAt, day, done, topInset }: { startedAt: number; da
    dock's top right, cropped to the drop (the baked "rest." stays out of frame: the dock already says
    rest). GlassArt plays the loop only with Reduce Motion off and the screen in focus; under Reduce
    Motion it is the still. Hidden from VoiceOver: the clock is the information. */
-const REST_K = 0.33, DROP = { x: 225, y: 78, w: 165, h: 288 };   /* the drop inside the 390 x 420 pt canvas */
+const REST_K = 0.27, DROP = { x: 225, y: 78, w: 165, h: 288 };   /* the drop inside the 390 x 420 pt canvas */
 const REST_W = Math.round(DROP.w * REST_K), REST_H = Math.round(DROP.h * REST_K);
 function RestGlass() {
   return (
     <View testID="rest-glass" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={{ position: "absolute", right: SP.md, top: SP.sm, width: REST_W, height: REST_H, overflow: "hidden" }}>
+      style={[{ position: "absolute", right: SP.lg, top: SP.sm, width: REST_W, height: REST_H, overflow: "hidden" },
+        /* the clip is drawn on black: blended with screen, its black adds nothing to the dock's glass (as the workout plate) */
+        { mixBlendMode: "screen" } as object]}>
       <View style={{ position: "absolute", left: -Math.round(DROP.x * REST_K), top: -Math.round(DROP.y * REST_K), width: Math.round(390 * REST_K), height: Math.round(420 * REST_K) }}>
         <GlassArt head="rest" width={Math.round(390 * REST_K)} height={Math.round(420 * REST_K)} />
       </View>
