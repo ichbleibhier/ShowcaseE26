@@ -77,8 +77,9 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
 - FG `claude/features` (Opus, session_01VNSYhrbhA9HDrS4Mun2Uvs, started 20:05 at the owner's request "make a lane
   for all the features that need to be added"): re-audit FEATURE-GAPS, then build the missing features outside
   the workout screen (prompt handoff/lanes/FG-prompt.md). WB MERGED 43e52c7 (phone gate 546/546, tsc, core 19/19, engine regenerated 1184 names; web suite running).
-  Lane FW (workout-screen features: add/reorder/travel,
-  plate maths, bodyweight mode, preflight) starts after WB merges.
+- FW `claude/workout-features` (Opus, session_01VNSYhupxxqQitBtqbZ5NA1, started 00:03 9 Dec): phone workout
+  screen: bw+ belt like the web, plate maths, add/reorder/travel, start check, Rest glass head, voice if free
+  (prompt handoff/lanes/FW-prompt.md).
 - RW web redesign: MERGED 70824ca (review fixes, Gym mode only #20, web glass heads; spec moves under
   #17/#19/#20 logged in handoff/lanes/RW.md, checked by the lead). It also puts the editorial tab bar on
   Today (todaylock.mjs: 0 pixels differ above the bar); show the owner.
