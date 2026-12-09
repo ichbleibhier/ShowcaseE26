@@ -385,3 +385,4 @@ Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo
 #28 follow-up 14 (owner, 9 Dec 2026, ~20:50 UTC): asked "Which one do you want: Q1, Q2 or Q3?" (lead recommended Q2). DECIDED: "Q3 but it could be heavily improved". Next: lane BP does a heavy improvement round on Q3 (R1-R3), then the owner picks and BD builds.
 
 #28 follow-up 15 (owner, 9 Dec 2026, ~22:00 UTC): asked "Which one do you want: R1, R2 or R3?" (lead recommended R3). DECIDED: "I like r1 the best but it needs to be really improved". Base = R1.
+#28 follow-up 15b (owner, ~22:05 UTC): asked "What bothers you most in R1?" (multi-select). ANSWER: "The body looks flat/cheap, Too many numbers/labels, Bottom half is boring". Not chosen: "Too dark / too grey".
