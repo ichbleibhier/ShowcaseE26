@@ -8970,6 +8970,7 @@ select, textarea{ font-size:max(16px, 1em) }
   --card:#121110; --card2:#161513;
   --slab:transparent; --slab-r:0px; --slab-shadow:none;
   --prism:linear-gradient(var(--ed-line2),var(--ed-line2));
+  --ed-rim:linear-gradient(105deg,#ff4f4f 0%,#ffb13b 22%,#ffe86b 40%,#5fe0ff 66%,#6f7dff 86%,#c86bff 100%);
 }
 /* ---- W3: the page. One flat black, the black the glass renders were made on. ---- */
 /* transparent, not black: the hero art and the back glass shapes sit UNDER #app */
@@ -9037,6 +9038,16 @@ body nav.ed3 button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600
 body nav.ed3 #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
   border-radius:50%;background:#9fd8b8;margin-left:6px;vertical-align:1px}
 body nav.ed3 .nav-pair::before{display:none}
+/* ---- RB: the prism rim is back on the three selected things: the cream main button,
+   the selected segment and the selected tab. Rim only; the fill stays flat cream. ---- */
+#app .ed3 .btn:not(.ghost):not(.danger):not(.dgf-go):not(.dg-start){border:2px solid transparent;
+  background:linear-gradient(var(--ed-ink),var(--ed-ink)) padding-box,var(--ed-rim) border-box;padding:15px 19px}
+#app .ed3 .btn.small:not(.ghost):not(.danger){padding:10px 15px}
+#app .ed3 .seg:not(.hist-seg) button.on{background:linear-gradient(var(--ed-ink),var(--ed-ink)) padding-box,var(--ed-rim) border-box;
+  border-color:transparent;color:var(--ed-bg)}
+#app .ed3 .seg.hist-seg button.on::after{background:var(--ed-rim);height:3px}
+body nav.ed3 button.on .nav-lbl{border:1.5px solid transparent;padding:8.5px 10.5px;
+  background:linear-gradient(#ebe6dc,#ebe6dc) padding-box,linear-gradient(105deg,#ff4f4f 0%,#ffb13b 22%,#ffe86b 40%,#5fe0ff 66%,#6f7dff 86%,#c86bff 100%) border-box}
 /* =====================================================================
    W3: HISTORY (and its Records half, which shares the switch)
    ===================================================================== */
