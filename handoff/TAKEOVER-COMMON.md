@@ -74,6 +74,10 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   bubble-look glass object (Blender / three.js / tools/glass), HUD overlays, physics, configurator. Hero = RS bake;
   log plate baked with tools/site/render_plate.py (A/B vs app plate matched, 70005fe). Now baking every plate
   size (lb + kg) so bar/belt/configurator compose any load; three.js only if still needed. Owner has v2 videos.
+- FG first batch MERGED 2f8cee0 (Today soreness/weigh-in rows, fix a past session, lift chart, tour, plan
+  share, soreness reminder with the owner-approved reminders.test.ts:164 move; text size = follows iOS by design;
+  jest 73/577, tsc, core 19/19, engine 1241 names; full web suite on 2f8cee0 not yet run). Next: research picks
+  (exById stub approved), library from allExerciseNames, low power.
 - FG `claude/features` (Opus, session_01VNSYhrbhA9HDrS4Mun2Uvs, started 20:05 at the owner's request "make a lane
   for all the features that need to be added"): re-audit FEATURE-GAPS, then build the missing features outside
   the workout screen (prompt handoff/lanes/FG-prompt.md). WB MERGED 43e52c7 + its bw+ box fix (eb7ee9d; lead restored the tools guard in wblayout). WB's own full
