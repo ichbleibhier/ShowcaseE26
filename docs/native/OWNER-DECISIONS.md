@@ -381,3 +381,5 @@ Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo
 #28 follow-up 12 (owner, 9 Dec 2026, ~19:25 UTC): "Yea the vibrant looks great maybe apply that to all other shapes show me before and after". Lane GS renders vibrant versions of G01-G12 and a labelled before/after.
 
 #28 follow-up 13 (owner, 9 Dec 2026, ~19:40 UTC): asked "Which one do you want: P1, P2 or P3?" (lead recommended P1). ANSWER: "My favorite is P1 but even then it doesn't look good and the Jaycee map is out of place they should look connected maybe and awesome like cool to look at all this data not just reading it needs huge restructuring". Lead reads "Jaycee map" as the body/muscle map (voice typing). Next: lane BP restructures P1 heavily: the map and the data visually connected, data shown as visuals, not text.
+
+#28 follow-up 14 (owner, 9 Dec 2026, ~20:50 UTC): asked "Which one do you want: Q1, Q2 or Q3?" (lead recommended Q2). DECIDED: "Q3 but it could be heavily improved". Next: lane BP does a heavy improvement round on Q3 (R1-R3), then the owner picks and BD builds.
