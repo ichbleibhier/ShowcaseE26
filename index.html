@@ -9433,6 +9433,43 @@ body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
 #app .ed3[data-dg-screen="research"] .rs-chip.on{background:none;color:var(--ed-ink);box-shadow:none}
 #app .ed3[data-dg-screen="research"] .rs-chip.on::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--ed-ink)}
 #app .ed3[data-dg-screen="research"] .rs-more > summary{background:none;border:0;padding:0;font:500 15px var(--ed-body);color:var(--ed-ink2);box-shadow:none}
+/* F1: ONE FILTERS PILL BESIDE SEARCH, REMOVABLE CHIPS ABOVE THE RESULTS, A SHEET FOR THE REST. */
+#app .ed3[data-dg-screen="research"] .rs-srow{display:flex;align-items:center;gap:12px;margin:0}
+#app .ed3[data-dg-screen="research"] .rs-srow .rs-search{flex:1;min-width:0;margin:0}
+#app .ed3[data-dg-screen="research"] .rs-fbtn{flex:0 0 auto;height:44px;padding:0 17px;border-radius:999px;cursor:pointer;
+  border:1.5px solid transparent;background:linear-gradient(var(--ed-bg),var(--ed-bg)) padding-box,var(--ed-rim) border-box;
+  color:var(--ed-ink);font:500 15px var(--ed-body);text-transform:lowercase;white-space:nowrap}
+#app .ed3[data-dg-screen="research"] .rs-fbtn b{font-weight:600}
+#app .ed3[data-dg-screen="research"] .rs-fbtn:active{transform:scale(.97)}
+#app .ed3[data-dg-screen="research"] .rs-filters{margin:0}
+#app .ed3[data-dg-screen="research"] .rs-actrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 0 2px}
+#app .ed3[data-dg-screen="research"] .rs-act{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 14px;
+  border-radius:999px;border:1px solid var(--ed-line2);background:none;color:var(--ed-ink);font:500 14px var(--ed-body);
+  text-transform:lowercase;cursor:pointer}
+#app .ed3[data-dg-screen="research"] .rs-act i{font-style:normal;color:var(--ed-mute);font-size:17px;line-height:1}
+#app .ed3[data-dg-screen="research"] .rs-actrow .rs-clear{background:none;border:0;border-radius:0;min-height:36px;padding:0 4px;
+  color:var(--ed-mute);font:400 14px var(--ed-body);text-decoration:underline;text-underline-offset:3px;text-transform:lowercase}
+/* the sheet (showModal variant "mo-rs"): label above its own row, hint on the right */
+.modal.ed3.mo-rs{padding:22px 20px 20px;max-height:90vh}
+.ed3.mo-rs .rs-sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ed3.mo-rs .rs-sh h2{font:600 19px var(--ed-body);text-transform:lowercase;color:var(--ed-ink);margin:0}
+.ed3.mo-rs .rs-shclear{background:none;border:0;color:var(--ed-mute);font:400 14px var(--ed-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 2px}
+.ed3.mo-rs .rs-grp{border-top:1px solid var(--ed-line);margin-top:8px;padding-top:14px}
+.ed3.mo-rs .rs-gl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ed3.mo-rs .rs-gl b{font:600 15px var(--ed-body);color:var(--ed-ink);text-transform:lowercase}
+.ed3.mo-rs .rs-gl span{font:400 13px var(--ed-body);color:var(--ed-mute);text-transform:lowercase}
+.ed3.mo-rs .rs-wrap{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}
+.modal.ed3.mo-rs .rs-chip{background:none;border:1px solid var(--ed-line2);border-radius:999px;color:var(--ed-ink2);min-height:44px;padding:0 16px;
+  font:500 14.5px var(--ed-body);text-transform:lowercase;cursor:pointer;box-shadow:none}
+.modal.ed3.mo-rs .rs-chip.on{background:var(--ed-ink);border-color:var(--ed-ink);color:var(--ed-bg);box-shadow:none}
+.ed3.mo-rs .rs-seg{display:flex;gap:2px;padding:3px;border:1px solid var(--ed-line2);border-radius:999px;margin-bottom:6px}
+.ed3.mo-rs .rs-seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--ed-ink2);font:500 13.5px var(--ed-body);
+  text-transform:lowercase;white-space:nowrap;padding:0 4px;cursor:pointer}
+.ed3.mo-rs .rs-seg button.on{background:var(--ed-ink);color:var(--ed-bg);font-weight:600}
+.ed3.mo-rs .rs-shcta{display:flex;gap:10px;margin-top:16px}
+.ed3.mo-rs .rs-shcta button{height:52px;border-radius:999px;font:600 16px var(--ed-body);text-transform:lowercase;cursor:pointer}
+.ed3.mo-rs .rs-shq{flex:0 0 112px;background:none;border:1px solid var(--ed-line2);color:var(--ed-ink2);font-weight:500}
+.ed3.mo-rs .rs-shgo{flex:1;background:var(--ed-ink);border:0;color:var(--ed-bg)}
 #app .ed3[data-dg-screen="research"] .rs-sec{font:600 16px var(--ed-body);color:var(--ed-ink);margin:30px 0 4px}
 #app .ed3[data-dg-screen="research"] .rs-why{font:400 14px/1.45 var(--ed-body);color:var(--ed-mute);margin:0 0 8px}
 #app .ed3[data-dg-screen="research"] .rs-card{background:none;border:0;border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;
@@ -50942,34 +50979,90 @@ function researchBookmarkGlyph(){
 }
 
 /* ---------- filters ---------- */
-var RS_MORE_OPEN = false;
+/* F1 (owner pick). The filter area was a search box, a Topic row clipped at the edge and a
+   fold of two more rows. It is now ONE pill beside the search ("filters · N") that opens a
+   bottom sheet, and the filters that are on show above the results as removable chips.
+   Same three filters and the same data attributes as before; only where they live moved.
+   researchChipsHTML() keeps its name and now draws the active chips; the pill and the sheet
+   are researchFilterBtnHTML() and researchSheetHTML(). */
+var RS_SHEET_OPEN = false;
+function researchFilterCount(){
+  const f = researchState().filters;
+  return f.topics.length + f.types.length + ((f.recency && f.recency !== "latest") ? 1 : 0);
+}
+function researchFilterBtnHTML(){
+  const n = researchFilterCount();
+  return `<button type="button" class="rs-fbtn" id="rsFilters" aria-haspopup="dialog"
+    aria-label="${n ? "Filters, " + n + " on" : "Filters"}">filters${n ? ` \u00b7 <b class="num">${n}</b>` : ""}</button>`;
+}
 function researchChipsHTML(){
   const f = researchState().filters;
-  const row = (label, items, sel, attr, multi)=> `
-    <div class="rs-frow" role="group" aria-label="${attrSafe(label)}">
-      <span class="rs-flab">${esc(label)}</span>
-      <div class="rs-chips">${items.map(x=>{
-        const on = multi ? sel.indexOf(x.k) > -1 : sel === x.k;
-        return `<button type="button" class="rs-chip${on ? " on" : ""}" ${attr}="${attrSafe(x.k)}"
-          aria-pressed="${on ? "true" : "false"}">${esc(x.t)}</button>`;
-      }).join("")}</div>
-    </div>`;
-  const any = f.topics.length || f.types.length || (f.recency && f.recency !== "latest");
-  /* ONE ROW SHOWING, TWO FOLDED (redesign phase 4). Three sideways-scrolling rows cut
-     "systematic review" and "past 3 months" off at the edge and put the first paper below
-     the fold. Topic is the filter people use; Type and When fold under "More filters",
-     where they wrap instead of scrolling, and the fold says how many are on. It stays
-     open while you are using it. */
-  const more = f.types.length + ((f.recency && f.recency !== "latest") ? 1 : 0);
-  return `<div class="rs-filters">
-    ${row("Topic", RESEARCH_TOPICS, f.topics, "data-rstopic", true)}
-    <details class="rs-more"${more || RS_MORE_OPEN ? " open" : ""} ontoggle="RS_MORE_OPEN=this.open">
-      <summary>More filters${more ? ` <b class="num">${more} on</b>` : ""}</summary>
-      ${row("Type", RESEARCH_TYPES, f.types, "data-rstype", true)}
-      ${row("When", RESEARCH_RECENCY, f.recency, "data-rsrec", false)}
-    </details>
-    ${any ? `<button type="button" class="rs-clear" id="rsClear">Clear all</button>` : ""}
+  const chip = (label, attr, k)=> `<button type="button" class="rs-act" ${attr}="${attrSafe(k)}"
+    aria-label="Remove filter: ${attrSafe(label)}"><span>${esc(label)}</span><i aria-hidden="true">\u00d7</i></button>`;
+  const items = [];
+  f.topics.forEach(k=> items.push(chip(researchTopicLabel(k), "data-rsx-topic", k)));
+  f.types.forEach(k=>{ items.push(chip(researchTypeLabel(k), "data-rsx-type", k)); });
+  if(f.recency && f.recency !== "latest"){
+    const r = RESEARCH_RECENCY.find(t=> t.k === f.recency);
+    items.push(chip(r ? r.t : f.recency, "data-rsx-rec", f.recency));
+  }
+  if(!items.length) return `<div class="rs-filters"></div>`;
+  return `<div class="rs-filters"><div class="rs-actrow" role="group" aria-label="Filters on">${items.join("")}
+    <button type="button" class="rs-clear" id="rsClear">Clear all</button></div></div>`;
+}
+/* THE SHEET. Each group has its label ABOVE its own row and says whether it is pick-one or
+   pick-any. Chips carry the same data-rstopic / data-rstype / data-rsrec attributes as the
+   old rows, so one handler set drives both. */
+function researchSheetHTML(){
+  const f = researchState().filters;
+  const pill = (x, attr, on)=> `<button type="button" class="rs-chip${on ? " on" : ""}" ${attr}="${attrSafe(x.k)}"
+    aria-pressed="${on ? "true" : "false"}">${esc(x.t)}</button>`;
+  const grp = (label, hint, body)=> `<div class="rs-grp" role="group" aria-label="${attrSafe(label)}">
+    <div class="rs-gl"><b>${esc(label)}</b><span>${esc(hint)}</span></div>${body}</div>`;
+  const papers = (researchCacheRead() || {papers: []}).papers;
+  const n = researchSearch(researchFilterList(papers, f), RESEARCH_Q).length;
+  return `<div class="rs-sheet">
+    <div class="rs-sh"><h2>filters</h2><button type="button" class="rs-shclear" id="rsSheetClear"${researchFilterCount() ? "" : " hidden"}>clear all</button></div>
+    ${grp("topic", "pick any", `<div class="rs-wrap">${RESEARCH_TOPICS.map(x=> pill(x, "data-rstopic", f.topics.indexOf(x.k) > -1)).join("")}</div>`)}
+    ${grp("type of study", "pick any", `<div class="rs-wrap">${RESEARCH_TYPES.map(x=> pill(x, "data-rstype", f.types.indexOf(x.k) > -1)).join("")}</div>`)}
+    ${grp("published", "pick one", `<div class="rs-seg" role="radiogroup" aria-label="published">${RESEARCH_RECENCY.map(x=>{
+      const on = f.recency === x.k;
+      return `<button type="button" role="radio" class="${on ? "on" : ""}" data-rsrec="${attrSafe(x.k)}" aria-checked="${on ? "true" : "false"}">${esc(researchRecencyShort(x.k, x.t))}</button>`;
+    }).join("")}</div>`)}
+    <div class="rs-shcta"><button type="button" class="rs-shq" id="rsSheetClear2">clear</button>
+      <button type="button" class="rs-shgo" id="rsSheetDone">show ${n} paper${n === 1 ? "" : "s"}</button></div>
   </div>`;
+}
+/* The segmented control is five words wide on a 393 screen, so it says "month", not
+   "past month". The filter keys and the chip above the results keep the full words. */
+function researchRecencyShort(k, t){
+  return ({latest: "latest", m1: "month", m3: "3 months", y1: "year", all: "all"})[k] || t;
+}
+function researchOpenSheet(){
+  RS_SHEET_OPEN = true;
+  showModal(researchSheetHTML(), "mo-rs");
+  researchBindSheet();
+  MODAL_DISMISS = ()=>{ RS_SHEET_OPEN = false; };
+}
+/* Redraw the open sheet in place (no re-animation) and the page behind it, after a tap. */
+function researchSheetRefresh(){
+  const m = $("#modal"); if(!m || !RS_SHEET_OPEN) return;
+  const y = m.scrollTop;
+  m.innerHTML = researchSheetHTML();
+  m.scrollTop = y;
+  researchBindSheet();
+}
+function researchFilterTap(fn){ fn(researchState().filters); save(); render(); researchSheetRefresh(); }
+function researchBindSheet(){
+  const m = $("#modal"); if(!m) return;
+  const tog = (arr, k)=>{ const i = arr.indexOf(k); if(i > -1) arr.splice(i, 1); else arr.push(k); };
+  m.querySelectorAll("[data-rstopic]").forEach(b=> b.onclick = ()=> researchFilterTap(f=> tog(f.topics, b.dataset.rstopic)));
+  m.querySelectorAll("[data-rstype]").forEach(b=> b.onclick = ()=> researchFilterTap(f=> tog(f.types, b.dataset.rstype)));
+  m.querySelectorAll("[data-rsrec]").forEach(b=> b.onclick = ()=> researchFilterTap(f=>{ f.recency = b.dataset.rsrec; }));
+  const clr = ()=> researchFilterTap(f=>{ f.topics = []; f.types = []; f.recency = "latest"; });
+  const c1 = $("#rsSheetClear"), c2 = $("#rsSheetClear2");
+  if(c1) c1.onclick = clr; if(c2) c2.onclick = clr;
+  const d = $("#rsSheetDone"); if(d) d.onclick = hideModal;
 }
 
 /* ---------- the feed ---------- */
@@ -51011,12 +51104,12 @@ function viewResearchBody(cache = researchCacheRead()){
      the redesign puts it. */
   let h = `<p class="rs-line"><span class="rs-name">Research Lab</span> \u00b7 <span
       class="rs-sub">New science for better training.</span></p>
-    <div class="rs-search">
+    <div class="rs-srow"><div class="rs-search">
       <label class="rs-sr" for="rsQ">Search research</label>
       <input id="rsQ" type="search" inputmode="search" autocomplete="off"
         placeholder="training to failure, protein, rest periods…"
         value="${attrSafe(RESEARCH_Q)}">
-    </div>
+    </div>${researchFilterBtnHTML()}</div>
     ${researchChipsHTML()}`;
 
   /* LOADING, EMPTY, ERROR AND OFFLINE ARE ALL DRAWN. A blank screen is the one state that
@@ -51571,19 +51664,32 @@ function bindResearch(){
     researchMarkSeen([RESEARCH_PAPER]);
     render(); window.scrollTo(0, 0);
   });
-  document.querySelectorAll("[data-rstopic]").forEach(b=> b.onclick = ()=>{
+  const fb = $("#rsFilters");
+  if(fb) fb.onclick = researchOpenSheet;
+  document.querySelectorAll("[data-rsx-topic]").forEach(b=> b.onclick = ()=>{
+    const f = researchState().filters, i = f.topics.indexOf(b.dataset.rsxTopic);
+    if(i > -1) f.topics.splice(i, 1); save(); render();
+  });
+  document.querySelectorAll("[data-rsx-type]").forEach(b=> b.onclick = ()=>{
+    const f = researchState().filters, i = f.types.indexOf(b.dataset.rsxType);
+    if(i > -1) f.types.splice(i, 1); save(); render();
+  });
+  document.querySelectorAll("[data-rsx-rec]").forEach(b=> b.onclick = ()=>{
+    researchState().filters.recency = "latest"; save(); render();
+  });
+  document.querySelectorAll("#app [data-rstopic]").forEach(b=> b.onclick = ()=>{
     const f = researchState().filters, k = b.dataset.rstopic;
     const i = f.topics.indexOf(k);
     if(i > -1) f.topics.splice(i, 1); else f.topics.push(k);
     save(); render();
   });
-  document.querySelectorAll("[data-rstype]").forEach(b=> b.onclick = ()=>{
+  document.querySelectorAll("#app [data-rstype]").forEach(b=> b.onclick = ()=>{
     const f = researchState().filters, k = b.dataset.rstype;
     const i = f.types.indexOf(k);
     if(i > -1) f.types.splice(i, 1); else f.types.push(k);
     save(); render();
   });
-  document.querySelectorAll("[data-rsrec]").forEach(b=> b.onclick = ()=>{
+  document.querySelectorAll("#app [data-rsrec]").forEach(b=> b.onclick = ()=>{
     researchState().filters.recency = b.dataset.rsrec; save(); render();
   });
   document.querySelectorAll("[data-rssavedtab]").forEach(b=> b.onclick = ()=>{
