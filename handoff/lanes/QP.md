@@ -59,3 +59,14 @@ Phone: welcome (sign in / create), delete account and the research "couldn't rea
 this phone; try again when you are online." (mobile/src/lib/plainfail.ts, test plainfail.test.ts); research
 keeps its own wording for HTTP errors.
 Checks: mobile jest + tsc pass; newuser, sheets, polish, dupedecl, cssdupe, selftest pass; engine current.
+
+## 5. Performance — measured, no change (nothing was a clear win)
+
+tools/qp/perf-web.mjs (393, CPU 4x, median of 3, no service worker): first screen drawn 1.55 s,
+DOMContentLoaded 1.57 s, first contentful paint 0.44 s; tab switches (history, body, program,
+research, today) draw in 27-34 ms (two frames). First load fetches ~1.9 MB / 38 requests, the biggest
+being the six Today hero stills (~630 KB) and two screen overlays, all fetched on purpose by
+glass/scene.js so a hero never appears blank on a tab switch; trimming them would trade a small
+first-load saving for visible pop-in, so left alone. The 4.7 MB index.html parses within the numbers above.
+Phone list screens: History, Records and Research rows are already memoised (RC2); not re-profiled
+without a device.
