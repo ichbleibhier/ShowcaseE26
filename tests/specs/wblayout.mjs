@@ -103,7 +103,7 @@ for(const width of [320, 393, 430]){
     ck("every bw+ box has its label clear of the figure", r.boxes.length > 0 && r.boxes.every(x=> x.beside || x.above), JSON.stringify(r.boxes));
     ck("and the figure fits in the box", r.boxes.every(x=> x.fits), JSON.stringify(r.boxes.map(x=> x.text + ":" + x.tw + "/" + x.w)));
     {
-      ck("the session tools are not cut off", r.tools.every(x=> !x.cut), JSON.stringify(r.tools));
+      ck("the session tools are not cut off", r.tools.length > 0 && r.tools.every(x=> !x.cut), JSON.stringify(r.tools));
       ck("the session bar's pieces do not sit on each other", r.barParts === false, String(r.barParts));
       ck("nor on what follows it", r.barNext === true, String(r.barNext));
       /* Scrolled, the strip above the pinned bar is the page, not a card underneath it. */
