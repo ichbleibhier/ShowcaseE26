@@ -9603,6 +9603,11 @@ body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
 #app .ed3 [data-workout-lift] .set input[data-f="weight"][aria-label$=", kg"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ctext x='20' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Ekg%3C/text%3E%3C/svg%3E")}
 #app .ed3 [data-workout-lift] .set input[data-f="reps"]{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'%3E%3Ctext x='30' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Ereps%3C/text%3E%3C/svg%3E")}
 #app .ed3 [data-workout-lift] .set input::placeholder{color:var(--ed-dim)}
+/* LANE WB, after the RW heads: a bw+ box keeps its label above the figure. The rule two
+   above (same specificity, later) took the top padding back and put "lb" in the right
+   one, which left a belt like 22.5 no room; the line over the sets already says the unit. */
+#app .ed3 [data-workout-lift] .set .wx-wrap input{padding:16px 2px 4px 0;background-image:none}
+#app .ed3 [data-workout-lift] .set .wx-pre{left:0}
 #app .ed3 [data-workout-lift] .rpe-cell{gap:3px;justify-content:flex-end}
 #app .ed3 [data-workout-lift] .rpe-cell select{border:0;background:none;padding:0;min-height:44px;font:400 16px var(--ed-body);color:var(--ed-mute);
   text-decoration:underline dotted #3a3733;text-underline-offset:4px;text-align:right}
