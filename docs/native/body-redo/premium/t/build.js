@@ -48,6 +48,9 @@ svg text{font-family:'Instrument Sans'}
 .dock b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:27px;font:500 11px/13px 'Instrument Sans';color:${E.ink2}}
 .dock b.on{background:${E.ink};color:${E.bg};font-weight:600}
 body.full{position:relative}body.full .dock,body.full .home{position:absolute}
+.big .title{font-size:20px;line-height:26px}.big .body{font-size:18px;line-height:26px}.big .call{font-size:17px;line-height:24px}
+.big .lab,.big .meta{font-size:15px;line-height:20px}.big .numS{font-size:44px;line-height:46px}.big .num{font-size:72px;line-height:72px}
+.big .dS{font-size:46px;line-height:44px}.big .dM{font-size:76px;line-height:68px}.big .row{padding:20px 0}.big .sec{margin-top:64px}.big .btn{height:60px;border-radius:30px;font-size:17px}
 .home{position:fixed;bottom:8px;left:50%;margin-left:-67px;width:134px;height:5px;border-radius:3px;background:${E.ink};z-index:10}
 `;
 const ICON = { today: '<path d="M13 3 6.4 13h4.6L9.3 21l8.3-11h-4.6L13 3Z"/>', history: '<circle cx="12" cy="12" r="8.2"/><path d="M12 8v4l3.3 2.2"/>', body: '<path d="M3 12h3.4l1.8-5.2 3 10.4 2-8.6 1.3 3.4H21"/>', plan: '<path d="M8 7h12M4 7h.01M8 12h12M4 12h.01M8 17h9M4 17h.01"/>', research: '<path d="M9.5 3h5M10 3v5.2L5.2 17.4A2 2 0 0 0 7 20.4h10a2 2 0 0 0 1.8-3L14 8.2V3"/><path d="M7.4 14h9.2"/>' };
@@ -105,21 +108,21 @@ const sentence = () => `<div class="dS">chest and shoulders<br>need rest.</div><
 const trainNext = (small = false) => `<div class="lab">today, if you train</div><div class="${small ? 'dM' : 'dXL'}" style="margin-top:8px">pull b.</div><div class="body" style="margin-top:${small ? 16 : 36}px">your back and biceps are fully rested.</div>
  ${['upper back', 'rear shoulders', 'biceps'].map((n, i) => `<div class="row"${i === 0 ? ' style="margin-top:24px"' : ''}><span class="body">${n}</span><span class="meta" style="color:${E.green}">100%</span></div>`).join('')}<div style="border-top:1px solid ${E.hair}"></div>`;
 /* week: seven slim flat capsules, filled flat by sets */
-const week = () => `<div class="row" style="border:0;padding-top:0"><span class="title">last 7 days</span><span class="meta">70 sets · 4 workouts</span></div>
- <div style="display:flex;justify-content:space-between;margin-top:16px">${SETS7.map((v, i) => `<div style="width:32px;text-align:center"><div style="position:relative;width:32px;height:120px;border-radius:16px;background:${E.shape};overflow:hidden">${v ? `<i style="position:absolute;left:0;right:0;bottom:0;height:${v / 20 * 120}px;background:${i === 5 ? E.ink : '#4A4641'}"></i>` : ''}</div><div class="lab" style="margin-top:8px;${i === 6 ? 'color:' + E.ink2 : ''}">${i === 6 ? 'today' : DAYS[i]}</div></div>`).join('')}</div>`;
+const week = (cw = 32, ch = 120) => `<div class="row" style="border:0;padding-top:0"><span class="title">last 7 days</span><span class="meta">70 sets · 4 workouts</span></div>
+ <div style="display:flex;justify-content:space-between;margin-top:16px">${SETS7.map((v, i) => `<div style="width:${cw}px;text-align:center"><div style="position:relative;width:${cw}px;height:${ch}px;border-radius:${cw / 2}px;background:${E.shape};overflow:hidden">${v ? `<i style="position:absolute;left:0;right:0;bottom:0;height:${v / 20 * ch}px;background:${i === 5 ? E.ink : '#4A4641'}"></i>` : ''}</div><div class="lab" style="margin-top:8px;${i === 6 ? 'color:' + E.ink2 : ''}">${i === 6 ? 'today' : DAYS[i]}</div></div>`).join('')}</div>`;
 /* plain editorial line: hairline grid, one point marked */
-function line(vals, { w = 393, h = 120, lo, hi, last }) {
+function line(vals, { w = 393, h = 120, lo, hi, last, sw = 2 }) {
   const L = 22, R = w - 22, T = 16, B = h - 16, X = i => L + i * (R - L) / (vals.length - 1), Y = v => B - (v - lo) / (hi - lo) * (B - T);
   const pts = vals.map((v, i) => [X(i), Y(v)]); let d = `M${pts[0][0]} ${pts[0][1]}`;
   for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], m = (a[0] + b[0]) / 2; d += ` C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}` }
   const p = pts[pts.length - 1];
-  return `<svg width="${w}" height="${h}" style="display:block;overflow:visible"><line x1="0" x2="${w}" y1="${B}" y2="${B}" stroke="${E.hair}"/><path d="${d}" fill="none" stroke="${E.ink}" stroke-width="2" stroke-linecap="round"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${E.ink}"/></svg>`;
+  return `<svg width="${w}" height="${h}" style="display:block;overflow:visible"><line x1="0" x2="${w}" y1="${B}" y2="${B}" stroke="${E.hair}"/><path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${sw}" stroke-linecap="round"/><circle cx="${p[0]}" cy="${p[1]}" r="${sw + 3}" fill="${E.ink}"/></svg>`;
 }
-const trends = () => `<div class="row" style="border:0;padding-top:0"><span class="title">tiredness</span><span class="meta">7 days</span></div>
- <div style="display:flex;align-items:baseline;gap:8px"><span class="num">${TIRED}</span><span class="call">of 100 · low</span></div><div class="bleed" style="margin-top:8px">${line(FAT7, { lo: 0, hi: 20 })}</div>
+const trends = (h = 120, sw = 2) => `<div class="row" style="border:0;padding-top:0"><span class="title">tiredness</span><span class="meta">7 days</span></div>
+ <div style="display:flex;align-items:baseline;gap:8px"><span class="num">${TIRED}</span><span class="call">of 100 · low</span></div><div class="bleed" style="margin-top:8px">${line(FAT7, { lo: 0, hi: 20, h, sw })}</div>
  <div class="row" style="border:0;margin-top:32px;padding-top:0"><span class="title">weight</span><span class="meta">since sep 17</span></div>
- <div style="display:flex;align-items:baseline;gap:8px"><span class="num">139.8</span><span class="call">lb · up 1.8</span></div><div class="bleed" style="margin-top:8px">${line(WT, { lo: 137, hi: 141 })}</div>`;
-const page = (id, inner) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=393"><title>Body ${id}</title><style>${css}</style></head><body>
+ <div style="display:flex;align-items:baseline;gap:8px"><span class="num">139.8</span><span class="call">lb · up 1.8</span></div><div class="bleed" style="margin-top:8px">${line(WT, { lo: 137, hi: 141, h, sw })}</div>`;
+const page = (id, inner, cls = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=393"><title>Body ${id}</title><style>${css}</style></head><body class="${cls}">
 <div class="sb"><span>9:44</span><i></i></div><main class="page">${header}${inner}</main>${dock}</body></html>`;
 const figBlock = (w, mode = 'fill') => `<div style="display:flex;justify-content:center">${split(w, 'f' + w + mode, mode)}</div><div class="lab" style="display:flex;justify-content:center;gap:${w / 2 - 20}px;margin-top:8px"><span>front</span><span>back</span></div>`;
 
@@ -145,15 +148,15 @@ const T2 = `<div class="bleed" style="position:relative;height:260px;margin-top:
 <div class="sec">${trends()}</div>`;
 
 /* T3: ring beside 63%, a line-drawn figure where only the ready muscles are solid */
-const T3 = `<div style="display:flex;gap:20px;align-items:center;margin-top:24px">${ring(132, false)}<div><div class="num">63%</div><div class="call" style="margin-top:4px">recovered<br>take it easy today</div></div></div>
-<div style="margin-top:24px">${BTN}</div>
-<div class="sec"><div class="dS">your back is ready.</div><div class="call" style="margin-top:12px">solid = ready to train. chest and shoulders need rest.</div></div>
-<div style="margin-top:24px;display:flex;justify-content:center;gap:24px">${['front', 'back'].map(v => `<div style="text-align:center">${fig(v, 160, 't3' + v, 'line')}<div class="lab" style="margin-top:8px">${v}</div></div>`).join('')}</div>
-<div class="sec">${['tiredness', 'muscles ready', 'workouts this week'].map((l, i) => `<div class="row"><span class="body">${l}</span><span class="numS" style="${i === 1 ? 'color:' + E.green : ''}">${[TIRED, COUNT('ready') + '<span class="call"> of 19</span>', '2<span class="call"> of 6</span>'][i]}</span></div>`).join('')}<div style="border-top:1px solid ${E.hair}"></div></div>
+const T3 = `<div style="display:flex;gap:16px;align-items:center;margin-top:24px;margin-left:-6px">${ring(168, false)}<div><div style="font:800 78px/72px 'Inter Display';letter-spacing:-.06em">63%</div><div class="call" style="margin-top:8px">recovered<br>take it easy today</div></div></div>
+<div style="margin-top:28px">${BTN}</div>
+<div class="sec"><div class="dS">your back<br>is ready.</div><div class="call" style="margin-top:16px">solid = ready to train.<br>chest and shoulders need rest.</div></div>
+<div class="bleed" style="margin-top:32px;display:flex;justify-content:center;gap:4px">${['front', 'back'].map(v => `<div style="text-align:center">${fig(v, 190, 't3' + v, 'line')}<div class="lab" style="margin-top:8px">${v}</div></div>`).join('')}</div>
+<div class="sec">${['tiredness', 'muscles ready', 'workouts this week'].map((l, i) => `<div class="row" style="align-items:center"><span class="body">${l}</span><span class="numS" style="${i === 1 ? 'color:' + E.green : ''}">${[TIRED, COUNT('ready') + '<span class="call" style="margin-left:6px">of 19</span>', '2<span class="call" style="margin-left:6px">of 6</span>'][i]}</span></div>`).join('')}<div style="border-top:1px solid ${E.hair}"></div></div>
 <div class="sec">${trainNext(true)}</div>
-<div class="sec">${week()}</div>
-<div class="sec">${trends()}</div>`;
+<div class="sec">${week(40, 160)}</div>
+<div class="sec">${trends(150, 3)}</div>`;
 
-const PAGES = { 1: page('T1', T1), 2: page('T2', T2), 3: page('T3', T3) };
+const PAGES = { 1: page('T1', T1), 2: page('T2', T2), 3: page('T3', T3, 'big') };
 for (const n in PAGES) { fs.mkdirSync(D + '/t' + n, { recursive: true }); fs.writeFileSync(D + '/t' + n + '/index.html', PAGES[n]) }
 console.log('ok');

@@ -29,3 +29,18 @@ The owner on round S: "why is it so realistic it should be minimal and editorial
   - **Top:** the ring beside 63%, then "your back is ready."
   - **Body:** a line-drawn front and back where only the ready muscles are solid cream.
   - **Below:** the numbers as hairline rows, a smaller "pull b.", then the week and the lines.
+
+**T3 revised** (owner: "T3 is close but everything needs to be a bit bigger and the hero should be bigger as well"):
+- **Hero:** the ring is 132 → 168 pt and 63% is 56 → 78 pt.
+- **Type:**
+  - body text 16 → 18;
+  - secondary lines 15 → 17;
+  - labels 13 → 15;
+  - row numbers 34 → 44;
+  - the display sentence 34 → 46;
+  - "pull b." 52 → 76.
+- **Figures:** front and back are 160 → 190 pt each.
+- **Week:** the capsules are 32×120 → 40×160.
+- **Charts:** taller (150), with a 3 pt line.
+- **Spacing:** rows have more padding (20) and sections more space (64).
+The previous T3 is in git history (8b24a0e).
