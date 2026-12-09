@@ -392,3 +392,5 @@ Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo
 #28 follow-up 17 (owner, 9 Dec 2026, 22:42 UTC, typed directly in lane BP; lead verified): "Okay T3 is close but everything needs to be a bit bigger and the hero should be bigger as well". BP revised T3 in place (claude/body-premium 6fd141d). Base = T3.
 
 #29 (owner, 9 Dec 2026, ~22:50 UTC, typed in lane BP with a screenshot of live web Today): "Did you fix this issue with the Mac also I don't like the capsule on top of the today tab representing the days, they look cheap and not realistic maybe they shouldn't have a reflectiob". ("Mac" = nav.) Not fixed yet on live. Lane TF (Sonnet, session_01VNSYhrPG45AxS24GmZRd4M, claude/today-fix) fixes the tab bar width bug and makes the day pills flat (no glass reflection), on web and phone. Release needs the owner's yes.
+
+#30 (owner, 9 Dec 2026, ~22:53 UTC, written in lane BP with a screenshot of live Research filters; relayed by BP): "Also this thing in the research tab is not user friendly and confusing". Lane RS (Sonnet, claude/research-filters) makes mockups F1-F3 first; build after the owner picks.

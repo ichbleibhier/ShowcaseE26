@@ -9,6 +9,8 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+9 Dec ~22:56 UTC: New lane RS (Sonnet, claude/research-filters): Research filter redesign mockups F1-F3 (decision 30).
+
 9 Dec ~22:55 UTC: New lane TF (Sonnet, session_01VNSYhrPG45AxS24GmZRd4M, claude/today-fix): live Today tab bar (today pill off edge) + flat day pills (decision 29). Proposed CSS from BP at claude/body-premium a10d0e0 docs/native/body-redo/today-fix/.
 
 9 Dec ~22:50 UTC: Owner rejected 3D round S ("minimal and editorial like the theme of the app", typed in BP; verified, follow-up 16). BP round T (flat editorial). Owner in BP: "T3 is close but everything needs to be a bit bigger" (follow-up 17); T3 revised at claude/body-premium 6fd141d and sent with a before/after. Lead asked if T3 is final to build. The body title is small in T3; the lead will build it big unless the owner objects. Then BD builds.
