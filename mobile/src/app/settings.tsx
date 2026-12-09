@@ -33,6 +33,7 @@ import { ACCENT, C, FONT, GLASS, T, TYPE } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
 
 import { FS, GAP, GUTTER, HIT, R, SP } from "../ui/tokens";
+import { plainFail } from "../lib/plainfail";
 const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just now" : d < 3600e3 ? Math.round(d / 60e3) + " min ago" : d < 864e5 ? Math.round(d / 3600e3) + "h ago" : Math.round(d / 864e5) + " days ago"; };
 
 /* The pages behind Settings, in the web's order and words (index.html setGroups). Shown in this
@@ -104,7 +105,7 @@ export default function Settings() {
     [{ text: "Keep my account", style: "cancel" },
      { text: "Delete everything", style: "destructive", onPress: async () => {
        setBusy(true);
-       try { await app.deleteAccount(); } catch (e: any) { setMsg(e.message || "The account could not be deleted."); }
+       try { await app.deleteAccount(); } catch (e: any) { setMsg(plainFail(e, "The account could not be deleted.")); }
        setBusy(false);
      } }]);
   const confirmSignOut = () => Alert.alert(app.cred ? "Sign out of this phone?" : "Erase this phone's data?",

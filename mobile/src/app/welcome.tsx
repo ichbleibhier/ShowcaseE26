@@ -11,6 +11,7 @@ import { C, GLASS, T, TYPE } from "../ui/theme";
 import { announce, focusElement, useFocusOnChange } from "../ui/a11y";
 
 import { DANGER_INK, R, SP } from "../ui/tokens";
+import { plainFail } from "../lib/plainfail";
 
 
 export default function Welcome() {
@@ -20,7 +21,7 @@ export default function Welcome() {
   const [id, setId] = useState(""), [key, setKey] = useState(""), [name, setName] = useState("");
   const [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const [made, setMade] = useState<{ id: string; key: string } | null>(null);
-  const run = async (f: () => Promise<void>) => { setBusy(true); setErr(""); try { await f(); } catch (e: any) { setErr(e.message || String(e)); } setBusy(false); };
+  const run = async (f: () => Promise<void>) => { setBusy(true); setErr(""); try { await f(); } catch (e: any) { setErr(plainFail(e)); } setBusy(false); };
 
   /* Panels replace one another in place: focus moves to the new panel's heading. The start panel
      has no title, so its first sentence is what focus lands on. After Create the secrets are NOT read

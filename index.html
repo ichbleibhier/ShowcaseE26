@@ -42,20 +42,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon192v3.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon512v3.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- THE FONTS MUST NOT BLOCK THE APP FROM STARTING. A plain stylesheet link is
-     render-blocking, and a cross-origin one is render-blocking on a host that is not
-     there when you are offline: the parser sat waiting on it, the boot script below
-     never ran, and a gym with no signal got a blank page even with everything else
-     cached. media="print" makes the browser fetch it without blocking on it, and the
-     onload flip applies it the moment it does arrive. Every font stack in the CSS
-     already names real system fallbacks, and display=swap is in the URL, so the app
-     renders immediately in fallback type and upgrades itself when the webfont lands —
-     or simply stays in fallback type forever, offline, which is fine. -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
-<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<!-- NO FONT HOST. Every face the app draws (Instrument Sans, Inter Display) is a file under
+     assets/fonts/ declared with @font-face below and cached by sw.js, so opening the app
+     makes no request to Google, and a gym with no signal gets the same type as a desk with wifi. -->
 <!-- THE DARK GLASS DESIGN PACKAGE.
 
      These four files are the design, kept as files rather than folded into the <style>
@@ -8928,6 +8917,15 @@ select, textarea{ font-size:max(16px, 1em) }
 #app.view-in .dg-extra > *:nth-child(n+6){animation-delay:calc(var(--ds-stagger) * 5)}
 @keyframes dsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
+</style>
+<style id="qp-hit-css">
+/* TAP TARGETS (lane QP). Only what the audit in tests/specs/a11ynames.mjs found short of
+   44px and that has no room for the hit-area trick above (neighbours touch it). Nothing
+   here is drawn differently, it is only taller or wider to touch. */
+[data-gymhome],[data-gymkit],[data-gymren],[data-gymdel]{min-width:44px;min-height:44px}
+.rs-chip,.nb-metric-b{min-width:44px}
+#weighDue.wd-line,.sd-more>summary,.rs-more>summary,.set-adv>summary,details>summary{min-height:44px}
+.rl-b{min-width:44px;min-height:44px}
 </style>
 <style id="ed3-css">
 /* =====================================================================
@@ -18649,6 +18647,17 @@ const fmtDate = d => formatLogDate(d, SESSION_DATE_FORMAT);
    "Saved" as a confirmation without 160 call sites being rewritten. */
 const TOAST_KIND_WARN = /(couldn'?t|could not|didn'?t|did not|failed|can'?t|cannot|no (?:connection|network)|try again|not sent|went wrong|too (?:long|big)|invalid|expired|unavailable|first\b.*\bthen|name it first|pick )/i;
 const TOAST_KIND_GOOD = /(saved|added|done|counted|updated|restored|switched|removed|deleted|synced|copied|backed up|logged|set\b)/i;
+/* A FAILED REQUEST IN ONE PLAIN SENTENCE. The browser's own words for "there was no
+   network" are "Failed to fetch" (Chrome), "Load failed" (Safari) and "NetworkError when
+   attempting to fetch resource" (Firefox), and none of them tells a person that their log is
+   safe. Anything that is not one of those is the service's own sentence and is kept. */
+function plainFail(err){
+  const m = String((err && (err.message || err.name)) || err || "").trim();
+  if(!m) return "Something went wrong. Nothing was lost; try again in a moment.";
+  if(/failed to fetch|load failed|networkerror|network request failed|network error/i.test(m) || (typeof navigator !== "undefined" && navigator.onLine === false))
+    return "No connection. Your log is safe on this device; try again when you are online.";
+  return m;
+}
 function toastKindOf(msg){
   const m = String(msg || "");
   if(TOAST_KIND_WARN.test(m)) return "warn";
@@ -31884,7 +31893,7 @@ async function pushTestLocal(){
     });
     toast("Sent. If nothing appeared, your phone is blocking it. See below", "warn");
   }catch(e){
-    toast("The device refused it: " + ((e && e.message) || "unknown"), "warn");
+    toast("The device refused it: " + plainFail(e), "warn");
   }
 }
 function pushDiagHTML(){
@@ -37835,7 +37844,7 @@ function prefsSessionHTML(){
           : "Today is <b>" + esc(dayName(todaysWorkoutId())) + "</b>, because that is where the rotation is.")
     + sdItem("Rest-day soreness check",
         "On the day a muscle's recovery window runs out, Element 26 asks how it feels.",
-        `<div class="duo"><input class="timein" type="time" id="domsTimeIn"
+        `<div class="duo"><input class="timein" type="time" id="domsTimeIn" aria-label="Time for the rest-day soreness check"
            value="${esc(domsCheckTime())}"><span class="set-unit">${
            S.domsCheckTime ? "set from your first answer" : "not set yet"}</span></div>`,
         S.domsCheckTime
@@ -77423,7 +77432,7 @@ async function connectGist(){
       save(); render();
       await syncNow(true);
     }
-  }catch(err){ toast("GitHub error: "+err.message); }
+  }catch(err){ toast("GitHub error: "+plainFail(err)); }
 }
 /* Give the active profile its own private gist without anyone typing an ID. Called when
    a new person is created and a token is already on the device, which is the whole
@@ -77445,7 +77454,7 @@ async function ensureGist(){
     toast("Private gist created for "+profileName()+" ✓");
   }catch(err){
     setSyncStatus("err");
-    toast("Couldn't create their gist: "+err.message);
+    toast("Couldn't create their gist: "+plainFail(err));
   }
 }
 function mergeSessions(localArr, remoteArr, tomb){
@@ -77623,7 +77632,7 @@ async function pullFromGist(){
     S.sync.lastError = String(err.message||err);
     saveQuiet(); render();
     showModal(`<h3>Couldn't pull that gist</h3>
-      <p class="num" style="font-size:var(--fs-4);color:var(--bad)">${esc(S.sync.lastError)}</p>
+      <p class="num" style="font-size:var(--fs-4);color:var(--bad)">${esc(plainFail(S.sync.lastError))}</p>
       <p>${/^404/.test(S.sync.lastError)
         ? "A <b>404</b> means GitHub can't see that gist with this token. Two things to check: the gist ID is the long hex string at the end of the gist's URL (not the username), and the token belongs to the account that owns the gist."
         : /^401/.test(S.sync.lastError)
@@ -77735,7 +77744,7 @@ async function syncNow(announce){
     S.sync.lastError = String(err.message||err);
     saveQuiet();
     if(TAB==="sync") render();
-    toast("Sync failed: "+err.message);
+    toast("Sync failed: "+plainFail(err));
   }
 }
 
@@ -77920,7 +77929,6 @@ function buildPlanInner(){
 }
 function buildPlanHTML(){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Training Programme, ${esc(profileName())}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /* THE PAPER VERSION OF THE APP'S LOOK: the same face, sentence-case headings, one
        violet rule, and tables ruled with hairlines rather than boxed. The accent is
@@ -78212,7 +78220,6 @@ function buildReportInner(){
 }
 function buildReportHTML(){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Training History Report</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /* THE PAPER VERSION OF THE APP'S LOOK: the same face, sentence-case headings, one
        violet rule, and tables ruled with hairlines rather than boxed. The accent is
@@ -78412,7 +78419,7 @@ async function repoBackup(announce){
     if(announce){ toast("Backed up to repo ✓"); if(TAB==="sync") render(); }
   }catch(err){
     setSyncStatus("err");
-    toast("Repo backup failed: "+err.message);
+    toast("Repo backup failed: "+plainFail(err));
   }finally{
     repoBusy = false;
     if(repoAgain){ repoAgain = false; repoBackup(false); }
@@ -81473,6 +81480,12 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
     navigator.serviceWorker.ready.then(reg=>{
       const w = reg.active || navigator.serviceWorker.controller;
       if(!w) return;
+      /* the stills this first visit already drew, so they are there offline too (see sw.js) */
+      try{
+        const art = performance.getEntriesByType("resource").map(e=> e.name)
+          .filter(u=> /\/assets\/.*\.(webp|png|jpg|svg)(\?|$)/.test(u));
+        if(art.length) w.postMessage({type:"e26-warm-art", urls:[...new Set(art)]});
+      }catch(e){}
       const ch = new MessageChannel();
       ch.port1.onmessage = ev=>{
         if(ev.data && ev.data.type === "e26-version") SW_VERSION = String(ev.data.version || "");

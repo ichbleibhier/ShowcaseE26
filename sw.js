@@ -107,6 +107,8 @@ const NEVER_CACHE = [
   "element26-accounts.ferbyablon.workers.dev",
   "generativelanguage.googleapis.com"
 ];
+/* Kept only so a stale page from an older build that still asks Google for type is served
+   from cache; the current build makes no font-host request at all. */
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", event=>{
@@ -143,6 +145,27 @@ self.addEventListener("message", event=>{
   /* THE SPLASH ASKS FOR THE GLASS VIDEOS. One at a time, so a phone on a weak signal is
      not asked to open a dozen downloads at once, and only same-origin clips, so a message
      cannot make this worker fetch anything else. Clips already cached cost one lookup. */
+  /* THE ART THE FIRST VISIT ALREADY SHOWED. A page's very first load happens before this
+     worker controls it, so the heroes and shapes it drew went straight to the network and
+     were never cached; with the signal gone the same screen came back without its art. The
+     page lists the stills it has already loaded and they are stored here, once, as images
+     only (the clips go through e26-warm-media), same-origin under assets/, a bounded few. */
+  if(event.data.type === "e26-warm-art" && Array.isArray(event.data.urls)){
+    const urls = event.data.urls.filter(u=>{
+      try{ const x = new URL(u, self.location.href);
+        return x.origin === self.location.origin && /\/assets\/.*\.(webp|png|jpg|svg)$/.test(x.pathname); }
+      catch(e){ return false; }
+    }).slice(0, 60).map(u=> new URL(u, self.location.href).href);
+    event.waitUntil((async ()=>{
+      const cache = await caches.open(SHELL);
+      for(const u of urls){
+        try{ if(await cache.match(u)) continue;
+          const res = await fetch(u, {credentials:"same-origin"});
+          if(res && res.status === 200) await cache.put(u, res);
+        }catch(e){}
+      }
+    })());
+  }
   if(event.data.type === "e26-warm-media" && Array.isArray(event.data.urls)){
     const urls = event.data.urls.filter(u=>{
       try{ const x = new URL(u, self.location.href);
