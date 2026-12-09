@@ -7,6 +7,7 @@ Same renderer, A-bubble material, light and tint as every other piece of glass a
     python3 gs_shapes.py sheets OUT DOCS        # dark preview, ring shots, contact sheet -> DOCS
     python3 gs_shapes.py turn OUT DEST G03 [...] # 3 s seamless turn loop (MP4, #0a0a0a) per shape -> DEST
     python3 gs_shapes.py vibrant OUT DOCS       # G06 in the rainbow rest-drop material: still, ring, turn, compare
+    python3 gs_shapes.py vibrant-all OUT DOCS   # GNN-vibrant for all twelve, before-after-1/2.png, all-vibrant.png
 
 Each shape is a function of t in [0, 1): t = 0 is the still and t = 1 lands back on it.
 The turn spins the shape about the vertical axis; symmetric shapes also turn the studio
@@ -370,7 +371,9 @@ def vibrant(out, docs, name='G06', drop=None):
 # word allowed, the vibrant render puts a hidden bright backdrop behind the glass, keeps
 # only the glass pixels (the backdrop never reaches the output) and widens the split.
 CREAM = np.array([235, 230, 220], float)
-VIVID = dict(ior=(1.26, 1.35, 1.44), backdrop='blocks')   # chosen from bars / disc / blocks trials
+SPECTRAL = 7                     # wavelengths traced for dispersion
+VIVID = dict(ior=(1.24, 1.35, 1.46), backdrop='blocks')
+VIB_BACKDROP = {'G07': 'bars', 'G08': 'bars'}   # thin flat shapes catch more light from the bars   # chosen from bars / disc / blocks trials
 
 
 def backdrop(W, H, kind):
@@ -398,8 +401,9 @@ def backdrop(W, H, kind):
     return img
 
 
-def render_vibrant(out_png, name, t=0.0, S=3, ior=VIVID['ior'], kind=VIVID['backdrop']):
+def render_vibrant(out_png, name, t=0.0, S=3, ior=VIVID['ior'], kind=None):
     """Transparent RGBA of the glass alone, shaded like clear.render_clear_hero."""
+    kind = kind or VIB_BACKDROP.get(name, VIVID['backdrop'])
     from scipy import ndimage
     G.S = C.S = S
     C.set_style('A-bubble')
@@ -438,14 +442,30 @@ def render_vibrant(out_png, name, t=0.0, S=3, ior=VIVID['ior'], kind=VIVID['back
     rmax = max(ob.r for ob in objs_)
     d_in, n2, t2 = C.trace_glass_interior(sc, p1, d, n1, rmax, S)
     thick = np.clip(t2 / (2 * rmax), 0, 1.6)
+    # Each colour bends by its own index, so each is traced on its own path through the
+    # glass to its own exit point and exit normal (sharing one path put red and blue exits
+    # off the surface on long runs inside the tube and gave lone green or blue specks).
+    # Dispersion with a smooth spectrum: SPECTRAL wavelengths from ior[0] (red end) to
+    # ior[2] (blue end), each traced on its own path through the glass to its own exit
+    # point and normal, then mixed into R, G and B with overlapping weights (white stays
+    # white). Three samples alone left solid green or blue specks wherever red and blue
+    # landed either side of a backdrop edge; real glass blends those into yellow and cyan.
+    ks = np.linspace(0, 1, SPECTRAL)
+    wts = np.stack([np.exp(-((ks - c) / 0.24) ** 2) for c in (0.0, 0.5, 1.0)], 1)
+    wts /= wts.sum(0, keepdims=True)
     trans = np.zeros((len(p1), 3))
-    for ci, index in enumerate(ior):
+    for k, index in enumerate(np.linspace(ior[0], ior[2], SPECTRAL)):
         inside = G.refract(d, n1, 1 / index)
-        ex = p1 + inside * (t2[:, None] + S)
-        og = G.refract(inside, n2, index)
-        reach = np.where(og[:, 2] < -1e-3, -ex[:, 2] / np.minimum(og[:, 2], -1e-3), 0)
+        dist, _ = G.march(sc, p1 + inside * S, inside, np.zeros(len(p1)), np.full(len(p1), 8 * rmax),
+                          steps=80, inside=True)
+        ex = p1 + inside * (dist[:, None] + S)
+        og = G.refract(inside, -sc.normal(ex), index)
+        down = og[:, 2] < -1e-3
+        reach = np.where(down, -ex[:, 2] / np.minimum(og[:, 2], -1e-3), 0)
         ph = ex + og * reach[:, None]
-        trans[:, ci] = ndimage.map_coordinates(bgb[..., ci], [np.clip(ph[:, 1], 0, H - 1), np.clip(ph[:, 0], 0, W - 1)], order=1)
+        for ci in range(3):
+            trans[:, ci] += wts[k, ci] * ndimage.map_coordinates(
+                bgb[..., ci], [np.clip(ph[:, 1], 0, H - 1), np.clip(ph[:, 0], 0, W - 1)], order=1)
     trans = trans * np.exp(-C.ST['absorb'] * thick)[:, None] * np.array(TINT)
     col_r, _, band = C.clear_shade(d, n1, TINT, 1.0, C.back_reflection(d_in, n2))
     trans = trans * (1 - C.ST['band_dark'] * band)[:, None]
@@ -467,6 +487,71 @@ def render_vibrant(out_png, name, t=0.0, S=3, ior=VIVID['ior'], kind=VIVID['back
     Image.fromarray(np.dstack([np.zeros_like(mk)] * 3 + [mk]), 'RGBA').save(out_png.replace('.png', '-mask.png'))
 
 
+def vib_still_job(args):
+    name, out = args
+    tag = f'{name}-vibrant'
+    if os.path.exists(f'{out}/{tag}.png'):
+        return None
+    try:
+        raw = f'{out}/.{tag}.png'
+        render_vibrant(raw, name)
+        img, mk = centre_crop(Image.open(raw).convert('RGBA'), Image.open(raw.replace('.png', '-mask.png')).convert('RGBA'), OUT_PX)
+        img.save(f'{out}/{tag}.png', optimize=True)
+        mk.save(f'{out}/{tag}-mask.png', optimize=True)
+    except Exception as e:
+        import traceback
+        return f'{name}: {e!r}\n{traceback.format_exc()}'
+    return None
+
+
+def vibrant_all(out, docs):
+    """GNN-vibrant for all twelve, before-after sheets and the vibrant ring contact sheet."""
+    names = list(SPECS)
+    with Pool(os.cpu_count() or 1) as p:
+        for e in p.imap_unordered(vib_still_job, [(n, out) for n in names]):
+            if e:
+                print(e)
+    for n in names:
+        for f in (f'{n}-vibrant.png', f'{n}-vibrant-mask.png'):
+            shutil.copy(f'{out}/{f}', f'{docs}/{f}')
+    # before | vibrant, one row per shape, split in two sheets of six
+    t, lw, hb = 420, 200, 110
+    for part, chunk in ((1, names[:6]), (2, names[6:])):
+        sheet = Image.new('RGB', (lw + 2 * t, hb + len(chunk) * t), BG)
+        sheet.paste(band(lw, '', hb, 10), (0, 0))
+        sheet.paste(band(t, 'before', hb, 64), (lw, 0))
+        sheet.paste(band(t, 'vibrant', hb, 64), (lw + t, 0))
+        for r, n in enumerate(chunk):
+            y = hb + r * t
+            lab = Image.new('RGB', (lw, t), (255, 214, 10))
+            ImageDraw.Draw(lab).text((lw / 2, t / 2), n, font=ImageFont.truetype(FONT_XB, 84), fill=(0, 0, 0), anchor='mm')
+            sheet.paste(lab, (0, y))
+            sheet.paste(on_dark(Image.open(f'{docs}/{n}.png').convert('RGBA'), t), (lw, y))
+            sheet.paste(on_dark(Image.open(f'{docs}/{n}-vibrant.png').convert('RGBA'), t), (lw + t, y))
+        d = ImageDraw.Draw(sheet)
+        for r in range(1, len(chunk)):
+            d.line([(0, hb + r * t), (sheet.size[0], hb + r * t)], fill=(40, 40, 40), width=2)
+        d.line([(lw + t, 0), (lw + t, sheet.size[1])], fill=(40, 40, 40), width=2)
+        sheet.save(f'{docs}/before-after-{part}.png', optimize=True)
+    # vibrant ring contact sheet
+    tw, bh2 = 393, 96
+    sheet = Image.new('RGB', (4 * tw, 3 * (500 + bh2)), BG)
+    for i, n in enumerate(names):
+        shot = ring_shot(Image.open(f'{docs}/{n}-vibrant.png').convert('RGBA'))
+        lab = band(shot.size[0], n, 2 * bh2, 140)
+        full = Image.new('RGB', (shot.size[0], shot.size[1] + lab.size[1]))
+        full.paste(lab, (0, 0))
+        full.paste(shot, (0, lab.size[1]))
+        full.save(f'{docs}/ring/{n}-vibrant.png', optimize=True)
+        sheet.paste(full.resize((tw, 500 + bh2), Image.LANCZOS), ((i % 4) * tw, (i // 4) * (500 + bh2)))
+    d = ImageDraw.Draw(sheet)
+    for i in range(1, 4):
+        d.line([(i * tw, 0), (i * tw, sheet.size[1])], fill=(0, 0, 0), width=3)
+    for j in range(1, 3):
+        d.line([(0, j * (500 + bh2)), (sheet.size[0], j * (500 + bh2))], fill=(0, 0, 0), width=3)
+    sheet.save(f'{docs}/all-vibrant.png', optimize=True)
+
+
 if __name__ == '__main__':
     cmd, out = sys.argv[1], os.path.abspath(sys.argv[2])
     os.makedirs(out, exist_ok=True)
@@ -478,6 +563,8 @@ if __name__ == '__main__':
         print()
     elif cmd == 'sheets':
         sheets(out, os.path.abspath(sys.argv[3]))
+    elif cmd == 'vibrant-all':
+        vibrant_all(out, os.path.abspath(sys.argv[3]))
     elif cmd == 'vibrant':
         vibrant(out, os.path.abspath(sys.argv[3]), drop=os.path.join(HERE, '..', '..', 'assets', 'heroes', 'hero-rest-drop.webp'))
     elif cmd == 'turn':
