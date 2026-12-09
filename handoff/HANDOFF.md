@@ -9,6 +9,7 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+9 Dec ~06:10 UTC: reminderparity moved with owner OK (64d8164). FW asked to make the phone rest dock solid (rows read through). Device-test list: rest dock + rest drop blend on iPhone. Owner question later: voice logging needs an own build. Workout previews sent.
 9 Dec ~06:00 UTC: native-mobile = eb7ee9d (full gate green). FW merged, staging = 2d3f0c4; lanes RB, FG, FW done. Pending owner OK: reminderparity.mjs:113-114 move (soreness).
 9 Dec ~05:30 UTC: RB f8124c5 merged, staging = 9f0266b; rainbow owner shots sent; lane RB done. Web gate on eb7ee9d running.
 RW merged into staging (70824ca). FULL GATE GREEN on 70824ca (web 386/386, jest 67/538, tsc, engine); native-mobile fast-forwarded to 70824ca. AS merged = fd08872; follow-up 2440f89. native-mobile = 34068e5 (full gate green). Lane FG started (session_01VNSYhrbhA9HDrS4Mun2Uvs).
