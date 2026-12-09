@@ -19,7 +19,7 @@ older parts of handoff/HANDOFF.md, this wins. Keep this file current and push it
   docs/native/OWNER-DECISIONS.md (latest: #24).
 
 ## Branches
-- `claude/native-mobile` = 4a060eb (9 Dec ~06:30; see HANDOFF top for the evidence). `claude/native-staging` = 4a060eb + handoff. Lanes WR and QP done (merged; QP store docs 3a40719 pending merge); LS paused. Owner said yes to the web release 9 Dec.
+- `claude/native-mobile` = 4a060eb (9 Dec ~06:30; see HANDOFF top for the evidence). `claude/native-staging` = 4a060eb + handoff. Lane BD (Body tab redesign, session_01VNSYhsYvW5NiDqqVbD7YCh, claude/body-redo) running: mockups first. Lanes WR and QP done (merged; QP store docs 3a40719 pending merge); LS paused. Owner said yes to the web release 9 Dec.
 - `claude/native-staging` (older 2d3f0c4: + FW lane (bw+, plates, add/move/travel, gym start check, rest drop; voice not built, needs own build = owner question); jest 82/623, tsc, core tsc, engine; full web gate running. KNOWN: reminderparity.mjs:113-114 pins the old phone soreness gap -> needs owner OK to move to 'phone == web, whole list'. native-mobile = eb7ee9d (full gate green: web 390/390, jest 68/546, tsc, engine). Before: 9f0266b: + RB f8124c5 (web Finished 'Got it' rim + owner shots); before it 42bf969 = FG batch 2; 2a49ae0: + FG batch 1, RB, AS rest-days-only; jest 77/600, tsc; full web suite
   on newest not yet run. Older head 2440f89 = AS + its follow-up; fd08872 = AS merged; phone gate green 68/546, tsc, core 19/19, engine; full web suite running. Before it: 70824ca = RW merged): merge target for all work. FULL GATE GREEN on 70824ca
   (web 386/386 specs, jest 67 suites / 538 tests, tsc clean, engine current).
