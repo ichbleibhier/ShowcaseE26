@@ -3,7 +3,7 @@
    beaten in the last month), and a page per lift with the rest. Empty: "Nothing to record yet". */
 import type React from "react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
 import { unitsOf } from "../../lib/workout";
@@ -12,7 +12,8 @@ import { E, ETYPE } from "../theme";
 import { GlassHead } from "../editorial/GlassHead";
 import { ED } from "../tokens";
 import { announce, useFocusOnChange, useLargeText } from "../a11y";
-import { isFresh, loadBook, plural, rbDays, rbSince, rbVal, shortDate, trendText, type Unit } from "./model";
+import { isFresh, liftChart, liftHistory, loadBook, plural, rbDays, rbSince, rbVal, shortDate, trendText, type Unit } from "./model";
+import Svg, { Circle, Polyline } from "react-native-svg";
 
 import { GAP, GUTTER, HIT, R, SP } from "../tokens";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -42,7 +43,7 @@ export function RecordBook({ onBack }: { onBack?: () => void }) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingTop: insets.top + SP.md, paddingBottom: insets.bottom + SP.huge }}
       keyboardShouldPersistTaps="handled" testID="records-screen">
-      {one ? <Lift r={one} unit={unit} onBack={() => setOpen(null)} head={head} /> : (<>
+      {one ? <Lift r={one} unit={unit} onBack={() => setOpen(null)} head={head} history={liftHistory(state, one.name)} /> : (<>
         <Rise index={0}>
           <View style={{ paddingHorizontal: ED.gutter, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: SP.md, minHeight: HIT }}>
             <Text ref={head} style={ETYPE.title} accessibilityRole="header">Record book</Text>
@@ -117,7 +118,7 @@ const LiftRow = memo(function LiftRow({ r, i, unit, onOpen }: { r: Any; i: numbe
     </Rise>);
 });
 
-function Lift({ r, unit, onBack, head }: { r: Any; unit: Unit; onBack: () => void; head: React.Ref<any> }) {
+function Lift({ r, unit, onBack, head, history = [] }: { r: Any; unit: Unit; onBack: () => void; head: React.Ref<any>; history?: Any[] }) {
   const large = useLargeText();
   const main = r.mainBand, b = main ? r.bands[main.k] : null, best = b && b.best;
   if (!best) return null;
@@ -161,6 +162,49 @@ function Lift({ r, unit, onBack, head }: { r: Any; unit: Unit; onBack: () => voi
           <Text style={ETYPE.label}>beat {rbVal(r, x.beat, unit)} · {x.band.t} reps · that one stood {rbDays(x.stood)}</Text>
         </View>))}</View>
     </>) : null}
+    <LiftSessions r={r} unit={unit} list={history} />
     <Text style={[ETYPE.label, { marginHorizontal: GUTTER }]} testID="lift-totals">{r.sets} sets · {Math.round(r.reps)} reps{r.vol > 0 ? ` · ${Math.round(r.vol).toLocaleString("en-US")} ${unit} moved` : ""}</Text>
   </>);
+}
+
+/* EVERY SESSION ON THIS LIFT (lane FG; the web's liftHistoryHTML and liftChartHTML): one thin line through the top
+   set of each session, no axes, the first and last values and dates under it; then the last eight sessions as
+   hairline rows. Green only when the line ends higher than it started (a new best is the only other green). */
+function LiftSessions({ r, unit, list }: { r: Any; unit: Unit; list: Any[] }) {
+  const { width } = useWindowDimensions();
+  if (!list.length) return null;
+  const W = Math.max(200, Math.min(width, 520) - ED.gutter * 2), H = 92;
+  const c = liftChart(list, !!r.bw, W, H);
+  const say = (v: number) => (r.bw ? `${v} reps` : `${Math.round(v * 10) / 10} ${unit}`);
+  const recent = list.slice().reverse(), show = recent.slice(0, 8);
+  const ink = c && c.rising ? E.green : E.ink2;
+  return (
+    <View testID="lift-sessions" style={{ marginBottom: SP.lg }}>
+      <Text accessibilityRole="header" style={[ETYPE.label, { marginHorizontal: GUTTER, marginTop: SP.lg, marginBottom: SP.sm }]}>Every session on this lift · {list.length}</Text>
+      {c ? (
+        <View testID="lift-chart" accessible accessibilityRole="image" style={{ marginHorizontal: ED.gutter, marginBottom: SP.md }}
+          accessibilityLabel={`Top set over ${list.length} sessions, from ${say(c.pts[0].v)} on ${shortDate(c.pts[0].date)} to ${say(c.pts[c.pts.length - 1].v)} on ${shortDate(c.pts[c.pts.length - 1].date)}`}>
+          <Svg width={W} height={H}>
+            <Polyline points={c.pts.map((p) => p.x + "," + p.y).join(" ")} fill="none" stroke={ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            {c.pts.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={p.last ? 3.4 : 2} fill={p.last ? ink : E.hair} />)}
+          </Svg>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: SP.xs }}>
+            <Text style={ETYPE.label}>{say(c.pts[0].v)} · {shortDate(c.pts[0].date)}</Text>
+            <Text style={ETYPE.label}>{say(c.pts[c.pts.length - 1].v)} · {shortDate(c.pts[c.pts.length - 1].date)}</Text>
+          </View>
+        </View>
+      ) : null}
+      {show.map((x, i) => {
+        const more = [x.sets + " sets", x.top.rpe ? "RPE " + x.top.rpe : "", x.from ? "for " + x.from : ""].filter(Boolean).join(" · ");
+        return (
+          <View key={i} testID={`lift-session-${i}`} accessible accessibilityLabel={`${shortDate(x.date)}, top set ${rbVal(r, x.top, unit)}, ${more}`}
+            style={{ flexDirection: "row", alignItems: "baseline", paddingVertical: SP.md, marginHorizontal: ED.gutter, borderBottomWidth: ED.hair, borderBottomColor: E.hair }}>
+            <Text style={[ETYPE.label, { width: 60 }]}>{shortDate(x.date)}</Text>
+            <Text style={[ETYPE.bodyStrong, { flex: 1 }]}>{rbVal(r, x.top, unit)}</Text>
+            <Text style={ETYPE.label} numberOfLines={1}>{more}</Text>
+          </View>);
+      })}
+      {recent.length > show.length ? <Text style={[ETYPE.label, { marginHorizontal: GUTTER, marginTop: SP.sm }]}>Showing the last {show.length} of {recent.length}. The chart has all of them.</Text> : null}
+    </View>
+  );
 }

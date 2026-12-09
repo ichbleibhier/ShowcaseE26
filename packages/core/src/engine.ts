@@ -222,6 +222,8 @@ export interface Engine {
   unsuppressFromSession(sess: Session): number;
   sideTarget(entry: Entry, setIndex: number, side?: "L" | "R"): Any;
   bwSeedSet(entry: Entry, set: Any): void;
+  /* lane FG: every session on a lift, oldest first: {at, date, gym, add, top {w, reps, rpe}, sets, reps, vol, hurt, why, from} */
+  liftSessions(name: string): Any[];
   /* Does the plan put a rest on today (pinned week or the rotation), not trained yet? */
   scheduledRestToday(): boolean;
   /* a rest taken today, or one scheduled */

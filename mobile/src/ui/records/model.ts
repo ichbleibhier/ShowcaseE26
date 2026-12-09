@@ -45,3 +45,30 @@ export function trendText(r: Any, unit: Unit): { text: string; up: boolean } {
 /* a record set in the last 30 days is "beaten in the last month" (the web's RB_FRESH_MS) */
 export const isFresh = (r: Any) => !!(r.lastRecAt && r.lastRecAt >= Date.now() - 30 * DAY_MS);
 export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+/* EVERY SESSION ON A LIFT (lane FG): the engine's liftSessions (index.html liftHistoryHTML), oldest first, and
+   the chart's points worked out the web's way (liftChartHTML): the top set's load, or its reps on a movement
+   with no load; time across, value up, scaled to fit with no axes. */
+export interface LiftPoint { x: number; y: number; v: number; date: string; last: boolean }
+export function liftHistory(state: State, name: string): Any[] {
+  try {
+    const e = createEngine({});
+    e.setState(JSON.parse(JSON.stringify(state || {})));
+    return e.liftSessions(name) || [];
+  } catch { return []; }
+}
+export function liftChart(list: Any[], bw: boolean, W = 320, H = 92, PAD = 6): { pts: LiftPoint[]; rising: boolean } | null {
+  if (!list || list.length < 2) return null;
+  const val = (x: Any) => (bw || !(x.top.w > 0) ? x.top.reps : x.top.w);
+  const vals = list.map(val);
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const span = hi - lo || 1;
+  const t0 = list[0].at, tN = list[list.length - 1].at;
+  const tspan = tN - t0 || 1;
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const pts = list.map((x, i) => ({
+    x: r1(PAD + ((x.at - t0) / tspan) * (W - PAD * 2)), y: r1(H - PAD - ((val(x) - lo) / span) * (H - PAD * 2)),
+    v: val(x), date: x.date, last: i === list.length - 1,
+  }));
+  return { pts, rising: vals[vals.length - 1] > vals[0] };
+}

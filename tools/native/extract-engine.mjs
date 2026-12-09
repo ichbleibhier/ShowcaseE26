@@ -140,6 +140,8 @@ export const ROOTS = [
   // History card's delete): re-grade, re-sweep its records, put back or restore what a "not a normal
   // day" mark suppresses; rebuildStalls and recomputeCycle are already roots
   "sweepSessionPRs", "scoreWorkout", "suppressFromSession", "unsuppressFromSession", "sideTarget", "bwSeedSet",
+  // lane FG, the Record Book lift page: every session on the lift, for its chart and list (index.html liftHistoryHTML)
+  "liftSessions",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:

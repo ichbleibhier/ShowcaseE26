@@ -96,4 +96,11 @@ await shot('fg-2-session-fix-row', {fx: fxNoPrompt, before: async p=>{ await ope
 await shot('fg-2-session-editor', {fx: fxNoPrompt, before: async p=>{ await openLast(p); await click(p, 'session-fix'); await p.waitForTimeout(900); }});
 await shot('fg-2-session-editor-sets', {fx: fxNoPrompt, before: async p=>{ await openLast(p); await click(p, 'session-fix'); await p.waitForTimeout(900); await scrollTo(p, 'se-entry-1'); }});
 
+/* 3. THE LIFT PAGE'S CHART: History > Records > the first lift */
+await shot('fg-3-lift-chart', {fx: fxNoPrompt, before: async p=>{
+  await p.getByRole('tab', {name: /history/i}).first().click(); await p.waitForTimeout(1200);
+  await click(p, 'open-records'); await p.waitForTimeout(1000);
+  await p.locator('[data-testid^="records-row-"]').first().click(); await p.waitForTimeout(1000);
+  await scrollTo(p, 'lift-sessions'); }});
+
 await b.close(); srv.close();
