@@ -291,7 +291,7 @@ export default function ResearchScreen({ onBack, initial }: { onBack?: () => voi
         <Segmented compact value={f.recency} items={RESEARCH_RECENCY.map((x) => ({ id: x.k, label: RECENCY_SHORT[x.k] || x.t.toLowerCase(), testID: `research-when-${x.k}`, onPress: () => R.setFilters((ff) => { ff.recency = x.k; }) }))} />
         <View style={{ flexDirection: "row", gap: SP.sm, marginTop: SP.lg }}>
           <View style={{ flex: 0.4 }}>{any ? <Button testID="research-clear" title="clear" kind="quiet" onPress={() => R.setFilters((ff) => { ff.topics = []; ff.types = []; ff.recency = "latest"; })} /> : null}</View>
-          <View style={{ flex: 1 }}><Button testID="research-sheet-done" title={`show ${shownN} paper${shownN === 1 ? "" : "s"}`} onPress={() => setMoreOpen(false)} /></View>
+          <View style={{ flex: 1 }}><Button flat testID="research-sheet-done" title={`show ${shownN} paper${shownN === 1 ? "" : "s"}`} onPress={() => setMoreOpen(false)} /></View>
         </View>
       </Sheet>
     </>);

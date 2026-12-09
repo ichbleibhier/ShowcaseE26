@@ -110,7 +110,8 @@ export const WebCard = ({ children, style, pad = true }: { children: ReactNode; 
 
 /* THE RIM (lane RB, owner decision 26, narrowed): ONE thin prism edge per screen, on the editorial cream main button only; never on
    segments, tabs, secondary buttons or rows. A prism gradient fills the shape and a cream fill sits inset by `width`, so only the edge shows. */
-export function PrismRim({ width = 1.5, radius = R.pill, fill = E.ink, testID }: { width?: number; radius?: number; fill?: string; testID?: string }) {
+export function PrismRim({ width = 1.5, radius = R.pill, fill = E.ink, testID, flat }: { width?: number; radius?: number; fill?: string; testID?: string; flat?: boolean }) {
+  if (flat) return <View pointerEvents="none" testID={testID} accessibilityElementsHidden importantForAccessibility="no" style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: fill }]} />;   // the same cream pill with no rim (see Button `flat`)
   /* the native gradient style, not an ExpoLinearGradient view: the editorial button stays free of gradient views */
   const stops = C.prism.map((c, i) => `${c} ${Math.round(PRISM_AT[i] * 100)}%`).join(", ");
   return (
@@ -124,9 +125,10 @@ export function PrismRim({ width = 1.5, radius = R.pill, fill = E.ink, testID }:
 /* ------------------------------------------------------------------------------------------ Button */
 /* haptic: what the press feels like (lib/haptics). Default: a soft tap; "danger" warns.
    primary = the one cream pill on a screen; secondary = glass; quiet = thin glass for the rest; danger = coral glow. */
-export function Button({ title, onPress, kind = "primary", disabled, testID, haptic, hero, block }:
+/* `flat`: a cream primary WITHOUT the prism rim, for a second primary on a layer that already shows one (a sheet over a screen with the rim) */
+export function Button({ title, onPress, kind = "primary", disabled, testID, haptic, hero, block, flat }:
   { title: string; onPress: () => void; kind?: "primary" | "secondary" | "quiet" | "danger"; disabled?: boolean; testID?: string;
-    haptic?: "tap" | "press" | "warn" | "none"; hero?: boolean; block?: boolean }) {
+    haptic?: "tap" | "press" | "warn" | "none"; hero?: boolean; block?: boolean; flat?: boolean }) {
   const feel: FeelKind = haptic ?? (kind === "danger" ? HAPTIC_FOR.danger : HAPTIC_FOR.button);
   const look = useLit();
   if (!look) {
@@ -139,7 +141,7 @@ export function Button({ title, onPress, kind = "primary", disabled, testID, hap
         style={[{ marginVertical: SP.sm }, isHero && { alignSelf: block ? "stretch" : "flex-start" }]}
         contentStyle={[es.btn, CONT, kind === "secondary" && { borderWidth: 1, borderColor: E.ink3 },
           kind === "danger" && { borderWidth: 1, borderColor: "rgba(255,122,110,.5)" }, isHero && { justifyContent: block ? "space-between" : "center", gap: SP.lg, paddingRight: SP.xs, paddingLeft: SP.xxl, flexDirection: "row" }]}>
-        {cream ? <PrismRim width={1.5} testID={testID ? `${testID}-rim` : undefined} /> : null}
+        {cream ? <PrismRim flat={flat} width={1.5} testID={testID ? `${testID}-rim` : undefined} /> : null}
         <Text style={[ETYPE.button, { color: ink }]}>{title}</Text>
         {isHero ? <View style={es.heroDisc}><ArrowIcon color={E.ink} /></View> : null}
       </PressableScale>
