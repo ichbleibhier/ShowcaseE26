@@ -16,7 +16,7 @@ function hero(file){const size=SZ[file];
  <img src="../obj/${file}.png" width="${size}" height="${size}" style="position:absolute;left:${cx-size/2}px;top:${cy-size/2}px;filter:drop-shadow(0 0 24px rgba(233,230,225,.22))">
  <div style="position:absolute;left:0;right:0;top:386px;text-align:center"><span class="n" style="font-size:56px">63%</span><div class="q" style="margin-top:6px;font-size:16px;color:var(--text)">recovered · take it easy today</div></div></div>`}
 const head=`<div class="sb"><span>9:44</span><i></i></div>`;
-const hd=`<div class="hd" style="margin-top:54px"><h1>body</h1><span>legs b next</span></div>`;
+const hd=`<div class="hd"><h1>body</h1><span>legs b next</span></div>`;
 const btn=`<div class="btn" style="margin-top:32px">plan an easier workout</div>`;
 ['s1','s2','s3','s4'].forEach(k=>{fs.mkdirSync(D+'/'+k,{recursive:true});fs.writeFileSync(D+'/'+k+'/index.html',wrap('shape '+k,head+`<div class="scroll" style="position:absolute;top:0;left:0;right:0;padding:0 20px">${hd}${hero(k)}${btn}</div>`+nav))});
 // tiles
@@ -28,7 +28,7 @@ const train=tile('What should I train?','Front shoulders','');
 const hard=tile('How hard have I trained?','Quite hard','81 sets so far');
 const weight=tile('My weight','138.4 lb','steady',``);
 const strip=`<div style="display:flex;align-items:center;justify-content:space-between;height:64px;border-radius:32px;background:#101012;box-shadow:inset 0 0 0 1px rgba(233,230,225,.14);padding:0 22px;margin-top:24px"><span class="q" style="font-size:15px">This week</span><span style="font-size:19px;font-weight:600">2 workouts</span><span class="chev">›</span></div>`;
-const page=(t,inner)=>wrap(t,head+`<div class="scroll" style="position:relative;top:0;padding:0 20px 140px;min-height:852px">${hd}${hero('s1')}${btn}${inner}<div class="tabs" style="position:absolute;bottom:28px"><b>today</b><b>history</b><b class="on">body</b><b>plan</b><b>research</b></div><div class="home" style="position:absolute;bottom:8px"></div></div>`,`body{width:393px;height:auto;min-height:852px;overflow:visible}`);
+const page=(t,inner)=>wrap(t,head+`<div class="scroll" style="position:relative;top:0;padding:54px 20px 140px;min-height:852px">${hd}${hero('s1')}${btn}${inner}<div class="tabs" style="position:absolute;bottom:28px"><b>today</b><b>history</b><b class="on">body</b><b>plan</b><b>research</b></div><div class="home" style="position:absolute;bottom:8px"></div></div>`,`body{width:393px;height:auto;min-height:852px;overflow:visible}`);
 const M={};
 M[1]=page('M1',`${strip}<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">${tired}${train}${hard}${weight}</div>`);
 const wk=(q,a,s)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line)"><div><div class="q">${q}</div><div class="disp" style="font-size:26px;margin-top:4px">${a}</div></div><div class="q" style="font-size:15px">${s}</div></div>`;
