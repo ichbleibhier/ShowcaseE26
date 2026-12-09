@@ -42,20 +42,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon192v3.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon512v3.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- THE FONTS MUST NOT BLOCK THE APP FROM STARTING. A plain stylesheet link is
-     render-blocking, and a cross-origin one is render-blocking on a host that is not
-     there when you are offline: the parser sat waiting on it, the boot script below
-     never ran, and a gym with no signal got a blank page even with everything else
-     cached. media="print" makes the browser fetch it without blocking on it, and the
-     onload flip applies it the moment it does arrive. Every font stack in the CSS
-     already names real system fallbacks, and display=swap is in the URL, so the app
-     renders immediately in fallback type and upgrades itself when the webfont lands —
-     or simply stays in fallback type forever, offline, which is fine. -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
-<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<!-- NO FONT HOST. Every face the app draws (Instrument Sans, Inter Display) is a file under
+     assets/fonts/ declared with @font-face below and cached by sw.js, so opening the app
+     makes no request to Google, and a gym with no signal gets the same type as a desk with wifi. -->
 <!-- THE DARK GLASS DESIGN PACKAGE.
 
      These four files are the design, kept as files rather than folded into the <style>
@@ -77917,7 +77906,6 @@ function buildPlanInner(){
 }
 function buildPlanHTML(){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Training Programme, ${esc(profileName())}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /* THE PAPER VERSION OF THE APP'S LOOK: the same face, sentence-case headings, one
        violet rule, and tables ruled with hairlines rather than boxed. The accent is
@@ -78209,7 +78197,6 @@ function buildReportInner(){
 }
 function buildReportHTML(){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Training History Report</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /* THE PAPER VERSION OF THE APP'S LOOK: the same face, sentence-case headings, one
        violet rule, and tables ruled with hairlines rather than boxed. The accent is

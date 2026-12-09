@@ -107,6 +107,8 @@ const NEVER_CACHE = [
   "element26-accounts.ferbyablon.workers.dev",
   "generativelanguage.googleapis.com"
 ];
+/* Kept only so a stale page from an older build that still asks Google for type is served
+   from cache; the current build makes no font-host request at all. */
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", event=>{
