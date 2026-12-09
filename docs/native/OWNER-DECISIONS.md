@@ -351,3 +351,7 @@ Then (owner, 9 Dec 2026, ~00:25 UTC), asked "May I update the two tests that cur
 ## 27. Quality pass and web release now (owner, 9 Dec 2026, ~06:55 UTC)
 
 Asked: "Should I start the quality pass while you get ready to test on your iPhone?" DECIDED: "Do the quality pass and the web version live now and also make it as cost effient as possible to make so use sonnet if you think it will work good but if needed us opus and stuff". Lead: two Sonnet lanes, WR (release prep: version 2026.12.09.1, NEWS, upgrade-safety spec, read-only server check) and QP (quality pass). The lead gates and publishes by fast-forwarding the live Pages branch claude/element26-pdf-importer-timl9t only; main is left alone because a main push may rebuild the AI plan reader worker (proxy/gemini-worker.js change not approved for deploy). The quality pass ships as a later release.
+
+## 28. The Body tab needs a real redesign (owner, 9 Dec 2026, ~15:00 UTC)
+
+Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo/owner-shots/): "I don't like the body tab like when you expand it it's super not user friendly and it's exactly the same as before it should look cool and intuitive and easy to understand". Lead: lane BD makes 3 directions as 393 mockups first; the owner picks one; then it is built on web and phone. Meanings of the numbers do not change.
