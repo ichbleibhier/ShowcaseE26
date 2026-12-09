@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Image, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import { useNavigation } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
-import { useReduceMotion } from "../anim";
+import { useLowPower, useReduceMotion } from "../anim";
 import { HEADS, type HeadKey } from "./heads";
 
 type Nav = { isFocused: () => boolean; addListener: (e: "focus" | "blur", f: () => void) => () => void };
@@ -22,6 +22,7 @@ function useSafeNavigation(): Nav | null {
 export function GlassArt({ head, width, height }: { head: HeadKey; width: number; height: number }) {
   const art = HEADS[head];
   const reduce = useReduceMotion();
+  const lowPower = useLowPower();   // lane FG: Low Power Mode shows the still, as Reduce Motion does
   const [focused, setFocused] = useState(true);
   const [first, setFirst] = useState(false);
   /* focus, read from the screen's navigator if there is one (a bare render, as in a test, is always focused) */
@@ -32,7 +33,7 @@ export function GlassArt({ head, width, height }: { head: HeadKey; width: number
     const a = nav.addListener("focus", () => setFocused(true)), b = nav.addListener("blur", () => setFocused(false));
     return () => { a(); b(); };
   }, [nav]);
-  const play = !reduce && focused;
+  const play = !reduce && !lowPower && focused;
   const player = useVideoPlayer(art.video, (p) => { p.loop = true; p.muted = true; });
   useEffect(() => { try { play ? player.play() : player.pause(); } catch { /* the player is gone */ } }, [play, player]);
   const box = { width, height };

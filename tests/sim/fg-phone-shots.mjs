@@ -131,4 +131,8 @@ await shot('fg-8-library-search', {fx: fxNoPrompt, before: async p=>{
   await click(p, 'plan-build'); await p.waitForTimeout(900); await click(p, 'pb-next'); await p.waitForTimeout(700);
   await p.getByTestId('pb-search').first().fill('row'); await p.waitForTimeout(800); await p.keyboard.press('Tab'); }});
 
+/* 9. LOW POWER MODE: a browser cannot turn it on, so this is the frame it shows, the still, which is also what
+   Reduce Motion shows (this script runs with reduced motion). The switch itself is proved in lowpower.test.tsx. */
+await shot('fg-9-lowpower-still-body', {fx: fxNoPrompt, before: async p=>{ await p.getByRole('tab', {name: /body/i}).first().click(); await p.waitForTimeout(1500); }});
+
 await b.close(); srv.close();
