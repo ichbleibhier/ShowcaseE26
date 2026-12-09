@@ -8918,6 +8918,15 @@ select, textarea{ font-size:max(16px, 1em) }
 @keyframes dsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 </style>
+<style id="qp-hit-css">
+/* TAP TARGETS (lane QP). Only what the audit in tests/specs/a11ynames.mjs found short of
+   44px and that has no room for the hit-area trick above (neighbours touch it). Nothing
+   here is drawn differently, it is only taller or wider to touch. */
+[data-gymhome],[data-gymkit],[data-gymren],[data-gymdel]{min-width:44px;min-height:44px}
+.rs-chip,.nb-metric-b{min-width:44px}
+#weighDue.wd-line,.sd-more>summary,.rs-more>summary,.set-adv>summary,details>summary{min-height:44px}
+.rl-b{min-width:44px;min-height:44px}
+</style>
 <style id="ed3-css">
 /* =====================================================================
    PHASE W3: EDITORIAL + LIQUID SHAPES (OWNER-DECISIONS #16-#18)
@@ -37824,7 +37833,7 @@ function prefsSessionHTML(){
           : "Today is <b>" + esc(dayName(todaysWorkoutId())) + "</b>, because that is where the rotation is.")
     + sdItem("Rest-day soreness check",
         "On the day a muscle's recovery window runs out, Element 26 asks how it feels.",
-        `<div class="duo"><input class="timein" type="time" id="domsTimeIn"
+        `<div class="duo"><input class="timein" type="time" id="domsTimeIn" aria-label="Time for the rest-day soreness check"
            value="${esc(domsCheckTime())}"><span class="set-unit">${
            S.domsCheckTime ? "set from your first answer" : "not set yet"}</span></div>`,
         S.domsCheckTime

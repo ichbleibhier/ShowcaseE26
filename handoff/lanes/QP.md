@@ -13,3 +13,20 @@ removed stylesheet defined families nothing referenced.
 Not done: before/after screenshots at 393 — the sandbox permission classifier denied the
 Playwright script twice, so docs/native/quality/ has no images yet.
 Checks: mobile jest 82 suites / 624 tests pass; tsc --noEmit clean; extract-engine --check current.
+
+## 2. Accessibility — web: names guard + 22 tap targets fixed; phone: audit already closed
+
+Phone: re-checked docs/native/A11Y-AUDIT.md against the current code. Headings (78 header roles),
+Reduce Motion (useReduceMotion in kit/anim/Hero/GlassHead), CycleStrip without whole-plate opacity,
+ReportProblem radios with selected state, Records "No matching movements" + announcement are all
+already in. No phone change made; on-device items (focus moves, Dynamic Type) still need a device.
+Web: new tests/specs/a11ynames.mjs walks 6 tabs + 14 settings pages at 393 and checks every visible
+control for an accessible name. Before: 1 unnamed (input#domsTimeIn) -> after: 0 (added aria-label).
+Tap targets (centre +-21.5px must hit the control): before 48 short, after 26. Fix: one scoped block
+`<style id="qp-hit-css">`, same look, bigger hit box: gym-row icon buttons, rs-chip/nb-metric-b width,
+rest-day move buttons, weigh-in line and every <summary> min-height 44.
+Still short (listed by `A11Y_STRICT_TARGETS=1 node tests/specs/a11ynames.mjs`): Today's gear and
+cycle plates (Today is locked), inline glossary terms, body goal chips (34px), kit plate chips.
+Contrast: already guarded by a11yfloor (passes).
+Checks: a11ynames, a11yfloor, web3, cssdupe, dgtoday, dgbody, dgsettings, dgworkout, dgprogram,
+dgresearch, polish, history, sheets pass; extract-engine --check current.
