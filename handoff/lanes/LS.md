@@ -1,3 +1,16 @@
+# Lane LS: PAUSED (owner, 9 Dec). Where it stands and what's next
+
+**Stands:** branch `claude/launch-site` holds a working launch site in `launch/` (v3): every section plays itself on scroll, touch is optional and labelled, the baked glass look is used throughout, no WebGL or 3D library, the real logo ends the page with the ball dropping in. `node tools/site/build.mjs` builds `site-dist/` (site at `/`, app at `/app/`); `docs/launch/DEPLOY.md` has the Cloudflare Pages steps. `tests/specs/launchsite.mjs` passed at 1c58740 (the last commit since then only changed notes, the record script and screenshots). Nothing is deployed.
+
+**Next, when the owner is back:**
+1. Run `node tools/site/perf.mjs` and `node tools/site/record.mjs 393` / `1440` (scroll-only) and commit the webm files. I never ran them (the owner stopped those runs).
+2. Owner's call on the look and length of v3; the page should read in about 30 seconds of scrolling.
+3. Fill the `[OWNER TO FILL]` marks in `launch/privacy.html`; refresh the stale `store/` docs.
+4. Re-run the full suite (`node tests/run.js`, 30+ min) before any deploy; it last passed (387 specs) before v3.
+5. Deploy only with the owner's yes: Pages project, production branch `site-live`, per DEPLOY.md.
+
+---
+
 # Lane LS: the launch site for getelement26.com
 
 Branch `claude/launch-site` (merged with staging 9b00d36 at 9d16816). Nothing deployed, nothing pushed to protected branches.
