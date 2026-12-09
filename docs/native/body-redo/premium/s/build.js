@@ -131,17 +131,19 @@ const weekRack = () => `${head('last 7 days', '70 sets · 4 workouts')}<div styl
 const tubes = () => `<div style="display:flex;justify-content:space-between">${[[TIRED / 100, 'ink', TIRED, 'tiredness', 'of 100'], [COUNT('ready') / 19, 'ready', COUNT('ready'), 'ready', 'of 19 muscles'], [2 / 6, 'ink', 2, 'workouts', 'of 6 this week']].map(([f, k, n, l, s]) => `<div style="display:flex;gap:12px;align-items:flex-end">${L.tube(32, 128, f, k, true)}<div><div class="n34" style="${k === 'ready' ? 'color:' + C.green + ';text-shadow:0 0 18px rgba(159,216,184,.45)' : ''}">${n}</div><div class="t11 i3">${s}</div><div class="t13" style="margin-top:4px">${l}</div></div></div>`).join('')}</div>`;
 /* the week as one liquid tank: sets per day as a liquid surface */
 function weekTank() {
-  const w = 345, h = 150, xs = i => 20 + i * (w - 40) / 6, ys = v => h - 18 - v / 20 * (h - 44);
-  const pts = SETS7.map((v, i) => [xs(i), ys(v)]); let d = `M0 ${pts[0][1]} L${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 1; i < 7; i++) { const a = pts[i - 1], b = pts[i], m = (a[0] + b[0]) / 2; d += ` C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}` } d += ` L${w} ${pts[6][1]}`;
+  /* honest per-day liquid: each day is a flat level; the surface only bends briefly between days */
+  const w = 345, h = 150, cw = w / 7, t = cw * .16, ys = v => h - 14 - v / 20 * (h - 40);
+  const lv = SETS7.map(ys); let d = `M0 ${lv[0]}`;
+  for (let i = 0; i < 7; i++) { const x1 = (i + 1) * cw; if (i < 6) d += ` L${x1 - t} ${lv[i]} C${x1} ${lv[i]} ${x1} ${lv[i + 1]} ${x1 + t} ${lv[i + 1]}`; else d += ` L${w} ${lv[i]}` }
+  const mx = 5.5 * cw, my = lv[5];
   return `${head('last 7 days', '70 sets · 4 workouts')}<div style="position:relative"><svg width="${w}" height="${h}" style="display:block;overflow:visible"><defs><clipPath id="tk"><rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="28"/></clipPath>
   <linearGradient id="tkb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F1D1B"/><stop offset="1" stop-color="#0C0B0B"/></linearGradient><linearGradient id="tkl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LQ.ink[1]}" stop-opacity=".85"/><stop offset="1" stop-color="${LQ.ink[2]}" stop-opacity=".5"/></linearGradient>
   <linearGradient id="tks" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="tkg"><feGaussianBlur stdDeviation="6"/></filter></defs>
-  <rect width="${w}" height="${h}" rx="30" fill="url(#tkb)"/><g clip-path="url(#tk)"><path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#tkl)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" opacity=".7" filter="url(#tkg)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".9"/>
-  ${pts.map((p, i) => `<line x1="${p[0]}" x2="${p[0]}" y1="8" y2="${h}" stroke="rgba(255,255,255,.05)"/>`).join('')}<rect width="${w}" height="${h}" fill="url(#tks)"/></g>
+  <rect width="${w}" height="${h}" rx="30" fill="url(#tkb)"/><g clip-path="url(#tk)"><path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#tkl)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" opacity=".6" filter="url(#tkg)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".9"/>
+  ${[1, 2, 3, 4, 5, 6].map(i => `<line x1="${i * cw}" x2="${i * cw}" y1="0" y2="${h}" stroke="rgba(255,255,255,.05)"/>`).join('')}<rect width="${w}" height="${h}" fill="url(#tks)"/></g>
   <rect x=".75" y=".75" width="${w - 1.5}" height="${h - 1.5}" rx="29.25" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.5"/>
-  <circle cx="${pts[5][0]}" cy="${pts[5][1]}" r="6" fill="#fff"/><text x="${pts[5][0]}" y="${pts[5][1] - 14}" text-anchor="middle" fill="${C.ink}" font-size="13" font-weight="600">13 mon</text></svg>
-  <div class="t11" style="display:flex;justify-content:space-between;padding:8px 12px 0">${DAYS.map((d, i) => `<span style="color:${i === 6 ? C.ink2 : C.ink3}">${i === 6 ? 'today' : d}</span>`).join('')}</div></div>`;
+  <circle cx="${mx}" cy="${my}" r="6" fill="#fff"/><text x="${mx}" y="${my - 14}" text-anchor="middle" fill="${C.ink}" font-size="13" font-weight="600">13 mon</text></svg>
+  <div class="t11" style="display:flex;padding-top:8px">${DAYS.map((d, i) => `<span style="flex:1;text-align:center;color:${i === 6 ? C.ink2 : C.ink3}">${i === 6 ? 'today' : d}</span>`).join('')}</div></div>`;
 }
 const trends = (tired = true) => `${head('trends')}${tired ? `<div class="t13 i3">tiredness</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span class="n34">${TIRED}</span><span class="t15 i2">of 100 · low</span></div>
   <div class="bleed" style="margin-top:8px">${L.liquidLine(FAT7, { lo: 0, hi: 20, grid: [10, 20], xl: DAYS.map((d, i) => [i, i === 6 ? 'today' : d]), hiLab: 'today ' + TIRED, area: true })}</div><div style="height:40px"></div>` : ''}

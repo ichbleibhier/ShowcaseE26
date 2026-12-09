@@ -17,7 +17,7 @@ All three keep R1's top: a compact ring with G06-vibrant, 63%, the line and the 
   - orbs;
   - test tubes;
   - a chambered week tube;
-  - a liquid week tank;
+  - a liquid week tank (a flat level per day, lined up with the day labels);
   - lines drawn as glowing liquid tubes, with a glass bead on the last point.
 
 ## The three versions
@@ -29,4 +29,8 @@ All three keep R1's top: a compact ring with G06-vibrant, 63%, the line and the 
   - **Bottom half:** three test tubes with numbers; the train-next hero; a rack of seven test tubes, one per day, with Monday glowing; and weight as a liquid tube.
 - **S3, glass chips:**
   - **Labels:** three frosted chips tied to the muscles: chest 20, upper back 100, triceps 12.
-  - **Bottom half:** a "most tired" row of three orbs filled to their recovery; the train-next hero; the week as a liquid tank; and tiredness and weight as liquid tubes.
+  - **Bottom half:** a "most tired" row of three orbs filled to their recovery; the train-next hero; the week as a liquid tank with a flat level per day; and tiredness and weight as liquid tubes.
+
+**Follow-up polish:**
+- **Needs-rest muscles:** they now carry a faint warm smoke tint in their glass, so chest and shoulders read as their own state instead of as empty dark glass. The rest liquid is also a little brighter.
+- **S3's week tank:** each day is now a flat level that bends only briefly between days, so it no longer suggests a continuous quantity.

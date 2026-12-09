@@ -11,7 +11,7 @@ const NAME = { chest: 'chest', delts_front: 'front shoulders', delts_side: 'side
 const state = g => REC[g] >= 85 ? 'ready' : REC[g] >= 50 ? 'mid' : 'rest';
 const C = { bg: '#0A0A0A', ink: '#EBE6DC', ink2: '#BDB7AC', ink3: '#8C877E', hair: '#262421', green: '#9FD8B8' };
 /* liquid colours: [surface, body, deep]. ready glows mint; recovering a muted sea-green; needs rest a warm smoke */
-const LQ = { ready: ['#E4FFF0', '#9FE3BD', '#3E8C66'], mid: ['#C9DDD1', '#7FA08E', '#33493E'], rest: ['#B8AEA4', '#6E665E', '#2E2A27'], ink: ['#FFFFFF', '#E6E0D5', '#7E786F'] };
+const LQ = { ready: ['#E4FFF0', '#9FE3BD', '#3E8C66'], mid: ['#C9DDD1', '#7FA08E', '#33493E'], rest: ['#E6DCCF', '#A3988C', '#4C4640'], ink: ['#FFFFFF', '#E6E0D5', '#7E786F'] };
 
 const VB = { front: [0, 95, 727, 1280], back: [718, 95, 727, 1280] };
 const P = l => l.map(d => `<path d="${d}"/>`).join('');
@@ -56,6 +56,7 @@ function layers(view, u, o = {}) {
     const b = A[view][g].parts[k] || [A[view][g].x0, A[view][g].y0, A[view][g].x1, A[view][g].y1];
     const lvl = b[3] - (b[3] - b[1]) * REC[g] / 100, mid = 'm' + k + u, st = state(g);
     defs += `<clipPath id="${mid}">${P(p)}</clipPath>`;
+    if (st === 'rest') liquid += `${wo}<g fill="#B5A898" opacity=".24">${P(p)}</g>${wc}`;
     liquid += `${wo}<g clip-path="url(#${mid})"><rect x="${b[0] - 8}" y="${lvl}" width="${b[2] - b[0] + 16}" height="${b[3] - lvl + 8}" fill="url(#lq${st}${u})"/></g>${wc}`;
     if (REC[g] < 98) men += `${wo}<g clip-path="url(#${mid})"><rect x="${b[0] - 8}" y="${lvl - 5}" width="${b[2] - b[0] + 16}" height="12" fill="url(#men${u})" opacity="${st === 'rest' ? .45 : .7}"/></g>${wc}`;
   }
