@@ -65,8 +65,18 @@ const scrollTo = (id)=> async p=>{ await p.getByTestId(id).first().scrollIntoVie
 const seq = (...fns)=> async p=>{ for(const f of fns) await f(p); };
 /* Push A, a new weigh-in of 138.4 lb under dips planned at 154.8 (139.8 + a 15 lb belt) */
 const FX_BW = (()=>{ const f = clone(FX); f.bodyLog['2026-11-16'] = {w: 138.4, t: '07:30'}; return f; })();
+const skip = async p=>{ await p.getByText('Skip', {exact: true}).first().click({timeout: 4000}).catch(()=>{}); await p.waitForTimeout(900); };
+const toEnd = async p=>{ await p.mouse.move(200, 500); await p.mouse.wheel(0, 2400); await p.waitForTimeout(700); };
 const SHOTS = {
-  'fw-bw': {fx: FX_BW, before: seq(start, click('lift-2', 900))},
+  'fw-gym': {before: async p=>{ await p.getByTestId('start').click(); await p.waitForTimeout(2500); }},
+  'fw-bw': {fx: FX_BW, before: seq(start, skip, click('lift-2', 900))},
+  'fw-plates': {before: seq(start, skip)},
+  'fw-plates-sheet': {before: seq(start, skip, async p=>{ await p.getByText('Plates', {exact: true}).first().click(); await p.waitForTimeout(1200); })},
+  'fw-move': {before: seq(start, skip, click('lift-2', 900), toEnd)},
+  'fw-add': {before: seq(start, skip, toEnd, async p=>{ await p.getByText('+ Add an exercise', {exact: true}).first().click(); await p.waitForTimeout(900);
+    await p.getByLabel('Movement to add').fill('Cable Crossover'); await p.waitForTimeout(900); })},
+  'fw-travel': {before: seq(start, skip, toEnd, async p=>{ await p.getByText('Somewhere else today', {exact: true}).first().click(); await p.waitForTimeout(900);
+    await p.getByText('Dumbbells only', {exact: true}).first().click(); await p.waitForTimeout(900); })},
 };
 for(const [k, v] of Object.entries(SHOTS)) await shot(k, v);
 await b.close(); srv.close();

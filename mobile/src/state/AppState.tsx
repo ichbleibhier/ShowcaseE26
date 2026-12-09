@@ -54,6 +54,9 @@ interface Ctx {
   swapExercise(ei: number, name: string, cue: string | null, why: { code: string | null; text: string | null } | null): Promise<{ ok: boolean; said: string | null }>;
   /* A note in your own words on the exercise (si null) or a set; empty removes it. */
   noteOn(ei: number, si: number | null, text: string): Promise<void>;
+  /* Lane FW: replace the open workout with fn(workout, state) (add a movement, move one, the
+     room, where you train); fn returns a new workout or null for no change. */
+  changeActive(fn: (a: ActiveWorkout, s: State) => ActiveWorkout | null): Promise<void>;
   /* the finished session's id (its grade is on it), or null if nothing was open */
   finish(): Promise<string | null>;
   news: FinishNews | null;
@@ -218,6 +221,12 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     async noteOn(ei, si, text) {
       const a = aRef.current;
       if (a) await putActive(setNote(a, ei, si, text));
+    },
+    async changeActive(fn) {
+      const a = aRef.current;
+      if (!a) return;
+      const next = fn(a, sRef.current);
+      if (next && next !== a) await putActive(next);
     },
     /* A rung once ticked stays ticked, as on the web: it carries no numbers to correct. */
     async tickWarm(ei, wi) {

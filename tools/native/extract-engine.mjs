@@ -134,6 +134,13 @@ export const ROOTS = [
   // belt on plates), the load each set offers, last time's row it reads, the load line's words
   "planLoadPh", "lastEntryFor", "bwBoxOn", "bwTotalOf", "entryBwOn", "bwLoadText", "addedLoadWhere",
   "handLoadSay", "onBeltMove", "bwBoxText", "lastSetsFor", "sharedAcrossDays", "exHintHTML",
+  // and the session's shape: a movement added mid-workout (openAddExercise's session branch:
+  // the suggestion, the row, counting you), the order moved (moveEntry), the room you are
+  // in (openTravel: what each movement needs, the swap for it, applied to today only)
+  "suggestProgramming", "bwRemembered", "isBodyweightMove", "bwApply", "entryOrderAfterMove", "entryIsDone",
+  "travelPlan", "applyTravel", "trainPrefs",
+  // the start check: which gym today (setSessionGym), and the swaps that gym has taught the app
+  "setSessionGym", "applyGymPlan",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
@@ -141,7 +148,9 @@ export const ROOTS = [
    so the phone sends exactly the request the web sends; the reading screen's stage words and
    the retry budget, so it waits and words a wait exactly as the web does. */
 export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SCHEMA", "AI_MATCH_SCHEMA", "AI_STEPS",
-  "AI_RETRY_MAX", "AI_RETRY_DELAYS"];
+  "AI_RETRY_MAX", "AI_RETRY_DELAYS",
+  // lane FW: the room's kit, for the travel sheet
+  "TRAVEL_GEAR", "TRAVEL_PRESETS", "GEAR_TIERS"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",

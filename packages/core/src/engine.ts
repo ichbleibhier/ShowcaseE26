@@ -502,6 +502,31 @@ export interface Engine {
   sharedAcrossDays(name: string): boolean;
   /* The card's hint line, HTML ("bw+15 lb · last time bw+15 × 6, 7, 7" then "Why?" and why). */
   exHintHTML(entry: Any, last: Any, why: string): string;
+  /* Adding a movement to today's session: the web's suggestion ({sets, reps, rpe, rest, why})
+     for a name at position atIdx of a day; counting you on it (bwRemembered / isBodyweightMove,
+     then bwApply(row, true, 0, {seedBlank: false})). */
+  suggestProgramming(wid: string, name: string, atIdx: number): { sets: number; reps: string; rpe: string; rest: number[] | null; why: string };
+  bwRemembered(name: string): boolean;
+  isBodyweightMove(name: string): boolean;
+  bwApply(entry: Any, on: boolean, wNow: number, opts?: { seedBlank?: boolean }): boolean;
+  /* The session's order after moving row i one place (dir -1 / +1), a superset as one block:
+     old indexes in their new order, or null when it is already at that end. */
+  entryOrderAfterMove(list: Any[], i: number, dir: number): number[] | null;
+  entryIsDone(entry: Any): boolean;
+  /* The travel sheet: each row of S.active against the kit in the room ({i, en, keep,
+     started?, need, to?, stuck?}), and applying it (rows switched; S.active.gymPlan,
+     travelGear written). */
+  travelPlan(gear: string[]): Any[];
+  applyTravel(gear: string[], rows: Any[]): Array<{ i: number; from: string; to: string }>;
+  trainPrefs(): Any;
+  TRAVEL_GEAR: Array<{ k: string; t: string }>;
+  TRAVEL_PRESETS: Array<{ k: string; t: string; g: string[] }>;
+  GEAR_TIERS: Record<string, string[]>;
+  /* The start check: today's session is at gym g (S.active.gymId/gymName; the gym's count and
+     lastAt), and the movements that gym does not have switched for what you did there before
+     (only rows with nothing logged; S.active.gymPlan). g is the gym object inside S.gyms. */
+  setSessionGym(g: Any): void;
+  applyGymPlan(g: Any): Array<{ i: number; from: string; to: string }>;
 }
 export interface ImportResult {
   program: Record<string, Any>;

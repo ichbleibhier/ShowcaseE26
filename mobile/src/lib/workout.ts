@@ -43,7 +43,13 @@ export interface ActiveEntry { name: string; plan: PlanExercise; sets: ActiveSet
    (index.html startRest), for entry e set s; target is a +30s / -30s override for this
    rest only; alerted once the alarm has gone off. */
 export interface RestTimer { e: number; s: number; start: number; target?: number; alerted?: boolean }
-export interface ActiveWorkout { workoutId: string; startedAt: number; entries: ActiveEntry[]; restTimer?: RestTimer | null }
+/* gymId / gymName (lane FW): where today's session is, as the web's S.active and session
+   carry them; the plates and the kit are that gym's (index.html kitNow). */
+export interface ActiveWorkout { workoutId: string; startedAt: number; entries: ActiveEntry[]; restTimer?: RestTimer | null; gymId?: string | null; gymName?: string;
+  /* the kit picked in the travel sheet, so it opens on it again (index.html a.travelGear) */
+  travelGear?: string[];
+  /* the start check was answered or skipped, so it is not asked again for this workout */
+  gymAsked?: boolean }
 
 /* planKey is "<exercise>#<n>". The web canonicalises the name through its alias table
    (canonEx); this lower-cases only. The key ties a row to its plan slot while a workout is
@@ -118,9 +124,15 @@ export function startWorkout(state: State, workoutId: string, now: number, opts:
   };
   return {
     workoutId, startedAt: now,
-    entries: rows.map((r, ri) => {
-      if (opts.sides && r.perSide) return pairEntry(r);
-      const belt = (built && built.fill[ri]) || [];
+    entries: rows.map((r, ri) => rowEntry(r, (built && built.fill[ri]) || [], !!opts.sides)),
+  };
+}
+/* One web row as the phone's entry: a pair (opts.sides) in its sides, else plain sets filled
+   with the load each asks for (a belt's own fill first, then the week's set load, the plan's). */
+function rowEntry(r: Record<string, any>, belt: (string | null)[], sides: boolean): ActiveEntry {
+  {
+    {
+      if (sides && r.perSide) return pairEntry(r);
       const pair = !!r.perSide;
       /* the sets the web made: the plan's count, plus the weaker side's set on a pair */
       const webSets = (Array.isArray(r.sets) ? r.sets : []).filter((st: any) => !(pair && st && st.oneSide));
@@ -139,14 +151,16 @@ export function startWorkout(state: State, workoutId: string, now: number, opts:
           return { weight: w != null && w !== "" ? String(w) : "", reps: "", rpe: "", done: false };
         }),
       };
-    }),
-  };
+    }
+  }
 }
 export function finishWorkout(a: ActiveWorkout, now: number, units: "lb" | "kg", rnd?: () => number): Session {
   const seen: Record<string, number> = {};
   return {
     id: newId(now, rnd), workoutId: a.workoutId, date: todayStr(new Date(a.startedAt)),
     startedAt: a.startedAt, finishedAt: now, unit: units, by: "native",
+    /* where it was done, when that is known (index.html finishWorkout) */
+    ...(a.gymId ? { gymId: a.gymId, gymName: a.gymName || "" } : {}),
     entries: a.entries.map((e) => {
       const k = canon(e.name); const i = seen[k] = (seen[k] ?? -1) + 1;
       /* a set is kept once anything happened on it: a tick, reps or an effort (on a pair,
@@ -638,7 +652,25 @@ export function bwBoxKeep(bw: number, typed: string): string {
    "bw+15 lb · last time bw+15 × 6, 7, 7" on a belt (both numbers said as the belt). The
    web's own function writes it; the phone keeps the words and drops the "Why?" (the
    reasoning is the Beat line already on the card). */
-export interface CardFacts { hint: string }
+export interface CardFacts { hint: string; plate: PlateView }
+/* LANE FW 2: THE PLATE LINE, one quiet line under the set you are on (index.html
+   plateLineHTML, in words). For the load in the box of that set:
+   * "plates": a bar loaded from your plates, "105 lb = 25 lb bar + 35 + 5 a side" (plateLine),
+     with the breakdown behind it for the sheet (plateBreakdown: the gym's own plates when the
+     workout is at a gym that has a list, the usual ones otherwise);
+   * "bw": a lift that counts you, "you 138.4 + 15 lb on the belt" (the web's bw line);
+   * "gap": a bar the app cannot count yet, in the web's sentence (plateGapSay), and whether
+     the missing answer is the plates (which the sheet can take on the spot);
+   * "none": nothing honest to say (dumbbells, machines, an empty box). */
+export interface PlateView {
+  kind: "plates" | "bw" | "gap" | "none"; si: number; total: number; line: string;
+  b: { bar: number; plates: number[]; perSide: number; exact: boolean; short?: number; platesOnly?: boolean } | null;
+  needPlates?: boolean;
+  /* for the sheet, in the app's own words and unit: the total, the bar, each side's plates
+     heaviest first with how many, what the side is short by */
+  say?: { total: string; bar: string; side: { w: number; n: number; face: string }[]; short: string };
+}
+const NO_PLATE: PlateView = { kind: "none", si: -1, total: 0, line: "", b: null };
 export class Facts {
   private engine: Engine = createEngine({});
   private docFor: State | null = null;
@@ -648,8 +680,41 @@ export class Facts {
     if (!Array.isArray(this.doc.sessions)) this.doc.sessions = [];
     (this.doc as any).active = null;
     this.engine.setState(this.doc);
-    (this.doc as any).active = toWebActive(this.engine, active, unit);
-    return (this.doc as any).active;
+    const web = toWebActive(this.engine, active, unit) as any;
+    if (active.gymId) { web.gymId = active.gymId; web.gymName = active.gymName || ""; }
+    (this.doc as any).active = web;
+    return web;
+  }
+  /* the plate line for the set you are on: the first one not done (the first set once all are),
+     the load as its box holds it */
+  private plateOf(x: ActiveEntry, en: any): PlateView {
+    if (isPair(x)) return NO_PLATE;
+    const E = this.engine;
+    const open = x.sets.findIndex((s) => !s.done);
+    const si = open >= 0 ? open : 0;
+    const want = parseFloat(String(x.sets[si] && x.sets[si].weight));
+    const bw = Number(E.bwBoxOn(en)) || 0;
+    if (bw > 0) {
+      const total = want > 0 ? want : bw;
+      const added = Math.round((total - bw) * 10) / 10;
+      if (added < -0.05) return NO_PLATE;      // a load under you: the web offers a fix here; the phone's box says bw+ already
+      const hand = added > 0.05 ? String(E.handLoadSay(x.name, added) || "") : "";
+      const line = "you " + Math.round(bw * 10) / 10 + " + " + (added > 0.05
+        ? E.fmtLoad(added) + " " + E.addedLoadWhere(x.name) + (hand ? " · " + hand : "") : "nothing added");
+      return { kind: "bw", si, total, line, b: null };
+    }
+    if (!(want > 0)) return NO_PLATE;
+    const gap = E.plateGapFor(x.name, want);
+    if (gap) return { kind: "gap", si, total: want, line: String(E.plateGapSay(gap, want, x.name) || ""), b: null,
+      needPlates: gap.miss.some((m: string) => /plates/.test(m)) };
+    const line = String(E.plateLine(want, x.name) || "");
+    if (!line) return NO_PLATE;
+    const b = E.plateBreakdown(want, x.name) as PlateView["b"];
+    const side: { w: number; n: number; face: string }[] = [];
+    for (const w of (b && b.plates) || []) { const l = side[side.length - 1]; if (l && l.w === w) l.n++; else side.push({ w, n: 1, face: "" }); }
+    for (const r of side) r.face = E.fmtLoad(r.w);
+    const say = { total: E.fmtLoad(want), bar: b && !b.platesOnly ? E.fmtLoad(b.bar) : "", side, short: b && !b.exact && b.short ? E.fmtLoad(b.short) : "" };
+    return { kind: "plates", si, total: want, line: E.fmtLoad(want) + " = " + line, b, say };
   }
   /* last time's sets for row ei, as the web's card reads them (index.html renderWorkout) */
   private lastOf(web: any, ei: number, occ: number): unknown {
@@ -663,7 +728,9 @@ export class Facts {
       const k = canon(x.name); const occ = seen[k] = (seen[k] ?? -1) + 1;
       let hint = "";
       try { hint = hintText(String(this.engine.exHintHTML(web.entries[ei], this.lastOf(web, ei, occ), " ") || "")); } catch { hint = ""; }
-      return { hint };
+      let plate = NO_PLATE;
+      try { plate = this.plateOf(x, web.entries[ei]); } catch { plate = NO_PLATE; }
+      return { hint, plate };
     });
   }
 }
@@ -673,4 +740,164 @@ export function hintText(html: string): string {
   if (!m) return "";
   const inner = m[1].replace(/<span class="ex-hint-why">[\s\S]*?<\/span>/, "");
   return htmlRuns(inner).map((r) => r.text).join("").replace(/\s+/g, " ").trim();
+}
+
+/* ---------- the session's shape: add, move, the room (lane FW 3) ----------
+   The web's code works on S.active; it gets the phone's workout in its shape, with the loads
+   the phone fills in at Start taken off the sets nothing has happened on (the web shows those
+   as hints and reads a typed load as a set that happened), exactly as swapMovement does. */
+function untouchedBare(a: ActiveWorkout): ActiveWorkout {
+  return { ...a, entries: a.entries.map((e) => ({ ...e, sets: e.sets.map((st) => setTouched(st) ? st : {
+    ...st, weight: "", ...(st.sides ? { sides: Object.fromEntries(Object.entries(st.sides).map(([k, v]) => [k, { ...v, weight: "" }])) } : {}) }) })) };
+}
+function sessionEngine(state: State, a: ActiveWorkout | null, unit: "lb" | "kg", host: EngineHost = {}) {
+  const doc: State = clone(state || {});
+  if (!Array.isArray(doc.sessions)) doc.sessions = [];
+  (doc as any).active = null;
+  const engine = createEngine(host);
+  engine.setState(doc);
+  const web = a ? toWebActive(engine, untouchedBare(a), unit) as any : null;
+  if (web && a) { if (a.gymId) { web.gymId = a.gymId; web.gymName = a.gymName || ""; } if (a.travelGear) web.travelGear = a.travelGear.slice(); }
+  (doc as any).active = web;
+  return { engine, doc, web };
+}
+
+/* ADD A MOVEMENT TO THIS WORKOUT (index.html openAddExercise, its session branch). The web's
+   suggestion first: the same movement elsewhere in the plan, else the shape of this day's
+   other work. Today only; the plan is not touched. */
+export interface AddSuggestion { sets: number; reps: string; rpe: string; why: string }
+export function suggestFor(state: State, a: ActiveWorkout, name: string, unit: "lb" | "kg"): AddSuggestion | null {
+  const nm = String(name || "").trim();
+  if (nm.length < 3) return null;
+  try {
+    const { engine } = sessionEngine(state, a, unit);
+    const s = engine.suggestProgramming(a.workoutId, nm, a.entries.length);
+    return s ? { sets: Number(s.sets) || 3, reps: String(s.reps || ""), rpe: String(s.rpe || ""), why: String(s.why || "") } : null;
+  } catch { return null; }
+}
+export function addMovement(state: State, a: ActiveWorkout, name: string, want: { sets: number; reps: string; rpe: string } | null, unit: "lb" | "kg"):
+  { active: ActiveWorkout; ok: boolean; said: string } {
+  const nm = String(name || "").trim();
+  if (!nm) return { active: a, ok: false, said: "Name it first" };
+  try {
+    const { engine, web } = sessionEngine(state, a, unit);
+    const s = engine.suggestProgramming(a.workoutId, nm, a.entries.length) || {};
+    const sets = Math.max(1, Math.min(12, Math.round(Number(want ? want.sets : s.sets) || 3)));
+    const reps = String((want && want.reps) || s.reps || "");
+    const rpe = String((want && want.rpe) || s.rpe || "");
+    const ne: Record<string, unknown> = { name: nm, sets, reps, rpe, weight: null, note: "" };
+    /* the rest window belongs to the suggestion's shape, so it comes along only while the shape is the suggested one */
+    if (Array.isArray(s.rest) && sets === Number(s.sets) && reps === String(s.reps || "")) ne.rest = s.rest.slice();
+    const list = [...web.entries, ne];
+    const row = engine.planEntry(ne, false, list.length - 1, list, engine.startSideFor(a.workoutId));
+    if (engine.bwRemembered(row.name) && engine.isBodyweightMove(row.name)) engine.bwApply(row, true, 0, { seedBlank: false });
+    const entry = rowEntry(clone(row), [], true);
+    return { active: { ...a, entries: [...a.entries, entry] }, ok: true, said: "Added " + nm + " to this workout" };
+  } catch (e) {
+    console.warn("Element 26: adding the movement failed", e);
+    return { active: a, ok: false, said: "That did not work. Nothing was changed" };
+  }
+}
+/* What the picker offers: every movement in your plan and log (the engine's
+   allExerciseNames), matching what is typed, the ones already in this workout last. */
+export function movementNames(state: State, a: ActiveWorkout, typed: string, max = 30): string[] {
+  let all: string[] = [];
+  try { const e = createEngine({}); const doc = clone(state || {}); if (!Array.isArray(doc.sessions)) doc.sessions = []; (doc as any).active = null; e.setState(doc); all = e.allExerciseNames(); } catch { all = []; }
+  const q = canon(typed);
+  const here = new Set(a.entries.map((e) => canon(e.name)));
+  const hits = all.filter((n) => !q || canon(n).includes(q));
+  return [...hits.filter((n) => !here.has(canon(n))), ...hits.filter((n) => here.has(canon(n)))].slice(0, max);
+}
+
+/* MOVE A LIFT EARLIER OR LATER (index.html moveEntry). A superset moves as one block; a lift
+   that is done keeps its place, and so does anything a move would push past it. The rest
+   clock follows its lift. map[old] = new. */
+export function moveLift(a: ActiveWorkout, ei: number, dir: -1 | 1): { active: ActiveWorkout; ok: boolean; said: string | null; map: number[] | null } {
+  const list = webList(a);
+  if (ei < 0 || ei >= list.length) return { active: a, ok: false, said: null, map: null };
+  let idx: number[] | null = null;
+  try { idx = pure().entryOrderAfterMove(list, ei, dir); } catch { idx = null; }
+  if (!idx) return { active: a, ok: false, said: dir < 0 ? "Already first" : "Already last", map: null };
+  const moved = idx.filter((oldI: number, newI: number) => oldI !== newI);
+  if (moved.some((k: number) => a.entries[k].sets.length > 0 && a.entries[k].sets.every((_, si) => setIsDone(a.entries[k], si))))
+    return { active: a, ok: false, said: "That one's done. Its place in the session is set", map: null };
+  const map: number[] = [];
+  idx.forEach((oldI: number, newI: number) => { map[oldI] = newI; });
+  const rt = a.restTimer ? { ...a.restTimer, e: map[a.restTimer.e] ?? a.restTimer.e } : a.restTimer;
+  return { active: { ...a, entries: idx.map((k: number) => a.entries[k]), restTimer: rt }, ok: true, said: null, map };
+}
+
+/* THE ROOM YOU ARE IN (index.html openTravel / travelPlan / applyTravel). Pick what the place
+   has; each movement it cannot do, and that you have not started, is switched for the
+   library's nearest one it can. Today only: the plan is not touched and anything logged
+   stays as it is. */
+export interface TravelRow { i: number; name: string; keep: boolean; started: boolean; to: string | null; toGear: string; stuck: boolean }
+export const travelKit = (): { gear: { k: string; t: string }[]; presets: { k: string; t: string; g: string[] }[] } => {
+  try { return { gear: clone(pure().TRAVEL_GEAR), presets: clone(pure().TRAVEL_PRESETS) }; } catch { return { gear: [], presets: [] }; }
+};
+export function travelStart(state: State, a: ActiveWorkout): string[] {
+  if (a.travelGear && a.travelGear.length) return a.travelGear.slice();
+  try {
+    const e = prefsEngine((state && (state.prefs as Record<string, unknown>)) || {});
+    const tiers = e.GEAR_TIERS as Record<string, string[]>;
+    return (tiers[(e.trainPrefs() as any).gear] || tiers.full).slice();
+  } catch { return []; }
+}
+export function travelPreview(state: State, a: ActiveWorkout, gear: string[], unit: "lb" | "kg"): TravelRow[] {
+  try {
+    const { engine } = sessionEngine(state, a, unit);
+    return (engine.travelPlan(gear) as any[]).map((r) => ({ i: r.i, name: String(r.en.name), keep: !!r.keep, started: !!r.started,
+      to: r.to ? String(r.to.name) : null, toGear: r.to ? String(r.to.gear || "") : "", stuck: !!r.stuck }));
+  } catch { return []; }
+}
+export function travelApply(state: State, a: ActiveWorkout, gear: string[], unit: "lb" | "kg"): { active: ActiveWorkout; swaps: { i: number; from: string; to: string }[] } {
+  try {
+    const { engine, web } = sessionEngine(state, a, unit);
+    const done = engine.applyTravel(gear, engine.travelPlan(gear)) as { i: number; from: string; to: string }[];
+    const changed = new Set(done.map((d) => d.i));
+    const entries = a.entries.map((e, i) => (changed.has(i) ? fromWeb(clone(web.entries[i])) : e));
+    return { active: { ...a, entries, travelGear: gear.slice() }, swaps: done };
+  } catch (e) {
+    console.warn("Element 26: the travel switch failed", e);
+    return { active: a, swaps: [] };
+  }
+}
+
+/* ---------- the start check: which gym today (lane FW 4) ----------
+   index.html openPreflight's gym step, without the location read: asked once, at the top of a
+   fresh workout, only when you have more than one gym (with one there is nothing to ask).
+   Picking a gym puts today's session there (setSessionGym), so the plates and kit are that
+   room's, and switches the movements that gym does not have for what you did there before
+   (applyGymPlan: only rows with nothing logged). */
+export interface GymChoice { id: string; name: string; home: boolean }
+export function gymChoices(state: State): GymChoice[] {
+  const gs: any[] = Array.isArray((state as any)?.gyms) ? (state as any).gyms : [];
+  const home = (state as any)?.homeGym;
+  return gs.filter((g) => g && g.id && g.name).map((g) => ({ id: String(g.id), name: String(g.name), home: g.id === home }))
+    .sort((x, y) => Number(y.home) - Number(x.home));
+}
+export function startCheckDue(state: State, a: ActiveWorkout | null): boolean {
+  if (!a || a.gymId || a.gymAsked) return false;
+  if (gymChoices(state).length < 2) return false;
+  return !a.entries.some((e) => e.sets.some(setTouched));
+}
+export function atGym(state: State, a: ActiveWorkout, gymId: string, unit: "lb" | "kg"):
+  { state: State; active: ActiveWorkout; swaps: { i: number; from: string; to: string }[] } | null {
+  try {
+    const { engine, doc, web } = sessionEngine(state, a, unit);
+    const g = ((doc as any).gyms || []).find((x: any) => x && x.id === gymId);
+    if (!g) return null;
+    engine.setSessionGym(g);
+    const done = engine.applyGymPlan(g) as { i: number; from: string; to: string }[];
+    const changed = new Set(done.map((d) => d.i));
+    const entries = a.entries.map((e, i) => (changed.has(i) ? fromWeb(clone(web.entries[i])) : e));
+    /* only the gym's own record changes (its count, when you were last there); the rest of the
+       stored state is kept as it was, not as the engine tidied its copy */
+    const next: State = clone(state || {});
+    (next as any).gyms = clone((doc as any).gyms);
+    return { state: next, active: { ...a, entries, gymId: g.id, gymName: g.name, gymAsked: true }, swaps: done };
+  } catch (e) {
+    console.warn("Element 26: setting the gym failed", e);
+    return null;
+  }
 }

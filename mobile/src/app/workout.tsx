@@ -18,8 +18,9 @@ import * as buzz from "../lib/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName } from "@element26/core";
 import { useApp } from "../state/AppState";
+import { addMovement, atGym, gymChoices, moveLift, movementNames, startCheckDue, suggestFor, travelApply, travelKit, travelPreview, travelStart } from "../lib/workout";
 import { bwBoxKeep, bwBoxShow, bwOf, Facts, isPair, pairFacts, pairWanted, rpeTracked, sessionOrder, setIsDone, setTouched, supersetGroups, swapChoices, unitsOf,
-  type ActiveEntry, type CardFacts, type SupersetGroup } from "../lib/workout";
+  type ActiveEntry, type CardFacts, type PlateView, type SupersetGroup } from "../lib/workout";
 import { Coach, clock, type CardView, type RestWindow } from "../lib/coach";
 import type { Run } from "../lib/richtext";
 import { Button, Cell, DOCK_SPACE, Empty, Landed, PressableScale, ProgressTrack, RestDock, Rise, Tick, TICK, Toast } from "../ui/kit";
@@ -37,6 +38,11 @@ import { restAlertMode } from "../ui/workout/restAlarm";
 import { NoteSheet } from "../ui/workout/NoteSheet";
 import { prLabel } from "../ui/workout/prLabel";
 import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
+import { PlateLine, PlateSheet } from "../ui/workout/Plates";
+import { AddSheet } from "../ui/workout/AddSheet";
+import { TravelSheet } from "../ui/workout/TravelSheet";
+import { fmtNum, gymBits, gymById, setPref } from "../ui/settings/prefs";
+import { GymSheet } from "../ui/workout/GymSheet";
 import { LiftNav, LiftStrip, nextUnfinished, useSwipe, type GymUnit } from "../ui/workout/gym/Gym";
 
 import { GAP, GUTTER, HIT, R, SP } from "../ui/tokens";
@@ -253,8 +259,9 @@ function useNotice() {
 }
 
 /* the rows of one exercise (all its sets, or one round of a superset) */
-function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTickPair, onSwapSides }: {
+function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, plate, onPlate, onSet, onSide, onTickPair, onSwapSides }: {
   e: ActiveEntry; ei: number; sis: number[]; v?: CardView; unit: string; rpeOn: boolean; liveSi: number; label?: (si: number) => string;
+  plate?: PlateView; onPlate?: () => void;
   onSet: (si: number, patch: Record<string, unknown>) => void; onSide: (si: number, sd: "L" | "R", patch: Record<string, unknown>) => void;
   onTickPair: (si: number) => void; onSwapSides: (si: number) => void;
 }) {
@@ -283,6 +290,7 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
               onSide={(sd, patch) => onSide(si, sd, patch)} onTick={() => onTickPair(si)} onSwap={() => onSwapSides(si)} />
           : <SetRow e={e} ei={ei} s={s} si={si} unit={unit} hint={rx?.reps ?? setRepsHint(e, si)} pr={v?.prs[si] || undefined} live={si === liveSi} bw={bw}
               onSet={(patch) => onSet(si, patch)} />}
+        {plate && plate.si === si && onPlate ? <PlateLine ei={ei} v={plate} onOpen={onPlate} /> : null}
         {s.unote ? <Text testID={`setnote-${ei}-${si}`} style={[ETYPE.label, { marginTop: -4, marginBottom: SP.sm, marginLeft: SP.sm }]}>Note: {s.unote}</Text> : null}
       </View>;
     })}
@@ -310,8 +318,11 @@ function Head({ e, ei, v, tag, f }: { e: ActiveEntry; ei: number; v?: CardView; 
   </>;
 }
 /* below the sets: the warm-up ramp, switch and note (still one tap away, but not between you and the set you log) */
-function Tools({ e, ei, v, onTickWarm, onSwap, onNote }: { e: ActiveEntry; ei: number; v?: CardView; onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void }) {
+function Tools({ e, ei, v, onTickWarm, onSwap, onNote, onMove }: { e: ActiveEntry; ei: number; v?: CardView; onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void;
+  onMove?: (dir: -1 | 1) => void }) {
   const noted = !!(e.unote || e.sets.some((s) => s.unote));
+  /* LANE FW: the order is yours (index.html moveEntry); a lift that is done keeps its place */
+  const doneEx = e.sets.length > 0 && e.sets.every((_, si) => setIsDone(e, si));
   return <View style={{ marginTop: SP.md }}>
     {v ? <Warm v={v} ei={ei} done={e.warmDone || []} name={e.name} onTick={onTickWarm} /> : null}
     <View style={{ flexDirection: "row", gap: SP.sm, marginBottom: SP.md, flexWrap: "wrap" }}>
@@ -322,6 +333,14 @@ function Tools({ e, ei, v, onTickWarm, onSwap, onNote }: { e: ActiveEntry; ei: n
         onPress={onNote} contentStyle={st.pill}>
         <Text style={ETYPE.callout}>{noted ? "Edit note" : "Add a note"}</Text>
       </PressableScale>
+      {onMove && !doneEx ? <>
+        <PressableScale testID={`mv-up-${ei}`} accessibilityRole="button" accessibilityLabel={`Do ${e.name} earlier`} onPress={() => onMove(-1)} contentStyle={st.pill}>
+          <Text style={ETYPE.callout}>↑ Earlier</Text>
+        </PressableScale>
+        <PressableScale testID={`mv-down-${ei}`} accessibilityRole="button" accessibilityLabel={`Do ${e.name} later`} onPress={() => onMove(1)} contentStyle={st.pill}>
+          <Text style={ETYPE.callout}>↓ Later</Text>
+        </PressableScale>
+      </> : null}
     </View>
   </View>;
 }
@@ -345,6 +364,9 @@ export default function Workout() {
   const { notice, say } = useNotice();
   const [noteFor, setNoteFor] = useState<{ ei: number; si: number | null } | null>(null);
   const [swapFor, setSwapFor] = useState<number | null>(null);
+  const [plateFor, setPlateFor] = useState<number | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [travel, setTravel] = useState(false);
   const rt = a && a.restTimer;
   const restW = useMemo(() => {
     if (!a || !rt) return null;
@@ -393,14 +415,20 @@ export default function Workout() {
   const inGroup = (i: number) => groups.some((g) => g.b === i);
   const nextOf = (e: ActiveEntry) => e.sets.findIndex((_, si) => !setIsDone(e, si));
   const rowHandlers = (ei: number) => ({
+    plate: cardFacts[ei]?.plate, onPlate: () => setPlateFor(ei),
     onSet: (si: number, patch: Record<string, unknown>) => app.setSet(ei, si, patch as any),
     onSide: (si: number, sd: "L" | "R", patch: Record<string, unknown>) => app.logSide(ei, si, sd, patch as any),
     onTickPair: async (si: number) => say(await app.tickPair(ei, si)),
     onSwapSides: async (si: number) => { await app.swapSides(ei, si); say(`Set ${si + 1}: left and right swapped`); },
   });
   const head = (ei: number, tag?: string) => <Head e={a.entries[ei]} ei={ei} v={views[ei]} tag={tag} f={cardFacts[ei]} />;
+  const move = async (ei: number, dir: -1 | 1) => {
+    let said: string | null = null, to: number | null = null;
+    await app.changeActive((w) => { const r = moveLift(w, ei, dir); said = r.said; if (!r.ok || !r.map) return null; to = r.map[cur] ?? null; return r.active; });
+    if (to != null) { setFocus(to); buzz.tap(); say(`${a.entries[ei].name} moved ${dir < 0 ? "earlier" : "later"}`); } else if (said) say(said);
+  };
   const tools = (ei: number) => <Tools e={a.entries[ei]} ei={ei} v={views[ei]} onTickWarm={(wi) => app.tickWarm(ei, wi)}
-    onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} />;
+    onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} onMove={(dir) => move(ei, dir)} />;
   const order = sessionOrder(a);
   const lastOfSession = (ei: number, si: number) => { const o = order[order.length - 1]; return !!o && o.ei === ei && o.si === si; };
   const cards = a.entries.map((e, ei) => {
@@ -453,6 +481,15 @@ export default function Workout() {
           <Rise key={cur} index={0}>{cards[cur]}</Rise>
         </View>
         <LiftNav pos={pos} count={units.length} prevName={units[pos - 1]?.name} nextName={units[pos + 1]?.name} onPrev={() => step(-1)} onNext={() => step(1)} />
+        {/* LANE FW: change today's session: one more movement, or the room you are in */}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, paddingHorizontal: ED.gutter, marginTop: SP.lg }}>
+          <PressableScale testID="add-ex" accessibilityRole="button" accessibilityLabel="Add an exercise to this workout" onPress={() => setAdding(true)} contentStyle={st.pill}>
+            <Text style={ETYPE.callout}>+ Add an exercise</Text>
+          </PressableScale>
+          <PressableScale testID="travel" accessibilityRole="button" accessibilityLabel="Training somewhere else today: say what the place has" onPress={() => setTravel(true)} contentStyle={st.pill}>
+            <Text style={ETYPE.callout}>Somewhere else today</Text>
+          </PressableScale>
+        </View>
         <View style={{ paddingHorizontal: GUTTER, marginTop: GAP.group }}>
           <PrimaryButton testID="finish" title="Finish workout" onPress={async () => {
             const id = await app.finish();
@@ -478,6 +515,36 @@ export default function Workout() {
         onClose={() => setNoteFor(null)} onSave={async (si, text) => {
           await app.noteOn(noteFor.ei, si, text);
           say(text.trim() ? (si == null ? `Noted on ${noteE.name}` : `Noted on set ${si + 1}`) : "Note removed");
+        }} /> : null}
+      {plateFor != null && a.entries[plateFor] && cardFacts[plateFor] ? <PlateSheet v={cardFacts[plateFor].plate} name={a.entries[plateFor].name} unit={unit}
+        where={a.gymName || ""} onClose={() => setPlateFor(null)} onPlateStep={async (v) => {
+          await app.replaceState((st) => setPref(st, "plateStep", v));
+          say(`Smallest plate ${v} ${unit} a side, so the bar moves in ${v * 2} ${unit}`);
+        }} /> : null}
+      {startCheckDue(app.state, a) && !travel ? <GymSheet gyms={gymChoices(app.state)}
+        bits={(id) => { const g = gymById(app.state, id); return g ? gymBits(app.state, g, (n) => fmtNum(n) + " " + unit).join(" · ") : ""; }}
+        onSkip={() => app.changeActive((w) => ({ ...w, gymAsked: true }))}
+        onElsewhere={async () => { await app.changeActive((w) => ({ ...w, gymAsked: true })); setTravel(true); }}
+        onPick={async (g) => {
+          const r = atGym(app.state, a, g.id, unit);
+          if (!r) { await app.changeActive((w) => ({ ...w, gymAsked: true })); return; }
+          await app.replaceState(() => r.state);
+          await app.changeActive(() => r.active);
+          buzz.tap();
+          say(r.swaps.length ? `At ${g.name}. Switched ${r.swaps.length} this gym does not have, for today` : `At ${g.name}`);
+        }} /> : null}
+      {adding ? <AddSheet onClose={() => setAdding(false)} names={(q) => movementNames(app.state, a, q)} suggest={(q) => suggestFor(app.state, a, q, unit)}
+        onAdd={async (name, want) => {
+          let said = "", n = -1;
+          await app.changeActive((w, s) => { const r = addMovement(s, w, name, want, unit); said = r.said; if (!r.ok) return null; n = r.active.entries.length - 1; return r.active; });
+          if (n >= 0) { setFocus(n); buzz.success(); }
+          say(said);
+        }} /> : null}
+      {travel ? <TravelSheet start={travelStart(app.state, a)} kit={travelKit()} preview={(g) => travelPreview(app.state, a, g, unit)} onClose={() => setTravel(false)}
+        onApply={async (g) => {
+          let n = 0;
+          await app.changeActive((w, s) => { const r = travelApply(s, w, g, unit); n = r.swaps.length; return n ? r.active : { ...w, travelGear: g.slice() }; });
+          say(n ? `Switched ${n} for today. Your plan is unchanged` : "Nothing to switch");
         }} /> : null}
       {swapE && swapFor != null ? (() => {
         const ch = swapChoices(app.state, swapE);
