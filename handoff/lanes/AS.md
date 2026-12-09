@@ -72,6 +72,20 @@ folder. Owner decisions 22a and 22b are in docs/native/OWNER-DECISIONS.md.
   `dgsettings` "All good", `dgtoday` "All good", `onboardparity` "all good". The full `node tests/run.js` was not
   re-run for this follow-up (the lead's full run on fd08872 is the last full web result).
 
+### Rest days only (decision 22 follow-up, 9 Dec 2026)
+
+* Web (`index.html`, Today's training-day render) and phone (`mobile/src/app/(tabs)/index.tsx`): the missed-workout card
+  under Start is gone; the undo line for a change made today stays. The rest-day offer and the week close are unchanged.
+  The engine is unchanged (`extract-engine --check` current), so `schedOffer()` still answers on a training day and the
+  existing section 5 assertions stand; nothing draws it.
+* New checks, no existing assertion changed: `asmissed.mjs` 5b (Friday after a missed Wednesday: Today is Upper, no
+  card; checked to FAIL on the previous index.html; Sunday, the rest day, offers Legs; left alone, the week's review
+  counts it as missed). `sched.test.tsx`: the engine still knows the miss on Friday and the Today tab source draws no
+  `SchedCard` while the rest screen still gets the offer. A full app render moved to a Friday hangs Jest under a faked
+  clock, so the phone check is at the source; the behaviour is checked end to end on the web.
+* Gate on 54c0ca2: jest 68 suites / 547 tests passed; tsc exit 0; core 19/19; extract-engine current; alone:
+  `asmissed` "all good", `dgtoday` "All good", `dgsettings` "All good". Full `node tests/run.js` not re-run.
+
 ## Files
 
 `index.html`; `tools/native/extract-engine.mjs`; `packages/core/src/{engine.generated.js,engine.ts,merge.ts,schedule.ts}`;
@@ -115,7 +129,7 @@ Lead:
 2. Should a repair of a stretch longer than two weeks skip the cycle-end calibration? (One line in `schedCloseWeek`.)
 
 Owner:
-1. **The training-day card sits under Today's start button** (web and phone) when a workout was missed this week and help
-   is on. The Today page is meant to stay as it is: keep the card there, or show it only on rest days?
+1. ~~The training-day card under Today's start button~~: decided (lead's recommendation, owner agreed), rest days only;
+   done, see "Rest days only" above.
 2. **The end-of-week review** is a line in Settings > Your week ("Last week: 3 of 5 workouts. Legs was let go…").
    Enough, or a screen / a phone-only reminder on Monday?
