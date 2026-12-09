@@ -25,6 +25,9 @@ import { TYPE } from "../../ui/theme";
 import { useTabInset } from "../../ui/inset";
 import { schedOnOpen, schedToday } from "../../ui/today/sched";
 import { SchedCard, SchedUndo } from "../../ui/today/SchedCard";
+import { DueRows } from "../../ui/today/DueRows";
+import { Tour } from "../../ui/tour/Tour";
+import { markTourDone, tourSeen } from "../../ui/tour/tour";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 export default function Today() {
@@ -68,9 +71,12 @@ export default function Today() {
   const pendAt: number | null = running ? (state as any).sleepPend.startedAt : null;
   /* On open, once: the morning sheet when the clock ran a night (or a first open before noon),
      else "turning in?" in the night window. The web's openingPrompts(). */
+  /* lane FG: the first-run tour, once, before anything else is asked (the web starts it after onboarding) */
+  const [tour, setTour] = useState(false);
   useEffect(() => {
     if (!hasPlan || auto.current || active) return;
     auto.current = true;
+    if (!tourSeen(state)) { setTour(true); return; }
     if (state.prefs && (state.prefs as any).sleepPrompt === false) return;
     const m = morningDue(state, now);
     if (m.kind === "drop") { void replaceState((s) => dropSleep(s)); return; }
@@ -143,10 +149,13 @@ export default function Today() {
       </>)}
       {hasPlan && sched.undo ? <SchedUndo row={sched.undo} say={sched.undoSay} commit={commit} now={now} /> : null}
       {askEnergy ? <EnergyCard commit={commit} now={now} /> : null}
+      {/* lane FG: the soreness check and the weigh-in, one quiet row each, only when due */}
+      {hasPlan && !active ? <DueRows state={state} commit={commit} now={now} /> : null}
       {hasPlan && view && !resting ? <TakeRest view={view} commit={commit} now={now} blocked={!!active || !!done} /> : null}
       {hasPlan ? <CycleStrip state={state} /> : null}
       <SleepSheet open={sheet === "sleep"} onClose={() => setSheet("")} commit={commit} now={now} />
       <SleepRunningSheet open={sheet === "running"} onClose={() => setSheet("")} commit={commit} startedAt={pendAt || now.getTime()} now={now} />
+      <Tour visible={tour} onDone={() => { setTour(false); void replaceState((st) => markTourDone(st)); }} />
       <MorningSheet key={String(pendAt)} open={sheet === "morning"} onClose={() => setSheet("")} commit={commit} pend={pendAt} now={now} />
 
     </ScrollView>

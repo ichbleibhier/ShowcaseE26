@@ -130,6 +130,20 @@ export const ROOTS = [
   "schedPreview", "schedApply", "schedUndo", "schedUndoable", "schedCanUndo", "schedAuto", "schedCoverage",
   "schedPatterns", "schedDismiss", "schedMovePlan", "schedApplyMove", "schedSetMode", "schedCanPin",
   "schedMainMuscles", "schedRows", "schedWeekday", "schedCloseWeek", "schedNextTraining", "schedDayAdd", "schedWeekReport", "schedReconcilePreview", "schedRevertRepair", "schedRepairNow", "schedMondayMs",
+  // lane FG, the soreness check and the weigh-in line on Today (index.html soreDueHTML, weighDueHTML and
+  // their handlers) and the reminders' own words, so the phone asks the same muscles at the same hour,
+  // and the soreness reminder is sent (ui/reminders/facts.ts takes these over by itself; owner, 9 Dec:
+  // "Turn the soreness reminder on for the phone")
+  "domsDueToday", "domsCheckOpen", "domsCheckTime", "domsCheckTimeLearn", "soreWrite", "soreSkipMark", "bodyLogDue", "bodyDueLine", "rbDays",
+  "reminderText", "sessionNameFor", "domsRemindFor", "domsCheckMin", "gName",
+  // lane FG, fixing a past session from History (index.html renderSessEditor / setEditSaved and the
+  // History card's delete): re-grade, re-sweep its records, put back or restore what a "not a normal
+  // day" mark suppresses; rebuildStalls and recomputeCycle are already roots
+  "sweepSessionPRs", "scoreWorkout", "suppressFromSession", "unsuppressFromSession", "sideTarget", "bwSeedSet",
+  // lane FG, the Record Book lift page: every session on the lift, for its chart and list (index.html liftHistoryHTML)
+  "liftSessions",
+  // lane FG, the plan as a document to share (index.html downloadPlanDoc: buildPlanHTML)
+  "buildPlanHTML",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
@@ -137,7 +151,9 @@ export const ROOTS = [
    so the phone sends exactly the request the web sends; the reading screen's stage words and
    the retry budget, so it waits and words a wait exactly as the web does. */
 export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SCHEMA", "AI_MATCH_SCHEMA", "AI_STEPS",
-  "AI_RETRY_MAX", "AI_RETRY_DELAYS"];
+  "AI_RETRY_MAX", "AI_RETRY_DELAYS",
+  // lane FG: the four soreness words and the tag a rest-day answer carries
+  "SORE_WORDS", "SORE_BY_PEAK"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",
@@ -149,10 +165,11 @@ export const CUTS = {
   queueSync: "the web's sync timer; the phone has its own sync queue",
   askConfirm: "the web's yes/no sheet (a load that looks wrong); with no host answer the plan is left alone",
   flushHeldCycleReview: "shows the held end-of-cycle review on the web; the phone shows its own",
+  profileName: "the web's list of local profiles (PROF); the phone has one person, whose name the host hands in (lane FG, the plan document)",
 };
 /* What a cut gives back when the host has no function for it, where undefined would break
    the copied code (askConfirm(...).then). */
-export const CUT_DEFAULTS = { askConfirm: "Promise.resolve(false)", flushHeldCycleReview: "false" };
+export const CUT_DEFAULTS = { askConfirm: "Promise.resolve(false)", flushHeldCycleReview: "false", profileName: '"Me"' };
 /* What the web does when its state is replaced (an account pull, index.html "USER_ALIASES
    = S.exAliases; invalidateTableOrigin();") and on load (applySplit), so setState() does it
    too: your own exercise renames go live and the name caches are cleared. */
