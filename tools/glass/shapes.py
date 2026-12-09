@@ -26,6 +26,16 @@ New kinds:
   crystal    hexagonal bipyramid gem, long axis = local y
   star5      puffy five-point star in the xy plane (five merged round cones)
   meta       smooth union of spheres `pts` [(x, y, z, radius)] in units of size
+
+Lane GS (Body ring shapes):
+  tdrop      drop with `lobes` soft flutes twisted `twist` turns from base to tip
+  heart      two round lobes running down into one tip, depth squashed by `depth`
+  pebble     smooth river stone: an ellipsoid `radii` softly merged with a smaller one (`lobe`)
+  tknot      (p, q) torus knot tube
+  scube      rounded cube, corner radius `rr` (fraction of size); stand it on a point with tilt
+  gem        round brilliant with `n` soft crown and pavilion facets, table up (local -y)
+  shell      planispiral shell: a tube that grows along a log spiral, whorls merged
+  glyph      rounded extruded type (`text`, Inter Display ExtraBold), face = local xy
 """
 import numpy as np
 from scipy.spatial import cKDTree
@@ -33,7 +43,8 @@ from scipy.spatial import cKDTree
 import glass3d as G
 
 NEW = {'drop', 'hourglass', 'lens', 'plate', 'coin', 'dumbbell', 'mobius', 'arc', 'coil',
-       'knot', 'crystal', 'star5', 'meta'}
+       'knot', 'crystal', 'star5', 'meta',
+       'tdrop', 'heart', 'pebble', 'tknot', 'scube', 'gem', 'shell', 'glyph'}
 
 
 def smax(a, b, k):
@@ -70,8 +81,11 @@ class Shape(G.Obj):
         self.R = G.rot(*tilt)
         self.Rinv = self.R.T
         self.lip = 1.0
-        if kind == 'drop':
-            self.r1, self.r2 = s * 0.34, s * kw.get('tip', 0.035)
+        if kind in ('drop', 'tdrop'):
+            self.r1, self.r2 = s * kw.get('r1', 0.34), s * kw.get('tip', 0.035)
+            self.lobes, self.tw, self.amp = kw.get('lobes', 3), kw.get('twist', 0.6), kw.get('amp', 0.16)
+            if kind == 'tdrop':
+                self.lip = 0.6
             self.h = s - self.r1 - self.r2
             self.r = self.r1
         elif kind == 'hourglass':
@@ -131,6 +145,51 @@ class Shape(G.Obj):
             self.pts = np.array(kw['pts'], float)
             self.k = s * kw.get('k', 0.18)
             self.r = s * self.pts[:, 3].max()
+        elif kind == 'heart':
+            self.r1, self.r2 = s * 0.27, s * 0.05
+            self.dz = kw.get('depth', 0.72)
+            self.r = self.r1 * self.dz
+            self.lip = 0.85
+        elif kind == 'pebble':
+            self.ra = np.array(kw.get('radii', (0.5, 0.27, 0.38))) * s
+            self.lobe = kw.get('lobe', True)
+            self.r = self.ra.min()
+            self.lip = 0.9
+        elif kind == 'tknot':
+            self.r = s * kw.get('thick', 0.07)
+            pp, qq = kw.get('p', 2), kw.get('q', 5)
+            t = np.linspace(0, 2 * np.pi, 1600, endpoint=False)
+            rr = np.cos(qq * t) + 2.2
+            c = np.stack([rr * np.cos(pp * t), rr * np.sin(pp * t), -np.sin(qq * t)], 1)
+            c *= (s * 0.5 - self.r) / np.abs(c[:, :2]).max()
+            self.curve = c
+            self.tree = cKDTree(c)
+        elif kind == 'scube':
+            self.rr = s * kw.get('rr', 0.2)
+            self.b = s * 0.5 / np.sqrt(3) * 1.15 - self.rr
+            self.r = s * 0.3
+        elif kind == 'gem':
+            self.n = kw.get('n', 8)
+            self.rg = s * 0.5
+            self.rr = s * kw.get('soft', 0.025)
+            self.r = s * 0.3
+            self.lip = 0.9
+        elif kind == 'shell':
+            tm = kw.get('turns', 2.6) * 2 * np.pi
+            t = np.linspace(0, tm, 2400)
+            g = kw.get('grow', 0.2)
+            a = np.exp(g * (t - tm))
+            c = np.stack([a * np.cos(t), a * np.sin(t), kw.get('cone', 0.25) * (1 - a)], 1)
+            rad = a * kw.get('tube', 0.42)
+            ext = np.abs(c[:, :2]).max() + rad.max()
+            k = s * 0.5 / ext
+            self.curve, self.rad = c * k, rad * k
+            self.tree = cKDTree(self.curve)
+            self.r = self.rad.max()
+            self.lip = 0.9
+        elif kind == 'glyph':
+            self._glyph_setup(kw.get('text', '26'), s, kw.get('depth', 0.13), kw.get('round', 0.06))
+        self.lip = kw.get('lip', self.lip)
         self.bound = s * kw.get('bound', 0.56) + 4 * G.S
         if kind == 'meta':
             ext = np.linalg.norm(self.pts[:, :3], axis=1) + self.pts[:, 3]
@@ -149,6 +208,113 @@ class Shape(G.Obj):
         y = -(q[:, 1] - (s * 0.5 - self.r1))          # up from the round end's centre
         rho = np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2)
         return round_cone(rho, y, self.r1, self.r2, self.h)
+
+    def _tdrop(self, q, s):
+        y = -(q[:, 1] - (s * 0.5 - self.r1))
+        rho = np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2)
+        ph = np.arctan2(q[:, 2], q[:, 0])
+        f = np.clip((y + self.r1) / (self.h + self.r1 + self.r2), 0, 1)
+        env = np.sin(np.pi * f) ** 2                      # smooth from the base to the tip
+        rho = rho * (1 + self.amp * env * np.cos(self.lobes * (ph - 2 * np.pi * self.tw * f)))
+        return round_cone(rho, y, self.r1, self.r2, self.h)
+
+    def _heart(self, q, s):
+        q = q * np.array([1, 1, 1 / self.dz])
+        tip = np.array([0, s * 0.5 - self.r2, 0])
+        d = None
+        for sg in (-1, 1):
+            c = np.array([sg * s * 0.2, -s * 0.12, 0])
+            u = tip - c
+            h = np.linalg.norm(u)
+            u = u / h
+            w = q - c
+            y = w @ u
+            rho = np.linalg.norm(w - y[:, None] * u[None], axis=1)
+            e = round_cone(rho, y, self.r1, self.r2, h)
+            d = e if d is None else G.smin(d, e, s * 0.06)
+        return d * self.dz
+
+    def _pebble(self, q, s):
+        def ell(p, r):
+            k0 = np.linalg.norm(p / r, axis=1)
+            k1 = np.linalg.norm(p / (r * r), axis=1)
+            return k0 * (k0 - 1) / np.maximum(k1, 1e-9)
+        a = ell(q, self.ra)
+        if not self.lobe:
+            return a
+        b = ell(q - np.array([0.16, -0.05, 0.04]) * s, self.ra * np.array([0.72, 0.9, 0.85]))
+        return G.smin(a, b, s * 0.12)
+
+    def _tknot(self, q, s):
+        return self._knot(q, s)
+
+    def _scube(self, q, s):
+        dq = np.abs(q) - self.b
+        return np.linalg.norm(np.maximum(dq, 0), axis=1) + np.minimum(dq.max(1), 0) - self.rr
+
+    def _gem(self, q, s):
+        R, rr = self.rg - self.rr, self.rr
+        x, y, z = q[:, 0], q[:, 1], q[:, 2]
+        Rb = self.rg * 3.4                        # facets are slightly domed so each catches light
+
+        def facet(n, off):
+            n = np.asarray(n, float)
+            return np.linalg.norm(q - (off - Rb) * n[None], axis=1) - Rb
+        d = facet((0, -1, 0), R * 0.36)           # table (top, local -y)
+        crown, pav = np.radians(34), np.radians(42)
+        for i in range(self.n):
+            a = 2 * np.pi * (i + 0.5) / self.n
+            d = np.maximum(d, facet((np.cos(a) * np.cos(crown), -np.sin(crown), np.sin(a) * np.cos(crown)),
+                                    R * np.cos(crown) * 0.98))
+            a2 = 2 * np.pi * i / self.n
+            d = np.maximum(d, facet((np.cos(a2) * np.sin(pav), np.cos(pav), np.sin(a2) * np.sin(pav)),
+                                    R * np.sin(pav) * 0.97))
+            d = np.maximum(d, facet((np.cos(a2), 0, np.sin(a2)), R))    # girdle
+        return d - rr
+
+    def _shell(self, q, s):
+        dd, ii = self.tree.query(q, k=12)
+        c = self.curve[ii]
+        e = np.linalg.norm(q[:, None, :] - c, axis=2) - self.rad[ii]
+        return e.min(1)
+
+    def _glyph_setup(self, text, s, depth, rnd):
+        from PIL import Image, ImageDraw, ImageFont
+        from scipy import ndimage
+        import os
+        font = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'InterDisplay-ExtraBold.otf')
+        N = 900
+        fnt = ImageFont.truetype(font, 640)
+        img = Image.new('L', (N * 2, N), 0)
+        dr = ImageDraw.Draw(img)
+        dr.text((N, N // 2), text, font=fnt, fill=255, anchor='mm')
+        m = np.asarray(img) > 127
+        ys, xs = np.where(m)
+        m = m[ys.min() - 60:ys.max() + 60, xs.min() - 60:xs.max() + 60]
+        inside = ndimage.distance_transform_edt(m)
+        outside = ndimage.distance_transform_edt(~m)
+        sd = outside - inside                    # px, negative inside
+        w = m.shape[1] - 120                     # glyph width in px
+        self.px = (s * 0.92) / w                 # world units per grid px
+        self.g2 = ndimage.gaussian_filter(sd, 2.0) * self.px
+        self.gh, self.gw = m.shape
+        self.hz = s * depth
+        self.rnd = s * rnd
+        self.r = self.hz
+        self.lip = 0.85
+
+    def _glyph(self, q, s):
+        from scipy import ndimage
+        gx = q[:, 0] / self.px + self.gw / 2
+        gy = q[:, 1] / self.px + self.gh / 2
+        cx, cy = np.clip(gx, 0, self.gw - 1), np.clip(gy, 0, self.gh - 1)
+        d2 = ndimage.map_coordinates(self.g2, [cy, cx], order=1)
+        d2 = d2 + np.hypot(gx - cx, gy - cy) * self.px
+        # pillowy extrusion: the face bulges, every edge is round
+        wx = d2 + self.rnd
+        wz = np.abs(q[:, 2]) - self.hz + self.rnd
+        return (np.sqrt(np.maximum(wx, 0) ** 2 + np.maximum(wz, 0) ** 2)
+                + np.minimum(np.maximum(wx, wz), 0) - self.rnd)
 
     def _hourglass(self, q, s):
         rho = np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2)

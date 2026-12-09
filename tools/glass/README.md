@@ -61,3 +61,9 @@ first and the glass refracts it. Display type is Inter Display ExtraBold/Bold fr
     python3 rs_heads.py /tmp/heads                         # every option, about 40 s on 4 cores
     python3 rs_heads.py /tmp/heads rest-a body-b           # only these
     python3 contact_sheet.py /tmp/heads ../../docs/native/redesign/shapes
+
+# Body ring shapes (lane GS)
+
+`gs_shapes.py` renders G01-G12 (raindrop, twisted drop, heart, pebble, bean, torus knot, Möbius, lens, soft cube,
+pebble stack, shell, "26") as centred transparent 3x stills, the tick-ring shots and contact sheet, and 3 s turn
+loops. Output and choices: `docs/native/body-redo/shapes/README.md`.
