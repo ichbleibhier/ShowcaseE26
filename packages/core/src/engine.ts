@@ -229,6 +229,10 @@ export interface Engine {
   liftSessions(name: string): Any[];
   /* lane FG: the whole plan as one HTML document (index.html buildPlanHTML; downloadPlanDoc saves it as .doc) */
   buildPlanHTML(): string;
+  /* lane FG: research picked for this reader, from the log on this device (index.html researchPicks); [] when the switch is off */
+  researchPicks(sorted: Any[], sig?: Any): { p: Any; why: string }[];
+  researchSignals(): Any;
+  researchPersonalOn(): boolean;
   /* Does the plan put a rest on today (pinned week or the rotation), not trained yet? */
   scheduledRestToday(): boolean;
   /* a rest taken today, or one scheduled */

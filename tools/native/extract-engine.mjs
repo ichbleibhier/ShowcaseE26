@@ -144,6 +144,9 @@ export const ROOTS = [
   "liftSessions",
   // lane FG, the plan as a document to share (index.html downloadPlanDoc: buildPlanHTML)
   "buildPlanHTML",
+  // lane FG, research picked for you (index.html researchPicks / researchSignals): computed on the phone from
+  // its own log, after the anonymous feed arrives; nothing about the reader is sent anywhere
+  "researchPicks", "researchSignals", "researchPersonalOn",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:

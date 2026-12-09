@@ -120,4 +120,9 @@ if(!shots || shots.includes('fg-6-plan-document')){
   await p.screenshot({path: path.join(OUT, 'fg-6-plan-document.png')}); await ctx.close(); console.log('ok  fg-6-plan-document');
 }
 
+/* 7. RELEVANT TO YOUR TRAINING: the Research tab with the fixture feed in its offline copy (the network is blocked) */
+const FEED = JSON.parse(readFileSync(path.join(ROOT, 'tests/fixtures/research-feed.json'), 'utf8'));
+await shot('fg-7-research-picks', {fx: fxNoPrompt, local: {'e26.research.v1': JSON.stringify({papers: FEED.papers || FEED, at: Date.parse('2026-12-06T15:00:00Z')})},
+  before: async p=>{ await p.getByRole('tab', {name: /research/i}).first().click(); await p.waitForTimeout(1500); await scrollTo(p, 'research-picks'); }});
+
 await b.close(); srv.close();
