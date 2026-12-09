@@ -139,12 +139,28 @@ function WorkoutHero({ startedAt, day, done, topInset }: { startedAt: number; da
    "down" (the web's default) counts from this rest's target to zero and on into overtime as
    "−0:12"; "up" is a stopwatch from zero. The target is the web's restTargetSec(): a hand
    override (±30s) on the timer, else the low end of the rest window, else 90 s. */
+/* LANE FW 5: THE REST GLASS HEAD, QUIET (lane RS hero-rest-drop). A small copy of the drop sits at the
+   dock's top right, cropped to the drop (the baked "rest." stays out of frame: the dock already says
+   rest). GlassArt plays the loop only with Reduce Motion off and the screen in focus; under Reduce
+   Motion it is the still. Hidden from VoiceOver: the clock is the information. */
+const REST_K = 0.33, DROP = { x: 225, y: 78, w: 165, h: 288 };   /* the drop inside the 390 x 420 pt canvas */
+const REST_W = Math.round(DROP.w * REST_K), REST_H = Math.round(DROP.h * REST_K);
+function RestGlass() {
+  return (
+    <View testID="rest-glass" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={{ position: "absolute", right: SP.md, top: SP.sm, width: REST_W, height: REST_H, overflow: "hidden" }}>
+      <View style={{ position: "absolute", left: -Math.round(DROP.x * REST_K), top: -Math.round(DROP.y * REST_K), width: Math.round(390 * REST_K), height: Math.round(420 * REST_K) }}>
+        <GlassArt head="rest" width={Math.round(390 * REST_K)} height={Math.round(420 * REST_K)} />
+      </View>
+    </View>
+  );
+}
 export function restClockText(sec: number, target: number, down: boolean): { text: string; over: boolean } {
   if (!down) return { text: clock(sec), over: target > 0 && sec > target };
   const left = Math.round(target - sec), a = Math.abs(left);
   return { text: (left < 0 ? "\u2212" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0"), over: left < 0 };
 }
-export function RestBar({ since, w, name, down = false, target }: { since: number; w: RestWindow; name: string; down?: boolean; target?: number | null }) {
+export function RestBar({ since, w, name, down = false, target, glass = false }: { since: number; w: RestWindow; name: string; down?: boolean; target?: number | null; glass?: boolean }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const sec = Math.max(0, Math.round((now - since) / 1000));
@@ -168,7 +184,7 @@ export function RestBar({ since, w, name, down = false, target }: { since: numbe
   return (
     <View testID="rest" accessible accessibilityLabel={joinLabel([`Rest after ${name}`, down ? (left >= 0 ? `${spokenSecs(left)} left` : `${spokenSecs(-left)} over`) : spokenSecs(sec), state, `Target ${spokenSecs(w.lo)} to ${spokenSecs(w.hi)}`], ". ")}
       style={{ paddingHorizontal: SP.lg, paddingTop: SP.md, paddingBottom: SP.xs }}>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: SP.md }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: SP.md, marginRight: glass ? REST_W : 0 }}>
         <Text testID="rest-clock" maxFontSizeMultiplier={1.3} style={[ETYPE.num, { color: ink }]}>{face.text}</Text>
         <Text style={[ETYPE.callout, { flexShrink: 1 }]}>{down ? (face.over ? "overtime, " : "left, ") : ""}rest after {name}</Text>
       </View>
@@ -505,7 +521,8 @@ export default function Workout() {
       {notice ? <Landed key={notice.at} hidden={24} kind="sheet" pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: rt ? DOCK_SPACE + insets.bottom - SP.huge : insets.bottom + SP.xl }}>
         <Toast testID="notice" visible message={notice.text} bottom={0} /></Landed> : null}
       {rt && a.entries[rt.e] ? <RestDock bottom={insets.bottom}>
-        <RestBar since={rt.start} w={restW || { lo: 90, hi: 90, why: "", band: "" }} name={a.entries[rt.e].name}
+        <RestGlass />
+        <RestBar glass since={rt.start} w={restW || { lo: 90, hi: 90, why: "", band: "" }} name={a.entries[rt.e].name}
           down={((app.state as any).prefs?.restClock ?? "down") !== "up"} target={rt.target} />
         <RestControls start={rt.start} target={rt.target} lo={restW ? restW.lo : null} alerted={rt.alerted} name={a.entries[rt.e].name}
           mode={restAlertMode(app.state)} onStop={() => app.stopRest()} onAlerted={onAlerted}

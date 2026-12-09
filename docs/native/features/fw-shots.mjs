@@ -77,6 +77,8 @@ const SHOTS = {
     await p.getByLabel('Movement to add').fill('Cable Crossover'); await p.waitForTimeout(900); })},
   'fw-travel': {before: seq(start, skip, toEnd, async p=>{ await p.getByText('Somewhere else today', {exact: true}).first().click(); await p.waitForTimeout(900);
     await p.getByText('Dumbbells only', {exact: true}).first().click(); await p.waitForTimeout(900); })},
+  'fw-rest': {before: seq(start, skip, async p=>{ await p.getByTestId('r-0-0').fill('10'); await p.getByTestId('p-0-0').fill('8');
+    await p.getByTestId('d-0-0').click(); await p.waitForTimeout(1500); })},
 };
 for(const [k, v] of Object.entries(SHOTS)) await shot(k, v);
 await b.close(); srv.close();
