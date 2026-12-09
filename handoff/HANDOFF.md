@@ -9,6 +9,8 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+9 Dec ~19:40 UTC: Owner picked shape G06 (torus knot; typed in lane GS, verified; follow-up 8). Pages M1-M3 not picked: owner wants M1/M2 with the muscle map back, more info, creative forms not boxes (follow-up 9). BV round 5 (N1-N5, docs/native/body-redo/variations/r5/) requested. GS holding. Build (BD) still waits for a page pick.
+
 9 Dec ~19:00 UTC: Body design rounds with the owner (decisions 28 follow-ups 4-7): 9c tick ring; lower page = L1+L3 simplified, beginner friendly (BV round 4: M1-M3 + S1-S4 from existing art); NEW glass shapes: lane GS (Opus, session_01VNSYhucdopUFBiDradmhhn, claude/glass-shapes) renders G01-G12 with tools/glass. Build waits for the owner's final pick.
 9 Dec ~17:10 UTC: owner approved bodymap.mjs:87 move + map restyle + Body release; then asked for MANY layout variations (simple, up front). Lane BV started (Sonnet, session_01VNSYhtCUE1wM7uQ1dwdXJi, claude/body-variations): 10 mockups + contact sheet. Body release HELD until the owner picks. BD doing the map restyle + the one approved move.
 9 Dec ~16:45 UTC: owner picked C (swipeable cards + liquid shapes). BD built web + phone on claude/body-redo (phone f71ee2b, then web/phone polish; jest 83/626, tsc, body specs pass). WAITING ON OWNER: (1) bodymap.mjs:87 'map in the first screen' (<844px, now ~974) -> recommended: allow just below the cards; (2) yes to release the Body redo on the web. Not merged yet.
