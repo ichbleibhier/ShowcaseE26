@@ -44971,9 +44971,10 @@ function bodyDeckModel(A, st){
         + rows(["Recovery", t.rec + "%", rec.note], ["Tiredness", fat.val.toLowerCase(), fat.note + " “Rising” means higher than a week ago, not that it is high."],
                ["Training load", load.val.toLowerCase(), load.note], ["Sleep", sleep.val === "Not logged" ? "not logged" : sleep.val.toLowerCase(), sleep.note])
         + go(["cycle", "Where you are in the cycle"], ["trend", "How the last week went"])}});
-  cards.push({id: "recovery", k: "recovery", shape: "blob", big: t.rec + "%", unit: "", line: rec.note,
+  const recLine = rec.note.replace(/\.$/, "") + (fatW.word === "Rising" ? ", though tiredness crept up this week." : fatW.word === "Falling" ? ", and tiredness is easing." : ".");
+  cards.push({id: "recovery", k: "recovery", shape: "rbox", big: t.rec + "%", unit: "", line: recLine,
     spark: nbkLine(tr.map(d=> d.fat), [day(0), "today", "Tiredness, last 7 days"]), sparkCap: "tiredness, last 7 days \u00b7 " + fatW.word.toLowerCase(),
-    sheet: {title: "Recovery", big: t.rec + "%", line: rec.note,
+    sheet: {title: "Recovery", big: t.rec + "%", line: recLine,
       body: nbkLine(tr.map(d=> d.fat), [day(0), "today", "Tiredness, last 7 days"]) + `<div class="nbk-cap">tiredness, last 7 days · ${esc(fatW.word.toLowerCase())}</div>`
         + `<div class="nbk-sub">what it is made of</div>`
         + rows(["Tiredness", fat.val.toLowerCase(), fat.sub + ". " + fat.note], ["Training load", load.val.toLowerCase(), load.note],
@@ -45081,7 +45082,7 @@ function bodyDeckBind(){
       if(!BODY_DECK.g){ cv.remove(); BODY_DECK.cv = null; cv = null; }
     }
   } else { const old = deck.querySelector("canvas[data-nbk-gl]"); if(old) old.remove(); }
-  const POSE = {blob: {tiltX: 0, tiltY: 0, idle: [0, .12, 0]}, capsule: {tiltX: .2, tiltY: .4, idle: [0, .16, .1]},
+  const POSE = {rbox: {tiltX: .49, tiltY: .63, tiltZ: -.31, idle: [.12, .18, .05]}, blob: {tiltX: 0, tiltY: 0, idle: [0, .12, 0]}, capsule: {tiltX: .2, tiltY: .4, idle: [0, .16, .1]},
     star: {tiltX: .25, tiltY: -.3, idle: [.02, .08, .2]}, torus: {tiltX: .75, tiltY: -.35, idle: [.12, .1, 0]}};
   let shown = "";
   const place = ()=>{

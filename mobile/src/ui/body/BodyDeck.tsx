@@ -58,14 +58,15 @@ export function deckModel(view: BodyView): Card[] {
   const signed = (n: number) => (n > 0 ? "+" : "") + r1(n);
   const fatChart: ReactChart = { kind: "line", vals: tr.map((d: Any) => d.fat), a: day0, b: "today" };
   const noSleep = sleep.val === "Not logged";
+  const recLine = plain(rec.note).replace(/\.$/, "") + (fatW.word === "Rising" ? ", though tiredness crept up this week." : fatW.word === "Falling" ? ", and tiredness is easing." : ".");
   const cards: Card[] = [];
   cards.push({ id: "today", k: "today", shape: null, big: st.title, unit: "", line: plain(st.line),
     sheet: { big: "", title: st.title, line: plain(st.advice), chart: fatChart, cap: `tiredness, last 7 days, ${String(fatW.word).toLowerCase()}`, sub: "what this is read from",
       rows: [["Recovery", `${t.rec}%`, plain(rec.note)], ["Tiredness", String(fat.val).toLowerCase(), `${plain(fat.note)} "Rising" means higher than a week ago, not that it is high.`],
         ["Training load", String(load.val).toLowerCase(), plain(load.note)], ["Sleep", noSleep ? "not logged" : String(sleep.val).toLowerCase(), plain(sleep.note)]], hint: "",
       go: [["cycle", "Where you are in the cycle"], ["trend", "How the last week went"]] } });
-  cards.push({ id: "recovery", k: "recovery", shape: "blob", big: `${t.rec}%`, unit: "", line: plain(rec.note),
-    sheet: { big: `${t.rec}%`, title: "Recovery", line: plain(rec.note), chart: fatChart, cap: `tiredness, last 7 days, ${String(fatW.word).toLowerCase()}`, sub: "what it is made of",
+  cards.push({ id: "recovery", k: "recovery", shape: "rbox", big: `${t.rec}%`, unit: "", line: recLine,
+    sheet: { big: `${t.rec}%`, title: "Recovery", line: recLine, chart: fatChart, cap: `tiredness, last 7 days, ${String(fatW.word).toLowerCase()}`, sub: "what it is made of",
       rows: [["Tiredness", String(fat.val).toLowerCase(), `${plain(fat.sub)}. ${plain(fat.note)}`], ["Training load", String(load.val).toLowerCase(), plain(load.note)],
         ...(noSleep ? [] : [["Sleep", String(sleep.val).toLowerCase(), plain(sleep.note)] as [string, string, string]])], hint: noSleep ? plain(sleep.note) : "", go: [["trend", "Last 7 days in full"]] } });
   cards.push({ id: "load", k: "load", shape: "capsule", big: String(t.setsWk), unit: "sets", line: `Every working set ${win.short}. ${hard} of them this calendar week were hard sets.`,
