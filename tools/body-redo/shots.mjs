@@ -46,6 +46,13 @@ await p.evaluate(()=> hideModal());
 await p.evaluate(()=> document.querySelector('[data-body-all]').scrollIntoView());
 await p.waitForTimeout(300);
 await p.screenshot({path: out + '/6-below.png'});
+for(const m of ['fatigue', 'volume', 'recovery', 'growth', 'injury']){
+  await p.evaluate(()=> document.querySelector('.nb-map').scrollIntoView({block: 'start'}));
+  await p.click(`[data-metricpick="${m}"]`);
+  await p.waitForTimeout(900);
+  await p.evaluate(()=> document.querySelector('.nb-map').scrollIntoView({block: 'start'}));
+  await p.screenshot({path: out + '/map-' + m + '.png'});
+}
 const e = await open(true);
 await e.screenshot({path: out + '/7-empty.png'});
 await b.close();
