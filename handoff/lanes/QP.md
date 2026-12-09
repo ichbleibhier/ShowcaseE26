@@ -12,4 +12,4 @@ cache. engine.generated.js regenerated with extract-engine. No visible change ex
 removed stylesheet defined families nothing referenced.
 Not done: before/after screenshots at 393 — the sandbox permission classifier denied the
 Playwright script twice, so docs/native/quality/ has no images yet.
-Checks: mobile jest 82 suites / 624 tests pass; tsc --noEmit exit 2 (see report); extract-engine --check current.
+Checks: mobile jest 82 suites / 624 tests pass; tsc --noEmit clean; extract-engine --check current.
