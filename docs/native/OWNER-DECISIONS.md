@@ -355,3 +355,5 @@ Asked: "Should I start the quality pass while you get ready to test on your iPho
 ## 28. The Body tab needs a real redesign (owner, 9 Dec 2026, ~15:00 UTC)
 
 Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo/owner-shots/): "I don't like the body tab like when you expand it it's super not user friendly and it's exactly the same as before it should look cool and intuitive and easy to understand". Lead: lane BD makes 3 directions as 393 mockups first; the owner picks one; then it is built on web and phone. Meanings of the numbers do not change.
+
+#28 follow-up (owner, 9 Dec 2026, ~15:00 UTC): asked "Which do you want: A, B or C?" (A one answer + tiles, B body map, C swipeable cards; lead recommended A). DECIDED: "I like the swipable cards but. Enhance it and put the liquid shapes on that page". Lane BD builds direction C, enhanced, with the app's liquid glass shapes on the Body page; web first, owner shots, then the phone.
