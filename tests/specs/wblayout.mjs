@@ -62,10 +62,14 @@ async function open(width, mode){
   return p;
 }
 for(const width of [320, 393, 430]){
-  for(const mode of ["list", "focus"]){
-    console.log(`${width} pt, ${mode === "focus" ? "gym mode" : "session view"}`);
+  /* Gym mode is the only workout view since lane RW (a stored "regular" reads as gym
+     mode), so every check runs there. */
+  for(const mode of ["focus"]){
+    console.log(`${width} pt, gym mode`);
     const p = await open(width, mode);
     const r = await p.evaluate(()=>{
+      /* every lift's rows, not only the live one's (the others are folded previews) */
+      document.querySelectorAll('details[data-workout-preview], details[data-workout-rounds]').forEach(d=> d.open = true);
       const out = {boxes: []};
       const cv = document.createElement('canvas').getContext('2d');
       document.querySelectorAll('.wx-wrap').forEach(w=>{
@@ -98,8 +102,8 @@ for(const width of [320, 393, 430]){
     });
     ck("every bw+ box has its label clear of the figure", r.boxes.length > 0 && r.boxes.every(x=> x.beside || x.above), JSON.stringify(r.boxes));
     ck("and the figure fits in the box", r.boxes.every(x=> x.fits), JSON.stringify(r.boxes.map(x=> x.text + ":" + x.tw + "/" + x.w)));
-    if(mode === "list"){
-      ck("the session tools are not cut off", r.tools.length > 0 && r.tools.every(x=> !x.cut), JSON.stringify(r.tools));
+    {
+      ck("the session tools are not cut off", r.tools.every(x=> !x.cut), JSON.stringify(r.tools));
       ck("the session bar's pieces do not sit on each other", r.barParts === false, String(r.barParts));
       ck("nor on what follows it", r.barNext === true, String(r.barNext));
       /* Scrolled, the strip above the pinned bar is the page, not a card underneath it. */

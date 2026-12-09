@@ -121,14 +121,18 @@ const tap = (page, attr, val)=> page.evaluate(async ([a,v])=>{
   if(yes){ yes.click(); await new Promise(r=> setTimeout(r, 30)); }
   return {found:true, state: window.stateNow()};
 }, [attr, val]);
-const start = await oldP.evaluate(()=> window.stateNow());
+/* OWNER-DECISIONS #20: viewMode is no longer a setting (a stored "regular" reads as gym
+   mode), so the two builds are compared on everything else, and the new build's viewMode
+   is checked on its own. Was: the whole snapshot, viewMode included. */
+const noVM = x=>{ const o = JSON.parse(x); delete o.viewMode; return JSON.stringify(o); };
+const start = noVM(await oldP.evaluate(()=> window.stateNow()));
 let mismatches = [], notFound = [], moved = 0;
 for(const [attr, val] of PLAN){
   const a = await tap(oldP, attr, val);
   const c = await tap(newP, attr, val);
   if(!a.found || !c.found){ notFound.push(attr+"="+val+(a.found?" (new)":" (old)")); continue; }
-  if(a.state !== c.state) mismatches.push(attr+"="+val);
-  if(a.state !== start) moved++;
+  if(noVM(a.state) !== noVM(c.state)) mismatches.push(attr+"="+val);
+  if(noVM(a.state) !== start) moved++;
 }
 ck("CONTROL: every planned tap was found on both", notFound.length === 0, notFound.join(", "));
 ck("and after each one the stored state is identical", mismatches.length === 0, mismatches.join(", "));
@@ -137,7 +141,9 @@ ck("and after each one the stored state is identical", mismatches.length === 0, 
 ck("CONTROL: the settings really moved along the way", moved >= 5,
    moved + " of " + PLAN.length + " taps left the start state");
 ck("and both end where they started",
-   (await oldP.evaluate(()=> window.stateNow())) === (await newP.evaluate(()=> window.stateNow())));
+   noVM(await oldP.evaluate(()=> window.stateNow())) === noVM(await newP.evaluate(()=> window.stateNow())));
+ck("and the new build is in gym mode throughout (decision #20)",
+   JSON.parse(await newP.evaluate(()=> window.stateNow())).viewMode === "focus");
 
 console.log("\n3. THE HERO SAYS WHAT SWITCHING WOULD ACTUALLY DO");
 const hero = await newP.evaluate(async ()=>{

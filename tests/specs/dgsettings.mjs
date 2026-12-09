@@ -79,7 +79,9 @@ let r = await p.evaluate(()=> ({
   secs: [...document.querySelectorAll('#app .set-sec:not(summary)')].map(x=> x.textContent.trim()),
   adv: (()=>{ const d = document.querySelector('#app details.set-adv');
     return d ? {open: d.open, keys: [...d.querySelectorAll('[data-setopen]')].map(x=> x.dataset.setopen)} : null; })(),
-  hero: !!document.querySelector('#stage .hero-media'),
+  /* LANE RS: Settings' glass hero is its baked head ("set / tings." in the twisted band), drawn
+     in the screen, so the layer's video steps aside. Was: the layer's .hero-media. */
+  hero: !!document.querySelector('#stage .hero-media, [data-dg-screen="settings"] [data-ed-bake="hero-settings-band"]'),
   firstTop: Math.round((document.querySelector('#app .set-row') || {getBoundingClientRect:()=>({top:9999})}).getBoundingClientRect().top)
 }));
 ck("the tab is drawn as a dark glass screen", r.dg === true);

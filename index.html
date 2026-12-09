@@ -1212,28 +1212,6 @@ button.sug-card{display:block;width:100%;text-align:left;font:inherit;cursor:poi
   background:none;border:0;cursor:pointer;min-height:44px;padding:4px 4px 4px 12px}
 .tst-u:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:5px}
 
-/* The workout screen's picture of itself. Structure only — see prefsScreenMockHTML. */
-.wsm{width:132px;margin:2px auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);padding:8px 7px;overflow:hidden}
-.wsm-grip{display:block;height:5px;width:34px;background:var(--line);border-radius:3px;
-  margin:0 auto 8px}
-.wsm-row{display:flex;gap:5px;align-items:center;margin-bottom:5px}
-.wsm-row i{flex:1;height:17px;border-radius:4px;background:var(--card2);
-  border:1px solid var(--line)}
-.wsm-row u{width:20px;height:17px;border-radius:4px;background:var(--card2);
-  text-decoration:none}
-.wsm-row.is-now i{background:var(--acc-soft);border-color:var(--acc-line)}
-.wsm-rule{display:block;height:1px;background:var(--line);margin:8px 0}
-.wsm-bar{height:13px;border-radius:4px;background:var(--card2);margin-bottom:5px}
-.wsm-card{border:1px solid var(--acc-line);border-radius:7px;background:var(--acc-soft);
-  padding:9px 8px;margin-bottom:7px}
-.wsm-k{display:block;height:7px;width:46px;border-radius:3px;background:var(--acc);
-  opacity:.65}
-.wsm-n{display:block;height:20px;width:58px;border-radius:4px;background:var(--card2);
-  margin-top:5px}
-.wsm-pair{display:flex;gap:5px}
-.wsm-pair i{flex:1;height:30px;border:1px solid var(--line);border-radius:6px;
-  background:var(--card2)}
 
 /* One room's line in the plate reconciliation. */
 .pd-row{border-top:1px solid var(--line);padding:9px 0}
@@ -7131,6 +7109,31 @@ body.move-open nav{display:none}
 
 /* the "you missed a workout, train instead?" offer under a rest-day card */
 .rest-skip{margin-top:12px;border-left:3px solid var(--arms)}
+/* lane AS: the missed-workout card, editorial: hairlines, one cream button, no tint */
+.sch{margin-top:18px;padding:18px 0 4px;border-top:1px solid var(--line)}
+.sch-t{margin:0 0 6px;font-size:var(--fs-1);font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.sch-b{margin:0 0 14px;color:var(--dim);line-height:1.5}
+.sch-go{width:100%}
+.sch-alt{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.sch-why{margin-top:12px;color:var(--dim)}
+.sch-why summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--text)}
+.sch-why ul{margin:4px 0 8px;padding-left:18px;line-height:1.5}
+.sch-done{padding-bottom:0}
+.sch-done .sch-b{margin-bottom:4px}
+.sch-pv h3{margin:0 0 6px}
+.sch-pv-h,.sch-pv-r{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.sch-pv-h{color:var(--faint);border-top:0;padding-top:14px}
+.sch-pv-r.on span:last-child{color:var(--text);font-weight:700}
+.sch-pv-r span{color:var(--dim)}
+.sch-cov-h{color:var(--dim);padding:12px 16px 6px}
+.sch-cov-r{display:grid;grid-template-columns:1fr auto 6.5em;gap:10px;padding:9px 16px;border-top:1px solid var(--line);color:var(--text)}
+.sch-cov-r span:last-child{color:var(--dim);text-align:right}
+.sch-cov-r.b-ok span:last-child{color:var(--ok)}
+.sch-cov-n{color:var(--faint);padding:8px 16px 12px;margin:0;line-height:1.45}
+.sch-wk{margin:0;padding:4px 16px 14px;color:var(--text);line-height:1.45}
+.sch-pat{padding:12px 16px;border-top:1px solid var(--line)}
+.sch-pat:first-child{border-top:0}
+.sch-pat p{margin:4px 0 0;color:var(--dim);line-height:1.45}
 .rs-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--arms);margin-bottom:6px}
 
 /* 7b. side balance — the asymmetry rule's state, and the switch for it */
@@ -9019,25 +9022,26 @@ html:has(#app .ed3), body:has(#app .ed3){background:#0a0a0a}
 }
 @keyframes edFade{from{opacity:0}to{opacity:1}}
 
-/* ---- W3: the tab bar, on every screen but Today. Smoked glass, words only, the selected
-   one a cream pill. Today keeps its own bar (it is locked); see handoff/lanes/RW.md. ---- */
-body:has(#app .ed3) nav{height:62px;border-radius:31px;background:rgba(24,23,21,.82);
+/* ---- W3: the tab bar, on every screen. Smoked glass, words only, the selected
+   one a cream pill. On Today too (lead, 7 Dec: the bar is shared chrome, not the locked page). ---- */
+body nav.ed3{height:62px;border-radius:31px;background:rgba(24,23,21,.82);
   border:1px solid #2c2a27;box-shadow:none;-webkit-backdrop-filter:blur(20px) saturate(120%);
   backdrop-filter:blur(20px) saturate(120%);padding:0 8px;justify-content:space-around}
-body:has(#app .ed3) nav button{height:52px;gap:0;color:#8c877e;background:none;border:0;box-shadow:none}
-body:has(#app .ed3) nav button.on{background:none;border:0;box-shadow:none;color:#0a0a0a}
-body:has(#app .ed3) nav .nav-ic{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body:has(#app .ed3) nav .nav-ic .nav-live{display:none}
-body:has(#app .ed3) nav .nav-lbl{font:500 12px/1 'Instrument Sans',system-ui,sans-serif;color:inherit;
+body nav.ed3 button{height:52px;gap:0;color:#8c877e;background:none;border:0;box-shadow:none}
+body nav.ed3 button.on{background:none;border:0;box-shadow:none;color:#0a0a0a}
+body nav.ed3 .nav-ic{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body nav.ed3 .nav-ic .nav-live{display:none}
+body nav.ed3 .nav-lbl{font:500 12px/1 'Instrument Sans',system-ui,sans-serif;color:inherit;
   padding:10px 12px;border-radius:20px;transition:background .3s var(--ed-out, ease), color .2s}
-body:has(#app .ed3) nav button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600}
-body:has(#app .ed3) nav #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
+body nav.ed3 button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600}
+body nav.ed3 #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
   border-radius:50%;background:#9fd8b8;margin-left:6px;vertical-align:1px}
-body:has(#app .ed3) .nav-pair::before{display:none}
+body nav.ed3 .nav-pair::before{display:none}
 /* =====================================================================
    W3: HISTORY (and its Records half, which shares the switch)
    ===================================================================== */
-#app .ed3 .ed-stats{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:60px 0 30px}
+/* below the hero's small torus (it ends 538px down the page), so no glass sits on a figure */
+#app .ed3 .ed-stats{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:96px 0 30px}
 #app .ed3 .ed-stats > div{display:flex;flex-direction:column;gap:4px}
 #app .ed3 .ed-stats > div:nth-child(2){align-items:center}
 #app .ed3 .ed-stats > div:nth-child(3){align-items:flex-end;text-align:right}
@@ -9259,10 +9263,11 @@ body:has(#app .ed3) .rest-stop-mini{background:#ebe6dc;border:1px solid #ebe6dc;
 body:has(#app .ed3) .rest-over .rest-time{color:#e9c98f;text-shadow:none}
 body:has(#app .ed3) .rest-mini.rest-over{border-color:#5a4a2c;box-shadow:0 20px 40px rgba(0,0,0,.5)}
 /* the workout tab rides in the bar as one more word */
-body:has(#app .ed3) .nav-pair{flex:2 1 0;max-width:none;min-width:0}
-body:has(#app .ed3) .nav-pair > button{flex:1 1 auto}
-body:has(#app .ed3) nav button{flex:1 1 auto;min-width:0;padding:0}
-body:has(#app .ed3) .nav-pair{display:contents}
+/* the Today + Workout pair keeps its own width rule (138-152px, motion holds it); its two
+   words sit side by side inside it */
+body nav.ed3 .nav-pair > button{flex:1 1 auto;min-width:0}
+body nav.ed3 button{flex:1 1 auto;min-width:0;padding:0}
+body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
 #app .ed3 .ws-tool .ico{display:none}
 #app .ed3 [data-glass-lift] .ex-head b{flex:1 1 100%}
 #app .ed3 [data-glass-lift] .exc-chip, #app .ed3 [data-glass-lift] .exc-chip b{font:400 15px var(--ed-body);color:var(--ed-mute)}
@@ -9576,6 +9581,170 @@ body:has(#app .ed3) .nav-pair{display:contents}
 /* a warm-up rung is press-and-hold; a scale under a still pointer sends Chromium a synthetic
    move, which cancels the hold (plategap), so the rung does not press-scale */
 #app .ed3 [data-warmpl]:active{transform:none}
+/* =====================================================================
+   W3: THE SET ROWS, AS THE MOCKUP DRAWS THEM (lead review, fix a). A hairline row: the set
+   number, the weight as a big tabular figure with a small unit, the reps the same, a quiet
+   RPE, and a round tick, cream outline, filled when done. The units are drawn inside the
+   fields (the logger's markup is untouched); lb or kg is read from the field's own label.
+   ===================================================================== */
+#app .ed3 [data-workout-lift] .set:not(.is-pairline), #app .ed3 [data-workout-lift] .set-labels{
+  grid-template-columns:22px 96px 92px minmax(0,1fr) 48px;gap:0 10px}
+#app .ed3 [data-workout-lift] .set.no-rpe:not(.is-pairline), #app .ed3 [data-workout-lift] .set-labels.no-rpe{
+  grid-template-columns:22px 96px 92px minmax(0,1fr) 48px}
+#app .ed3 [data-workout-lift] .set{padding:10px 0;border-top:1px solid var(--ed-line);margin:0}
+#app .ed3 [data-workout-lift] .set-labels{font:400 13px var(--ed-body);color:var(--ed-mute);margin:8px 0 2px}
+#app .ed3 [data-workout-lift] .set-labels > span:nth-child(2),
+#app .ed3 [data-workout-lift] .set-labels > span:nth-child(3){visibility:hidden}
+#app .ed3 [data-workout-lift] .set .idx, #app .ed3 [data-workout-lift] .set .idx-btn{font:400 15px var(--ed-body);color:var(--ed-mute);background:none;border:0}
+#app .ed3 [data-workout-lift] .set input{font:700 26px/1 var(--ed-disp);letter-spacing:-.035em;padding:8px 34px 8px 0;
+  border:0;border-bottom:1px solid #2c2a27;border-radius:0;box-shadow:none;background-color:transparent;
+  background-repeat:no-repeat;background-position:right 2px center}
+#app .ed3 [data-workout-lift] .set input[data-f="weight"][aria-label$=", lb"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ctext x='20' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Elb%3C/text%3E%3C/svg%3E")}
+#app .ed3 [data-workout-lift] .set input[data-f="weight"][aria-label$=", kg"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ctext x='20' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Ekg%3C/text%3E%3C/svg%3E")}
+#app .ed3 [data-workout-lift] .set input[data-f="reps"]{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'%3E%3Ctext x='30' y='15' text-anchor='end' font-family='Instrument Sans,Helvetica,Arial,sans-serif' font-size='13' fill='%238c877e'%3Ereps%3C/text%3E%3C/svg%3E")}
+#app .ed3 [data-workout-lift] .set input::placeholder{color:var(--ed-dim)}
+/* LANE WB, after the RW heads: a bw+ box keeps its label above the figure. The rule two
+   above (same specificity, later) took the top padding back and put "lb" in the right
+   one, which left a belt like 22.5 no room; the line over the sets already says the unit. */
+#app .ed3 [data-workout-lift] .set .wx-wrap input{padding:16px 2px 4px 0;background-image:none}
+#app .ed3 [data-workout-lift] .set .wx-pre{left:0}
+#app .ed3 [data-workout-lift] .rpe-cell{gap:3px;justify-content:flex-end}
+#app .ed3 [data-workout-lift] .rpe-cell select{border:0;background:none;padding:0;min-height:44px;font:400 16px var(--ed-body);color:var(--ed-mute);
+  text-decoration:underline dotted #3a3733;text-underline-offset:4px;text-align:right}
+#app .ed3 [data-workout-lift] .rpe-target{background:none;border:0;color:var(--ed-mute);font:400 12px var(--ed-body);padding:0;min-width:0}
+/* a 48px target, a 36px circle drawn inside it */
+#app .ed3 [data-workout-lift] .set .chk{border:0;box-shadow:none;
+  background:radial-gradient(circle, transparent 16.5px, var(--ed-ink2) 17px, var(--ed-ink2) 18px, transparent 18.5px)}
+#app .ed3 [data-workout-lift] .set .chk.on{border:0;background:radial-gradient(circle, var(--ed-ink) 17.5px, transparent 18.5px);color:var(--ed-bg)}
+/* the exercise head as plain text: the numeral, the name, then quiet lines */
+#app .ed3 [data-glass-lift] .ex-bar-name{border:0}
+#app .ed3 [data-glass-lift] .ex-bar-w{border:0;background:none;padding:0 0 0 8px;font:400 15px var(--ed-body);color:var(--ed-mute);vertical-align:2px}
+#app .ed3 [data-glass-lift] .ex-target{font:400 15px var(--ed-body);color:var(--ed-mute);flex:1 1 auto}
+#app .ed3 [data-glass-lift] .ex-more-b{border:0;background:none;color:var(--ed-mute);box-shadow:none}
+#app .ed3 [data-glass-lift] .exc-sum{min-height:32px}
+#app .ed3 [data-glass-lift] .exc-car{color:var(--ed-mute)}
+#app .ed3 [data-glass-lift] .ex-hint{border-top:0;border-bottom:0;margin:0 0 4px}
+#app .ed3 [data-glass-lift] .ex-hint>summary{padding:2px 0 6px;min-height:0}
+#app .ed3 [data-glass-lift] .ex-hint-t, #app .ed3 [data-glass-lift] .ex-hint-t b{font:400 15px/1.4 var(--ed-body);color:var(--ed-ink2)}
+#app .ed3 [data-glass-lift] .ex-hint-why{font:500 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 [data-glass-lift] .plate-line{font:400 14px var(--ed-body);color:var(--ed-mute);background:none;border:0;padding:6px 0}
+#app .ed3 [data-glass-lift] .warm{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 [data-glass-lift] .warm-tag{background:none;border:0;padding:0;color:var(--ed-mute);font:400 14px var(--ed-body)}
+#app .ed3 [data-glass-lift] .warm-set{border-bottom-color:transparent;font:500 14px var(--ed-body);color:var(--ed-ink2);min-height:32px}
+#app .ed3 [data-glass-lift] .warm-set i{font-style:normal;color:var(--ed-mute)}
+#app .ed3 [data-workout-lift] .set-labels > span{white-space:nowrap}
+/* =====================================================================
+   W3: NO GLASS OVER ROW TEXT (lead review, fix b). glass/layout.js scatters shapes down
+   each tab's page by y; the editorial screens now put rows exactly there (the Plan jack sat
+   on "6 lifts · 65 min"). The shapes below each hero band are hidden on these screens until
+   the shapes lane composes them for the new layouts; every hero band keeps its own.
+   ===================================================================== */
+body:has(#app .ed3[data-dg-screen="program"]) #stage > .glass-layer .glass:not([data-glass-hero]),
+body:has(#app .ed3[data-dg-screen="settings"]) #stage > .glass-layer .glass:not([data-glass-hero]),
+body:has(#app .ed3[data-dg-screen="research"]) #stage > .glass-layer .glass:not([data-glass-hero]),
+body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-still$="glass-star"]{display:none}
+/* sentence case where the old design lowered labels (the mockup: "Push B", "Your muscles") */
+#app .ed3 :is(.pg-n,.nb-sec-k,.nb-adv,.nb-know-k,.hw-k,.set-sec,.sd-sec,.pv-lab){text-transform:none}
+#app .ed3 :is(.pg-n,.nb-sec-k,.nb-adv,.nb-know-k)::first-letter{text-transform:uppercase}
+/* Finished, one row of three (lead fix c): sets, lb moved, records as the mockup's triplet;
+   the score (the tile that counts up, gradeup) is a quiet line under it, once */
+.scf.ed3 .sc-tiles{grid-template-columns:repeat(3,minmax(0,auto));justify-content:space-between;border-top:0;
+  border-bottom:1px solid var(--ed-line);margin:26px 0 0;column-gap:12px}
+.scf.ed3 .sc-tile, .scf.ed3 .sc-tile:first-child{border-bottom:0;padding:0 0 18px}
+.scf.ed3 .sc-tile:nth-child(3){text-align:center}
+.scf.ed3 .sc-tile:nth-child(4){text-align:right}
+.scf.ed3 .sc-tile:first-child{grid-column:1 / -1;grid-row:2;display:flex;align-items:baseline;gap:6px;
+  padding:14px 0 16px;border-top:1px solid var(--ed-line)}
+.scf.ed3 .sc-tile:first-child b{font:700 17px var(--ed-disp);letter-spacing:-.02em;color:var(--ed-ink2)}
+.scf.ed3 .sc-tile:first-child span{margin:0;font-size:15px}
+.scf.ed3 .sc-tile:first-child::before{content:"Score";font:400 15px var(--ed-body);color:var(--ed-mute);margin-right:4px}
+.scf.ed3 .sc-tile.is-good:first-child b{color:var(--ed-ok)}
+/* =====================================================================
+   W3: THE LAST BOXES (lead fix d). An audit of every filled or rounded-and-bordered
+   surface left inside the scope; each becomes a hairline block or plain text.
+   ===================================================================== */
+#app .ed3 :is(.wd-line,.bl-hero,.tr-card,.nb-none,.pat-quiet,.lf-chart,.lf-list,.rl-list){background:none;border:0;
+  border-top:1px solid var(--ed-line);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+#app .ed3 :is(.tr-phase,.bl-tag){background:none;border:0;border-radius:0;padding:0;color:var(--ed-mute)}
+#app .ed3 .rl-row.rl-rest{background:none;color:var(--ed-mute)}
+#app .ed3 .rl-b{background:none;border:1px solid var(--ed-line2);border-radius:999px;color:var(--ed-ink2)}
+#app .ed3 .timein{background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0}
+#app .ed3 .sess .detail .icon-btns button{border-color:transparent;color:var(--ed-mute)}
+#app .ed3[data-dg-screen="body"] .nb-meter{background:var(--ed-line)}
+#app .ed3 .lf-list > *{border-color:var(--ed-line)}
+#app .ed3 .hx-k{text-transform:none}
+#app .ed3 .hx-k::first-letter{text-transform:uppercase}
+/* Body's "before you start" stack and its rails: rows, no grey band, no coloured rail */
+#app .ed3[data-dg-screen="body"] details > summary{background:none}
+#app .ed3[data-dg-screen="body"] [class*="-rail"], #app .ed3[data-dg-screen="body"] .nb-pre-i{border-left-color:var(--ed-line2)}
+/* a decline is information, not an error: the cycle review's drop is quiet, a gain stays green */
+.modal.ed3 .ed-rev-pct[style*="--bad"]{color:var(--ed-ink2)!important}
+#app .ed3 .nt-h{background:none;border-bottom:1px solid var(--ed-line);padding:12px 0}
+#app .ed3 .nt-h span{font:600 16px var(--ed-body);color:var(--ed-ink);text-transform:none}
+#app .ed3 .nt-h span::first-letter{text-transform:uppercase}
+#app .ed3 .nt-r>summary:not([data-glass-notice]){padding:14px 0}
+#app .ed3 .nt-bar, #app .ed3 .nt-act>summary .nt-bar{flex-basis:2px;background:var(--ed-line2)}
+#app .ed3 .nt-k{font:400 13px var(--ed-body);color:var(--ed-mute);text-transform:none}
+#app .ed3 .nt-t{font:400 16px/1.45 var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .nt-k :is(span,b,i){background:none;border:0;padding:0}
+#app .ed3[data-dg-screen="body"] .nb-metric-b.on{background:none}
+#app .ed3 .explain-q{border-color:var(--ed-line2);color:var(--ed-mute)}
+#app .ed3 .de-ex{margin:0;padding:0}
+#app .ed3 .de-main{padding:16px 0 18px}
+#app .ed3 [data-ed-page="dayedit"] .card + .card{margin-top:0}
+/* =====================================================================
+   W3: GYM MODE IS THE WORKOUT SCREEN (decision #20): the lift index above the one lift,
+   Prev / Next under it
+   ===================================================================== */
+#app .ed3 .wl{border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);margin:4px 0 0}
+#app .ed3 .wl > summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;
+  cursor:pointer;font:600 16px var(--ed-body);color:var(--ed-ink)}
+#app .ed3 .wl > summary::-webkit-details-marker{display:none}
+#app .ed3 .wl-all{font:400 15px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .wl-all::after{content:" \203a";display:inline-block;transition:transform .3s var(--ed-out)}
+#app .ed3 .wl[open] .wl-all::after{transform:rotate(90deg)}
+#app .ed3 .wl-list{padding:0 0 8px}
+#app .ed3 .wl-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:baseline;gap:10px;width:100%;
+  min-height:48px;padding:12px 0;background:none;border:0;border-top:1px solid var(--ed-line);text-align:left;cursor:pointer;
+  color:var(--ed-ink2);font:400 16px/1.3 var(--ed-body)}
+#app .ed3 .wl-n{font:400 14px var(--ed-body);color:var(--ed-mute)}
+#app .ed3 .wl-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .ed3 .wl-c{font:700 15px var(--ed-disp);letter-spacing:-.02em;color:var(--ed-mute)}
+#app .ed3 .wl-row.is-here{color:var(--ed-ink);font-weight:600}
+#app .ed3 .wl-row.is-here .wl-n{color:var(--ed-ink)}
+#app .ed3 .wl-row.is-done .wl-c{color:var(--ed-ok)}
+#app .ed3 .wl-loader{margin:14px 0 4px}
+#app .ed3 .wl-step{margin:6px 0 18px}
+/* =====================================================================
+   W3: THE BAKED HEADS (lane RS). The word and its glass are one picture; the head is a box of
+   the render's own proportions (390 wide, 420 or 300 tall), edge to edge.
+   ===================================================================== */
+.ed3 .ed-bake{position:relative;display:block;aspect-ratio:390 / var(--bake-h);overflow:hidden;background:#0a0a0a}
+.ed3 .ed-bake-m{display:block;width:100%;height:100%;object-fit:cover}
+#app .ed3 .dg-ghero.ed-bake-band{display:block}
+#app .ed3 .dg-ghero.ed-bake-band > .ed-bake{width:100%;height:100%}
+#app .ed3 .ed-bake-page{margin:10px -20px 4px}
+.scf.ed3 .ed-bake-grade{margin:8px -22px 0}
+.modal.ed3 .ed-bake-sheet{margin:0 -20px 4px}
+#app .ed3 .ed-bake-paper{margin:4px calc(-1 * var(--e26-pad)) 8px;--bake-h:300}
+.ed3[data-dg-first] .ed-bake-first{margin:6px calc(-1 * var(--gut)) 0}
+.modal.ed3 > h3:has(+ .ed-bake){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the workout's plate over the live clock: the clock set where the plate was composed for it
+   (Inter Display 700, 142 at 390 wide, 4 left of the edge, baseline 250 down a 420 canvas) */
+#app .ed3[data-dg-screen="workout"] .dg-ghero{container-type:inline-size}
+#app .ed3[data-dg-screen="workout"] .ed-plate{position:absolute;left:0;top:0;width:100cqw;height:calc(100cqw * 420 / 390);
+  object-fit:cover;pointer-events:none;z-index:2}
+/* the clock where the plate was composed for it: Inter Display 700, 142 at 390 wide, 4 left of
+   the edge, baseline 250 down the 420 canvas (Inter's baseline sits .863em below the top of a
+   1.0 line box, so the box's top is 250 - 142 x .863 = 127.4). The band keeps its height, so the
+   first content under it does not move. */
+#app .ed3[data-dg-screen="workout"] .dg-ghero .dg-num{position:absolute;left:calc(-4 * 100cqw / 390);top:calc(127.4 * 100cqw / 390);
+  margin:0;padding:0;transform:none;font-size:calc(142 * 100cqw / 390);line-height:1;letter-spacing:-.065em;max-width:none}
+#app .ed3[data-dg-screen="workout"] .dg-ghero .dg-num[data-long]{font-size:calc(96 * 100cqw / 390);top:calc(170 * 100cqw / 390)}
+/* legibility first: the minutes are what you look up for, and the plate's rim and highlights
+   are near opaque, so the plate sits BEHIND the digits rather than over them */
+#app .ed3[data-dg-screen="workout"] .ed-plate{z-index:0}
+#app .ed3[data-dg-screen="workout"] .dg-ghero .dg-num{z-index:1}
 </style>
 <!-- ==================================================================
      FRAMING
@@ -9699,7 +9868,7 @@ body:has(#app .ed3) .nav-pair{display:contents}
 <input type="file" id="obFile" multiple accept="image/png,image/jpeg,image/webp,image/heic,image/heif,application/pdf,text/plain,text/csv,text/markdown,.json,.txt,.md,.csv,.tsv" style="display:none">
 <!-- Restore is its own input so the picker offers files, not the camera roll. -->
 <input type="file" id="obBackupFile" accept=".json,application/json" style="display:none">
-<nav>
+<nav class="ed3">
   <!-- Duotone accent: every glyph is pure outline, all the time. The only thing that
        changes when a tab is active is colour and the soft accent circle behind the
        icon (.nav-ic, styled in the TAB BAR block above) — nothing in the icon itself
@@ -10636,6 +10805,546 @@ function fillMissedRestDays(now){
   }
   if(added){ auto.sort(); }
   return added;
+}
+/* =====================================================================
+   ADAPTIVE SCHEDULING (lane AS; docs/native/scheduling/DESIGN.md)
+
+   WHY THIS EXISTS. A user missed Wednesday's Legs; Thursday was his plan's rest day; he
+   wanted to do Legs and could not. On a plan pinned to weekdays the only way to train on
+   a rest day was the "you missed a workout" card, and that card read `skipLog`, which was
+   written only by fillMissedRestDays() during a cold start. Brought back from the
+   background, the app had no skip, no card, every plate locked and no start button.
+
+   So what was missed is now worked out LIVE, from the plan and the sessions, every time
+   it is asked, and it says WHAT was missed (a workout), not only that a day passed. The
+   answer is offered, never applied silently (unless the person chose "fit it in"), and
+   every change is a row in an append-only log with an undo.
+
+   Two ways to schedule, one switch for help:
+     * SAME DAYS EACH WEEK: a pinned week (weekPinnedDow() != null). The weekday decides.
+     * IN ORDER: the rotation. A missed workout is simply still next, so nothing is lost
+       and nothing needs offering.
+   Help (prefs.schedHelp, on unless switched off) is the card, "Why this?", coverage and
+   patterns. prefs.missedHabit: "ask" (default) | "letgo" | "fit".
+
+   Nothing here touches a session. A make-up is today's session done on today's date; it
+   is linked to the day it came from only by its row in S.schedLog. */
+const SCHED_MISS_DAYS = 7;        // a missed workout older than this is let go (no backlog)
+const SCHED_OFFER_DAYS = 2;       // offered for a make-up only this soon after
+const SCHED_COVER_DAYS = 14;      // coverage window
+const SCHED_PATTERN_DAYS = 42;    // patterns look back six weeks
+const SCHED_PATTERN_MIN = 3;      // and need three occurrences
+function schedHelpOn(){ return trainPrefs().schedHelp !== false; }
+function schedHabit(){
+  const h = trainPrefs().missedHabit;
+  return h === "letgo" || h === "fit" ? h : "ask";
+}
+function schedMode(){ return weekPinnedDow() != null ? "days" : "order"; }
+function schedLog(){
+  if(!Array.isArray(S.schedLog)) S.schedLog = [];
+  return S.schedLog;
+}
+/* Rows that still stand: an undo row cancels the row it names. */
+function schedRows(){
+  /* reading must not create the list: a state that never scheduled anything stays as it was */
+  const log = Array.isArray(S.schedLog) ? S.schedLog : [];
+  const undone = {};
+  log.forEach(r=>{ if(r && r.kind === "undo" && r.undoes) undone[r.undoes] = 1; });
+  return log.filter(r=> r && r.kind !== "undo" && !undone[r.id]);
+}
+/* Local dates by noon arithmetic, so a clock change never lands on the wrong day. */
+function schedDayAdd(day, n){
+  const ms = new Date(day + "T12:00:00").getTime() + n * 86400000;
+  return dayKey(ms);
+}
+function schedDow(day){ return new Date(day + "T12:00:00").getDay(); }
+/* What a pinned week has on a date: a workout id, "rest", or null when not pinned. */
+function schedSlotOn(day){
+  const dow = weekPinnedDow();
+  if(dow == null) return null;
+  return CYCLE_LAYOUT[(schedDow(day) - dow + 7) % 7] || null;
+}
+function schedSessionsOn(day){
+  return (S.sessions || []).filter(s=> s && s.date === day);
+}
+/* THE WORKOUTS THAT DID NOT HAPPEN, newest first: [{date, workoutId}].
+
+   Same-days plans only: on an in-order plan the missed workout is still the next one.
+   A weekday's workout is missed when no session of it was logged that day or since
+   (done the next day, it was made up whatever route got it there), the day is not one you
+   said you trained on (a tombstone), and nobody resolved it in the log. Bounded to the
+   last week, and never before the current cycle began. */
+function schedMissed(){
+  if(schedMode() !== "days") return [];
+  const today = todayStr();
+  /* Never before the current cycle: a same-days cycle is its week, so a new week starts
+     clean, and adopting a plan mid-week does not invent misses before it. */
+  const floor = dayKey(S.cycleStart || Date.now());
+  const tomb = restTombstones();
+  const resolved = {};
+  schedRows().forEach(r=>{ if(r.from && (r.kind === "letgo" || r.kind === "makeup" || r.kind === "swap")) resolved[r.from] = 1; });
+  const out = [];
+  for(let i = 1; i <= SCHED_MISS_DAYS; i++){
+    const d = schedDayAdd(today, -i);
+    if(d < floor) break;
+    const wid = schedSlotOn(d);
+    if(!wid || wid === "rest") continue;
+    if(resolved[d] || tomb.indexOf(d) > -1) continue;
+    const done = (S.sessions || []).some(s=> s && s.workoutId === wid && s.date >= d && s.date <= today);
+    if(done) continue;
+    out.push({date: d, workoutId: wid});
+  }
+  return out;
+}
+/* The muscles a workout is mostly about: those given at least half as many fractional
+   sets as its most-trained muscle, and at least two. A heuristic, said as one. */
+function schedMainMuscles(wid){
+  const tot = {};
+  (S.program && S.program[wid] || []).forEach(e=>{
+    const n = parseInt(e && e.sets, 10) || 0;
+    if(!n || !e.name) return;
+    GKEYS.forEach(g=>{ const f = muscleFrac(e.name, g); if(f) tot[g] = (tot[g] || 0) + f * n; });
+  });
+  const top = Math.max(0, ...Object.values(tot));
+  return Object.keys(tot).filter(g=> tot[g] >= 2 && tot[g] >= top / 2).sort((a, b)=> tot[b] - tot[a]);
+}
+function schedOverlap(a, b){
+  if(!a || !b || a === "rest" || b === "rest") return [];
+  const mb = schedMainMuscles(b);
+  return schedMainMuscles(a).filter(g=> mb.indexOf(g) > -1);
+}
+function schedMuscleWords(list){
+  const w = list.map(g=> (GROUPS[g] && (GROUPS[g].lc || GROUPS[g].name.toLowerCase())) || g);
+  return w.length < 2 ? (w[0] || "") : w.slice(0, -1).join(", ") + " and " + w[w.length - 1];
+}
+function schedWeekday(day){ return WEEKDAY_LONG[schedDow(day)]; }
+function schedWhen(day){
+  const today = todayStr();
+  return day === schedDayAdd(today, -1) ? "yesterday" : "on " + schedWeekday(day);
+}
+/* Is there a reason to rest that outranks any make-up? Only what the person told the app:
+   a niggle still open, or today's energy check-in at the bottom of the scale. */
+function schedRestReason(){
+  try{ if(activeHurts().length) return "You have a niggle logged. Resting is always fine, and nothing here will push you to train through it."; }catch(e){}
+  const ci = (S.checkins || {})[todayStr()];
+  const en = ci && parseFloat(ci.energy);
+  if(en > 0 && en <= 4) return "You said your energy is low today. Another rest day costs you very little.";
+  return null;
+}
+/* WHAT TO OFFER TODAY. null, or one offer the card draws as it is: every sentence in it
+   comes from something this function actually checked. */
+function schedOffer(){
+  if(!schedHelpOn() || schedMode() !== "days") return null;
+  if(S.active) return null;
+  const today = todayStr();
+  if(schedSessionsOn(today).length) return null;
+  if(S.override && S.override.date === today) return null;     // today is already decided
+  const slot = schedSlotOn(today);
+  const restDay = slot === "rest" || !slot;
+  /* A rest day can take any workout missed this week (the simulation in tests/sim/as-sim.mjs
+     showed a two-day window let a Monday miss go every week, so that workout's muscles went
+     short week after week). A training day only offers a swap for a miss of the last two
+     days: further back, today's own plan is the better default and the miss waits for the
+     next rest day. */
+  const missed = schedMissed().filter(m=> restDay || m.date >= schedDayAdd(today, -SCHED_OFFER_DAYS));
+  if(!missed.length) return null;
+  /* Recovery, the one rule: a candidate's main muscles against yesterday's session and
+     tomorrow's plan. The first missed workout (newest first) that clears both is offered;
+     failing that, the newest. */
+  const y = schedSessionsOn(schedDayAdd(today, -1)).map(s=> s.workoutId);
+  const tmr = schedSlotOn(schedDayAdd(today, 1));
+  const overlapOf = (w)=>{
+    const ovY = [].concat(...y.map(x=> schedOverlap(w, x)));
+    const ovT = restDay ? schedOverlap(w, tmr) : [];
+    return ovY.length ? {when: "yesterday", muscles: ovY} : ovT.length ? {when: "tomorrow", muscles: ovT} : null;
+  };
+  const m = missed.find(x=> !overlapOf(x.workoutId)) || missed[0];
+  const name = dayName(m.workoutId);
+  const why = [];
+  const caution = schedRestReason();
+  const overlap = overlapOf(m.workoutId);
+  why.push(name + " was planned for " + schedWeekday(m.date) + " and no session of it was logged since.");
+  if(restDay) why.push("Today is a rest day in your plan.");
+  else why.push("Today your plan has " + dayName(slot) + ".");
+  if(overlap){
+    why.push(overlap.when === "yesterday"
+      ? "Yesterday's session already worked your " + schedMuscleWords(overlap.muscles) + ", which " + name + " trains too."
+      : "Tomorrow's " + dayName(tmr) + " trains your " + schedMuscleWords(overlap.muscles) + " as well.");
+    why.push("Training the same main muscles two days running is what coaches usually avoid. This is a rule of thumb, not a measurement of your recovery.");
+  } else {
+    why.push("Nothing you trained yesterday" + (tmr && tmr !== "rest" ? " or have planned tomorrow" : "") + " mainly works the same muscles.");
+  }
+  const cov = schedCoverage();
+  const short = schedMainMuscles(m.workoutId).filter(g=> cov[g] && cov[g].band !== "ok");
+  if(short.length) why.push("Over the last two weeks your " + schedMuscleWords(short) + " got less work than planned.");
+  /* Overlap with TOMORROW is softer than with yesterday: tomorrow can still be moved or
+     eased, yesterday cannot. When the missed workout's muscles are already behind, making
+     it up outranks that rule of thumb; overlap with yesterday never does. */
+  const deficitWins = !!(overlap && overlap.when === "tomorrow" && short.length);
+  why.push("Missing one session costs very little. Doing it, or letting it go, are both sound.");
+  const off = {kind: restDay ? "rest" : "train", missed: m, name, today: slot, restDay, overlap, caution, why};
+  if(restDay){
+    off.best = caution || (overlap && !deficitWins) ? "rest" : "makeup";
+    off.title = name + " didn't happen " + schedWhen(m.date) + ".";
+    off.body = caution ? caution
+      : deficitWins ? "Today is a rest day. Tomorrow's " + dayName(tmr) + " works some of the same muscles, but they have had less work than planned lately, so doing " + name + " today is still the better fit."
+      : overlap ? "Today is a rest day. You can still do " + name + " today, but " + (overlap.when === "yesterday"
+          ? "yesterday's session worked the same muscles, so keeping the rest is the better fit."
+          : "tomorrow's session works the same muscles, so keeping the rest is the better fit.")
+      : "Today is a rest day, and doing " + name + " today fits: it does not overlap with what you trained yesterday" + (tmr && tmr !== "rest" ? " or tomorrow." : ".");
+    off.options = [
+      {k: "makeup", label: "Do " + name + " today"},
+      {k: "rest", label: "Keep the rest day"},
+      {k: "letgo", label: "Let it go"},
+    ];
+  } else {
+    off.best = "today";
+    off.title = name + " didn't happen " + schedWhen(m.date) + ".";
+    off.body = caution ? caution
+      : "Today's " + dayName(slot) + " stays the plan. If you would rather do " + name + " now, "
+        + dayName(slot) + " moves to your next free day instead. Nothing gets doubled.";
+    off.options = [
+      {k: "today", label: "Do " + dayName(slot)},
+      {k: "swap", label: "Do " + name + " instead"},
+      {k: "letgo", label: "Let " + name + " go"},
+    ];
+  }
+  return off;
+}
+function schedRowId(){ return "sch" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+/* THE PREVIEW: the next seven days as the plan has them, and after the change. */
+function schedPreview(k){
+  const off = schedOffer();
+  const today = todayStr();
+  const rows = [];
+  for(let i = 0; i < 7; i++){
+    const d = schedDayAdd(today, i);
+    const slot = schedSlotOn(d) || "rest";
+    let after = slot;
+    if(off && i === 0 && (k === "makeup" || k === "swap")) after = off.missed.workoutId;
+    rows.push({date: d, day: schedWeekday(d), now: slot === "rest" ? "Rest" : dayName(slot),
+               after: after === "rest" ? "Rest" : dayName(after), changed: after !== slot});
+  }
+  return {rows, missed: off ? {day: schedWeekday(off.missed.date), name: off.name} : null,
+          letgo: k === "letgo"};
+}
+/* Apply an option. Returns the log row, or null when nothing was written. "rest" and
+   "today" write nothing: the plan already says so. */
+function schedApply(k){
+  const off = schedOffer();
+  if(!off) return null;
+  const today = todayStr();
+  const m = off.missed;
+  if(k === "rest" || k === "today") return null;
+  const row = {id: schedRowId(), at: Date.now(), kind: k === "letgo" ? "letgo" : k, date: today,
+               workoutId: m.workoutId, from: m.date};
+  if(k === "makeup" || k === "swap"){
+    row.prevOverride = S.override || null;
+    S.override = {date: today, workoutId: m.workoutId, at: Date.now(), from: m.date};
+    if(off.restDay){
+      const t = restTombstones();
+      if(t.indexOf(today) < 0){ t.push(today); row.tomb = today; }
+    }
+    if(k === "swap") row.displaced = off.today;
+  } else if(k !== "letgo") return null;
+  schedLog().push(row);
+  save(); queueSync();
+  return row;
+}
+/* Undo, while it is still a plan: once a session is logged on the day, that is history. */
+function schedCanUndo(row){
+  if(!row || ["makeup", "swap", "letgo", "move"].indexOf(row.kind) < 0) return false;
+  if(schedRows().indexOf(row) < 0) return false;
+  if(row.kind === "letgo") return row.date === todayStr();
+  if(row.kind === "move") return true;
+  return row.date === todayStr() && !schedSessionsOn(row.date).length && !S.active;
+}
+function schedUndo(id){
+  const row = (Array.isArray(S.schedLog) ? S.schedLog : []).find(r=> r && r.id === id);
+  if(!schedCanUndo(row)) return false;
+  if(row.kind === "makeup" || row.kind === "swap"){
+    if(S.override && S.override.date === row.date && S.override.workoutId === row.workoutId) S.override = row.prevOverride || null;
+    if(row.tomb) S.restDeleted = restTombstones().filter(d=> d !== row.tomb);
+  }
+  if(row.kind === "move" && Array.isArray(row.before)) setSplitLayout(row.before);
+  schedLog().push({id: schedRowId(), at: Date.now(), kind: "undo", undoes: id, date: todayStr()});
+  save(); queueSync();
+  return true;
+}
+/* The newest row of today that can still be undone, for the card's "Undo". */
+function schedUndoable(){
+  const rows = schedRows().filter(r=> r.date === todayStr() && schedCanUndo(r));
+  return rows.length ? rows[rows.length - 1] : null;
+}
+/* "Let it go" and "fit it in", done without asking because the person said so. Returns
+   the row written, or null. Never acts on a reason to rest or an overlap. */
+function schedAuto(){
+  const h = schedHabit();
+  if(h === "ask") return null;
+  const off = schedOffer();
+  if(!off) return null;
+  if(h === "letgo") return schedApply("letgo");
+  if(h === "fit" && off.restDay && off.best === "makeup") return schedApply("makeup");
+  return null;
+}
+/* COVERAGE: each muscle the plan trains, planned against done over the last two weeks,
+   in fractional sets (muscleFrac, the app's own table). Planned is the plan's cycle
+   scaled to the window; done is logged working sets, warm-ups excluded. Bands, not
+   decimals: the fractions are averages, and a decimal would claim more than they know. */
+function schedCoverage(){
+  const days = SCHED_COVER_DAYS;
+  const cutDay = schedDayAdd(todayStr(), -days);
+  const plan = {}, done = {};
+  const cycleLen = Math.max(1, CYCLE_LAYOUT.length);
+  ROTATION.forEach(w=> (S.program && S.program[w] || []).forEach(e=>{
+    const n = parseInt(e && e.sets, 10) || 0;
+    if(!n || !e.name) return;
+    GKEYS.forEach(g=>{ const f = muscleFrac(e.name, g); if(f) plan[g] = (plan[g] || 0) + f * n * days / cycleLen; });
+  }));
+  (S.sessions || []).forEach(s=>{
+    if(!s || !s.date || s.date <= cutDay || s.date > todayStr()) return;
+    (s.entries || []).forEach(e=>{
+      if(!e || !e.name) return;
+      const n = (e.sets || []).filter((x, i)=> x && x.done && !setIsWarmup(e, i)).length;
+      if(!n) return;
+      GKEYS.forEach(g=>{ const f = muscleFrac(e.name, g); if(f) done[g] = (done[g] || 0) + f * n; });
+    });
+  });
+  const out = {};
+  Object.keys(plan).forEach(g=>{
+    if(plan[g] < 2) return;              // the plan barely touches it: not judged
+    const r = (done[g] || 0) / plan[g];
+    const band = r >= 0.8 ? "ok" : (r >= 0.5 || (done[g] || 0) >= 6) ? "light" : "short";
+    out[g] = {planned: Math.round(plan[g]), done: Math.round(done[g] || 0), band,
+              name: GROUPS[g] ? GROUPS[g].name : g};
+  });
+  return out;
+}
+/* PATTERNS: things seen three times in six weeks, as suggestions. Never applied here. */
+function schedPatterns(){
+  if(!schedHelpOn()) return [];
+  const today = todayStr();
+  const from = schedDayAdd(today, -SCHED_PATTERN_DAYS);
+  const out = [];
+  const skips = skipLog().filter(d=> d >= from && d < today);
+  const byDow = {};
+  skips.forEach(d=>{ const w = schedDow(d); byDow[w] = (byDow[w] || 0) + 1; });
+  Object.keys(byDow).forEach(w=>{
+    const n = byDow[w];
+    if(n < SCHED_PATTERN_MIN) return;
+    const day = WEEKDAY_LONG[w];
+    const p = {key: "dow:" + w, kind: "weekday", dow: +w, n,
+      title: day + "s are often missed",
+      body: "No session on " + n + " of the last six " + day + "s your plan had a workout on."};
+    if(schedMode() === "days" && schedMovePlan(+w)){
+      const mv = schedMovePlan(+w);
+      p.body += " Moving " + dayName(mv.workoutId) + " to " + WEEKDAY_LONG[mv.toDow] + " keeps the rest of your week as it is.";
+      p.action = {k: "move", dow: +w, label: "Move it to " + WEEKDAY_LONG[mv.toDow]};
+    }
+    out.push(p);
+  });
+  if(schedMode() === "days"){
+    const byW = {};
+    skips.forEach(d=>{ const w = schedSlotOn(d); if(w && w !== "rest") byW[w] = (byW[w] || 0) + 1; });
+    Object.keys(byW).forEach(w=>{
+      if(byW[w] < SCHED_PATTERN_MIN) return;
+      out.push({key: "wid:" + w, kind: "workout", workoutId: w, n: byW[w],
+        title: dayName(w) + " is the workout most often missed",
+        body: dayName(w) + " was missed " + byW[w] + " times in six weeks. Its muscles are the ones that go short first."});
+    });
+    const mk = schedRows().filter(r=> (r.kind === "makeup" || r.kind === "swap") && r.date >= from).length;
+    if(mk >= SCHED_PATTERN_MIN) out.push({key: "order", kind: "order", n: mk,
+      title: "Your week moves around a lot",
+      body: "You moved a workout " + mk + " times in six weeks. In order, your plan just carries on from the next workout, whatever the day.",
+      action: {k: "order", label: "Switch to in order"}});
+  }
+  const cov = schedCoverage();
+  const short = Object.keys(cov).filter(g=> cov[g].band === "short");
+  if(short.length) out.push({key: "short:" + short.sort().join(","), kind: "muscle", n: short.length,
+    title: "Some muscles got less work than planned",
+    body: "Over the last two weeks: " + short.sort((a, b)=> cov[a].done / cov[a].planned - cov[b].done / cov[b].planned).slice(0, 3).map(g=> cov[g].name + " " + cov[g].done + " of about " + cov[g].planned + " sets").join(", ") + (short.length > 3 ? ", and " + (short.length - 3) + " more in the list above" : "")
+      + ". Indirect work is counted at part of a set."});
+  const dis = S.schedDismiss || {};
+  return out.filter(p=> !(dis[p.key] && p.n < 2 * dis[p.key]));
+}
+function schedDismiss(key, n){
+  if(!S.schedDismiss || typeof S.schedDismiss !== "object") S.schedDismiss = {};
+  S.schedDismiss[key] = Math.max(1, n || 1);
+  save(); queueSync();
+}
+/* Moving a weekday's workout to the nearest rest day of the same week (forward first). */
+function schedMovePlan(dow){
+  const pin = weekPinnedDow();
+  if(pin == null) return null;
+  const i = (dow - pin + 7) % 7;
+  const L = CYCLE_LAYOUT.slice();
+  if(!L[i] || L[i] === "rest") return null;
+  for(let k = 1; k < 7; k++){
+    for(const j of [i + k, i - k]){
+      if(j < 0 || j > 6 || L[j] !== "rest") continue;
+      const next = L.slice(); next[j] = L[i]; next[i] = "rest";
+      return {workoutId: L[i], toDow: (pin + j) % 7, before: L, after: next};
+    }
+  }
+  return null;
+}
+function schedApplyMove(dow){
+  const mv = schedMovePlan(dow);
+  if(!mv) return null;
+  if(!setSplitLayout(mv.after)) return null;
+  logPlanChange("schedule", null, "Rest days", [mv.before.map(k=> k === "rest" ? "rest" : dayMeta(k).short).join(" → ")
+    + "  ⇒  " + mv.after.map(k=> k === "rest" ? "rest" : dayMeta(k).short).join(" → ")],
+    {note: dayName(mv.workoutId) + " moved from " + WEEKDAY_LONG[dow] + " to " + WEEKDAY_LONG[mv.toDow] + "."});
+  const row = {id: schedRowId(), at: Date.now(), kind: "move", date: todayStr(), workoutId: mv.workoutId,
+               fromDow: dow, toDow: mv.toDow, before: mv.before, after: mv.after};
+  schedLog().push(row);
+  save(); queueSync();
+  return row;
+}
+/* The two ways, switched. In order on a pinned plan sets prefs.schedMode "order", which
+   weekPinnedDow() honours; back to same days clears it. Only a seven-slot plan with a
+   start weekday can be same-days, which is why the choice is offered only then. */
+function schedCanPin(){
+  const sp = currentSplit();
+  return !!(sp && sp.startDow != null && CYCLE_LAYOUT.length === 7);
+}
+function schedSetMode(mode){
+  const p = trainPrefs();
+  if(mode === "order") p.schedMode = "order";
+  else if(mode === "days" && schedCanPin()) delete p.schedMode;
+  else return false;
+  save(); queueSync();
+  return true;
+}
+/* The next training day after today: {day, wid}. On a same-days plan it is the
+   calendar's next workout; on an in-order plan, tomorrow and the pointer's workout. */
+function schedNextTraining(){
+  const today = todayStr();
+  if(schedMode() !== "days") return {day: schedDayAdd(today, 1), wid: ROTATION[S.pointer]};
+  for(let i = 1; i <= 7; i++){
+    const d = schedDayAdd(today, i), w = schedSlotOn(d);
+    if(w && w !== "rest") return {day: d, wid: w};
+  }
+  return null;
+}
+/* OWNER DECISION 22b: a weekday-pinned plan's training week closes at the END OF SUNDAY,
+   done or not. So the boundary is the calendar week's (local Monday 00:00), whatever
+   weekday the plan's layout happens to start on. Null when the plan is not pinned. */
+function schedWeekStartMs(at){
+  if(weekPinnedDow() == null) return null;
+  return schedMondayMs(at);
+}
+function schedMondayMs(at){
+  const d = new Date(at == null ? Date.now() : at);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getTime();
+}
+/* EXISTING DATA. A pinned plan whose cycle was left open by the old rule (opened before
+   LAST week) is not closed by itself: the lead asked for any repair of existing users'
+   data to be shown as a dry run first (schedReconcilePreview, tests/sim/as-reconcile.mjs)
+   and switched on only after review. This is that switch. Until it is on, such a cycle
+   behaves exactly as before; every cycle opened since closes with its week. */
+const SCHED_RECONCILE_LEGACY = false;
+/* the day the app last came back from the background (the resume hook redraws on a new day) */
+let SCHED_RESUME_DAY = todayStr();
+function schedCloseWeek(force){
+  const ws = schedWeekStartMs();
+  if(ws == null || !S.cycleStart) return false;
+  /* "Legacy" means left open by the OLD rule. Once this rule has seen the state in a
+     healthy week it marks it (schedWeekV), so a person who simply stays away for three
+     weeks is rolled over normally when they come back, not mistaken for old data. */
+  const legacy = !S.schedWeekV && S.cycleStart < ws - 7 * 86400000;
+  if(!legacy && !S.schedWeekV) S.schedWeekV = 1;
+  if(S.cycleStart >= ws) return false;
+  if(legacy && !SCHED_RECONCILE_LEGACY && force !== true) return false;
+  const had = (S.sessions || []).some(s=> s && s.startedAt >= S.cycleStart && s.startedAt < ws);
+  /* A repair of old data keeps everything it is about to change on its own row, so
+     schedRevertRepair() can put it back exactly. Sessions are not among them: never touched. */
+  const prev = legacy ? JSON.parse(JSON.stringify(Object.fromEntries(
+    ["cycleStart", "cycleDone", "pointer", "cycleManual", "restDays", "lastCycle", "lastReview", "reviewPending"]
+      .filter(k=> k in S && S[k] !== undefined).map(k=> [k, S[k]])))) : undefined;
+  /* The lead's rule (RECONCILE.md): a repair of a stretch longer than two weeks does not run the
+     cycle-end calibration; weeks of drift folded into one "cycle" would tune targets on a cycle
+     that never really happened. A repair is applied to old data only, and every such stretch is
+     over a week long, so a repair skips calibration altogether: calibration writes landmark
+     observations and climb state that the revert cannot put back, and a repair must stay exactly
+     reversible. A normal weekly close calibrates as always. */
+  const skipCal = legacy;
+  if(had){
+    S.lastReview = buildCycleReview();
+    S.lastCycle = {start: S.cycleStart, end: ws};
+    if(!skipCal){ try{ runCycleCalibration(S.lastCycle.end); }catch(e){} }
+  }
+  schedLog().push({id: schedRowId(), at: Date.now(), kind: "weekclose", date: todayStr(),
+                   from: dayKey(S.cycleStart), to: dayKey(ws), legacy: legacy || undefined,
+                   calibration: had && skipCal ? "skipped" : undefined, prev});
+  S.cycleStart = ws;
+  S.cycleDone = [];
+  S.restDays = [];
+  S.cycleManual = false;
+  S.pointer = 0;
+  return true;
+}
+/* The repair, run on purpose (the dry-run tool runs it on a copy; a future Settings or
+   support action could run it on one person's data with their say-so). */
+function schedRepairNow(){ return schedCloseWeek(true); }
+/* Putting a repair back: the cycle fields as they were, and an undo row. Only for a repair
+   of old data, and only while no session has been logged since it ran. */
+function schedRevertRepair(id){
+  const row = schedRows().find(r=> r.id === id && r.kind === "weekclose" && r.legacy && r.prev);
+  if(!row) return false;
+  if((S.sessions || []).some(s=> s && s.startedAt > row.at)) return false;
+  /* a field that was absent before the repair is absent again (JSON drops undefined) */
+  ["cycleStart", "cycleDone", "pointer", "cycleManual", "restDays", "lastCycle", "lastReview", "reviewPending"].forEach(k=>{
+    if(k in row.prev) S[k] = JSON.parse(JSON.stringify(row.prev[k])); else delete S[k];
+  });
+  schedLog().push({id: schedRowId(), at: Date.now(), kind: "undo", undoes: id, date: todayStr()});
+  save(); queueSync();
+  return true;
+}
+/* THE DRY RUN for existing data: what schedCloseWeek would do to this state, without
+   doing it. Read-only. */
+function schedReconcilePreview(){
+  const ws = schedWeekStartMs();
+  if(ws == null || !S.cycleStart || S.cycleStart >= ws) return {stuck: false};
+  const since = (S.sessions || []).filter(s=> s && s.startedAt >= S.cycleStart).sort((a, b)=> a.startedAt - b.startedAt);
+  const seen = {};
+  let uncounted = 0;
+  since.forEach(s=>{ if(seen[s.workoutId]) uncounted++; seen[s.workoutId] = 1; });
+  const notDone = ROTATION.filter(w=> !seen[w]);
+  return {stuck: true, legacy: !S.schedWeekV && S.cycleStart < ws - 7 * 86400000, openSince: dayKey(S.cycleStart),
+    weeksOpen: Math.ceil((ws - S.cycleStart) / (7 * 86400000)),   // whole weeks before this one
+    sessionsSince: since.length,
+    sessionsNotCounted: uncounted, workoutsNeverDone: notDone.map(w=> dayName(w)),
+    wouldSet: {cycleStart: dayKey(ws), cycleDone: "recounted from this week's sessions", review: since.length > 0},
+    sessionsChanged: 0};
+}
+/* A WEEK IN REVIEW (decision 22b): planned against done for one calendar week (Monday to
+   Sunday), for either way of scheduling. Missed workouts are named on a same-days plan;
+   on an in-order plan nothing is lost, so only the count is compared. */
+function schedWeekReport(mondayDay){
+  const mon = mondayDay || dayKey(schedMondayMs(Date.now() - 7 * 86400000));
+  const days = Array.from({length: 7}, (_, i)=> schedDayAdd(mon, i));
+  const done = (S.sessions || []).filter(s=> s && days.indexOf(s.date) > -1);
+  const rows = schedRows();
+  let planned, missed = [];
+  if(schedMode() === "days"){
+    const slots = days.map(d=> ({d, w: schedSlotOn(d)})).filter(x=> x.w && x.w !== "rest");
+    planned = slots.length;
+    missed = slots.filter(x=> !done.some(s=> s.workoutId === x.w)).map(x=>{
+      const r = rows.find(r=> r.from === x.d && (r.kind === "letgo" || r.kind === "makeup" || r.kind === "swap"));
+      return {date: x.d, day: schedWeekday(x.d), workoutId: x.w, name: dayName(x.w), how: r ? r.kind : "missed"};
+    });
+  } else {
+    const trainDays = CYCLE_LAYOUT.filter(k=> k !== "rest").length;
+    planned = Math.round(trainDays * 7 / Math.max(1, CYCLE_LAYOUT.length));
+  }
+  const made = done.length;
+  const say = made + " of " + planned + " workouts" + (missed.length
+    ? ". " + missed.map(m=> m.name + (m.how === "letgo" ? " was let go" : " was not done")).join(", ") + "." : ".");
+  return {week: mon, planned, done: made, missed, say,
+          madeUp: rows.filter(r=> r.kind === "makeup" && days.indexOf(r.date) > -1).length};
 }
 // short label for a rest plate that has already been spent
 function restPlateLabel(date){
@@ -17156,7 +17865,9 @@ function migrate(){
       S.importMeta.kind = dk;
     }
   }
-  if(!S.viewMode) S.viewMode = "regular";
+  /* OWNER-DECISIONS #20: gym mode is the only workout screen. A stored "regular" (or the
+     older "list") is read as gym mode; nothing else in the data changes. */
+  S.viewMode = "focus";
   if(!S.checkins) S.checkins = {};
   if(!Array.isArray(S.restLog)) S.restLog = [];
   if(!Array.isArray(S.skipLog)) S.skipLog = [];
@@ -17395,6 +18106,7 @@ function mergeDiskInto(disk){
     S.skipLog  = (S.skipLog||[]).filter(d=> S.restDeleted.indexOf(d) < 0);
   }
   if(Array.isArray(disk.planLog)) S.planLog = mergePlanLog(S.planLog, disk.planLog);
+  if(Array.isArray(disk.schedLog)) S.schedLog = mergeSchedLog(S.schedLog, disk.schedLog);
   if(disk.checkins && typeof disk.checkins === "object") S.checkins = Object.assign({}, disk.checkins, S.checkins||{});
   /* RESEARCH BOOKMARKS UNION RATHER THAN CLOBBER, which they would otherwise do. saved,
      read and seen are append-only maps of paper id to the moment it happened, so two
@@ -30068,8 +30780,14 @@ function fallbackCopy(s){
 const DGF_GLASS = {signup:"glass-torus-m", signin:"glass-capsule-m", id:"glass-x-s",
   units:"glass-jack", plan:"glass-star", check:"glass-blob", where:"glass-rbox-s",
   weight:"glass-capsule-xs", remind:"glass-links", ready:"glass-torus-m"};
+/* W3 / lane RS: the first screen ("hello.", the whole family meeting) and the last step (the
+   "26." atom, iron is element 26) have baked heads; the other steps keep their word and shape. */
+const DGF_BAKED = {signup: ["hero-welcome", "hello."], ready: ["hero-welcome-26", "26."]};
 function dgFirstHead(tag, word, shape, compact){
   const art = DGF_GLASS[shape];
+  const top = `<div class="dgf-top"><span class="dgf-brand">element <em>26</em></span>${
+      tag ? `<span class="dgf-tag">${esc(tag)}</span>` : ""}</div>`;
+  if(DGF_BAKED[shape]) return top + edBakeHTML(DGF_BAKED[shape][0], DGF_BAKED[shape][1], 420, "ed-bake-first");
   return `<div class="dgf-top"><span class="dgf-brand">element <em>26</em></span>${
       tag ? `<span class="dgf-tag">${esc(tag)}</span>` : ""}</div>
     <div class="dgf-hero${compact ? " dgf-compact" : ""}" aria-hidden="true"><span class="dgf-word" style="--dgf-len:${String(word).length}">${esc(word)}</span>${
@@ -36930,21 +37648,6 @@ function prefsGymHTML(){
    one is how the app looks while you use it, the other is how your programme is run. You
    went to the same 2,600px page for both and read past five unrelated decisions to reach
    either. Split, so each page answers one question. */
-/* THE ONE ILLUSTRATION IN SETTINGS, and the rule that keeps it honest: it shows the
-   SHAPE of the session screen, never its content. Bars and blocks, not a copy — so it
-   cannot quietly become a lie the next time the real session layout changes. It is here
-   because this is the one setting whose whole subject is what you are looking at. */
-function prefsScreenMockHTML(focus){
-  if(focus) return `<div class="wsm" aria-hidden="true">
-    <span class="wsm-grip"></span>
-    <div class="wsm-card"><i class="wsm-k"></i><b class="wsm-n"></b></div>
-    <div class="wsm-pair"><i></i><i></i></div></div>`;
-  return `<div class="wsm" aria-hidden="true">
-    <span class="wsm-grip"></span>
-    ${[0,1,2,3].map(i=> `<div class="wsm-row${i === 1 ? " is-now" : ""}"><i></i><u></u></div>`).join("")}
-    <span class="wsm-rule"></span>
-    ${[0,1].map(()=> `<div class="wsm-bar"></div>`).join("")}</div>`;
-}
 function prefsScreenHTML(){
   const p = trainPrefs();
   /* CONVERTED TO THE SHARED LIBRARY (design/settings-reconcile.md, variation A).
@@ -36953,11 +37656,10 @@ function prefsScreenHTML(){
      what the screen looks like — so it is a picture now, and the picture changes with
      the setting under it.
 
-     EVERY DATA ATTRIBUTE IS THE ONE THAT WAS HERE BEFORE: data-vmode,
-     data-prefrestclock, data-prefrestalert, data-prefsound, data-prefhaptics,
+     EVERY DATA ATTRIBUTE IS THE ONE THAT WAS HERE BEFORE (data-vmode went with the
+     layout choice, decision #20): data-prefrestclock, data-prefrestalert, data-prefsound, data-prefhaptics,
      data-askwhy, and the data-restalertpush link inside the notify footnote. bindPrefs()
      is untouched. */
-  const focus = S.viewMode === "focus";
   const na = restAlertMode();
 
   /* The notify footnote is the one piece of copy on this screen that depends on something
@@ -36978,19 +37680,13 @@ function prefsScreenHTML(){
       })()
     : "Rest targets come from the set you just did, so a heavy triple gets longer than a set of fifteen.";
 
+  /* OWNER-DECISIONS #20: gym mode is the only workout screen, so there is no layout to
+     choose here any more; the page says what the screen is and keeps the rest settings. */
   let h = `<div class="sd-hero"><div class="sd-hero-k">THE WORKOUT SCREEN</div>
-      ${prefsScreenMockHTML(focus)}
-      <p class="sd-hero-s">${focus
-        ? "Gym mode: one exercise at a time, with bigger controls."
-        : "The whole session on one page: what you have done, what you are on, and what is left."}</p>
-    </div>`
-    + sdSeg([{v:"regular", t:"The session"}, {v:"focus", t:"Gym mode"}], "data-vmode",
-            focus ? "focus" : "regular")
-    + sdSays((focus
-        ? "<b>The session</b> puts all of it on one page instead: what you have done, what you are on, and what is left."
-        : "<b>Gym mode</b> shows one exercise at a time with bigger controls instead.")
-      + " There is a switch for this on the session itself, so you can change your mind "
-      + "mid-workout without coming back here.");
+      <span class="sd-hero-w">Gym mode</span>
+      <p class="sd-hero-s">One exercise at a time, with bigger controls. Every other lift is one
+        tap away in the list above it.</p>
+    </div>`;
 
   h += `<button type="button" class="btn" data-setopen="rest">Rest timer</button>`;
   h += sdSec("While a set rests");
@@ -37561,8 +38257,9 @@ let GLASS_AT = null;
    "hero" = the hero only, because layout.js places that screen's shapes against content
    that is not there yet and they would land on text. */
 /* The screens that still draw glass (redesign decision 1). scene.js warms only their art. */
-window.GLASS_LIVE_SCREENS = ["today", "rest", "history", "intro", "body", "program", "research",
-  "research-paper", "settings", "workout", "move"];
+/* W3 / lane RS: Body, Research and a paper, Settings and Workout draw baked heads of their own
+   now, so the layer is never built for them and they are not warmed. */
+window.GLASS_LIVE_SCREENS = ["today", "rest", "history", "intro", "program", "move"];
 const GLASS_READY = {today: 1, rest: 1, history: 1, body: 1, program: 1,
                      research: 1, "research-paper": 1, workout: 1,
                      settings: 1, "settings-rest-timer": 1};
@@ -37575,7 +38272,10 @@ function glassSceneFor(){
      that cannot arrive late or half-loaded. The splash keeps its own. */
   /* The record book is a list to read, and the History shapes landed on its "in reach"
      card. Glass belongs to the tab's own front page, not the pages under it. */
-  if(TAB === "history") return GLASS_READY.history && !RECORDS_OPEN ? "history" : "";
+  /* W3 / lane RS: the screens with a baked head draw it themselves, so the layer steps aside
+     there (Body, Research and a paper, Settings, Workout, and History with nothing logged). */
+  if(TAB === "history") return GLASS_READY.history && !RECORDS_OPEN && S.sessions.length ? "history" : "";
+  if(["body", "research", "sync", "workout"].indexOf(TAB) > -1) return "";
   /* GLASS ON EVERY TAB AGAIN (owner, 2026-12-06: "I want the overall theme to have the
      shapes"). Each tab's front page gets its designed hero back; pages under a tab (a
      settings page, the day editor, the record book) stay plain, because there the
@@ -38341,6 +39041,9 @@ const WEEKDAY_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday
 function weekPinnedDow(){
   const sp = currentSplit();
   if(!sp || sp.startDow == null) return null;
+  /* "In order" chosen in Settings (lane AS): the plan's weekdays stay in the plan, and the
+     rotation runs as an ordinary cycle. */
+  if(S && S.prefs && S.prefs.schedMode === "order") return null;
   if(CYCLE_LAYOUT.length !== 7) return null;
   return sp.startDow;
 }
@@ -40504,13 +41207,15 @@ function dgScreenHTML(o, inner){
   /* A LIVE-NUMBER HERO WITH NO NUMBER IS 440px OF NOTHING. Research has no papers
      until it has reached the service, so offline it reserved a blank band above the
      screen. No number, no hero. */
-  const show = o.heroH && (o.heroWord || !o.live);
-  const hero = show
+  const show = o.heroH && (o.heroWord || o.bake || !o.live);
+  const hero = show && o.bake
+    ? `<div class="dg-ghero ed-bake-band" style="--dg-hero-h:${o.heroH}">${edBakeHTML(o.bake, o.bakeWord, o.heroH)}</div>`
+    : show
     ? `<div class="dg-ghero" style="--dg-hero-h:${o.heroH}">${o.heroWord
         ? `<p class="hero-word dg-num"${o.screen === "workout" ? ' id="workoutElapsed"' : ""}${
           /^\d+$/.test(String(o.heroWord)) ? "" : " data-word"
           } style="--dg-num-len:${String(o.heroWord).length}">${esc(o.heroWord)}</p>` : ""}${o.heroSays
-        ? `<span class="dg-num-say">${esc(o.heroSays)}</span>` : ""}</div>`
+        ? `<span class="dg-num-say">${esc(o.heroSays)}</span>` : ""}${o.plate ? edPlateHTML() : ""}</div>`
     : `<div class="dg-ghero dg-noart"></div>`;
   /* ed3: the editorial layer (Phase W3). One class on every screen this shell draws, which
      is every screen but Today; the second stylesheet scopes every rule it has under it. */
@@ -40687,7 +41392,9 @@ function viewToday(){
       <div class="sub">${sched
         ? `Your plan puts a rest here, after ${S.cycleDone.length} training day${S.cycleDone.length===1?"":"s"}.`
         : "Recovery is where the growth happens."}
-        Your rotation picks back up tomorrow with <b>${esc(m.name)}</b>.</div>
+        ${(()=>{ const nx = schedNextTraining(); return nx && nx.day !== schedDayAdd(todayStr(), 1)
+          ? "Your plan picks back up on " + esc(schedWeekday(nx.day)) + " with <b>" + esc(dayName(nx.wid)) + "</b>."
+          : "Your rotation picks back up tomorrow with <b>" + esc(nx ? dayName(nx.wid) : m.name) + "</b>."; })()}</div>
     </div>`;
     /* Normally there is no "actually, train today" here: a rest day the plan scheduled
        is not a prompt, and offering to undo it on the same screen that announces it
@@ -40698,7 +41405,12 @@ function viewToday(){
        training days never happened, you have had the day off already, and the honest
        thing is to say so and let you choose. Only shown when a workout in THIS cycle
        was actually skipped — otherwise the card is exactly what it was. */
-    const missed = skipsThisCycle();
+    /* LANE AS: on a same-days plan the missed WORKOUT is offered, with a preview and an
+       undo (schedOffer). The older card below stays for in-order plans, where a skip
+       means the rest was already had. */
+    const sOff = (()=>{ try{ return SCHED_HIDDEN === todayStr() ? null : schedOffer(); }catch(e){ return null; } })();
+    if(sOff) h += schedCardHTML(sOff);
+    const missed = schedMode() === "days" ? [] : skipsThisCycle();
     if(missed.length && !isRestDay(todayStr()) && REST_SKIP_DISMISSED !== todayStr()){
       h += `<div class="card rest-skip">
         <div class="rs-k">You missed ${missed.length === 1 ? "a workout" : missed.length + " workouts"} this cycle</div>
@@ -40713,7 +41425,8 @@ function viewToday(){
        a screen with nothing on it reads as a screen that failed to load. Tomorrow's
        session is the one thing genuinely worth knowing today — it is what you are
        resting for, and seeing it is how somebody decides whether to go to bed early. */
-    const tw = ROTATION[S.pointer];
+    /* lane AS: on a same-days plan the next session is the calendar's, not the pointer's */
+    const tw = (()=>{ const nx = schedNextTraining(); return nx ? nx.wid : ROTATION[S.pointer]; })();
     /* resolvedProgram() returns {chosen, other, isFinisher} per slot, not the entries
        themselves — the wrapper is what carries the ⇄ alternative. The exercise is
        `chosen`, and the finisher belongs to whatever day it is run on rather than to
@@ -40818,7 +41531,140 @@ function viewToday(){
      is not in the reference either. It is drawn on the rest day, which has room for it,
      and under the rotation on Program, which is the screen about the cycle. Its two
      controls are reachable from there. */
+  /* LANE AS: a workout missed this week, offered on a training day; or the undo for a
+     change made today. Drawn only when there is something to say. */
+  try{
+    const sx = (SCHED_HIDDEN !== todayStr() ? schedCardHTML(schedOffer()) : "") + schedUndoHTML();
+    if(sx) h += `<div class="dg-extra" data-sched-extra>${sx}</div>`;
+  }catch(e){}
   h += `</div></div>`;
+  return h;
+}
+/* ---------- LANE AS: THE MISSED-WORKOUT CARD AND ITS PREVIEW (web) ----------
+   Every sentence comes from schedOffer() / schedPreview(), which the phone reads too, so
+   the two apps say the same thing. One cream button (the offer's best option), the rest
+   as text buttons, "Why this?" folded. */
+function schedCardHTML(off){
+  if(!off) return "";
+  const best = off.options.find(o=> o.k === off.best) || off.options[0];
+  const rest = off.options.filter(o=> o !== best);
+  return `<section class="sch" data-sched="${esc(off.kind)}" aria-label="Missed workout">
+    <h3 class="sch-t">${esc(off.title)}</h3>
+    <p class="sch-b">${esc(off.body)}</p>
+    <button class="btn sch-go" data-schedopt="${esc(best.k)}">${esc(best.label)}</button>
+    <div class="sch-alt">${rest.map(o=> `<button class="nb-link" data-schedopt="${esc(o.k)}">${esc(o.label)}</button>`).join("")}</div>
+    <details class="sch-why"><summary>Why this?</summary>
+      <ul>${off.why.map(w=> `<li>${esc(w)}</li>`).join("")}</ul></details>
+  </section>`;
+}
+/* After a change: one line and an undo, until the session starts. */
+function schedUndoHTML(){
+  const r = schedUndoable();
+  if(!r || r.kind === "move") return "";
+  const say = r.kind === "letgo"
+    ? dayName(r.workoutId) + " from " + schedWeekday(r.from) + " is let go."
+    : dayName(r.workoutId) + " is today, moved from " + schedWeekday(r.from) + ".";
+  return `<section class="sch sch-done" aria-label="Schedule change">
+    <p class="sch-b">${esc(say)}</p>
+    <div class="sch-alt"><button class="nb-link" data-schedundo="${esc(r.id)}">Undo</button></div></section>`;
+}
+function openSchedPreview(k){
+  const off = schedOffer();
+  if(!off) return;
+  const pv = schedPreview(k);
+  const opt = off.options.find(o=> o.k === k);
+  showModal(`<div class="sch-pv">
+    <h3>${esc(opt ? opt.label : "Change")}</h3>
+    <p class="sub">${k === "letgo"
+      ? esc(off.name + " from " + pv.missed.day + " is let go. Your week carries on as planned.")
+      : k === "swap"
+      ? esc(dayName(off.today) + " is the one that waits now. It will be offered on your next rest day.")
+      : esc("Only today changes. The rest of your week stays as it is.")}</p>
+    <div class="sch-pv-h"><span></span><span>Planned</span><span>After</span></div>
+    ${pv.rows.map(r=> `<div class="sch-pv-r${r.changed ? " on" : ""}"><span>${esc(r.day)}</span><span>${esc(r.now)}</span><span>${esc(r.after)}</span></div>`).join("")}
+    <div class="btn-row" style="margin-top:16px"><button class="btn" data-schedyes="${esc(k)}">Apply</button></div>
+    <div style="text-align:center;margin-top:10px"><button class="nb-link" data-schedno>Cancel</button></div>
+  </div>`);
+  const m = $("#modal");
+  m.querySelector("[data-schedyes]").onclick = ()=>{
+    hideModal();
+    const row = schedApply(k);
+    if(row) toast(k === "letgo" ? "Let go. Your week carries on" : dayName(off.missed.workoutId) + " is today", "good");
+    render();
+  };
+  m.querySelector("[data-schedno]").onclick = ()=> hideModal();
+}
+function bindSched(){
+  document.querySelectorAll("[data-schedopt]").forEach(b=> b.onclick = (ev)=>{
+    /* the same click would otherwise reach the sheet's outside-tap dismiss */
+    if(ev) ev.stopPropagation();
+    const k = b.dataset.schedopt;
+    if(k === "rest" || k === "today"){
+      SCHED_HIDDEN = todayStr();
+      render();
+      return;
+    }
+    openSchedPreview(k);
+  });
+  document.querySelectorAll("[data-schedundo]").forEach(b=> b.onclick = ()=>{
+    if(schedUndo(b.dataset.schedundo)){ toast("Put back"); render(); }
+  });
+}
+/* "Keep the rest" / "do today's" hides the card for today only: a choice about this
+   screen, not a preference. Tomorrow the offer is asked again (and has usually expired). */
+let SCHED_HIDDEN = null;
+let SCHED_LAST_MOVE = null;
+/* Settings: how the week works, what happens to a missed workout, help on or off,
+   coverage and what the app has noticed. */
+function schedSettingsHTML(p){
+  const mode = schedMode();
+  let h = "";
+  let g = "";
+  if(schedCanPin()){
+    g += sdItem("How your week works", "",
+      sdSeg([
+        {v:"days", t:"Same days each week", d:"Your plan's weekdays decide. A missed workout can be done on a rest day, swapped in, or let go."},
+        {v:"order", t:"In order", d:"The next workout is always the next one not done, whatever the day."}
+      ], "data-schedmode", mode, true), "");
+  } else {
+    g += sdItem("How your week works", "In order: the next workout is the next one not done, so a missed day moves nothing. "
+      + "Same days each week needs a plan that names its weekdays.", "", "");
+  }
+  g += sdItem("When I miss a workout", "",
+    sdSeg([{v:"ask", t:"Ask me"}, {v:"letgo", t:"Let it go"}, {v:"fit", t:"Fit it in"}],
+      "data-schedhabit", schedHabit()),
+    schedHabit() === "letgo" ? "It is let go, and the week carries on as planned. Missing one session costs very little."
+      : schedHabit() === "fit" ? "It goes on your next rest day when nothing you trained the day before, or have planned the day after, works the same muscles. You can undo it."
+      : "A card on Today offers to do it, move it or let it go, with a preview first.");
+  g += sdTog("Schedule help",
+    "The missed-workout card, the muscle coverage below and suggestions when something keeps happening. Nothing in your plan changes without you.",
+    schedHelpOn(), "data-schedhelp", schedHelpOn() ? "off" : "on");
+  h += sdGroup(g);
+  /* decision 22b: the week just gone, planned against done, misses named */
+  try{
+    const wk = schedWeekReport();
+    if(wk.planned || wk.done) h += `<div class="sd-group sch-cov"><div class="sch-cov-h">Last week</div>
+      <p class="sch-wk" data-sched-week>${esc(wk.say)}</p></div>`;
+  }catch(e){}
+  if(!schedHelpOn()) return h;
+  const cov = schedCoverage();
+  const keys = Object.keys(cov).sort((a, b)=> (cov[a].done / cov[a].planned) - (cov[b].done / cov[b].planned));
+  if(keys.length){
+    const word = {ok: "on track", light: "a bit light", short: "short"};
+    h += `<div class="sd-group sch-cov"><div class="sch-cov-h">Last two weeks, planned against done</div>${
+      keys.map(g2=> `<div class="sch-cov-r b-${cov[g2].band}"><span>${esc(cov[g2].name)}</span><span class="num">${
+        cov[g2].done} of ${cov[g2].planned}</span><span>${word[cov[g2].band]}</span></div>`).join("")}
+      <p class="sch-cov-n">Sets that work a muscle indirectly count as part of a set, the way the research counted them. A guide, not a measurement.</p></div>`;
+  }
+  const pts = schedPatterns();
+  const undo = SCHED_LAST_MOVE ? schedRows().find(r=> r.id === SCHED_LAST_MOVE && schedCanUndo(r)) : null;
+  if(pts.length || undo){
+    h += `<div class="sd-group">${undo ? `<div class="sch-pat"><p>${esc(dayName(undo.workoutId) + " is on " + WEEKDAY_LONG[undo.toDow] + "s now.")}</p>
+      <button class="nb-link" data-schedmoveundo="${esc(undo.id)}">Undo</button></div>` : ""}${
+      pts.map(x=> `<div class="sch-pat"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><div class="sch-alt">${
+        x.action ? `<button class="nb-link" data-schedpat="${esc(x.key)}">${esc(x.action.label)}</button>` : ""}
+        <button class="nb-link" data-schedpatno="${esc(x.key)}">Not now</button></div></div>`).join("")}</div>`;
+  }
   return h;
 }
 /* B6 — WHAT TODAY LOOKS LIKE FROM THE BODY'S SIDE.
@@ -41024,19 +41870,29 @@ function syncLiveJump(){
      by its element rather than by its body class: the class outlives the sheet in more
      than one path, and a control that hides itself because of a stale class is a control
      that is missing for no reason anybody can see. */
-  const live = a && TAB === "workout" && S.viewMode !== "focus"
+  const live = a && TAB === "workout"
     && !document.body.classList.contains("modal-live")
     && !document.body.classList.contains("ai-open")
     && !document.getElementById("preflight");
   const target = live ? liveJumpTarget() : null;
-  if(!target){ if(el) el.remove(); return; }
-  const r = target.getBoundingClientRect();
+  /* GYM MODE (decision #20): the set you are on can be on ANOTHER lift, one you left through
+     the lift index. Then the arrow points the way that lift lies in the session, and a tap
+     goes there. */
+  const away = live && !target ? (()=>{
+    const ls = sessionLiveSet();
+    if(ls.ei < 0) return null;
+    const ss = supersetInfo(a.entries, ls.ei);
+    const lift = ss && ss.role === "second" ? ls.ei - 1 : ls.ei;
+    return lift === a.focusIdx ? null : {lift, up: lift < (a.focusIdx || 0)};
+  })() : null;
+  if(!target && !away){ if(el) el.remove(); return; }
+  const r = target ? target.getBoundingClientRect() : null;
   const top = navGapTop();
   /* Out of sight is the whole condition: any part of the card on screen and there is
      nothing to go back to. The margins keep it from flickering on as the card's last
      few pixels leave under the tab bar. */
-  const below = r.top > window.innerHeight - 70;
-  const above = r.bottom < top + 56;
+  const below = away ? !away.up : r.top > window.innerHeight - 70;
+  const above = away ? away.up : r.bottom < top + 56;
   if(!below && !above){ if(el) el.remove(); return; }
   if(!el){
     el = document.createElement("button");
@@ -41044,7 +41900,15 @@ function syncLiveJump(){
     el.type = "button";
     el.className = "live-jump";
     el.onclick = ()=>{
-      const t = liveJumpTarget();
+      let t = liveJumpTarget();
+      if(!t && S.active){
+        const ls = sessionLiveSet();
+        if(ls.ei < 0) return;
+        const ss = supersetInfo(S.active.entries, ls.ei);
+        S.active.focusIdx = ss && ss.role === "second" ? ls.ei - 1 : ls.ei;
+        save(); render();
+        t = liveJumpTarget();
+      }
       if(!t) return;
       t.scrollIntoView({block: "center", behavior: "smooth"});
     };
@@ -41081,12 +41945,12 @@ function viewWorkoutTab(){
      at Today. One line, not the panel: mid-session is the wrong place for a list of
      plan edits, and the right place for knowing there is one. It stays until seen. */
   const body = sessionBarHTML() + changesNoteHTML(a.workoutId)
-    + (S.viewMode === "focus" ? "" : planEditsCardHTML(a)) + viewActiveSession();
+    + planEditsCardHTML(a) + viewActiveSession();
   /* THE CLOCK IS THE HERO AGAIN, under the turning glass sheet (owner, 2026-12-06: glass
      on every tab). It keeps the id the ticker updates, so it stays live. */
   return dgScreenHTML({title: "workout", screen: "workout",
     right: `<span>${esc(m.name.toLowerCase())}</span>`,
-    heroH: dgHeroH("workout"), live: true,
+    heroH: dgHeroH("workout"), live: true, plate: true,
     heroWord: clock,
     heroSays: "since " + started}, body);
 }
@@ -41130,10 +41994,62 @@ function pairSidesWanted(en, si){
   const first = en.startSide === "R" ? "R" : "L";
   return [first, first === "L" ? "R" : "L"];
 }
+/* GYM MODE IS THE WORKOUT SCREEN (OWNER-DECISIONS #20: "make it so you can only use the gym
+   mode not the original with the extremely long page"). One exercise at a time, with the
+   rest of the session one tap away in the lift index above it.
+
+   It is built from the long page rather than from the old gym mode, because the long page
+   was the one that had everything: the tools, the rebuilt-for-this-gym and cut-to-time
+   cards, and the full exercise card (plates, warm-ups, last time, the hint, the technique,
+   move earlier/later, swap, notes). Each of those is drawn exactly as it was, for the one
+   lift you are on; nothing that existed on the long page is unreachable. */
+function workoutFocusIndex(a){
+  if(a.focusIdx == null) a.focusIdx = 0;
+  a.focusIdx = Math.max(0, Math.min(a.focusIdx, Math.max(0, a.entries.length - 1)));
+  /* A superset is one step, not two: landing on its second half slides back to the first. */
+  const ss = supersetInfo(a.entries, a.focusIdx);
+  if(ss && ss.role === "second") a.focusIdx = Math.max(0, a.focusIdx - 1);
+  return a.focusIdx;
+}
+/* EVERY LIFT, ONE TAP AWAY. The long page let you scroll to any exercise; gym mode shows
+   one, so the others are a numbered index of rows: name, sets done of sets, the one you are
+   on marked. A row jumps there (data-fjump). */
+let WL_OPEN = false;      // the lift index's fold: screen state, never saved
+function workoutLiftIndexHTML(a, fi){
+  if(!a.entries.length) return "";
+  let rows = "";
+  for(let i = 0; i < a.entries.length; i++){
+    const en = a.entries[i];
+    const ss = supersetInfo(a.entries, i);
+    const pair = ss && ss.role === "first" && a.entries[i+1];
+    const ens = pair ? [en, a.entries[i+1]] : [en];
+    const total = ens.reduce((t, x)=> t + ((x.sets || []).length), 0);
+    const done = ens.reduce((t, x)=> t + (x.sets || []).filter((st, si)=> setPairIsDone(x, si)).length, 0);
+    const here = i === fi;
+    rows += `<button type="button" class="wl-row${here ? " is-here" : ""}${total && done >= total ? " is-done" : ""}"
+        data-fjump="${i}" aria-current="${here ? "step" : "false"}"
+        aria-label="${attrSafe((pair ? en.name + " and " + a.entries[i+1].name : en.name) + ", " + done + " of " + total + " sets done")}">
+      <span class="wl-n num">${String(i + 1).padStart(2, "0")}</span>
+      <span class="wl-t">${esc(pair ? en.name + " + " + a.entries[i+1].name : en.name)}</span>
+      <span class="wl-c num">${done}/${total}</span></button>`;
+    if(pair) i++;
+  }
+  return `<details class="wl" data-lift-index${WL_OPEN ? " open" : ""}>
+    <summary><span>Lift ${fi + 1} of ${a.entries.length}</span><span class="wl-all">All lifts</span></summary>
+    <div class="wl-list">${rows}</div></details>`;
+}
 function viewActiveSession(){
-  if(S.viewMode === "focus") return viewFocusSession();
   const a = S.active;
   const m = dayMeta(a.workoutId);
+  const fi = workoutFocusIndex(a);
+  /* THE SIDES OF EVERY PAIR, NOT ONLY THE ONE ON SCREEN. A one-limb set gets its L and R
+     objects from sideTarget() as its row is drawn; the long page drew every lift, so every
+     pair had them from the first render. Gym mode draws one lift, so the others are given
+     their sides here, the same way, and the stored session is the shape it always was. */
+  a.entries.forEach(en=>{
+    if(!en || !entryPerSide(en) || !Array.isArray(en.sets)) return;
+    en.sets.forEach((st, si)=> pairSidesWanted(en, si).forEach(sd=> sideTarget(en, si, sd)));
+  });
   /* The name and the start time are in the tab's own header now, so this says the one
      thing the header cannot: how the screen works. */
   /* F — the tools are a toolbar, so they are a row and not a card. See the container
@@ -41155,14 +42071,6 @@ function viewActiveSession(){
         <span class="rpe-help">RPE</span> anywhere says what it means.</div>`;
     })()}
     <div class="ws-tools">
-      ${/* A-2 — GYM MODE, WHERE YOU ARE STANDING. One exercise at a time with bigger
-            controls has existed since the app did, as a radio button on the second page
-            of a settings group called "the workout screen". Nobody changes layout from a
-            settings screen mid-set; they change it when the room is busy and the phone
-            is on a bench three feet away. So the switch is here, next to the other three
-            things you reach for during a session, and the setting stays where it was for
-            anyone who wants it set once and forgotten. */
-        gymModeToolHTML()}
       <button class="ws-tool" id="timeBoxBtn" aria-label="Short on time" title="Short on time?">${ICON.rest}<span class="ws-tool-l" aria-hidden="true">Less time</span></button>
       <button class="ws-tool" id="travelBtn" aria-label="Training somewhere else" title="Somewhere else today?">${ICON.pin}<span class="ws-tool-l" aria-hidden="true">Other gym</span></button>
       ${voiceSupported() ? `<button class="ws-tool" id="voiceBtn" aria-label="Log a set by voice"
@@ -41196,12 +42104,24 @@ function viewActiveSession(){
     </div>`;
   }
   h += planHeldCardHTML(a);
+  h += workoutLiftIndexHTML(a, fi);
+  if(a.entries.length) h += `<div class="wl-loader">${plateLoaderHTML(a)}</div>`;
+  if(!a.entries.length){
+    h += `<div class="empty nb-empty">
+      <div class="nb-empty-t">Nothing on today's card</div>
+      <p>Add an exercise below, or finish the workout to save it.</p>
+    </div>`;
+  }
 
   let finLab = false;
-  const liveLift = sessionLiveSet().ei;
   const tips = focusTipsFor(a.workoutId), tipsSeen = new Set();
   for(let ei = 0; ei < a.entries.length; ei++){
     const en = a.entries[ei];
+    if(ei !== fi){
+      const sk = supersetInfo(a.entries, ei);
+      if(sk && sk.role === "first" && a.entries[ei+1]) ei++;
+      continue;
+    }
     if(en.fin && !finLab){ h += `<div class="fin-label">Finisher</div>`; finLab = true; }
     /* A superset pair renders as ONE card of rounds, and consumes both entries, so the
        partner is skipped rather than drawn again underneath. */
@@ -41215,11 +42135,9 @@ function viewActiveSession(){
     const anyDay = en.fin || sharedAcrossDays(en.name);
     const last = lastSetsFor(a.workoutId, en.name, anyDay, occ, en.startSide);
     const ll = lastBox(a.workoutId, en.name, anyDay, occ);
-    const preview = ei >= 4 && liveLift >= 0 && ei > liveLift + 1 && !entryHasAnything(en);
-    if(preview) h += `<details data-workout-preview><summary>
-      <b>${esc(en.name)}</b><span>${en.sets.length} × ${esc(en.reps || "")}</span>
-    </summary>`;
-    h += `<div class="card ex${supersetInfo(a.entries, ei)?' ss-card':''}" data-glass-lift data-workout-lift>
+    /* counter-set: the chapter numeral is the lift's place in the session, not "01"
+       (counter-set applies after the card's own increment, so it is the number itself) */
+    h += `<div class="card ex${supersetInfo(a.entries, ei)?' ss-card':''}" data-glass-lift data-workout-lift style="counter-set:lift ${ei + 1}">
       <div class="ex-head">
         <b>${exNameHTML(en, ei)}${supersetBadge(supersetInfo(a.entries, ei))}${techBadges(en, {skipLpAll:true})}</b>
         <span class="ex-target">${en.sets.length} × ${esc(en.reps||"")}${en.rpe?' · <span class="rpe-help" title="Tap for what RPE means">'+esc(rpeTxt(en.rpe))+'</span>':""}${easeTagHTML(en)}</span>
@@ -41299,7 +42217,14 @@ function viewActiveSession(){
       <button class="btn ghost small" data-rmset="${ei}">− set</button>
       ${bwButtonHTML(en, ei)}
     </div></div>`;
-    if(preview) h += "</details>";
+  }
+  if(a.entries.length){
+    const pairHere = (()=>{ const x = supersetInfo(a.entries, fi); return !!(x && x.role === "first" && a.entries[fi+1]); })();
+    const atEnd = (pairHere ? fi + 1 : fi) >= a.entries.length - 1;
+    h += `<div class="btn-row wl-step">
+      <button class="btn ghost" data-fprev ${fi <= 0 ? "disabled" : ""}>\u2039 Prev</button>
+      <button class="btn ghost" data-fnext ${atEnd ? "disabled" : ""}>Next \u203a</button>
+    </div>`;
   }
 
   h += `<div class="card">
@@ -42505,100 +43430,6 @@ function plateLoaderHTML(a){
   </div>
   <div class="loader-label num">${full ? "Bar fully loaded, finish strong" : doneEx+" of "+total+" plates loaded"}</div>`;
 }
-/* The one control that has to exist in both layouts, or gym mode is a room with no
-   door: you can switch into it from the session and the session's tool row is not drawn
-   in it. */
-function gymModeToolHTML(){
-  const on = S.viewMode === "focus";
-  return `<button class="ws-tool${on ? " on" : ""}" id="gymModeBtn"
-    aria-pressed="${on}" aria-label="${on ? "Leave gym mode" : "Gym mode, one exercise at a time"}"
-    title="${on ? "Back to the whole session" : "Gym mode: one exercise at a time"}">${
-    ICON.focus}<span class="ws-tool-l" aria-hidden="true">${on ? "All lifts" : "Gym mode"}</span></button>`;
-}
-function viewFocusSession(){
-  const a = S.active;
-  const m = dayMeta(a.workoutId);
-  if(a.focusIdx==null) a.focusIdx = 0;
-  a.focusIdx = Math.max(0, Math.min(a.focusIdx, Math.max(0, a.entries.length-1)));
-  /* A superset is one step, not two. Landing on the second half means you arrived from
-     the far side, so slide back to the first and show the whole pair. */
-  const _ssHere = supersetInfo(a.entries, a.focusIdx);
-  if(_ssHere && _ssHere.role === "second") a.focusIdx = Math.max(0, a.focusIdx - 1);
-  const ei = a.focusIdx;
-  const en = a.entries[ei];
-  const _pair = supersetInfo(a.entries, ei);
-  const _isPair = !!(_pair && _pair.role === "first" && a.entries[ei+1]);
-  // a pair occupies two entries, so "at the end" has to account for both
-  const atEnd = (_isPair ? ei + 1 : ei) >= a.entries.length - 1;
-  let h = `<div class="card" style="padding:12px 16px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${m.color};width:15px;height:15px"></span><h3 style="font-size:var(--fs-7)">${esc(m.name)}</h3></div>
-      <span style="display:flex;align-items:center;gap:10px">
-        <span class="num sub" style="font-size:var(--fs-5)">${a.entries.length?ei+1:0} / ${a.entries.length}</span>
-        ${gymModeToolHTML()}
-      </span>
-    </div>
-    ${plateLoaderHTML(a)}
-  </div>` + planEditsCardHTML(a) + planHeldCardHTML(a);
-  if(!en){
-    h += `<div class="empty nb-empty">
-      <div class="nb-empty-t">That's everything</div>
-      <p>You've been through every exercise on today's card. Finish the workout to save it and get your feedback.</p>
-    </div>`;
-    return h + focusFooter(a, true);
-  }
-  if(_isPair){
-    // one card of rounds, exactly as the flat view draws it
-    h += supersetGroupHTML(a, ei, focusTipsFor(a.workoutId), new Set());
-    if(atEnd) h += focusNoteCardHTML(a);
-    return h + focusFooter(a, atEnd);
-  }
-  const occ = occIndex(a.entries, ei);
-  const anyDay = en.fin || sharedAcrossDays(en.name);
-  const last = lastSetsFor(a.workoutId, en.name, anyDay, occ, en.startSide);
-  const ll = lastBox(a.workoutId, en.name, anyDay, occ);
-  h += `<div class="card ex focus">
-    <div class="ex-head"><b class="focus-name">${exNameHTML(en, ei)}${en.fin?' <span class="alt-badge">finisher</span>':''}</b></div>
-    ${swapNoteHTML(en)}
-    ${exNoteLineHTML(en)}
-    <div class="ex-bar" style="margin:4px 0 10px">
-      <span class="ex-target">${en.sets.length}×${esc(en.reps||"")}${en.rpe?' · <span class="rpe-help" title="Tap for what RPE means">'+esc(rpeTxt(en.rpe))+'</span>':""}${easeTagHTML(en)}</span>
-      <span class="icon-btns ex-ctl"><button data-exnote="${ei}" aria-label="Add a note about ${esc(en.name)}">${exNoteMark(en)}</button><button data-exhurt="${ei}" class="${
-        hurtFor(en.name)?"hu-on":""}" aria-label="Something hurt on ${esc(en.name)}">${ICON.pain}</button>${
-        canSwapEntry(en)?`<button data-exswap="${ei}" aria-label="Switch ${esc(en.name)} for something else">⇄</button>`:""
-      }<button data-exskip="${ei}" aria-label="Skip today">✕</button></span>
-    </div>`;
-  h += supersetNoteHTML(supersetInfo(a.entries, ei));
-  if(en.warm) h += warmupHTML(en, en.warm, {workoutId: a.workoutId, anyDay, occ});
-  if(ll) h += ll;
-  h += overloadTipHTML(a.workoutId, en, anyDay, occ);
-  h += inlineTipHTML(focusTipsFor(a.workoutId)[nrm(en.name)]);
-  h += exNoteLineHTML(en);
-  if(en.startSide) h += altHintHTML(en.altStyle||"side", en.startSide, en.sets.length, en.name);
-  if(!entryPerSide(en)) h += setLabelsHTML();     // see the note on the other one
-  en.sets.forEach((st,si)=>{ h += (()=>{
-      /* P1-7 — a paired set is two rows sharing one set number: the opening side, then
-         the other with no rest between them. sidesOf() gives the order, and a set that
-         holds only one side (the weaker-side extra at the end) renders as one row. */
-      const sds = pairSidesOf(en, si);
-      if(!sds.length) return setRowHTML(en, ei, si, last);
-      return pairBlockHTML(en, ei, si, last);
-    })(); });
-  h += `<div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
-    <button class="btn ghost small" data-addset="${ei}">+ set</button>
-    <button class="btn ghost small" data-rmset="${ei}">− set</button>
-    ${bwButtonHTML(en, ei)}
-  </div></div>`;
-  if(atEnd){
-    h += `<div class="card">
-      <h3 style="font-size:var(--fs-6)">Session note</h3>
-      <div class="field" style="margin:8px 0 0"><input id="sessNote" aria-label="Session note" placeholder="optional, how did it go?" value="${esc(a.note||"")}"></div>
-      <div class="sub" style="margin-top:12px">How did it feel?</div>
-      <div class="feel-row">${FEELS.map((f,i)=>`<button class="feel-btn f${i+1} ${a.feel===i+1?"on":""}" data-feel="${i+1}" aria-label="${esc(FEEL_WORDS[i])}" title="${esc(FEEL_WORDS[i])}">${faceIcon(i+1)}</button>`).join("")}</div>
-    </div>`;
-  }
-  return h + focusFooter(a, atEnd);
-}
 /* The picker. One card per alternative, each saying what it is and how to do it, so the
    choice can be made from the card rather than from memory. Drawn as buttons rather than
    a select: this gets tapped mid-set with one hand and a phone that has been on the
@@ -42810,22 +43641,6 @@ function askSwapWhy(ei, name, cue, back){
     const t = noteOf();
     commit(t ? {code:null, text:t} : null);
   };
-}
-function focusNoteCardHTML(a){
-  return `<div class="card">
-      <h3 style="font-size:var(--fs-6)">Session note</h3>
-      <div class="field" style="margin:8px 0 0"><input id="sessNote" aria-label="Session note" placeholder="optional, how did it go?" value="${esc(a.note||"")}"></div>
-      <div class="sub" style="margin-top:12px">How did it feel?</div>
-      <div class="feel-row">${FEELS.map((f,i)=>`<button class="feel-btn f${i+1} ${a.feel===i+1?"on":""}" data-feel="${i+1}" aria-label="${esc(FEEL_WORDS[i])}" title="${esc(FEEL_WORDS[i])}">${faceIcon(i+1)}</button>`).join("")}</div>
-    </div>`;
-}
-function focusFooter(a, atEnd){
-  return `<div class="btn-row" style="margin-top:0">
-    <button class="btn ghost" data-fprev ${a.focusIdx<=0?"disabled":""}>‹ Prev</button>
-    <button class="btn ghost" data-fnext ${atEnd?"disabled":""}>Next ›</button>
-  </div>
-  <button class="btn" id="finishBtn" style="margin-top:10px">Finish workout</button>
-  <div class="btn-row"><button class="btn ghost" id="discardBtn">Discard</button></div>`;
 }
 
 /* =====================================================================
@@ -44062,8 +44877,7 @@ function viewBody(){
   const w = (()=>{ try{ return planWeekNow(); }catch(e){ return null; } })();
   /* A hero band of its own, so the glass has somewhere to turn that is not the verdict
      underneath it (the layout's torus sat across "Train as normal"). */
-  return dgScreenHTML({title: "body", screen: "body", heroH: 380, heroWord: "body.",
-      heroSays: "Your body",
+  return dgScreenHTML({title: "body", screen: "body", heroH: 420, bake: "hero-body", bakeWord: "body.",
       right: w && w.week ? `<span>week ${w.week}${w.of ? " of " + w.of : ""}</span>` : ""},
     viewBodyBody());
 }
@@ -49065,21 +49879,38 @@ function histSegHTML(on){
 /* W3: THE HEAD OF A SCREEN THAT dgScreenHTML() DOES NOT DRAW. A display word, heavy and
    lower case and ending in a full stop, with a glass shape over it.
 
-   THE SHAPE IS A PLACEHOLDER until the shapes lane delivers this screen's own render: it is
-   one of the existing cut-out stills in assets/shapes/, named per screen in ED_SHAPES so the
-   swap is one line. data-ed-shape says which screen's slot it is. The word is decoration
-   (the screen's name is the <h1> above it), so a screen reader skips it. */
+   Only the day editor uses it now: every other head is a baked render (edBakeHTML below).
+   The shapes lane rendered no head for the day editor, so its glass is still one of the
+   existing cut-out stills in assets/shapes/ (ED_SHAPES), a placeholder pasted over the word
+   rather than refracting it. The word is decoration (the day's name is the <h1> above it),
+   so a screen reader skips it. */
 const ED_SHAPES = {
-  records: "assets/shapes/glass-star.webp",
-  lift: "assets/shapes/glass-x-s.webp",
-  dayedit: "assets/shapes/glass-capsule-xs.webp",
-  finished: "assets/shapes/glass-capsule-m.webp",
-  review: "assets/shapes/glass-torus-m.webp",
-  welcome: "assets/shapes/glass-jack.webp",
-  /* empty History keeps the glass layer's own shapes, so its head is the word alone */
-  paper: "assets/shapes/glass-rbox-s.webp",
-  setting: "assets/shapes/glass-links.webp"
+  dayedit: "assets/shapes/glass-capsule-xs.webp"
 };
+/* THE BAKED HEADS (lane RS, handoff/lanes/RS.md). Each is the word and its glass rendered
+   together, so the glass really refracts the word: a 3x still in assets/heroes/ and its
+   5-second loop in assets/hero-video/ (copied byte for byte from mobile/assets/hero/). The
+   loop plays muted and inline with the still as its poster; with Reduce Motion on, only the
+   still is drawn. The word is baked into the picture, so it is named to a screen reader here
+   (the screen's own heading stays the heading). */
+function edBakeHTML(name, word, h, cls){
+  const still = "assets/heroes/" + name + ".webp";
+  const media = reducedMotion()
+    ? `<img class="ed-bake-m" src="${still}" alt="" decoding="async">`
+    : `<video class="ed-bake-m" src="assets/hero-video/${name}.mp4" poster="${still}" muted loop playsinline
+        autoplay preload="metadata" disablepictureinpicture aria-hidden="true"></video>`;
+  return `<div class="ed-bake${cls ? " " + cls : ""}" data-ed-bake="${esc(name)}" style="--bake-h:${h || 420}"${
+    word ? ` role="img" aria-label="${attrSafe(word)}"` : ' aria-hidden="true"'}>${media}</div>`;
+}
+/* THE WORKOUT'S PLATE (lane RS): the clock is live text, so the glass is the text-free
+   layer, rendered with the same camera and canvas as the head and laid over the clock at the
+   same origin. The transparent STILL, in every motion setting: its loop is on black and has to
+   be screen-blended, and screen blending leaves the cream digits reading as if printed on top
+   of the glass rather than seen through it. Honest limit (RS.md): the live digits show through
+   the glass but are not bent by it. */
+function edPlateHTML(){
+  return `<img class="ed-plate" src="assets/heroes/hero-workout-plate-glass.webp" alt="" aria-hidden="true" decoding="async">`;
+}
 function edHeadHTML(word, slot, cls){
   const src = ED_SHAPES[slot];
   return `<div class="ed-head${cls ? " " + cls : ""}" data-ed-shape="${esc(slot)}">
@@ -49100,7 +49931,7 @@ function viewRecordsBody(){
   const n = all.reduce((t,r)=> t + r.records.length, 0);
   let h = `<div class="hdr"><h1>Record book</h1>${hdrRight(
       `<span class="date num">${n} record${n === 1 ? "" : "s"}</span>`)}</div>
-    ${edHeadHTML("records.", "records")}
+    ${edBakeHTML("hero-records", "records.", 420, "ed-bake-page")}
     ${histSegHTML("records")}`;
   if(!all.length){
     return h + `<div class="empty nb-empty"><div class="nb-empty-t">Nothing to record yet</div>
@@ -49371,7 +50202,8 @@ function viewHistory(){
   const n = S.sessions.length;
   return dgScreenHTML({title: "history",
     right: `<span>${n} session${n === 1 ? "" : "s"}</span>`,
-    screen: "history", heroH: dgHeroH("history"),
+    screen: "history", heroH: n ? dgHeroH("history") : 420,
+    bake: n ? "" : "hero-history-empty", bakeWord: "day one.",
     live: true,
     heroWord: n ? String(n) : "",
     heroSays: n === 1 ? "session logged" : "sessions logged"}, viewHistoryBody());
@@ -49425,7 +50257,7 @@ function histStatsHTML(){
 function viewHistoryBody(){
   let h = "";
   h += liveStripHTML();
-  if(!S.sessions.length) return h + edHeadHTML("day one.", "empty") + `<div class="empty nb-empty">
+  if(!S.sessions.length) return h + `<div class="empty nb-empty">
       <div class="nb-empty-t">No workouts yet</div>
       <p>Every session you finish lands here: what you lifted, how it went, and how it compares to last time.</p>
       <p class="nb-empty-w">That history is what lets Element 26 tell you when to add weight.</p>
@@ -50131,17 +50963,11 @@ function viewResearch(){
   if(RESEARCH_VIEW === "saved") return researchSavedHTML();
   const cache = researchCacheRead();
   const n = cache ? cache.papers.length : 0;
-  /* THE COUNT IS SAID TWICE, AND THE DESIGN MEANS IT TO BE. The hero is a sheet of
-     glass with the number under it \u2014 a bubble sits over the digits, which is the whole
-     composition \u2014 so the figure is half-read by design. The header states it in words
-     for anybody who wants to actually know. */
+  /* W3 / lane RS: the head is "re / search." under a glass lens, baked; the count is said
+     in the header in words. */
   return dgScreenHTML({title: "research", screen: "research",
-    heroH: dgHeroH("research"),
-    live: true,
-    right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : "",
-    /* No papers yet (offline, or before the first fetch): the lab's name instead of a
-       count, so the glass is still there rather than a blank screen top. */
-    heroWord: n ? String(n) : "lab."},
+    heroH: 420, bake: "hero-research", bakeWord: "research.",
+    right: n ? `<span>${n} paper${n === 1 ? "" : "s"}</span>` : ""},
     viewResearchBody(cache));
 }
 function viewResearchBody(cache = researchCacheRead()){
@@ -50352,6 +51178,7 @@ function researchDetailHTML(id){
       data-rssave="${attrSafe(p.id)}" aria-pressed="${researchSaved(p.id) ? "true" : "false"}"
       aria-label="${researchSaved(p.id) ? "Saved, tap to remove" : "Save this paper"}"
       >${researchBookmarkGlyph()}</button></header>
+    ${edBakeHTML("hero-research-paper", "paper.", 300, "ed-bake-paper")}
     <h1 class="rs-dt">${esc(p.title)}</h1>
     <div class="rs-paper-byline">
       ${by ? `<div class="rs-dby">${esc(by)}</div>` : ""}
@@ -51288,9 +52115,13 @@ function setGroups(){
        characters. A row has space for one fact, so it gets the consequential one: what
        the app does when a session earns more weight. */
     {k:"screen", icon:"phone", title:"The workout screen", sub:"How a session looks while you are in it, and what it asks you.",
-     val: (S.viewMode === "focus" ? "focus" : "regular") + " \u00b7 rest counts " + (p.restClock === "down" ? "down" : "up"),
+     val: "gym mode \u00b7 rest counts " + (p.restClock === "down" ? "down" : "up"),
      body: prefsScreenHTML},
     {k:"rest", icon:"timer", title:"Rest timer", val:p.restDefault ? fmtClock(p.restDefault) : "automatic"},
+    /* lane AS: the week, missed workouts, coverage, patterns */
+    {k:"week", icon:"repeat", title:"Your week", sub:"Same days or in order, what happens to a missed workout, and how each muscle is covered.",
+     val: (()=>{ try{ return (schedMode() === "days" ? "same days" : "in order") + " \u00b7 " + ({ask: "asks", letgo: "lets go", fit: "fits it in"})[schedHabit()]; }catch(e){ return ""; } })(),
+     body: ()=> schedSettingsHTML(trainPrefs())},
     {k:"sess", icon:"repeat", title:"How training is run", sub:"Warm-ups, RPE, deloads, one-limb work, and when weights go up.",
      val: p.progression === "auto" ? "weights go up on their own"
         : p.progression === "hold" ? "you manage the weights" : "asks before adding weight",
@@ -51371,7 +52202,7 @@ function setGroupRowHTML(g){
    as a wall and hunted. Three short sections give the hunt a first step: is this about
    training, about the day around it, or about the app itself. */
 const SET_SECTIONS = [
-  {t:"Training",   keys:["sess", "screen", "rest", "plan", "targets", "gym"]},
+  {t:"Training",   keys:["sess", "screen", "rest", "plan", "week", "targets", "gym"]},
   {t:"Day to day", keys:["day", "remind", "where"]},
   {t:"You and the app", keys:["acct", "share", "data", "help", "legal"]}
 ];
@@ -51513,7 +52344,7 @@ function viewSync(){
     left: `<button type="button" class="fx-back hdr-back" id="setToToday"
       aria-label="Back to Today">\u2039</button>`,
     right: `<span>v${esc(verLabel())}</span>`,
-    heroH: dgHeroH("settings"), heroWord: live3dOn() ? "you." : ""}, h);
+    heroH: 420, bake: "hero-settings-band", bakeWord: "settings."}, h);
 }
 /* Advanced stays open on the way back from one of its pages. */
 var SET_PAGE_ADV_OPEN = false;
@@ -53466,6 +54297,7 @@ function bind(){
     save(); queueSync(); render();
     toast("Rest skipped, training today");
   };
+  try{ bindSched(); }catch(e){}
   const rskK = $("#restSkipKeep");
   // Keeping it is the default, so this only has to get the offer off the screen.
   if(rskK) rskK.onclick = ()=>{ REST_SKIP_DISMISSED = todayStr(); render(); };
@@ -54265,7 +55097,7 @@ function bind(){
       drawPRBadges(ei);
       save();
       const isComplete = entryIsDone(entry);
-      if(S.viewMode==="focus" && wasComplete !== isComplete){
+      if(wasComplete !== isComplete){
         // completion flipped → the barbell gains/loses a plate
         const doShake = isComplete;
         render();
@@ -54411,6 +55243,9 @@ function bind(){
     S.active.entries = idx.map(k=> list[k]);
     const rt = S.active.restTimer;
     if(rt && pos.has(rt.e)) rt.e = pos.get(rt.e);
+    /* gym mode (decision #20): the screen follows the lift you moved, rather than staying on
+       whichever lift slid into its old place */
+    if(S.active.focusIdx != null && pos.has(S.active.focusIdx)) S.active.focusIdx = pos.get(S.active.focusIdx);
     save(); render();
     return true;
   };
@@ -54582,8 +55417,17 @@ function bind(){
   };
   document.querySelectorAll("[data-fprev]").forEach(b=> b.onclick=()=> goFocus(-1));
   document.querySelectorAll("[data-fnext]").forEach(b=> b.onclick=()=> goFocus(1));
+  /* The lift index: any lift, one tap (decision #20 keeps the whole session reachable). */
+  document.querySelectorAll("[data-fjump]").forEach(b=> b.onclick=()=>{
+    harvestActive();
+    S.active.focusIdx = Math.max(0, Math.min(parseInt(b.dataset.fjump, 10) || 0, S.active.entries.length - 1));
+    WL_OPEN = false;
+    save(); render(); window.scrollTo(0, 0);
+  });
+  const wl = document.querySelector("[data-lift-index]");
+  if(wl) wl.addEventListener("toggle", ()=>{ WL_OPEN = wl.open; });
   const appEl = $("#app");
-  if(S.active && S.viewMode==="focus"){
+  if(S.active && TAB === "workout"){
     let sx = null;
     appEl.ontouchstart = e=>{ sx = e.touches[0].clientX; };
     appEl.ontouchend = e=>{
@@ -54598,22 +55442,6 @@ function bind(){
   }
   const rt = $("#replayTour");
   if(rt) rt.onclick = ()=> startTour();
-  const gm = $("#gymModeBtn");
-  if(gm) gm.onclick = ()=>{
-    harvestActive();
-    S.viewMode = S.viewMode === "focus" ? "regular" : "focus";
-    save(); render(); window.scrollTo(0, 0);
-    toast(S.viewMode === "focus"
-      ? "Gym mode: one exercise at a time"
-      : "The whole session again");
-  };
-  document.querySelectorAll("[data-vmode]").forEach(b=> b.onclick=()=>{
-    S.viewMode = b.dataset.vmode;
-    save(); render();
-    toast(S.viewMode === "focus"
-      ? "Gym mode: one exercise at a time"
-      : "The whole session again");
-  });
   /* The training preferences. Each one only changes what the app does from here on —
      nothing already logged moves, and no exercise that states its own behaviour is
      touched. */
@@ -54773,6 +55601,32 @@ function bind(){
   document.querySelectorAll("[data-prefrpicks]").forEach(b=> b.onclick=()=>
     setPref("researchPicks", b.dataset.prefrpicks === "on",
       b.dataset.prefrpicks === "on" ? "Research picks on" : "Research picks off"));
+  /* lane AS */
+  document.querySelectorAll("[data-schedmode]").forEach(b=> b.onclick=()=>{
+    if(schedSetMode(b.dataset.schedmode)){ recomputeCycle(false); render();
+      toast(b.dataset.schedmode === "order" ? "In order: the next workout is the next one not done" : "Same days each week"); }
+  });
+  document.querySelectorAll("[data-schedhabit]").forEach(b=> b.onclick=()=>
+    setPref("missedHabit", b.dataset.schedhabit,
+      b.dataset.schedhabit === "letgo" ? "Missed workouts are let go" : b.dataset.schedhabit === "fit"
+        ? "Missed workouts go on your next free rest day" : "You'll be asked about a missed workout"));
+  document.querySelectorAll("[data-schedhelp]").forEach(b=> b.onclick=()=>
+    setPref("schedHelp", b.dataset.schedhelp === "on", b.dataset.schedhelp === "on" ? "Schedule help on" : "Schedule help off"));
+  document.querySelectorAll("[data-schedpat]").forEach(b=> b.onclick=()=>{
+    const pt = schedPatterns().find(x=> x.key === b.dataset.schedpat);
+    if(!pt || !pt.action) return;
+    if(pt.action.k === "move"){ const row = schedApplyMove(pt.action.dow);
+      if(row){ toast(dayName(row.workoutId) + " moved to " + WEEKDAY_LONG[row.toDow]); SCHED_LAST_MOVE = row.id; } }
+    else if(pt.action.k === "order"){ schedSetMode("order"); recomputeCycle(false); toast("In order from now on"); }
+    render();
+  });
+  document.querySelectorAll("[data-schedpatno]").forEach(b=> b.onclick=()=>{
+    const pt = schedPatterns().find(x=> x.key === b.dataset.schedpatno);
+    if(pt){ schedDismiss(pt.key, pt.n); render(); }
+  });
+  document.querySelectorAll("[data-schedmoveundo]").forEach(b=> b.onclick=()=>{
+    if(schedUndo(b.dataset.schedmoveundo)){ SCHED_LAST_MOVE = null; toast("Week put back"); render(); }
+  });
   document.querySelectorAll("[data-prefclimb]").forEach(b=> b.onclick=()=>
     setPref("volClimb", b.dataset.prefclimb,
       b.dataset.prefclimb === "off" ? "One set a block, whatever happens"
@@ -58032,6 +58886,12 @@ function recomputeCycle(announce){
   /* 2.13 — the block's own weekly set, for a plan the builder wrote. After the week has
      advanced, so it is the new week that gets the step. */
   try{ mesoVolumeStep(); }      catch(e){}
+  /* A SAME-DAYS PLAN'S CYCLE IS ITS WEEK (lane AS, docs/native/scheduling AUDIT case D).
+     The roll-over below waits for every workout to be done, which is right for a rotation
+     and wrong for a week pinned to weekdays: miss Legs once and the cycle stayed open for
+     good, next week's Push and Pull were not counted, and the strip sat on Legs. So when
+     the pinned week has turned over, the old cycle closes with the week, done or not. */
+  try{ schedCloseWeek(); }      catch(e){}
   // the cycle's checkmarks are always derived from actual logged sessions since cycleStart
   const done = [];
   S.sessions
@@ -62032,8 +62892,9 @@ function scoreCardHTML(q, sess){
     <b class="num"${countUp ? ' data-countup="slow"' : ""}>${esc(String(v))}</b><span>${esc(k)}</span></div>`;
   /* W3: the day and the date as the screen's top line, then the grade as the display word
      ("a." / "b+."), the glass crossing it. */
-  let p1 = `<div class="scf-kicker"><b>${esc(m.name)}</b> <span>${esc(fmtDate((sess&&sess.date)||todayStr()))}</span></div>
-  ${edHeadHTML(String(q.grade || "").toLowerCase() + ".", "finished", "ed-head-grade")}
+  /* the head bakes the letter; the plus or minus is said here, live */
+  let p1 = `<div class="scf-kicker"><b>${esc(m.name)}</b> <span>${esc(fmtDate((sess&&sess.date)||todayStr()))} \u00b7 ${esc(q.grade || "")}</span></div>
+  ${((g)=> edBakeHTML("hero-finished-" + (/^[abcd]/.test(g) ? g[0] : "f"), g + ".", 420, "ed-bake-grade"))(String(q.grade || "").toLowerCase())}
   <div class="sc-verdict" style="--scc:${col}">
     <div class="sc-lead">${esc(head ? head.title : lead)}</div>
     <div class="sc-say">${head
@@ -75921,7 +76782,7 @@ function openCycleReviewSimple(r){
   /* W3: the review opens on its display word and the cycle's volume as the big figure;
      the counts are figures on a ruled row; what moved and what held are hairline rows. */
   let h = `<h3>Cycle review</h3>
-  ${edHeadHTML("cycle.", "review", "ed-head-sheet")}
+  ${edBakeHTML("hero-cycle", "cycle.", 420, "ed-bake-sheet")}
   <div class="rev-stat ed-rev-vol"><span class="num ed-rev-n" data-countup>${r.cur.vol.toLocaleString()}</span> <span class="ed-rev-u">${unitWord()} moved</span>
     ${pct!=null?`<span class="num ed-rev-pct" style="color:${pct>=0?"var(--ok)":"var(--bad)"}">${pct>=0?"+":""}${pct}% vs last cycle</span>`:""}</div>
   <div class="rev-stat ed-rev-days">${r.cur.n} workouts, ${esc(dayLine)}</div>
@@ -76468,6 +77329,8 @@ const BACKUP_FIELDS = [
   /* Which gym is home. Said once, deliberately, and never inferred from session counts
      — see homeGym(). A backup without it would re-open that question on a restore. */
   "homeGym","exMuscles","rpeSugSkip","maxes","bodyLog","hurts","reviews","sessions","savedAt",
+  /* lane AS: the schedule log, what was dismissed, and the week-close marker */
+  "schedLog","schedDismiss","schedWeekV",
   /* P0-2 \u2014 where the log changed convention. A fact about how the numbers in
      `sessions` are to be READ, so a backup carrying the sessions without it restores a
      log whose loads can no longer be compared with each other. bwEx, just below, learned
@@ -76607,6 +77470,13 @@ function mergeStalls(local, remote){
 /* The change log is append-only, so merging is a union. Two devices editing the same
    exercise in the same millisecond is the only collision possible, and keeping both
    entries is the honest answer to it. */
+/* Lane AS: the schedule log is append-only rows with unique ids (an undo is a row of its
+   own), so two devices merge by taking the union by id. Nothing is ever dropped. */
+function mergeSchedLog(localArr, remoteArr){
+  const byId = new Map();
+  [...(localArr || []), ...(remoteArr || [])].forEach(r=>{ if(r && r.id && !byId.has(r.id)) byId.set(r.id, r); });
+  return [...byId.values()].sort((a, b)=> (a.at || 0) - (b.at || 0));
+}
 function mergePlanLog(localArr, remoteArr){
   const byKey = new Map();
   [...(localArr||[]), ...(remoteArr||[])].forEach(c=>{
@@ -76712,6 +77582,7 @@ async function pullFromGist(){
     S.restAuto = [...new Set([...(S.restAuto||[]), ...(remote.restAuto||[])])]
       .filter(d=>S.restDeleted.indexOf(d) < 0).sort();
     S.planLog = mergePlanLog(S.planLog, remote.planLog);
+    S.schedLog = mergeSchedLog(S.schedLog, remote.schedLog);
     S.restDays = pickRestDay(S.restDays, remote.restDays || remote.restDay)
       .filter(d=>(S.restDeleted||[]).indexOf(d) < 0);
     S.deleted = [...tomb];
@@ -76791,6 +77662,7 @@ async function syncNow(announce){
     S.restAuto = [...new Set([...(S.restAuto||[]), ...(remote.restAuto||[])])]
       .filter(d=>S.restDeleted.indexOf(d) < 0).sort();
       S.planLog = mergePlanLog(S.planLog, remote.planLog);
+      S.schedLog = mergeSchedLog(S.schedLog, remote.schedLog);
       S.deleted = [...tomb];
       S.sessions = mergeSessions(S.sessions, remote.sessions||[], tomb);
       reconcileCycleAfterMerge(remote.cycleStart);
@@ -76816,6 +77688,7 @@ async function syncNow(announce){
     S.restAuto = [...new Set([...(S.restAuto||[]), ...(remote.restAuto||[])])]
       .filter(d=>S.restDeleted.indexOf(d) < 0).sort();
       S.planLog = mergePlanLog(S.planLog, remote.planLog);
+      S.schedLog = mergeSchedLog(S.schedLog, remote.schedLog);
       S.restDays = pickRestDay(S.restDays, remote.restDays || remote.restDay)
       .filter(d=>(S.restDeleted||[]).indexOf(d) < 0);
       S.deleted = [...tomb];
@@ -78065,6 +78938,7 @@ function mergeBackup(into, d){
   ["restDays","restLog","skipLog","restDeleted","restAuto","deleted","planLog"].forEach(k=>{
     if(d[k]) into[k] = uniqDates(into[k], d[k]);
   });
+  if(Array.isArray(d.schedLog)) into.schedLog = mergeSchedLog(into.schedLog, d.schedLog);
   ["checkins","exAliases","stalls","asymRetired","exMuscles","rpeSugSkip","maxes","bodyLog"].forEach(k=>{
     if(d[k] && typeof d[k] === "object") into[k] = Object.assign({}, into[k]||{}, d[k]);
   });
@@ -80648,6 +81522,9 @@ if(hasAccount() && accountAuth()) accountPull().then(ok=>{ if(ok) render(); });
 if(S.pushOn) setTimeout(pushSyncSchedule, 1500);
 /* A report that could not be sent last time goes now, quietly. */
 setTimeout(flushReports, 2500);
+/* Lane AS: "let it go" / "fit it in" act on their own once the app is up (not inside
+   migrate(), which runs before the weekday names exist). */
+setTimeout(()=>{ try{ if(!S.active && schedAuto()) render(); }catch(e){} }, 1200);
 /* Element 26 is moving off the web: the notice opens by itself until the data is saved. */
 setTimeout(()=>{ try{ moveNoticeAuto(0); }catch(e){} }, 1800);
 /* Coming back to the app after a while: pull the account's copy, in case the last
@@ -80657,6 +81534,20 @@ document.addEventListener("visibilitychange", ()=>{
   /* A week can lapse while the app is in the background, and the deload that ran out
      while it was away is closed here rather than by whichever render happens next. */
   try{ if(appHeartbeat()) render(); }catch(e){}
+  /* LANE AS: a day can turn over while the app sits in the background, and the missed
+     day, the week's roll-over and the missed-workout card must not wait for a cold start
+     (that wait is what left a user unable to do a missed workout on his rest day). */
+  /* Only redrawn when something did change (or the day turned over): an unconditional
+     render here restarted the hero video that had been paused off screen. */
+  try{ if(!S.active){
+    const snap = ()=> JSON.stringify([S.cycleStart, S.cycleDone, S.pointer, S.restDays, S.skipLog, S.override,
+                                      (S.schedLog || []).length, S.lastCycle]);
+    const before = snap();
+    fillMissedRestDays(Date.now()); recomputeCycle(false); schedAuto();
+    const day = todayStr();
+    if(snap() !== before || SCHED_RESUME_DAY !== day){ save(); render(); }
+    SCHED_RESUME_DAY = day;
+  } }catch(e){}
   if(accountAuth()) accountPull().then(ok=>{ if(ok) render(); });
   /* A timer set with setTimeout does not survive a phone that suspends the page, so
      coming back re-arms the one that is still ahead of us and quietly settles the one

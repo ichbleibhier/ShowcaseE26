@@ -70,11 +70,21 @@ console.log("3 - AND THE CARD DRAWS WHAT THE ROW SAYS");
 /* The invariant that matters on screen: a ramp appears on exactly the cards whose row
    earned one, in the order the cards are in. */
 {
-  const r = await ev(()=>{
-    const cards=[...document.querySelectorAll('.card.ex')];
-    const drawn = cards.map(c=> !!c.querySelector('.warm'));
+  /* OWNER-DECISIONS #20: gym mode is the only workout screen, so the cards are read one lift
+     at a time (focusIdx, which Prev / Next and the lift index move) rather than off the long
+     page all at once. Same reading, same comparison. */
+  const r = await ev(async ()=>{
+    const drawn = []; let n = 0;
+    for(let i = 0; i < S.active.entries.length; i++){
+      S.active.focusIdx = i; render();
+      await new Promise(res=> setTimeout(res, 20));
+      const cards = [...document.querySelectorAll('.card.ex')];
+      n += cards.length;
+      cards.forEach(c=> drawn.push(!!c.querySelector('.warm')));
+    }
+    S.active.focusIdx = 0; render();
     const want  = S.active.entries.map(e=> !!e.warm);
-    return {drawn, want, n: cards.length};
+    return {drawn, want, n};
   });
   console.log("   ", JSON.stringify(r));
   ck("one card per movement", r.n === r.want.length, r.n + " of " + r.want.length);

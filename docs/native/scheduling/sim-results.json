@@ -1,0 +1,576 @@
+{
+ "weeks": 16,
+ "note": "software validation only",
+ "rows": [
+  {
+   "profile": "the reported user (PPL+UL, makes misses up)",
+   "plan": "ppl_ul",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 76,
+    "restDayMakeups": 8,
+    "missedDays": 12,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 14,
+    "stuckDays": 4,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 17,
+     "pull": 16,
+     "legs": 15,
+     "upper": 15,
+     "lower": 13
+    },
+    "balance": 0.76,
+    "shortShare": 0.01,
+    "lightShare": 0.14,
+    "overlap": 5
+   },
+   "new": {
+    "sessions": 75,
+    "restDayMakeups": 7,
+    "missedDays": 12,
+    "backlogMax": 2,
+    "dupDays": 0,
+    "cyclesClosed": 26,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 16,
+     "pull": 16,
+     "legs": 14,
+     "upper": 14,
+     "lower": 15
+    },
+    "balance": 0.88,
+    "shortShare": 0.01,
+    "lightShare": 0.16,
+    "overlap": 2
+   }
+  },
+  {
+   "profile": "owner's habit (PPL+UL, lets misses go)",
+   "plan": "ppl_ul",
+   "pinned": true,
+   "habit": "letgo",
+   "old": {
+    "sessions": 68,
+    "restDayMakeups": 0,
+    "missedDays": 12,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 12,
+    "stuckDays": 5,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 14,
+     "pull": 14,
+     "legs": 14,
+     "upper": 14,
+     "lower": 12
+    },
+    "balance": 0.86,
+    "shortShare": 0.01,
+    "lightShare": 0.3,
+    "overlap": 0
+   },
+   "new": {
+    "sessions": 68,
+    "restDayMakeups": 0,
+    "missedDays": 12,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 21,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 14,
+     "pull": 14,
+     "legs": 14,
+     "upper": 14,
+     "lower": 12
+    },
+    "balance": 0.86,
+    "shortShare": 0.01,
+    "lightShare": 0.3,
+    "overlap": 0
+   }
+  },
+  {
+   "profile": "beginner, full body x3",
+   "plan": "full3",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 44,
+    "restDayMakeups": 6,
+    "missedDays": 10,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 17,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "fullA": 14,
+     "fullB": 15,
+     "fullC": 15
+    },
+    "balance": 0.93,
+    "shortShare": 0.01,
+    "lightShare": 0.34,
+    "overlap": 7
+   },
+   "new": {
+    "sessions": 45,
+    "restDayMakeups": 7,
+    "missedDays": 10,
+    "backlogMax": 2,
+    "dupDays": 0,
+    "cyclesClosed": 29,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "fullA": 14,
+     "fullB": 16,
+     "fullC": 15
+    },
+    "balance": 0.88,
+    "shortShare": 0.01,
+    "lightShare": 0.27,
+    "overlap": 7
+   }
+  },
+  {
+   "profile": "intermediate, upper/lower, hypertrophy",
+   "plan": "ul4",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 62,
+    "restDayMakeups": 3,
+    "missedDays": 5,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 19,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "upper": 14,
+     "lower": 16,
+     "upper2": 16,
+     "lower2": 16
+    },
+    "balance": 0.88,
+    "shortShare": 0,
+    "lightShare": 0.16,
+    "overlap": 2
+   },
+   "new": {
+    "sessions": 62,
+    "restDayMakeups": 3,
+    "missedDays": 5,
+    "backlogMax": 1,
+    "dupDays": 0,
+    "cyclesClosed": 29,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "upper": 15,
+     "lower": 15,
+     "upper2": 16,
+     "lower2": 16
+    },
+    "balance": 0.94,
+    "shortShare": 0,
+    "lightShare": 0.21,
+    "overlap": 2
+   }
+  },
+  {
+   "profile": "strength-focused, upper/lower, 'fit it in'",
+   "plan": "ul4",
+   "pinned": true,
+   "habit": "fit",
+   "old": {
+    "sessions": 61,
+    "restDayMakeups": 5,
+    "missedDays": 8,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 16,
+    "stuckDays": 3,
+    "rewritten": 0,
+    "perWorkout": {
+     "upper": 16,
+     "lower": 17,
+     "upper2": 13,
+     "lower2": 15
+    },
+    "balance": 0.76,
+    "shortShare": 0.01,
+    "lightShare": 0.22,
+    "overlap": 3
+   },
+   "new": {
+    "sessions": 62,
+    "restDayMakeups": 8,
+    "missedDays": 10,
+    "backlogMax": 1,
+    "dupDays": 0,
+    "cyclesClosed": 29,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "upper": 14,
+     "lower": 16,
+     "upper2": 16,
+     "lower2": 16
+    },
+    "balance": 0.88,
+    "shortShare": 0,
+    "lightShare": 0.1,
+    "overlap": 1
+   }
+  },
+  {
+   "profile": "advanced, PPL x2 (six days)",
+   "plan": "ppl6",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 90,
+    "restDayMakeups": 3,
+    "missedDays": 9,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 14,
+    "stuckDays": 10,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 15,
+     "pull": 16,
+     "legs": 15,
+     "push2": 13,
+     "pull2": 15,
+     "legs2": 16
+    },
+    "balance": 0.81,
+    "shortShare": 0,
+    "lightShare": 0.21,
+    "overlap": 2
+   },
+   "new": {
+    "sessions": 91,
+    "restDayMakeups": 4,
+    "missedDays": 9,
+    "backlogMax": 2,
+    "dupDays": 0,
+    "cyclesClosed": 26,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 15,
+     "pull": 16,
+     "legs": 15,
+     "push2": 13,
+     "pull2": 16,
+     "legs2": 16
+    },
+    "balance": 0.81,
+    "shortShare": 0,
+    "lightShare": 0.16,
+    "overlap": 2
+   }
+  },
+  {
+   "profile": "strict weekly schedule",
+   "plan": "ppl_ul",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 79,
+    "restDayMakeups": 0,
+    "missedDays": 1,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 19,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 16,
+     "pull": 16,
+     "legs": 15,
+     "upper": 16,
+     "lower": 16
+    },
+    "balance": 0.94,
+    "shortShare": 0.01,
+    "lightShare": 0.05,
+    "overlap": 0
+   },
+   "new": {
+    "sessions": 79,
+    "restDayMakeups": 0,
+    "missedDays": 1,
+    "backlogMax": 1,
+    "dupDays": 0,
+    "cyclesClosed": 30,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 16,
+     "pull": 16,
+     "legs": 15,
+     "upper": 16,
+     "lower": 16
+    },
+    "balance": 0.94,
+    "shortShare": 0.01,
+    "lightShare": 0.05,
+    "overlap": 0
+   }
+  },
+  {
+   "profile": "unpredictable schedule",
+   "plan": "ppl_ul",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 57,
+    "restDayMakeups": 6,
+    "missedDays": 29,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 11,
+    "stuckDays": 1,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 12,
+     "pull": 9,
+     "legs": 12,
+     "upper": 12,
+     "lower": 12
+    },
+    "balance": 0.75,
+    "shortShare": 0.05,
+    "lightShare": 0.61,
+    "overlap": 2
+   },
+   "new": {
+    "sessions": 62,
+    "restDayMakeups": 11,
+    "missedDays": 29,
+    "backlogMax": 3,
+    "dupDays": 0,
+    "cyclesClosed": 20,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 11,
+     "pull": 10,
+     "legs": 14,
+     "upper": 14,
+     "lower": 13
+    },
+    "balance": 0.71,
+    "shortShare": 0.02,
+    "lightShare": 0.51,
+    "overlap": 0
+   }
+  },
+  {
+   "profile": "frequent misser",
+   "plan": "bro5",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 47,
+    "restDayMakeups": 8,
+    "missedDays": 41,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 5,
+    "stuckDays": 3,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 11,
+     "pull": 9,
+     "legs": 11,
+     "upper": 12,
+     "arms": 4
+    },
+    "balance": 0.33,
+    "shortShare": 0.13,
+    "lightShare": 0.66,
+    "overlap": 7
+   },
+   "new": {
+    "sessions": 48,
+    "restDayMakeups": 9,
+    "missedDays": 41,
+    "backlogMax": 4,
+    "dupDays": 0,
+    "cyclesClosed": 15,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 9,
+     "pull": 9,
+     "legs": 14,
+     "upper": 13,
+     "arms": 3
+    },
+    "balance": 0.21,
+    "shortShare": 0.1,
+    "lightShare": 0.61,
+    "overlap": 4
+   }
+  },
+  {
+   "profile": "always misses Mondays",
+   "plan": "bro5",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 67,
+    "restDayMakeups": 7,
+    "missedDays": 20,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 13,
+    "stuckDays": 4,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 7,
+     "pull": 15,
+     "legs": 16,
+     "upper": 15,
+     "arms": 14
+    },
+    "balance": 0.44,
+    "shortShare": 0.01,
+    "lightShare": 0.31,
+    "overlap": 13
+   },
+   "new": {
+    "sessions": 71,
+    "restDayMakeups": 11,
+    "missedDays": 20,
+    "backlogMax": 2,
+    "dupDays": 0,
+    "cyclesClosed": 24,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 13,
+     "pull": 15,
+     "legs": 16,
+     "upper": 14,
+     "arms": 13
+    },
+    "balance": 0.81,
+    "shortShare": 0,
+    "lightShare": 0.2,
+    "overlap": 11
+   }
+  },
+  {
+   "profile": "limited days, consecutive training",
+   "plan": "ppl6",
+   "pinned": true,
+   "habit": "ask",
+   "old": {
+    "sessions": 61,
+    "restDayMakeups": 3,
+    "missedDays": 38,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 5,
+    "stuckDays": 20,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 16,
+     "pull": 16,
+     "legs": 15,
+     "push2": 4,
+     "pull2": 5,
+     "legs2": 5
+    },
+    "balance": 0.25,
+    "shortShare": 0.08,
+    "lightShare": 0.88,
+    "overlap": 1
+   },
+   "new": {
+    "sessions": 63,
+    "restDayMakeups": 5,
+    "missedDays": 38,
+    "backlogMax": 3,
+    "dupDays": 0,
+    "cyclesClosed": 17,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "push": 14,
+     "pull": 16,
+     "legs": 15,
+     "push2": 5,
+     "pull2": 6,
+     "legs2": 7
+    },
+    "balance": 0.31,
+    "shortShare": 0.02,
+    "lightShare": 0.85,
+    "overlap": 0
+   }
+  },
+  {
+   "profile": "in order (rolling), frequent misser",
+   "plan": "ul4",
+   "pinned": false,
+   "habit": "ask",
+   "old": {
+    "sessions": 35,
+    "restDayMakeups": 0,
+    "missedDays": 22,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 11,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "upper": 12,
+     "lower": 11,
+     "upper2": 6,
+     "lower2": 6
+    },
+    "balance": 0.5,
+    "shortShare": 0.28,
+    "lightShare": 0.72,
+    "overlap": 2
+   },
+   "new": {
+    "sessions": 43,
+    "restDayMakeups": 0,
+    "missedDays": 27,
+    "backlogMax": 0,
+    "dupDays": 0,
+    "cyclesClosed": 14,
+    "stuckDays": 0,
+    "rewritten": 0,
+    "perWorkout": {
+     "upper": 14,
+     "lower": 14,
+     "upper2": 8,
+     "lower2": 7
+    },
+    "balance": 0.5,
+    "shortShare": 0.1,
+    "lightShare": 0.75,
+    "overlap": 3
+   }
+  }
+ ]
+}

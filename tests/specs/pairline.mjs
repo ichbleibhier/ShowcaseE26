@@ -173,6 +173,9 @@ ck("which pair is open is not written into the saved state", d5.saved);
 
 console.log("\n6. the two-handed movement is untouched (control)");
 const d6 = await p.evaluate(()=>{
+  /* OWNER-DECISIONS #20: gym mode draws one lift at a time; the bench (entry 1) is brought
+     on screen the way the lift index does before it is read (was: already on the long page). */
+  S.active.focusIdx = 1; render();
   const bench = S.active.entries[1];
   return {paired: entryPerSide(bench),
           rows: Array.from(document.querySelectorAll("#app .set"))

@@ -52,13 +52,21 @@ console.log("1 - SITTING ON YOUR SET, THERE IS NOTHING TO GO BACK TO");
   ck("so no arrow is drawn", r.shown === false, String(r.shown));
 }
 
-console.log("2 - SCROLL DOWN PAST IT AND IT POINTS BACK UP");
+console.log("2 - GO TO ANOTHER LIFT AND IT POINTS BACK UP");
 {
-  await p.evaluate(()=> window.scrollTo(0, document.documentElement.scrollHeight));
+  /* OWNER-DECISIONS #20: gym mode draws one lift, so the lift you are on cannot be scrolled
+     out of sight; leaving it is going to another lift. Was: scroll to the foot of the long
+     page until the card is above the screen. Now: jump to the third lift from the lift index. */
+  await p.evaluate(async ()=>{
+    document.querySelector('[data-lift-index] > summary').click();
+    document.querySelector('[data-fjump="2"]').click();
+    await new Promise(r2=> setTimeout(r2, 150));
+  });
   await p.waitForTimeout(250);
   const r = await state();
-  console.log("   ", JSON.stringify(r));
-  ck("the card is above the screen now", r.cardTop != null && r.cardTop < 0, String(r.cardTop));
+  const away = await p.evaluate(()=> ({focus: S.active.focusIdx, live: sessionLiveSet().ei}));
+  console.log("   ", JSON.stringify(r), JSON.stringify(away));
+  ck("you are on another lift now", away.focus === 2 && away.live === 0, JSON.stringify(away));
   ck("THE ARROW IS THERE", r.shown, String(r.shown));
   ck("pointing the way back", r.up === true, String(r.up));
   ck("and it says what it goes to", /your set/i.test(r.txt || ""), r.txt);
@@ -69,7 +77,8 @@ console.log("3 - AND TAPPING IT TAKES YOU BACK");
   const r = await p.evaluate(async ()=>{
     document.getElementById('liveJump').click();
     await new Promise(r2=> setTimeout(r2, 900));
-    const card=document.querySelector('.set.is-live').closest('.card.ex');
+    const row = document.querySelector('.set.is-live');
+    const card = row ? row.closest('.card.ex') : document.body;
     const t = card.getBoundingClientRect();
     return {top: Math.round(t.top), bottom: Math.round(t.bottom),
             still: !!document.getElementById('liveJump')};
@@ -94,13 +103,16 @@ console.log("4 - IT TRACKS THE SET YOU ARE ACTUALLY ON");
     window.scrollTo(0, 0);
     await new Promise(r2=> setTimeout(r2, 300));
     const el=document.getElementById('liveJump');
-    const row=document.querySelector('.set.is-live');
-    return {ei: row ? row.querySelector('input[data-e]').dataset.e : null,
+    /* OWNER-DECISIONS #20: in gym mode the live set is on another lift (the fourth) while you
+       are still on the first, so it is read from the session rather than off the page.
+       Was: the .set.is-live row's data-e, on the long page. */
+    const ls = sessionLiveSet();
+    return {ei: ls.ei >= 0 ? String(ls.ei) : null,
             shown: !!el, up: el ? el.classList.contains('lj-up') : null,
             arrow: el ? el.querySelector('.lj-arrow').textContent.trim() : null};
   });
   console.log("   ", JSON.stringify(r));
-  ck("the live set has moved down the page", r.ei === "3", String(r.ei));
+  ck("the live set has moved on to the fourth lift", r.ei === "3", String(r.ei));
   ck("the arrow is shown from the top of the page", r.shown, String(r.shown));
   ck("and points DOWN this time", r.up === false && r.arrow === "↓",
      JSON.stringify({up: r.up, arrow: r.arrow}));
@@ -110,9 +122,14 @@ console.log("5 - IT KEEPS OUT OF THE REST CLOCK'S WAY");
 {
   const r = await p.evaluate(async ()=>{
     const st = S.active.entries[3].sets[0];
+    /* #20: the fourth lift is brought on screen (as the arrow or the lift index would). */
+    S.active.focusIdx = 3;
     st.weight="50"; st.reps="10"; save(); render();
     const chk = document.querySelector('.chk[data-e="3"][data-s="0"]');
     if(chk) chk.click();
+    /* #20: the arrow shows when you are on another lift, so go to the first while resting
+       (was: scroll to the foot of the long page). */
+    S.active.focusIdx = 0; render();
     window.scrollTo(0, document.documentElement.scrollHeight);
     await new Promise(r2=> setTimeout(r2, 400));
     const j=document.getElementById('liveJump'), pill=document.getElementById('restUI');
@@ -132,20 +149,29 @@ console.log("5 - IT KEEPS OUT OF THE REST CLOCK'S WAY");
 
 console.log("6 - AND IT IS A SESSION CONTROL, NOT A PAGE CONTROL");
 {
+  /* Was: "nor in gym mode, where there is nowhere else to be". With gym mode the only screen
+     (decision #20) there is somewhere else to be: another lift. So the second check is now
+     that from another lift the arrow takes you to the lift you are on, and then goes. */
   const r = await p.evaluate(async ()=>{
     TAB="today"; render();
     await new Promise(r2=> setTimeout(r2, 250));
     const onToday = !!document.getElementById('liveJump');
-    TAB="workout"; S.viewMode="focus"; render();
-    window.scrollTo(0, document.documentElement.scrollHeight);
+    TAB="workout"; S.active.restTimer = null; S.active.focusIdx = 0; render();
+    window.scrollTo(0, 0);
     await new Promise(r2=> setTimeout(r2, 250));
-    const inGym = !!document.getElementById('liveJump');
-    S.viewMode="regular"; render();
-    return {onToday, inGym};
+    const j = document.getElementById('liveJump');
+    const offered = !!j;
+    if(j) j.click();
+    await new Promise(r2=> setTimeout(r2, 500));
+    return {onToday, offered, landed: S.active.focusIdx, live: sessionLiveSet().ei,
+            row: !!document.querySelector('.set.is-live'), still: !!document.getElementById('liveJump')};
   });
   console.log("   ", JSON.stringify(r));
   ck("it is not on another tab", r.onToday === false, String(r.onToday));
-  ck("nor in gym mode, where there is nowhere else to be", r.inGym === false, String(r.inGym));
+  ck("from another lift it is offered", r.offered === true, String(r.offered));
+  ck("and a tap lands on the lift you are on, with your set on screen", r.landed === r.live && r.row === true,
+     JSON.stringify(r));
+  ck("and the arrow takes itself away", r.still === false, String(r.still));
 }
 
 console.log(errs.length ? ("PAGE ERRORS: "+errs.join(" | ")) : "no page errors");

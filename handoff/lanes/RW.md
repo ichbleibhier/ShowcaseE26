@@ -166,3 +166,196 @@ change that makes the workout head taller will fail it again for that reason, no
    redraw rather than the shared restyle.
 4. A real-phone pass: iPhone Safari backdrop blur on the bar and sheets, press feel, Reduce Motion.
 5. `sw.js` precache for the fonts (not my file).
+
+## After the lead's review of 8ddc595 (decisions 1-3, fixes a-d)
+
+* **Tab bar on Today (decision 1)**: `<nav>` carries `.ed3` and the bar rules are written on `nav.ed3`,
+  so Today has the editorial bar too. Proof that the page above it did not move:
+  `node docs/native/redesign/web3/todaylock.mjs <6bf87a8 checkout>` shoots both builds with time frozen
+  (Playwright clock), every video paused at frame 0 and all animation off. Today and today-rest:
+  **0 pixels differ above row 724**; rows 724-757 differ by at most 14/255, which is the OLD bar's drop
+  shadow spilling 34 px above its top edge (row 758); the new bar has no shadow. Shots:
+  `web3/lock-{before,after}-{today,today-rest}.png`. webredesign does not hash the bar (it still passes);
+  no Today spec changed. My own web3 spec now asks for the editorial bar on Today (it asked for the old one).
+* **sw.js (decision 2)**: the two InterDisplay woff2 files are in the precache list. VERSION is not
+  bumped: it must equal index.html's APP_VERSION (version.mjs), so the fonts are precached on the next
+  release's install. version, glassmedia, mark pass.
+* **Shapes (decision 3)**: ED_SHAPES placeholders kept.
+* **Fix a, Workout set rows**: CSS only, the logger's markup untouched. Each set is a hairline row: set
+  number, a 26 px tabular weight with a small unit drawn inside the field (lb or kg read from the field's
+  own aria label, so kg users see kg), reps with "reps", a quiet RPE (16 px, redesign3), and a tick drawn
+  as a 36 px circle inside its 48 px target, cream outline, filled cream when done. The exercise head is
+  plain text; bar weight, warm-ups and plate lines lost their pills.
+* **Fix b, glass over rows**: glass/layout.js places shapes down each tab by page y; the new layouts put
+  rows there. The shapes BELOW each hero band are hidden on Plan, Settings, Research, Body and History
+  (by `data-still`, never the element with `data-glass-hero`). **For the shapes lane**: those screens need
+  their below-the-hero shapes recomposed for the editorial layouts, or none.
+* **Fix c, Finished**: sets / lb moved / records as one row of three; the score (the tile gradeup needs
+  to count up) is a quiet "Score 83 out of 100" line under it. Layout only.
+* **Fix d**: an audit of every filled or bordered-and-rounded surface left in the scope (Body's panels,
+  the before-you-start stack, a lift's chart and list, the rest layout editor, the night-start field, the
+  session arrows), each now a hairline block or plain text; the cycle review's drop is ink2, not coral;
+  sentence case restored where the old design lowered labels. Rescore in SCORES.md ("rescored after the
+  lead's review"): mean 4.54 over 20 screens; **still under 4.5: Body 4.4, Research 4.4, Settings 4.3**
+  (two held by their hero bands, which are the shapes lane's; Body by its long detail page).
+
+### Full suite after the review fixes
+
+That run was stopped part-way (36 specs, 0 failures) when decision #20 arrived, because the gym-mode
+change needed a full run of its own; see the next section.
+
+## OWNER-DECISIONS #20: gym mode is the only workout screen
+
+Owner: "make it so you can only use the gym mode not the original with the extremely long page that's
+default". Staging (940f44a) merged into this branch first.
+
+* **The screen.** `viewActiveSession()` always draws one lift. It is built from the LONG page's own
+  exercise card (not the old gym-mode card), so every per-lift control the long page had is there for
+  the lift you are on: plates, warm-ups, last time, the hint and its Why, technique, the ⋯ menu (move
+  earlier / later, note, switch, skip), +/− set. Around it: the session tools (Less time, Other gym,
+  Voice), the rebuilt-for-this-gym and cut-to-time cards, the plan-edits and plan-held cards, the bar
+  loader from the old gym mode, Prev / Next, session note and feel, add exercise, Finish, Discard.
+* **Every lift reachable.** A new lift index above the lift (`workoutLiftIndexHTML`, rows with
+  `data-fjump`, sets done of sets, the current one marked; a superset is one stop). The fold's open
+  state is screen state (`WL_OPEN`), never saved. The back-to-your-set arrow now works in gym mode:
+  when the set you are on is on another lift it points that way and a tap goes there.
+* **Data.** `migrate()` sets `viewMode = "focus"` (a stored "regular" or "list" reads as gym mode);
+  nothing else changes. The long page created each one-limb set's L/R objects as it drew every row;
+  gym mode creates them for every lift on each render with the same `sideTarget()` /
+  `pairSidesWanted()`, so a stored session has exactly the shape it had (pairnote checks it).
+* **Removed.** The Gym mode / All lifts tool (`gymModeToolHTML`, `#gymModeBtn`) and its handler, the
+  Settings segment (`data-vmode`) and its handler, the layout picture (`prefsScreenMockHTML`, `.wsm*`
+  rules), the old gym-mode view (`viewFocusSession`, `focusFooter`, `focusNoteCardHTML`) and the long
+  page's collapsed previews (`details[data-workout-preview]`). The Settings page now says "Gym mode.
+  One exercise at a time, with bigger controls. Every other lift is one tap away in the list above it."
+  and keeps the rest-timer and the other settings.
+* **New spec `gymonly`** (in run.js): no switch on the session or in Settings, and the old switch code
+  is gone; stored "regular", "list" and nothing all read as gym mode; the index reaches every lift with
+  one card per step; each long-page action is present; Prev / Next move without writing into the
+  session. Passes here; against staging it fails 9 checks (the commit message said 21; 9 is the
+  measured number).
+
+### Spec assertions changed under decision #20 (old vs new)
+
+| Spec | Old | New |
+|---|---|---|
+| logger 1-3, 5 | one render of the long page: 3 cards, 10 set rows, 6 banked, one live row at 1:2, >= 3 targets | the same counts summed over the three gym-mode steps (focusIdx 0..2), plus "one card per step" |
+| logger 6 | "there is a switch on the session", it turns gym mode on and off | no switch; a stored regular opens gym mode with one card; the index offers 3 lifts and a row takes you to Cable Fly |
+| screenpref 1 | every old attribute (data-vmode included) still present; every old value reachable | every attribute but data-vmode present, and data-vmode absent; every value but the data-vmode ones reachable |
+| screenpref 2 | the two data-vmode taps; state compared with viewMode; >= 6 taps moved | no data-vmode taps; state compared without viewMode, and the new build's viewMode is focus; >= 5 taps moved |
+| screenpref 3 | the layout picture shows rows for the session and a card for gym mode, no words, aria-hidden | no picture, no switch, and the page names Gym mode |
+| gympref 2 | state compared with viewMode | compared without viewMode; the new build's viewMode is focus |
+| warmorder 3 | the cards read off the long page | the same reading, lift by lift (focusIdx) |
+| pairline 6, coach B/D, redesign6 1, logstill 1 | the lift read was already on the long page | it is brought on screen first (focusIdx), as the lift index does |
+| dgworkout | 4 cards on one page, Pec Deck in a collapsed preview | 4 stops in the lift index, 1 card per step, the superset's step draws the superset card, Pec Deck reached from the index with its fields editable; the superset rounds fold as before |
+| dgtoday 13 | CONTROL: more than one lift rendered | exactly one lift rendered |
+| livejump 2-3 | scroll to the foot of the long page, the card above the screen, the arrow points up | go to the third lift from the index while the set you are on is on the first; the arrow points up and a tap brings it back |
+| livejump 4 | the live row read off the page (data-e 3) | the live set read from the session (sessionLiveSet, 3) |
+| livejump 5 | scroll down while resting | go to another lift while resting; the arrow and the dock still do not overlap |
+| livejump 6 | "nor in gym mode, where there is nowhere else to be" | from another lift the arrow is offered, a tap lands on your lift with your set on screen, and it goes |
+| plategap 5 | the rung held where the long page drew it | scrolled into view first (the index and loader sit above the lift in gym mode) |
+
+### Full suite after the review fixes and decision #20
+
+Environment first: `git fetch --unshallow` (done), `npm ci` in `mobile/` and `packages/core/` (done;
+engineparity, glassoriginal and nativeglass then pass).
+
+Full `node tests/run.js`, serial, at 8c836f2: **378 of 380 passed**. The two failures, both fixed after:
+* **addsetdd**: a superset's +set menu and its move arrows were read off the long page. The spec now
+  brings the pair on screen (focusIdx), and the APP now keeps you on the lift you moved: `moveEntry()`
+  carries `focusIdx` to the moved lift's new place (in gym mode, moving a lift used to leave you looking
+  at whichever lift slid into its old slot). addsetdd passes.
+* **spin**: History's two ornaments must take turns playing; fix b had hidden the small torus, so only
+  one played. The torus is shown again and History's three figures moved below it (96px under the hero
+  band) so no glass sits on a figure. spin, web3, history pass.
+The suite is run once more, in full, after the glass heads are wired (next section).
+
+## The glass heads from lane RS (staging e207764, handoff/lanes/RS.md)
+
+| Screen | Head | How |
+|---|---|---|
+| Body | `hero-body` ("body.", two cells) | baked head in the hero band (420), layer steps aside |
+| Research | `hero-research` ("re / search.", lens) | baked head (420); the count stays in the header in words |
+| A paper | `hero-research-paper` ("paper.", knot) | baked head (300) above the title |
+| Settings | `hero-settings-band` ("set / tings.", band) | baked head (420), replacing the layer's video |
+| Records | `hero-records` ("rec / ords.", amber star) | baked head on the page |
+| Finished | `hero-finished-{a,b,c,d,f}` | the grade's letter picks the head; the plus or minus is said live in the top line ("Mon, Nov 16 · B+") |
+| Cycle review | `hero-cycle` ("cycle.", discs) | baked head in the sheet; its h3 stays for screen readers |
+| History, empty | `hero-history-empty` ("day / one.", jack) | baked head; the layer steps aside when nothing is logged |
+| Welcome (account, first screen) | `hero-welcome` ("hello.") | baked head in dgFirstHead |
+| Last first-run step | `hero-welcome-26` ("26.", atom) | baked head in dgFirstHead |
+| Workout | `hero-workout-plate-glass` (text-free plate) | over the live clock; see below |
+| History, Plan | shipped art | unchanged |
+
+* `edBakeHTML(name, word, h, cls)`: a box of the render's proportions; a muted, inline, looping
+  `<video>` from `assets/hero-video/<name>.mp4` with the still as its poster, or the still alone when
+  Reduce Motion is on. The baked word is the element's `aria-label` (role img); the screen's own
+  heading stays the heading. No live display word is drawn where the word is baked (no doubling).
+* **Loops copied** byte for byte from `mobile/assets/hero/` into `assets/hero-video/` under their own
+  (new) names: body, research, research-paper, settings-band, records, cycle, history-empty,
+  finished-a/b/c/d/f, welcome, welcome-26 (9.2 MB). Nothing overwritten. **sw.js unchanged**: it does
+  not precache hero media (neither assets/heroes nor assets/hero-video), so the new files follow suit.
+* **The glass layer steps aside** on Body, Research (and a paper), Settings, Workout and empty History
+  (`glassSceneFor()` returns ""), and those five are dropped from `GLASS_LIVE_SCREENS`, so they are not
+  warmed (redesign4's rule: nothing warmed that is never drawn). The live WebGL glass (live3d) is now
+  History's alone.
+* **Workout**: the clock is set exactly where the plate was composed (Inter Display 700, 142 at 390
+  wide, 4 left, baseline 250 on the 420 canvas, using Inter's .863em baseline), inside the unchanged
+  340 band, so the first content below does not move. The plate is the transparent still in every
+  motion setting (its loop is on black and needs screen blending, which made the cream digits read as
+  printed on top of the glass), and it sits BEHIND the digits: in front, its near-opaque rim hid the
+  minutes. Honest limit (RS.md): the digits are not bent by the glass.
+* **Not wired, and why**: *Session* (`hero-session-<day>`): the web has no session detail screen, a
+  past session opens inline as a row in History, so there is no head to put it in. *Rest*
+  (`hero-rest-drop`): the web's "rest." head is Today on a rest day, which is the locked Today page.
+  The day editor keeps its placeholder (RS rendered no head for it); a lift's records page has no head.
+* **Spec assertions changed (lane RS, old vs new)**: dgbody 1b (layer glass + live word body. -> the
+  baked head counts as the glass, its word read from aria-label); dgresearch 2 (layer glass; "lab." or
+  the count as the word -> the baked head is the glass, the word research. in both states, the count in
+  the header only); dgsettings 1 (layer .hero-media -> or the baked settings head); dgtoday (Settings
+  mounts the layer hero -> Settings shows its baked head, GLASS_AT ""); redesign4 2 (Body, Research,
+  Settings draw a layer scene; the warm list includes body, research, research-paper, settings,
+  workout -> they show baked heads with scene ""; the warm list is history, intro, move, program, rest,
+  today); spin 1 (art counted from layer glass -> layer glass plus baked heads); live3d (live canvas on
+  history, sync and workout; Research and Body keep layer art -> live canvas on History only; Settings
+  and Workout show their heads with no live glass; Research and Body their baked heads); dgworkout (one
+  glass layer -> the plate in the workout's hero band); web3 (Records' live word and cut-out star ->
+  the baked records head, named records.).
+
+### Final full suite
+
+`node tests/run.js`, serial, at 1a67558 (clone unshallowed, `npm ci` done in mobile/ and
+packages/core/): **382 specs passed, 0 failed, exit 0.**
+
+Screenshots retaken at that commit (`docs/native/redesign/web3/after-*.png`; `before-welcome-first.png`
+added from 6bf87a8). Changed pixels, plain share of the first 844 rows and share of the inked area:
+
+```
+body              33.3%   of the inked area:  93.0%   below the hero:  22.0%
+cycle-review      32.0%   of the inked area:  94.7%
+finished          21.8%   of the inked area:  96.4%
+history           19.7%   of the inked area:  61.5%   below the hero:  23.1%
+history-empty     25.2%   of the inked area:  92.4%
+paper             26.2%   of the inked area:  94.8%
+plan              10.2%   of the inked area:  42.6%   below the hero:  19.8%
+plan-edit         15.8%   of the inked area:  92.6%
+record-one        12.8%   of the inked area:  94.4%
+records           28.8%   of the inked area:  93.8%
+research          22.7%   of the inked area:  78.6%   below the hero:  14.4%
+session           15.7%   of the inked area:  52.3%   below the hero:  22.1%
+settings          19.1%   of the inked area:  69.7%   below the hero:   9.0%
+settings-page     19.8%   of the inked area:  90.5%
+settings-units    11.7%   of the inked area:  88.2%
+sheet             17.8%   of the inked area:  69.0%
+toast             38.3%   of the inked area:  87.6%
+today              1.6%   of the inked area:   4.8%
+today-below        1.6%   of the inked area:   4.9%
+today-rest         1.9%   of the inked area:   9.5%
+welcome           16.2%   of the inked area:  66.7%
+welcome-first     19.9%   of the inked area:  74.6%
+workout           23.1%   of the inked area:  88.7%   below the hero:  13.5%
+workout-rest      25.5%   of the inked area:  89.9%   below the hero:  16.4%
+```
+
+Today lock re-proved with `todaylock.mjs` after the heads: today and today-rest, **0 pixels differ above
+row 724** (the bar's top edge is 758; rows 724-757 are the old bar's drop shadow).

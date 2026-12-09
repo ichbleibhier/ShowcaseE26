@@ -24,3 +24,10 @@ export function mergePlanLog(localArr?: PlanLogItem[] | null, remoteArr?: PlanLo
   });
   return [...byKey.values()].sort((a, b) => a.at - b.at).slice(-500);
 }
+/* index.html mergeSchedLog (lane AS): append-only rows with unique ids, merged as a union by id. */
+export interface SchedRowLike { id?: string; at?: number; [k: string]: unknown }
+export function mergeSchedLog(localArr?: SchedRowLike[] | null, remoteArr?: SchedRowLike[] | null): SchedRowLike[] {
+  const byId = new Map<string, SchedRowLike>();
+  [...(localArr || []), ...(remoteArr || [])].forEach((r) => { if (r && r.id && !byId.has(r.id)) byId.set(r.id, r); });
+  return [...byId.values()].sort((a, b) => (a.at || 0) - (b.at || 0));
+}

@@ -70,8 +70,13 @@ const attrOf = x=> x.split("=")[0];
 const oldAttrs = [...new Set(oldPairs.map(attrOf))].sort();
 const newAttrs = [...new Set(newPairs.map(attrOf))].sort();
 ck("CONTROL: the old screen rendered its controls", oldPairs.length >= 11, oldPairs.length + " pairs");
-ck("every setting is still here", oldAttrs.filter(a=> newAttrs.indexOf(a) < 0).length === 0,
-   oldAttrs.filter(a=> newAttrs.indexOf(a) < 0).join(", "));
+/* OWNER-DECISIONS #20: gym mode is the only workout screen, so the layout switch
+   (data-vmode) is gone on purpose. Was: every old attribute present. Now: every old
+   attribute but data-vmode present, and data-vmode absent. */
+const KEPT = oldAttrs.filter(a=> a !== "data-vmode");
+ck("every setting is still here (but the removed layout switch)", KEPT.filter(a=> newAttrs.indexOf(a) < 0).length === 0,
+   KEPT.filter(a=> newAttrs.indexOf(a) < 0).join(", "));
+ck("and the layout switch is gone (decision #20)", newAttrs.indexOf("data-vmode") < 0, newAttrs.join(", "));
 ck("and none was invented", newAttrs.filter(a=> oldAttrs.indexOf(a) < 0).length === 0,
    newAttrs.filter(a=> oldAttrs.indexOf(a) < 0).join(", "));
 /* Sound, Buzz and Ask-me-why became switches, so one render offers one write where the old
@@ -92,9 +97,11 @@ const reach = await newP.evaluate(async (wanted)=>{
 }, oldPairs);
 ck("CONTROL: the sweep saw more than one render's worth", reach.length > newPairs.length,
    reach.length + " vs " + newPairs.length);
-ck("every value the old screen could write is still reachable",
-   oldPairs.filter(x=> reach.indexOf(x) < 0).length === 0,
-   oldPairs.filter(x=> reach.indexOf(x) < 0).join(", "));
+/* #20: the data-vmode values are the removed switch's; every other value must still be reachable. */
+const keptPairs = oldPairs.filter(x=> !/^data-vmode=/.test(x));
+ck("every value the old screen could write is still reachable (but the layout switch)",
+   keptPairs.filter(x=> reach.indexOf(x) < 0).length === 0,
+   keptPairs.filter(x=> reach.indexOf(x) < 0).join(", "));
 
 await oldP.evaluate(()=> window.boot());
 await newP.evaluate(()=> window.boot());
@@ -102,8 +109,8 @@ await newP.evaluate(()=> window.boot());
 console.log("\n2. THE SAME TAPS LEAVE THE SAME BYTES");
 /* notify is left out on purpose: it asks the browser for notification permission, which
    is a prompt rather than a stored value, and what it writes is covered by buzz and off. */
+/* #20: the two data-vmode taps are gone with the switch (was the first two rows). */
 const PLAN = [
-  ["data-vmode","focus"], ["data-vmode","regular"],
   ["data-prefrestclock","up"], ["data-prefrestclock","down"],
   ["data-prefrestalert","buzz"], ["data-prefrestalert","off"],
   ["data-prefsound","off"], ["data-prefsound","on"],
@@ -116,42 +123,39 @@ const tap = (page, attr, val)=> page.evaluate(([a,v])=>{
   el.click();
   return {found:true, state: window.stateNow()};
 }, [attr, val]);
-const start = await oldP.evaluate(()=> window.stateNow());
+/* #20: viewMode is no longer a setting (a stored "regular" reads as gym mode), so the old and
+   new builds are compared on everything else; the new build's viewMode is checked on its own. */
+const noVM = x=>{ const o = JSON.parse(x); delete o.viewMode; return JSON.stringify(o); };
+const start = noVM(await oldP.evaluate(()=> window.stateNow()));
 let mismatches = [], notFound = [], moved = 0;
 for(const [attr, val] of PLAN){
   const a = await tap(oldP, attr, val);
   const c = await tap(newP, attr, val);
   if(!a.found || !c.found){ notFound.push(attr+"="+val+(a.found?" (new)":" (old)")); continue; }
-  if(a.state !== c.state) mismatches.push(attr+"="+val);
-  if(a.state !== start) moved++;
+  if(noVM(a.state) !== noVM(c.state)) mismatches.push(attr+"="+val);
+  if(noVM(a.state) !== start) moved++;
 }
 ck("CONTROL: every planned tap was found on both", notFound.length === 0, notFound.join(", "));
 ck("and after each one the stored state is identical", mismatches.length === 0, mismatches.join(", "));
-ck("CONTROL: the settings really moved along the way", moved >= 6,
+ck("CONTROL: the settings really moved along the way", moved >= 5,
    moved + " of " + PLAN.length + " taps left the start state");
 ck("and both end where they started",
-   (await oldP.evaluate(()=> window.stateNow())) === (await newP.evaluate(()=> window.stateNow())));
+   noVM(await oldP.evaluate(()=> window.stateNow())) === noVM(await newP.evaluate(()=> window.stateNow())));
+ck("and the new build is in gym mode throughout (decision #20)",
+   JSON.parse(await newP.evaluate(()=> window.stateNow())).viewMode === "focus");
 
-console.log("\n3. THE PICTURE IS OF THE SETTING, NOT A DECORATION");
-const pic = await newP.evaluate(async ()=>{
+console.log("\n3. THE SCREEN SAYS GYM MODE, AND OFFERS NO OTHER LAYOUT (decision #20)");
+/* Was: a picture of the session (rows) that changed to a picture of gym mode when the switch
+   was tapped. With one layout there is nothing to picture or switch: the page names it. */
+const pic = await newP.evaluate(()=>{
   boot();
-  const sessionShape = document.querySelectorAll('#app .wsm-row').length;
-  document.querySelector('#app [data-vmode="focus"]').click();
-  await new Promise(r=> setTimeout(r, 40));
-  const focusShape = {rows: document.querySelectorAll('#app .wsm-row').length,
-                      card: document.querySelectorAll('#app .wsm-card').length};
-  /* NO TEXT IN IT. It shows structure; the moment it carries a word it can be wrong. */
-  const words = (document.querySelector('#app .wsm') || {textContent:""}).textContent.trim();
-  const hidden = (document.querySelector('#app .wsm') || {}).getAttribute
-    ? document.querySelector('#app .wsm').getAttribute('aria-hidden') : null;
-  return {sessionShape, focusShape, words, hidden};
+  return {pictures: document.querySelectorAll('#app .wsm').length,
+          switches: document.querySelectorAll('#app [data-vmode]').length,
+          says: (document.querySelector('#app .sd-hero') || {textContent:""}).textContent.replace(/\s+/g, " ").trim()};
 });
-ck("CONTROL: the session view draws its rows", pic.sessionShape >= 3, pic.sessionShape);
-ck("gym mode draws something else entirely",
-   pic.focusShape.rows === 0 && pic.focusShape.card === 1, JSON.stringify(pic.focusShape));
-ck("the picture carries no words at all", pic.words === "", pic.words);
-ck("and is hidden from a screen reader, which would only hear furniture",
-   pic.hidden === "true", pic.hidden);
+ck("no layout picture", pic.pictures === 0, pic.pictures);
+ck("no layout switch", pic.switches === 0, pic.switches);
+ck("the page says what the screen is", /Gym mode/.test(pic.says) && /one exercise at a time/i.test(pic.says), pic.says);
 
 console.log("\n4. UNCROWDED, AS THE RULE ASKS");
 const shape = await newP.evaluate(()=>{

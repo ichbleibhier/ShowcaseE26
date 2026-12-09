@@ -123,6 +123,9 @@ console.log("6 - THE SUPERSET'S OWN + USES IT TOO");
 {
   await seed();
   const r = await p.evaluate(()=>{
+    /* OWNER-DECISIONS #20: gym mode draws one lift; the superset (lifts 2 and 3) is brought on
+       screen as the lift index does (was: already on the long page). */
+    S.active.focusIdx = 1; render();
     const btn = document.querySelector('.ss-group [data-addset]');
     if(!btn) return {err:"no superset + button"};
     const ei = parseInt(btn.dataset.addset, 10);
@@ -143,6 +146,8 @@ console.log("7 - A SUPERSET MOVES AS ONE, LIKE ANY OTHER CARD");
   const r = await p.evaluate(()=>{
     const names = ()=> S.active.entries.map(e=> e.name).join(",");
     const start = names();
+    /* #20: on screen first; the screen then follows the pair as it moves (focusIdx). */
+    S.active.focusIdx = 1; render();
     document.querySelector('.ss-hdr [data-exdown]').click();
     const down = names();
     document.querySelector('.ss-hdr [data-exup]').click();
@@ -170,6 +175,7 @@ console.log("7c - A FINISHED SUPERSET STAYS WHERE IT RAN");
   const r = await p.evaluate(()=>{
     S.active.entries[1].sets.forEach(s=> s.done = true);
     S.active.entries[2].sets.forEach(s=> s.done = true);
+    S.active.focusIdx = 1;   // #20: the pair on screen
     render();
     const btn = document.querySelector('.ss-hdr [data-exdown]');
     const names = S.active.entries.map(e=> e.name).join(",");

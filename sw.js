@@ -94,7 +94,10 @@ const SHELL_URLS = [
   "./glass/glass3d.js",
   "./glass/intro.js",
   /* The splash's liquid: it plays on every launch, so it is part of the shell. */
-  "./assets/fonts/InstrumentSans.ttf"
+  "./assets/fonts/InstrumentSans.ttf",
+  /* Phase W3: the editorial display face (display words and figures). */
+  "./assets/fonts/InterDisplay-Bold.woff2",
+  "./assets/fonts/InterDisplay-ExtraBold.woff2"
 ];
 
 /* Hosts whose responses must always come from the network. Checked by hostname rather

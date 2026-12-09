@@ -74,7 +74,9 @@ for(const tab of ["history", "research", "sync", "body", "program"]){
   const r = await p.evaluate(t=>{
     boot(t);
     const g = [...document.querySelectorAll('#stage .glass')];
-    return {n: g.length,
+    /* LANE RS: on Body, Research and Settings the art is the baked head in the screen (a video
+       or still, never an atlas, never a blur), so it counts as the art; was layer glass only. */
+    return {n: g.length + document.querySelectorAll('#stage [data-ed-bake]').length,
             atlas: g.filter(x=> x.dataset.sheet).map(x=> x.dataset.sheet.split('/').pop()),
             blur: document.querySelectorAll('#stage .glass-blur').length};
   }, tab);
