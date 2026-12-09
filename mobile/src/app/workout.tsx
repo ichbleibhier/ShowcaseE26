@@ -18,8 +18,8 @@ import * as buzz from "../lib/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayName } from "@element26/core";
 import { useApp } from "../state/AppState";
-import { isPair, pairFacts, pairWanted, rpeTracked, sessionOrder, setIsDone, setTouched, supersetGroups, swapChoices, unitsOf,
-  type ActiveEntry, type SupersetGroup } from "../lib/workout";
+import { bwBoxKeep, bwBoxShow, bwOf, Facts, isPair, pairFacts, pairWanted, rpeTracked, sessionOrder, setIsDone, setTouched, supersetGroups, swapChoices, unitsOf,
+  type ActiveEntry, type CardFacts, type SupersetGroup } from "../lib/workout";
 import { Coach, clock, type CardView, type RestWindow } from "../lib/coach";
 import type { Run } from "../lib/richtext";
 import { Button, Cell, DOCK_SPACE, Empty, Landed, PressableScale, ProgressTrack, RestDock, Rise, Tick, TICK, Toast } from "../ui/kit";
@@ -178,12 +178,21 @@ export function RestBar({ since, w, name, down = false, target }: { since: numbe
 /* One set: index, load, reps, RPE and the tick. Normal text: one row of flexible inputs (min 44 wide, so
    it fits a 320-pt screen). Large text: the row stacks, the tick beside "Set n", every input full width
    with its caption above, so nothing is squeezed or pushed off screen. */
-function SetRow({ e, ei, s, si, unit, hint, pr, live, onSet }: { e: Any; ei: number; s: Any; si: number; unit: string; hint?: string; pr?: string; live?: boolean;
-  onSet: (patch: Record<string, unknown>) => void }) {
+function SetRow({ e, ei, s, si, unit, hint, pr, live, bw = 0, onSet }: { e: Any; ei: number; s: Any; si: number; unit: string; hint?: string; pr?: string; live?: boolean;
+  bw?: number; onSet: (patch: Record<string, unknown>) => void }) {
   const large = useLargeText();
   const n = si + 1, unitWord = unit === "kg" ? "kilograms" : "pounds";
-  const load = <Cell testID={`w-${ei}-${si}`} stacked={large} style={{ fontSize: 34, lineHeight: 38, minHeight: 56 }} keyboardType="decimal-pad" value={s.weight}
-    accessibilityLabel={`${e.name} set ${n} load in ${unitWord}`} onChangeText={(v) => onSet({ weight: v.replace(",", ".") })} />;
+  /* LANE FW: on a lift that counts you the box holds what you add, under a fixed "bw+" (the web's
+     bwBoxText / bwBoxStore); the set still stores the total */
+  const cell = <Cell testID={`w-${ei}-${si}`} stacked={large} style={[{ fontSize: 34, lineHeight: 38, minHeight: 56 }, bw > 0 && !large ? { paddingTop: SP.lg } : null]}
+    keyboardType="decimal-pad" value={bw > 0 ? bwBoxShow(bw, s.weight) : s.weight}
+    accessibilityLabel={bw > 0 ? `${e.name} set ${n} load added to your bodyweight, in ${unitWord}` : `${e.name} set ${n} load in ${unitWord}`}
+    onChangeText={(v) => { const t = v.replace(",", "."); onSet({ weight: bw > 0 ? bwBoxKeep(bw, t) : t }); }} />;
+  const load = bw > 0 && !large ? <View style={{ flex: 1, minWidth: 44 }}>
+    {cell}
+    <Text testID={`bwpre-${ei}-${si}`} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[ETYPE.label, { position: "absolute", top: 3, left: 0, right: 0, textAlign: "center" }]}>bw+</Text>
+  </View> : cell;
   const reps = <Cell testID={`r-${ei}-${si}`} stacked={large} style={{ fontSize: 34, lineHeight: 38, minHeight: 56 }} keyboardType="number-pad" value={s.reps}
     accessibilityLabel={`${e.name} set ${n} reps`} accessibilityHint={hint ? `Target ${hint}` : undefined}
     placeholder={hint} onChangeText={(v) => onSet({ reps: v.replace(/[^0-9]/g, "") })} />;
@@ -200,7 +209,7 @@ function SetRow({ e, ei, s, si, unit, hint, pr, live, onSet }: { e: Any; ei: num
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
             <Text style={[ETYPE.body, { color: E.ink3 }]}>Set {n}</Text>{tick}
           </View>
-          {caption(unit)}{load}{caption("reps")}{reps}{caption("RPE")}{rpe}
+          {caption(bw > 0 ? `bw+ ${unit}` : unit)}{load}{caption("reps")}{reps}{caption("RPE")}{rpe}
         </View>
       ) : (
         <View testID={`set-row-${ei}-${si}`} style={{ flexDirection: "row", alignItems: "center", gap: SET_GAP }}>
@@ -251,6 +260,7 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
 }) {
   const large = useLargeText();
   const pair = isPair(e);
+  const bw = pair ? 0 : bwOf(e);
   return <>
     {!pair && !large ? (
       /* the column captions of the row below; each input already has its full name */
@@ -271,7 +281,7 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
           ? <PairSet name={e.name} ei={ei} si={si} unit={unit} want={pairWanted(e, si)} sides={s.sides || {}} facts={pairFacts(e, si, rpeOn)}
               rx={rx} rpeOn={rpeOn} live={si === liveSi} label={label ? label(si) : undefined}
               onSide={(sd, patch) => onSide(si, sd, patch)} onTick={() => onTickPair(si)} onSwap={() => onSwapSides(si)} />
-          : <SetRow e={e} ei={ei} s={s} si={si} unit={unit} hint={rx?.reps ?? setRepsHint(e, si)} pr={v?.prs[si] || undefined} live={si === liveSi}
+          : <SetRow e={e} ei={ei} s={s} si={si} unit={unit} hint={rx?.reps ?? setRepsHint(e, si)} pr={v?.prs[si] || undefined} live={si === liveSi} bw={bw}
               onSet={(patch) => onSet(si, patch)} />}
         {s.unote ? <Text testID={`setnote-${ei}-${si}`} style={[ETYPE.label, { marginTop: -4, marginBottom: SP.sm, marginLeft: SP.sm }]}>Note: {s.unote}</Text> : null}
       </View>;
@@ -280,7 +290,7 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, onSet, onSide, onTick
 }
 /* what sits above an exercise's rows: its name (A1/A2 in a superset), the plan's target,
    a switch or a note, the Beat line, the warm-up */
-function Head({ e, ei, v, tag }: { e: ActiveEntry; ei: number; v?: CardView; tag?: string }) {
+function Head({ e, ei, v, tag, f }: { e: ActiveEntry; ei: number; v?: CardView; tag?: string; f?: CardFacts }) {
   const from = e.frozen && (e.frozen.swapFrom as string | undefined);
   const target = [e.plan.reps && e.plan.reps + " reps", e.plan.rpe && "RPE " + e.plan.rpe].filter(Boolean).join(" · ");
   const pair = isPair(e);
@@ -291,6 +301,8 @@ function Head({ e, ei, v, tag }: { e: ActiveEntry; ei: number; v?: CardView; tag
     <Text style={[ETYPE.label, { marginBottom: SP.xs }]}>{[target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Text>
     {from ? <Text testID={`swapfrom-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Instead of {from} today</Text> : null}
     {e.unote ? <Text testID={`exnote-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Note: {e.unote}</Text> : null}
+    {/* LANE FW: the web's hint line, what to load and what you did last time (on a belt, both as the belt) */}
+    {f && f.hint ? <Text testID={`hint-${ei}`} style={[ETYPE.callout, { marginBottom: SP.sm }]}>{f.hint}</Text> : null}
     {!tag && total > 0 ? <View style={{ marginTop: SP.xs, marginBottom: SP.sm }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <ProgressTrack value={doneN / total} tone={doneN === total ? "good" : "accent"} height={4} />
     </View> : null}
@@ -325,6 +337,11 @@ export default function Workout() {
     if (!a) return [];
     try { return coach.view(app.state, a, unitNow); } catch { return []; }   // advice never blocks logging
   }, [coach, app.state, a, unitNow]);
+  const [facts] = useState(() => new Facts());
+  const cardFacts = useMemo(() => {
+    if (!a) return [];
+    try { return facts.cards(app.state, a, unitNow); } catch { return []; }   // never blocks logging
+  }, [facts, app.state, a, unitNow]);
   const { notice, say } = useNotice();
   const [noteFor, setNoteFor] = useState<{ ei: number; si: number | null } | null>(null);
   const [swapFor, setSwapFor] = useState<number | null>(null);
@@ -381,7 +398,7 @@ export default function Workout() {
     onTickPair: async (si: number) => say(await app.tickPair(ei, si)),
     onSwapSides: async (si: number) => { await app.swapSides(ei, si); say(`Set ${si + 1}: left and right swapped`); },
   });
-  const head = (ei: number, tag?: string) => <Head e={a.entries[ei]} ei={ei} v={views[ei]} tag={tag} />;
+  const head = (ei: number, tag?: string) => <Head e={a.entries[ei]} ei={ei} v={views[ei]} tag={tag} f={cardFacts[ei]} />;
   const tools = (ei: number) => <Tools e={a.entries[ei]} ei={ei} v={views[ei]} onTickWarm={(wi) => app.tickWarm(ei, wi)}
     onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} />;
   const order = sessionOrder(a);

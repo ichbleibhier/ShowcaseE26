@@ -69,6 +69,13 @@ const PAIR_FIELDS = ["perSide", "sideRest", "startSide", "altStyle"];
 /* The web's rows for this day, built by the web's own code on a copy of the state. Null if
    the engine cannot build them (then the plain plan is used, as before). */
 export function webRows(state: State, workoutId: string): Record<string, any>[] | null {
+  const b = buildRows(state, workoutId);
+  return b ? b.rows : null;
+}
+/* The rows, and (lane FW) the load each set of a lift on a belt opens with: the web's own
+   planLoadPh, which reads the stored total back as the belt it was written with and puts that
+   belt, on the plates, on you as you weigh today (owner decision 23). null: the plan's load. */
+function buildRows(state: State, workoutId: string): { rows: Record<string, any>[]; fill: (string | null)[][] } | null {
   try {
     const doc: State = clone(state || {});
     if (!Array.isArray(doc.sessions)) doc.sessions = [];
@@ -77,7 +84,21 @@ export function webRows(state: State, workoutId: string): Record<string, any>[] 
     engine.setState(doc);
     const rows = engine.activeEntriesFor(engine.planSlotList(workoutId), engine.startSideFor(workoutId));
     engine.applyRememberedBodyweight(rows);
-    return Array.isArray(rows) ? clone(rows) : null;
+    if (!Array.isArray(rows)) return null;
+    const seen: Record<string, number> = {};
+    const fill = rows.map((r: any) => {
+      const k = canon(r.name); const occ = seen[k] = (seen[k] ?? -1) + 1;
+      const n = Array.isArray(r.sets) ? r.sets.length : 0;
+      try {
+        if (r.perSide || !(engine.bwBoxOn(r) > 0) || !engine.onBeltMove(r.name)) return [];
+        const last = engine.lastSetsFor(workoutId, r.name, !!r.fin || !!engine.sharedAcrossDays(r.name), occ, r.startSide);
+        return Array.from({ length: n }, (_, si) => {
+          const v = String(engine.planLoadPh(r, last, si) ?? "");
+          return Number(v) > 0 ? v : null;
+        });
+      } catch { return []; }
+    });
+    return { rows: clone(rows), fill };
   } catch (e) { console.warn("Element 26: building the rows with the web's code failed; using the plain plan", e); return null; }
 }
 /* opts.sides: log a one-limb movement as left/right pairs, in the web's shape (lane A). The
@@ -85,7 +106,8 @@ export function webRows(state: State, workoutId: string): Record<string, any>[] 
    sets, the shape the phone wrote before (finish2.test.tsx describes that one). */
 export function startWorkout(state: State, workoutId: string, now: number, opts: { sides?: boolean } = {}): ActiveWorkout {
   const plain = planFor(state, workoutId);
-  const rows = webRows(state, workoutId);
+  const built = buildRows(state, workoutId);
+  const rows = built ? built.rows : null;
   if (!rows || !rows.length) return {
     workoutId, startedAt: now,
     entries: plain.map((ex) => ({
@@ -96,8 +118,9 @@ export function startWorkout(state: State, workoutId: string, now: number, opts:
   };
   return {
     workoutId, startedAt: now,
-    entries: rows.map((r) => {
+    entries: rows.map((r, ri) => {
       if (opts.sides && r.perSide) return pairEntry(r);
+      const belt = (built && built.fill[ri]) || [];
       const pair = !!r.perSide;
       /* the sets the web made: the plan's count, plus the weaker side's set on a pair */
       const webSets = (Array.isArray(r.sets) ? r.sets : []).filter((st: any) => !(pair && st && st.oneSide));
@@ -112,7 +135,7 @@ export function startWorkout(state: State, workoutId: string, now: number, opts:
       return {
         name: r.name, plan, frozen,
         sets: Array.from({ length: Math.max(1, webSets.length) }, (_, i) => {
-          const w = loads[i] != null && loads[i] !== "" ? loads[i] : pw;
+          const w = belt[i] != null ? belt[i] : loads[i] != null && loads[i] !== "" ? loads[i] : pw;
           return { weight: w != null && w !== "" ? String(w) : "", reps: "", rpe: "", done: false };
         }),
       };
@@ -578,4 +601,76 @@ export function swapChoices(state: State, e: ActiveEntry): { back: string | null
       .map((x) => ({ name: String(x.name), gear: String(x.gear || ""), cue: String(x.cue || "") }));
   } catch (err) { console.warn("Element 26: the library shortlist failed", err); }
   return { back: from && canon(from) !== canon(e.name) ? from : null, mine: mine.sort((x, y) => x.localeCompare(y)), library };
+}
+
+/* ======================================================================================
+   LANE FW: THE WORKOUT SCREEN'S MISSING PIECES (handoff/lanes/FW-prompt.md). Every rule is
+   the web's own code through the engine; this only carries the phone's entry to it and
+   back.
+   ====================================================================================== */
+
+/* ---------- a lift that counts you: the box holds what you add (index.html bwBoxOn) ----------
+   On a lift that counts your bodyweight (weighted dips, a split squat) the set stores the
+   total, you plus what you hang on the belt or hold, and the box says only the part you
+   choose, after a fixed "bw+": bw+15, not 154.8. 0 where the box is a plain load (assisted
+   work, a lift that does not count you). */
+export function bwOf(e: ActiveEntry): number {
+  try { const v = Number(pure().bwBoxOn(webShape(e))); return v > 0 ? v : 0; } catch { return 0; }
+}
+/* The stored total as the box reads it (index.html bwBoxText). */
+export function bwBoxShow(bw: number, total: string): string {
+  if (!(bw > 0)) return total;
+  try { return String(pure().bwBoxText(bw, total)); } catch { return total; }
+}
+/* And back, as index.html bwBoxStore does it: what was typed plus you. A blank box stays a
+   blank set ("you, and nothing decided yet" is not the same claim as "you"). */
+export function bwBoxKeep(bw: number, typed: string): string {
+  const raw = String(typed ?? "").trim();
+  if (!(bw > 0)) return typed;
+  if (raw === "") return "";
+  const n = parseFloat(raw);
+  if (!isFinite(n)) return typed;
+  return String(Math.round((bw + n) * 10) / 10);
+}
+
+/* ---------- what each card says from the log: the hint line ----------
+   index.html exHintHTML: "what to load, and what you did last time" on one line,
+   "bw+15 lb · last time bw+15 × 6, 7, 7" on a belt (both numbers said as the belt). The
+   web's own function writes it; the phone keeps the words and drops the "Why?" (the
+   reasoning is the Beat line already on the card). */
+export interface CardFacts { hint: string }
+export class Facts {
+  private engine: Engine = createEngine({});
+  private docFor: State | null = null;
+  private doc: State = {};
+  private load(state: State, active: ActiveWorkout, unit: "lb" | "kg") {
+    if (state !== this.docFor) { this.docFor = state; this.doc = clone(state || {}); }
+    if (!Array.isArray(this.doc.sessions)) this.doc.sessions = [];
+    (this.doc as any).active = null;
+    this.engine.setState(this.doc);
+    (this.doc as any).active = toWebActive(this.engine, active, unit);
+    return (this.doc as any).active;
+  }
+  /* last time's sets for row ei, as the web's card reads them (index.html renderWorkout) */
+  private lastOf(web: any, ei: number, occ: number): unknown {
+    const en = web.entries[ei];
+    return this.engine.lastSetsFor(web.workoutId, en.name, !!en.fin || !!this.engine.sharedAcrossDays(en.name), occ, en.startSide);
+  }
+  cards(state: State, active: ActiveWorkout, unit: "lb" | "kg"): CardFacts[] {
+    const web = this.load(state, active, unit);
+    const seen: Record<string, number> = {};
+    return active.entries.map((x, ei) => {
+      const k = canon(x.name); const occ = seen[k] = (seen[k] ?? -1) + 1;
+      let hint = "";
+      try { hint = hintText(String(this.engine.exHintHTML(web.entries[ei], this.lastOf(web, ei, occ), " ") || "")); } catch { hint = ""; }
+      return { hint };
+    });
+  }
+}
+/* the summary of the web's hint, as plain words: "bw+15 lb · last time bw+15 × 6, 7, 7" */
+export function hintText(html: string): string {
+  const m = /<summary>([\s\S]*?)<\/summary>/.exec(html);
+  if (!m) return "";
+  const inner = m[1].replace(/<span class="ex-hint-why">[\s\S]*?<\/span>/, "");
+  return htmlRuns(inner).map((r) => r.text).join("").replace(/\s+/g, " ").trim();
 }

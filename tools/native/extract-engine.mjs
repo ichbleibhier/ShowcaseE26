@@ -130,6 +130,10 @@ export const ROOTS = [
   "schedPreview", "schedApply", "schedUndo", "schedUndoable", "schedCanUndo", "schedAuto", "schedCoverage",
   "schedPatterns", "schedDismiss", "schedMovePlan", "schedApplyMove", "schedSetMode", "schedCanPin",
   "schedMainMuscles", "schedRows", "schedWeekday", "schedCloseWeek", "schedNextTraining", "schedDayAdd", "schedWeekReport", "schedReconcilePreview", "schedRevertRepair", "schedRepairNow", "schedMondayMs",
+  // lane FW, the workout screen on the phone: the box on a lift that counts you (bw+ and the
+  // belt on plates), the load each set offers, last time's row it reads, the load line's words
+  "planLoadPh", "lastEntryFor", "bwBoxOn", "bwTotalOf", "entryBwOn", "bwLoadText", "addedLoadWhere",
+  "handLoadSay", "onBeltMove", "bwBoxText", "lastSetsFor", "sharedAcrossDays", "exHintHTML",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:

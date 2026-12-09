@@ -482,6 +482,26 @@ export interface Engine {
   inferCycleStart(newestMs: number): number;
   recomputeCycle(announce?: boolean): void;
   rebuildStalls(): void;
+  /* ---- lane FW, the workout screen ----
+     A lift that counts you: the figure the box adds (0 for a plain box or assisted work),
+     the stored total said as what you add ("15"), a total said as "bw+15", where the added
+     load goes ("on the belt" | "in your hands"), the dumbbell a hand, a lift on a belt. */
+  bwBoxOn(entry: Any): number;
+  bwBoxText(bw: number, total: Any): string;
+  bwTotalOf(bw: number, n: Any): number;
+  entryBwOn(entry: Any): number;
+  bwLoadText(bw: number, total: Any, withUnit?: boolean): string;
+  addedLoadWhere(name: string): string;
+  handLoadSay(name: string, added: number, short?: boolean, sess?: Any): string;
+  onBeltMove(name: string): boolean;
+  /* The load set si offers (a belt on the plates at today's weight), from the row and last
+     time's sets (lastSetsFor). */
+  planLoadPh(entry: Any, last: Any, si: number): string;
+  lastEntryFor(workoutId: string, name: string, anyDay: boolean, occ: number): Any;
+  lastSetsFor(workoutId: string, name: string, anyDay: boolean, occ: number, startSide?: Any): Any;
+  sharedAcrossDays(name: string): boolean;
+  /* The card's hint line, HTML ("bw+15 lb · last time bw+15 × 6, 7, 7" then "Why?" and why). */
+  exHintHTML(entry: Any, last: Any, why: string): string;
 }
 export interface ImportResult {
   program: Record<string, Any>;
