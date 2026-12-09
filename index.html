@@ -7044,14 +7044,20 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .nbk-unlock span{color:var(--e26-ink-2)}
 .nbk-card[data-nbk="today"] .nb-hero-l{font-size:16px;max-width:none}
 .nbk-card[data-nbk="today"] .nb-hero{padding:6px 2px 8px}
-.nbk-card[data-nbk="today"] .nb-hero-k{display:none}
-.nbk-shape{position:absolute;right:18px;top:18px;width:64px;height:64px;border-radius:50%;
+.nbk-card[data-nbk="today"] .nb-hero-k,.nbk-card .nb-pulse{display:none}
+.nbk-card[data-good] .nb-hero-t{color:#9FD8B8}
+.nbk-shape{position:absolute;right:20px;top:20px;width:64px;height:64px;border-radius:50%;
   box-shadow:inset 0 0 0 1.5px rgba(233,230,225,.25),inset 0 0 18px rgba(233,230,225,.08)}
+.nbk.nbk-live .nbk-shape{box-shadow:none}
+[data-dg-screen="body"] .dg-top{z-index:6}
+[data-dg-screen="body"] .dg-top-r{padding:3px 10px;border-radius:12px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);color:var(--e26-ink)}
 .nbk-gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .nbk-dots{display:flex;gap:7px;justify-content:center;padding:10px 0 2px}
 .nbk-dots i{width:7px;height:7px;border-radius:4px;background:rgba(233,230,225,.22);transition:width .2s,background .2s}
 .nbk-dots i.on{width:20px;background:var(--e26-ink)}
 .nbk-map{margin-top:2px}
+.nbk-spark{margin-top:auto;padding-top:10px}.nbk-spark .nbk-chart{height:64px;margin:0}.nbk-spark span{display:block;font-size:12px;color:var(--e26-ink-2);margin-top:2px}
+.nbk-spark+.nbk-open{margin-top:0}
 /* the sheet */
 .modal.nbk-modal{padding:0}
 .nbk-sheet{padding:18px 20px 28px}
@@ -44966,6 +44972,7 @@ function bodyDeckModel(A, st){
                ["Training load", load.val.toLowerCase(), load.note], ["Sleep", sleep.val === "Not logged" ? "not logged" : sleep.val.toLowerCase(), sleep.note])
         + go(["cycle", "Where you are in the cycle"], ["trend", "How the last week went"])}});
   cards.push({id: "recovery", k: "recovery", shape: "blob", big: t.rec + "%", unit: "", line: rec.note,
+    spark: nbkLine(tr.map(d=> d.fat), [day(0), "today", "Tiredness, last 7 days"]), sparkCap: "tiredness, last 7 days \u00b7 " + fatW.word.toLowerCase(),
     sheet: {title: "Recovery", big: t.rec + "%", line: rec.note,
       body: nbkLine(tr.map(d=> d.fat), [day(0), "today", "Tiredness, last 7 days"]) + `<div class="nbk-cap">tiredness, last 7 days · ${esc(fatW.word.toLowerCase())}</div>`
         + `<div class="nbk-sub">what it is made of</div>`
@@ -44974,6 +44981,7 @@ function bodyDeckModel(A, st){
         + (sleep.val === "Not logged" ? `<div class="nbk-hint">${esc(sleep.note)}</div>` : "")
         + go(["trend", "Last 7 days in full"])}});
   cards.push({id: "load", k: "load", shape: "capsule", big: String(t.setsWk), unit: "sets", line: `Every working set ${win.short}. ${hard} of them this calendar week were hard sets.`,
+    spark: nbkBars(tr.map(d=> d.sets), [day(0), "today", "Working sets per day, last 7 days"]), sparkCap: "sets per day, last 7 days",
     sheet: {title: "Load", big: t.setsWk + " sets", line: `That counts every working set ${win.short}. The ${hard} hard sets are only this calendar week, and only sets that took at least half effort credit.`,
       body: nbkBars(tr.map(d=> d.sets), [day(0), "today", "Working sets per day, last 7 days"]) + `<div class="nbk-cap">sets per day, last 7 days · ${esc(setsW.word.toLowerCase())}</div>`
         + `<div class="nbk-sub">why these differ</div>`
@@ -45005,9 +45013,9 @@ function bodyDeckHTML(model, verdictHTML, st){
          <div class="nbk-k">${esc(c.k)}</div>
          <div class="nbk-big"><span class="num">${esc(c.big)}</span>${c.unit ? `<small>${esc(c.unit)}</small>` : ""}</div>
          ${c.list && c.list.length ? c.list.map(r=> `<div class="nbk-li"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("") : ""}
-         ${c.line ? `<p class="nbk-line">${esc(c.line)}</p>` : ""}
+         ${c.line ? `<p class="nbk-line">${esc(c.line)}</p>` : ""}${c.spark ? `<div class="nbk-spark">${c.spark}<span>${esc(c.sparkCap)}</span></div>` : ""}
          <button type="button" class="nbk-open" data-nbk-open="${c.id}" aria-label="${esc(c.k)}, open details">${c.id === "weak" ? "show all" : "details"} <i aria-hidden="true">›</i></button>`;
-    return `<article class="nbk-card${i === 0 ? " on" : ""}" data-nbk="${c.id}" data-nbk-card tabindex="-1" aria-label="${esc(c.k)}, card ${i + 1} of ${n}">${inner}</article>`;
+    return `<article class="nbk-card${i === 0 ? " on" : ""}" data-nbk="${c.id}" data-nbk-card${c.id === "today" && st.level === "good" ? " data-good" : ""} tabindex="-1" aria-label="${esc(c.k)}, card ${i + 1} of ${n}">${inner}</article>`;
   };
   return `<div class="nbk" data-body-deck>
     <div class="nbk-top"><span class="nbk-sec">your body</span><span class="nbk-count" data-nbk-count aria-live="polite">1 of ${n}</span></div>
@@ -45060,6 +45068,7 @@ function bodyDeckBind(){
   };
   let last = -1, lastX = track.scrollLeft, raf = 0;
   const live = !!(window.Glass3D) && (window.GLASS_CONFIG || {}).live3d !== false && window.E26_NO_LIVE3D !== true;
+  deck.classList.toggle("nbk-live", live);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let cv = BODY_DECK.cv;
   if(live){
