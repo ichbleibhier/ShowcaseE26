@@ -10,7 +10,7 @@ You control what you enter. Keep your account ID and recovery key safe: anyone w
 
 Training plans, effort estimates and progress figures are informational; they cannot assess your health or replace advice from a qualified professional. Stop exercising if you feel unwell and seek appropriate care. The figures depend on the data entered. Sources: `mobile/src/lib/workout.ts`; `mobile/src/lib/coach.ts`; `index.html` (Body and training calculations).
 
-The web app has optional read-only coach share links. A link exposes its selected snapshot to anyone who has it until it expires or is revoked. Optional body, sleep, injury and note details are off by default. This feature is not in the current native screens. Sources: `index.html` (`shareSnapshot`, `SHARE_EXTRAS`); `proxy/accountworker.js` (`/share`); `mobile/src/app/`.
+The web app has optional read-only coach share links. A link exposes its selected snapshot to anyone who has it until it expires or is revoked. Optional body, sleep, injury and note details are off by default. The iPhone app has the same feature for signed-in accounts (Settings and History, `mobile/src/ui/shares/`). Sources: `index.html` (`shareSnapshot`, `SHARE_EXTRAS`); `proxy/accountworker.js` (`/share`); `mobile/src/ui/shares/`.
 
 In Settings, you may sign out or delete an account. Signing out removes this phone's copy; deletion also requests removal of the service's copy and associated records. A phone-only user may erase local data. Sources: `mobile/src/app/(tabs)/settings.tsx`; `mobile/src/state/AppState.tsx`; `proxy/accountworker.js` (`DELETE /account`). See [account deletion](account-deletion.md).
 

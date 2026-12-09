@@ -70,3 +70,15 @@ glass/scene.js so a hero never appears blank on a tab switch; trimming them woul
 first-load saving for visible pop-in, so left alone. The 4.7 MB index.html parses within the numbers above.
 Phone list screens: History, Records and Research rows are already memoised (RC2); not re-profiled
 without a device.
+
+## 6. Store docs — refreshed, nothing submitted
+
+Stale before: policy, terms, listing, privacy answers, manifest notes and README all said the phone had
+no plan import, research, share links or push, and the listing said "no plan builder yet"; the code now
+has a plan builder, plan import (picked file/text -> plan-reader Worker -> Gemini, no account needed),
+the Research tab (public feed down, nothing user-specific up), coach share links (signed-in) and local
+reminders / rest alarm (scheduled on the phone, no push registration). After: each doc states that, with
+source paths; the privacy-answers file lists the three flows that now count; README says what changed
+and what remains the owner's (all placeholders, final App Store Connect answers, Gemini import to be
+looked at twice, release-build check). Also noted: the web app no longer calls Google for fonts.
+Checks: mobile privacy.test.ts passes (the manifest/answers table is untouched).

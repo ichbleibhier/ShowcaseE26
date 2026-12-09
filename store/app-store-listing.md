@@ -20,7 +20,7 @@ Source snapshot: `claude/native-mobile` at the K3 branch point, 6 December 2026.
 >
 > When you finish, see your workout grade, any records you set and what the plan says for next time. History keeps your saved sessions. The Record Book shows your best lifts and a page for each movement. Plan shows your current split and its exercises.
 >
-> You can use the app on this phone without an account. A new phone-only log has no plan builder yet. If you already have an Element 26 account, sign in with your ID and recovery key to bring your plan and history across. Keep both somewhere safe; there is no email reset.
+> You can use the app on this phone without an account. The Plan tab can build a plan on the phone or read one from a file or text you pick (this sends the document to our plan-reader service, and needs a connection). If you already have an Element 26 account, sign in with your ID and recovery key to bring your plan and history across. Keep both somewhere safe; there is no email reset.
 
 The feature claims above come from `mobile/src/app/(tabs)/index.tsx`, `workout.tsx`, `finished.tsx`, `(tabs)/history.tsx`, `records.tsx`, `(tabs)/plan.tsx`, `welcome.tsx`, and `mobile/src/ui/records/RecordBook.tsx`. `docs/native/FEATURE-GAPS.md` confirms that native plan building/editing, Body, Research, sharing, reminders and import are not current phone screens; none is promised here.
 
@@ -34,7 +34,7 @@ Apple determines the displayed rating from the questionnaire, and its categories
 |---|---|---|
 | Health or wellness topics | **Yes** | Exercise tips, set targets, rest windows and post-workout advice appear in `mobile/src/app/workout.tsx`, `finished.tsx` and `mobile/src/lib/coach.ts`. Apple's definition includes exercise recommendations. |
 | Medical or treatment information | **None found** | The current routes show training advice and grades; no diagnosis, medication or treatment screen is present in `mobile/src/app/`. Review the final coach copy before submission. |
-| Unrestricted web access | **No** | No browser route or free webpage navigation appears in `mobile/src/app/`; web-only Research is listed as absent in `docs/native/FEATURE-GAPS.md`. |
+| Unrestricted web access | **No** | No browser route or free webpage navigation appears in `mobile/src/app/`; the Research tab (`mobile/src/ui/research/`) shows a downloaded paper feed inside the app and opens no web pages. |
 | User-generated content distributed to others; social media; messaging/chat | **No** | Workouts and notes remain in the user's log or account sync; `mobile/src/app/` has no public post, feed, coach-link, chat or messaging screen. `docs/native/FEATURE-GAPS.md` lists sharing as missing. A private support report in `(tabs)/settings.tsx` is not a public feed. |
 | Shared location; advertising | **No** | No location-sharing or ad surface appears in `mobile/src/app/`; `mobile/package.json` and `mobile/src/lib/api.ts` show no native ad flow. Confirm bundled SDK behavior in the release audit (`store/app-privacy-answers.md`). |
 | Parental controls; age assurance | **No** | `welcome.tsx` offers account access or phone-only use, with no age check or parent controls. The owner's minimum age remains `[OWNER TO FILL: minimum user age and any age restrictions]`. |
