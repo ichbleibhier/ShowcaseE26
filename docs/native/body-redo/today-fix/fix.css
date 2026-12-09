@@ -1,0 +1,9 @@
+/* TAB BAR: five equal slots. The today slot is a wrapper (.nav-pair) with basis 0 while the tabs
+   used basis auto, so the wrapper got only the leftover (20 pt) and its cream pill hung off the bar. */
+body nav.ed3 button, body nav.ed3 .nav-pair, body nav.ed3 .nav-pair > button{flex:1 1 0;min-width:0}
+body.has-workout-tab nav.ed3 .nav-pair{flex:0 0 auto}
+/* DAY PILLS: flat editorial capsules, no glass image, no reflection. */
+.dg-cy i, [data-dg-screen="today"] .dg-cy i{background:#1C1B19;background-image:none;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(235,230,220,.16)}
+.dg-tick{color:#8C877E}
+.dg-cy.dg-at i{background:#EBE6DC;box-shadow:none}
+.dg-cy.dg-pickd i{box-shadow:0 0 0 1.5px #EBE6DC}
