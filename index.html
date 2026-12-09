@@ -7010,6 +7010,73 @@ body.move-open nav{display:none}
 #app.view-in .nb-in{animation:nbIn .34s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--d,0ms)}
 
 /* 1. the answer */
+/* BODY DECK (decision 28). Cream and grey; the one rainbow rim is on the card's button. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40;pointer-events:none}
+.nbk{position:relative;margin:0 -14px 4px}
+.nbk-top{display:flex;justify-content:space-between;align-items:baseline;padding:0 22px 10px}
+.nbk-sec{font:500 13px var(--e26-font);color:var(--e26-ink-2)}
+.nbk-count{font:500 13px var(--e26-font);color:var(--e26-ink-2);font-variant-numeric:tabular-nums}
+.nbk-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 22px;
+  padding:0 22px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.nbk-track::-webkit-scrollbar{display:none}
+.nbk-track:focus-visible{outline:2px solid var(--e26-ink);outline-offset:-2px}
+.nbk-card{position:relative;flex:0 0 calc(100% - 64px);max-width:340px;min-height:232px;scroll-snap-align:start;scroll-snap-stop:always;
+  border-radius:24px;padding:16px 18px 12px;background:#101012;box-shadow:inset 0 0 0 1px rgba(233,230,225,.13);
+  display:flex;flex-direction:column;cursor:pointer;opacity:.62;transition:opacity .2s}
+.nbk-card.on{opacity:1}
+.nbk-k{font:500 13px var(--e26-font);color:var(--e26-ink-2);text-transform:lowercase}
+.nbk-big{margin-top:6px;display:flex;align-items:baseline;gap:8px;font-family:var(--e26-font);color:var(--e26-ink)}
+.nbk-big .num{font-size:56px;line-height:56px;font-weight:600;letter-spacing:-.03em}
+.nbk-big small{font:500 18px var(--e26-font);color:var(--e26-ink-2)}
+.nbk-line{margin:10px 0 0;font-size:15px;line-height:1.4;color:var(--e26-ink-2);max-width:26ch}
+.nbk-li{display:flex;flex-direction:column;padding:9px 0;border-top:1px solid var(--rule-line);margin-top:0}
+.nbk-li:first-of-type{margin-top:10px}
+.nbk-li b{font-weight:600;font-size:15px;color:var(--e26-ink)}
+.nbk-li span{font-size:13px;line-height:1.35;color:var(--e26-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nbk-open{margin-top:auto;align-self:flex-start;background:none;border:0;padding:12px 0 2px;color:var(--e26-ink-2);font:500 14px var(--e26-font);cursor:pointer}
+.nbk-adv{margin:0 0 14px 2px;font-size:15px;line-height:1.45;color:var(--e26-ink-2)}
+.nbk-cta{margin-top:auto;width:100%}
+#app .nbk .nbk-cta,#app .nbk-empty .btn{color:#0A0A0A;-webkit-text-fill-color:#0A0A0A}
+#app .nbk-empty{margin:4px 0 0;padding:22px 20px;border-radius:24px;background:#101012;box-shadow:inset 0 0 0 1px rgba(233,230,225,.13)}
+.nbk-empty .nb-empty-t{font:600 30px/34px var(--e26-font);letter-spacing:-.02em;text-transform:lowercase}
+.nbk-unlock{margin:16px 0 18px;border-bottom:1px solid var(--rule-line)}
+.nbk-unlock div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--rule-line);font-size:15px}
+.nbk-unlock span{color:var(--e26-ink-2)}
+.nbk-card[data-nbk="today"] .nb-hero-l{font-size:16px;max-width:none}
+.nbk-card[data-nbk="today"] .nb-hero{padding:6px 2px 8px}
+.nbk-card[data-nbk="today"] .nb-hero-k{display:none}
+.nbk-shape{position:absolute;right:18px;top:18px;width:64px;height:64px;border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px rgba(233,230,225,.25),inset 0 0 18px rgba(233,230,225,.08)}
+.nbk-gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.nbk-dots{display:flex;gap:7px;justify-content:center;padding:10px 0 2px}
+.nbk-dots i{width:7px;height:7px;border-radius:4px;background:rgba(233,230,225,.22);transition:width .2s,background .2s}
+.nbk-dots i.on{width:20px;background:var(--e26-ink)}
+.nbk-map{margin-top:2px}
+/* the sheet */
+.modal.nbk-modal{padding:0}
+.nbk-sheet{padding:18px 20px 28px}
+.nbk-sh-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.nbk-x{background:none;border:0;color:var(--e26-ink);font:600 15px var(--e26-font);padding:8px 0 8px 12px;cursor:pointer}
+.nbk-sh-big{font-size:58px;line-height:60px;font-weight:600;letter-spacing:-.03em;color:var(--e26-ink)}
+.nbk-sh-t{font:600 34px/38px var(--e26-font);letter-spacing:-.02em;text-transform:lowercase}
+.nbk-sh-l{margin:8px 0 14px;font-size:16px;line-height:1.45;color:var(--e26-ink-2)}
+.nbk-chart{width:100%;height:auto;display:block;margin-top:4px}
+.nbk-chart text{font:500 11px var(--e26-font);fill:var(--e26-ink-2)}
+.nbk-grid{stroke:rgba(233,230,225,.13);fill:none}
+.nbk-ln{fill:none;stroke:var(--e26-ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.nbk-dot{fill:var(--e26-ink)}
+.nbk-bar{fill:rgba(233,230,225,.3)}.nbk-bar.on{fill:var(--e26-ink)}
+.nbk-cap{font-size:12px;color:var(--e26-ink-2);margin:2px 0 6px}
+.nbk-sub{font:500 12px var(--e26-font);color:var(--e26-ink-2);margin:16px 0 4px;text-transform:lowercase}
+.nbk-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--rule-line)}
+.nbk-row b{font-weight:500;font-size:16px}.nbk-row p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--e26-ink-2)}
+.nbk-row span{white-space:nowrap;font-size:15px;color:var(--e26-ink)}
+.nbk-hint{margin:10px 0;padding:12px 0;border-top:1px solid var(--rule-line);font-size:14px;color:var(--e26-ink-2)}
+.nbk-more{margin-top:12px;border-bottom:1px solid var(--rule-line)}
+.nbk-go{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;border-top:1px solid var(--rule-line);
+  color:var(--e26-ink);font:500 15px var(--e26-font);padding:15px 0;cursor:pointer;text-align:left}
+.nbk-go i{color:var(--e26-ink-2);font-style:normal;font-size:20px}
+@media (prefers-reduced-motion:reduce){.nbk-card,.nbk-dots i{transition:none}.nbk-track{scroll-behavior:auto}}
 .nb-hero{padding:2px 2px 0}
 .nb-hero-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 /* AND IN THE DARK GLASS SCREEN'S VOICE. The verdict is the first thing on the screen and
@@ -44842,7 +44909,211 @@ function bodyFactRows(A){
     {label:"patterns", section:"patterns", value:"What moves your numbers"}
   ];
 }
-function bodySectionOrder(h, facts){
+/* BODY, AS A DECK OF CARDS (owner, decision 28: "swipable cards ... put the liquid shapes on
+   that page"). The summary the page opens on is five cards you swipe, one topic each, with
+   one number, one sentence and a shape of live glass. Tapping a card opens a sheet: one
+   chart, a few hairline rows, plain words, and a door to the full detail it came from.
+
+   Nothing here changes what a number means: every figure is read from the same analysis the
+   rest of the page uses. The sections the old page held are still behind "See all details",
+   and every sheet has rows that open the one they came from. Cream and grey throughout; green
+   is kept for good news. */
+function nbkLine(vals, labels){
+  const real = vals.filter(v=> v != null);
+  if(real.length < 2) return "";
+  const W = 320, H = 96, pad = 8;
+  const lo = Math.min(...real), hi = Math.max(...real), span = (hi - lo) || 1;
+  const xs = i=> pad + (W - pad * 2) * i / Math.max(1, vals.length - 1);
+  const ys = v=> H - pad - (H - pad * 2) * (v - lo) / span;
+  const pts = vals.map((v, i)=> v == null ? null : [xs(i), ys(v)]).filter(Boolean);
+  const last = pts[pts.length - 1];
+  return `<svg class="nbk-chart" viewBox="0 0 ${W} ${H + 16}" role="img" aria-label="${esc(labels[2] || "chart")}">
+    <path class="nbk-grid" d="M0 ${H - pad}H${W}M0 ${H / 2}H${W}"/>
+    <path class="nbk-ln" d="M${pts.map(p=> p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L")}"/>
+    <circle class="nbk-dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.5"/>
+    <text x="0" y="${H + 12}">${esc(labels[0])}</text><text x="${W}" y="${H + 12}" text-anchor="end">${esc(labels[1])}</text></svg>`;
+}
+function nbkBars(vals, labels){
+  const W = 320, H = 96, n = vals.length, gap = 8, bw = (W - gap * (n - 1)) / n, hi = Math.max(1, ...vals);
+  return `<svg class="nbk-chart" viewBox="0 0 ${W} ${H + 16}" role="img" aria-label="${esc(labels[2] || "chart")}">
+    <path class="nbk-grid" d="M0 ${H}H${W}"/>
+    ${vals.map((v, i)=> { const h = Math.max(v ? 3 : 1, H * v / hi);
+      return `<rect class="${i === n - 1 ? "nbk-bar on" : "nbk-bar"}" x="${(i * (bw + gap)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3"/>`; }).join("")}
+    <text x="0" y="${H + 12}">${esc(labels[0])}</text><text x="${W}" y="${H + 12}" text-anchor="end">${esc(labels[1])}</text></svg>`;
+}
+/* Everything the five cards and their sheets say, from one analysis. */
+function bodyDeckModel(A, st){
+  const t = A.totals, win = A.win, tiles = bodyRecoveryTiles(A), hard = bodyTiles(A)[0].val;
+  const tr = bodyTrends(), unit = unitWord();
+  const rec = tiles[0], fat = tiles[1], load = tiles[2], sleep = tiles[3];
+  const fatW = trendWord(tr.map(d=> d.fat), true), setsW = trendWord(tr.map(d=> d.sets), false);
+  const spanDays = (Date.now() - S.sessions[0].startedAt) / DAY_MS;
+  const enoughWP = S.sessions.length >= 4 && spanDays >= 6;
+  const weak = enoughWP ? A.weak : [];
+  const wt = bodyLogList().filter(r=> r.w > 0);
+  const tilesW = bodyTiles(A), avg = tilesW[1].val;
+  const wtrend = weightTrend();
+  const signed = n=> (n > 0 ? "+" : "") + r1(n);
+  const day = (i)=> new Date(tr[i].at).toLocaleDateString(undefined, {weekday: "short"});
+  const rows = (...r)=> r.filter(Boolean).map(x=> `<div class="nbk-row"><div><b>${esc(x[0])}</b>${x[2] ? `<p>${esc(x[2])}</p>` : ""}</div><span>${esc(x[1])}</span></div>`).join("");
+  const go = (...g)=> `<div class="nbk-more">${g.map(x=> `<button type="button" class="nbk-go" data-nbk-go="${x[0]}"><span>${esc(x[1])}</span><i aria-hidden="true">›</i></button>`).join("")}</div>`;
+  const cards = [];
+  cards.push({id: "today", k: "today", shape: null,
+    sheet: {title: st.title, big: "", line: st.advice,
+      body: nbkLine(tr.map(d=> d.fat), [day(0), "today", "Tiredness, last 7 days"]) + `<div class="nbk-cap">tiredness, last 7 days · ${esc(fatW.word.toLowerCase())}</div>`
+        + `<div class="nbk-sub">what this is read from</div>`
+        + rows(["Recovery", t.rec + "%", rec.note], ["Tiredness", fat.val.toLowerCase(), fat.note + " “Rising” means higher than a week ago, not that it is high."],
+               ["Training load", load.val.toLowerCase(), load.note], ["Sleep", sleep.val === "Not logged" ? "not logged" : sleep.val.toLowerCase(), sleep.note])
+        + go(["cycle", "Where you are in the cycle"], ["trend", "How the last week went"])}});
+  cards.push({id: "recovery", k: "recovery", shape: "blob", big: t.rec + "%", unit: "", line: rec.note,
+    sheet: {title: "Recovery", big: t.rec + "%", line: rec.note,
+      body: nbkLine(tr.map(d=> d.fat), [day(0), "today", "Tiredness, last 7 days"]) + `<div class="nbk-cap">tiredness, last 7 days · ${esc(fatW.word.toLowerCase())}</div>`
+        + `<div class="nbk-sub">what it is made of</div>`
+        + rows(["Tiredness", fat.val.toLowerCase(), fat.sub + ". " + fat.note], ["Training load", load.val.toLowerCase(), load.note],
+               sleep.val === "Not logged" ? null : ["Sleep", sleep.val.toLowerCase(), sleep.note])
+        + (sleep.val === "Not logged" ? `<div class="nbk-hint">${esc(sleep.note)}</div>` : "")
+        + go(["trend", "Last 7 days in full"])}});
+  cards.push({id: "load", k: "load", shape: "capsule", big: String(t.setsWk), unit: "sets", line: `Every working set ${win.short}. ${hard} of them this calendar week were hard sets.`,
+    sheet: {title: "Load", big: t.setsWk + " sets", line: `That counts every working set ${win.short}. The ${hard} hard sets are only this calendar week, and only sets that took at least half effort credit.`,
+      body: nbkBars(tr.map(d=> d.sets), [day(0), "today", "Working sets per day, last 7 days"]) + `<div class="nbk-cap">sets per day, last 7 days · ${esc(setsW.word.toLowerCase())}</div>`
+        + `<div class="nbk-sub">why these differ</div>`
+        + rows(["Training load", load.val.toLowerCase(), "Compares " + win.short + " with your usual. " + load.note], ["Sets " + win.short, String(t.setsWk), "Every working set in the cycle."],
+               ["Hard sets this week", String(hard), "This calendar week, at least half effort credit."], ["Last 7 days", setsW.word.toLowerCase(), "The bars above, a shorter window than the cycle."])
+        + go(["load", "Load by muscle"], ["priority", "Training focus"])}});
+  const top3 = weak.slice(0, 3);
+  cards.push({id: "weak", k: "weak points", shape: "star", big: String(weak.length), unit: weak.length === 1 ? "to look at" : "to look at",
+    list: top3.map(w=> [gName(w.muscle), w.act]),
+    line: !enoughWP ? "Train a few more times and this will start pointing out gaps." : weak.length ? "" : "Nothing needs fixing right now.",
+    sheet: {title: "Weak points", big: enoughWP ? String(weak.length) : "", line: !enoughWP ? "It needs about a week of sessions before it can tell a real gap from a workout that has not come round yet." : weak.length ? "Where you are doing too little or too much work, most urgent first." : "Every muscle is getting a sensible amount of work.",
+      body: weak.map(w=> `<div class="nbk-row"><div><b>${esc(gName(w.muscle))}</b><p>${esc(w.act)}</p></div><span>${w.sev >= 3 ? "soon" : w.sev === 2 ? "worth doing" : "minor"}</span></div>`).join("")
+        + go(["weak", "Open weak points to act on them"], ["sides", "Side balance"], ["priority", "Training focus"])}});
+  cards.push({id: "weight", k: "body weight", shape: "torus", big: avg, unit: avg === "—" ? "" : unit,
+    line: avg === "—" ? "No weigh-in in the last 7 days. Log one and the trend starts here." : wtrend ? `7-day average. ${signed(wtrend.delta)} ${unit} across weekly readings.` : "7-day average.",
+    sheet: {title: "Body weight", big: avg === "—" ? "" : avg + " " + unit, line: avg === "—" ? "Nothing logged in the last 7 days." : "The average of this week’s weigh-ins.",
+      body: (wt.length >= 2 ? nbkLine(wt.slice(0, 10).reverse().map(r=> Number(r.w)), [wt.slice(0, 10).reverse()[0].d.slice(5), "latest", "Weigh-ins"]) : `<div class="nbk-hint">${wt.length ? "One weigh-in so far. Two more and a line appears." : "A weigh-in takes five seconds and starts the trend."}</div>`)
+        + (wt.length ? `<div class="nbk-sub">readings</div>` + rows(["Latest", wt[0].w + " " + unit, wt[0].d], wtrend ? ["Across weekly readings", signed(wtrend.delta) + " " + unit, ""] : null) : "")
+        + go(["you", wt.length ? "All weigh-ins and log one" : "Log a weigh-in"])}});
+  return cards;
+}
+function bodyDeckHTML(model, verdictHTML, st){
+  const n = model.length;
+  const card = (c, i)=> {
+    const inner = c.id === "today"
+      ? `<div class="nbk-k">today</div>${verdictHTML}
+         <button type="button" class="btn nbk-cta" data-nbk-open="today">Why this</button>`
+      : `${c.shape ? `<span class="nbk-shape" data-nbk-shape="${c.shape}" aria-hidden="true"></span>` : ""}
+         <div class="nbk-k">${esc(c.k)}</div>
+         <div class="nbk-big"><span class="num">${esc(c.big)}</span>${c.unit ? `<small>${esc(c.unit)}</small>` : ""}</div>
+         ${c.list && c.list.length ? c.list.map(r=> `<div class="nbk-li"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("") : ""}
+         ${c.line ? `<p class="nbk-line">${esc(c.line)}</p>` : ""}
+         <button type="button" class="nbk-open" data-nbk-open="${c.id}" aria-label="${esc(c.k)}, open details">${c.id === "weak" ? "show all" : "details"} <i aria-hidden="true">›</i></button>`;
+    return `<article class="nbk-card${i === 0 ? " on" : ""}" data-nbk="${c.id}" data-nbk-card tabindex="-1" aria-label="${esc(c.k)}, card ${i + 1} of ${n}">${inner}</article>`;
+  };
+  return `<div class="nbk" data-body-deck>
+    <div class="nbk-top"><span class="nbk-sec">your body</span><span class="nbk-count" data-nbk-count aria-live="polite">1 of ${n}</span></div>
+    <div class="nbk-track" data-nbk-track role="region" aria-label="Body summary cards" tabindex="0">${model.map(card).join("")}</div>
+    <div class="nbk-dots" aria-hidden="true">${model.map((c, i)=> `<i${i === 0 ? ' class="on"' : ""}></i>`).join("")}</div>
+    <canvas class="nbk-gl" data-nbk-gl aria-hidden="true"></canvas>
+  </div>`;
+}
+/* The card's sheet. */
+function bodyDeckOpen(id){
+  const m = BODY_DECK.model.find(c=> c.id === id);
+  if(!m) return;
+  const s = m.sheet;
+  showModal(`<div class="nbk-sheet" data-nbk-sheet="${id}">
+    <div class="nbk-sh-hd"><span class="nbk-k">${esc(m.k)}</span><button type="button" id="closeModal" class="nbk-x">done</button></div>
+    ${s.big ? `<div class="nbk-sh-big num">${esc(s.big)}</div>` : `<h2 class="nbk-sh-t">${esc(s.title)}</h2>`}
+    <p class="nbk-sh-l">${esc(s.line)}</p>${s.body}</div>`, "nbk-modal");
+  $("#modal").querySelectorAll("[data-nbk-go]").forEach(b=> b.onclick = ()=>{
+    hideModal();
+    const all = document.querySelector("[data-body-all]");
+    if(all && !all.open){ all.open = true; BODY_ALL_OPEN = true; }
+    const t = [...document.querySelectorAll("[data-body-target]")].find(x=> x.dataset.bodyTarget === b.dataset.nbkGo) || all;
+    if(t){ t.tabIndex = -1; t.focus({preventScroll: true}); t.scrollIntoView({block: "start"}); }
+  });
+}
+const BODY_DECK = {model: [], g: null, cv: null, idx: 0};
+/* One WebGL context for all five cards. The shapes are drawn on one canvas laid over the deck;
+   each one follows its card's slot as the deck scrolls, and turns a little with the swipe. At most
+   two cards are on screen, so at most two shapes are drawn. No WebGL, Reduce Motion and the
+   test harness all fall back to the quiet ring each slot draws for itself. */
+function bodyDeckBind(){
+  const deck = document.querySelector("[data-body-deck]");
+  if(!deck){
+    if(BODY_DECK.cv && BODY_DECK.cv.isConnected) BODY_DECK.cv.remove();
+    if(BODY_DECK.g) BODY_DECK.g.setShapes([]);
+    return;
+  }
+  const track = deck.querySelector("[data-nbk-track]");
+  const cards = [...deck.querySelectorAll("[data-nbk-card]")];
+  const dots = [...deck.querySelectorAll(".nbk-dots i")];
+  const count = deck.querySelector("[data-nbk-count]");
+  deck.querySelectorAll("[data-nbk-open]").forEach(b=> b.onclick = e=>{ e.stopPropagation(); bodyDeckOpen(b.dataset.nbkOpen); });
+  cards.forEach(c=> c.onclick = e=>{ if(!e.target.closest("button,a,summary")) bodyDeckOpen(c.dataset.nbk); });
+  /* which card is in front */
+  const front = ()=>{
+    const r = track.getBoundingClientRect(), mid = r.left + r.width / 2;
+    let best = 0, d = 1e9;
+    cards.forEach((c, i)=>{ const cr = c.getBoundingClientRect(), dd = Math.abs(cr.left + cr.width / 2 - mid); if(dd < d){ d = dd; best = i; } });
+    return best;
+  };
+  let last = -1, lastX = track.scrollLeft, raf = 0;
+  const live = !!(window.Glass3D) && (window.GLASS_CONFIG || {}).live3d !== false && window.E26_NO_LIVE3D !== true;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cv = BODY_DECK.cv;
+  if(live){
+    if(!cv){ cv = BODY_DECK.cv = document.createElement("canvas"); cv.className = "nbk-gl"; cv.setAttribute("aria-hidden", "true"); }
+    const old = deck.querySelector("canvas[data-nbk-gl]"); if(old && old !== cv) old.replaceWith(cv);
+    cv.setAttribute("data-nbk-gl", "");
+    if(!BODY_DECK.g){
+      try{ BODY_DECK.g = Glass3D.create(cv, {transparent: true, pointerTarget: cv, look: (window.GLASS_CONFIG || {}).live3dLook || "xmatch",
+        ground: "#101012", shapes: [], paused: ()=> INTRO_RUNNING || !!document.getElementById("splash")}); }catch(e){ BODY_DECK.g = null; }
+      if(!BODY_DECK.g){ cv.remove(); BODY_DECK.cv = null; cv = null; }
+    }
+  } else { const old = deck.querySelector("canvas[data-nbk-gl]"); if(old) old.remove(); }
+  const POSE = {blob: {tiltX: 0, tiltY: 0, idle: [0, .12, 0]}, capsule: {tiltX: .2, tiltY: .4, idle: [0, .16, .1]},
+    star: {tiltX: .25, tiltY: -.3, idle: [.02, .08, .2]}, torus: {tiltX: .75, tiltY: -.35, idle: [.12, .1, 0]}};
+  let shown = "";
+  const place = ()=>{
+    raf = 0;
+    const i = front();
+    if(i !== last){
+      last = i; BODY_DECK.idx = i;
+      cards.forEach((c, k)=> c.classList.toggle("on", k === i));
+      dots.forEach((d, k)=> d.classList.toggle("on", k === i));
+      if(count) count.textContent = (i + 1) + " of " + cards.length;
+    }
+    if(!cv || !BODY_DECK.g) return;
+    const dr = deck.getBoundingClientRect(), g = BODY_DECK.g;
+    const slots = cards.map(c=> c.querySelector("[data-nbk-shape]")).filter(Boolean).map(el=>{
+      const r = el.getBoundingClientRect();
+      return {t: el.dataset.nbkShape, x: r.left - dr.left + r.width / 2, y: r.top - dr.top + r.height / 2, size: r.width * 1.5, ok: r.right > dr.left - 40 && r.left < dr.right + 40};
+    }).filter(s=> s.ok).slice(0, 3);
+    const sig = slots.map(s=> s.t).join();
+    const dx = track.scrollLeft - lastX; lastX = track.scrollLeft;
+    if(sig !== shown){
+      shown = sig;
+      g.setShapes(slots.map(s=> ({type: s.t, x: s.x, y: s.y, size: s.size, ...POSE[s.t]})));
+    } else {
+      g.shapes.forEach((s, k)=>{ const p = slots[k]; if(!p) return; s.x = p.x; s.y = p.y; s.size = p.size; if(!reduce) s.vel[1] += dx * .012; });
+      if(reduce) g.redrawBackground();
+    }
+  };
+  const queue = ()=>{ if(!raf) raf = requestAnimationFrame(place); };
+  track.addEventListener("scroll", queue, {passive: true});
+  addEventListener("resize", queue);
+  /* arrow keys move a card at a time when the track has focus */
+  track.onkeydown = e=>{
+    if(e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const j = Math.max(0, Math.min(cards.length - 1, front() + (e.key === "ArrowRight" ? 1 : -1)));
+    cards[j].scrollIntoView({behavior: reduce ? "auto" : "smooth", inline: "start", block: "nearest"});
+    e.preventDefault();
+  };
+  if(BODY_DECK.idx > 0 && cards[BODY_DECK.idx]) track.scrollLeft = cards[BODY_DECK.idx].offsetLeft - cards[0].offsetLeft;
+  place();
+}
+function bodySectionOrder(h, facts, A){
   const at = h.indexOf("<!--SEC:");
   if(at < 0) return h;
   const head = h.slice(0, at);
@@ -44861,7 +45132,7 @@ function bodySectionOrder(h, facts){
   BODY_SECTIONS.forEach(k=>{
     if(parts[k] != null){
       const fact = rows.find(row=> row.section === k);
-      out += fact || (k === "notices" && bodySummaryOn() && parts[k].trim())
+      out += fact || (k === "notices" && bodySummaryOn() && parts[k].trim()) || (k === "weak" && bodySummaryOn() && parts[k].trim())
         ? `<div data-body-target="${k}">${parts[k]}</div>` : parts[k];
       used[k] = 1;
     }
@@ -44882,6 +45153,15 @@ function bodySectionOrder(h, facts){
   const knowHTML = know.length ? `<div class="nb-know-k">Things to know</div><div class="nb-facts" aria-label="Things to know">${
     know.map(row=> `<button type="button" class="nb-fact" data-body-fact="${row.section}">
       <b>${esc(row.label)}</b><span>${esc(row.value)}</span><i aria-hidden="true">›</i></button>`).join("")}</div>` : "";
+  /* THE DECK REPLACES THE STACK. The verdict becomes card one; the figure sits under the cards. */
+  let deck = "";
+  if(A){ try{ BODY_DECK.model = bodyDeckModel(A, bodyStatusNow(A)); const stN = bodyStatusNow(A); deck = bodyDeckHTML(BODY_DECK.model, stN.level === "good" ? (parts.verdict || "") : (parts.verdict || "").replace(/(class="nb-pulse" style="background:)[^"]*"/, '$1var(--e26-ink)"'), stN); }catch(e){ console.error(e); deck = ""; } }
+  if(deck){
+    const mapAt2 = parts.map != null ? parts.map : "";
+    return head + deck + `<div class="nbk-map">` + mapAt2 + `</div>` + knowHTML
+      + `<details class="nb-all" data-body-all${BODY_ALL_OPEN ? " open" : ""}><summary>See all details <i aria-hidden="true">\u203a</i></summary>`
+      + out.slice(cut) + `</details>`;
+  }
   return head + out.slice(0, cut) + knowHTML
     + `<details class="nb-all" data-body-all${BODY_ALL_OPEN ? " open" : ""}><summary>See all details <i aria-hidden="true">›</i></summary>`
     + out.slice(cut) + `</details>`;
@@ -44893,7 +45173,7 @@ function viewBody(){
   const w = (()=>{ try{ return planWeekNow(); }catch(e){ return null; } })();
   /* A hero band of its own, so the glass has somewhere to turn that is not the verdict
      underneath it (the layout's torus sat across "Train as normal"). */
-  return dgScreenHTML({title: "body", screen: "body", heroH: 420, bake: "hero-body", bakeWord: "body.",
+  return dgScreenHTML({title: "body", screen: "body", heroH: 310, bake: "hero-body", bakeWord: "body.",
       right: w && w.week ? `<span>week ${w.week}${w.of ? " of " + w.of : ""}</span>` : ""},
     viewBodyBody());
 }
@@ -44927,9 +45207,10 @@ function viewBodyBody(){
   const metric = BODY_METRIC;
   let h = LIVE;
   if(!S.sessions.length){
-    return h + `<div class="empty nb-empty">
+    return h + `<div class="empty nb-empty nbk-empty">
       <div class="nb-empty-t">Nothing to show yet</div>
       <p>Once you've logged a session or two, this tells you how recovered you are, how hard you've been training, and whether anything needs attention.</p>
+      <div class="nbk-unlock" aria-label="What shows up here"><div><b>Recovery and load</b><span>after your first workout</span></div><div><b>Weak points</b><span>after about a week</span></div><div><b>Body weight</b><span>after one weigh-in</span></div></div>
       <p class="nb-empty-w">It reads your logged sets, so there's nothing extra to fill in.</p>
       <button class="btn" data-goto="today">Start your first workout</button>
     </div>`;
@@ -45595,7 +45876,7 @@ function viewBodyBody(){
   h += SECM("patterns");
   h += patternsCardHTML();
 
-  h = bodySectionOrder(h, bodyFactRows(A));
+  h = bodySectionOrder(h, bodyFactRows(A), A);
   /* THE CREDIT MOVED TO SETTINGS -> LICENSING. It sat at the foot of the Body tab, which
      is where the anatomy it credits is drawn and also the one screen somebody opens to
      read about their own training. A licence is not a caption; it is a term of use, and a
@@ -56651,6 +56932,7 @@ function bind(){
     openMuscleDetail(r.dataset.mrow);
   });
   document.querySelectorAll("[data-body-all]").forEach(d=> d.ontoggle=()=>{ BODY_ALL_OPEN = d.open; });
+  try{ bodyDeckBind(); }catch(e){ console.error(e); }
   document.querySelectorAll("[data-body-fact]").forEach(button=> button.onclick=()=>{
     /* a thing to know lives behind "See all details": open it before jumping there */
     const all = document.querySelector("[data-body-all]");
