@@ -59,6 +59,6 @@ export async function fetchFeed(opts: FetchOpts = {}): Promise<FetchResult> {
       const wait = Math.max(step, Number(e?.retryAfterMs) || 0);
       await writeTry({ at: now, fails, status: st, until: Date.now() + wait });
     }
-    return { status: "error", kind, message: kind === "offline" ? "offline" : String(e?.message || "the research service could not be reached") };
+    return { status: "error", kind, message: kind === "offline" ? "offline" : kind === "net" && /network request failed|failed to fetch|load failed|network error/i.test(String(e?.message || "")) ? "the research service could not be reached" : String(e?.message || "the research service could not be reached") };
   }
 }

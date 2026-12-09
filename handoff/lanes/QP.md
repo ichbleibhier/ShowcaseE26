@@ -44,3 +44,18 @@ bump reaches existing installs sooner).
 Phone: reviewed. Research, plan import and shares already check NetInfo and say "You're offline" /
 "No connection ... Nothing has left your phone" in one sentence; logging a workout needs no network.
 Checks: offlinelaunch, appload, autoload, storage, swap2, dupedecl, cssdupe, version pass; engine current.
+
+## 4. Empty and error states
+
+Web: new tests/specs/newuser.mjs boots a new user (no data, no plan) on 6 tabs + 14 settings pages at
+393: each draws content, shows no raw text (undefined/NaN/[object/Error:) and throws no page error.
+Result: all clean already, so no change there. The raw errors were in failed server calls: sync,
+gist, repo backup and the push test toasted the browser's own words ("Sync failed: Failed to fetch",
+"Load failed"). Before: "Sync failed: Failed to fetch" -> after: "Sync failed: No connection. Your log is
+safe on this device; try again when you are online." (new plainFail() beside toast; the service's own
+sentences pass through). The plan reader and Gemini paths already had one plain sentence per failure.
+Phone: welcome (sign in / create), delete account and the research "couldn't reach" note showed
+"Network request failed". Before: "Network request failed" -> after: "No connection. Your log is safe on
+this phone; try again when you are online." (mobile/src/lib/plainfail.ts, test plainfail.test.ts); research
+keeps its own wording for HTTP errors.
+Checks: mobile jest + tsc pass; newuser, sheets, polish, dupedecl, cssdupe, selftest pass; engine current.

@@ -18647,6 +18647,17 @@ const fmtDate = d => formatLogDate(d, SESSION_DATE_FORMAT);
    "Saved" as a confirmation without 160 call sites being rewritten. */
 const TOAST_KIND_WARN = /(couldn'?t|could not|didn'?t|did not|failed|can'?t|cannot|no (?:connection|network)|try again|not sent|went wrong|too (?:long|big)|invalid|expired|unavailable|first\b.*\bthen|name it first|pick )/i;
 const TOAST_KIND_GOOD = /(saved|added|done|counted|updated|restored|switched|removed|deleted|synced|copied|backed up|logged|set\b)/i;
+/* A FAILED REQUEST IN ONE PLAIN SENTENCE. The browser's own words for "there was no
+   network" are "Failed to fetch" (Chrome), "Load failed" (Safari) and "NetworkError when
+   attempting to fetch resource" (Firefox), and none of them tells a person that their log is
+   safe. Anything that is not one of those is the service's own sentence and is kept. */
+function plainFail(err){
+  const m = String((err && (err.message || err.name)) || err || "").trim();
+  if(!m) return "Something went wrong. Nothing was lost; try again in a moment.";
+  if(/failed to fetch|load failed|networkerror|network request failed|network error/i.test(m) || (typeof navigator !== "undefined" && navigator.onLine === false))
+    return "No connection. Your log is safe on this device; try again when you are online.";
+  return m;
+}
 function toastKindOf(msg){
   const m = String(msg || "");
   if(TOAST_KIND_WARN.test(m)) return "warn";
@@ -31882,7 +31893,7 @@ async function pushTestLocal(){
     });
     toast("Sent. If nothing appeared, your phone is blocking it. See below", "warn");
   }catch(e){
-    toast("The device refused it: " + ((e && e.message) || "unknown"), "warn");
+    toast("The device refused it: " + plainFail(e), "warn");
   }
 }
 function pushDiagHTML(){
@@ -77418,7 +77429,7 @@ async function connectGist(){
       save(); render();
       await syncNow(true);
     }
-  }catch(err){ toast("GitHub error: "+err.message); }
+  }catch(err){ toast("GitHub error: "+plainFail(err)); }
 }
 /* Give the active profile its own private gist without anyone typing an ID. Called when
    a new person is created and a token is already on the device, which is the whole
@@ -77440,7 +77451,7 @@ async function ensureGist(){
     toast("Private gist created for "+profileName()+" ✓");
   }catch(err){
     setSyncStatus("err");
-    toast("Couldn't create their gist: "+err.message);
+    toast("Couldn't create their gist: "+plainFail(err));
   }
 }
 function mergeSessions(localArr, remoteArr, tomb){
@@ -77618,7 +77629,7 @@ async function pullFromGist(){
     S.sync.lastError = String(err.message||err);
     saveQuiet(); render();
     showModal(`<h3>Couldn't pull that gist</h3>
-      <p class="num" style="font-size:var(--fs-4);color:var(--bad)">${esc(S.sync.lastError)}</p>
+      <p class="num" style="font-size:var(--fs-4);color:var(--bad)">${esc(plainFail(S.sync.lastError))}</p>
       <p>${/^404/.test(S.sync.lastError)
         ? "A <b>404</b> means GitHub can't see that gist with this token. Two things to check: the gist ID is the long hex string at the end of the gist's URL (not the username), and the token belongs to the account that owns the gist."
         : /^401/.test(S.sync.lastError)
@@ -77730,7 +77741,7 @@ async function syncNow(announce){
     S.sync.lastError = String(err.message||err);
     saveQuiet();
     if(TAB==="sync") render();
-    toast("Sync failed: "+err.message);
+    toast("Sync failed: "+plainFail(err));
   }
 }
 
@@ -78405,7 +78416,7 @@ async function repoBackup(announce){
     if(announce){ toast("Backed up to repo ✓"); if(TAB==="sync") render(); }
   }catch(err){
     setSyncStatus("err");
-    toast("Repo backup failed: "+err.message);
+    toast("Repo backup failed: "+plainFail(err));
   }finally{
     repoBusy = false;
     if(repoAgain){ repoAgain = false; repoBackup(false); }
