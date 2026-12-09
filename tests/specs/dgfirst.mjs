@@ -42,6 +42,7 @@ const look = ()=> p.evaluate(()=>{
     go: go ? go.textContent.trim() : null, goBg: go ? cs(go).backgroundColor : "",
     goImg: go ? cs(go).backgroundImage : "", goClip: go ? cs(go).backgroundClip : "",
     goBorder: go ? cs(go).borderTopWidth : "",
+    prismCount: [...(col ? col.querySelectorAll('*') : [])].filter(el=> /rgb\(255, 79, 79\)/.test(getComputedStyle(el).backgroundImage)).length,
     goCase: go ? cs(go).textTransform : "", goArrow: go ? cs(go, '::after') && getComputedStyle(go, '::after').width : ""};
 });
 const CREAM = "rgb(233, 230, 225)";
@@ -54,22 +55,25 @@ const CREAM = "rgb(233, 230, 225)";
    gradient first, the prism second, and the two clips that put each where it belongs. */
 const prismStops = ["rgb(255, 79, 79)", "rgb(255, 177, 59)", "rgb(255, 232, 107)",
                     "rgb(95, 224, 255)", "rgb(111, 125, 255)", "rgb(200, 107, 255)"];
-/* PHASE W3 (decisions #16-#18, editorial): the light-split rim is a rainbow accent, which
-   the approved look rules out, and the cream is the editorial #ebe6dc. Was: a cream gradient
-   over the prism rim, padding-box/border-box clips, a 2px border. Now: a solid editorial cream
-   fill, no rim (no prism stop anywhere in the paint), a 1px border, the same arrow disc. */
+/* PHASE W3 (decisions #16-#18, editorial) ruled the rim out: a solid editorial cream fill, no prism stop anywhere
+   in the paint, a 1px border, the same arrow disc.
+   RB (owner decision 26, 9 Dec 2026): asked "May I update the two tests that currently say 'no rainbow anywhere' so they
+   check for that single rim instead?"; owner: "Yes do what's recommended". NOW: the main action is the editorial cream
+   pill WITH one thin prism rim (cream gradient first, all six prism stops second, a 1.5px transparent border), the same
+   arrow disc, and it is the ONLY element on the screen painted with the prism. */
 const ED_CREAM = "rgb(235, 230, 220)";
 const isPill = r =>
-     r.goBg === ED_CREAM
-  && !prismStops.some(c => r.goImg.includes(c))
-  && r.goBorder === "1px"
+     r.goImg.startsWith("linear-gradient(" + ED_CREAM)
+  && prismStops.every(c => r.goImg.includes(c))
+  && parseFloat(r.goBorder) >= 1 && parseFloat(r.goBorder) <= 1.5   /* 1.5px computes as 1px at device scale 1 */
   && r.goCase === "none"
-  && r.goArrow === "40px";
+  && r.goArrow === "40px"
+  && r.prismCount === 1;
 const checkScreen = async name=>{
   const r = await look();
   ck(name + ": drawn inside a data-dg-first column", r.col);
   ck(name + ": heading in Instrument Sans, not capitals", /Instrument Sans/.test(r.headFont) && r.headCase === "none", r.head + " / " + r.headFont.split(",")[0] + " / " + r.headCase);
-  ck(name + ": main action is the cream pill, no rim, arrow disc", isPill(r),
+  ck(name + ": main action is the cream pill with one thin prism rim, arrow disc, the only prism on screen", isPill(r),
      r.go + " / fill " + (r.goImg.startsWith("linear-gradient(" + CREAM) ? "cream" : r.goImg.slice(0, 28)) +
      " / rim " + (prismStops.every(c => r.goImg.includes(c)) ? "prism" : "MISSING") +
      " / " + r.goArrow);

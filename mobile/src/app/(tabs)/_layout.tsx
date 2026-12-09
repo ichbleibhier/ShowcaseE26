@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { StyleSheet } from "react-native";
 import { C, E, FONT } from "../../ui/theme";
-import { LitLook, PrismRim, PressableScale } from "../../ui/kit";
+import { LitLook, PressableScale } from "../../ui/kit";
 import { AView, useReduceMotion, useSlide } from "../../ui/anim";
 import { BLUR, ED, NAV } from "../../ui/tokens";
 import { NavIcon, type NavIconName } from "../../ui/NavIcons";
@@ -32,7 +32,7 @@ function PillBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarPro
         <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: E.glassTint }]} />
         {inner > 0 ? (
-          <AView pointerEvents="none" style={[{ position: "absolute", left: ED.capsulePad, top: ED.capsulePad, bottom: ED.capsulePad, width: seg, borderRadius: ED.capsuleRadius - ED.capsulePad }, slide]}><PrismRim width={1.5} radius={ED.capsuleRadius - ED.capsulePad} /></AView>
+          <AView pointerEvents="none" style={[{ position: "absolute", left: ED.capsulePad, top: ED.capsulePad, bottom: ED.capsulePad, width: seg, borderRadius: ED.capsuleRadius - ED.capsulePad, backgroundColor: E.ink }, slide]} />
         ) : null}
         {state.routes.map((route, i) => {
           const focused = state.index === i;

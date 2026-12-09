@@ -9038,16 +9038,10 @@ body nav.ed3 button.on .nav-lbl{background:#ebe6dc;color:#0a0a0a;font-weight:600
 body nav.ed3 #navWorkout .nav-lbl::after{content:"";display:inline-block;width:6px;height:6px;
   border-radius:50%;background:#9fd8b8;margin-left:6px;vertical-align:1px}
 body nav.ed3 .nav-pair::before{display:none}
-/* ---- RB: the prism rim is back on the three selected things: the cream main button,
-   the selected segment and the selected tab. Rim only; the fill stays flat cream. ---- */
-#app .ed3 .btn:not(.ghost):not(.danger):not(.dgf-go):not(.dg-start){border:2px solid transparent;
-  background:linear-gradient(var(--ed-ink),var(--ed-ink)) padding-box,var(--ed-rim) border-box;padding:15px 19px}
-#app .ed3 .btn.small:not(.ghost):not(.danger){padding:10px 15px}
-#app .ed3 .seg:not(.hist-seg) button.on{background:linear-gradient(var(--ed-ink),var(--ed-ink)) padding-box,var(--ed-rim) border-box;
-  border-color:transparent;color:var(--ed-bg)}
-#app .ed3 .seg.hist-seg button.on::after{background:var(--ed-rim);height:3px}
-body nav.ed3 button.on .nav-lbl{border:1.5px solid transparent;padding:8.5px 10.5px;
-  background:linear-gradient(#ebe6dc,#ebe6dc) padding-box,linear-gradient(105deg,#ff4f4f 0%,#ffb13b 22%,#ffe86b 40%,#5fe0ff 66%,#6f7dff 86%,#c86bff 100%) border-box}
+/* ---- RB (owner decision 26, narrowed): ONE thin prism rim per screen, on its single cream main
+   button. Not on segments, tabs, ghost buttons, sheets or rows. Rim only; the fill stays flat cream. ---- */
+#app .ed3 .btn:not(.ghost):not(.danger):not(.small):not(.dgf-go):not(.dg-start){border:1.5px solid transparent;
+  background:linear-gradient(var(--ed-ink),var(--ed-ink)) padding-box,var(--ed-rim) border-box;padding:15.5px 19.5px}
 /* =====================================================================
    W3: HISTORY (and its Records half, which shares the switch)
    ===================================================================== */
@@ -9534,7 +9528,7 @@ body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
 .ed3[data-dg-first] .btn{box-shadow:none;font-family:var(--ed-body)}
 .ed3[data-dg-first] .btn:not(.ghost){background:var(--ed-ink);border-color:var(--ed-ink);color:var(--ed-bg)}
 .ed3[data-dg-first] .btn.ghost{background:transparent;border:1px solid var(--ed-line2);color:var(--ed-ink)}
-.ed3[data-dg-first] .btn.dgf-go{border:1px solid var(--ed-ink);background:var(--ed-ink)}
+.ed3[data-dg-first] .btn.dgf-go, #app .ed3[data-dg-first] .btn.dgf-go{border:1.5px solid transparent;background:linear-gradient(var(--ed-ink),var(--ed-ink)) padding-box,var(--ed-rim) border-box}
 .ed3[data-dg-first] .ai-sub-cta{text-align:left;font:400 15px var(--ed-body);color:var(--ed-mute)}
 .ed3[data-dg-first] .ai-reassure{background:none;border:0;border-top:1px solid var(--ed-line);border-bottom:1px solid var(--ed-line);border-radius:0;
   padding:14px 0;font:400 15px/1.45 var(--ed-body);color:var(--ed-ink2)}

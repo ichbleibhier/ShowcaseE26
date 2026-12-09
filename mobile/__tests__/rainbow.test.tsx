@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react-native";
 import { readFileSync } from "fs";
 import path from "path";
-import { PrimaryButton } from "../src/ui/editorial";
+import { PrimaryButton, SecondaryButton } from "../src/ui/editorial";
 import { PrismRim, Segmented } from "../src/ui/kit";
 import { C } from "../src/ui/theme";
 
@@ -22,11 +22,20 @@ describe("prism rim", () => {
     expect(screen.getByTestId("b-rim", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText("Save")).toBeTruthy();
   });
-  it("the selected segment is a rimmed thumb once laid out; each half stays a tab", async () => {
+  it("segments and the tab bar carry no rim (one rim per screen, on the main button)", async () => {
     await render(<Segmented value="a" items={[{ id: "a", label: "A", onPress: () => {}, testID: "sa" }, { id: "b", label: "B", onPress: () => {}, testID: "sb" }]} />);
     expect(screen.getByTestId("sa").props.accessibilityState).toEqual({ selected: true });
+    expect(JSON.stringify(screen.toJSON())).not.toContain("#ff4f4f");
+    expect(src("app/(tabs)/_layout.tsx")).not.toMatch(/PrismRim|C\.prism/);
   });
-  it("the tab bar's selected pill uses the rim", () => {
-    expect(src("app/(tabs)/_layout.tsx")).toMatch(/<PrismRim /);
+  it("a screen with a main button, a secondary button and a segment has exactly one prism-painted element", async () => {
+    await render(<><PrimaryButton title="Save" testID="b" onPress={() => {}} /><SecondaryButton title="Cancel" onPress={() => {}} />
+      <Segmented value="a" items={[{ id: "a", label: "A", onPress: () => {} }, { id: "b", label: "B", onPress: () => {} }]} /></>);
+    const n = (JSON.stringify(screen.toJSON()).match(/#ff4f4f/g) || []).length;
+    expect(n).toBe(1);
+  });
+  it("the rim is thin (1.5)", () => {
+    expect(src("ui/kit.tsx")).toMatch(/<PrismRim width=\{1\.5\}/);
+    expect(src("ui/kit.tsx")).not.toMatch(/<PrismRim width=\{2\}/);
   });
 });

@@ -108,8 +108,8 @@ export const Card = ({ children, style }: { children: ReactNode; style?: ViewSty
 export const WebCard = ({ children, style, pad = true }: { children: ReactNode; style?: ViewStyle; pad?: boolean }) =>
   <GlassCard blur={false} pad={pad ? SP.lg : false} style={style}>{children}</GlassCard>;
 
-/* THE RIM (lane RB, owner decision 26): the prism edge on the editorial look's three selected things, the cream main button,
-   the selected segment and the selected tab. A prism gradient fills the shape and a cream fill sits inset by `width`, so only the edge shows. */
+/* THE RIM (lane RB, owner decision 26, narrowed): ONE thin prism edge per screen, on the editorial cream main button only; never on
+   segments, tabs, secondary buttons or rows. A prism gradient fills the shape and a cream fill sits inset by `width`, so only the edge shows. */
 export function PrismRim({ width = 1.5, radius = R.pill, fill = E.ink, testID }: { width?: number; radius?: number; fill?: string; testID?: string }) {
   /* the native gradient style, not an ExpoLinearGradient view: the editorial button stays free of gradient views */
   const stops = C.prism.map((c, i) => `${c} ${Math.round(PRISM_AT[i] * 100)}%`).join(", ");
@@ -139,7 +139,7 @@ export function Button({ title, onPress, kind = "primary", disabled, testID, hap
         style={[{ marginVertical: SP.sm }, isHero && { alignSelf: block ? "stretch" : "flex-start" }]}
         contentStyle={[es.btn, CONT, kind === "secondary" && { borderWidth: 1, borderColor: E.ink3 },
           kind === "danger" && { borderWidth: 1, borderColor: "rgba(255,122,110,.5)" }, isHero && { justifyContent: block ? "space-between" : "center", gap: SP.lg, paddingRight: SP.xs, paddingLeft: SP.xxl, flexDirection: "row" }]}>
-        {cream ? <PrismRim width={2} testID={testID ? `${testID}-rim` : undefined} /> : null}
+        {cream ? <PrismRim width={1.5} testID={testID ? `${testID}-rim` : undefined} /> : null}
         <Text style={[ETYPE.button, { color: ink }]}>{title}</Text>
         {isHero ? <View style={es.heroDisc}><ArrowIcon color={E.ink} /></View> : null}
       </PressableScale>
@@ -179,7 +179,7 @@ export function PillButton({ title, onPress, kind = "ghost", testID, haptic = "t
     <PressableScale testID={testID} accessibilityRole="button" feel={haptic === "tap" ? "tap" : "none"} onPress={onPress}
       contentStyle={[es.pill, CONT, small && { minHeight: HIT, paddingHorizontal: SP.lg },
         kind === "primary" ? null : { borderWidth: 1, borderColor: E.ink3 }, style]}>
-      {kind === "primary" ? <PrismRim width={2} /> : null}
+      {kind === "primary" ? <PrismRim width={1.5} /> : null}
       {icon}<Text style={[ETYPE.button, small && { fontSize: FS.meta }, { color: kind === "primary" ? E.bg : E.ink }]}>{title}</Text>
     </PressableScale>
   );
@@ -317,7 +317,7 @@ export function Segmented({ items, value }: { items: { id: string; label: string
     <View accessibilityRole="tablist" style={[s.seg, CONT, !lit && { backgroundColor: "transparent", borderColor: E.hair, borderWidth: 1 }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {w > 0 && !lit ? (
         <AView pointerEvents="none" style={[{ position: "absolute", top: pad, left: pad, width: seg, bottom: pad }, slide]}>
-          <PrismRim width={1.5} />
+          <View style={{ flex: 1, borderRadius: R.pill, backgroundColor: E.ink }} />
         </AView>) : null}
       {w > 0 && lit ? (
         <AView pointerEvents="none" style={[{ position: "absolute", top: pad, left: pad, width: seg, bottom: pad }, slide]}>
