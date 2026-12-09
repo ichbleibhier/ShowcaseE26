@@ -52,9 +52,11 @@ console.log("1 - A DIPS CARD COUNTS YOU WITHOUT BEING ASKED");
   ck("it is on from the first session", r.on === BW, String(r.on));
   ck("with nothing recorded as a choice", r.said === undefined, String(r.said));
   ck("THE +YOU BUTTON IS GONE", r.foot === 0, String(r.foot));
-  ck("the box asks for what you add", r.pre && r.ph === "9.8",
+  /* Owner decision 23: the belt is plates. 149.6 at 139.8 is 9.8, which no plate makes;
+     on the 2.5 lb default grid it is 10. Was "9.8" and /bw\+9\.8/. */
+  ck("the box asks for what you add", r.pre && r.ph === "10",
      JSON.stringify({pre: r.pre, ph: r.ph}));
-  ck("and the line leads with bw+9.8", /bw\+9\.8/.test(r.line || ""), r.line);
+  ck("and the line leads with bw+10", /bw\+10\b/.test(r.line || ""), r.line);
 }
 
 console.log("2 - SO DOES A PLAIN PULL-UP, WHERE YOU ARE THE WHOLE LOAD");

@@ -9178,6 +9178,11 @@ body nav.ed3 .nav-pair::before{display:none}
 /* the progress: one plain line of words, a rule cut into one segment per lift, Finish */
 #app .ed3 .sess-bar{background:var(--ed-bg);margin:0 -20px 14px;padding:10px 20px 8px;gap:10px 12px;
   border-bottom:1px solid transparent}
+/* LANE WB (owner screenshot 1): the bar is pinned var(--sat) + 6px from the top, and the
+   strip above it (the status bar on an iPhone) showed the cards scrolling underneath as
+   "+ set / - set" behind the clock. A band of the page colour fills it. */
+#app .ed3 .sess-bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;
+  height:calc(var(--sat, 0px) + 7px);background:var(--ed-bg)}
 #app .ed3 .sb-chips{gap:0;font:400 15px/1.3 var(--ed-body);color:var(--ed-ink2)}
 #app .ed3 .sb-chips > span{padding:0;min-height:0;border:0;background:none;border-radius:0;font-weight:400}
 #app .ed3 .sb-chips > span + span:not([hidden])::before{content:"\00b7";margin:0 7px;color:var(--ed-mute)}
@@ -9213,6 +9218,24 @@ body nav.ed3 .nav-pair::before{display:none}
 #app .ed3 .set input{background:transparent;border:0;border-bottom:1px solid var(--ed-line2);border-radius:0;padding:8px 2px;text-align:left;
   font:700 24px/1 var(--ed-disp);letter-spacing:-.03em;color:var(--ed-ink);font-variant-numeric:tabular-nums}
 #app .ed3 .set input::placeholder{color:var(--ed-dim)}
+/* LANE WB (owner screenshot 1): "bw+" was drawn on top of the number. The rule above
+   resets every set box to 2px of side padding, which took back the room .wx-wrap keeps
+   for the label. Beside the figure it left room for "1" of a 15 at 320 pt and for no
+   22.5 at all in gym mode, so the label rides above the figure inside the same field,
+   and the figure has the whole width at every size. */
+#app .ed3 .set .wx-wrap input, #app .ed3 .card.focus .set .wx-wrap input{padding:16px 2px 4px;font-size:21px}
+#app .ed3 .set .wx-pre{left:2px;top:3px;transform:none;font:600 11px/1 var(--ed-body);letter-spacing:0;color:var(--ed-ink2)}
+/* Gym mode's wider set number and RPE columns left the weight and reps about 30px each,
+   which holds one digit of a belt like 22.5. */
+#app .ed3 .card.focus .set, #app .ed3 .card.focus .set-labels{grid-template-columns:26px 1fr 1fr 74px 48px;gap:6px}
+#app .ed3 .card.focus .set.no-rpe, #app .ed3 .card.focus .set-labels.no-rpe{grid-template-columns:26px 1fr 1fr 48px}
+@media (max-width:379px){
+  /* the four tools are words on a hairline; four of them do not fit on one line at 320 */
+  #app .ed3 .ws-tools{flex-wrap:wrap}
+  #app .ed3 .ws-tool{flex:1 1 50%;min-width:50%}
+  #app .ed3 .ws-tool:nth-child(3){border-left:0}
+  #app .ed3 .ws-tool:nth-child(n+3){border-top:1px solid var(--ed-line)}
+}
 #app .ed3 .set input:focus{outline:none;box-shadow:inset 0 -2px 0 var(--ed-ink)}
 #app .ed3 .set select{background:transparent;border:1px solid var(--ed-line2);border-radius:999px;color:var(--ed-ink2)}
 #app .ed3 [data-workout-lift] .set .chk, #app .ed3 .set .chk{width:48px;height:48px;border-radius:50%;justify-self:end;
@@ -9226,6 +9249,9 @@ body nav.ed3 .nav-pair::before{display:none}
    +30s quiet, the next action cream ---- */
 body:has(#app .ed3) .rest-mini{background:rgba(18,17,16,.9);border:1px solid #2c2a27;box-shadow:0 20px 40px rgba(0,0,0,.5);
   -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:7px 7px 7px 14px}
+/* LANE WB (owner screenshot 1): at 90% the next card's 30px title read straight through
+   the dock, behind the clock. Solid, so the only words on it are its own. */
+body:has(#app .ed3) .rest-mini{background:#121110}
 /* the dock keeps the old height: the back-to-your-set arrow is stacked 66px above it (livejump) */
 body:has(#app .ed3) .rest-mini .rest-stack{flex-direction:row;align-items:baseline;gap:10px}
 body:has(#app .ed3) .rest-mini .rest-dot{display:none}
@@ -63152,6 +63178,13 @@ function openScoreCard(sess, onDone){
     if(!el) return fallback;
     const v = parseFloat(el.value);
     if(!isFinite(v) || v < 0) return fallback;
+    /* A belt box holds the belt; the plan is written as the total at today's weight. */
+    const beltBw = parseFloat(el.dataset.progbelt);
+    if(beltBw > 0){
+      const b = snapBelt(v, "near");
+      if(b !== v) el.value = b;
+      return Math.round((beltBw + b) * 100) / 100;
+    }
     const r = roundLoadable(v, name);
     if(r !== v) el.value = r;
     return r;
@@ -63606,7 +63639,8 @@ function impossibleLoadCheck(target, entry, sess){
     entry.sets.forEach((st, i)=>{
       const q = proves(st, add, i);
       // the LAST such set in the session: the one the session ended on
-      if(q) cited = Object.assign(q, {date: (sess && sess.date) || todayStr(), here: true});
+      if(q) cited = Object.assign(q, {date: (sess && sess.date) || todayStr(), here: true,
+                                      on: entryBwOn(entry)});
     });
   }
   if(!cited){
@@ -63617,7 +63651,7 @@ function impossibleLoadCheck(target, entry, sess){
         const add = entryBarAdd(en);
         (en.sets || []).forEach((st, ix)=>{
           const q = proves(st, add, ix);
-          if(q) cited = Object.assign(q, {date: s.date, here: false});
+          if(q) cited = Object.assign(q, {date: s.date, here: false, on: entryBwOn(en), sess: s});
         });
       });
     }
@@ -63645,7 +63679,13 @@ function impossibleLoadCheck(target, entry, sess){
       (parseFloat(st.reps) || 0) >= bottom && setLoad(st, add) >= minLoad - 0.01);
   };
   const beaten = reachedAt(entry, cited.load) || S.sessions.some(s=>{
-    if(!s || s.date <= cited.date) return false;
+    /* THE QUOTED SESSION ITSELF IS EVIDENCE TOO (lane WB, owner screenshot 3). When the
+       failing set comes out of the history rather than the session in front of you, the
+       sets before it in ITS session are the "two rows up" this rule is about: bw+15 x 6,
+       6, then a 1 at RPE 10 is a stopped set after two sets in the range, and it was
+       being quoted as proof the load could not be reached. That session itself, by
+       identity: other sessions on or before its date stay out, as they always were. */
+    if(!s || (s.date <= cited.date && s !== cited.sess)) return false;
     return (s.entries || []).some(en=> reachedAt(en, cited.load));
   });
   if(beaten) return null;
@@ -63717,6 +63757,33 @@ function impossibleLoadCheck(target, entry, sess){
   });
   if(proven > suggest && proven < base) suggest = roundLoadableOn(entry, proven, target.name);
   const when = cited.here ? "in this session" : "on " + fmtDate(cited.date);
+  /* ON A BELT THE FIX IS SAID AS THE BELT, AND ROUNDS DOWN (owner decision 23).
+     "Drop to about 153.4 lb (you 138.4 + 15 on the belt)" was a 1.4 lb "drop" that was
+     only the body weight moving, and Apply wrote it. What somebody at the dip station can
+     act on is the plate: what is on the belt now, and what to put there instead. */
+  const bwB = bwPartOf(entry);
+  if(onBeltMove(target.name) && bwB > 0){
+    const me = {name: target.name, bwOn: bwB};
+    const beltFrom = beltOfTotal(me, target.weight, "near") || 0;
+    let beltTo = snapBelt(suggest - bwB, "down");
+    if(!(beltTo < beltFrom)) beltTo = Math.max(0, snapBelt(beltFrom - beltStep(), "down"));
+    if(beltTo < beltFrom || beltFrom === 0){
+      const say = (on, w)=> on > 0 ? bwLoadText(on, w, true) : fmtLoad(w);
+      return {
+        at: {w: cited.raw, load: cited.load, reps: cited.reps, rpe: cited.rpe,
+             date: cited.date, set: cited.set},
+        reps: (target && target.reps) || null,
+        to: Math.round((bwB + beltTo) * 100) / 100,
+        from: target.weight,
+        beltFrom, beltTo, beltBw: bwB,
+        msg: bwLoadText(bwB, bwB + beltFrom, true) + " for " + bottom + "-" + range[1]
+           + " reps is not reachable: " + when + " set " + cited.set + " was "
+           + say(cited.on, cited.raw) + " for " + cited.reps + " rep"
+           + (cited.reps === 1 ? "" : "s") + " at RPE " + cited.rpe + ".",
+        fix: beltBeltFix(beltFrom, beltTo)
+      };
+    }
+  }
   return {
     // `load` as well as `w`: the true load is what H4's arithmetic needs, and toohardTarget
     // redoes that arithmetic from this record alone.
@@ -66427,6 +66494,32 @@ function progReason(p){
   if(p.stall && p.stall.msg) return p.stall.msg;
   return p.msg || null;
 }
+/* The belt half of a cut, at TODAY'S body weight: the plan's belt now, the belt the
+   verdict asks for (rounded down), and the total that makes at what you weigh today.
+   A verdict written before the belt rule carries no beltTo, so it is worked out from
+   its total against the body weight on the session's own day. */
+function toohardBelt(p){
+  try{
+    if(!p || !p.detail || !onBeltMove(p.name)) return null;
+    const bw = bodyWeightNow() || 0;
+    if(!(bw > 0) || !bwRemembered(p.name)) return null;
+    const d = p.detail;
+    const me = {name: p.name, bwOn: bw};
+    const pw = findProgramEntryWhere(p.name, p.wid);
+    const prog = pw && pw.e;
+    const from = prog && prog.weight != null ? beltOfTotal(me, prog.weight, "near")
+               : (d.beltFrom != null ? d.beltFrom : null);
+    let to = d.beltTo != null ? parseFloat(d.beltTo) : null;
+    if(to == null){
+      const t = toohardTarget(p);
+      const then = d.beltBw || bodyWeightOn(d.at && d.at.date) || bw;
+      if(!isFinite(parseFloat(t))) return null;
+      to = parseFloat(t) >= then ? snapBelt(parseFloat(t) - then, "down") : snapBelt(t, "down");
+    }
+    if(from == null || !isFinite(to)) return null;
+    return {from, to, bw, total: Math.round((bw + to) * 100) / 100, fix: beltBeltFix(from, to)};
+  }catch(e){ return null; }
+}
 function toohardTarget(p){
   const d = p && p.detail;
   if(!d) return null;
@@ -66481,6 +66574,12 @@ function progressionApplied(p){
   const pe = findProgramEntryWhere(p.name, p.wid);
   const e = (pe && (!p.wid || pe.wid === p.wid)) ? pe.e : null;
   if(!e || e.weight == null) return false;
+  /* A belt cut is applied when the plan's belt is the belt it asked for, whatever the
+     total came to at the weigh-in of the day it was written. */
+  if(p.kind === "toohard" && e.beltAdd != null && Math.abs(parseFloat(e.beltOf) - parseFloat(e.weight)) < 0.05){
+    const bt = toohardBelt(p);
+    if(bt) return Math.abs(parseFloat(e.beltAdd) - bt.to) < 0.01;
+  }
   const now = parseFloat(e.weight), t = parseFloat(to);
   return !isNaN(now) && !isNaN(t) && now === t;
 }
@@ -66579,9 +66678,27 @@ function progressionHTML(list){
         <span class="wp-body">
           <span class="wp-do">${esc(p.name)}</span>
           <span class="wp-why">${esc(p.detail.msg)}</span>
-          <span class="wp-why" style="color:var(--text)">${esc(p.detail.fix)}</span>
+          <span class="wp-why" style="color:var(--text)">${esc((toohardBelt(p) || {}).fix || p.detail.fix)}</span>
         </span></div>`;
-      if(to != null){
+      /* A BELT ROW SPEAKS BELT (owner decision 23): what is on it in the plan now, what
+         goes on it instead, in plates, and the box takes the belt. The total is worked
+         out at today's body weight when Apply is pressed, never typed. */
+      const bt = toohardBelt(p);
+      if(to != null && bt){
+        h += `<div class="pg-row">
+          <div class="pg-main"><b>${esc(p.name)}</b>
+            <div class="pg-sub">${bt.to > 0
+              ? `Put ${esc(fmtLoad(bt.to))} on the belt in your programme, ${bt.to > bt.from ? "up" : "down"} from ${esc(fmtLoad(bt.from))}.`
+              : `Take the belt off in your programme (${esc(fmtLoad(bt.from))} on it now).`}</div>
+          </div>
+          <span class="pg-to">
+            <input inputmode="decimal" data-progtoin="${esc(p.name)}" data-progbelt="${esc(String(bt.bw))}" value="${bt.to}"
+              aria-label="Weight on the belt to write into your plan for ${esc(p.name)}">
+            <i>${esc(unitWord())} belt</i>
+          </span>
+          <button class="pg-apply" data-progapply="${esc(p.name)}" data-progto="${bt.total}">Apply</button>
+        </div>`;
+      } else if(to != null){
         h += `<div class="pg-row">
           <div class="pg-main"><b>${esc(p.name)}</b>
             <div class="pg-sub">Write ${esc(fmtLoad(to))} into your programme${
@@ -67298,8 +67415,9 @@ function applyProgression(name, to, why, reason, opts){
      one that quietly does nothing. */
   const undo = where.alt ? null : [planSnapOne(where.wid, e, e.name)];
   const from = e.weight;
-  const v = parseFloat(to);
+  let v = parseFloat(to);
   if(isNaN(v)) return false;
+  const down0 = from != null && v < parseFloat(from);
   /* A LOAD THAT LOOKS WRONG IS ASKED ABOUT IN THE APP'S OWN SHEET. This function is
      synchronous and a dozen callers read its answer, so it does not wait: it declines
      now, asks, and on yes makes the same call again with `force`, then redraws. */
@@ -67334,6 +67452,19 @@ function applyProgression(name, to, why, reason, opts){
     }
   }
   e.weight = v;
+  /* THE BELT TRAVELS WITH THE TOTAL (owner decision 23). On a belt movement the plan
+     remembers the plates as well as the total, paired with the total it was written next
+     to (`beltOf`), so the next session reads bw+15 whatever the scale says and any other
+     edit of `weight` simply unpairs it. A total below what you weigh is an old belt-only
+     number and is left exactly as it was. */
+  try{
+    const bwNow = bodyWeightNow() || 0;
+    if(onBeltMove(e.name) && bwNow > 0 && v >= bwNow && bwRemembered(e.name)){
+      const belt = snapBelt(beltRawOf(e.name, v, bwNow, where.wid), down0 ? "down" : "near");
+      e.weight = v = Math.round((bwNow + belt) * 100) / 100;
+      e.beltAdd = belt; e.beltOf = e.weight;
+    } else if(e.beltAdd != null){ delete e.beltAdd; delete e.beltOf; }
+  }catch(err){}
   /* THE FLAG HAS TO SURVIVE THE GRADE SCREEN. "Rebuild from 6 reps at the new load" is
      an instruction about the NEXT session, and said once on a card you close it may as
      well not exist — the following week the reps have dropped, nothing on screen
@@ -72594,12 +72725,111 @@ function roundLoadableOn(entry, w, name, sess){
      that was "not even possible with my weight and the dumbbells I have". Only where the
      load is held in both hands: a goblet squat is one dumbbell and steps by one. */
   const nm = name || (entry && entry.name);
+  /* A BELT IS PLATES (owner decision 23). */
+  if(onBeltMove(nm)) return Math.round((bw + snapBelt(added, "near", sess)) * 100) / 100;
   const kDb = kitNow(sess).dbStep;
   const pairStep = heldInBothHands(nm) && kDb > 0 ? kDb * 2 : 0;
   const loadable = pairStep > 0
     ? capToRack(Math.max(pairStep, Math.round(added / pairStep) * pairStep), nm)
     : roundLoadable(added, nm);
   return Math.round((bw + loadable) * 10) / 10;
+}
+/* =====================================================================
+   REAL PLATES ON THE BELT (owner decision 23, 8 Dec 2026)
+
+   "bw+16.4 lb, you 138.4 + 16.4 lb on the belt" is not a weight anybody can hang off a
+   dip belt. The programme stored a TOTAL, 154.8, written when the lifter weighed 139.8
+   with 15 on the belt; the body weight moved to 138.4 and the difference was handed to
+   the belt as 16.4. A belt is plates, so the belt is the number that is prescribed and
+   the total follows the body weight, not the other way round.
+
+   The rules:
+   * The belt moves in the smallest plate you own (Where you train, or the smallest
+     plate chip), and in 2.5 lb / 1.25 kg when nobody has said. One plate hangs off a
+     chain; unlike a bar, there is no "each side".
+   * A stored total is read back as the belt it was written WITH, not as the difference
+     from today's weigh-in. Where the plan entry carries `beltAdd` (paired with the total
+     it was written next to, `beltOf`), that is the answer. Otherwise the log answers:
+     the newest session of this lift stamped with the body weight it counted (`bwOn`)
+     that holds this total, as a set or as a verdict's target. Failing both, the total
+     less today's body weight, snapped to the plates.
+   * Prescriptions land on the nearest plate; a cut ("the load is wrong here") lands on
+     the plate below, so a fix never asks for more than it says.
+   * Nothing logged is rewritten. `weight` on a plan entry stays the total at the body
+     weight of the day it was written; `beltAdd` is additive and an old app ignores it.
+   A movement held in the hands (split squats, lunges) keeps its dumbbell-pair rule in
+   roundLoadableOn(); this is only the belt. */
+function onBeltMove(name){
+  const n = String(name || "");
+  if(!n || !isBodyweightMove(n)) return false;
+  try{ if(/\bassist/i.test(nrm(n))) return false; }catch(e){ return false; }
+  return addedLoadWhere(n) === "on the belt";
+}
+function beltStep(sess){
+  const sp = smallestPlate(sess);
+  return sp > 0 ? sp : (inKg() ? 1.25 : 2.5);
+}
+/* The belt on the plate grid. how: "near" for a prescription, "down" for a cut, "up" for
+   the next plate above. Never negative: an empty belt is the floor. */
+function snapBelt(added, how, sess){
+  const a = parseFloat(added);
+  if(!isFinite(a) || !(a > 0.05)) return 0;
+  const st = beltStep(sess);
+  const k = a / st;
+  const n = how === "down" ? Math.floor(k + 1e-6) : how === "up" ? Math.ceil(k - 1e-6) : Math.round(k);
+  return Math.max(0, Math.round(n * st * 100) / 100);
+}
+/* THE BELT A STORED TOTAL WAS WRITTEN WITH, unsnapped. `bw` is today's figure. */
+function beltRawOf(name, t, bw, wid){
+  const near = (a, b)=> Math.abs(parseFloat(a) - parseFloat(b)) < 0.05;
+  try{
+    const pe = findProgramEntry(name, wid);
+    if(pe && pe.beltAdd != null && isFinite(parseFloat(pe.beltAdd)) && near(pe.beltOf, t))
+      return parseFloat(pe.beltAdd);
+  }catch(e){}
+  const k = nrm(name);
+  const ss = S.sessions || [];
+  for(let i = ss.length - 1, seen = 0; i >= 0 && seen < 80; i--, seen++){
+    const s = ss[i];
+    if(!s) continue;
+    let hit = null;
+    (s.entries || []).forEach(en=>{
+      if(hit != null || !en || nrm(en.name) !== k) return;
+      const on = entryBwOn(en);
+      if(!(on > 0)) return;
+      if((en.sets || []).some(st=> st && near(st.weight, t))) hit = t - on;
+      else if((s.progression || []).some(p=> p && nrm(p.name) === k
+                && (near(p.to, t) || (p.detail && near(p.detail.to, t))))) hit = t - on;
+    });
+    if(hit != null) return hit;
+  }
+  // a number below what you weigh was only ever the belt on its own (bwTotalOf)
+  return t < bw ? t : t - bw;
+}
+/* The belt, on the plates, for a total on a belt movement; null where there is no belt. */
+function beltOfTotal(entry, total, how){
+  const name = entry && entry.name;
+  if(!onBeltMove(name)) return null;
+  const bw = bwPartOf(entry);
+  if(!(bw > 0)) return null;
+  const t = parseFloat(total);
+  if(!isFinite(t) || !(t > 0)) return null;
+  let wid = null;
+  try{ wid = entryDayOf(entry); }catch(e){}
+  return snapBelt(beltRawOf(name, t, bw, wid), how || "near");
+}
+/* The same total, said again at today's body weight with the belt on the plates. */
+function beltTotalOf(entry, total, how){
+  const b = beltOfTotal(entry, total, how);
+  if(b == null) return total;
+  return Math.round((bwPartOf(entry) + b) * 100) / 100;
+}
+/* "Take the belt from 15 to 10 lb", the one sentence a cut on a belt needs. */
+function beltBeltFix(from, to){
+  const u = unitWord();
+  if(!(to > 0)) return "Take the belt off (" + r1(from) + " " + u + " on it now) and earn the range back at just you.";
+  return "Take the belt " + (to < from ? "down" : "up") + " from " + r1(from) + " to " + r1(to)
+       + " " + u + " and earn the range back.";
 }
 /* A STEP UP, LANDED ON THE GRID WITHOUT GROWING.
 
@@ -73587,9 +73817,103 @@ function warmWorkingLoad(e, ctx){
   }
   // programme entries carry `weight`; live session entries carry `planWeight`
   const w = parseFloat(e && (e.weight != null ? e.weight : e.planWeight));
-  if(!(w > 0)) return null;
+  if(!(w > 0)){
+    const est = variantEstimateFor(e);
+    return est ? {w: est.w, src: "est", from: est.from} : null;
+  }
   const bare = w - barWeightFor(e.name);
   return bare > 0 ? {w: bare, src: "plan"} : null;
+}
+/* =====================================================================
+   A VARIANT OF A LIFT YOU ALREADY DO (lane WB, owner screenshot 2)
+
+   "It should try to predict the weight for the warm-ups and the working sets if you're
+   doing like a dumbbell version of an exercise you already do." Swapping a Smith shoulder
+   press for dumbbells because the station is busy gave "these are placeholders" and four
+   empty boxes, while the log held months of the same movement on another implement.
+
+   THE CONVERSION, and how much it is worth. The one figure this app already uses for it
+   is DB_HAND_OF_WHOLE: a pair of dumbbells totals about 80% of the barbell version, 40%
+   in each hand. That is a coaching rule of thumb, not a measured constant; the published
+   comparisons of barbell, Smith and dumbbell presses (bench-press 1RM studies on trained
+   lifters) put the pair anywhere from the mid-70s to the mid-80s per cent of the bar and
+   disagree about whether a Smith machine reads heavier or lighter than a free bar. The
+   evidence is thin, so this is deliberately conservative:
+     * bar or Smith -> dumbbells: estimated max x 0.40 a hand, then x 0.90 for a movement
+       the stabilisers are not used to;
+     * dumbbells -> bar or Smith: max / 0.40 for the pair, then x 0.90;
+     * Smith <-> free bar: x 0.90 either way (the direction of the difference is the part
+       the studies disagree on, so it is always taken as a loss);
+     * machines and cables are never a source: stacks are not calibrated to anything.
+   The max comes from the newest session of the related lift (Epley with RPE, est1RM),
+   the working load from the top of today's range at two reps in reserve, and the answer
+   is rounded DOWN to something you can pick up. A Smith number written as plates only
+   leaves the carriage out, which also errs light. Marked everywhere as an estimate and
+   never written into the plan: the first logged session replaces it. */
+const VARIANT_SAFETY = 0.90;
+const VARIANT_IMPL = {barbell: 1, smith: 1, dumbbell: 1};
+function variantCore(name){
+  let n = " " + structNorm(nrmRaw(name || "")) + " ";
+  n = n.replace(/\b(overhead|military) press\b/g, "shoulder press");
+  n = n.replace(/\b(smith machine|smith|machine|barbell|bb|dumbbells?|db|kettlebells?|kb|flat|seated|standing|free ?weight)\b/g, " ");
+  return n.replace(/\s+/g, " ").trim();
+}
+function variantEstimate(name, reps){
+  try{
+    const eq = equipmentOf(name);
+    if(!VARIANT_IMPL[eq]) return null;
+    const core = variantCore(name);
+    if(!core || core.split(" ").length < 2) return null;
+    const k = nrm(name);
+    const ss = S.sessions || [];
+    for(let i = ss.length - 1, seen = 0; i >= 0 && seen < 160; i--, seen++){
+      const s = ss[i];
+      if(!s) continue;
+      let best = null;
+      (s.entries || []).forEach(en=>{
+        if(!en || !en.name || nrm(en.name) === k) return;
+        const srcEq = equipmentOf(en.name);
+        if(!VARIANT_IMPL[srcEq]) return;
+        if(variantCore(en.name) !== core) return;
+        const add = entryBarAdd(en);
+        (en.sets || []).forEach(st=>{
+          if(!isWorkingSet(st)) return;
+          const e1 = est1RM(setLoad(st, add), repsToFailure(st));
+          if(e1 > 0 && (!best || e1 > best.e1)) best = {e1, name: en.name, date: s.date, eq: srcEq};
+        });
+      });
+      if(!best) continue;
+      let e1 = best.e1;
+      if(eq === "dumbbell" && best.eq !== "dumbbell") e1 = e1 * DB_HAND_OF_WHOLE;
+      else if(eq !== "dumbbell" && best.eq === "dumbbell") e1 = e1 / DB_HAND_OF_WHOLE;
+      e1 *= VARIANT_SAFETY;
+      const rr = repRange(reps) || [8, 12];
+      const w = e1 / (1 + Math.min(E1RM_RTF_CAP, rr[1] + 2) / 30) - entryBarAdd({name});
+      if(!(w > 0)) return null;
+      let out;
+      if(eq === "dumbbell"){
+        const st = loadStepFor(name) || (inKg() ? 2 : 5);
+        out = capToRack(Math.max(st, Math.floor(w / st + 1e-6) * st), name);
+      } else {
+        out = roundLoadableDown(w, name);
+        if(!(loadStepFor(name) > 0)) out = Math.max(5, Math.floor(w / 5) * 5);
+      }
+      return out > 0 ? {w: Math.round(out * 100) / 100, from: best.name, date: best.date} : null;
+    }
+  }catch(e){}
+  return null;
+}
+/* Only for a lift with nothing of its own: no load in the plan or the session, and no
+   session of it in the log. */
+function variantEstimateFor(en){
+  if(!en || !en.name) return null;
+  if(en.planWeight != null && en.planWeight !== "") return null;
+  const pe = findProgramEntry(en.name, entryDayOf(en));
+  if(pe && pe.weight != null && pe.weight !== "") return null;
+  const k = nrm(en.name);
+  if((S.sessions || []).some(s=> s && (s.entries || []).some(x=> x && nrm(x.name) === k
+       && (x.sets || []).some(st=> parseFloat(st && st.weight) > 0)))) return null;
+  return variantEstimate(en.name, en.reps || (pe && pe.reps));
 }
 /* progressionUpFor() lived here. H8 replaced it with earnedLoadPending(), which answers
    the same question with the guard built in and is asked by the set boxes too — the two
@@ -73751,8 +74075,13 @@ function warmupPlan(e, kind, ctx){
   if(bwPart > 0){
     /* Same reading as the load line: a working number below your own weight is the belt,
        not a total, so the ramp runs over it as the added load it is. */
-    const wTot = bwTotalOf(bwPart, w);
-    const added = Math.round((wTot - bwPart) * 10) / 10;
+    /* On a belt the working figure is read back as the belt it was written with and the
+       rungs are plates (owner decision 23): 154.8 written at 139.8 is 15 on the belt,
+       whatever today's weigh-in says. */
+    const belt = onBeltMove(e && e.name);
+    const wTot = belt ? beltTotalOf(Object.assign({}, e, {bwOn: bwPart}), bwTotalOf(bwPart, w))
+                      : bwTotalOf(bwPart, w);
+    const added = Math.round((wTot - bwPart) * 100) / 100;
     if(!(added > 0)){
       return kind === "full"
         ? [{label:"bodyweight", reps:"8", bwAdd:true}, {label:"bodyweight", reps:"5", bwAdd:true}]
@@ -73760,10 +74089,12 @@ function warmupPlan(e, kind, ctx){
     }
     const capTotal = warmCeiling(e, ctx, w);
     const capAdd = capTotal > 0 ? Math.round((capTotal - bwPart) * 10) / 10 : 0;
-    const bstep = warmStep(e && e.name);
+    /* A belt rung lands on a plate, and is never lighter than the ramp's old smallest
+       rung: a 2.5 lb warm-up before bw+5 is the movement itself with a token on it. */
+    const bstep = belt ? Math.max(beltStep(), warmStep(e && e.name)) : warmStep(e && e.name);
     const outBw = [];
     spec.forEach(x=>{
-      let a = warmRound(added * x.pct, e.name);
+      let a = belt ? Math.max(bstep, snapBelt(added * x.pct, "near")) : warmRound(added * x.pct, e.name);
       let guard = 0;
       while(capAdd > 0 && a >= capAdd && a > bstep && guard++ < 50) a = Math.max(bstep, a - bstep);
       /* Nothing loadable below what you will be holding: the rung is the movement itself,
@@ -73795,7 +74126,7 @@ function warmupPlan(e, kind, ctx){
     out.push({label: rw + " " + unitWord(), reps: x.reps, w: rw,
               pct: Math.round((rw / w) * 100),
               capped: rw !== warmRound(w * x.pct, e.name),
-              src: src.src, uni});
+              src: src.src, from: src.from, uni});
   });
   return out;
 }
@@ -73872,6 +74203,10 @@ function warmupHTML(e, kind, ctx){
             ? (kind === "full" ? "easy reps to warm the joint, no added load. Not counted."
                                : "one easy set. Not counted.")
             : "<b>these are placeholders.</b> Element 26 doesn't know what you lift here yet, so it can't give you numbers. Work up to your first real set however you normally would. Log one full session and every rung above becomes a real weight off your own working load. Not counted.")
+        /* A VARIANT'S RAMP IS AIMED AT AN ESTIMATE, and says whose (variantEstimate). */
+        : plan[0] && plan[0].src === "est"
+        ? "ramping to an estimate from your " + esc(plan[0].from || "other lift")
+          + ", rounded down. Not a number you have lifted here: the first set tells you. Not counted."
         /* Saying WHICH load it is aiming at matters on the session you step up: the
            numbers jump, and "your new load" is the difference between that reading as
            the plan working and reading as the app having lost track of your weights. */
@@ -74733,12 +75068,26 @@ function exHintHTML(en, last, why){
   try{ load = String(planLoadPh(en, last, 0) || ""); }catch(e){ load = ""; }
   const u = unitWord();
   const sets = (Array.isArray(last) ? last : []).filter(l=> l && parseFloat(l.reps) > 0);
+  /* ON A BELT BOTH NUMBERS ARE SAID AS THE BELT (owner decision 23). "153.4 lb · last time
+     154.8 × 6, 6, 1" put today's total next to a total from another weigh-in, and read as
+     a 1.4 lb drop nobody asked for. Last time is said with the body weight it was
+     logged at; nothing logged is rewritten. */
+  const bwNow = bwBoxOn(en), belt = bwNow > 0 && onBeltMove(en && en.name);
+  const lastOn = belt ? (()=>{
+    for(let i = (S.sessions || []).length - 1; i >= 0; i--){
+      const hit = ((S.sessions[i] || {}).entries || []).find(x=> x && x.sets === last);
+      if(hit) return entryBwOn(hit);
+    }
+    return 0;
+  })() : 0;
+  const wSay = w=> lastOn > 0 ? bwLoadText(lastOn, w) : String(w);
+  if(belt && load && isFinite(parseFloat(load))) load = bwLoadText(bwNow, parseFloat(load));
   let lt = "";
   if(sets.length){
     const ws = sets.map(l=> parseFloat(l.weight)).filter(w=> w > 0);
     const same = ws.length === sets.length && ws.every(w=> w === ws[0]);
-    lt = same ? ws[0] + " \u00d7 " + sets.map(l=> l.reps).join(", ")
-              : sets.map(l=> (parseFloat(l.weight) > 0 ? l.weight + "\u00d7" : "") + l.reps).join(", ");
+    lt = same ? wSay(ws[0]) + " \u00d7 " + sets.map(l=> l.reps).join(", ")
+              : sets.map(l=> (parseFloat(l.weight) > 0 ? wSay(l.weight) + "\u00d7" : "") + l.reps).join(", ");
   }
   return `<details class="ex-hint">
     <summary><span class="ex-hint-t">${load ? `<b class="num">${esc(load)} ${esc(u)}</b>` : `<b>Today</b>`}${
@@ -74953,7 +75302,25 @@ function phCap(en, v){
   const capped = capToRack(n + add, en && en.name) - add;
   return capped < n - 0.001 ? String(r1(capped)) : v;
 }
+/* ON A BELT THE SUGGESTION IS SAID AT TODAY'S BODY WEIGHT, WITH THE BELT ON THE PLATES
+   (owner decision 23). Every source below — the plan, the raise the last session earned,
+   what you lifted last time — is a total written at the body weight of its own day, so
+   each is read back as the belt it was written with and put on you as you are now. */
 function planLoadPh(en, last, si){
+  const v = planLoadPhRaw(en, last, si);
+  try{
+    const bw = bwBoxOn(en);
+    if(bw > 0 && onBeltMove(en && en.name)){
+      const n = parseFloat(v);
+      if(isFinite(n) && n > 0){
+        const t = beltTotalOf(en, n);
+        if(isFinite(t) && t > 0) return String(t);
+      }
+    }
+  }catch(e){}
+  return v;
+}
+function planLoadPhRaw(en, last, si){
   /* M9 — A WAVED SET'S LOAD IS NOT A SUGGESTION, IT IS THE PRESCRIPTION. 85% of the
      training max is the whole instruction for that set: there is nothing for the "heavier
      of the plan and what you did last time" rule below to improve on, and applying it
@@ -75003,7 +75370,10 @@ function planLoadPh(en, last, si){
     return phCap(en, plan);
   }
   const l = last && last[si];
-  return (l && l.weight != null && l.weight !== "") ? phCap(en, l.weight) : unitWord();
+  if(l && l.weight != null && l.weight !== "") return phCap(en, l.weight);
+  /* A variant of a lift you already do opens on an estimate from it (variantEstimate). */
+  const est = variantEstimateFor(en);
+  return est ? String(est.w) : unitWord();
 }
 /* AND IT SAYS SO, rather than quietly showing a number the programme does not contain.
    Only when the gap is real: the last session's top working load above the prescription,
@@ -75582,6 +75952,16 @@ function plateLineHTML(en, last){
     const planned = last !== undefined ? planLoadPh(en, last, 0) : planLoadFor(en);
   const want = typed != null ? typed : parseFloat(planned);
   if(!(want > 0)) return "";
+  /* AN ESTIMATE SAYS IT IS ONE, and where it came from (variantEstimate). */
+  if(typed == null && planLoadFor(en) === ""){
+    const est = variantEstimateFor(en);
+    if(est && Math.abs(est.w - want) < 0.01){
+      return `<div class="plate-line plate-est"><div class="pl-say"><b>${esc(fmtLoad(want))}${
+        heldInBothHands(en.name) ? " a hand" : ""}</b> is an estimate from your ${esc(est.from)}${
+        est.date ? " (" + esc(fmtDate(est.date)) + ")" : ""}, rounded down. Nothing logged here
+        yet, so treat the first set as the test and adjust.</div></div>`;
+    }
+  }
   const gap = plateGapFor(en.name, want);
   if(gap) return `<div class="plate-line plate-gap">${plateGapHTML(gap, want, en.name)}</div>`;
   const line = plateLine(want, en.name);
