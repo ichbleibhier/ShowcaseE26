@@ -110,8 +110,8 @@ outs.forEach((o, i)=>{
     ck(STEPS[i].label + ": the whole list from the phone's own facts", JSON.stringify(whole) === JSON.stringify(o.out.web), "\n    " + diffs(o.out.web, whole).join("\n    "));
   }else{
     const whole = P.plannedReminders(o.S, o.out.prefs, f, STEPS[i].at);
-    ck(STEPS[i].label + ": with a soreness check due on the web, the phone has the rest of the list and no soreness reminder",
-       JSON.stringify(whole) === JSON.stringify(o.out.web.filter((r)=> r.kind !== "sore" && r.kind !== "sore2")) && f.doms.today.length === 0);
+    ck(STEPS[i].label + ": with a soreness check due, the phone plans the same list, soreness reminder included",
+       JSON.stringify(whole) === JSON.stringify(o.out.web), "\n    " + diffs(o.out.web, whole).join("\n    "));
   }
 });
 

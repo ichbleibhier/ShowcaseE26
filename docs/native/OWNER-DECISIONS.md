@@ -339,6 +339,8 @@ Then (owner, 9 Dec 2026, ~00:10 UTC): "Okay stop the launch site for now I'll wo
 
 Asked: "Should I turn the soreness reminder on for the iPhone and update that test?" (the one assertion mobile/__tests__/reminders.test.ts:164, which pinned the phone's old gap of no soreness reminder). DECIDED: "Turn the soreness reminder on for the phone". Lane FG adds the engine roots and moves that one line ["train"] -> ["train", "sore", "sore2"], logged in handoff/lanes/FG.md.
 
+#25 follow-up (owner, 9 Dec 2026, ~06:00 UTC): the web spec tests/specs/reminderparity.mjs:113-114 also pinned the old gap. Asked: "Can I change it to check that the phone's reminders match the web's exactly, soreness included?" DECIDED: "Yes, change it (Recommended)". Moved by the lead: old "with a soreness check due on the web, the phone has the rest of the list and no soreness reminder" (phone == web minus sore/sore2, and f.doms.today empty) -> new "with a soreness check due, the phone plans the same list, soreness reminder included" (phone == web, whole list).
+
 ## 26. The rainbow highlight comes back (owner, 9 Dec 2026, ~00:10 UTC)
 
 Owner: "Also add the rainbow highlight back to the app on the web and the real one". The prism rim that the editorial redesign flattened (web: `.ed3 { --prism: flat hairline }`) returns on the web app and the iPhone app where the app had it before the redesign (main cream button rim, selected segment, selected tab). Today already has it. OPEN: two existing checks forbid it (tests/specs/dgfirst.mjs main action "no prism stop"; mobile/__tests__/rp1-editorial.test.tsx C.prism ban). Changing them needs the owner's explicit yes; asked 9 Dec.
