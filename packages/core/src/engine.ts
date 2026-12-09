@@ -313,6 +313,8 @@ export interface Engine {
      notices: the reminders' HTML on the web; pass "" (or a string with data-n="N"). */
   bodyFactRows(A: BodyAnalysis): BodyFactRow[];
   bodyKnowRows(rows: BodyFactRow[], notices?: string): BodyFactRow[];
+  bodyTrends(): { key: string; at: number; fat: number; sets: number; sleep: number | null }[];
+  trendWord(vals: (number | null)[], goodDown?: boolean): { word: string; arrow: string; color: string };
   /* The newest weigh-in in the user's unit, or null; every reading, newest first
      ({d, w?, t?, measurements...}); the weekly-mean trend ({now, then, delta, pct, n}) or null. */
   bodyWeightNow(): number | null;

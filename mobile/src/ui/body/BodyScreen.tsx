@@ -20,6 +20,7 @@ import { CardLabel as Label } from "../look2/parts";
 import { E, ETYPE } from "../theme";
 import { joinLabel, useLargeText } from "../a11y";
 import { MuscleSheet, WeighSheet } from "./BodySheets";
+import { BodyDeck } from "./BodyDeck";
 import { BAND_LEGEND, ebandInk, ebandZone, toneOfColor, type Band } from "../scales";
 import {
   HURT_AREA, HURT_LEVEL, MEAS_ALL, PAIRS, bandFor, bandKey, bodyTrend, buildBody, dayOf, deleteWeighIn,
@@ -169,14 +170,9 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
         {/* the two-cells head has "body." baked in, so the word is not drawn a second time */}
         <GlassHead head="body" label="Body" testID="body-head" />
 
-        {/* 1. AM I OK? The verdict is the screen's moment: the verdict's own word, big, the reason under it. Green only when it is good. */}
+        {/* 1. AM I OK? The deck: the verdict is card one (green only when it is good), then recovery, load, weak points, weight. */}
         <Rise delay={eDelay(2)}>
-          <View style={{ marginHorizontal: GUTTER }}>
-            <View testID="body-verdict" accessible accessibilityLabel={joinLabel([`Your body: ${status.title}`, plain(status.line)], ". ")}>
-              <Text style={[ETYPE.displayS, { color: sTone === "good" ? E.green : sTone === "bad" ? E.danger : E.ink, textTransform: "lowercase" }]} maxFontSizeMultiplier={1.4}>{status.title}</Text>
-              <Text style={[ETYPE.body, { marginTop: SP.sm, fontSize: 17, lineHeight: 25, color: E.ink2 }]}>{plain(status.line)}</Text>
-            </View>
-          </View>
+          <BodyDeck view={view} verdict={{ title: status.title, line: status.line, tone: sTone }} onGo={(k) => go(at.current[k] != null ? k : k === "weak" ? "weak" : "cycle")} />
         </Rise>
 
         {/* Things to know: the three rows the web picks, then every fact behind one door */}
@@ -236,7 +232,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
         </View>
 
         {/* 3. ANYTHING TO FIX? */}
-        <View style={sec}>
+        <View style={sec} onLayout={mark("weak")}>
           <Label>{`Weak points${weak.length ? `, ${weak.length}` : ""}`}</Label>
           {!view.hasHistory ? <Text testID="weak-none" style={ETYPE.callout}>Train a few more times and this will start pointing out anything that needs attention. It needs about a week of sessions before it can tell a real gap from a workout that has not come round yet.</Text>
             : !weak.length ? <Text testID="weak-none" style={ETYPE.callout}>Nothing needs fixing. Every muscle is getting a sensible amount of work and nothing is being overdone.</Text>
