@@ -76,7 +76,14 @@ only workout view (decision 20). Reference: docs/native/redesign/editorial/.
   size (lb + kg) so bar/belt/configurator compose any load; three.js only if still needed. Owner has v2 videos.
 - FG `claude/features` (Opus, session_01VNSYhrbhA9HDrS4Mun2Uvs, started 20:05 at the owner's request "make a lane
   for all the features that need to be added"): re-audit FEATURE-GAPS, then build the missing features outside
-  the workout screen (prompt handoff/lanes/FG-prompt.md). WB MERGED 43e52c7 (phone gate 546/546, tsc, core 19/19, engine regenerated 1184 names; web suite running).
+  the workout screen (prompt handoff/lanes/FG-prompt.md). WB MERGED 43e52c7 + its bw+ box fix (eb7ee9d; lead restored the tools guard in wblayout). WB's own full
+  suite on fde1c21 390/390; lead's full web gate on eb7ee9d running; native-mobile still 34068e5.
+- RB `claude/rainbow` (Sonnet, session_01VNSYhuRjxTLJHDfAu1RUsp): rainbow rim back (decision 26): ONE thin rim
+  per screen on the main button only; spec moves dgfirst + rp1-editorial C.prism approved by the owner.
+  d93be75 had the old wider scope; told to narrow it.
+- Owner decisions 9 Dec: #25 soreness reminder on the phone (FG moves reminders.test.ts:164, approved);
+  #22 follow-up: missed card on rest days only (AS doing it); text size on the phone = follows iOS (lead).
+- Usage limit stopped every lane and the lead again ~00:30-05:05 UTC 9 Dec; all resumed 05:08.
 - FW `claude/workout-features` (Opus, session_01VNSYhupxxqQitBtqbZ5NA1, started 00:03 9 Dec): phone workout
   screen: bw+ belt like the web, plate maths, add/reorder/travel, start check, Rest glass head, voice if free
   (prompt handoff/lanes/FW-prompt.md).
