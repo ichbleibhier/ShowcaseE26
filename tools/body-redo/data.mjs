@@ -13,6 +13,7 @@ const out = await p.evaluate((fx)=>{
   Object.keys(S).forEach(k=> delete S[k]); Object.assign(S, JSON.parse(JSON.stringify(fx)));
   S.tourDone=true; S.introSeen=INTRO_GEN; migrate(); try{applySplit();}catch(e){}
   const A = bodyAnalysis();
-  return {trends: bodyTrends(), weak: (A.weak||[]).map(w=>({g:w.g||w.key||w.group, ...w})).slice(0,12), keys:Object.keys(A)};
+  const pick=o=>{const r={};for(const k of Object.keys(o||{})){const v=o[k];r[k]=(v&&typeof v==='object')?JSON.parse(JSON.stringify(v,(kk,vv)=>typeof vv==='function'?undefined:vv)):v}return r};
+  return {fat:pick(A.fat),rec:pick(A.rec),wk:pick(A.wk),totals:A.totals?JSON.parse(JSON.stringify(A.totals)):null,trends: bodyTrends(), weak: (A.weak||[]).map(w=>({g:w.g||w.key||w.group, ...w})).slice(0,12), keys:Object.keys(A)};
 }, FX);
 console.log(JSON.stringify(out, (k,v)=> typeof v==='function'?undefined:v, 1)); await b.close();
