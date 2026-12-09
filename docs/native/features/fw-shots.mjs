@@ -59,7 +59,7 @@ async function shot(name, {before, fx = FX, time = '2026-11-17T16:00:00Z', motio
   console.log((errs.length ? 'ERR ' : 'ok  ') + name + (errs.length ? '  ' + errs.join(' | ').slice(0, 300) : ''));
   await ctx.close();
 }
-const start = async p=>{ await p.getByTestId('start').click(); await p.getByTestId('w-0-0').waitFor({timeout: 15000}); await p.waitForTimeout(800); };
+const start = async p=>{ await p.getByText('Skip', {exact: true}).first().click({timeout: 2500}).catch(()=>{}); await p.waitForTimeout(800); await p.getByTestId('start').click(); await p.getByTestId('w-0-0').waitFor({timeout: 15000}); await p.waitForTimeout(800); };
 const click = (id, ms = 900)=> async p=>{ await p.getByTestId(id).first().click(); await p.waitForTimeout(ms); };
 const scrollTo = (id)=> async p=>{ await p.getByTestId(id).first().scrollIntoViewIfNeeded(); await p.waitForTimeout(500); };
 const seq = (...fns)=> async p=>{ for(const f of fns) await f(p); };

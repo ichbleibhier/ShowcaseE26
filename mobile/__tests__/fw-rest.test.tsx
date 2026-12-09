@@ -45,3 +45,13 @@ test("Reduce Motion: the still, no loop", async () => {
   expect(within(g).getByTestId("glass-head-still", { includeHiddenElements: true })).toBeTruthy();
   expect(within(g).queryByTestId("hero-video", { includeHiddenElements: true })).toBeNull();
 });
+
+/* The dock reads solid (as WB's web fix 72bc125): the base under the tint is near opaque, so set rows
+   behind it are not legible even where the blur does not run. */
+test("the rest dock has a near-opaque base under its glass", async () => {
+  await restAfterSet(false);
+  const base = screen.getByTestId("dock-base", { includeHiddenElements: true });
+  const bg = [].concat(base.props.style).map((x: any) => x && x.backgroundColor).filter(Boolean).pop() as string;
+  const alpha = Number(/rgba\([^)]*,\s*([\d.]+)\)/.exec(bg)![1]);
+  expect(alpha).toBeGreaterThanOrEqual(0.9);
+});

@@ -604,6 +604,11 @@ export function Dock({ bottom, children, testID = "dock" }: { bottom: number; ch
     <AView {...({ entering, exiting } as object)} testID={testID} style={[s.dockOuter, { bottom: bottom + SP.sm, boxShadow: ELEV.float }]}>
       <View style={s.dockClip}>
         <BlurView intensity={BLUR.thick} tint="dark" style={StyleSheet.absoluteFill} />
+        {/* SOLID ENOUGH THAT NOTHING BEHIND READS THROUGH (lane FW, as WB's web fix 72bc125: the set rows
+            read through the rest dock). An almost opaque base under the tint, so the dock stays glass in
+            look (tint, sheen, edge) but only its own words are legible, also where the blur does not run
+            (Reduce Transparency, the web preview). */}
+        <View testID="dock-base" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: lit ? "rgba(16,16,21,.92)" : "rgba(18,17,16,.92)" }]} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: lit ? GLASS.thick.tint : E.glassTint }]} />
         {lit ? <LinearGradient pointerEvents="none" colors={GLASS.sheen as any} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.5 }} style={StyleSheet.absoluteFill} /> : null}
         <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0)", GLASS.edgeTop, "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
