@@ -395,3 +395,5 @@ Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo
 
 #30 (owner, 9 Dec 2026, ~22:53 UTC, written in lane BP with a screenshot of live Research filters; relayed by BP): "Also this thing in the research tab is not user friendly and confusing". Lane RS (Sonnet, claude/research-filters) makes mockups F1-F3 first; build after the owner picks.
 #30 follow-up 1 (owner, 9 Dec 2026, ~23:05 UTC): asked "Which one do you want: F1, F2 or F3?" (lead recommended F3). DECIDED: "I like f1 but bring the shape back to the hero". Build F1 on web + phone, keeping the current Research hero with its glass shape.
+
+#29 follow-up 1 (owner, 10 Dec 2026, ~00:00 UTC): asked "Can I update the Today header lock test so it accepts the new flat day capsules?". ANSWER: "Update yes". Test change approved: tests/specs/webredesign.mjs:29 hero rules hash "14ce2afb3b905ed6" -> "9209b91e46aa79e2" (old -> new).
