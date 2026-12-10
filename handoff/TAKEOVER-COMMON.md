@@ -1,6 +1,6 @@
 # ELEMENT 26: shared state for whoever leads (updated 8 Dec 2026, ~19:10 UTC)
 
->>> 10 Dec ~02:45 UTC: lead = session_01DDE6rdQaZ9dud344WkWP3q. LIVE + native-mobile = 34b2504 (Body T3, released 02:42, gate 396/396 web, 628/628 jest). Staging = 34b2504 + handoff docs. No lanes running. Next owner question: version bump.
+>>> 10 Dec ~02:45 UTC: lead = session_01DDE6rdQaZ9dud344WkWP3q. LIVE + native-mobile = 8bfdb0e (Body T3 + version 2026.12.10.1 "beta", phone 0.9.0 beta; released 03:40, gate 396/396 web, 630/630 jest). Staging = 8bfdb0e + handoff docs. No lanes running. Next owner question: App Store prep (NEW-LEAD-PROMPT §8 #2).
 >>> 10 Dec ~02:05 UTC: NEW LEAD TAKES OVER. Read handoff/NEW-LEAD-PROMPT.md first; it is newer than this file. <<<
 
 LEAD NOW: session_01VNSYhtrTDt9zCL42VdryTo (took over 18:50 UTC from session_01DDE6raLf5KYzUg2gFbYPyB, out of usage).
