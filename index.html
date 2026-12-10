@@ -5640,6 +5640,12 @@ nav .nav-ic.catch{animation:navCatch .52s cubic-bezier(.34,1.32,.5,1) both}
    exactly the moment a first-time user decides the app is not for them. Title, what it
    will hold, why that is worth having, and the button that starts it. */
 .nb-empty{max-width:38ch;margin:0 auto;text-align:center;color:var(--dim)}
+#app .nbk-empty{margin:4px 0 0;padding:22px 20px;border-radius:24px;background:#101012;box-shadow:inset 0 0 0 1px rgba(233,230,225,.13)}
+#app .nbk-empty .btn{color:#0A0A0A;-webkit-text-fill-color:#0A0A0A}
+.nbk-unlock{margin:16px 0 18px;border-bottom:1px solid var(--rule-line)}
+.nbk-unlock div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--rule-line);font-size:15px}
+.nbk-unlock span{color:var(--e26-ink-2)}
+.nbk-empty .nb-empty-t{font:600 30px/34px var(--e26-font);letter-spacing:-.02em;text-transform:lowercase}
 .nb-empty-t{font-family:var(--disp);font-size:var(--fs-6);letter-spacing:0;text-transform:none;
   color:var(--text);margin-bottom:10px}
 .nb-empty p{margin:0 0 9px;font-size:var(--fs-4);line-height:1.6}
@@ -7038,10 +7044,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .nbt-sec-b{margin-top:56px}
 .nbt-ds{display:flex;flex-direction:column;font:800 46px/44px 'Inter Display',var(--e26-font);letter-spacing:-.06em;text-transform:none;margin:0}
 .nbt-sub{font:400 17px/24px var(--e26-font);color:#bdb7ac;margin:16px 0 0}
-.nbt-figs{display:flex;justify-content:center;gap:4px;margin:32px -22px 0}
+.nbt-figs{display:grid;grid-template-columns:repeat(2,minmax(0,190px));justify-content:center;gap:4px;margin:32px -22px 0}
 .nbt-figs figure{margin:0;text-align:center}
-.nbt-figbox{width:190px}
-.nbt-fig-svg{display:block;width:190px;height:335px}
+.nbt-figbox{width:100%;max-width:190px;margin:0 auto}
+.nbt-fig-svg{display:block;width:100%;height:auto;aspect-ratio:727/1280}
 .nbt-line{fill:none;stroke:#3a3733;stroke-width:2.4;stroke-linejoin:round}
 .nbt-solid{fill:#ebe6dc;stroke:#0a0a0a;stroke-width:3;cursor:default}
 .nbt-figs figcaption{font:500 15px/20px var(--e26-font);color:#8c877e;margin-top:8px}
@@ -7051,13 +7057,13 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .nbt-n{font:700 44px/46px 'Inter Display',var(--e26-font);letter-spacing:-.04em}
 .nbt-n.big{font-size:72px;line-height:72px}
 .nbt-of{font:400 17px/24px var(--e26-font);color:#bdb7ac;margin-left:6px}
-.nbt .good,.nbt .good .nbt-n{color:#9fd8b8}
+.nbt-good,.nbt-good .nbt-n{color:#9fd8b8}
 .nbt-lab{font:500 15px/20px var(--e26-font);color:#8c877e}
 .nbt-dm{font:800 76px/68px 'Inter Display',var(--e26-font);letter-spacing:-.065em;margin-top:8px}
 .nbt-body{font:400 18px/26px var(--e26-font);margin:16px 0 0}
 .nbt-trows{margin-top:24px;border-bottom:1px solid #262421}
 .nbt-trows .nbt-row span:last-child{font:500 15px/20px var(--e26-font);color:#bdb7ac}
-.nbt-trows .nbt-row span.good{color:#9fd8b8}
+.nbt-trows .nbt-row span.nbt-good{color:#9fd8b8}
 .nbt-rh{border:0;padding:0 0 0}
 .nbt-t{font:600 20px/26px var(--e26-font)}
 .nbt-caps{display:flex;justify-content:space-between;margin-top:16px}
@@ -7083,14 +7089,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 #app .ed3 .nbt .nbt-hero-r .nb-hero-row{margin:0;gap:0}
 #app .ed3 .nbt .nbt-hero-r .nb-hero-t{margin-top:0;line-height:24px}
 #app .ed3 .nbt .nbt-bn .nbt-call{margin-top:0}
-[data-dg-screen="body"] .dg-top{z-index:6}
-[data-dg-screen="body"] .dg-top-r{padding:3px 10px;border-radius:12px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);color:var(--e26-ink)}
-#app .nbk-empty{margin:4px 0 0;padding:22px 20px;border-radius:24px;background:#101012;box-shadow:inset 0 0 0 1px rgba(233,230,225,.13)}
-#app .nbk-empty .btn{color:#0A0A0A;-webkit-text-fill-color:#0A0A0A}
-.nbk-empty .nb-empty-t{font:600 30px/34px var(--e26-font);letter-spacing:-.02em;text-transform:lowercase}
-.nbk-unlock{margin:16px 0 18px;border-bottom:1px solid var(--rule-line)}
-.nbk-unlock div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--rule-line);font-size:15px}
-.nbk-unlock span{color:var(--e26-ink-2)}
+
 .nb-hero{padding:2px 2px 0}
 .nb-hero-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 /* AND IN THE DARK GLASS SCREEN'S VOICE. The verdict is the first thing on the screen and
@@ -8431,6 +8430,9 @@ body[class~="nav-flush"] [data-dg-screen="today"]{
     radial-gradient(ellipse 200px 190px at 44% 950px,#38898622,transparent)
 }
 .dg-top-r{display:flex;align-items:center;gap:10px}
+/* Body: the week label stays readable above the glass head (decision 28) */
+[data-dg-screen="body"] .dg-top{z-index:6}
+[data-dg-screen="body"] .dg-top-r{padding:3px 10px;border-radius:12px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);color:var(--e26-ink)}
 /* THE SCRIM IS BACK, ON REQUEST, AND IT IS WHAT IT WAS.
 
    A dark-to-transparent gradient across the top of every converted screen, so the
@@ -45105,12 +45107,12 @@ function bodyT3HTML(A, st, verdictHTML){
     <div class="nbt-figs" data-nbt-figs><figure><div class="nbt-figbox">${bodyT3Figure(A, "front")}</div><figcaption>front</figcaption></figure><figure><div class="nbt-figbox">${bodyT3Figure(A, "back")}</div><figcaption>back</figcaption></figure></div>
     <div class="nbt-rows" data-nbt-rows>
       <div class="nbt-row"><span>tiredness</span><b data-nbt-fat>${num(m.fat)}</b></div>
-      <div class="nbt-row"><span>muscles ready</span><b class="good" data-nbt-ready>${num(m.readyN, "of " + m.total)}</b></div>
+      <div class="nbt-row"><span>muscles ready</span><b class="nbt-good" data-nbt-ready>${num(m.readyN, "of " + m.total)}</b></div>
       <div class="nbt-row"><span>workouts this week</span><b data-nbt-wk>${num(wk[0], wk[1] ? "of " + wk[1] : "")}</b></div>
     </div>
     ${m.next ? `<section class="nbt-sec-b" data-nbt-train><div class="nbt-lab">today, if you train</div><div class="nbt-dm">${esc(m.next.name)}.</div>
       <p class="nbt-body">${esc(m.next.line)}</p>
-      <div class="nbt-trows">${m.next.rows.map(r=> `<div class="nbt-row"><span>${esc(r.name)}</span><span class="${r.pct >= T3_READY ? "good" : ""}">${r.pct}%</span></div>`).join("")}</div></section>` : ""}
+      <div class="nbt-trows">${m.next.rows.map(r=> `<div class="nbt-row"><span>${esc(r.name)}</span><span class="${r.pct >= T3_READY ? "nbt-good" : ""}">${r.pct}%</span></div>`).join("")}</div></section>` : ""}
     <section class="nbt-sec-b" data-nbt-week><div class="nbt-row nbt-rh"><span class="nbt-t">last 7 days</span><span class="nbt-meta">${week.sets} sets · ${week.workouts} ${week.workouts === 1 ? "workout" : "workouts"}</span></div>
       <div class="nbt-caps">${week.days.map(d=> `<div class="nbt-cap"><div class="nbt-capbar"><i style="height:${Math.round(d.sets / weekHi * 100)}%" class="${d.on ? "on" : ""}"></i></div><span>${d.label}</span></div>`).join("")}</div></section>
     <section class="nbt-sec-b" data-nbt-trend><div class="nbt-row nbt-rh"><span class="nbt-t">tiredness</span><span class="nbt-meta">7 days</span></div>
