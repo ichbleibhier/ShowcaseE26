@@ -9,6 +9,24 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+9 Dec ~23:20 UTC: TF built at claude/today-fix 323d6a7 (12/13 specs; webredesign.mjs:29 hero hash 14ce2afb3b905ed6 -> 9209b91e46aa79e2 needs the OWNER's OK, asked). RS built F1 web+phone at claude/research-filters 31f6e9e (jest 626/626, tsc clean, 7 web specs ok); phone keeps Topic on page (TOPIC_ON_PAGE=true) unless the owner OKs research.test.tsx:148 change. Body T3: waiting on the owner. Release needs the owner's yes for TF/RS.
+
+9 Dec ~22:56 UTC: New lane RS (Sonnet, claude/research-filters): Research filter redesign mockups F1-F3 (decision 30).
+
+9 Dec ~22:55 UTC: New lane TF (Sonnet, session_01VNSYhrPG45AxS24GmZRd4M, claude/today-fix): live Today tab bar (today pill off edge) + flat day pills (decision 29). Proposed CSS from BP at claude/body-premium a10d0e0 docs/native/body-redo/today-fix/.
+
+9 Dec ~22:50 UTC: Owner rejected 3D round S ("minimal and editorial like the theme of the app", typed in BP; verified, follow-up 16). BP round T (flat editorial). Owner in BP: "T3 is close but everything needs to be a bit bigger" (follow-up 17); T3 revised at claude/body-premium 6fd141d and sent with a before/after. Lead asked if T3 is final to build. The body title is small in T3; the lead will build it big unless the owner objects. Then BD builds.
+
+9 Dec ~21:50 UTC: Owner picked Q3, "heavily improved" (follow-up 14). BP round R: R1-R3 at claude/body-premium b330293, sent; lead recommends R3. Waiting on the owner; then BD builds.
+
+9 Dec ~19:50 UTC: GS done: vibrant G01-G12 at claude/glass-shapes 57be119 (owner liked vibrant, follow-up 12). BP: P1-P3 (15454f3), owner liked P1 but wants a big restructure with the map and data connected and visual (follow-up 13); Q1-Q3 at claude/body-premium 3d79c3d, sent; lead recommends Q2 (muscle dial). Waiting on the owner. Then BD builds the pick on web + phone.
+
+9 Dec ~19:20 UTC: Owner picked a mix of N3+N4, "way more premium, not AI slop", may rebuild (follow-up 11). New lane BP (Opus, session_01VNSYhsZoLu7bcxkc66cJft, claude/body-premium) designs P1-P3 under docs/native/body-redo/premium/. BV done. GS rendering G06-vibrant (follow-up 10). Design plugins offered to the owner to install.
+
+9 Dec ~19:40 UTC: Owner picked shape G06 (torus knot; typed in lane GS, verified; follow-up 8). Pages M1-M3 not picked: owner wants M1/M2 with the muscle map back, more info, creative forms not boxes (follow-up 9). BV round 5 (N1-N5, docs/native/body-redo/variations/r5/) requested. GS holding. Build (BD) still waits for a page pick.
+
+9 Dec ~19:00 UTC: Body design rounds with the owner (decisions 28 follow-ups 4-7): 9c tick ring; lower page = L1+L3 simplified, beginner friendly (BV round 4: M1-M3 + S1-S4 from existing art); NEW glass shapes: lane GS (Opus, session_01VNSYhucdopUFBiDradmhhn, claude/glass-shapes) renders G01-G12 with tools/glass. Build waits for the owner's final pick.
+9 Dec ~17:10 UTC: owner approved bodymap.mjs:87 move + map restyle + Body release; then asked for MANY layout variations (simple, up front). Lane BV started (Sonnet, session_01VNSYhtCUE1wM7uQ1dwdXJi, claude/body-variations): 10 mockups + contact sheet. Body release HELD until the owner picks. BD doing the map restyle + the one approved move.
 9 Dec ~16:45 UTC: owner picked C (swipeable cards + liquid shapes). BD built web + phone on claude/body-redo (phone f71ee2b, then web/phone polish; jest 83/626, tsc, body specs pass). WAITING ON OWNER: (1) bodymap.mjs:87 'map in the first screen' (<844px, now ~974) -> recommended: allow just below the cards; (2) yes to release the Body redo on the web. Not merged yet.
 9 Dec ~14:46 UTC: owner unhappy with the Body tab (decision 28). Lane BD started (Sonnet, session_01VNSYhsYvW5NiDqqVbD7YCh, claude/body-redo): step 1 = 3 mockup directions, owner picks, then build web + phone.
 9 Dec ~13:05 UTC: WEB RELEASE 2026.12.09.1 PUBLISHED (owner yes, decision 27). Full gate on e6325b7: web 395/395, jest 83/626, tsc, engine current. claude/element26-pdf-importer-timl9t (live Pages) and claude/native-mobile fast-forwarded to e6325b7. main NOT touched (still fe67790; a main push may rebuild the gemini worker). Rollback if needed: push fe67790 to the live branch (needs owner yes, force). Lanes WR and QP done; QP 3a40719 (store docs) to merge next.
