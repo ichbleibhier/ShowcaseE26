@@ -110,7 +110,8 @@ export const WebCard = ({ children, style, pad = true }: { children: ReactNode; 
 
 /* THE RIM (lane RB, owner decision 26, narrowed): ONE thin prism edge per screen, on the editorial cream main button only; never on
    segments, tabs, secondary buttons or rows. A prism gradient fills the shape and a cream fill sits inset by `width`, so only the edge shows. */
-export function PrismRim({ width = 1.5, radius = R.pill, fill = E.ink, testID }: { width?: number; radius?: number; fill?: string; testID?: string }) {
+export function PrismRim({ width = 1.5, radius = R.pill, fill = E.ink, testID, flat }: { width?: number; radius?: number; fill?: string; testID?: string; flat?: boolean }) {
+  if (flat) return <View pointerEvents="none" testID={testID} accessibilityElementsHidden importantForAccessibility="no" style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: fill }]} />;   // the same cream pill with no rim (see Button `flat`)
   /* the native gradient style, not an ExpoLinearGradient view: the editorial button stays free of gradient views */
   const stops = C.prism.map((c, i) => `${c} ${Math.round(PRISM_AT[i] * 100)}%`).join(", ");
   return (
@@ -124,9 +125,10 @@ export function PrismRim({ width = 1.5, radius = R.pill, fill = E.ink, testID }:
 /* ------------------------------------------------------------------------------------------ Button */
 /* haptic: what the press feels like (lib/haptics). Default: a soft tap; "danger" warns.
    primary = the one cream pill on a screen; secondary = glass; quiet = thin glass for the rest; danger = coral glow. */
-export function Button({ title, onPress, kind = "primary", disabled, testID, haptic, hero, block }:
+/* `flat`: a cream primary WITHOUT the prism rim, for a second primary on a layer that already shows one (a sheet over a screen with the rim) */
+export function Button({ title, onPress, kind = "primary", disabled, testID, haptic, hero, block, flat }:
   { title: string; onPress: () => void; kind?: "primary" | "secondary" | "quiet" | "danger"; disabled?: boolean; testID?: string;
-    haptic?: "tap" | "press" | "warn" | "none"; hero?: boolean; block?: boolean }) {
+    haptic?: "tap" | "press" | "warn" | "none"; hero?: boolean; block?: boolean; flat?: boolean }) {
   const feel: FeelKind = haptic ?? (kind === "danger" ? HAPTIC_FOR.danger : HAPTIC_FOR.button);
   const look = useLit();
   if (!look) {
@@ -139,7 +141,7 @@ export function Button({ title, onPress, kind = "primary", disabled, testID, hap
         style={[{ marginVertical: SP.sm }, isHero && { alignSelf: block ? "stretch" : "flex-start" }]}
         contentStyle={[es.btn, CONT, kind === "secondary" && { borderWidth: 1, borderColor: E.ink3 },
           kind === "danger" && { borderWidth: 1, borderColor: "rgba(255,122,110,.5)" }, isHero && { justifyContent: block ? "space-between" : "center", gap: SP.lg, paddingRight: SP.xs, paddingLeft: SP.xxl, flexDirection: "row" }]}>
-        {cream ? <PrismRim width={1.5} testID={testID ? `${testID}-rim` : undefined} /> : null}
+        {cream ? <PrismRim flat={flat} width={1.5} testID={testID ? `${testID}-rim` : undefined} /> : null}
         <Text style={[ETYPE.button, { color: ink }]}>{title}</Text>
         {isHero ? <View style={es.heroDisc}><ArrowIcon color={E.ink} /></View> : null}
       </PressableScale>
@@ -306,7 +308,8 @@ export function Chip({ children, on, tone, lit, onPress, testID, label, big }: {
 /* ------------------------------------------------------------------------------------------ Segmented */
 /* A glass track with ONE cream thumb that slides (a spring with a little overshoot) to the chosen half; the prism edge rides on it.
    Each half is still its own tab button. */
-export function Segmented({ items, value }: { items: { id: string; label: string; onPress: () => void; testID?: string }[]; value: string }) {
+/* `compact`: for a control inside a sheet that already has its own gutter and for five short choices (no outer margin, tight halves) */
+export function Segmented({ items, value, compact }: { items: { id: string; label: string; onPress: () => void; testID?: string }[]; value: string; compact?: boolean }) {
   const reduce = useReduceMotion();
   const [w, setW] = useState(0);
   const n = Math.max(1, items.length), idx = Math.max(0, items.findIndex((i) => i.id === value));
@@ -314,7 +317,7 @@ export function Segmented({ items, value }: { items: { id: string; label: string
   const slide = useSlide(idx * seg, "liquid", reduce);
   const lit = useLit();
   return (
-    <View accessibilityRole="tablist" style={[s.seg, CONT, !lit && { backgroundColor: "transparent", borderColor: E.hair, borderWidth: 1 }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+    <View accessibilityRole="tablist" style={[s.seg, CONT, compact && { marginHorizontal: 0, marginBottom: 0 }, !lit && { backgroundColor: "transparent", borderColor: E.hair, borderWidth: 1 }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {w > 0 && !lit ? (
         <AView pointerEvents="none" style={[{ position: "absolute", top: pad, left: pad, width: seg, bottom: pad }, slide]}>
           <View style={{ flex: 1, borderRadius: R.pill, backgroundColor: E.ink }} />
@@ -329,7 +332,7 @@ export function Segmented({ items, value }: { items: { id: string; label: string
         const on = it.id === value;
         return (
           <PressableScale key={it.id} testID={it.testID} accessibilityRole="tab" accessibilityState={{ selected: on }} scale={false} onPress={on ? undefined : buzz.withSelect(it.onPress)} style={{ flex: 1 }}>
-            <View style={s.segIn}><Text style={[s.segText, !lit && { color: E.ink2 }, on && { color: C.bg }]}>{it.label}</Text></View>
+            <View style={[s.segIn, compact && { paddingHorizontal: SP.xs }]}><Text numberOfLines={1} style={[s.segText, compact && { fontSize: 14 }, !lit && { color: E.ink2 }, on && { color: C.bg }]}>{it.label}</Text></View>
           </PressableScale>);
       })}
     </View>
