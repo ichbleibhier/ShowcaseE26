@@ -9,6 +9,8 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+10 Dec ~00:35 UTC: Merged RS (F1) + TF (Today) into lead-merge; webredesign.mjs:29 hash 14ce2afb3b905ed6 -> 9209b91e46aa79e2 (owner #29 f-u 1). Staging = 9d86966 + handoff. Gate on 9d86966: mobile jest 83/83 suites, 626/626 tests; tsc clean; engine --check ok; full web run in background in wt-gate1 (log in scratchpad gate-9d86966.log). The owner said yes to Today + Research going live after the gate.
+
 10 Dec ~00:20 UTC: Owner: "T3 is good the today tab was good" (follow-up 18). BD (session_01VNSYhsYvW5NiDqqVbD7YCh) building T3 on web + phone on claude/body-redo (big title, G06 vibrant, real data). Today fix OK to go live after the full gate. Research F1 merged into lead-merge locally (not pushed); labelled picture sent, waiting for the owner's yes.
 
 9 Dec ~23:20 UTC: TF built at claude/today-fix 323d6a7 (12/13 specs; webredesign.mjs:29 hero hash 14ce2afb3b905ed6 -> 9209b91e46aa79e2 needs the OWNER's OK, asked). RS built F1 web+phone at claude/research-filters 31f6e9e (jest 626/626, tsc clean, 7 web specs ok); phone keeps Topic on page (TOPIC_ON_PAGE=true) unless the owner OKs research.test.tsx:148 change. Body T3: waiting on the owner. Release needs the owner's yes for TF/RS.
