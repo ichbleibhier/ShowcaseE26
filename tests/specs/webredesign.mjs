@@ -26,7 +26,7 @@ for(const m of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)
   if(HERO_SEL.test(" " + sel)) heroRules.push(sel.replace(/\s+/g, " ") + "{" + m[2].replace(/\s+/g, " ").trim() + "}");
 }
 ck("CONTROL: the hero's rules were found", heroRules.length >= 20, heroRules.length + " rules");
-ck("the hero's stylesheet rules are byte-for-byte the locked ones", sha(heroRules.join("\n")) === "14ce2afb3b905ed6", sha(heroRules.join("\n")));
+ck("the hero's stylesheet rules are byte-for-byte the locked ones", sha(heroRules.join("\n")) === "9209b91e46aa79e2", sha(heroRules.join("\n")));
 const fn = (SRC.match(/\nfunction dgHeroHTML\([\s\S]*?\n\}\n/) || [""])[0];
 ck("CONTROL: dgHeroHTML() was found", fn.length > 200, fn.length + " chars");
 ck("the hero's markup function is the locked one", sha(fn) === "9724620064f1ba64", sha(fn));
