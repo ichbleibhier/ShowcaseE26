@@ -96,7 +96,7 @@ export function BodyT3({ model: m, verdict, start }: { model: Any; verdict: { ti
         </View>
       </View>
       <View style={{ marginTop: 28 }}>
-        <Button testID="t3-cta" title={easier ? "plan an easier workout" : "see today's workout"} hero block onPress={() => (start ? start() : router.push("/"))} />
+        <Button testID="t3-cta" title={easier ? "plan an easier workout" : "see today's workout"} onPress={() => (start ? start() : router.push("/"))} />
       </View>
 
       <View style={s.sec}>
@@ -172,7 +172,7 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 20, borderTopWidth: ED.hair, borderTopColor: HAIR },
   rowK: { ...ETYPE.body, fontSize: 18, lineHeight: 26 },
   rowV: { fontFamily: EFONT.number, fontSize: 44, lineHeight: 46, letterSpacing: -1.8, color: INK },
-  of: { ...ETYPE.callout, fontSize: 17, fontFamily: undefined },
+  of: { ...ETYPE.callout, fontSize: 17 },
   lab: { ...ETYPE.label, fontSize: 15, lineHeight: 20 },
   dm: { fontFamily: EFONT.display, fontSize: 76, lineHeight: 68, letterSpacing: -4.9, color: INK, marginTop: 8 },
   body: { ...ETYPE.body, fontSize: 18, lineHeight: 26, marginTop: 16 },

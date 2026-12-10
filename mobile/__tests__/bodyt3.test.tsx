@@ -2,7 +2,7 @@
 import { readFileSync } from "fs";
 import { render, screen, waitFor } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { createEngine } from "@element26/core";
+import { createEngine, repairPointer } from "@element26/core";
 import { AppProvider } from "../src/state/AppState";
 import BodyScreen from "../src/ui/body/BodyScreen";
 
@@ -28,4 +28,13 @@ test("T3: the ring number, the sentence, the three rows and today's workout come
   if (m.next) expect(text("t3-next")).toBe(`${m.nextName} next`);
   expect(screen.getByTestId("body-verdict").props.accessibilityLabel).toContain(st.title);
   expect(m.ready.every((g: string) => A.rec[g] >= 80)).toBe(true);   // "ready" is the muscle sheet's own 80% cut
+});
+
+test("PARITY: the engine's bodyT3Model equals what the web page computes on the same state at the same instant (tests/specs/t3parity.mjs)", () => {
+  const T = new Date("2026-11-17T16:00:00Z").getTime();
+  const e: any = createEngine({}, { nowMs: () => T } as any); const st = JSON.parse(JSON.stringify(FX)); repairPointer(st);   /* the repair AppState makes on every state it adopts */
+  e.setClock(() => T); e.setState(st);
+  const A = e.computeBodyAnalysisAt(T);
+  const gold = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/t3-model-2026-11-17.json", "utf8"));
+  expect(JSON.parse(JSON.stringify(e.bodyT3Model(A, e.bodyStatusNow(A))))).toEqual(gold);
 });

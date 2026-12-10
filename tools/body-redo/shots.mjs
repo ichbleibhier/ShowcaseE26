@@ -10,7 +10,7 @@ async function open(empty){
   const p = await b.newPage({viewport: {width: 393, height: 852}, deviceScaleFactor: 2});
   p.on('pageerror', e=> console.log('PAGEERROR', e.message));
   p.on('console', m=> { if(m.type() === 'error' && !/sound\//.test(m.text())) console.log('CONSOLE', m.text()); });
-  await p.clock.setFixedTime(new Date('2026-11-17T21:00:00'));
+  await p.clock.setFixedTime(new Date('2026-11-17T16:00:00Z'));
   await p.route(/^https?:/, r=> r.abort());
   await p.addInitScript(l=>{ localStorage.clear(); if(!l) window.E26_NO_LIVE3D = true;
     localStorage.setItem('e26.account', JSON.stringify({id:'E26-X', key:'k'.repeat(32), name:'T', createdAt:1, cloud:false, ns:''}));
@@ -31,7 +31,9 @@ async function open(empty){
 }
 const p = await open(false);
 await p.screenshot({path: out + '/web-after-first.png'});
+await p.evaluate(()=> document.querySelector('nav')?.style.setProperty('visibility', 'hidden'));
 await p.screenshot({path: out + '/web-after-full.png', fullPage: true});
+await p.evaluate(()=> document.querySelector('nav')?.style.removeProperty('visibility'));
 for(const m of ['fatigue', 'volume', 'recovery', 'growth', 'injury']){
   await p.evaluate(()=> document.querySelector('.nb-map').scrollIntoView({block: 'start'}));
   await p.click(`[data-metricpick="${m}"]`);

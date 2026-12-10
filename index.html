@@ -7072,6 +7072,17 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .nbt-ln{fill:none;stroke:#ebe6dc;stroke-width:3;stroke-linecap:round}
 .nbt-dot{fill:#ebe6dc}
 .nbt-map-h{margin-top:0}
+/* the same display face and tracking as the other editorial display text (the Today and Plan words): Inter Display, 800, -.065em */
+#app .ed3 .nbt .nbt-ds{font:800 46px/44px var(--ed-disp);letter-spacing:-.065em;text-transform:lowercase}
+#app .ed3 .nbt .nbt-ds span{display:block}
+#app .ed3 .nbt .nbt-big{font:800 78px/72px var(--ed-disp);letter-spacing:-.06em}
+#app .ed3 .nbt .nbt-dm{font:800 76px/68px var(--ed-disp);letter-spacing:-.065em}
+#app .ed3 .nbt .nbt-n{font:700 44px/46px var(--ed-disp);letter-spacing:-.04em}
+#app .ed3 .nbt .nbt-n.big{font-size:72px;line-height:72px}
+#app .ed3 .nbt .nbt-call{margin-top:8px}
+#app .ed3 .nbt .nbt-hero-r .nb-hero-row{margin:0;gap:0}
+#app .ed3 .nbt .nbt-hero-r .nb-hero-t{margin-top:0;line-height:24px}
+#app .ed3 .nbt .nbt-bn .nbt-call{margin-top:0}
 [data-dg-screen="body"] .dg-top{z-index:6}
 [data-dg-screen="body"] .dg-top-r{padding:3px 10px;border-radius:12px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);color:var(--e26-ink)}
 #app .nbk-empty{margin:4px 0 0;padding:22px 20px;border-radius:24px;background:#101012;box-shadow:inset 0 0 0 1px rgba(233,230,225,.13)}
@@ -45081,7 +45092,7 @@ function bodyT3HTML(A, st, verdictHTML){
     <div class="nbt-hero">${nbtRing(m.rec)}
       <div class="nbt-hero-r"><div class="nbt-big" data-nbt-rec>${m.rec}%</div><div class="nbt-call">recovered</div>${verdictHTML}</div></div>
     <button type="button" class="btn nbt-cta" data-goto="today" data-nbt-cta>${easier ? "plan an easier workout" : "see today’s workout"}</button>
-    <section class="nbt-sec-b"><h2 class="nbt-ds"><span>${esc(m.sentence.l1)}</span><span>${esc(m.sentence.l2)}</span></h2>
+    <section class="nbt-sec-b"><div class="nbt-ds" role="heading" aria-level="2"><span>${esc(m.sentence.l1)}</span><span>${esc(m.sentence.l2)}</span></div>
       <p class="nbt-sub">${m.sub.map(esc).join("<br>")}</p></section>
     <div class="nbt-figs" data-nbt-figs><figure><div class="nbt-figbox">${bodyT3Figure(A, "front")}</div><figcaption>front</figcaption></figure><figure><div class="nbt-figbox">${bodyT3Figure(A, "back")}</div><figcaption>back</figcaption></figure></div>
     <div class="nbt-rows" data-nbt-rows>
