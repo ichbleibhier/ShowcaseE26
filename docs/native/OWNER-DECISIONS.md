@@ -398,3 +398,5 @@ Owner, with 4 iPhone screenshots of the live web Body tab (docs/native/body-redo
 
 #29 follow-up 1 (owner, 10 Dec 2026, ~00:00 UTC): asked "Can I update the Today header lock test so it accepts the new flat day capsules?". ANSWER: "Update yes". Test change approved: tests/specs/webredesign.mjs:29 hero rules hash "14ce2afb3b905ed6" -> "9209b91e46aa79e2" (old -> new).
 #30 follow-up 2 (owner, 10 Dec 2026, ~00:05 UTC): asked "Should topics be only in the panel, like your F1 pick, so I can update that test?". ANSWER: "Do whatever you want and what is recommended". Lead choice: keep the phone Topic swipe row on the page too (TOPIC_ON_PAGE=true). No test edit needed, so no assertion changes rest on a delegated answer.
+
+#28 follow-up 18 (owner, 10 Dec 2026, ~00:15 UTC): asked to OK (1) Body T3 design and (2) putting the Today fix + Research live. ANSWER: "T3 is good the today tab was good , and research needs to be labeled I don't know what you want me to decode". T3 approved to build (title big). Today fix approved to go live after the full gate. Research: owner wants a labelled picture before deciding.
