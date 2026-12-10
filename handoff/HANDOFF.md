@@ -9,6 +9,8 @@ Paste everything below the line into the new tool as its first message.
 ---
 
 ## >>> LEAD CHANGE (8 Dec 2026, ~19:10 UTC): lead is session_01VNSYhtrTDt9zCL42VdryTo <<<
+10 Dec ~02:05 UTC: LEAD HANDOVER. The outgoing lead (session_01VNSYhtrTDt9zCL42VdryTo) is retired; the new lead starts from handoff/NEW-LEAD-PROMPT.md. Staging = 34b2504 (Body T3 incl. BD week-label fix) + this handoff. Full gate on 34b2504 was started in the old container: the new lead must re-run it and release if green (owner yes #28 f-u 2/18).
+
 10 Dec ~01:15 UTC: Today + Research LIVE (Pages run for 9d86966 succeeded 01:00). Merged Body T3 (BD a775058) into lead-merge; bodymap.mjs:87 changed with the owner's OK (#28 f-u 19). Gate on a39b427: jest 84/84 suites, 628/628 tests, tsc ok, engine ok; full web run in background (scratchpad gate2.log). If green, release a39b427 (owner yes, decision 28 f-u 2).
 
 10 Dec ~01:00 UTC: RELEASED 9d86966 (Today tab bar + flat day pills, Research filters F1) to the live branch + native-mobile; Pages run queued. Gate 395/395 web, 626/626 jest, tsc ok. No version bump (3 specs pin 2026.12.09.1; needs the owner). main untouched (fe67790).
