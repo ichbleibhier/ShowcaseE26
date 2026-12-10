@@ -7078,6 +7078,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .nbt-ln{fill:none;stroke:#ebe6dc;stroke-width:3;stroke-linecap:round}
 .nbt-dot{fill:#ebe6dc}
 .nbt-map-h{margin-top:0}
+/* the week label above the glass head stays readable (its own class, so the Today hero rules are untouched) */
+.nbt-week{position:relative;z-index:6;padding:3px 10px;border-radius:12px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);color:var(--e26-ink)}
 /* the same display face and tracking as the other editorial display text (the Today and Plan words): Inter Display, 800, -.065em */
 #app .ed3 .nbt .nbt-ds{font:800 46px/44px var(--ed-disp);letter-spacing:-.065em;text-transform:lowercase}
 #app .ed3 .nbt .nbt-ds span{display:block}
@@ -8430,9 +8432,6 @@ body[class~="nav-flush"] [data-dg-screen="today"]{
     radial-gradient(ellipse 200px 190px at 44% 950px,#38898622,transparent)
 }
 .dg-top-r{display:flex;align-items:center;gap:10px}
-/* Body: the week label stays readable above the glass head (decision 28) */
-[data-dg-screen="body"] .dg-top{z-index:6}
-[data-dg-screen="body"] .dg-top-r{padding:3px 10px;border-radius:12px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);color:var(--e26-ink)}
 /* THE SCRIM IS BACK, ON REQUEST, AND IT IS WHAT IT WAS.
 
    A dark-to-transparent gradient across the top of every converted screen, so the
@@ -45183,7 +45182,7 @@ function viewBody(){
   /* A hero band of its own, so the glass has somewhere to turn that is not the verdict
      underneath it (the layout's torus sat across "Train as normal"). */
   return dgScreenHTML({title: "body", screen: "body", heroH: 310, bake: "hero-body", bakeWord: "body.",
-      right: w && w.week ? `<span>week ${w.week}${w.of ? " of " + w.of : ""}</span>` : ""},
+      right: w && w.week ? `<span class="nbt-week">week ${w.week}${w.of ? " of " + w.of : ""}</span>` : ""},
     viewBodyBody());
 }
 /* THE SIX THAT USED TO LIVE UNDER TODAY.
