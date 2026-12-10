@@ -6495,9 +6495,12 @@ body.cele-open{overscroll-behavior:contain}
 .bm-fig svg{shape-rendering:geometricPrecision}
 /* The body itself sits on the package's black now, so the silhouette and the parts
    that carry no reading are a shade off it rather than the old blue-slate. */
-.bm-weld{fill:#141418;stroke:#141418;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
-.bm-inert{fill:#22222a;stroke:#0a0a0a;stroke-width:2;stroke-linejoin:round}
-.bm-m{cursor:pointer;stroke:#0a0a0a;stroke-width:2.4;stroke-linejoin:round;transition:opacity var(--t-mid)}
+.bm-weld{fill:#1a1816;stroke:#1a1816;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.bm-inert{fill:#2a2724;stroke:rgba(235,230,220,.22);stroke-width:.9;stroke-linejoin:round}
+.bm-m{cursor:pointer;stroke:rgba(235,230,220,.32);stroke-width:.9;stroke-linejoin:round;transition:opacity var(--t-mid)}
+.bm-m.bm-sel{stroke:rgba(235,230,220,.85);stroke-width:1.4}
+.bm-scale{display:flex;align-items:center;gap:10px;margin:10px auto 0;max-width:260px;font:400 12px var(--e26-font);color:var(--e26-ink-2)}
+.bm-scale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#34302c,#ebe6dc)}
 .bm-m:active{opacity:.68}
 .bm-proj-say{font-size:var(--fs-2);color:var(--faint);line-height:1.5;margin:6px 4px 0;text-align:center}
 .bm-legend{display:flex;flex-wrap:wrap;gap:7px 14px;justify-content:center;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
@@ -7010,6 +7013,84 @@ body.move-open nav{display:none}
 #app.view-in .nb-in{animation:nbIn .34s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--d,0ms)}
 
 /* 1. the answer */
+/* BODY, T3 (decision 28): flat editorial. Cream and grey; green only for ready. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40;pointer-events:none}
+.nbt{margin:0 -14px;padding:0 22px;color:#ebe6dc;font-feature-settings:"tnum" 1}
+.nbt-top{display:flex;justify-content:space-between;align-items:baseline;padding-top:8px}
+.nbt-sec{font:600 20px/26px var(--e26-font)}
+.nbt-next,.nbt-meta{font:500 15px/20px var(--e26-font);color:#bdb7ac}
+.nbt-hero{display:flex;gap:16px;align-items:center;margin-top:24px;margin-left:-6px}
+.nbt-ring{position:relative;width:168px;height:168px;flex:none}
+.nbt-ring svg{position:absolute;inset:0}
+.nbt-ring line{stroke:#2a2825;stroke-width:2.2;stroke-linecap:round}
+.nbt-ring line.on{stroke:#ebe6dc}
+.nbt-knot{position:absolute;left:33px;top:33px;width:101px;height:101px;object-fit:contain}
+.nbt-hero-r{min-width:0}
+.nbt-big{font:800 78px/72px 'Inter Display',var(--e26-font);letter-spacing:-.06em}
+.nbt-call{font:400 17px/24px var(--e26-font);color:#bdb7ac;margin-top:8px}
+.nbt-hero-r .nb-hero{padding:0;margin:0}
+.nbt-hero-r .nb-pulse{display:none}
+.nbt-hero-r .nb-hero-k,.nbt-hero-r .nb-hero-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nbt-hero-r .nb-hero-row{margin:0}
+#app .ed3 .nbt .nbt-hero-r .nb-hero-t{font:400 17px/24px var(--e26-font);letter-spacing:0;color:#bdb7ac;text-transform:lowercase}
+#app .ed3 .nbt .nbt-hero-r .nb-hero{padding:0;min-height:0}
+.nbt-cta{margin-top:28px;width:100%;height:60px;font-size:17px;color:#0a0a0a;-webkit-text-fill-color:#0a0a0a}
+.nbt-sec-b{margin-top:56px}
+.nbt-ds{display:flex;flex-direction:column;font:800 46px/44px 'Inter Display',var(--e26-font);letter-spacing:-.06em;text-transform:none;margin:0}
+.nbt-sub{font:400 17px/24px var(--e26-font);color:#bdb7ac;margin:16px 0 0}
+.nbt-figs{display:flex;justify-content:center;gap:4px;margin:32px -22px 0}
+.nbt-figs figure{margin:0;text-align:center}
+.nbt-figbox{width:190px}
+.nbt-fig-svg{display:block;width:190px;height:335px}
+.nbt-line{fill:none;stroke:#3a3733;stroke-width:2.4;stroke-linejoin:round}
+.nbt-solid{fill:#ebe6dc;stroke:#0a0a0a;stroke-width:3;cursor:default}
+.nbt-figs figcaption{font:500 15px/20px var(--e26-font);color:#8c877e;margin-top:8px}
+.nbt-rows{margin-top:56px;border-bottom:1px solid #262421}
+.nbt-row{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid #262421;font:400 18px/26px var(--e26-font)}
+.nbt-row b{font-weight:400}
+.nbt-n{font:700 44px/46px 'Inter Display',var(--e26-font);letter-spacing:-.04em}
+.nbt-n.big{font-size:72px;line-height:72px}
+.nbt-of{font:400 17px/24px var(--e26-font);color:#bdb7ac;margin-left:6px}
+.nbt .good,.nbt .good .nbt-n{color:#9fd8b8}
+.nbt-lab{font:500 15px/20px var(--e26-font);color:#8c877e}
+.nbt-dm{font:800 76px/68px 'Inter Display',var(--e26-font);letter-spacing:-.065em;margin-top:8px}
+.nbt-body{font:400 18px/26px var(--e26-font);margin:16px 0 0}
+.nbt-trows{margin-top:24px;border-bottom:1px solid #262421}
+.nbt-trows .nbt-row span:last-child{font:500 15px/20px var(--e26-font);color:#bdb7ac}
+.nbt-trows .nbt-row span.good{color:#9fd8b8}
+.nbt-rh{border:0;padding:0 0 0}
+.nbt-t{font:600 20px/26px var(--e26-font)}
+.nbt-caps{display:flex;justify-content:space-between;margin-top:16px}
+.nbt-cap{width:40px;text-align:center}
+.nbt-cap span{display:block;margin-top:8px;font:500 15px/20px var(--e26-font);color:#8c877e}
+.nbt-capbar{position:relative;width:40px;height:160px;border-radius:20px;background:#1c1b19;overflow:hidden}
+.nbt-capbar i{position:absolute;left:0;right:0;bottom:0;background:#56524c}
+.nbt-capbar i.on{background:#ebe6dc}
+.nbt-bn{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.nbt-chart{display:block;width:calc(100% + 44px);height:150px;margin:8px -22px 0;overflow:visible}
+.nbt-grid{stroke:#262421}
+.nbt-ln{fill:none;stroke:#ebe6dc;stroke-width:3;stroke-linecap:round}
+.nbt-dot{fill:#ebe6dc}
+.nbt-map-h{margin-top:0}
+/* the same display face and tracking as the other editorial display text (the Today and Plan words): Inter Display, 800, -.065em */
+#app .ed3 .nbt .nbt-ds{font:800 46px/44px var(--ed-disp);letter-spacing:-.065em;text-transform:lowercase}
+#app .ed3 .nbt .nbt-ds span{display:block}
+#app .ed3 .nbt .nbt-big{font:800 78px/72px var(--ed-disp);letter-spacing:-.06em}
+#app .ed3 .nbt .nbt-dm{font:800 76px/68px var(--ed-disp);letter-spacing:-.065em}
+#app .ed3 .nbt .nbt-n{font:700 44px/46px var(--ed-disp);letter-spacing:-.04em}
+#app .ed3 .nbt .nbt-n.big{font-size:72px;line-height:72px}
+#app .ed3 .nbt .nbt-call{margin-top:8px}
+#app .ed3 .nbt .nbt-hero-r .nb-hero-row{margin:0;gap:0}
+#app .ed3 .nbt .nbt-hero-r .nb-hero-t{margin-top:0;line-height:24px}
+#app .ed3 .nbt .nbt-bn .nbt-call{margin-top:0}
+[data-dg-screen="body"] .dg-top{z-index:6}
+[data-dg-screen="body"] .dg-top-r{padding:3px 10px;border-radius:12px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);color:var(--e26-ink)}
+#app .nbk-empty{margin:4px 0 0;padding:22px 20px;border-radius:24px;background:#101012;box-shadow:inset 0 0 0 1px rgba(233,230,225,.13)}
+#app .nbk-empty .btn{color:#0A0A0A;-webkit-text-fill-color:#0A0A0A}
+.nbk-empty .nb-empty-t{font:600 30px/34px var(--e26-font);letter-spacing:-.02em;text-transform:lowercase}
+.nbk-unlock{margin:16px 0 18px;border-bottom:1px solid var(--rule-line)}
+.nbk-unlock div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--rule-line);font-size:15px}
+.nbk-unlock span{color:var(--e26-ink-2)}
 .nb-hero{padding:2px 2px 0}
 .nb-hero-k{font:var(--fs-2) var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 /* AND IN THE DARK GLASS SCREEN'S VOICE. The verdict is the first thing on the screen and
@@ -43856,23 +43937,23 @@ function muscleMetric(A, m, metric){
     note: v>=75?"high risk, back off":v>=55?"elevated risk":v>=30?"some risk flags":"low risk"};
 }
 function metricLegend(metric){
-  const sw = (c,t)=>`<span class="bm-lg"><span class="bm-sw" style="background:${c}"></span>${t}</span>`;
+  const sw = (t,w)=>`<span class="bm-lg"><span class="bm-sw" style="background:${mapInk(metric, t)}"></span>${w}</span>`;
   if(metric==="volume"){
     /* The same four words the verdicts use. "too little / just right / a lot / too much"
        was a mark out of four; these say what each band actually is. */
-    return sw(C_NONE,"not trained")+sw(C_LOW,"maintenance")+sw(C_OK,"productive")
-         + sw(C_WARN,"high")+sw(C_BAD,"above your limit");
+    return sw(0,"not trained")+sw(.3,"maintenance")+sw(.6,"productive")
+         + sw(.8,"high")+sw(1,"above your limit");
   }
   if(metric==="growth"){
-    return sw(C_OK,"growing")+sw(C_FLAT,"holding")+sw(C_BAD,"going backwards")+sw(C_NONE,"no data");
+    return sw(1,"growing")+sw(.55,"holding")+sw(.1,"going backwards")+sw(0,"no data");
   }
   if(metric==="recovery"){
-    return sw(C_OK,"ready to train")+sw(C_WARN,"nearly there")+sw(C_BAD,"still recovering");
+    return sw(1,"ready to train")+sw(.6,"nearly there")+sw(.15,"still recovering");
   }
   if(metric==="fatigue"){
-    return sw(C_OK,"fresh")+sw(C_WARN,"getting tired")+sw(C_BAD,"very tired");
+    return sw(.1,"fresh")+sw(.5,"getting tired")+sw(1,"very tired");
   }
-  return sw(C_OK,"low")+sw(C_WARN,"keep an eye on it")+sw(C_BAD,"back off");
+  return sw(.1,"low")+sw(.5,"keep an eye on it")+sw(1,"back off");
 }
 // One plain sentence per metric, what the picture is actually showing you.
 const METRIC_ONELINER = {
@@ -43896,14 +43977,32 @@ const METRIC_ONELINER = {
    them would throw away the cross-fade. Two callers, one answer: if this lived in both
    places they would drift, and a figure whose glow disagrees with its fill is the kind of
    thing nobody notices until it looks cheap. */
+/* THE MAP'S INK (owner, decision 28 follow-up: "make the muscle map look like it fits in"). The figure is drawn on one
+   scale, dark warm grey to cream: the brightest muscle is the one with the most of whatever the tab shows (the most tired, the
+   most sets, the most overdone). Green appears only where the tab is telling you something good: ready to train, and growing.
+   Only the colour changes here; the values, notes and tabs are muscleMetric's, untouched. */
+const MAP_LO = "#34302c", MAP_HI = "#ebe6dc", MAP_GOOD = "#9fd8b8";
+function mapInk(metric, t){
+  t = Math.max(0, Math.min(1, t));
+  const stops = metric === "recovery" ? [[0, MAP_LO], [.8, MAP_HI], [1, MAP_GOOD]]
+              : metric === "growth"   ? [[0, MAP_LO], [.6, MAP_HI], [1, MAP_GOOD]]
+              : [[0, MAP_LO], [1, MAP_HI]];
+  return ramp(stops, t);
+}
+function mapInkOf(metric, mm){
+  return mm.v == null ? MAP_LO : mapInk(metric, mm.v / 100);
+}
 function bmPaint(key, isHead, A, metric, selected){
   const mm = isHead ? regionMetric(A, key, metric) : groupTileMetric(A, key, metric);
   const boost = selected ? 1 : 0;
-  const near = (2 + mm.glow*5 + boost*4).toFixed(1);
-  const far  = (5 + mm.glow*16 + boost*14).toFixed(1);
-  return {mm, color: mm.color,
-    filter: (mm.glow > 0.05 || selected)
-      ? `drop-shadow(0 0 ${near}px ${mm.color}) drop-shadow(0 0 ${far}px ${mm.color})` : "",
+  const color = mapInkOf(metric, mm);
+  /* a soft glow on the brightest only */
+  const g = mm.v == null ? 0 : Math.max(0, (mm.v / 100 - .6) / .4);
+  const rgb = /^#9f/i.test(color) ? "159,216,184" : "235,230,220";
+  const near = (2 + g*3 + boost*3).toFixed(1), far = (6 + g*10 + boost*10).toFixed(1);
+  return {mm, color,
+    filter: (g > 0.05 || selected)
+      ? `drop-shadow(0 0 ${near}px rgba(${rgb},${((rgb === "159,216,184" ? .5 : 1) * (.18 + g*.3 + boost*.2)).toFixed(2)})) drop-shadow(0 0 ${far}px rgba(${rgb},${((rgb === "159,216,184" ? .4 : 1) * (.1 + g*.2 + boost*.15)).toFixed(2)}))` : "",
     title: regionLabel(key) + ": " + mm.txt};
 }
 function bmGroup(key, shapes, A, metric, isHead, selected){
@@ -44273,7 +44372,7 @@ function repaintMuscleMap(dir){
   swap(card.querySelector(".nb-map-say"), esc(metricOneLiner(metric, A.win)));
   const legend = card.querySelector(".bm-legend");
   if(legend) swap(legend, metricLegend(metric)
-    + `<span class="bm-lg"><span class="bm-sw" style="background:${C_GREY}"></span>`
+    + `<span class="bm-lg"><span class="bm-sw" style="background:${MAP_LO}"></span>`
     + ((A.cyc && A.cyc.complete) ? "not trained" : "not trained yet") + `</span>`);
   /* The selected muscle's reading names the view it came from, so it moves with it. */
   const sel = card.querySelector(".ms-sel");
@@ -44387,8 +44486,8 @@ function mapSelHTML(A, metric){
     </div>
     <div class="bm-heads">${heads.map(r=>{
       const rm = regionMetric(A, r, metric);
-      return `<button class="bm-head" data-mrow="${r}" style="border-color:${rm.color}66">
-        <span class="bm-hdot" style="background:${rm.color}"></span>${esc(REGIONS[r].name)}
+      return `<button class="bm-head" data-mrow="${r}" style="border-color:${mapInkOf(metric, rm)}66">
+        <span class="bm-hdot" style="background:${mapInkOf(metric, rm)}"></span>${esc(REGIONS[r].name)}
         <small>${esc(rm.txt)}</small></button>`;
     }).join("")}</div>`;
   }
@@ -44887,7 +44986,142 @@ function bodyFactRows(A){
     {label:"patterns", section:"patterns", value:"What moves your numbers"}
   ];
 }
-function bodySectionOrder(h, facts){
+/* BODY, T3 (owner, decision 28: "T3 is good"). The page opens on one answer: how recovered you are as a ring with the glass knot
+   beside the number, one button, one display sentence about what is ready, a line drawing of the front and back where the muscles
+   that are ready are solid, three hairline numbers, what today's workout is and how rested its muscles are, the last seven days as
+   capsules, and tiredness and weight as a big number over a plain line.
+
+   Every figure comes from bodyT3Model, which reads only the engine's own analysis, so the phone draws the same numbers from the
+   same function. "Ready" is the muscle sheet's own cut for "ready to train": recovery of 80% or more (word(A.rec[g],[50,80],...)).
+   Nothing here changes what a metric means. */
+const T3_READY = 80;
+const T3_REGIONS = [
+  ["back", ["upper_back", "lats", "traps", "lower_back", "delts_rear"]],
+  ["chest and shoulders", ["chest", "delts_front", "delts_side"]],
+  ["arms", ["biceps", "triceps", "forearms"]],
+  ["legs", ["quads", "hams", "glutes", "calves", "adductors"]],
+  ["core", ["abs", "obliques"]]
+];
+function bodyT3Model(A, st){
+  const t = A.totals, tiles = bodyRecoveryTiles(A), bt = bodyTiles(A);
+  const trained = GKEYS.filter(g=> A.wk[g] && A.wk[g].sets > 0);
+  const ready = trained.filter(g=> A.rec[g] >= T3_READY);
+  const rest = trained.filter(g=> A.rec[g] < T3_READY).sort((a, b)=> A.rec[a] - A.rec[b]);
+  const nm = g=> gName(g).toLowerCase();
+  const list = a=> a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  /* the sentence: the regions where everything trained is ready */
+  const whole = T3_REGIONS.filter(r=> { const own = r[1].filter(g=> trained.indexOf(g) > -1); return own.length && own.every(g=> A.rec[g] >= T3_READY); }).map(r=> r[0]);
+  let l1, l2;
+  if(!trained.length || !ready.length){ l1 = "nothing"; l2 = "is ready yet."; }
+  else if(!rest.length){ l1 = "everything"; l2 = "is ready."; }
+  else if(whole.length){ l1 = "your " + list(whole.slice(0, 2)); l2 = (whole.length === 1 && whole[0] !== "arms" && whole[0] !== "legs" ? "is" : "are") + " ready."; }
+  else { l1 = ready.length === 1 ? "one muscle" : list([String(ready.length)]) + " muscles"; l2 = (ready.length === 1 ? "is" : "are") + " ready."; }
+  const sub = ["solid = ready to train."];
+  if(rest.length) sub.push(list(rest.slice(0, 3).map(nm)) + (rest.length === 1 ? " needs rest." : " need rest."));
+  /* today's workout and how rested the muscles it works are */
+  let next = null;
+  try{
+    const wid = todaysWorkoutId();
+    if(wid && wid !== "rest" && wid !== "finisher"){
+      const vol = programVolume([wid]) || {};
+      const gs = Object.keys(vol).filter(g=> vol[g] > 0 && GROUPS[g]).sort((a, b)=> vol[b] - vol[a]);
+      const rows = gs.slice(0, 3).map(g=> ({g, name: nm(g), pct: A.rec[g]}));
+      const low = gs.filter(g=> A.rec[g] < T3_READY).sort((a, b)=> A.rec[a] - A.rec[b])[0];
+      next = {name: String(dayName(wid)).toLowerCase(), rows,
+        line: !rows.length ? "" : low ? nm(low) + " is still recovering." : rows.length === 1 ? "your " + rows[0].name + " is fully rested." : "your " + list(rows.slice(0, 2).map(r=> r.name)) + " are fully rested."};
+    }
+  }catch(e){ next = null; }
+  const tr = bodyTrends();
+  const DAYN = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const days = tr.map(d=> ({label: DAYN[new Date(d.at).getDay()], sets: d.sets}));
+  const top = Math.max.apply(null, days.map(d=> d.sets).concat([0]));
+  days.forEach(d=> d.on = top > 0 && d.sets === top);
+  const keys = {}; tr.forEach(d=> keys[d.key] = 1);
+  const workouts = S.sessions.filter(s=> keys[s.date]).length;
+  const log = bodyLogList().filter(r=> r.w > 0);
+  const wtr = weightTrend();
+  const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  let weight = null;
+  if(log.length){
+    const oldest = log[log.length - 1].d, p = oldest.split("-");
+    weight = {latest: r1(Number(log[0].w)), unit: unitWord(), delta: wtr ? r1(wtr.delta) : null,
+      since: MON[Number(p[1]) - 1] + " " + Number(p[2]), series: log.slice(0, 12).reverse().map(r=> Number(r.w))};
+  }
+  const sess = bt.find(x=> x.key === "sessions");
+  return {rec: t.rec, recNote: tiles[0].note, fat: t.fat, fatWord: String(tiles[1].val).toLowerCase(),
+    ready: ready, readyN: ready.length, total: GKEYS.length, sentence: {l1, l2}, sub,
+    workouts: sess ? String(sess.val) : "", nextName: next ? next.name : "", next,
+    week: {days, sets: days.reduce((a, d)=> a + d.sets, 0), workouts},
+    fatSeries: tr.map(d=> d.fat), weight};
+}
+/* the line drawing: every muscle a hairline, the ready ones solid cream */
+function bodyT3Figure(A, view){
+  const model = BODY_T3 && BODY_T3.ready || [];
+  const inert = MM_INERT[view].concat(retiredPaths(view));
+  const all = Object.keys(MM_REGIONS).map(k=> (MM_REGIONS[k] && MM_REGIONS[k][view]) || []).flat().concat(MM_INERT[view]);
+  let out = `<svg class="nbt-fig-svg" viewBox="${MM_VIEW[view]}" role="img" aria-label="${view === "front" ? "Front" : "Back"} of body, ready muscles solid">`;
+  out += `<g class="nbt-line">${mmPaths(all)}</g>`;
+  GKEYS.forEach(g=>{
+    const paths = groupPaths(g, view);
+    if(paths.length && model.indexOf(g) > -1) out += `<g class="nbt-solid" data-g="${g}">${mmPaths(paths)}</g>`;
+  });
+  return out + `</svg>`;
+}
+function nbtLine(vals, lo, hi){
+  const W = 393, H = 150, L = 22, R = W - 22, T = 16, B = H - 16;
+  const real = vals.filter(v=> v != null && isFinite(v));
+  if(real.length < 2) return "";
+  const X = i=> L + i * (R - L) / (vals.length - 1), Y = v=> B - (v - lo) / ((hi - lo) || 1) * (B - T);
+  const pts = vals.map((v, i)=> [X(i), Y(v)]);
+  let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+  for(let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i], m = (a[0] + b[0]) / 2; d += ` C${m.toFixed(1)} ${a[1].toFixed(1)} ${m.toFixed(1)} ${b[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; }
+  const p = pts[pts.length - 1];
+  return `<svg class="nbt-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${B}" y2="${B}" class="nbt-grid"/><path d="${d}" class="nbt-ln"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" class="nbt-dot"/></svg>`;
+}
+function nbtRing(pct){
+  const on = Math.round(pct / 100 * 60), D = 168, c = D / 2, R = c - 2, k = R / 148;
+  let ticks = "";
+  for(let i = 0; i < 60; i++){
+    const a = i / 60 * 2 * Math.PI - Math.PI / 2, maj = i % 5 === 0, r1_ = (maj ? 132 : 136) * k, r2 = 148 * k;
+    ticks += `<line x1="${(c + r1_ * Math.cos(a)).toFixed(2)}" y1="${(c + r1_ * Math.sin(a)).toFixed(2)}" x2="${(c + r2 * Math.cos(a)).toFixed(2)}" y2="${(c + r2 * Math.sin(a)).toFixed(2)}" class="${i < on ? "on" : ""}"/>`;
+  }
+  return `<div class="nbt-ring" aria-hidden="true"><svg width="${D}" height="${D}" viewBox="0 0 ${D} ${D}">${ticks}</svg><img class="nbt-knot" src="assets/shapes/g06-knot.png" alt="" width="101" height="101" decoding="async"></div>`;
+}
+let BODY_T3 = null;
+function bodyT3HTML(A, st, verdictHTML){
+  const m = BODY_T3 = bodyT3Model(A, st);
+  const num = (n, extra)=> `<span class="nbt-n">${esc(String(n))}</span>${extra ? `<span class="nbt-of">${esc(extra)}</span>` : ""}`;
+  const wk = String(m.workouts).split(" of ");
+  const week = m.week, weekHi = Math.max(1, ...week.days.map(d=> d.sets));
+  const wl = m.weight;
+  const easier = st.level === "caution";
+  return `<div class="nbt" data-body-t3>
+    <div class="nbt-top"><span class="nbt-sec">your body</span>${m.nextName ? `<span class="nbt-next" data-nbt-next>${esc(m.nextName)} next</span>` : ""}</div>
+    <div class="nbt-hero">${nbtRing(m.rec)}
+      <div class="nbt-hero-r"><div class="nbt-big" data-nbt-rec>${m.rec}%</div><div class="nbt-call">recovered</div>${verdictHTML}</div></div>
+    <button type="button" class="btn nbt-cta" data-goto="today" data-nbt-cta>${easier ? "plan an easier workout" : "see today’s workout"}</button>
+    <section class="nbt-sec-b"><div class="nbt-ds" role="heading" aria-level="2"><span>${esc(m.sentence.l1)}</span><span>${esc(m.sentence.l2)}</span></div>
+      <p class="nbt-sub">${m.sub.map(esc).join("<br>")}</p></section>
+    <div class="nbt-figs" data-nbt-figs><figure><div class="nbt-figbox">${bodyT3Figure(A, "front")}</div><figcaption>front</figcaption></figure><figure><div class="nbt-figbox">${bodyT3Figure(A, "back")}</div><figcaption>back</figcaption></figure></div>
+    <div class="nbt-rows" data-nbt-rows>
+      <div class="nbt-row"><span>tiredness</span><b data-nbt-fat>${num(m.fat)}</b></div>
+      <div class="nbt-row"><span>muscles ready</span><b class="good" data-nbt-ready>${num(m.readyN, "of " + m.total)}</b></div>
+      <div class="nbt-row"><span>workouts this week</span><b data-nbt-wk>${num(wk[0], wk[1] ? "of " + wk[1] : "")}</b></div>
+    </div>
+    ${m.next ? `<section class="nbt-sec-b" data-nbt-train><div class="nbt-lab">today, if you train</div><div class="nbt-dm">${esc(m.next.name)}.</div>
+      <p class="nbt-body">${esc(m.next.line)}</p>
+      <div class="nbt-trows">${m.next.rows.map(r=> `<div class="nbt-row"><span>${esc(r.name)}</span><span class="${r.pct >= T3_READY ? "good" : ""}">${r.pct}%</span></div>`).join("")}</div></section>` : ""}
+    <section class="nbt-sec-b" data-nbt-week><div class="nbt-row nbt-rh"><span class="nbt-t">last 7 days</span><span class="nbt-meta">${week.sets} sets · ${week.workouts} ${week.workouts === 1 ? "workout" : "workouts"}</span></div>
+      <div class="nbt-caps">${week.days.map(d=> `<div class="nbt-cap"><div class="nbt-capbar"><i style="height:${Math.round(d.sets / weekHi * 100)}%" class="${d.on ? "on" : ""}"></i></div><span>${d.label}</span></div>`).join("")}</div></section>
+    <section class="nbt-sec-b" data-nbt-trend><div class="nbt-row nbt-rh"><span class="nbt-t">tiredness</span><span class="nbt-meta">7 days</span></div>
+      <div class="nbt-bn"><span class="nbt-n big">${m.fat}</span><span class="nbt-call">of 100 · ${esc(m.fatWord)}</span></div>
+      ${nbtLine(m.fatSeries, 0, Math.max(20, ...m.fatSeries))}</section>
+    <section class="nbt-sec-b" data-nbt-weight><div class="nbt-row nbt-rh"><span class="nbt-t">weight</span><span class="nbt-meta">${wl ? "since " + esc(wl.since) : ""}</span></div>
+      ${wl ? `<div class="nbt-bn"><span class="nbt-n big">${wl.latest}</span><span class="nbt-call">${esc(wl.unit)}${wl.delta ? " · " + (wl.delta > 0 ? "up " : "down ") + Math.abs(wl.delta) : ""}</span></div>${nbtLine(wl.series, Math.min(...wl.series) - 1, Math.max(...wl.series) + 1)}`
+         : `<p class="nbt-body">Log a weigh-in and the line starts here. It takes five seconds.</p>`}</section>
+  </div>`;
+}
+function bodySectionOrder(h, facts, A){
   const at = h.indexOf("<!--SEC:");
   if(at < 0) return h;
   const head = h.slice(0, at);
@@ -44906,7 +45140,7 @@ function bodySectionOrder(h, facts){
   BODY_SECTIONS.forEach(k=>{
     if(parts[k] != null){
       const fact = rows.find(row=> row.section === k);
-      out += fact || (k === "notices" && bodySummaryOn() && parts[k].trim())
+      out += fact || (k === "notices" && bodySummaryOn() && parts[k].trim()) || (k === "weak" && bodySummaryOn() && parts[k].trim())
         ? `<div data-body-target="${k}">${parts[k]}</div>` : parts[k];
       used[k] = 1;
     }
@@ -44927,6 +45161,14 @@ function bodySectionOrder(h, facts){
   const knowHTML = know.length ? `<div class="nb-know-k">Things to know</div><div class="nb-facts" aria-label="Things to know">${
     know.map(row=> `<button type="button" class="nb-fact" data-body-fact="${row.section}">
       <b>${esc(row.label)}</b><span>${esc(row.value)}</span><i aria-hidden="true">›</i></button>`).join("")}</div>` : "";
+  /* T3 REPLACES THE STACK. The verdict is the small line beside the ring; the five-view map stays below as "your muscles". */
+  let t3 = "";
+  if(A){ try{ const stN = bodyStatusNow(A); t3 = bodyT3HTML(A, stN, parts.verdict || ""); }catch(e){ console.error(e); t3 = ""; } }
+  if(t3){
+    return head + t3 + `<div class="nbk-map" style="margin-top:56px">` + (parts.map != null ? parts.map : "") + `</div>` + knowHTML
+      + `<details class="nb-all" data-body-all${BODY_ALL_OPEN ? " open" : ""}><summary>See all details <i aria-hidden="true">\u203a</i></summary>`
+      + out.slice(cut) + `</details>`;
+  }
   return head + out.slice(0, cut) + knowHTML
     + `<details class="nb-all" data-body-all${BODY_ALL_OPEN ? " open" : ""}><summary>See all details <i aria-hidden="true">›</i></summary>`
     + out.slice(cut) + `</details>`;
@@ -44938,7 +45180,7 @@ function viewBody(){
   const w = (()=>{ try{ return planWeekNow(); }catch(e){ return null; } })();
   /* A hero band of its own, so the glass has somewhere to turn that is not the verdict
      underneath it (the layout's torus sat across "Train as normal"). */
-  return dgScreenHTML({title: "body", screen: "body", heroH: 420, bake: "hero-body", bakeWord: "body.",
+  return dgScreenHTML({title: "body", screen: "body", heroH: 310, bake: "hero-body", bakeWord: "body.",
       right: w && w.week ? `<span>week ${w.week}${w.of ? " of " + w.of : ""}</span>` : ""},
     viewBodyBody());
 }
@@ -44972,9 +45214,10 @@ function viewBodyBody(){
   const metric = BODY_METRIC;
   let h = LIVE;
   if(!S.sessions.length){
-    return h + `<div class="empty nb-empty">
+    return h + `<div class="empty nb-empty nbk-empty">
       <div class="nb-empty-t">Nothing to show yet</div>
       <p>Once you've logged a session or two, this tells you how recovered you are, how hard you've been training, and whether anything needs attention.</p>
+      <div class="nbk-unlock" aria-label="What shows up here"><div><b>Recovery and load</b><span>after your first workout</span></div><div><b>Weak points</b><span>after about a week</span></div><div><b>Body weight</b><span>after one weigh-in</span></div></div>
       <p class="nb-empty-w">It reads your logged sets, so there's nothing extra to fill in.</p>
       <button class="btn" data-goto="today">Start your first workout</button>
     </div>`;
@@ -45045,7 +45288,8 @@ function viewBodyBody(){
       <div class="bm-fig">${bodyFrontSVG(A, shownMetric)}<div class="bm-fig-label">Front</div></div>
       <div class="bm-fig">${bodyBackSVG(A, shownMetric)}<div class="bm-fig-label">Back</div></div>
     </div>
-    <div class="bm-legend">${metricLegend(shownMetric)}<span class="bm-lg"><span class="bm-sw" style="background:${C_GREY}"></span>${cyc.complete?"not trained":"not trained yet"}</span></div>
+    <div class="bm-legend">${metricLegend(shownMetric)}<span class="bm-lg"><span class="bm-sw" style="background:${MAP_LO}"></span>${cyc.complete?"not trained":"not trained yet"}</span></div>
+    <div class="bm-scale" aria-hidden="true"><span>low</span><i></i><span>high</span></div>
     ${/* Mid-cycle the colours are a projection, and the legend's words are about where
           each muscle is HEADING rather than where it has got to. Said once, under the key,
           because a red muscle four days into a cycle otherwise reads as a verdict. */
@@ -45640,7 +45884,7 @@ function viewBodyBody(){
   h += SECM("patterns");
   h += patternsCardHTML();
 
-  h = bodySectionOrder(h, bodyFactRows(A));
+  h = bodySectionOrder(h, bodyFactRows(A), A);
   /* THE CREDIT MOVED TO SETTINGS -> LICENSING. It sat at the foot of the Body tab, which
      is where the anatomy it credits is drawn and also the one screen somebody opens to
      read about their own training. A licence is not a caption; it is a term of use, and a

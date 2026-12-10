@@ -1,0 +1,110 @@
+{
+ "rec": 63,
+ "recNote": "Still catching up from recent sessions.",
+ "fat": 16,
+ "fatWord": "low",
+ "ready": [
+  "delts_rear",
+  "biceps",
+  "forearms",
+  "upper_back",
+  "abs",
+  "obliques",
+  "calves"
+ ],
+ "readyN": 7,
+ "total": 19,
+ "sentence": {
+  "l1": "your core",
+  "l2": "is ready."
+ },
+ "sub": [
+  "solid = ready to train.",
+  "triceps, front delts and chest need rest."
+ ],
+ "workouts": "1",
+ "nextName": "push a",
+ "next": {
+  "name": "push a",
+  "rows": [
+   {
+    "g": "chest",
+    "name": "chest",
+    "pct": 10
+   },
+   {
+    "g": "triceps",
+    "name": "triceps",
+    "pct": 4
+   },
+   {
+    "g": "delts_front",
+    "name": "front delts",
+    "pct": 6
+   }
+  ],
+  "line": "triceps is still recovering."
+ },
+ "week": {
+  "days": [
+   {
+    "label": "wed",
+    "sets": 19,
+    "on": true
+   },
+   {
+    "label": "thu",
+    "sets": 0,
+    "on": false
+   },
+   {
+    "label": "fri",
+    "sets": 0,
+    "on": false
+   },
+   {
+    "label": "sat",
+    "sets": 19,
+    "on": true
+   },
+   {
+    "label": "sun",
+    "sets": 19,
+    "on": true
+   },
+   {
+    "label": "mon",
+    "sets": 13,
+    "on": false
+   },
+   {
+    "label": "tue",
+    "sets": 0,
+    "on": false
+   }
+  ],
+  "sets": 70,
+  "workouts": 4
+ },
+ "fatSeries": [
+  10,
+  13,
+  9,
+  6,
+  12,
+  16,
+  16
+ ],
+ "weight": {
+  "latest": 139.8,
+  "unit": "lb",
+  "delta": null,
+  "since": "sep 17",
+  "series": [
+   138,
+   137.6,
+   139.6,
+   139.8
+  ]
+ }
+}

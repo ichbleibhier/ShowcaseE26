@@ -20,6 +20,7 @@ import { CardLabel as Label } from "../look2/parts";
 import { E, ETYPE } from "../theme";
 import { joinLabel, useLargeText } from "../a11y";
 import { MuscleSheet, WeighSheet } from "./BodySheets";
+import { BodyT3 } from "./BodyT3";
 import { BAND_LEGEND, ebandInk, ebandZone, toneOfColor, type Band } from "../scales";
 import {
   HURT_AREA, HURT_LEVEL, MEAS_ALL, PAIRS, bandFor, bandKey, bodyTrend, buildBody, dayOf, deleteWeighIn,
@@ -82,6 +83,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
   const [weigh, setWeigh] = useState<string | null>(null);
   const [why, setWhy] = useState(false);
   const [allFacts, setAllFacts] = useState(false);
+  const [door, setDoor] = useState(false);
   const [allWeak, setAllWeak] = useState(false);
   const [openWeak, setOpenWeak] = useState<number | null>(null);
   const [allMuscles, setAllMuscles] = useState(false);
@@ -125,7 +127,9 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
   const shownMuscles = allMuscles ? muscles : muscles.slice(0, 8);
   const weak: Any[] = view.hasHistory ? A.weak || [] : [];
   const shownWeak = allWeak ? weak : weak.slice(0, 3);
-  const goto = (section: string) => (at.current[section] != null ? () => go(section) : undefined);
+  /* sections the door holds that a row can jump to: opening the door first, then scrolling once it has laid out */
+  const MARKED = ["cycle", "load", "niggles", "you"];
+  const goto = (section: string) => (MARKED.indexOf(section) > -1 ? () => { setDoor(true); setTimeout(() => go(section), 120); } : undefined);
   const sTone = toneOfColor(status.dot);
 
   /* the web's "Your training load" rows */
@@ -169,15 +173,40 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
         {/* the two-cells head has "body." baked in, so the word is not drawn a second time */}
         <GlassHead head="body" label="Body" testID="body-head" />
 
-        {/* 1. AM I OK? The verdict is the screen's moment: the verdict's own word, big, the reason under it. Green only when it is good. */}
+        {/* 1. AM I OK? The deck: the verdict is card one (green only when it is good), then recovery, load, weak points, weight. */}
         <Rise delay={eDelay(2)}>
-          <View style={{ marginHorizontal: GUTTER }}>
-            <View testID="body-verdict" accessible accessibilityLabel={joinLabel([`Your body: ${status.title}`, plain(status.line)], ". ")}>
-              <Text style={[ETYPE.displayS, { color: sTone === "good" ? E.green : sTone === "bad" ? E.danger : E.ink, textTransform: "lowercase" }]} maxFontSizeMultiplier={1.4}>{status.title}</Text>
-              <Text style={[ETYPE.body, { marginTop: SP.sm, fontSize: 17, lineHeight: 25, color: E.ink2 }]}>{plain(status.line)}</Text>
-            </View>
-          </View>
+          <BodyT3 model={view.e.bodyT3Model(A, status)} verdict={{ title: status.title, line: status.line, level: status.level }} />
         </Rise>
+
+        {/* 5. THE MUSCLES, against your own landmarks: the band scale, with a legend */}
+        <View style={sec}>
+          <Label>Your muscles</Label>
+          <Text style={[ETYPE.callout, { marginBottom: SP.sm }]}>Weekly sets against your own range, from below it to past it.</Text>
+          <View testID="band-legend" accessible accessibilityLabel={`Colours: ${BAND_LEGEND.map((l) => l.label).join(", ")}`}
+            style={{ flexDirection: "row", flexWrap: "wrap", columnGap: SP.lg, rowGap: SP.xs, marginBottom: SP.sm }}>
+            {BAND_LEGEND.map((l) => (
+              <View key={l.band} style={{ flexDirection: "row", alignItems: "center", gap: SP.sm }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: ebandInk(l.band) }} />
+                <Text style={ETYPE.label}>{l.label}</Text>
+              </View>))}
+          </View>
+          {A.midCycle ? <Text style={[ETYPE.callout, { marginBottom: SP.sm }]}>Part-way through the cycle, so these are where each muscle is heading if the days still to come are done as written.</Text> : null}
+          {shownMuscles.map((g) => {
+            const b = bandFor(A, g);
+            return (
+              <PressableScale key={g} testID={`muscle-${g}`} accessibilityRole="button" accessibilityHint="Opens the muscle detail" scale={false}
+                accessibilityLabel={joinLabel([gName(g), `${r1(A.vol[g] || 0)} sets, range ${b.mev} to ${b.mrv}`, stateText(A, g)], ". ")}
+                onPress={() => setMuscle(g)} contentStyle={s.muscle}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: SP.sm }}>
+                  <Text style={ETYPE.bodyStrong}>{gName(g)}</Text>
+                  <Text style={[ETYPE.callout, { color: ebandInk(bandKey(A, g)) }]}>{`${r1(A.vol[g] || 0)} sets`}</Text>
+                </View>
+                <BandBar view={view} g={g} />
+                <Text style={[ETYPE.label, { color: E.ink3 }]}>{`MEV ${b.mev}, MAV ${b.mav}, MRV ${b.mrv}`}</Text>
+              </PressableScale>);
+          })}
+          {muscles.length > 8 ? <Disclose testID="muscles-more" open={allMuscles} onPress={() => setAllMuscles(!allMuscles)} closed={`Show all ${muscles.length} muscles`} opened="Show fewer muscles" /> : null}
+        </View>
 
         {/* Things to know: the three rows the web picks, then every fact behind one door */}
         {know.length ? <View style={[sec, { marginTop: SP.xl }]}>
@@ -187,6 +216,11 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
           {allFacts ? <View testID="body-facts">{facts.map(factRow)}</View> : null}
         </View> : null}
 
+        {/* THE DOOR: everything else the page held, as the web's "See all details" */}
+        <View style={sec}>
+          <Disclose testID="body-door" open={door} onPress={() => setDoor(!door)} closed="See all details" opened="Hide the details" />
+        </View>
+        <View testID="body-door-content" style={door ? undefined : { height: 0, overflow: "hidden" }}>
         {/* the numbers, each answering itself */}
         <View style={sec}>
           <View style={s.tiles} testID="body-tiles">
@@ -236,7 +270,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
         </View>
 
         {/* 3. ANYTHING TO FIX? */}
-        <View style={sec}>
+        <View style={sec} onLayout={mark("weak")}>
           <Label>{`Weak points${weak.length ? `, ${weak.length}` : ""}`}</Label>
           {!view.hasHistory ? <Text testID="weak-none" style={ETYPE.callout}>Train a few more times and this will start pointing out anything that needs attention. It needs about a week of sessions before it can tell a real gap from a workout that has not come round yet.</Text>
             : !weak.length ? <Text testID="weak-none" style={ETYPE.callout}>Nothing needs fixing. Every muscle is getting a sensible amount of work and nothing is being overdone.</Text>
@@ -267,36 +301,6 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
           </View>
         </View>
 
-        {/* 5. THE MUSCLES, against your own landmarks: the band scale, with a legend */}
-        <View style={sec}>
-          <Label>Your muscles</Label>
-          <Text style={[ETYPE.callout, { marginBottom: SP.sm }]}>Weekly sets against your own range, from below it to past it.</Text>
-          <View testID="band-legend" accessible accessibilityLabel={`Colours: ${BAND_LEGEND.map((l) => l.label).join(", ")}`}
-            style={{ flexDirection: "row", flexWrap: "wrap", columnGap: SP.lg, rowGap: SP.xs, marginBottom: SP.sm }}>
-            {BAND_LEGEND.map((l) => (
-              <View key={l.band} style={{ flexDirection: "row", alignItems: "center", gap: SP.sm }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: ebandInk(l.band) }} />
-                <Text style={ETYPE.label}>{l.label}</Text>
-              </View>))}
-          </View>
-          {A.midCycle ? <Text style={[ETYPE.callout, { marginBottom: SP.sm }]}>Part-way through the cycle, so these are where each muscle is heading if the days still to come are done as written.</Text> : null}
-          {shownMuscles.map((g) => {
-            const b = bandFor(A, g);
-            return (
-              <PressableScale key={g} testID={`muscle-${g}`} accessibilityRole="button" accessibilityHint="Opens the muscle detail" scale={false}
-                accessibilityLabel={joinLabel([gName(g), `${r1(A.vol[g] || 0)} sets, range ${b.mev} to ${b.mrv}`, stateText(A, g)], ". ")}
-                onPress={() => setMuscle(g)} contentStyle={s.muscle}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: SP.sm }}>
-                  <Text style={ETYPE.bodyStrong}>{gName(g)}</Text>
-                  <Text style={[ETYPE.callout, { color: ebandInk(bandKey(A, g)) }]}>{`${r1(A.vol[g] || 0)} sets`}</Text>
-                </View>
-                <BandBar view={view} g={g} />
-                <Text style={[ETYPE.label, { color: E.ink3 }]}>{`MEV ${b.mev}, MAV ${b.mav}, MRV ${b.mrv}`}</Text>
-              </PressableScale>);
-          })}
-          {muscles.length > 8 ? <Disclose testID="muscles-more" open={allMuscles} onPress={() => setAllMuscles(!allMuscles)} closed={`Show all ${muscles.length} muscles`} opened="Show fewer muscles" /> : null}
-        </View>
-
         {/* 6. NIGGLES (read; logging one starts from an exercise, in the workout) */}
         <View onLayout={mark("niggles")}>
           {view.hurts.length || view.recentSettled ? <View style={sec}>
@@ -317,6 +321,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
 
         {/* 7. THE BODY ITSELF */}
         <View onLayout={mark("you")}><WeighBlock state={state} view={view} onAdd={() => setWeigh(dayOf(now))} onOpen={(d) => setWeigh(d)} /></View>
+        </View>
       </ScrollView>
       <MuscleSheet g={muscle} view={view} onClose={() => setMuscle(null)} />
       <WeighSheet day={weigh} view={view} state={state} onSave={save} onDelete={del} onClose={() => setWeigh(null)} />

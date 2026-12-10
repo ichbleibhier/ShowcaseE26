@@ -17,6 +17,14 @@ import { createEngine as create, ENGINE_ROOTS as ROOTS } from "./engine.generate
 import type { Entry, Session, SetRecord, State } from "./types.ts";
 
 /* Side effects the web performs while it computes. Each is called if given, else skipped. */
+export interface BodyT3 {
+  rec: number; recNote: string; fat: number; fatWord: string; ready: string[]; readyN: number; total: number;
+  sentence: { l1: string; l2: string }; sub: string[]; workouts: string; nextName: string;
+  next: { name: string; line: string; rows: { g: string; name: string; pct: number }[] } | null;
+  week: { days: { label: string; sets: number; on: boolean }[]; sets: number; workouts: number };
+  fatSeries: number[];
+  weight: { latest: number; unit: string; delta: number | null; since: string; series: number[] } | null;
+}
 export interface EngineHost {
   persist?: () => void;
   save?: () => void;
@@ -313,6 +321,9 @@ export interface Engine {
      notices: the reminders' HTML on the web; pass "" (or a string with data-n="N"). */
   bodyFactRows(A: BodyAnalysis): BodyFactRow[];
   bodyKnowRows(rows: BodyFactRow[], notices?: string): BodyFactRow[];
+  bodyTrends(): { key: string; at: number; fat: number; sets: number; sleep: number | null }[];
+  trendWord(vals: (number | null)[], goodDown?: boolean): { word: string; arrow: string; color: string };
+  bodyT3Model(A: unknown, st?: unknown): BodyT3;
   /* The newest weigh-in in the user's unit, or null; every reading, newest first
      ({d, w?, t?, measurements...}); the weekly-mean trend ({now, then, delta, pct, n}) or null. */
   bodyWeightNow(): number | null;
