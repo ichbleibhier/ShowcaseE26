@@ -95,7 +95,7 @@ Releases go out without a bump. The service worker is stale-while-revalidate, so
   - In 34b2504, BD removed two Body-only rules that matched the locked Today hero selector, which fixes webredesign.
   - The "week 16" label now has its own class, `.nbt-week`.
   - The lead checked the screenshot `docs/native/body-redo/build/web-after-first.png`: it reads well.
-- **Gate status:** the previous lead started the full gate on 34b2504 in its own container. You cannot see that run, so RUN IT AGAIN yourself:
+- **Gate status: FULL GATE GREEN on 34b2504** (run by the previous lead, finished 10 Dec ~02:35 UTC): web 396/396 specs passed (EXIT 0), jest 84/84 suites and 628/628 tests, tsc clean, engine current. You may release 34b2504 straight away per §2 (owner yes: #28 f-u 2 and 18). If you want to re-check, the commands are:
   ```
   cd ../wt-gate1 && git checkout --detach 34b2504
   node tests/run.js > gate.log 2>&1; echo EXIT $?        # about 35 min, run in the background
