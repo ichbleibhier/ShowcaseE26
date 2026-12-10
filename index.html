@@ -8417,8 +8417,8 @@ body[class~="nav-flush"] [data-dg-screen="today"]{
 .dg-top-l{display:flex;align-items:center;margin-right:9px}
 .dg-top-l + h1{margin-right:auto}
 .dg-top time{font-size:14px;color:var(--e26-ink-2)}
-/* The cycle: one pill per day of the layout, the current one purple. The pills are the
-   package's own images, so nothing is drawn here. */
+/* The cycle: one pill per day of the layout, the current one solid. Flat editorial capsules:
+   a dark fill with a hairline edge, no image and no reflection. */
 .dg-cycle{position:absolute;left:0;right:0;top:calc(90px + env(safe-area-inset-top));
   z-index:2;display:flex;justify-content:space-between;gap:2px;
   padding:0 var(--e26-pad)}
@@ -8432,15 +8432,15 @@ body[class~="nav-flush"] [data-dg-screen="today"]{
    straight through: skip a day and the rotation moves on without it, so position stops
    encoding doneness and an unticked strip would quietly claim a session happened. */
 .dg-cy i{position:relative;display:flex;align-items:center;justify-content:center;
-  width:100%;max-width:46px;height:17px;background-size:100% 100%;
-  background-repeat:no-repeat;background-image:url(assets/ui/pill-glass.webp)}
-.dg-tick{display:flex;color:var(--e26-ink)}
+  width:100%;max-width:46px;height:17px;border-radius:999px;
+  background:#1C1B19;box-shadow:inset 0 0 0 1px rgba(235,230,220,.16)}
+.dg-tick{display:flex;color:#8C877E}
 .dg-tick svg{width:11px;height:11px;display:block}
 .dg-cy span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* PREFIXED, because a bare "is-now" is shared furniture and collides: cssdupe
    caught it against another section, exactly as it caught is-on and is-under. */
 .dg-cy.dg-at{color:var(--e26-ink);font-weight:600}
-.dg-cy.dg-at i{background:var(--e26-accent);border-radius:999px;box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}   /* today: the accent, solid, among the glass pills */
+.dg-cy.dg-at i{background:var(--e26-accent);border-radius:999px;box-shadow:none}   /* today: a plain solid pill, no halo */
 [data-dg-screen="today"] .dg-cy{min-height:44px;justify-content:center}
 [data-dg-screen="today"] .dg-cy i{max-width:32px;height:11px}
 [data-dg-screen="today"] .dg-cy:not(.dg-at):not(.dg-pickd) span{
@@ -9268,9 +9268,17 @@ body:has(#app .ed3) .rest-mini.rest-over{border-color:#5a4a2c;box-shadow:0 20px 
 /* the workout tab rides in the bar as one more word */
 /* the Today + Workout pair keeps its own width rule (138-152px, motion holds it); its two
    words sit side by side inside it */
-body nav.ed3 .nav-pair > button{flex:1 1 auto;min-width:0}
-body nav.ed3 button{flex:1 1 auto;min-width:0;padding:0}
-body.has-workout-tab nav.ed3 .nav-pair{gap:2px}
+/* FIVE EQUAL SLOTS. The Today slot is a wrapper (.nav-pair, basis 0) while the tabs used to
+   grow from their content, so the wrapper got only the leftover (20pt at 393) and Today's
+   cream pill hung off the left of the bar. Every slot now grows from zero. */
+body nav.ed3 .nav-pair > button{flex:1 1 0;min-width:0}
+/* equal, but never narrower than the word: "research" is 73pt and an equal slot is ~66 */
+body nav.ed3 button{flex:1 1 0;min-width:min-content;padding:0 1px}
+body nav.ed3 .nav-pair{flex:1 1 0;min-width:0}
+/* with the workout tab out the pair is sized by its two labels (138-152pt above), and the
+   other tabs grow from their labels so the widest word is never clipped */
+body.has-workout-tab nav.ed3 button, body.has-workout-tab nav.ed3 .nav-pair > button{flex:1 1 auto;min-width:0;padding:0}
+body.has-workout-tab nav.ed3 .nav-pair{flex:0 0 auto;gap:2px}
 #app .ed3 .ws-tool .ico{display:none}
 #app .ed3 [data-glass-lift] .ex-head b{flex:1 1 100%}
 #app .ed3 [data-glass-lift] .exc-chip, #app .ed3 [data-glass-lift] .exc-chip b{font:400 15px var(--ed-body);color:var(--ed-mute)}
