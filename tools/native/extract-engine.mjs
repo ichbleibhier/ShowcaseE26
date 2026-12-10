@@ -88,7 +88,7 @@ export const ROOTS = [
   // the verdict, the tiles, the fact rows and the three to know, weigh-ins, check-ins
   // and niggles as the tab reads them
   "computeBodyAnalysisAt", "landmarkCalibration", "landmarkConfidence", "bodyStatus",
-  "bodyStatusNow", "bodyTiles", "bodyRecoveryTiles", "bodyFactRows", "bodyKnowRows", "bodyTrends", "trendWord",
+  "bodyStatusNow", "bodyTiles", "bodyRecoveryTiles", "bodyFactRows", "bodyKnowRows", "bodyTrends", "trendWord", "bodyT3Model",
   "bodyWeightNow", "bodyLogList", "weightTrend", "checkinsOver", "recoveryModifier",
   "readinessToday", "activeHurts", "hurtLog", "planWeekNow", "unitWord",
   // E0 family 5, sharing: the snapshot a coach link carries, built from the allowlist,

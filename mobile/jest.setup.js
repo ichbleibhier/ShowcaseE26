@@ -53,13 +53,6 @@ jest.mock('./src/ui/glass/GlassCanvas', () => {
       React.createElement(Text, { testID: 'glass-figure-' + p.scene }, p.figure.text)) };
 });
 
-/* The small glass shape on a Body card is the same shader; the stand-in just says which shape it was asked for. */
-jest.mock('./src/ui/glass/GlassShape', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  return { useDeckScroll: () => ({ value: 0 }), GlassShape: (p) => React.createElement(View, { testID: 'glass-shape-' + p.type }) };
-});
-
 /* A FIXED DEFAULT CLOCK (lead, 7 Dec 2026). Screens read the device clock (Today's morning
    sheet before noon, rest days by weekday, the night window), so the same tests passed on a
    Sunday afternoon and failed after midnight. Every test now starts at Sun 6 Dec 2026, 16:00

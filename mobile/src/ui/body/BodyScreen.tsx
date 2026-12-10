@@ -20,7 +20,7 @@ import { CardLabel as Label } from "../look2/parts";
 import { E, ETYPE } from "../theme";
 import { joinLabel, useLargeText } from "../a11y";
 import { MuscleSheet, WeighSheet } from "./BodySheets";
-import { BodyDeck } from "./BodyDeck";
+import { BodyT3 } from "./BodyT3";
 import { BAND_LEGEND, ebandInk, ebandZone, toneOfColor, type Band } from "../scales";
 import {
   HURT_AREA, HURT_LEVEL, MEAS_ALL, PAIRS, bandFor, bandKey, bodyTrend, buildBody, dayOf, deleteWeighIn,
@@ -172,7 +172,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
 
         {/* 1. AM I OK? The deck: the verdict is card one (green only when it is good), then recovery, load, weak points, weight. */}
         <Rise delay={eDelay(2)}>
-          <BodyDeck view={view} verdict={{ title: status.title, line: status.line, tone: sTone }} onGo={(k) => go(at.current[k] != null ? k : k === "weak" ? "weak" : "cycle")} />
+          <BodyT3 model={view.e.bodyT3Model(A, status)} verdict={{ title: status.title, line: status.line, level: status.level }} />
         </Rise>
 
         {/* Things to know: the three rows the web picks, then every fact behind one door */}
