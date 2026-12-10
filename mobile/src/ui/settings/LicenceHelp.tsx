@@ -1,9 +1,9 @@
 /* SETTINGS > LICENSING and HELP (lane H): the web's settingsLicensingHTML and settingsHelpHTML,
    as text. The MIT notice travels with the work, in full, offline. Contact support is the report
    card on the Settings page itself. */
+import { versionText } from "../../lib/version";
 import { useState } from "react";
 import { Linking, Text } from "react-native";
-import Constants from "expo-constants";
 import { Card, Label } from "../kit";
 import { T, TYPE } from "../theme";
 import { Chip } from "./controls";
@@ -52,7 +52,7 @@ export function Help() {
   return (<>
     <Card>
       <Label>Element 26</Label>
-      <Text style={T.body}>v{String(Constants.expoConfig?.version || "")}</Text>
+      <Text style={T.body}>{versionText()}</Text>
       <Text style={T.small}>Ask the Element 26 team for help, or report something that is wrong.</Text>
     </Card>
     <Card>

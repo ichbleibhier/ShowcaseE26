@@ -7,6 +7,7 @@ import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as buzz from "../lib/haptics";
 import { useApp } from "../state/AppState";
+import { versionText } from "../lib/version";
 import { unitsOf } from "../lib/workout";
 import { GlassHead } from "../ui/editorial/GlassHead";
 import { ReportProblem, type Sender } from "../ui/settings/ReportProblem";
@@ -57,7 +58,7 @@ function tileValue(k: Page, st: any, unit: string, version: string): string {
   if (k === "week") { try { const v = schedSettings(st, new Date()); return (v.mode === "days" ? "same days" : "in order") + " · " + ({ ask: "asks", letgo: "lets go", fit: "fits it in" } as any)[v.habit]; } catch { return ""; } }
   if (k === "rest") return p.restDefault ? clockMin(Number(p.restDefault)) : "automatic";
   if (k === "gyms") return (unit === "kg" ? "kilograms" : "pounds") + (p.barWeight ? " · " + p.barWeight + " " + unit + " bar" : "");
-  if (k === "help") return "v" + version;
+  if (k === "help") return versionText(version);
   return "open source";
 }
 export default function Settings() {
@@ -139,7 +140,7 @@ export default function Settings() {
           <Text style={s.backChev} accessible={false}>‹</Text>
           <Text style={[TYPE.bodyStrong, { textTransform: "lowercase" }]}>settings</Text>
         </PressableScale>
-        <Text style={[TYPE.caption, { color: C.faint }]} accessible={false}>v{Constants.expoConfig?.version}</Text>
+        <Text style={[TYPE.caption, { color: C.faint }]} accessible={false}>{versionText()}</Text>
       </View>
       <GlassHead head="settings" label="settings" testID="glass-settings" />
       {/* the web's tiles in its order (training pages, then the app's own); one label, as the existing screen test expects */}

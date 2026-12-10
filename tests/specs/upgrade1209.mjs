@@ -99,21 +99,21 @@ const msgs = [];
 await page.exposeFunction("__note", m=> msgs.push(m));
 await page.evaluate(()=>{ navigator.serviceWorker.addEventListener("message", ev=>{ if(ev.data && ev.data.type) window.__note(ev.data.type + (ev.data.version ? ":" + ev.data.version : "")); }); });
 await page.evaluate(async()=>{ const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
-await page.waitForFunction(()=> caches.keys().then(k=> k.some(n=> n.includes("2026.12.09.1"))), null, {timeout: 30000}).catch(()=>{});
+await page.waitForFunction(()=> caches.keys().then(k=> k.some(n=> n.includes("2026.12.10.1"))), null, {timeout: 30000}).catch(()=>{});
 await page.waitForTimeout(3000);
 const cachesNew = await page.evaluate(()=> caches.keys());
-ck("the new worker installed its own caches", cachesNew.some(k=> k.includes("2026.12.09.1")), cachesNew.join(","));
+ck("the new worker installed its own caches", cachesNew.some(k=> k.includes("2026.12.10.1")), cachesNew.join(","));
 ck("the old page was told (e26-updated or shell-updated)", msgs.some(m=> m.startsWith("e26-updated") || m === "e26-shell-updated"), msgs.join(","));
 ck("the old page did not lose its session to the update", await page.evaluate(()=> S.sessions.length) === 24);
 
 console.log("3. RELOAD: THE NEW BUILD OPENS ON THE SAME DATA");
 let ver = "";
-for(let i=0; i<3 && ver !== "2026.12.09.1"; i++){
+for(let i=0; i<3 && ver !== "2026.12.10.1"; i++){
   await page.reload({waitUntil:'domcontentloaded'});
   await ready();
   ver = await page.evaluate(()=> APP_VERSION);
 }
-ck("a launch after the update runs 2026.12.09.1", ver === "2026.12.09.1", ver);
+ck("a launch after the update runs 2026.12.10.1", ver === "2026.12.10.1", ver);
 const after = await page.evaluate(()=>{
   const o = {}; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
   return o;
@@ -170,7 +170,7 @@ for(const t of tabs){
    for errors but does not count as a tab that opened */
 const others = tabs.filter(t=> t !== "workout");
 ck("every tab opened (" + opened.join(", ") + ")", others.length >= 4 && others.every(t=> opened.includes(t)), opened.join(","));
-ck("What's New names the release once", await page.evaluate(()=> NEWS_FOR === "2026.12.09.1" && NEWS[0] && NEWS[0].k === "A new look"));
+ck("What's New names the release once", await page.evaluate(()=> NEWS_FOR === "2026.12.10.1" && NEWS[0] && NEWS[0].k === "A new Body page"));
 ck("no page error through the whole upgrade", errs.length === 0, errs.slice(0,3).join(" | "));
 await b.close(); server.close();
 console.log(bad ? "\n" + bad + " BROKEN" : "\nALL OK");

@@ -10104,10 +10104,15 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.09.1";
+const APP_VERSION = "2026.12.10.1";
+/* The stage the app is at, shown after the version wherever a person reads it ("v2026.12.10 beta").
+   It is a label only: saved files, reports and the service worker carry APP_VERSION alone. */
+const APP_STAGE = "beta";
 /* The version as a person reads it: the same string, minus a build number of 1, which is
    every release except the second and later of a single day. */
 function verLabel(v){ return String(v || APP_VERSION).replace(/\.1$/, ""); }
+/* What a screen shows: "v" + the label + the stage. */
+function verShow(){ return "v" + verLabel() + (APP_STAGE ? " " + APP_STAGE : ""); }
 
 /* =====================================================================
    HOW THE PLAN READER REACHES GEMINI
@@ -31797,7 +31802,7 @@ function openReportSheet(start){
           style="width:100%;padding:13px;border-radius:var(--r);border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:var(--fs-5);resize:vertical"></textarea></div>
       <div class="rep-diag">
         <div class="rep-diag-h">Sent with it</div>
-        <div class="rep-diag-b">v${esc(verLabel())} \u00b7 ${esc(d.units)} \u00b7 ${esc(String(d.sessions))} sessions
+        <div class="rep-diag-b">${esc(verShow())} \u00b7 ${esc(d.units)} \u00b7 ${esc(String(d.sessions))} sessions
           \u00b7 ${esc(d.split || "no split")} \u00b7 ${d.cloud ? "cloud account" : "device account"}
           ${errs.length ? " \u00b7 " + errs.length + " recent error" + (errs.length>1?"s":"") : ""}</div>
         <div class="rep-diag-b" style="color:var(--faint)">Your Element 26 ID, so a reply can reach you.
@@ -52548,7 +52553,7 @@ function setGroups(){
      val: S.sessions.length + (S.sessions.length === 1 ? " session" : " sessions"),
      body: settingsDataHTML},
     {k:"help", icon:"life", title:"Help and support", sub:"Contact support, the tour, and what changed.",
-     val: "v" + verLabel(),
+     val: verShow(),
      body: settingsHelpHTML},
     /* ITS OWN ROW, because a licence is a term of use and not a caption. The anatomy
        credit used to be six words under the body diagram; the MIT licence it is granted
@@ -52725,7 +52730,7 @@ function viewSync(){
   return dgScreenHTML({title: "settings", screen: "settings",
     left: `<button type="button" class="fx-back hdr-back" id="setToToday"
       aria-label="Back to Today">\u2039</button>`,
-    right: `<span>v${esc(verLabel())}</span>`,
+    right: `<span>${esc(verShow())}</span>`,
     heroH: 420, bake: "hero-settings-band", bakeWord: "settings."}, h);
 }
 /* Advanced stays open on the way back from one of its pages. */
@@ -52798,7 +52803,7 @@ function settingsHelpHTML(){
      or because something is wrong.
 
      EVERY BUTTON ID IS THE ONE THAT WAS HERE BEFORE: newsOpen, replayTour, repOpen. */
-  return sdHero("Element 26", "v" + verLabel(), null,
+  return sdHero("Element 26", verShow(), null,
       "Ask the Element 26 team for help, take the tour, or read what changed.")
     + sdSec("Get help")
     + sdGroup(
@@ -69848,8 +69853,10 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.09.1";
+const NEWS_FOR = "2026.12.10.1";
 const NEWS = [
+  {k:"A new Body page", s:["Body opens on one answer: how recovered you are, as one number, and what that means for today. Below it are the muscles your next workout uses, your last seven days, your tiredness and your weight, and the full muscle map.",
+    "Research has simpler filters, all in one panel. On Today the tab bar fits the screen and the day pills are flat. Nothing you logged has changed."]},
   {k:"A new look", s:["Every screen has the new finish: flat cards on a quiet dark page, one clean tab bar, and one thin rainbow rim on the main button of each screen. Gym mode is the one workout screen now, with every lift and every action in reach.",
     "Your week is under Settings \u203a Training: a missed workout is offered a make-up day, and a missed card shows on rest days only. A day after a hard session, Element 26 can ask how sore a muscle is, one tap each. Research opens on the papers most relevant to your training, and the exercise library is complete.",
     "Belts and bodyweight loads read right on the plate steps, and a variant of a lift you already do starts on a careful estimate, marked as one."]},
@@ -78223,7 +78230,7 @@ function buildPlanInner(){
   ROTATION.forEach(w=>{ dayCounts[w] = (dayCounts[w]||0)+1; });
 
   let body = `<h1>Training Programme</h1>
-  <p class="meta">${esc(who)} · prepared ${new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})} · Element 26 v${verLabel()}</p>
+  <p class="meta">${esc(who)} · prepared ${new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})} · Element 26 ${verShow()}</p>
 
   <h2>The rotation</h2>
   <p>The programme runs as a <b>${ROTATION.length}-workout cycle</b>, taken in this order and repeated:</p>
@@ -81690,7 +81697,7 @@ function glassWarm(onProgress){
 (function(){
   const sp = document.getElementById("splash");
   const vEl = sp && sp.querySelector(".splash-ver");
-  if(vEl) vEl.textContent = "v" + verLabel();
+  if(vEl) vEl.textContent = verShow();
   /* pathLength=1 on the outline, so one dash value draws both paths at the same pace. */
   if(sp) sp.querySelectorAll(".mk-line path").forEach(p=> p.setAttribute("pathLength", "1"));
   /* THE SPHERE GOES WHERE THE ICON HAS IT, measured from the numerals' real bounding box so
