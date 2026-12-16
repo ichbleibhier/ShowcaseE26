@@ -502,7 +502,13 @@ if __name__ == "__main__":
     for a in sys.argv:
         if a.startswith("--only="):
             quick = tuple(a.split("=", 1)[1].split(","))
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(OUT, "proto_c.blend"))
+    geo = os.path.join(OUT, "proto_c.blend")
+    tag = ""
+    for a in sys.argv:
+        if a.startswith("--geo="):
+            geo = a.split("=", 1)[1]
+            tag = "_" + os.path.splitext(os.path.basename(geo))[0]
+    bpy.ops.wm.open_mainfile(filepath=geo)
     for o in list(bpy.data.objects):
         if o.name == "Floor" or o.type == 'LIGHT':
             bpy.data.objects.remove(o, do_unlink=True)
@@ -513,5 +519,6 @@ if __name__ == "__main__":
     face_field()
     eyes(mode)
     stage(mode)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "fe_%s.blend" % mode))
-    render(mode, big, quick)
+    bpy.ops.wm.save_as_mainfile(
+        filepath=os.path.join(OUT, "fe_%s%s.blend" % (mode, tag)))
+    render(mode + tag, big, quick)
