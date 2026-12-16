@@ -16,6 +16,12 @@ import { extname, join, normalize } from 'node:path';
       value may change or go missing; the few fields a release legitimately restamps are named);
    4. the app opens, on every tab, with no page error. */
 const LIVE = "fe67790";
+/* THE VERSION THIS SPEC UPGRADES TO IS READ, NOT WRITTEN DOWN. It was the literal
+   "2026.12.10.1" in four places, so the first release after that one failed three checks
+   that were testing nothing but a string somebody had forgotten to change. What the spec
+   is for is that an old worker hands over to the build in this working tree, whatever
+   that build calls itself. Was: the literal in all four places. */
+const NOW_VER = (await readFile(join(REPO, "index.html"), "utf8")).match(/const APP_VERSION = "([^"]+)"/)[1];
 const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.webp':'image/webp', '.avif':'image/avif', '.png':'image/png', '.mp4':'video/mp4', '.webm':'video/webm',
   '.ttf':'font/ttf', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.mp3':'audio/mpeg',
@@ -99,21 +105,21 @@ const msgs = [];
 await page.exposeFunction("__note", m=> msgs.push(m));
 await page.evaluate(()=>{ navigator.serviceWorker.addEventListener("message", ev=>{ if(ev.data && ev.data.type) window.__note(ev.data.type + (ev.data.version ? ":" + ev.data.version : "")); }); });
 await page.evaluate(async()=>{ const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
-await page.waitForFunction(()=> caches.keys().then(k=> k.some(n=> n.includes("2026.12.10.1"))), null, {timeout: 30000}).catch(()=>{});
+await page.waitForFunction(v=> caches.keys().then(k=> k.some(n=> n.includes(v))), NOW_VER, {timeout: 30000}).catch(()=>{});
 await page.waitForTimeout(3000);
 const cachesNew = await page.evaluate(()=> caches.keys());
-ck("the new worker installed its own caches", cachesNew.some(k=> k.includes("2026.12.10.1")), cachesNew.join(","));
+ck("the new worker installed its own caches", cachesNew.some(k=> k.includes(NOW_VER)), cachesNew.join(","));
 ck("the old page was told (e26-updated or shell-updated)", msgs.some(m=> m.startsWith("e26-updated") || m === "e26-shell-updated"), msgs.join(","));
 ck("the old page did not lose its session to the update", await page.evaluate(()=> S.sessions.length) === 24);
 
 console.log("3. RELOAD: THE NEW BUILD OPENS ON THE SAME DATA");
 let ver = "";
-for(let i=0; i<3 && ver !== "2026.12.10.1"; i++){
+for(let i=0; i<3 && ver !== NOW_VER; i++){
   await page.reload({waitUntil:'domcontentloaded'});
   await ready();
   ver = await page.evaluate(()=> APP_VERSION);
 }
-ck("a launch after the update runs 2026.12.10.1", ver === "2026.12.10.1", ver);
+ck("a launch after the update runs " + NOW_VER, ver === NOW_VER, ver);
 const after = await page.evaluate(()=>{
   const o = {}; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
   return o;
@@ -170,7 +176,8 @@ for(const t of tabs){
    for errors but does not count as a tab that opened */
 const others = tabs.filter(t=> t !== "workout");
 ck("every tab opened (" + opened.join(", ") + ")", others.length >= 4 && others.every(t=> opened.includes(t)), opened.join(","));
-ck("What's New names the release once", await page.evaluate(()=> NEWS_FOR === "2026.12.10.1" && NEWS[0] && NEWS[0].k === "A new Body page"));
+ck("What's New names this release, and leads with something", await page.evaluate(v=>
+  NEWS_FOR === v && !!(NEWS[0] && NEWS[0].k && NEWS[0].s && NEWS[0].s.length), NOW_VER));
 ck("no page error through the whole upgrade", errs.length === 0, errs.slice(0,3).join(" | "));
 await b.close(); server.close();
 console.log(bad ? "\n" + bad + " BROKEN" : "\nALL OK");

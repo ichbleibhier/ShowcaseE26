@@ -26,6 +26,7 @@ import { useTabInset } from "../../ui/inset";
 import { schedOnOpen, schedToday } from "../../ui/today/sched";
 import { SchedUndo } from "../../ui/today/SchedCard";
 import { DueRows } from "../../ui/today/DueRows";
+import { Notes } from "../../ui/today/Notes";
 import { Tour } from "../../ui/tour/Tour";
 import { markTourDone, tourSeen } from "../../ui/tour/tour";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -149,6 +150,8 @@ export default function Today() {
       {askEnergy ? <EnergyCard commit={commit} now={now} /> : null}
       {/* lane FG: the soreness check and the weigh-in, one quiet row each, only when due */}
       {hasPlan && !active ? <DueRows state={state} commit={commit} now={now} /> : null}
+      {/* lane A: the advice stack, "Before you start", only when the engine has a note */}
+      {hasPlan && !active && !resting ? <Notes state={state} wid={wid} now={now} /> : null}
       {hasPlan && view && !resting ? <TakeRest view={view} commit={commit} now={now} blocked={!!active || !!done} /> : null}
       {hasPlan ? <CycleStrip state={state} /> : null}
       <SleepSheet open={sheet === "sleep"} onClose={() => setSheet("")} commit={commit} now={now} />

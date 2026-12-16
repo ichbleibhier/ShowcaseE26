@@ -29,7 +29,7 @@ import { Canvas, Fill, Group, ImageShader, Paragraph, Shader, Skia, useFonts, Fo
 import { runOnJS, useFrameCallback, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useFocusEffect } from "expo-router";
-import { LOOKS, POSE, SCENE_SHAPE, SKSL, TYPES, live3dPlace } from "./glass.generated";
+import { EXTRA, LOOKS, POSE, SCENE_SHAPE, SKSL, TYPES, live3dPlace, live3dSpot } from "./glass.generated";
 import * as M from "./motion";
 import type { Figure } from "./figure";
 import { C } from "../theme";
@@ -76,9 +76,20 @@ export function GlassCanvas({ scene, figure: f, label, width: w, height: h }: Gl
 
   /* the shape and its place: the web's table for this screen */
   const type = SCENE_SHAPE[scene] || "blob";
-  const place = useMemo(() => live3dPlace(scene, { left: 0, top: 0, width: w, height: h, bottom: h }), [scene, w, h]);
+  /* The main shape, and the accents a screen asks for beside it (the web's LIVE3D_EXTRA:
+     History's hero is a composition rather than one shape). The main one is first, which
+     is the one a drag turns. */
+  const place = useMemo(() => {
+    const hr = { left: 0, top: 0, width: w, height: h, bottom: h };
+    const main = live3dPlace(scene, hr);
+    const rest = (EXTRA[scene] || []).map((x) => ({ ...live3dSpot(hr, x.at), type: x.type, pose: x }));
+    return [{ ...main, type, pose: POSE[type] || {} }, ...rest].slice(0, 3);
+  }, [scene, type, w, h]);
   const shapes = useSharedValue<M.ShapeState[]>([]);
-  useEffect(() => { shapes.value = [M.makeShape(TYPES.indexOf(type), place.x, place.y, place.size, POSE[type] || {})]; }, [type, place, shapes]);
+  useEffect(() => {
+    shapes.value = place.map((s0) => M.makeShape(TYPES.indexOf(s0.type), s0.x, s0.y, s0.size,
+      { ...(POSE[s0.type] || {}), ...(s0.pose || {}) }));
+  }, [place, shapes]);
   const drag = useSharedValue<M.Drag | null>(null);
   const gov = useSharedValue<M.Governor>(M.newGovernor());
   const [level, setLevel] = useState(0);

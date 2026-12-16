@@ -107,7 +107,14 @@ const pw = await loadPlaywright();
    starts with the details open, as somebody who tapped "See all details" sees them. The
    summary itself, with the details closed, is held by bodysummary.mjs, which sets
    window.E26_BODY_OPEN = false in its own init script (that runs after this one). */
-const BODY_OPEN = ()=>{ if(window.E26_BODY_OPEN === undefined) window.E26_BODY_OPEN = true; };
+/* AND THE RETURN-FROM-BREAK SHEET STAYS SHUT, for the same reason and in the same place.
+   Every fixture in this suite is dated, so by the time it is replayed the app is looking
+   at a gap of weeks and would open the offer over whatever the spec was driving. The
+   feature is not switched off, only its own arrival: tests/specs/rampback.mjs sets
+   window.E26_NO_RAMP_PROMPT = false in its own init script (which runs after this one)
+   and checks that the sheet does come up by itself. */
+const BODY_OPEN = ()=>{ if(window.E26_BODY_OPEN === undefined) window.E26_BODY_OPEN = true;
+  if(window.E26_NO_RAMP_PROMPT === undefined) window.E26_NO_RAMP_PROMPT = true; };
 function withBodyOpen(b){
   const np = b.newPage.bind(b), nc = b.newContext.bind(b);
   b.newContext = async (...a)=>{ const c = await nc(...a); await c.addInitScript(BODY_OPEN); return c; };

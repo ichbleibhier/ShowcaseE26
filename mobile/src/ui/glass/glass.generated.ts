@@ -322,17 +322,23 @@ export const TYPES: string[] = ["jack","star","torus","rbox","capsule","links","
 /* Each shape's resting tilt and idle turn (index.html LIVE3D_POSE). */
 export const POSE: Record<string, {tiltX?: number; tiltY?: number; tiltZ?: number; idle?: number[]}> = {"jack":{"tiltX":0.32,"tiltY":-0.38,"tiltZ":0.78,"idle":[0.03,0.16,0]},"links":{"tiltX":0.9,"tiltY":0.3,"idle":[0.1,0.2,0]},"star":{"tiltX":0.25,"tiltY":-0.3,"idle":[0.02,0.05,0.2]},"torus":{"tiltX":0.75,"tiltY":-0.35,"idle":[0.16,0.11,0]},"rbox":{"tiltX":0.49,"tiltY":0.63,"tiltZ":-0.31,"idle":[0.12,0.18,0.05]},"capsule":{"tiltX":0.2,"tiltY":0.4,"idle":[0,0.16,0.1]},"blob":{"tiltX":0,"tiltY":0,"idle":[0,0.1,0]}};
 /* Which shape a screen gets (index.html live3dShapeType, every screen but Today). */
-export const SCENE_SHAPE: Record<string, string> = {"rest":"blob","history":"torus","body":"capsule","program":"links","research":"star","research-paper":"star","settings":"rbox","workout":"torus","move":"blob"};
-/* Where the shape sits in the hero band, verbatim from index.html. */
+export const SCENE_SHAPE: Record<string, string> = {"rest":"blob","history":"blob","body":"capsule","program":"links","research":"star","research-paper":"star","settings":"rbox","workout":"torus","move":"blob"};
+/* The accent shapes a screen draws beside its main one (index.html LIVE3D_EXTRA): 'at' is
+   [x, y, size] in fractions of the hero band, the rest is the pose. */
+export const EXTRA: Record<string, {type: string; at: number[]; tiltX?: number; tiltY?: number; tiltZ?: number; idle?: number[]}[]> = {"history":[{"type":"torus","at":[0.74,0.25,0.2],"tiltX":0.62,"tiltY":-0.5,"idle":[0.1,0.26,0]},{"type":"capsule","at":[0.2,0.87,0.24],"tiltX":0.34,"tiltY":0.52,"tiltZ":0.2,"idle":[0,0.22,0.07]}]};
+/* Where a shape sits in the hero band, verbatim from index.html. */
+export const live3dSpot = function(hr, P){
+  const size = Math.min(hr.width * P[2], hr.height * 1.02, 470);
+  const y = Math.min(hr.top + hr.height * P[1], hr.bottom - size * .3);
+  return {x: hr.left + hr.width * P[0], y, size};
+};
 export const live3dPlace = function(scene, hr){
   /* [x, y, size] as fractions of the band. A NUMBER IS NEVER UNDER THE GLASS: on History,
      Research and Workout the figure is the point of the screen, so the glass sits low and
      right, crossing only the corner of the last digit. A word can be crossed; that is
      what the glass is for. */
-  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.84, .86, .5], research: [.8, .76, .62],
+  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.88, .72, 1.0], research: [.8, .76, .62],
     "research-paper": [.8, .76, .62], body: [.72, .62, .78], program: [.76, .55, .74], settings: [.76, .52, .66],
     workout: [.86, .9, .42], move: [.72, .66, .7]}[scene] || [.7, .5, .8];
-  let size = Math.min(hr.width * P[2], hr.height * 1.02, 470);
-  const y = Math.min(hr.top + hr.height * P[1], hr.bottom - size * .3);
-  return {x: hr.left + hr.width * P[0], y, size};
+  return live3dSpot(hr, P);
 };

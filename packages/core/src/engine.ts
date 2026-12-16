@@ -574,6 +574,46 @@ export interface Engine {
      (only rows with nothing logged; S.active.gymPlan). g is the gym object inside S.gyms. */
   setSessionGym(g: Any): void;
   applyGymPlan(g: Any): Array<{ i: number; from: string; to: string }>;
+
+  /* ---- COMING BACK FROM A BREAK ("ramp-back", tests/specs/rampback.mjs) ----
+     Nothing here changes a program or a past log. A started plan only changes the loads and
+     sets prefilled into upcoming sessions, through resolvedProgram, and ends by itself.
+     The reading: rmpGlobalGap is days since the last logged session, rmpTier the tier that
+     earns (0 nothing, 4 a fresh start), and rmpDetect the whole reading as
+     {days, tier, groups, key, trigger} or null when there is nothing to offer.
+     rmpShouldPrompt is rmpDetect plus "and this break has not been offered or refused yet";
+     rmpBreakDuringRamp is the same for a break taken while a plan was already running, and
+     it ends that plan before it answers. */
+  rmpEnabled(): boolean;
+  rmpGlobalGap(today?: Any): number;
+  rmpTier(days: number): number;
+  rmpDetect(today?: Any): Any;
+  rmpShouldPrompt(today?: Any): Any;
+  rmpBreakDuringRamp(today?: Any): Any;
+  /* The baseline a lift comes back to: the median top working set of its last three
+     sessions in the eight weeks before the break, or null when there is no record. */
+  rmpBaseline(exerciseName: string, breakFrom?: Any): Any;
+  rmpPrimary(exerciseName: string): string | null;
+  rmpCovers(exerciseName: string): boolean;
+  /* The plan. rmpBuild works one out from a reading, a reason ("vacation" | "busy" |
+     "sick" | "injured" | "unspecified") and the muscle groups to leave out; it writes
+     nothing. rmpStart is the opt-in, and the only call that commits one. */
+  rmpBuild(detect: Any, reason: string, excludedGroups?: string[]): Any;
+  rmpStart(plan: Any): boolean;
+  rmpEnd(status: string): void;
+  rmpActive(): boolean;
+  rmpWeek(): number;
+  /* Finishes a plan whose time is up, or that has nothing left to ramp. Call it where the
+     app ticks over; it writes only when something actually changed. */
+  rmpTick(): void;
+  /* What a finished session does to the plan: stamps it (session.rampBack), moves the
+     rotation on and marks the lifts that have reached their baseline. */
+  rmpNoteSession(session: Session): void;
+  /* The sentences the sheet and the banner say, so the phone and the web cannot describe
+     the same plan differently. */
+  rmpLede(detect: Any): string;
+  rmpPitch(detect: Any): string;
+  rmpPreview(plan: Any): string;
 }
 export interface ImportResult {
   program: Record<string, Any>;

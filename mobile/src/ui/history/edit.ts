@@ -180,3 +180,54 @@ export function deleteSession(st: State, now: number, id: string): State | null 
   try { e.rebuildStalls(); } catch { /* same */ }
   return e.getState();
 }
+
+/* ---- plain sets to left/right pairs (index.html openPairsConvert and its four engine functions) ----
+   The engine decides whether to offer it, builds both readings without writing anything, and is the only
+   thing that writes the pairs or puts the old sets back. These wrap it on a copy of the state the same
+   way every other edit here does. */
+export type PairsMode = "alt" | "both";
+export type PairsPlan = ReturnType<Eng["convertPairsPlan"]>;
+/* should this exercise of this session offer the conversion? (changes nothing) */
+export function pairsDue(st: State, id: string, ei: number): boolean {
+  const e = createEngine({});
+  e.setState(clone(st || {}) as State);
+  const s: Any = e.sessionForEditor(id);
+  const en = s && (s.entries || [])[ei];
+  if (!en) return false;
+  try { return !!e.pairsConvertDue(en, s); } catch { return false; }
+}
+/* both readings, each drawn out set by set, before either is chosen (changes nothing) */
+export function pairsPlans(st: State, id: string, ei: number, startSide: "L" | "R"): { alt: PairsPlan; both: PairsPlan } | null {
+  const e = createEngine({});
+  e.setState(clone(st || {}) as State);
+  const s: Any = e.sessionForEditor(id);
+  const en = s && (s.entries || [])[ei];
+  if (!en) return null;
+  return { alt: e.convertPairsPlan(en, "alt", startSide), both: e.convertPairsPlan(en, "both", startSide) };
+}
+/* the chosen reading, written by the engine's own apply; then what setEditSaved does after any edit */
+export function convertPairs(st: State, now: number, id: string, ei: number, mode: PairsMode, startSide: "L" | "R"): { state: State; wasSets: number; nowSets: number } | null {
+  const r = run(st, now, id, (s, e) => {
+    const en = (s.entries || [])[ei];
+    if (!en || !e.pairsConvertDue(en, s)) return false;
+    const plan = e.convertPairsPlan(en, mode, startSide);
+    if (!e.applyPairsPlan(en, plan)) return false;
+    saved(s, e, now);
+    return { wasSets: plan.wasSets, nowSets: plan.nowSets };
+  });
+  return r && { state: r.state, ...r.result };
+}
+/* the engine's own undo: the sets go back exactly as they were */
+export function undoConvertPairs(st: State, now: number, id: string, ei: number): State | null {
+  const r = run(st, now, id, (s, e) => {
+    const en = (s.entries || [])[ei];
+    if (!en || !en.preConvert || !e.undoPairsPlan(en)) return false;
+    saved(s, e, now);
+    return true;
+  });
+  return r && r.state;
+}
+export const hasPreConvert = (st: State, id: string, ei: number): boolean => {
+  const s: Any = (st.sessions || []).find((x) => x.id === id);
+  return !!(s && s.entries && s.entries[ei] && s.entries[ei].preConvert);
+};

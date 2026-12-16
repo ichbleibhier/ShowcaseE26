@@ -158,6 +158,14 @@ export const ROOTS = [
   // lane FG, research picked for you (index.html researchPicks / researchSignals): computed on the phone from
   // its own log, after the anonymous feed arrives; nothing about the reader is sent anywhere
   "researchPicks", "researchSignals", "researchPersonalOn",
+  /* Return-from-break ("Ramp-Back", index.html's RAMP_CFG block): the reading, the plan it
+     earns, starting and ending one, and what a finished session does to it. The words the
+     sheet says are here too (rmpLede, rmpPreview) because they are plain strings built from
+     the same numbers, and two copies of a sentence about a plan is two chances to describe
+     it differently. The screens themselves are the phone's own. */
+  "rmpDetect", "rmpShouldPrompt", "rmpBuild", "rmpStart", "rmpEnd", "rmpActive", "rmpWeek",
+  "rmpTick", "rmpNoteSession", "rmpBreakDuringRamp", "rmpBaseline", "rmpTier", "rmpGlobalGap",
+  "rmpEnabled", "rmpLede", "rmpPreview", "rmpPitch", "rmpCovers", "rmpPrimary",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:

@@ -29,6 +29,11 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
      a spec that silently vanishes from a clone is worse than one that fails, and these
      three are the ones a future change is most likely to want out of the way. */
   "dupedecl", "cssdupe", "autoload",
+  /* Return-from-break. Listed because the whole feature is an OFFER whose contract is
+     what it does not do — no change to the programme, no change to the log, nothing at
+     all before you accept it — and a guard for a negative is exactly the kind a later
+     change removes without noticing. */
+  "rampback",
   /* The measured floors: contrast on the surface the text actually sits on, fields big
      enough that iOS does not zoom the page, and History's rows being real controls.
      Listed because each one guards a fault that was invisible until every screen was

@@ -44,6 +44,7 @@ const state = page=> page.evaluate(()=>{
   return {on: LIVE3D.on, key: LIVE3D.key, canvas: !!cv && cv.style.display !== 'none', layers: document.querySelectorAll('#stage .glass-layer').length,
     shapes: sh.length, type: sh[0] ? Glass3D.TYPES[sh[0].type] : null,
     shape: sh[0] ? {x: sh[0].x, y: sh[0].y, r: sh[0].size * .42} : null,
+    all: sh.map(x=> ({type: Glass3D.TYPES[x.type], x: x.x, y: x.y, r: x.size * .42})),
     word: w ? w.textContent : null, wordVisible: w ? getComputedStyle(w).visibility === 'visible' && wr.width > 0 : false,
     wordBox: wr ? {l: wr.left - sr.left, t: wr.top - sr.top, r: wr.right - sr.left, b: wr.bottom - sr.top} : null,
     pe: cv ? getComputedStyle(cv).pointerEvents : null,
@@ -56,26 +57,38 @@ try{
   /* LANE RS: Settings and Workout draw baked heads now (the twisted band, the plate over the
      live clock), so the live canvas is History's alone. Was: history torus, sync rbox, workout
      torus. The two are checked below for drawing their head and no live glass instead. */
-  const expect = {history:'torus'};
-  for(const [tab, type] of Object.entries(expect)){
+  /* OWNER, 16 Dec: "the history tab header is very bland and empty add a bigger liquid
+     shape to it and maybe some other flair". So History is a composition now, not one
+     shape: the liquid blob nearly the width of the band, the ring that used to BE the
+     hero shrunk to an accent above it, and a capsule low on the other side. The rules
+     below did not move — every shape stays inside the band and off the middle of the
+     figure, and they are checked here for all three rather than just the first.
+     Was: expect = {history: 'torus'}, shapes === 1. */
+  const expect = {history: {type: 'blob', with: ['blob', 'torus', 'capsule']}};
+  for(const [tab, want] of Object.entries(expect)){
+    const type = want.type;
     await page.evaluate(([t, a])=> __go(t, a), [tab, tab === 'workout']);
     await page.waitForTimeout(400);
     const s = await state(page);
     ok(s.on === true, `${tab}: live glass is on where WebGL exists`);
-    ok(s.canvas && s.shapes === 1 && s.type === type, `${tab}: one live ${type} (got ${s.shapes} ${s.type})`);
+    ok(s.canvas && s.type === type, `${tab}: the live ${type} leads (got ${s.type})`);
+    ok(String(s.all.map(x=> x.type)) === String(want.with),
+      `${tab}: the composition is ${want.with.join(" + ")} (got ${s.all.map(x=> x.type).join(" + ") || "nothing"})`);
     ok(s.layers === 0, `${tab}: no pre-rendered layer underneath as well`);
     ok(s.wordVisible, `${tab}: the hero word "${s.word}" is real, visible text`);
     ok(s.pe === 'none', `${tab}: the canvas takes no taps itself`);
     /* THE GLASS STAYS IN THE HERO. The page's content (Body's verdict, the cards, the
        buttons) starts under the hero band; the canvas ends 24px past it, so no glass can
        land on what those screens exist to show. */
-    ok(s.canvasBottom <= s.heroBottom + 25 && s.shape.y + s.shape.r * .8 <= s.heroBottom + 24,
-      `${tab}: the glass stays in the hero band (shape to ${Math.round(s.shape.y + s.shape.r * .8)}, band ends ${Math.round(s.heroBottom)})`);
+    const low = Math.max(...s.all.map(x=> x.y + x.r * .8));
+    ok(s.canvasBottom <= s.heroBottom + 25 && low <= s.heroBottom + 24,
+      `${tab}: the glass stays in the hero band (shapes to ${Math.round(low)}, band ends ${Math.round(s.heroBottom)})`);
     /* A NUMBER IS NEVER UNDER THE GLASS: the shape's hit circle may touch the last digit's
        corner, but the middle of the figure stays clear. */
     if(/^\d|:/.test(String(s.word))){
       const cx = (s.wordBox.l + s.wordBox.r) / 2, cy = (s.wordBox.t + s.wordBox.b) / 2;
-      ok(Math.hypot(s.shape.x - cx, s.shape.y - cy) > s.shape.r, `${tab}: the number's centre is not under the glass`);
+      const near = s.all.map(x=> Math.hypot(x.x - cx, x.y - cy) - x.r).sort((a, b)=> a - b)[0];
+      ok(near > 0, `${tab}: no shape is over the middle of the figure (closest clears it by ${Math.round(near)})`);
     }
   }
   for(const tab of ['sync', 'workout']){
@@ -120,7 +133,7 @@ try{
   await page.evaluate(()=> __go('history'));
   await page.waitForTimeout(400);
   const back = await state(page);
-  ok(back.canvas && back.layers === 0 && back.type === 'torus', 'history after today: live glass again, no clip left behind');
+  ok(back.canvas && back.layers === 0 && back.type === 'blob', 'history after today: live glass again, no clip left behind');
   await page.evaluate(()=>{ __go('today'); openMoveNotice(); });
   await page.waitForTimeout(400);
   const ms = await state(page);

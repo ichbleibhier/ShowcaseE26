@@ -2478,6 +2478,44 @@ button.side-chip.sc-set::after{
 .rb-line::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;
   background:var(--acc);transform:translateY(-1px)}
 .rb-line b{color:var(--acc);font-weight:600}
+/* ---- RETURN-FROM-BREAK ("RAMP-BACK"). The banner on Today and in a session, the one
+   line on an exercise card, the badge in History, and the sheet's own paragraphs.
+   `rmp-` rather than `rb-`, which is the Record Book's prefix. ---- */
+.rmp-band{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;
+  padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);
+  background:var(--card2);
+}
+.rmp-band-t{font:600 var(--fs-4) var(--sans);color:var(--text)}
+.rmp-band-s{flex:1 1 180px;font:var(--fs-2) var(--sans);color:var(--dim);line-height:1.4}
+.rmp-band-b{
+  flex:none;min-height:34px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:transparent;color:var(--text);
+  font:600 var(--fs-2) var(--sans);cursor:pointer;
+}
+.rmp-line{
+  display:flex;gap:7px;align-items:baseline;margin:9px 2px 0;
+  font:var(--fs-2) var(--sans);line-height:1.45;color:var(--dim);
+}
+.rmp-line b{color:var(--acc);font-weight:600}
+.rmp-line-q{color:var(--faint)}
+.rmp-badge{
+  display:inline-block;padding:2px 8px;border-radius:999px;margin-right:6px;
+  border:1px solid var(--line);font:600 var(--fs-1) var(--sans);color:var(--dim);
+}
+.rmp-lede{margin:6px 0 14px;font:var(--fs-4) var(--sans);line-height:1.5;color:var(--text)}
+.rmp-q{margin:0 0 8px;text-transform:none;letter-spacing:0}
+.rmp-care{margin:0 0 12px;font:var(--fs-2) var(--sans);line-height:1.45;color:var(--acc)}
+.rmp-fine{margin:0 0 14px;font:var(--fs-2) var(--sans);line-height:1.45;color:var(--faint)}
+.rmp-why p{margin:0 0 10px;font:var(--fs-3) var(--sans);line-height:1.55;color:var(--dim)}
+.rmp-why-note{color:var(--faint);font-size:var(--fs-1)}
+.rmp-groups{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.rmp-g{
+  min-height:40px;padding:9px 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card2);color:var(--dim);
+  font:600 var(--fs-2) var(--sans);
+}
+.rmp-g.on{border-color:var(--acc);color:var(--text)}
 .set select{
   width:100%;padding:13px 2px;border-radius:var(--r);border:1px solid var(--line);
   background:var(--card2);color:var(--text);font-family:var(--mono);font-size:var(--fs-5);text-align:center;appearance:none;
@@ -10104,7 +10142,7 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.10.1";
+const APP_VERSION = "2026.12.16.1";
 /* The stage the app is at, shown after the version wherever a person reads it ("v2026.12.10 beta").
    It is a label only: saved files, reports and the service worker carry APP_VERSION alone. */
 const APP_STAGE = "beta";
@@ -12527,7 +12565,11 @@ const PREF_DEFAULTS = {
      of e1RMs is a worse outcome than a label. What the unit genuinely changes is the
      increment table and the default bar weights, and those are handled where they
      live. */
-  units: "lb"             // lb | kg
+  units: "lb",            // lb | kg
+  /* RETURN-FROM-BREAK SUGGESTIONS. On by default, because the sheet is an offer and the
+     offer only appears after a gap long enough to be worth a sentence. Absent means on,
+     so nobody's upgrade turns it off. */
+  returnFromBreak: true
 };
 function trainPrefs(){
   if(typeof S === "undefined" || !S) return PREF_DEFAULTS;
@@ -22288,7 +22330,7 @@ function resolvedProgram(wid){
      reduced set count on the five ramp-in movements. Both are projections applied here,
      at the single point every session-building path reads through, so neither can ever
      be half-applied to the stored programme. */
-  const main = easeView(deloadView(weekView(S.program[wid] || []))).map(e0=>{
+  const main = rampBackView(easeView(deloadView(weekView(S.program[wid] || [])))).map(e0=>{
     const rs = rampedSets(e0);
     const e = (rs !== e0.sets)
       ? Object.assign({}, e0, {sets: rs,
@@ -37958,6 +38000,11 @@ function prefsSessionHTML(){
         p.deloads === "auto"
           ? "Offered every " + DELOAD_EVERY_WEEKS + " weeks, or earlier if your RPE and check-ins say so. <b>Leave it to me</b> stays quiet instead, for a programme that schedules its own."
           : "Stays quiet, for a programme that schedules its own. <b>Suggest one</b> offers a deload every " + DELOAD_EVERY_WEEKS + " weeks instead, or earlier if your RPE and check-ins say so."));
+  /* ITS NEIGHBOUR, AND DELIBERATELY SO. A deload is rest you have not had; a ramp-back is
+     the return from rest you have. They are the two halves of "what an easier week is
+     for", and filing them apart is how somebody ends up with both at once. */
+  h += sdSec("Coming back from a break");
+  h += sdGroup(rmpSettingsHTML());
 
   /* The rare half, collapsed rather than removed: one-limb work only means something once
      the plan contains it, and which side goes first only once you have logged some. */
@@ -38499,7 +38546,7 @@ function live3dShapeType(key){
     return /^push/.test(wid) ? "jack" : /^pull/.test(wid) ? "links" : /^legs/.test(wid) ? "star"
          : /upper/.test(wid) ? "rbox" : /lower/.test(wid) ? "capsule" : "torus";
   }
-  return {rest: "blob", history: "torus", body: "capsule", program: "links", research: "star",
+  return {rest: "blob", history: "blob", body: "capsule", program: "links", research: "star",
     "research-paper": "star", settings: "rbox", workout: "torus", move: "blob"}[scene] || "blob";
 }
 const LIVE3D_POSE = {
@@ -38519,12 +38566,45 @@ function live3dPlace(scene, hr){
      Research and Workout the figure is the point of the screen, so the glass sits low and
      right, crossing only the corner of the last digit. A word can be crossed; that is
      what the glass is for. */
-  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.84, .86, .5], research: [.8, .76, .62],
+  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.88, .72, 1.0], research: [.8, .76, .62],
     "research-paper": [.8, .76, .62], body: [.72, .62, .78], program: [.76, .55, .74], settings: [.76, .52, .66],
     workout: [.86, .9, .42], move: [.72, .66, .7]}[scene] || [.7, .5, .8];
-  let size = Math.min(hr.width * P[2], hr.height * 1.02, 470);
+  return live3dSpot(hr, P);
+}
+/* One [x, y, size] triple, in fractions of the band, turned into stage pixels. Split out
+   of live3dPlace so an accent shape is placed by the same arithmetic as the main one. */
+function live3dSpot(hr, P){
+  const size = Math.min(hr.width * P[2], hr.height * 1.02, 470);
   const y = Math.min(hr.top + hr.height * P[1], hr.bottom - size * .3);
   return {x: hr.left + hr.width * P[0], y, size};
+}
+/* THE ACCENTS. A screen may ask for up to two more shapes beside its main one (the shader
+   draws three), placed in the band's own fractions like everything else.
+
+   History is the screen that has them, and the owner asked for them: one shape low in the
+   corner left 440px of band with a number in it and nothing else, which read as empty. So
+   the liquid blob is the mass now, nearly the width of the band, and the ring that used
+   to be the whole hero became the small one above it, with a capsule under it off to the
+   right. None of the three is over the middle of the figure; that rule has not moved.
+
+   `idle` is [x, y, z] turns per second, so the three drift at different speeds and the
+   composition never sits still in one arrangement. */
+const LIVE3D_EXTRA = {
+  history: [
+    {type: "torus",   at: [.74, .25, .20], tiltX: .62, tiltY: -.5, idle: [.1, .26, 0]},
+    {type: "capsule", at: [.20, .87, .24], tiltX: .34, tiltY: .52, tiltZ: .2, idle: [0, .22, .07]}
+  ]
+};
+/* Every shape the screen draws, the main one first — which is the one a drag turns and the
+   one the specs read. */
+function live3dComposition(scene, hr){
+  const type = live3dShapeType(scene);
+  const out = [{type, ...live3dPlace(scene, hr), ...(LIVE3D_POSE[type] || {})}];
+  (LIVE3D_EXTRA[scene] || []).forEach(x=>{
+    const {at, type: t, ...pose} = x;
+    out.push({type: t, ...live3dSpot(hr, at), ...(LIVE3D_POSE[t] || {}), ...pose});
+  });
+  return out.slice(0, 3);
 }
 function live3dHero(stage){
   const hero = stage.querySelector("#app .dg-hero, #app .dg-ghero:not(.dg-noart)");
@@ -38585,7 +38665,6 @@ function live3dSync(stage, key){
   const h = Math.ceil(hr.bottom + 24);
   if(cv.style.height !== h + "px") cv.style.height = h + "px";
   const scene = String(key).replace(/#.*/, "").split(":")[0];
-  const place = live3dPlace(scene, hr);
   const wr = word.getBoundingClientRect();
   const sig = [key, word.textContent, Math.round(hr.width), Math.round(hr.top), Math.round(hr.height),
                Math.round(wr.left), Math.round(wr.top), Math.round(wr.width)].join("|");
@@ -38615,12 +38694,17 @@ function live3dSync(stage, key){
       return;
     }
   }
-  const type = live3dShapeType(key);
-  if(key !== LIVE3D.key || !LIVE3D.g.shapes.length || LIVE3D.g.shapes[0].type !== Glass3D.TYPES.indexOf(type)){
+  const want = live3dComposition(scene, hr);
+  const live = LIVE3D.g.shapes;
+  const same = live.length === want.length
+    && want.every((w, i)=> live[i].type === Glass3D.TYPES.indexOf(w.type));
+  if(key !== LIVE3D.key || !same){
     LIVE3D.key = key;
-    LIVE3D.g.setShapes([{type, ...place, ...(LIVE3D_POSE[type] || {})}]);
+    LIVE3D.g.setShapes(want);
   }else{
-    const s0 = LIVE3D.g.shapes[0]; s0.x = place.x; s0.y = place.y; s0.size = place.size;
+    /* A re-measure moves the shapes without rebuilding them, so a turn in progress keeps
+       its spin. */
+    want.forEach((w, i)=>{ const s0 = live[i]; s0.x = w.x; s0.y = w.y; s0.size = w.size; });
   }
   LIVE3D.g.redrawBackground();
 }
@@ -39156,6 +39240,23 @@ function render(fastTab){
      existing user — somebody still in onboarding is asked as part of it. */
   if(!OB && !$("#modalBg").classList.contains("show") && priorTrainingAskDue()){
     setTimeout(()=>{ if(!$("#modalBg").classList.contains("show") && priorTrainingAskDue()) openPriorTrainingAsk(); }, 400);
+  }
+  /* RETURN FROM A BREAK, asked the same way and for the same reason: after the screen is
+     up, once per break, never over another sheet and never during onboarding. A plan
+     that is already running ticks itself over here too, so it can finish on its own. */
+  try{ rmpTick(); }catch(e){}
+  /* E26_NO_RAMP_PROMPT, the same escape hatch E26_NO_LIVE3D is: a spec driving a screen
+     from a fixture that is weeks old would meet this sheet at every launch, and a prompt
+     is not what those specs are about. tests/specs/_e26.mjs sets it for the whole suite;
+     tests/specs/rampback.mjs turns it back off, because the sheet arriving by itself is
+     the one thing that spec exists to check. */
+  if(!OB && window.E26_NO_RAMP_PROMPT !== true && !$("#modalBg").classList.contains("show")){
+    setTimeout(()=>{
+      if($("#modalBg").classList.contains("show") || OB) return;
+      let d = null;
+      try{ d = rmpBreakDuringRamp() || rmpShouldPrompt(); }catch(e){ d = null; }
+      if(d) openRampBack(d);
+    }, 500);
   }
 }
 
@@ -41441,7 +41542,7 @@ function viewToday(){
   /* AS PARTS RATHER THAN ONE STRING, so the fold below can say how many things it is
      holding. Each of these draws nothing when it has nothing to say, which is what
      makes the count meaningful and the fold itself conditional. */
-  const noticeParts = [plateDeriveCardHTML(), dataIssueCardHTML(),
+  const noticeParts = [rmpBannerHTML(), plateDeriveCardHTML(), dataIssueCardHTML(),
     skChip ? `<div>${skChip}</div>` : "",
     weighDueHTML(), soreDueHTML(), planWeekStripHTML(), autoProgCardHTML()
   ].filter(x=> x && x.trim());
@@ -42092,7 +42193,7 @@ function viewWorkoutTab(){
   /* RULE G — AND A LINE AT THE TOP OF THE SESSION ITSELF, for starting without looking
      at Today. One line, not the panel: mid-session is the wrong place for a list of
      plan edits, and the right place for knowing there is one. It stays until seen. */
-  const body = sessionBarHTML() + changesNoteHTML(a.workoutId)
+  const body = sessionBarHTML() + rmpBannerHTML() + changesNoteHTML(a.workoutId)
     + planEditsCardHTML(a) + viewActiveSession();
   /* THE CLOCK IS THE HERO AGAIN, under the turning glass sheet (owner, 2026-12-06: glass
      on every tab). It keeps the id the ticker updates, so it stays live. */
@@ -42305,6 +42406,8 @@ function viewActiveSession(){
        What is REFERENCE — true all session, read once, then in the way — folds into a
        strip of chips that names what is inside it and opens on tap. Nothing is removed. */
     h += swapNoteHTML(en);
+    h += rmpLineHTML(en);
+    h += rmpNoBaselineHTML(en);
     h += lpLineHTML(en);
     h += pctLineHTML(en);
     h += planChangeLineHTML(en);
@@ -45207,6 +45310,11 @@ function bodyNoticesHTML(){
   const wid = (()=>{ try{ return todaysWorkoutId(); }catch(e){ return null; } })();
   const parts = [];
   const add = f=>{ try{ const v = f(); if(v && v.trim()) parts.push(v); }catch(e){} };
+  /* THE RAMP-BACK BANNER'S HOME ON A TRAINING DAY. Today is the hero and nothing else
+     (owner, twice), and this is where the notices that stripping it orphaned already
+     live. The banner is also drawn in the session itself, which is where it is read
+     while it is doing anything. */
+  add(rmpBannerHTML);
   add(plateDeriveCardHTML); add(dataIssueCardHTML); add(weighDueHTML);
   add(soreDueHTML); add(planWeekStripHTML); add(autoProgCardHTML);
   let notes = [];
@@ -50691,7 +50799,7 @@ function viewHistoryBody(){
             s.feel ? ' \u00b7 ' + esc(FEEL_WORDS[s.feel-1]).toLowerCase() : ''}</div></div>
         ${q ? `<span class="ed-grade num" title="${attrSafe(Math.round(q.pct*100) + "% quality")}">${q.grade}<i>${Math.round(q.pct*100)}%</i></span>` : ""}
       </div>
-      <div class="hn">${sessNotables(s, HCTX).map(n=>
+      <div class="hn">${rmpBadgeHTML(s)}${sessNotables(s, HCTX).map(n=>
         `<span class="hn-b hn-${n.k}">${esc(n.t)}</span>`).join("")}</div>
       ${((lab)=> lab && gymList().length > 1
         ? `<div class="sub" style="margin-top:3px;color:var(--faint)">at ${esc(lab)}</div>` : ""
@@ -54484,6 +54592,9 @@ document.addEventListener("click", e=>{
   const t = e.target.closest("[data-term]");
   if(t){ e.stopPropagation(); openGlossary(t.dataset.term); return; }
   if(e.target.closest(".rpe-help")) openGlossary("rpe");
+  /* The ramp-back banner is drawn on more than one screen, so its one control is wired
+     once here rather than in each screen's own bind. */
+  if(e.target.closest("#rmpBandMenu")){ e.stopPropagation(); openRampOptions(); }
 });
 // keyboard access for the inline terms
 document.addEventListener("keydown", e=>{
@@ -55979,6 +56090,13 @@ function bind(){
       : "Warm-ups left to you"));
   document.querySelectorAll("[data-prefdeload]").forEach(b=> b.onclick=()=> setPref("deloads", b.dataset.prefdeload,
     b.dataset.prefdeload === "auto" ? "Deloads suggested when due" : "Deloads left to you"));
+  document.querySelectorAll("[data-prefrmp]").forEach(b=> b.onclick=()=> setPref("returnFromBreak", b.dataset.prefrmp === "on",
+    b.dataset.prefrmp === "on" ? "Return-from-break suggestions on"
+                              : "Return-from-break suggestions off"));
+  const rmpSbtn = document.getElementById("rmpStartBtn");
+  if(rmpSbtn) rmpSbtn.onclick = ()=>{ const d = rmpDetect(); if(d) openRampBack(d); };
+  const rmpMbtn = document.getElementById("rmpManageBtn");
+  if(rmpMbtn) rmpMbtn.onclick = ()=> openRampOptions();
   document.querySelectorAll("[data-prefrpe]").forEach(b=> b.onclick=()=> setPref("rpe", b.dataset.prefrpe === "on",
     b.dataset.prefrpe === "on" ? "Rating every set again" : "RPE off: weight and reps only"));
   document.querySelectorAll("[data-prefpo]").forEach(b=> b.onclick=()=>
@@ -58263,6 +58381,9 @@ function planEntry(e, isFinisher, wi, chosenList, side){
          or a 5/3/1 session opens with no warm-up at all. */
       pct:   e.pct   || undefined,
       pctOf: e.pctOf || undefined,
+      /* What the ramp did to this row, carried so the card can say it and so the
+         session on file records the week it was performed in. */
+      rampBack: e.rampBack || undefined,
       planWeight: (()=>{
         if(e.weight != null) return e.weight;
         const p = pctLoadFor(e);
@@ -59177,6 +59298,9 @@ function finishWorkout(){
   S.sessions.push(sessObj);
   S.sessions.sort((x,y)=>x.startedAt-y.startedAt);
   S.active = null;
+  /* The ramp reads the session it just produced: which rotation day is done, which
+     exercises are back at their pre-break numbers, and whether the plan is finished. */
+  try{ rmpNoteSession(sessObj); }catch(e){ try{ console.error("Element 26: ramp-back", e); }catch(e2){} }
   const cycleFinished = settleSession(sessObj);
   /* M10 — THE ONE SAVE IN THE APP THAT CANNOT BE ALLOWED TO FAIL QUIETLY.
      Everywhere else a failed write is recoverable, because the next change will try
@@ -66122,6 +66246,12 @@ function sessionNotEvidenceForCut(sess){
 function sessionNotEvidence(sess){
   if(!sess) return null;
   if(deloadCovers(sess.date, sess.finishedAt || sess.startedAt)) return "a deload week";
+  /* AND A RAMP-BACK SESSION, for exactly the deload's reason from the other end. The
+     loads in it are reduced on purpose, so reading them as evidence would have the app
+     telling you your lifts are going backwards in response to its own suggestion. The
+     stamp is on the session, so a session stays non-evidence after the ramp has
+     finished rather than changing meaning when the plan ends. */
+  if(sess.rampBack) return "a ramp-back session";
   if(typeof layoffBefore === "function" && layoffBefore(sess)) return "your first session back after a break";
   const fl = (S.dayFlags || {})[sess.date] || {};
   if(fl.ill) return "a day you marked as ill";
@@ -68037,6 +68167,11 @@ const DELOAD_SETS = 2;
 const DELOAD_EVERY_WEEKS = 6;
 
 function deloadActive(){
+  /* A RAMP-BACK HOLDS THE DELOAD OFF. You are not under-recovered after three weeks on a
+     beach; you are under-trained, and halving an already-reduced week would leave you
+     doing one light set and calling it training. The deload is not cancelled — the block
+     restarts when the ramp ends (rmpEnd), so the next one is counted from there. */
+  if(typeof rmpHoldsDeload === "function" && rmpHoldsDeload()) return false;
   const d = S.deload;
   if(!d || !d.startedAt) return false;
   if(d.endedAt) return false;
@@ -68140,6 +68275,763 @@ function deloadView(list){
     });
   });
 }
+
+/* =====================================================================
+   RETURN-FROM-BREAK: "RAMP-BACK"
+
+   You come back after time off, the app works out how long you were away — overall and
+   per muscle — and OFFERS to lower the prefilled targets for your next sessions, then
+   steps them back up to the numbers you left on. Nothing happens unless you say yes.
+
+   IT IS NOT A DELOAD AND IT IS NEVER CALLED ONE. A deload is rest you have not had yet;
+   this is the other end of the same week. You are already rested. What the ramp protects
+   against is the first session back being the hardest one you have ever done.
+
+   WHAT IT MAY TOUCH: the prefilled targets of UPCOMING sessions, through
+   resolvedProgram(), the one projection point every session-building path reads. It
+   never edits your programme, your template or anything already in the log — the same
+   contract deloadView() keeps, for the same reason.
+
+   THE SCIENCE, because the "Why?" card quotes it and the numbers below come from it:
+     - One to three weeks off costs little or no measurable muscle or strength (Hwang
+       2017, J Strength Cond Res; Ogasawara 2011, Clin Physiol Funct Imaging).
+     - A week off mid-programme did not reduce growth; strength gains were slightly
+       smaller (Coleman 2024, PeerJ).
+     - What is lost comes back fast: after ten weeks off, lifters were back to their
+       pre-break numbers in about five weeks (Jyvaskyla group, Scand J Med Sci Sports 2024).
+     - Losses accelerate after about four weeks, and are larger in older lifters
+       (Bosquet 2013 meta-analysis, Scand J Med Sci Sports).
+     - The risk on the way back is doing too much too soon, not detraining.
+   ===================================================================== */
+
+/* EVERY NUMBER THE FEATURE HAS, IN ONE PLACE, so tuning it is one diff and no search. */
+const RAMP_CFG = {
+  /* Tier by the overall gap, in whole local-calendar days. */
+  tiers: [
+    {tier: 1, from: 7,   to: 13},
+    {tier: 2, from: 14,  to: 27},
+    {tier: 3, from: 28,  to: 364},
+    {tier: 4, from: 365, to: Infinity}
+  ],
+  /* Tier 1: nothing moves but the effort target. */
+  t1: {rir: "2-3", days: 7},
+  /* Tier 2: one easier rotation. */
+  t2: {load: 0.80, setsDrop: 1, minSets: 2, rir: "3", days: 7},
+  /* Tier 3: weeks. R = clamp(round(breakWeeks / 2), 2, 12). */
+  t3: {minWeeks: 2, maxWeeks: 12, startShort: 0.60, startLong: 0.33, longFromWeeks: 12},
+  /* Tier 4: no old baselines. A starting point, then linear progression. */
+  t4: {suggest: 0.50, weeks: 12,
+       stepLower: {lb: 7.5, kg: 3.5}, stepUpper: {lb: 3.5, kg: 1.5}},
+  /* The per-muscle check: flag a group at max(minGap, factor x its typical interval). */
+  muscle: {minGap: 7, factor: 2, typical: 7, weeks: 8, minSessions: 4},
+  /* The pre-break baseline: the median top working set of the last N sessions of that
+     exercise inside the N weeks before the break. */
+  base: {sessions: 3, weeks: 8},
+  /* A bodyweight movement loses reps instead of load, never below this. */
+  bw: {minReps: 3},
+  /* Autoregulation: what last week's logged effort does to this week's step. */
+  effort: {easyUnder: 7, maxFrom: 9, easyStep: 1.5, solidStep: 1.0, maxStep: 0},
+  /* Sick moves you one tier more conservative; this is where tier 2 lands. */
+  sickWeeks: 2
+};
+
+/* ---------- the raw readings ---------- */
+
+/* A SESSION ONLY COUNTS IF SOMETHING HAPPENED IN IT. A warm-up-only or abandoned
+   session must not close a gap: "you trained on the 4th" has to mean you trained. */
+function rmpCounts(s){
+  if(!s || !s.date || !Array.isArray(s.entries)) return false;
+  return s.entries.some(e=> (entrySets(e) || []).some(st=> isWorkingSet(st)));
+}
+/* Oldest first, which is the order every reading below wants. */
+function rmpLog(){
+  return (S.sessions || []).filter(rmpCounts)
+    .slice().sort((a, b)=> String(a.date).localeCompare(String(b.date)));
+}
+/* WHOLE LOCAL-CALENDAR DAYS BETWEEN TWO DATES, and nothing else. Both are "YYYY-MM-DD"
+   as the app writes them, parsed at noon so neither a daylight-saving change nor a
+   flight can move the answer by one — which is the whole of the time-zone rule. */
+function rmpDays(fromStr, toStr){
+  const a = Date.parse(String(fromStr) + "T12:00:00");
+  const b = Date.parse(String(toStr || todayStr()) + "T12:00:00");
+  if(!isFinite(a) || !isFinite(b)) return 0;
+  return Math.max(0, Math.round((b - a) / DAY_MS));
+}
+/* Days since the last session that counted. Null where there is no history at all,
+   which is how "never prompt a new user" is expressed. */
+function rmpGlobalGap(today){
+  const log = rmpLog();
+  if(!log.length) return null;
+  return rmpDays(log[log.length - 1].date, today);
+}
+/* The muscle an exercise is FOR. The map is a share per group; the primary is the
+   largest, and only where it is a full share — a movement that merely brushes a group
+   must not make that group's gap look closed. */
+function rmpPrimary(name){
+  const m = musclesFor(name) || {};
+  let best = null, bv = 0;
+  Object.keys(m).forEach(g=>{ if(m[g] > bv){ bv = m[g]; best = g; } });
+  return bv >= 1 ? best : null;
+}
+/* Every date each group was trained on, oldest first. */
+function rmpGroupDates(){
+  const out = {};
+  rmpLog().forEach(s=>{
+    const seen = {};
+    (s.entries || []).forEach(e=>{
+      if(!(entrySets(e) || []).some(st=> isWorkingSet(st))) return;
+      const g = rmpPrimary(e.name);
+      if(g && !seen[g]){ seen[g] = true; (out[g] = out[g] || []).push(s.date); }
+    });
+  });
+  return out;
+}
+/* The median gap between that group's sessions over the eight weeks before the break.
+   Too little history to say is seven days, not zero: a default that makes everything
+   look overdue is worse than no reading. */
+function rmpTypical(dates, today){
+  const C = RAMP_CFG.muscle;
+  if(!dates || dates.length < C.minSessions) return C.typical;
+  const from = rmpDays(dates[dates.length - 1], today || todayStr());
+  /* The window is the eight weeks BEFORE the gap, so the gap itself is not one of the
+     intervals being averaged — it is the thing being judged. */
+  const recent = dates.filter(d=> rmpDays(d, dates[dates.length - 1]) <= C.weeks * 7);
+  if(recent.length < C.minSessions) return C.typical;
+  const gaps = [];
+  for(let i = 1; i < recent.length; i++) gaps.push(rmpDays(recent[i - 1], recent[i]));
+  if(!gaps.length) return C.typical;
+  gaps.sort((a, b)=> a - b);
+  const mid = Math.floor(gaps.length / 2);
+  const med = gaps.length % 2 ? gaps[mid] : (gaps[mid - 1] + gaps[mid]) / 2;
+  void from;
+  return med > 0 ? med : C.typical;
+}
+/* Which groups are overdue on their own terms, with the tier each one's gap earns.
+   A push/pull/legs lifter who has not trained legs in twelve days is flagged; somebody
+   on a once-a-week body-part split at seven days is not, which is what the typical
+   interval is in the reading for. */
+function rmpMuscleFlags(today){
+  const C = RAMP_CFG.muscle, all = rmpGroupDates(), out = [];
+  Object.keys(all).forEach(g=>{
+    const dates = all[g];
+    const gap = rmpDays(dates[dates.length - 1], today);
+    const typ = rmpTypical(dates, today);
+    if(gap >= Math.max(C.minGap, C.factor * typ)) out.push({g, days: gap, typical: typ, tier: rmpTier(gap)});
+  });
+  return out.sort((a, b)=> b.days - a.days);
+}
+function rmpTier(days){
+  if(!(days > 0)) return 0;
+  const hit = RAMP_CFG.tiers.find(t=> days >= t.from && days <= t.to);
+  return hit ? hit.tier : 0;
+}
+/* THE TOP WORKING SET OF ONE ENTRY: the heaviest set that actually happened, and where
+   nothing was loaded, the most reps. A pull-up has a baseline too, and it is a baseline
+   about reps. */
+function rmpTopSet(e){
+  return (entrySets(e) || []).filter(st=> isWorkingSet(st)).reduce((b, st)=>{
+    const w = parseFloat(st.weight) || 0, r = parseFloat(st.reps) || 0;
+    return (!b || w > b.w || (w === b.w && r > b.r)) ? {w, r} : b;
+  }, null);
+}
+function rmpMedian(list){
+  if(!list.length) return null;
+  const a = list.slice().sort((x, y)=> x - y), m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+/* WHAT YOU WERE LIFTING BEFORE YOU STOPPED: the median top set of the last three
+   sessions of that exercise inside the eight weeks before the break. Null where there
+   is none, and an exercise with no baseline is simply not adjusted. */
+function rmpBaseline(name, breakFrom){
+  const C = RAMP_CFG.base, key = nrm(name);
+  const end = breakFrom || (rmpLog().slice(-1)[0] || {}).date || todayStr();
+  const hits = [];
+  rmpLog().slice().reverse().forEach(s=>{
+    if(hits.length >= C.sessions) return;
+    if(rmpDays(s.date, end) > C.weeks * 7) return;
+    if(s.date > end) return;
+    const e = (s.entries || []).find(x=> nrm(x.name) === key);
+    if(!e) return;
+    const t = rmpTopSet(e);
+    if(t) hits.push(t);
+  });
+  if(!hits.length) return null;
+  const w = rmpMedian(hits.map(x=> x.w).filter(x=> x > 0));
+  const r = rmpMedian(hits.map(x=> x.r).filter(x=> x > 0));
+  return {weight: w != null ? w : 0, reps: r != null ? Math.round(r) : null, from: hits.length};
+}
+
+/* ---------- what the app would offer right now ---------- */
+
+/* THE WHOLE READING, IN ONE OBJECT. Null means there is nothing to offer: no history,
+   no gap worth a word, or the setting is off. */
+function rmpDetect(today){
+  if(typeof S === "undefined" || !S) return null;
+  const day = today || todayStr();
+  const gap = rmpGlobalGap(day);
+  if(gap == null) return null;                       // never anybody's first session
+  const tier = rmpTier(gap);
+  const groups = rmpMuscleFlags(day);
+  if(!tier && !groups.length) return null;
+  return {days: gap, tier, groups,
+    /* ONCE PER BREAK, and this is what "the same break" means: the session it started
+       from. A backdated session changes the key, and so does the next real one. */
+    key: ((rmpLog().slice(-1)[0] || {}).date || "") + ":" + (tier ? "g" : "m"),
+    trigger: tier ? "global" : "muscleGroup"};
+}
+/* Should the sheet come up on its own? Once per break, only with the setting on, only
+   where there is history, and never on top of a plan that is already running. */
+function rmpShouldPrompt(today){
+  if(!rmpEnabled() || rmpActive()) return null;
+  const d = rmpDetect(today);
+  if(!d) return null;
+  if(S.rampShown === d.key) return null;
+  return d;
+}
+function rmpEnabled(){ return trainPrefs().returnFromBreak !== false; }
+
+/* ---------- the plan ---------- */
+
+/* How many weeks a tier-3 ramp runs, and how light it opens. Both straight out of the
+   table in the brief: half the break, bounded; 60% for a break under twelve weeks and
+   a third for anything longer. */
+function rmpWeeksFor(days){
+  const C = RAMP_CFG.t3;
+  return Math.min(C.maxWeeks, Math.max(C.minWeeks, Math.round(days / 7 / 2)));
+}
+function rmpStartFraction(days){
+  const C = RAMP_CFG.t3;
+  return (days / 7) >= C.longFromWeeks ? C.startLong : C.startShort;
+}
+/* ONE TIER MORE CONSERVATIVE, which is what "I was ill" buys you. Tier 2 becomes a
+   two-week tier-3 ramp, as the brief spells out; 1 becomes 2; 3 and 4 stay, because
+   there is no tier above 4 and a year off is already the most careful answer there is. */
+function rmpSickTier(tier){ return tier === 1 ? 2 : tier === 2 ? 3 : tier; }
+
+/* Build the plan a tier earns. Nothing is written to S here — rmpStart() does that, so
+   the preview the sheet shows and the plan you accept are the same object. */
+function rmpBuild(detect, reason, excludedGroups){
+  if(!detect) return null;
+  const sick = reason === "sick";
+  let tier = detect.tier || (detect.groups[0] && detect.groups[0].tier) || 0;
+  if(sick) tier = rmpSickTier(tier);
+  if(!tier) return null;
+  const days = detect.days;
+  const plan = {
+    id: uid(), createdAt: Date.now(), startedAt: Date.now(),
+    trigger: detect.trigger, key: detect.key,
+    groups: detect.trigger === "muscleGroup" ? detect.groups.map(x=> x.g) : null,
+    reason: reason || "unspecified",
+    excluded: Array.isArray(excludedGroups) ? excludedGroups.slice() : [],
+    breakDays: days, tier, status: "active",
+    baselines: {}, progress: {}, week: 1, rotation: null
+  };
+  if(tier === 1){ plan.weeks = 1; plan.load = 1; plan.rir = RAMP_CFG.t1.rir; }
+  else if(tier === 2){
+    plan.weeks = 1; plan.load = RAMP_CFG.t2.load; plan.rir = RAMP_CFG.t2.rir;
+    plan.setsDrop = RAMP_CFG.t2.setsDrop;
+    /* ONE FULL ROTATION OR SEVEN DAYS, whichever comes first: the days still to be
+       done once. A split of four days is not a week, and seven days of a four-day
+       rotation is not one time through it. */
+    plan.rotation = (typeof DAYS !== "undefined" ? DAYS.slice() : []);
+  }else if(tier === 3){
+    plan.weeks = sick && detect.tier === 2 ? RAMP_CFG.sickWeeks : rmpWeeksFor(days);
+    plan.start = rmpStartFraction(days);
+    plan.rir = RAMP_CFG.t2.rir;
+  }else{
+    /* TIER 4 DOES NOT USE YOUR OLD NUMBERS. A year is long enough that the lifter who
+       set them is not the one coming back, and prefilling them would be the app
+       stating something it does not know. A starting point is offered instead, and
+       from there it is plain linear progression. */
+    plan.weeks = RAMP_CFG.t4.weeks; plan.start = RAMP_CFG.t4.suggest; plan.linear = true;
+  }
+  /* The baselines are frozen at the moment the plan is made, from before the break, so
+     nothing logged during the ramp can drag the target the ramp is climbing towards. */
+  const breakFrom = (rmpLog().slice(-1)[0] || {}).date || todayStr();
+  rmpPlanExercises().forEach(name=>{
+    const b = rmpBaseline(name, breakFrom);
+    if(b) plan.baselines[nrm(name)] = b;
+  });
+  return plan;
+}
+/* Every movement the programme can put in front of you, both sides of a choice slot. */
+function rmpPlanExercises(){
+  const out = [];
+  (typeof DAYS !== "undefined" ? DAYS : []).forEach(wid=>{
+    ((S.program || {})[wid] || []).forEach(e=>{
+      [e, e.alt].forEach(x=>{ if(x && x.name) out.push(x.name); });
+    });
+  });
+  ((S.program || {}).finisher || []).forEach(e=>{ if(e && e.name) out.push(e.name); });
+  return Array.from(new Set(out));
+}
+function rmpStart(plan){
+  if(!plan) return false;
+  if(S.ramp && S.ramp.status === "active"){ S.ramp.status = "superseded"; rmpArchive(S.ramp); }
+  S.ramp = plan;
+  S.rampShown = plan.key || S.rampShown;
+  save();
+  return true;
+}
+function rmpArchive(plan){
+  if(!plan) return;
+  S.rampLog = (S.rampLog || []).concat([{id: plan.id, tier: plan.tier, breakDays: plan.breakDays,
+    weeks: plan.weeks, status: plan.status, startedAt: plan.startedAt, endedAt: Date.now()}]).slice(-20);
+}
+function rmpEnd(status){
+  if(!S.ramp) return;
+  S.ramp.status = status || "endedEarly";
+  S.ramp.endedAt = Date.now();
+  rmpArchive(S.ramp);
+  const done = S.ramp.status === "completed";
+  S.ramp = null;
+  /* A BLOCK STARTS WHEN THE RAMP ENDS, so the deload the ramp was holding off is counted
+     from here rather than from before the break. */
+  S.blockStart = Date.now();
+  save();
+  if(done) rmpCelebrate();
+}
+/* Is one running? A plan outlives its own last week by nobody's intention, so the
+   expiry is read rather than trusted to a tap. */
+function rmpActive(){
+  const p = S.ramp;
+  if(!p || p.status !== "active") return false;
+  if(rmpWeek() > (p.weeks || 1)) return false;
+  return true;
+}
+/* Which week of the ramp you are in, one-based. */
+function rmpWeek(){
+  const p = S.ramp;
+  if(!p || !p.startedAt) return 1;
+  return Math.floor((Date.now() - p.startedAt) / (7 * DAY_MS)) + 1;
+}
+/* THE RAMP ENDS ITSELF. Called from the same places that already tick the app over —
+   a render and the end of a session — because a plan that only finishes when you open
+   the right screen is a plan that is still quietly lightening your targets in March. */
+function rmpTick(){
+  const p = S.ramp;
+  if(!p || p.status !== "active") return;
+  if(rmpWeek() > (p.weeks || 1)){ rmpEnd("completed"); return; }
+  if(p.rotation && !p.rotation.length){ rmpEnd("completed"); return; }
+  /* And it ends early once every adjusted exercise has reached its baseline again. */
+  const names = Object.keys(p.baselines || {});
+  if(names.length && names.every(k=> (p.progress[k] || {}).finished)) rmpEnd("completed");
+}
+
+/* ---------- the targets ---------- */
+
+/* Is this exercise one the ramp touches? Not if it was excluded for an injury, not if
+   the ramp is a per-muscle one and this movement is for another muscle, and not if
+   there is no pre-break number to ramp towards. */
+function rmpCovers(name){
+  const p = S.ramp;
+  if(!p) return false;
+  const g = rmpPrimary(name);
+  if(g && (p.excluded || []).indexOf(g) > -1) return false;
+  if(p.groups && p.groups.length && !(g && p.groups.indexOf(g) > -1)) return false;
+  return true;
+}
+/* THE FRACTION OF BASELINE THIS WEEK ASKS FOR, for one exercise.
+
+   Tier 1 asks for all of it; tier 2 asks for 80% for its single rotation; tier 3 opens
+   at its start fraction and reaches 100% in week R, in a straight line, bent by what
+   last week's effort said. */
+function rmpFractionFor(key){
+  const p = S.ramp;
+  if(!p) return 1;
+  if(p.tier === 1) return 1;
+  if(p.tier === 2) return p.load;
+  const R = Math.max(1, p.weeks || 1), w = Math.min(rmpWeek(), R);
+  if(R === 1) return 1;
+  const step = (1 - p.start) / (R - 1);
+  const pr = (p.progress || {})[key] || {};
+  /* Autoregulation is carried in the progress record as an offset in steps, so a week
+     held at the same load does not silently shorten the ramp. */
+  const bank = pr.bank || 0;
+  return Math.min(1, p.start + step * ((w - 1) + bank));
+}
+/* WHAT LAST WEEK FELT LIKE, for one exercise: the median RPE of its working sets inside
+   the ramp week that just ended. Nothing logged is "solid", which is the planned step
+   and the answer that changes nothing. */
+function rmpEffortBucket(name, weekStart, weekEnd){
+  const key = nrm(name), rpes = [];
+  rmpLog().forEach(s=>{
+    const at = Date.parse(String(s.date) + "T12:00:00");
+    if(!(at >= weekStart && at < weekEnd)) return;
+    (s.entries || []).filter(e=> nrm(e.name) === key).forEach(e=>{
+      (entrySets(e) || []).filter(isWorkingSet).forEach(st=>{
+        const r = parseFloat(st.rpe); if(r > 0) rpes.push(r);
+      });
+    });
+  });
+  if(!rpes.length) return "solid";
+  const med = rmpMedian(rpes);
+  if(med < RAMP_CFG.effort.easyUnder) return "easy";
+  if(med >= RAMP_CFG.effort.maxFrom) return "max";
+  return "solid";
+}
+/* At the start of each new ramp week, read last week's effort once per exercise and
+   bank the difference between the step it earned and the planned one. */
+function rmpAutoregulate(){
+  const p = S.ramp;
+  if(!p || p.status !== "active" || p.tier < 3) return;
+  const w = Math.min(rmpWeek(), p.weeks || 1);
+  if(w <= 1 || p.autoAt === w) return;
+  const start = p.startedAt + (w - 2) * 7 * DAY_MS;
+  Object.keys(p.baselines).forEach(key=>{
+    const pr = p.progress[key] = p.progress[key] || {};
+    const b = rmpEffortBucket(key, start, start + 7 * DAY_MS);
+    const E = RAMP_CFG.effort;
+    const got = b === "easy" ? E.easyStep : b === "max" ? E.maxStep : E.solidStep;
+    pr.bank = (pr.bank || 0) + (got - E.solidStep);
+    pr.lastEffort = b;
+  });
+  p.autoAt = w;
+  save();
+}
+/* ROUNDED TO SOMETHING THE GYM ACTUALLY HOLDS, and downwards where it falls between:
+   too light costs a set, too heavy costs the session. roundLoadableDown() already knows
+   this person's bars, plates, dumbbells and rack ceiling, so the ramp asks it rather
+   than carrying a second opinion about equipment. */
+function rmpRound(w, name){
+  if(!(w > 0)) return w;
+  let out = w;
+  try{ out = roundLoadableDown(w, name); }catch(e){ out = w; }
+  if(!(out > 0)) out = w;
+  /* Never under the empty bar: a 33% ramp on a 95 lb bench is not an 18 lb bench. */
+  try{ const bar = barWeightFor(name); if(bar > 0 && out < bar) out = bar; }catch(e){}
+  return Math.round(out * 100) / 100;
+}
+/* ONE PLAN ENTRY, AS THE RAMP WOULD HAVE YOU PERFORM IT. Returns the entry unchanged
+   where the ramp has nothing to say about it. */
+function rmpEntryView(e){
+  const p = S.ramp;
+  if(!p || !e || !e.name) return e;
+  if(!rmpCovers(e.name)) return e;
+  const key = nrm(e.name);
+  const base = p.baselines[key];
+  const frac = rmpFractionFor(key);
+  const out = Object.assign({}, e, {rampBack: {week: Math.min(rmpWeek(), p.weeks || 1), of: p.weeks || 1,
+    tier: p.tier, rir: p.rir, pct: Math.round(frac * 100)}});
+  /* TIER 1 CHANGES NO NUMBER AT ALL. It is an effort target and a sentence. */
+  if(p.tier === 1) return out;
+  /* Fewer sets, for the one easier rotation. */
+  if(p.setsDrop){
+    const n = parseInt(e.sets, 10);
+    if(n > 0){
+      const sets = Math.max(RAMP_CFG.t2.minSets, n - p.setsDrop);
+      if(sets !== n){
+        out.sets = sets;
+        out.rpes = Array.isArray(e.rpes) ? e.rpes.slice(0, sets) : undefined;
+      }
+    }
+  }
+  if(frac >= 1 || !base) return out;
+  const usual = base.weight > 0 ? base.weight
+    : (e.weight != null && e.weight !== "" ? parseFloat(e.weight) : NaN);
+  /* A BODYWEIGHT MOVEMENT LOSES REPS, NOT LOAD, because there is no load to take off.
+     An assisted movement is handled by the same arithmetic from the other side: the
+     target it carries IS the assistance, so less effective load is MORE of it. */
+  if(!(usual > 0) || isBodyweightMove(e.name)){
+    const r = base.reps || parseInt(String(e.reps || "").split(/\D+/).filter(Boolean)[0], 10);
+    if(r > 0){
+      out.reps = String(Math.max(RAMP_CFG.bw.minReps, Math.floor(r * frac)));
+      out.rampBack.repsFrom = r;
+    }
+    return out;
+  }
+  const want = rmpRound(usual * frac, e.name);
+  out.weight = want;
+  out.rampBack.usual = base.weight > 0 ? base.weight : usual;
+  /* A waved or percentage week prescribes per set; the ramp scales those with it rather
+     than leaving one number corrected and five not. */
+  if(Array.isArray(e.setLoads)) out.setLoads = e.setLoads.map(v=>
+    (v > 0 ? rmpRound(v * frac, e.name) : v));
+  return out;
+}
+/* THE PROJECTION, in the same shape as deloadView(), applied at the same single point. */
+function rampBackView(list){
+  if(!rmpActive()) return list;
+  rmpAutoregulate();
+  return (list || []).map(e=> rmpEntryView(e));
+}
+/* An exercise finishes its own ramp when its target reaches baseline, or when you log a
+   set at or above the baseline weight for the baseline reps. Read at the end of a
+   session, from the session that just happened. */
+function rmpNoteSession(sess){
+  const p = S.ramp;
+  if(!p || p.status !== "active" || !sess) return;
+  /* Tier 2 counts rotation days rather than weeks. */
+  if(p.rotation && sess.workoutId){
+    const i = p.rotation.indexOf(sess.workoutId);
+    if(i > -1) p.rotation.splice(i, 1);
+  }
+  (sess.entries || []).forEach(e=>{
+    const key = nrm(e.name), base = p.baselines[key];
+    if(!base) return;
+    const pr = p.progress[key] = p.progress[key] || {};
+    if(pr.finished) return;
+    const t = rmpTopSet(e);
+    if(!t) return;
+    const hitLoad = base.weight > 0 && t.w >= base.weight && (!base.reps || t.r >= base.reps);
+    const hitReps = !(base.weight > 0) && base.reps && t.r >= base.reps;
+    if(hitLoad || hitReps || rmpFractionFor(key) >= 1) pr.finished = true;
+    pr.lastTop = {w: t.w, r: t.r};
+  });
+  /* The session wears the ramp, so History can say so and the grade can be read in
+     the light of it. */
+  sess.rampBack = {week: Math.min(rmpWeek(), p.weeks || 1), of: p.weeks || 1, tier: p.tier};
+  rmpTick();
+  save();
+}
+/* A NEW BREAK INSIDE A RAMP ends the plan and starts the reading again — from the
+   ORIGINAL pre-break baselines, not from the reduced numbers the ramp was running. */
+function rmpBreakDuringRamp(today){
+  const p = S.ramp;
+  if(!p || p.status !== "active") return null;
+  const gap = rmpGlobalGap(today);
+  if(gap == null || rmpTier(gap) < 1) return null;
+  const keep = p.baselines;
+  rmpEnd("superseded");
+  const d = rmpDetect(today);
+  if(d) d.keepBaselines = keep;
+  return d;
+}
+/* A ramp and a deload must never stack: you are not under-recovered, you are under-done.
+   The deload is simply not active while a plan is running, and rmpEnd() restarts the
+   block so the next one is counted from the end of the ramp. */
+function rmpHoldsDeload(){ return rmpActive(); }
+/* And during a ramp, nothing says your lifts are going backwards — they are, on purpose,
+   and a warning about it is the app complaining about its own suggestion. That is done
+   where every other "this session is not evidence" case is already handled: a ramp
+   session is stamped by rmpNoteSession() and sessionNotEvidence() reads the stamp. */
+
+/* ---------- the screens ---------- */
+
+/* THE SENTENCE THE SHEET OPENS WITH, built from what the reading actually found, so it
+   never claims a number it does not have. */
+function rmpLede(d){
+  if(!d) return "";
+  if(d.trigger === "muscleGroup"){
+    const g = d.groups[0];
+    return gName(g.g) + ": " + g.days + " days since you last trained "
+      + (g.days === 1 ? "it" : "them") + ".";
+  }
+  return "It has been " + d.days + " day" + (d.days === 1 ? "" : "s") + " since your last workout.";
+}
+function rmpPitch(d){
+  if(!d) return "";
+  if(d.days < 28) return "You have not lost meaningful muscle. Easing back in for a week helps you "
+    + "avoid heavy soreness and get back to your numbers faster.";
+  if(d.days < 7 * 52) return "What you lost comes back fast. Starting lighter and adding load each "
+    + "week gets you there sooner than jumping straight back in.";
+  return "That is long enough to start from comfortable weights rather than from your old ones, "
+    + "and build back up week by week.";
+}
+/* THE PREVIEW, which has to be true before you agree to it: what next week asks for and
+   when you are back to your usual numbers. */
+function rmpPreview(plan){
+  if(!plan) return "";
+  if(plan.tier === 1) return "Normal weights, sets and reps. One easier session per muscle, "
+    + "stopping " + RAMP_CFG.t1.rir + " reps before failure.";
+  if(plan.tier === 2) return "One rotation about " + Math.round((1 - plan.load) * 100)
+    + "% lighter, one set fewer per exercise, then straight back to normal.";
+  if(plan.linear) return "Starts from weights you are comfortable with, about "
+    + Math.round(plan.start * 100) + "% of what you used to lift, and adds a little each week.";
+  return "Week 1 of " + plan.weeks + " · loads about " + Math.round((1 - plan.start) * 100)
+    + "% lighter · back to your usual weights by week " + plan.weeks + ".";
+}
+const RAMP_REASONS = [
+  {k: "break",   t: "Vacation, busy, just a break", d: "Nothing to work around."},
+  {k: "sick",    t: "I was ill",                    d: "Element 26 takes one step more carefully."},
+  {k: "injured", t: "I was injured",                d: "Pick what to leave out on the next screen."},
+  {k: "unspecified", t: "Rather not say",           d: "The plan is the same either way."}
+];
+/* THE SCIENCE, in plain words, with the papers underneath it. Opened from "Why?" and
+   from the banner, and it is the only place the feature argues for itself. */
+function openRampWhy(back){
+  showModal(`<h3>Why ease back in?</h3>
+    <div class="rmp-why">
+      <p>A break of one to three weeks costs little or no measurable muscle or strength. Even
+        a full week off in the middle of a programme did not reduce growth in a 2024 trial.</p>
+      <p>What you do lose comes back fast. After ten weeks away, lifters were back to their
+        pre-break numbers in about five weeks, and ended up where they would have been anyway.</p>
+      <p>Losses speed up after about four weeks off, and they are larger with age, which is
+        why the plan gets more careful the longer the break was.</p>
+      <p>The real risk on the way back is doing too much too soon. Heavy soreness, and in rare
+        cases worse, comes from jumping straight back onto your old numbers, not from the time
+        off itself.</p>
+      <p class="rmp-why-note">Hwang 2017, J Strength Cond Res · Ogasawara 2011, Clin Physiol Funct
+        Imaging · Coleman 2024, PeerJ · Jyv&auml;skyl&auml; group 2024, Scand J Med Sci Sports ·
+        Bosquet 2013, Scand J Med Sci Sports.</p>
+    </div>
+    <button class="btn" id="rmpWhyBack">${back ? "Back" : "Close"}</button>`);
+  $("#modal").querySelector("#rmpWhyBack").onclick = ()=>{
+    if(back) openRampBack(back); else hideModal();
+  };
+}
+/* THE PROMPT. One question, a preview, and two buttons — and the quiet one is a real
+   answer, not a dismissal: training normally changes nothing and is not asked again
+   for this break. */
+var RAMP_ASK = null;
+function openRampBack(detect){
+  const d = detect || rmpDetect();
+  if(!d) return;
+  RAMP_ASK = {d, reason: null, excluded: []};
+  rmpAskStep();
+}
+function rmpAskStep(){
+  const A = RAMP_ASK;
+  if(!A) return;
+  const d = A.d;
+  if(!A.reason){
+    showModal(`<h3>Welcome back</h3>
+      <p class="rmp-lede">${esc(rmpLede(d))} ${esc(rmpPitch(d))}</p>
+      <div class="sub rmp-q">What kept you away?</div>
+      <div class="ch-list">${RAMP_REASONS.map(r=>
+        `<button class="ch" data-rmpreason="${r.k}"><span class="ch-tx"><b>${esc(r.t)}</b>
+          <span>${esc(r.d)}</span></span></button>`).join("")}</div>
+      <button class="btn ghost small" id="rmpWhy" style="margin-top:9px">Why?</button>`);
+    const m = $("#modal");
+    m.querySelectorAll("[data-rmpreason]").forEach(b=> b.onclick = ()=>{
+      A.reason = b.dataset.rmpreason;
+      rmpAskStep();
+    });
+    m.querySelector("#rmpWhy").onclick = ()=> openRampWhy(d);
+    return;
+  }
+  if(A.reason === "injured" && !A.injuryAsked){
+    const groups = Object.keys(GROUPS);
+    showModal(`<h3>What should Element 26 leave alone?</h3>
+      <p class="rmp-lede">Follow your doctor's or physio's advice for the injured area. Anything you
+        pick here keeps its normal targets and is left out of the plan. Nothing is hidden or
+        deleted.</p>
+      <div class="rmp-groups">${groups.map(g=>
+        `<button type="button" class="rb-g" data-rmpg="${esc(g)}">${esc(gName(g))}</button>`).join("")}</div>
+      <button class="btn" id="rmpGroupsOn">Continue</button>`);
+    const m = $("#modal");
+    m.querySelectorAll("[data-rmpg]").forEach(b=> b.onclick = ()=>{
+      const g = b.dataset.rbg, i = A.excluded.indexOf(g);
+      if(i > -1) A.excluded.splice(i, 1); else A.excluded.push(g);
+      b.classList.toggle("on", A.excluded.indexOf(g) > -1);
+    });
+    m.querySelector("#rmpGroupsOn").onclick = ()=>{ A.injuryAsked = true; rmpAskStep(); };
+    return;
+  }
+  const plan = rmpBuild(d, A.reason, A.excluded);
+  if(!plan){ hideModal(); return; }
+  A.plan = plan;
+  const careful = A.reason === "sick"
+    ? `<p class="rmp-care">Make sure you are fully recovered first. Do not train with a fever.</p>` : "";
+  const left = A.excluded.length
+    ? `<p class="rmp-care">Left out: ${esc(A.excluded.map(gName).join(", "))}.</p>` : "";
+  showModal(`<h3>Your ramp-back</h3>
+    <p class="rmp-lede">${esc(rmpPreview(plan))}</p>
+    ${careful}${left}
+    <p class="rmp-fine">Only the prefilled targets for your next sessions change. Your plan, your
+      templates and everything already logged are untouched, and you can change any target as
+      you go.</p>
+    <button class="btn" id="rmpGo">Start Ramp-Back</button>
+    <button class="btn ghost" id="rmpNo" style="margin-top:8px">Train normally</button>
+    <button class="btn ghost small" id="rmpWhy2" style="margin-top:8px">Why?</button>`);
+  const m = $("#modal");
+  m.querySelector("#rmpGo").onclick = ()=>{
+    rmpStart(plan); hideModal(); render();
+    toast("Ramp-Back started", "good");
+  };
+  m.querySelector("#rmpNo").onclick = ()=>{
+    S.rampShown = d.key; save(); hideModal(); render();
+  };
+  m.querySelector("#rmpWhy2").onclick = ()=> openRampWhy(d);
+}
+/* THE BANNER, on Today and on the workout screen while a plan is running. */
+function rmpBannerHTML(){
+  if(!rmpActive()) return "";
+  const p = S.ramp, w = Math.min(rmpWeek(), p.weeks || 1);
+  const of = p.weeks || 1;
+  return `<div class="rmp-band" data-rmp-band>
+    <span class="rmp-band-t">Ramp-Back${of > 1 ? " \u00b7 week " + w + " of " + of : ""}</span>
+    <span class="rmp-band-s">${esc(rmpBandSay(p, w, of))}</span>
+    <button type="button" class="rmp-band-b" id="rmpBandMenu" aria-label="Ramp-Back options">Options</button>
+  </div>`;
+}
+function rmpBandSay(p, w, of){
+  if(p.tier === 1) return "Normal weights. Stop " + RAMP_CFG.t1.rir + " reps before failure.";
+  if(p.tier === 2) return "Lighter loads and one set fewer, for one rotation.";
+  if(p.linear) return "Building back up from comfortable weights.";
+  return w >= of ? "Back to your usual weights this week."
+    : "Targets step up again next week.";
+}
+function openRampOptions(){
+  const p = S.ramp;
+  if(!p) return;
+  showModal(`<h3>Ramp-Back</h3>
+    <p class="rmp-lede">${esc(rmpPreview(p))}</p>
+    <button class="btn ghost" id="rmpWhy3">Why ease back in?</button>
+    <button class="btn ghost danger" id="rmpStop" style="margin-top:8px">End Ramp-Back</button>
+    <button class="btn" id="rmpKeep" style="margin-top:8px">Keep going</button>`);
+  const m = $("#modal");
+  m.querySelector("#rmpWhy3").onclick = ()=> openRampWhy(null);
+  m.querySelector("#rmpKeep").onclick = hideModal;
+  m.querySelector("#rmpStop").onclick = ()=>{
+    rmpEnd("endedEarly"); hideModal(); render();
+    toast("Back to your usual targets", "good");
+  };
+}
+/* THE ONE LINE ON THE EXERCISE CARD: what the ramp is asking for, and what you usually
+   do, side by side — because a target you cannot place against your own numbers reads
+   as the app having forgotten them. */
+function rmpLineHTML(en){
+  const r = en && en.rampBack;
+  if(!r) return "";
+  const bits = [];
+  /* The plan entry carries `weight`; the session row the same number as `planWeight`,
+     which is the one on screen once a session has started. */
+  const w = (en.weight != null && en.weight !== "") ? en.weight : en.planWeight;
+  if(r.usual != null && w != null && w !== "")
+    bits.push("Target " + fmtLoad(parseFloat(w)) + " \u00b7 usual " + fmtLoad(r.usual));
+  else if(r.repsFrom) bits.push("Target " + esc(String(en.reps)) + " reps \u00b7 usual " + r.repsFrom);
+  if(r.rir) bits.push("Stop about " + r.rir + " reps before failure");
+  if(!bits.length) return "";
+  return `<div class="rmp-line"><b>Ramp-Back${r.of > 1 ? " \u00b7 week " + r.week + " of " + r.of : ""}</b>
+    ${esc(bits.join(" \u00b7 "))}</div>`;
+}
+/* An exercise with no pre-break number to aim at says so rather than quietly showing a
+   normal target among ramped ones. */
+function rmpNoBaselineHTML(en){
+  if(!rmpActive() || !en || !en.name || en.rampBack) return "";
+  if(!rmpCovers(en.name)) return "";
+  if(S.ramp.baselines[nrm(en.name)]) return "";
+  return `<div class="rmp-line rmp-line-q">No pre-break data for this one, so it keeps its normal target.</div>`;
+}
+function rmpCelebrate(){
+  try{ toast("You're back to your pre-break numbers", "good"); }catch(e){}
+}
+/* The badge History puts on a session that was performed inside a ramp. */
+function rmpBadgeHTML(sess){
+  return sess && sess.rampBack ? `<span class="rmp-badge">Ramp-Back</span>` : "";
+}
+/* SETTINGS: one switch and one way in by hand, for somebody who knows they need it
+   before the app has noticed. */
+function rmpSettingsHTML(){
+  const on = rmpEnabled();
+  const d = (()=>{ try{ return rmpDetect(); }catch(e){ return null; } })();
+  const running = rmpActive();
+  return sdTog("Return-from-break suggestions",
+      "After time away, Element 26 offers to lower the prefilled targets for your next "
+      + "sessions and step them back up. Nothing changes unless you accept it, and your plan "
+      + "and your log are never edited. Off, it stays quiet after a break and you set your "
+      + "own loads; a ramp already running is left alone.",
+      on, "data-prefrmp", on ? "on" : "off")
+    + sdItem("Start a Ramp-Back", running
+        ? "One is running: " + rmpPreview(S.ramp)
+        : d ? rmpLede(d) + " Element 26 would offer " + rmpPreview(rmpBuild(d, "unspecified", []) || {tier: 0})
+        : "Nothing to ease back from right now. Your training is up to date.",
+      running
+        ? `<button type="button" class="btn ghost small" id="rmpManageBtn">Manage it</button>`
+        : `<button type="button" class="btn ghost small" id="rmpStartBtn"${d ? "" : " disabled"}>Start one</button>`);
+}
+
 function weeksSince(ms){ return (Date.now() - ms) / (7 * DAY_MS); }
 /* Anchor for "every 6th week". The first logged session is the honest start of the
    block; a deload resets it, because the next block starts when the last one ended. */
@@ -69853,8 +70745,10 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.10.1";
+const NEWS_FOR = "2026.12.16.1";
 const NEWS = [
+  {k:"Coming back from a break", s:["After time away, Element 26 works out how long you were gone, overall and per muscle, and offers a Ramp-Back: lighter prefilled targets for your next sessions, stepping back up to the numbers you left on. It is an offer. Nothing changes unless you accept it, and your plan and everything you have logged are never touched.",
+    "How light and for how long depends on the break: a week or two is one easier rotation, a month or more is a few weeks of climbing back. Every target can be overridden, and End Ramp-Back puts your usual numbers back at once. You can switch the whole thing off under Settings \u203a How training is run."]},
   {k:"A new Body page", s:["Body opens on one answer: how recovered you are, as one number, and what that means for today. Below it are the muscles your next workout uses, your last seven days, your tiredness and your weight, and the full muscle map.",
     "Research has simpler filters, all in one panel. On Today the tab bar fits the screen and the day pills are flat. Nothing you logged has changed."]},
   {k:"A new look", s:["Every screen has the new finish: flat cards on a quiet dark page, one clean tab bar, and one thin rainbow rim on the main button of each screen. Gym mode is the one workout screen now, with every lift and every action in reach.",
