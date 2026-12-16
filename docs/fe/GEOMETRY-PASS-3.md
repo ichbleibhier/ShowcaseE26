@@ -102,6 +102,12 @@ differ in form rather than in dimension.
 | **G3-B** | organic liquid | 0.90 — lower and wider | lower, longer, heavier; more sag | broad |
 | **G3-C** | premium character sculpture | 1.12 — taller, carried forward | higher, shorter, tighter; most lean | narrow |
 
+Measured against the reference width:height of 1.011 — **G3-A 0.932**,
+**G3-B 1.005**, **G3-C 0.880**. Depth, front to back: 0.579, 0.612, 0.544.
+(The commit message for this pass quotes 0.987 and 0.874 for G3-B and G3-C
+from an earlier build; the figures here are the ones the delivered models
+measure.)
+
 ## Honest assessment
 
 The structural complaints from the last review are addressed: the shoulder
