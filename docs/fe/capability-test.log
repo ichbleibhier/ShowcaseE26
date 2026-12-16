@@ -1,0 +1,15 @@
+[1] connected to a running Blender application
+[2] live viewport inspected: VIEW_3D 1048x693, areas ['PROPERTIES', 'OUTLINER', 'DOPESHEET_EDITOR', 'VIEW_3D']
+[3] mesh selected: SculptSubject, 6818 verts
+[4] 'before' renders written
+[5] valid viewport context established, Sculpt Mode entered: SCULPT
+[6] executing deliberate sculpting operations
+    Draw +X bump:  {'FINISHED'}
+    Draw front dent: {'FINISHED'}
+[7] verification
+    vertices moved: 61 of 6818
+    max displacement  +X 0.0931   front 0.0000   -X 0.0000
+    INTENDED REGION CHANGED, UNTOUCHED SIDE UNCHANGED: YES
+[8] saved: /home/user/ShowcaseE26/tools/fe/build/sculpttest/sculpted.blend
+[9] reopened; max displacement still 0.0931
+[10] 'after' renders written from the reopened file
