@@ -127,6 +127,12 @@ def body_radius(z):
 MB_GAIN = 0.70
 
 
+def _bezier3(p0, p1, p2, p3, t):
+    u = 1.0 - t
+    return tuple(u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c
+                 + t ** 3 * d for a, b, c, d in zip(p0, p1, p2, p3))
+
+
 def _bezier(p0, p1, p2, t):
     u = 1.0 - t
     return tuple(u * u * a + 2 * u * t * b + t * t * c
@@ -171,10 +177,20 @@ def skeleton(spec):
     # spheres is the body.
     crown = spec.get("crown", 1.0)
 
+    dome = spec.get("dome", 0.0)
+
     def cf(zz):
         # how much of the crown's width this candidate keeps
         u = min(1.0, max(0.0, (zz - 0.52) / 0.40))
-        return 1.0 + (crown - 1.0) * (u * u * (3.0 - 2.0 * u))
+        k = 1.0 + (crown - 1.0) * (u * u * (3.0 - 2.0 * u))
+        # and a separate fullness high in the body that falls away again
+        # before the apex. Widening the whole crown makes the head bigger;
+        # this makes it rounder - fuller through the upper body, turning
+        # over sooner at the top - which is the difference between a relaxed
+        # dome and a tall egg. It stops short of the apex deliberately: a
+        # bulge that reached it would be a forehead.
+        v = min(1.0, max(0.0, (zz - 0.60) / 0.37))
+        return k * (1.0 + dome * math.sin(math.pi * v))
 
     def inscribed(zc):
         best = 1e9
@@ -188,11 +204,26 @@ def skeleton(spec):
             k += 1
         return min(best, abs(zc) + body_radius(0.0), abs(1.0 - zc))
 
+    # Curvature variation along the spine, and a forward carriage low in
+    # the body. Neither is anatomy: there is no chest, no hip and no waist
+    # here, only a volume that is fuller in one place than another, which is
+    # what stops the torso reading as a revolved ellipse. The crown leans
+    # back by a fraction of the same amount, so the whole figure sits rather
+    # than stands to attention.
+    belly = spec.get("belly", 0.0)
+    wave = spec.get("wave", 0.0)
     z = 0.02
     while z <= 0.985:
         r = inscribed(z)
         if r > 0.012:
-            el.append(((lean * math.sin(math.pi * z), 0.0, z), r / MB_GAIN))
+            u = min(1.0, max(0.0, (z - 0.06) / 0.62))
+            yoff = -belly * math.sin(math.pi * u)
+            v = min(1.0, max(0.0, (z - 0.68) / 0.30))
+            yoff += belly * 0.15 * v * v * (3.0 - 2.0 * v)
+            rr = r * (1.0 + wave * math.sin(2.0 * math.pi * (z * 1.1 + 0.18))
+                      * (1.0 - 0.30 * z))
+            el.append(((lean * math.sin(math.pi * z), yoff, z),
+                       rr / MB_GAIN))
         z += 0.013
 
     for sgn in (-1.0, 1.0):
@@ -216,13 +247,14 @@ def skeleton(spec):
         # the arm swings out first and then falls. A control point close to
         # the body gives a limb that drops straight down the flank and
         # disappears into it.
-        p1 = (sgn * (x0 + out * 1.00), 0.0, az - drop * 0.14)
-        p2 = (sgn * (x0 + out * 1.02),
-              0.012 * sgn * (1.0 if side else -0.6), az - drop)
-        steps = 20
+        p1 = (sgn * (x0 + out * 0.98), -0.012, az - drop * 0.10)
+        p2 = (sgn * (x0 + out * 1.10), -0.022, az - drop * 0.62)
+        p3 = (sgn * (x0 + out * 0.96),
+              -0.030 + 0.012 * sgn * (1.0 if side else -0.6), az - drop)
+        steps = 22
         for i in range(steps + 1):
             t = i / float(steps)
-            c = _bezier(p0, p1, p2, t)
+            c = _bezier3(p0, p1, p2, p3, t)
             # Broad at the root, thinnest two thirds along, a little fuller
             # again at the hand: a mitten, not a cone and not a knob. The
             # numbers matter more than the shape of the curve. At a root
@@ -231,13 +263,13 @@ def skeleton(spec):
             # shoulder and not a limb - which is why three passes of
             # lengthening and shortening it changed nothing.
             base = a["tip_r"]
-            if t < 0.30:
-                r = base * (1.30 - 0.25 * t / 0.30)
-            elif t < 0.70:
-                r = base * (1.05 - 0.25 * (t - 0.30) / 0.40)
-            else:
-                r = base * (0.80 + 0.30 * math.sin(
-                    math.pi * (t - 0.70) / 0.60))
+            if t < 0.35:                       # broad organic root
+                r = base * (1.45 - 0.55 * t / 0.35)
+            elif t < 0.65:                     # soft taper, no wrist
+                r = base * (0.90 - 0.12 * (t - 0.35) / 0.30)
+            else:                              # rounded terminal form
+                r = base * (0.78 + 0.34 * math.sin(
+                    math.pi * (t - 0.65) / 0.70))
             el.append((c, r / MB_GAIN))
 
         # --- contact lobe
@@ -249,7 +281,9 @@ def skeleton(spec):
         for i in range(steps + 1):
             t = i / float(steps)
             c = _bezier(q0, q1, q2, t)
-            r = f["mass_r"] * (0.72 + 0.26 * math.sin(math.pi * t ** 1.5))
+            # Flatter than before. The swell at the middle of the curve was
+            # reading as a cheek rather than as weight settling.
+            r = f["mass_r"] * (0.80 + 0.15 * math.sin(math.pi * t ** 1.25))
             el.append((c, r / MB_GAIN))
     return el
 
@@ -281,10 +315,20 @@ def base_mass(spec, voxel=0.0105, resolution=0.009):
     # The back is flattened here rather than with a brush: scaling y about
     # the body's own axis keeps every transition continuous, where a Scrape
     # pass leaves a plane with an edge where it stopped.
+    # Depth. The reference is a front elevation and says nothing about how
+    # deep Fe is, and left to itself an implicit body of circular section is
+    # exactly as deep as the torso is wide - which, against arms that reach
+    # out sideways, makes the whole figure read in profile as a thick
+    # optical lens. The interpretation taken here is that Fe is slightly
+    # deeper than he is wide: a drop of liquid resting on a surface is, and
+    # it gives the three-quarter view something to turn through. The back is
+    # still the flatter side, but much less so than before.
     back = spec["back"]
+    depth = spec.get("depth", 1.0)
     for v in me.vertices:
         if v.co.y > 0.0:
             v.co.y *= back
+        v.co.y *= depth
     me.remesh_voxel_size = voxel
     me.remesh_voxel_adaptivity = 0.0
     bpy.ops.object.voxel_remesh()
@@ -811,6 +855,7 @@ def resolve(sc, spec):
 def _spec(**kw):
     base = dict(
         lean=0.022, back=0.88, sag=0.10, apex=-0.018, crown=1.0,
+        dome=0.0, belly=0.0, wave=0.0, depth=1.0,
         # mass_r is now much larger than tip_r, which is the whole fix for
         # the lollipop: the dome the arm is drawn out of has to be wider
         # than the end of it, or every pass makes the ball bigger and the
@@ -877,6 +922,32 @@ CANDIDATES = {
                      seam_r=0.120, seam_s=0.50, crown_r=0.215, crown_s=0.25,
                      unify_r=0.215, unify_s=0.15, unify_n=2)),
 }
+
+# Refinement of G3-B, which was selected as the development foundation. The
+# baseline itself is untouched and still builds as "g3b"; this is a separate
+# entry so the two can be rendered side by side.
+#
+# Nothing added here is anatomy. There is no brow, no chest, no hip and no
+# shoulder: the crown is rounder rather than taller, the torso carries its
+# weight a little forward and varies in curvature along its length, and the
+# arms have a broader root and a fuller rounded end. Every one of those is a
+# change to how the existing volume is distributed.
+CANDIDATES["g4"] = _spec(
+    lean=0.024, back=0.94, sag=0.195, apex=-0.026,
+    crown=0.98, dome=0.125, belly=0.012, wave=0.020, depth=1.16,
+    arm=dict(z=0.545, reach=0.178, drop=0.300,
+             mass_r=0.122, mass_n=9, pull_r=0.230,
+             root_r=0.205, tip_r=0.126, tip_n=6,
+             clay_r=0.140, clay_s=0.35, clay_n=2, thick_n=4, root_n=4,
+             depth_r=0.165, depth_s=1.0, depth_n=6),
+    foot=dict(x=0.152, z0=0.180, spread=0.128,
+              mass_r=0.212, mass_n=9, sole_r=0.178,
+              clay_r=0.165, clay_s=0.9, clay_n=5),
+    planes=dict(back_r=0.250, back_s=0.14, face_r=0.230, face_s=0.10,
+                sole_r=0.160, sole_s=0.40, n=2),
+    resolve=dict(crease_r=0.145, crease_s=0.07, arch=0.020, arch_r=0.215,
+                 seam_r=0.155, seam_s=0.75, crown_r=0.255, crown_s=0.45,
+                 unify_r=0.250, unify_s=0.22, unify_n=2))
 
 
 # ------------------------------------------------------------------- study
