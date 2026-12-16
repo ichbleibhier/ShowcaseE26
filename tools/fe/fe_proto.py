@@ -116,7 +116,8 @@ def build_c(n=48, rings=34):
         j = (i + 1) % n
         bm.faces.new((layers[-1][i], layers[-1][j], top))
     # Close the hem with a fan to a centre lifted into the arch.
-    cen = bm.verts.new(Vector((0.0, 0.0, HEM["arch"] * 0.72)))
+    # The underside is domed, not a flat disc with a rim.
+    cen = bm.verts.new(Vector((0.0, 0.0, HEM["arch"] * 0.72 + 0.045)))
     for i in range(n):
         j = (i + 1) % n
         bm.faces.new((layers[0][j], layers[0][i], cen))

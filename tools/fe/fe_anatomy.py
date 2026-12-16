@@ -26,12 +26,19 @@ head is not a separate ball - it is simply where the profile is narrow.
 #   * The arms peak at 0.46 of his height, not at 0.40, and they are the
 #     widest thing about him.
 #
+# The bottom curls UNDER. Run the profile out to its widest at z = 0 and the
+# loft terminates in a cut rim with a flat disc beneath it, which is the base
+# of a drinking glass - blind reviewers called it a vase foot and a snow-globe
+# base independently of each other. Pulling the last few rings back in turns
+# the contact into a rounded lobe instead.
+#
 # Interpolation is Catmull-Rom, not linear: a table run straight into a
 # zero-radius crown produces a cone, which is exactly how the first lofted
 # build came out a chess pawn.
 _PROFILE = [
-    (0.00, 0.330),   # the hem, where the two feet meet the ground
-    (0.08, 0.300),   # and the pinch just above them
+    (0.000, 0.250),  # the underside curls under; see the note below
+    (0.035, 0.312),  # the widest part of the feet
+    (0.090, 0.298),  # and the pinch just above them
     (0.16, 0.315),
     (0.24, 0.345),
     (0.32, 0.370),
@@ -98,7 +105,7 @@ CORE = {"centre": (0.058, 0.040, 0.300), "radius": 0.165}
 # The eyes: warm arcs opening upward, high on the face, and NOT a matched
 # pair - the reference's left arc is wider and flatter than its right.
 EYES = {
-    "z": 0.735, "dx": 0.118, "y": -0.250,
+    "z": 0.737, "dx": 0.134, "y": -0.250,
     "span_l": 0.150, "span_r": 0.132,
     "lift_l": 0.046, "lift_r": 0.052,
     "tube": 0.019,

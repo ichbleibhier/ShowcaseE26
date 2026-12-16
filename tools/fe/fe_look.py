@@ -52,7 +52,7 @@ def glass(mode):
     out = nt.nodes["Material Output"]
     b = nt.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (0.965, 0.962, 0.958, 1.0)
-    b.inputs["Roughness"].default_value = 0.035
+    b.inputs["Roughness"].default_value = 0.055
     b.inputs["Transmission Weight"].default_value = 1.0
     b.inputs["Metallic"].default_value = 0.0
     if "Coat Weight" in b.inputs:
@@ -88,8 +88,8 @@ def glass(mode):
         nt.links.new(sc.outputs[0], mix.inputs[1])
         nt.links.new(mix.outputs[0], out.inputs["Volume"])
     else:
-        va.inputs["Color"].default_value = (0.40, 0.45, 0.545, 1.0)
-        va.inputs["Density"].default_value = 1.7
+        va.inputs["Color"].default_value = (0.55, 0.59, 0.665, 1.0)
+        va.inputs["Density"].default_value = 1.4
         nt.links.new(va.outputs[0], out.inputs["Volume"])
     return m
 
@@ -114,7 +114,7 @@ def core(mode):
     # Three scales of noise: the broad unevenness of a cast surface, its
     # tooth, and the fine grain that catches a highlight.
     ramps = []
-    for name, scale, det in (("broad", 3.0, 2.0), ("tooth", 26.0, 4.0), ("fine", 150.0, 2.0)):
+    for name, scale, det in (("broad", 4.5, 3.0), ("tooth", 42.0, 6.0), ("fine", 260.0, 4.0)):
         t = n(nt, "ShaderNodeTexNoise")
         t.inputs["Scale"].default_value = scale
         t.inputs["Detail"].default_value = det
@@ -123,22 +123,22 @@ def core(mode):
     mr = n(nt, "ShaderNodeMapRange")
     mr.inputs["From Min"].default_value = 0.30
     mr.inputs["From Max"].default_value = 0.72
-    mr.inputs["To Min"].default_value = 0.19
-    mr.inputs["To Max"].default_value = 0.60
+    mr.inputs["To Min"].default_value = 0.13
+    mr.inputs["To Max"].default_value = 0.56
     nt.links.new(ramps[1].outputs["Fac"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
     cr = n(nt, "ShaderNodeValToRGB")
     cr.color_ramp.elements[0].color = (0.128, 0.122, 0.118, 1.0)   # bare iron
     cr.color_ramp.elements[0].position = 0.34
-    cr.color_ramp.elements[1].color = (0.355, 0.228, 0.130, 1.0)   # warm oxide
+    cr.color_ramp.elements[1].color = (0.300, 0.205, 0.128, 1.0)   # warm oxide
     cr.color_ramp.elements[1].position = 0.74
     nt.links.new(ramps[0].outputs["Fac"], cr.inputs["Fac"])
     nt.links.new(cr.outputs["Color"], b.inputs["Base Color"])
     bp1 = n(nt, "ShaderNodeBump")
-    bp1.inputs["Strength"].default_value = 0.26
+    bp1.inputs["Strength"].default_value = 0.42
     nt.links.new(ramps[1].outputs["Fac"], bp1.inputs["Height"])
     bp2 = n(nt, "ShaderNodeBump")
-    bp2.inputs["Strength"].default_value = 0.09
+    bp2.inputs["Strength"].default_value = 0.17
     nt.links.new(ramps[2].outputs["Fac"], bp2.inputs["Height"])
     nt.links.new(bp1.outputs["Normal"], bp2.inputs["Normal"])
     nt.links.new(bp2.outputs["Normal"], b.inputs["Normal"])
@@ -154,6 +154,59 @@ def core(mode):
     g.location = (CORE["centre"][0] - 0.30, CORE["centre"][1] - 0.34,
                   CORE["centre"][2] + 0.30)
     bpy.context.collection.objects.link(g)
+    return ob
+
+
+# --------------------------------------------------------------- face field
+def face_field():
+    """A soft dark volume inside the head, behind the eyes.
+
+    In the earlier version the dark the eyes read against was a black card
+    behind him, hidden from the camera - which meant the darkness belonged to
+    the room and not to Fe. A blind reviewer caught what that costs: turn him
+    or let him gesture and the dark slides off his face, taking the eyes'
+    backing with it. For an animated character that is a defect, not a look.
+
+    So the darkness is now a body inside his head: an ellipsoid of absorbing
+    volume with a transparent surface, so it adds no second refraction
+    boundary and casts no silhouette of its own - it simply makes the glass
+    behind the face deep. It rotates with him because it is part of him."""
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=32, radius=1.0,
+                                         location=(0.0, 0.085, 0.655))
+    ob = bpy.context.active_object
+    ob.name = "Fe_FaceField"
+    ob.scale = (0.272, 0.222, 0.215)
+    bpy.ops.object.shade_smooth()
+    m = bpy.data.materials.new("FaceField")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    tr = n(nt, "ShaderNodeBsdfTransparent")
+    va = n(nt, "ShaderNodeVolumeAbsorption")
+    va.inputs["Color"].default_value = (0.055, 0.062, 0.082, 1.0)
+    # Density has to fall off toward the surface. At a constant density the
+    # volume has a crisp boundary and reads as a black ball parked inside his
+    # head rather than as depth, which is exactly how the first attempt came
+    # out. A spherical gradient driving the density gives it no edge at all.
+    tc = n(nt, "ShaderNodeTexCoord")
+    gr = n(nt, "ShaderNodeTexGradient", gradient_type='SPHERICAL')
+    # Object space, not Generated: Generated is a 0..1 box whose origin is a
+    # corner, so a spherical gradient fed with it is centred on the corner and
+    # most of the volume lands in the thin end of the ramp - which is why the
+    # field all but vanished when the falloff was added.
+    nt.links.new(tc.outputs["Object"], gr.inputs["Vector"])
+    pw = n(nt, "ShaderNodeMath", operation='POWER')
+    pw.inputs[1].default_value = 1.6
+    nt.links.new(gr.outputs["Fac"], pw.inputs[0])
+    ml = n(nt, "ShaderNodeMath", operation='MULTIPLY')
+    ml.inputs[1].default_value = 22.0
+    nt.links.new(pw.outputs[0], ml.inputs[0])
+    nt.links.new(ml.outputs[0], va.inputs["Density"])
+    o = n(nt, "ShaderNodeOutputMaterial")
+    nt.links.new(tr.outputs[0], o.inputs["Surface"])
+    nt.links.new(va.outputs[0], o.inputs["Volume"])
+    ob.data.materials.append(m)
+    ob.visible_shadow = False
     return ob
 
 
@@ -197,8 +250,8 @@ def eyes(mode):
     e = n(nt, "ShaderNodeEmission")
     # Warm ivory, NOT white. Pushed past 1.0 on all three channels it clips to
     # a white LED strip whatever colour it was authored.
-    e.inputs["Color"].default_value = (1.0, 0.715, 0.355, 1.0)
-    e.inputs["Strength"].default_value = 3.4 if mode != "m3" else 4.2
+    e.inputs["Color"].default_value = (1.0, 0.730, 0.430, 1.0)
+    e.inputs["Strength"].default_value = 1.95 if mode != "m3" else 2.4
     o = n(nt, "ShaderNodeOutputMaterial")
     nt.links.new(e.outputs[0], o.inputs["Surface"])
     ob.data.materials.append(m)
@@ -238,7 +291,42 @@ def strip(name, loc, rot, w, h, energy, colour, bend=0.55):
     nt = m.node_tree; nt.nodes.clear()
     em = n(nt, "ShaderNodeEmission")
     em.inputs["Color"].default_value = colour
-    em.inputs["Strength"].default_value = energy
+    # Fade the card to nothing at its edges. A uniformly bright panel reflects
+    # as a hard-edged white rectangle however far it is bent - both blind
+    # reviewers picked those out by name, one of them lying across an eye. A
+    # softbox with a falloff has no edge to reflect.
+    uv = n(nt, "ShaderNodeNewGeometry")
+    tc = n(nt, "ShaderNodeTexCoord")
+    sep = n(nt, "ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+    fall = None
+    for axis in ("X", "Y"):
+        mr = n(nt, "ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value = 0.0
+        mr.inputs["From Max"].default_value = 0.5
+        mr.inputs["To Min"].default_value = 0.0
+        mr.inputs["To Max"].default_value = 1.0
+        mr.clamp = True
+        ab = n(nt, "ShaderNodeMath", operation='ABSOLUTE')
+        sb = n(nt, "ShaderNodeMath", operation='SUBTRACT')
+        sb.inputs[0].default_value = 0.5
+        nt.links.new(sep.outputs[axis], ab.inputs[0])
+        nt.links.new(ab.outputs[0], sb.inputs[1])
+        nt.links.new(sb.outputs[0], mr.inputs["Value"])
+        pw = n(nt, "ShaderNodeMath", operation='POWER')
+        pw.inputs[1].default_value = 0.65
+        nt.links.new(mr.outputs["Result"], pw.inputs[0])
+        if fall is None:
+            fall = pw
+        else:
+            ml = n(nt, "ShaderNodeMath", operation='MULTIPLY')
+            nt.links.new(fall.outputs[0], ml.inputs[0])
+            nt.links.new(pw.outputs[0], ml.inputs[1])
+            fall = ml
+    gain = n(nt, "ShaderNodeMath", operation='MULTIPLY')
+    gain.inputs[1].default_value = energy * 1.6
+    nt.links.new(fall.outputs[0], gain.inputs[0])
+    nt.links.new(gain.outputs[0], em.inputs["Strength"])
     o = n(nt, "ShaderNodeOutputMaterial")
     nt.links.new(em.outputs[0], o.inputs["Surface"])
     me.materials.append(m)
@@ -299,12 +387,10 @@ def stage(mode, neutral=False):
     dnt.links.new(em.outputs[0], do.inputs["Surface"])
     dome.data.materials.append(dm)
 
-    # A black card directly behind him, hidden from the camera. This is what
-    # makes his interior dark: in the reference the darkness is not the glass
-    # being murky, it is an unlit room seen straight through a clear body, so
-    # the eyes have something to glow against. Absorption alone cannot do it -
-    # turned up far enough to darken the middle it also kills the hem.
-    bpy.ops.mesh.primitive_plane_add(size=5.0, location=(0.0, 2.2, 0.9),
+    # A dim card behind him. It no longer carries the dark face field - that
+    # lives inside his head now - and only keeps the far background from
+    # being lit by the dome.
+    bpy.ops.mesh.primitive_plane_add(size=5.0, location=(0.0, 2.9, 0.9),
                                      rotation=(math.radians(90), 0, 0))
     back = bpy.context.active_object
     back.name = "Backdrop"
@@ -395,10 +481,17 @@ def _bloom(d):
     surface as a light source."""
     import subprocess, glob
     for f in glob.glob(os.path.join(d, "*.png")):
-        subprocess.run(["convert", f, "(", "+clone", "-black-threshold", "82%",
-                        "-blur", "0x14", ")", "-compose", "screen", "-composite",
-                        "(", "+clone", "-black-threshold", "94%",
-                        "-blur", "0x26", ")", "-compose", "screen", "-composite",
+        # Isolate the bright areas by raising the image to a power rather than
+        # by thresholding. -black-threshold works channel by channel, so on a
+        # warm highlight it keeps red and discards green and blue, and the
+        # halo comes out pink - which is what happened to the eyes.
+        subprocess.run(["convert", f,
+                        "(", "+clone", "-evaluate", "pow", "4",
+                        "-evaluate", "multiply", "2.4", "-blur", "0x10", ")",
+                        "-compose", "screen", "-composite",
+                        "(", "+clone", "-evaluate", "pow", "6",
+                        "-evaluate", "multiply", "3.0", "-blur", "0x24", ")",
+                        "-compose", "screen", "-composite",
                         f], check=False)
 
 
@@ -417,6 +510,7 @@ if __name__ == "__main__":
     body.data.materials.clear()
     body.data.materials.append(glass(mode))
     core(mode)
+    face_field()
     eyes(mode)
     stage(mode)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "fe_%s.blend" % mode))
