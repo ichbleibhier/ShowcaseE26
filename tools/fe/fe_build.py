@@ -22,97 +22,69 @@ OUT  = os.path.join(HERE, "build")
 
 # ----------------------------------------------------------------- the character
 FE = {
-  # Body: metaball elements, (x, y, z, radius, stiffness, (sx,sy,sz) squash).
-  # Read top to bottom: the head dome, the belly that widens under it, the base
-  # it settles onto, and the two drips on top that keep him from being a
-  # symmetrical egg. The asymmetry is deliberate and is most of his character.
-  # Body: metaball elements, (x, y, z, radius). Plain balls, deliberately: an
-  # ELLIPSOID element takes its semi-axes from size_*, while `radius` stays the
-  # influence field, and the two disagree in a way that makes the silhouette
-  # almost impossible to predict. A flattened base is easier to build out of
-  # several balls spread sideways than out of one squashed one, and it stays
-  # readable when a later pose moves it.
-  # Body: metaball elements, (x, y, z, radius).
-  # He is WIDER THAN HE IS TALL, with two stubby arms out to the sides and a
-  # few soft lobes along the bottom. The first several builds made him a tall
-  # smooth egg, which is a different character: the arms and the low wide
-  # stance are most of what makes the reference read as a creature rather than
-  # an ornament.
-  # Body: metaball elements, (x, y, z, radius).
-  # He is WIDER THAN HE IS TALL, with two stubby arms out to the sides and a
-  # few soft lobes along the bottom. The first several builds made him a tall
-  # smooth egg, which is a different character: the arms and the low wide
-  # stance are most of what makes the reference read as a creature rather than
-  # an ornament. The crown is ONE broad ball, not a small one perched on a
-  # bigger one - stacked that way the top came to a point and he read as a
-  # hooded figure instead of a drop.
-  # Body: metaball elements, (x, y, z, radius).
-  #
-  # Read as a silhouette, not a parts list. He is a drop that has settled: a
-  # tall rounded head flowing without a seam into a wider belly, carried on TWO
-  # lobes with a gentle arch lifted between them, and two soft arms that grow
-  # out of his sides rather than being stuck on. Nothing here is mirrored -
-  # every pair differs in height, reach or size, because perfect symmetry is
-  # most of what made the earlier builds read as a manufactured ornament.
   # Body: metaball elements, (x, y, z, radius[, stiffness]).
   #
-  # Read as a silhouette, not a parts list. He is a drop that has settled: a
-  # rounded head over a slight waist, a wider belly, TWO lobes with an arch
-  # lifted between them, and two arms that start OUTSIDE the belly - the
-  # earlier ones sat inside its radius and so were never limbs at all, just
-  # bumps on a flange. Nothing is mirrored: every pair differs in height,
-  # reach or size, because exact symmetry is most of what made the first
-  # builds read as a manufactured ornament.
-  # Body: metaball elements, (x, y, z, radius[, stiffness]).
+  # Read as a silhouette, not a parts list. Fe is ONE settled drop of glass:
+  # wider than he is tall, a rounded crown flowing without a seam into a broad
+  # low body, resting on a hem that ripples where the mass met the surface.
   #
-  # ONE CONTINUOUS MASS. The reference is not a head on a body with a waist
-  # between them - it is a single rounded drop, widest about a third up, and
-  # every attempt to give him a neck turned him into a cone or a pawn. The
-  # radii below grow smoothly from crown to belly and nothing narrows on the
-  # way down.
+  # NO ARMS. Every version that put stubs out to the sides produced glass
+  # handles - a separate thin element crossing the silhouette, lit on its own,
+  # reading as a part bonded to an ornament. The sides are now swellings that
+  # live INSIDE the body's merge range, so they widen the mass instead of
+  # leaving it. A liquid at rest spreads; it does not grow limbs.
   #
-  # The arms are SHORT THICK STUBS, not limbs. They begin just past the
-  # belly's surface and reach about a tenth of his width. Made long they read
-  # as wings every time.
+  # Nothing is mirrored. Every pair differs in height, reach or size, because
+  # exact symmetry is most of what made the first builds read as manufactured.
   "body": [
-    # ONE BIG BALL MAKES THE HEAD. Stacking small ones upward tapers to an
-    # ogive every time - the reference's crown is a plain circular arc, which
-    # is what a single dominant sphere gives you.
-    # No separate crown element at all: any smaller ball perched on top of the
-    # head pulls the surface up into a point. The head sphere IS the top.
-    (0.004,  0.000, 0.565, 0.405),   # THE head
-    (0.000,  0.000, 0.410, 0.425),
-    (-0.004, 0.000, 0.280, 0.455),   # widest
-    (0.000,  0.000, 0.160, 0.425),
-    # Two lobes, merged above the floor line so the arch between them lives.
-    (-0.235, 0.000, 0.100, 0.225),
-    ( 0.250, 0.000, 0.092, 0.215),
-    (-0.225,-0.095, 0.096, 0.168),
-    (-0.225, 0.095, 0.096, 0.168),
-    ( 0.240,-0.095, 0.090, 0.162),
-    ( 0.240, 0.095, 0.090, 0.162),
-    # Stubs. Left a little higher and longer than right.
-    (-0.392, -0.015, 0.372, 0.172, 2.6),
-    (-0.470, -0.035, 0.386, 0.126, 2.6),
-    ( 0.400, -0.012, 0.340, 0.164, 2.6),
-    ( 0.476, -0.030, 0.352, 0.120, 2.6),
+    # ONE BIG BALL MAKES THE CROWN. Stacking smaller ones upward tapers to an
+    # ogive every time; the crown here is a plain circular arc, which is what a
+    # single dominant sphere gives you. There is no separate top element.
+    ( 0.004,  0.000, 0.500, 0.395),   # THE crown
+    ( 0.000,  0.000, 0.370, 0.440),
+    (-0.006,  0.000, 0.250, 0.500),   # widest
+    ( 0.000,  0.000, 0.140, 0.470),
+    # Side swellings. Centres sit INSIDE the belly's surface, so these read as
+    # the body being broad there, not as anything attached to it.
+    # Kept LOW and large. Placed up at shoulder height they broke the
+    # silhouette into three lumps and he read as a cloud with ears; down here
+    # they just make him broad through the middle.
+    (-0.278, -0.010, 0.192, 0.332),
+    ( 0.264, -0.010, 0.178, 0.318),
+    # The hem: a ring, not a row of lobes. These are LARGE and close together
+    # on purpose - spaced wider than their radii they merge only at the tips
+    # and the bottom turns knobbly, which is the cauliflower look of a blob
+    # built out of beads. Overlapping them makes one continuous skirt whose
+    # edge rises and falls, which is what a drop does where it meets a surface.
+    ( 0.308,  0.000, 0.112, 0.262),
+    ( 0.246,  0.104, 0.100, 0.244),
+    ( 0.091,  0.163, 0.118, 0.268),
+    (-0.096,  0.172, 0.104, 0.250),
+    (-0.249,  0.106, 0.096, 0.238),
+    (-0.316,  0.000, 0.114, 0.264),
+    (-0.240, -0.102, 0.102, 0.246),
+    (-0.090, -0.161, 0.120, 0.270),
+    ( 0.095, -0.170, 0.106, 0.252),
+    ( 0.252, -0.107, 0.098, 0.240),
   ],
   "meta_resolution": 0.018,      # finer = rounder, slower
   "remesh_voxel": 0.018,         # must stay well under the thinnest drip
   "smooth_iterations": 14,
-  # HE IS A BUBBLE, NOT A PAPERWEIGHT. Solid glass this size bends everything
-  # behind it into a fisheye - which is why the core kept reading as a flat
-  # disc stuck to his face, however small it was made. The reference is clearly
-  # a thin wall with air inside: light rims the edge, the interior stays clear,
-  # and what is suspended in him keeps its own shape.
-  "glass_absorb_colour": (0.90, 0.91, 0.93, 1.0),
-  "glass_absorb_density": 0.16,
+  # ABSORPTION IS WHAT MAKES HIM GLASS AND NOT PLASTIC. A real body of glass
+  # darkens with the distance light travels through it, so his thick middle
+  # goes deep while the thin hem stays clear - and that gradient, not any
+  # amount of rim light, is what gives the eyes a dark field to glow against.
+  # The absorption COLOUR, not the density, is the control: Cycles absorbs in
+  # proportion to (1 - colour), so at the near-white tint used earlier the
+  # density could be raised twentyfold and change nothing visible.
+  "glass_absorb_colour": (0.30, 0.35, 0.42, 1.0),
+  "glass_absorb_density": 2.8,
 
   # The iron core: copper, suspended low and slightly forward, where the
   # reference puts it. It is the one opaque thing inside him and it is what
   # ties the character to the element.
-  "core_center": (0.012, 0.040, 0.265),
-  "core_radius": 0.168,
+  "core_center": (0.008, 0.052, 0.292),
+  "core_radius": 0.150,
 
   # Eyes: two glowing crescents, arcs opening upward. Built as curves so the
   # ends taper to points instead of stopping flat.
@@ -130,9 +102,13 @@ FE = {
   # Materials
   "glass_ior": 1.46,
   "glass_roughness": 0.025,
-  "glass_tint": (0.97, 0.945, 0.92, 1.0),
+  "glass_tint": (0.955, 0.952, 0.948, 1.0),
   "glass_dispersion": 0.28,
-  "core_base": (0.205, 0.160, 0.130, 1.0),   # iron with a warm cast, not bronze
+  # IRON, NOT BRONZE. Transmission through the body lifts and warms whatever
+  # is behind it, so a core authored at the colour iron actually is comes out
+  # of the render as chocolate. These values are deliberately cooler and
+  # darker than real iron to land on iron once the glass has had its way.
+  "core_base": (0.142, 0.138, 0.136, 1.0),
   "core_roughness": 0.62,
   "eye_colour": (1.0, 0.86, 0.62, 1.0),   # warm ivory, not amber
   "eye_strength": 7.0,   # with AgX rolling the highlight off, not clipping it
@@ -229,9 +205,9 @@ def core_material():
     # way a real surface is.
     cramp = nt.nodes.new("ShaderNodeValToRGB")
     cramp.color_ramp.elements[0].position = 0.32
-    cramp.color_ramp.elements[0].color = (0.155, 0.135, 0.125, 1.0)  # bare iron
+    cramp.color_ramp.elements[0].color = (0.118, 0.121, 0.126, 1.0)  # bare iron
     cramp.color_ramp.elements[1].position = 0.78
-    cramp.color_ramp.elements[1].color = (0.285, 0.185, 0.115, 1.0)  # oxide
+    cramp.color_ramp.elements[1].color = (0.232, 0.148, 0.092, 1.0)  # oxide
     nt.links.new(broad.outputs["Fac"], cramp.inputs["Fac"])
     nt.links.new(cramp.outputs["Color"], bsdf.inputs["Base Color"])
 
