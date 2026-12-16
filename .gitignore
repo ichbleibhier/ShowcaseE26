@@ -28,3 +28,6 @@ tests/sim/.cache/
 # Fe: Blender build output. The master .blend and its renders are rebuilt by
 # tools/fe/fe_build.py and fe_render.py; only the sources belong in the repo.
 tools/fe/build/
+
+# Fe: written fresh by blender_session.start() on every launch.
+tools/fe/_boot_mcp.py
