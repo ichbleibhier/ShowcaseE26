@@ -68907,11 +68907,11 @@ function rmpAskStep(){
         pick here keeps its normal targets and is left out of the plan. Nothing is hidden or
         deleted.</p>
       <div class="rmp-groups">${groups.map(g=>
-        `<button type="button" class="rb-g" data-rmpg="${esc(g)}">${esc(gName(g))}</button>`).join("")}</div>
+        `<button type="button" class="rmp-g" data-rmpg="${esc(g)}">${esc(gName(g))}</button>`).join("")}</div>
       <button class="btn" id="rmpGroupsOn">Continue</button>`);
     const m = $("#modal");
     m.querySelectorAll("[data-rmpg]").forEach(b=> b.onclick = ()=>{
-      const g = b.dataset.rbg, i = A.excluded.indexOf(g);
+      const g = b.dataset.rmpg, i = A.excluded.indexOf(g);
       if(i > -1) A.excluded.splice(i, 1); else A.excluded.push(g);
       b.classList.toggle("on", A.excluded.indexOf(g) > -1);
     });

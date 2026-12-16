@@ -222,6 +222,8 @@ export interface Engine {
   bodyDueLine(d: Any): string;
   rbDays(n: number): string;
   gName(g: string): string;
+  /* the muscle groups themselves, keyed as the app keys them (chest, lats, quads...) */
+  GROUPS: Record<string, Any>;
   reminderText(forTomorrow?: boolean): { title: string; body: string };
   sessionNameFor(forTomorrow?: boolean): string | null;
   SORE_WORDS: string[];
@@ -595,6 +597,8 @@ export interface Engine {
   rmpBaseline(exerciseName: string, breakFrom?: Any): Any;
   rmpPrimary(exerciseName: string): string | null;
   rmpCovers(exerciseName: string): boolean;
+  /* an exercise name as the app keys it (the plan's baselines are stored under this) */
+  nrm(exerciseName: string): string;
   /* The plan. rmpBuild works one out from a reading, a reason ("vacation" | "busy" |
      "sick" | "injured" | "unspecified") and the muscle groups to leave out; it writes
      nothing. rmpStart is the opt-in, and the only call that commits one. */

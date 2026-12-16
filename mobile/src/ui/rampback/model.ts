@@ -118,3 +118,42 @@ export function rampTick(st: State, now: Date): State | null {
   const after = (state as any)?.ramp?.status || null;
   return before === after ? null : state;
 }
+
+/* THE TARGET LINE ON AN EXERCISE, while a plan is running: what this session asks for and
+   what you used to do, so a lighter number on the screen is never a mystery. The web's
+   rmpLineHTML; the numbers are written by the engine into the session row (entry.rampBack)
+   and only the words are made here. */
+export interface RampLine { head: string; say: string }
+export function rampEntryLine(st: State, now: Date, entry: any): RampLine | null {
+  const r = entry && entry.rampBack;
+  if (!r) return null;
+  const bits: string[] = [];
+  /* a planned row carries `weight`; once the session has started the same number is `planWeight` */
+  const w = entry.weight != null && entry.weight !== "" ? entry.weight : entry.planWeight;
+  const load = (v: number) => withEngine(st, now, (e) => safe(() => e.fmtLoad(v), String(v))).result;
+  if (r.usual != null && w != null && w !== "") bits.push("Target " + load(parseFloat(String(w))) + " \u00b7 usual " + load(r.usual));
+  else if (r.repsFrom) bits.push("Target " + String(entry.reps) + " reps \u00b7 usual " + r.repsFrom);
+  if (r.rir) bits.push("Stop about " + r.rir + " reps before failure");
+  if (!bits.length) return null;
+  return { head: "Ramp-Back" + (r.of > 1 ? " \u00b7 week " + r.week + " of " + r.of : ""), say: bits.join(" \u00b7 ") };
+}
+
+/* An exercise the plan covers but has no pre-break number for says so, rather than showing
+   a normal target among ramped ones with nothing to explain it (the web's rmpNoBaselineHTML). */
+export function rampNoBaseline(st: State, now: Date, entry: any): boolean {
+  if (!entry || !entry.name || entry.rampBack) return false;
+  const { result } = withEngine(st, now, (e) => {
+    if (!safe(() => e.rmpActive(), false)) return false;
+    if (!safe(() => e.rmpCovers(entry.name), false)) return false;
+    const p: any = (e.getState() as any).ramp;
+    const key = safe(() => e.nrm(entry.name), entry.name);
+    return !(p && p.baselines && p.baselines[key]);
+  });
+  return result;
+}
+
+/* Is this exercise one the running plan is ramping? False for a muscle group left out on
+   the injury step, which is how "it keeps its normal targets" is proved. */
+export function rampCovers(st: State, now: Date, name: string): boolean {
+  return withEngine(st, now, (e) => safe(() => e.rmpActive() && e.rmpCovers(name), false)).result;
+}

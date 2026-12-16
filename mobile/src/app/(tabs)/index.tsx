@@ -15,6 +15,8 @@ import { Button, Chip, Empty, GlassCard, Rise, Row } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
 import { RestDay, TakeRest } from "../../ui/today/RestDay";
 import { EnergyCard, MorningSheet, SleepRunningSheet, SleepSheet, type Commit } from "../../ui/today/CheckIns";
+import { RampBand, RampOfferSheet } from "../../ui/rampback/RampBack";
+import { rampOffer, rampTick, type RampOffer } from "../../ui/rampback/model";
 import { energyDue, morningDue, restToday, sleepAskedToday, sleepNow, sleepRunning, markAsked, dropSleep } from "../../ui/today/rest";
 import { BriefColumns, PillStrip, briefOf, dayOf } from "../../ui/today/Brief";
 import { GearIcon } from "../../ui/NavIcons";
@@ -82,6 +84,19 @@ export default function Today() {
     if (m.kind === "clock") { void replaceState((s) => markAsked(s, now)); setSheet("morning"); return; }
     if (night && !sleepAskedToday(state, now)) { void replaceState((s) => ({ ...(s as any), sleepAsked: todayStr(now) })); setSheet("sleep"); return; }
     if (m.kind === "open") { void replaceState((s) => markAsked(s, now)); setSheet("morning"); }
+  }, [hasPlan]);  // eslint-disable-line react-hooks/exhaustive-deps
+  /* COMING BACK FROM A BREAK. The offer arrives by itself, once per break, rather than
+     waiting to be found in Settings: that is the only moment it is any use. A break taken
+     while a plan was running ends that plan on the copy, so that copy is written back
+     whether or not the offer is taken up. A plan whose time is up finishes here too. */
+  const [offer, setOffer] = useState<RampOffer | null>(null);
+  const rampAsked = useRef(false);
+  useEffect(() => {
+    if (!hasPlan || rampAsked.current || active) return;
+    rampAsked.current = true;
+    void replaceState((s) => rampTick(s, new Date()) || s);
+    const r = rampOffer(state, now);
+    if (r.offer) { if (r.offer.fresh) void replaceState(() => r.state); setOffer(r.offer); }
   }, [hasPlan]);  // eslint-disable-line react-hooks/exhaustive-deps
   const go = async () => { if (!active && wid) await begin(wid); router.push("/workout"); };
   /* the web asks energy as the session opens; on the phone it sits on the card, one tap, never in the way of Start */
@@ -153,9 +168,11 @@ export default function Today() {
       {/* lane A: the advice stack, "Before you start", only when the engine has a note */}
       {hasPlan && !active && !resting ? <Notes state={state} wid={wid} now={now} /> : null}
       {hasPlan && view && !resting ? <TakeRest view={view} commit={commit} now={now} blocked={!!active || !!done} /> : null}
+      {hasPlan ? <RampBand state={state} commit={commit} now={now} /> : null}
       {hasPlan ? <CycleStrip state={state} /> : null}
       <SleepSheet open={sheet === "sleep"} onClose={() => setSheet("")} commit={commit} now={now} />
       <SleepRunningSheet open={sheet === "running"} onClose={() => setSheet("")} commit={commit} startedAt={pendAt || now.getTime()} now={now} />
+      <RampOfferSheet state={state} offer={offer} commit={commit} now={now} onClose={() => setOffer(null)} />
       <Tour visible={tour} onDone={() => { setTour(false); void replaceState((st) => markTourDone(st)); }} />
       <MorningSheet key={String(pendAt)} open={sheet === "morning"} onClose={() => setSheet("")} commit={commit} pend={pendAt} now={now} />
 

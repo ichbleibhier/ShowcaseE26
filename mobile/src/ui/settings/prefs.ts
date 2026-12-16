@@ -14,7 +14,7 @@ export const PREF_DEFAULTS = {
   volClimb: "peak", researchPicks: true, restDefault: null as number | null, restClock: "down", restAlert: "off",
   dayOrder: "fixed", barMode: "total", barWeight: null as number | null, smithWeight: null as number | null,
   dbStep: null as number | null, plateStep: null as number | null, stackStep: null as number | null,
-  dbMax: null as number | null, plates: null as number[] | null, overloadTips: true, haptics: "on",
+  dbMax: null as number | null, plates: null as number[] | null, overloadTips: true, returnFromBreak: true, haptics: "on",
 };
 export type PrefKey = keyof typeof PREF_DEFAULTS;
 

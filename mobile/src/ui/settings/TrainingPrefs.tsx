@@ -72,6 +72,10 @@ export function TrainingPrefs({ now = Date.now }: { now?: () => number }) {
         <Seg label="Deload weeks" testID="deload" value={p.deloads === "planOnly" ? "planOnly" : "auto"} onPick={(v) => pref("deloads", v, v === "auto" ? "Deloads are suggested" : "Deloads are left to you")}
           opts={[{ v: "auto", t: "Suggest one" }, { v: "planOnly", t: "Leave it to me" }]} />
       </Item>
+      {/* ramp-back (index.html rmpSettingsHTML): absent means on, so only an explicit false turns it off */}
+      <Tog testID="rampback" title="Return-from-break suggestions" on={p.returnFromBreak !== false}
+        onChange={(v) => pref("returnFromBreak", v, v ? "Return-from-break suggestions on" : "Return-from-break suggestions off")}
+        say="After time away, Element 26 offers to lower the prefilled targets for your next sessions and step them back up. Nothing changes unless you accept it, and your plan and your log are never edited. Off, it stays quiet after a break and you set your own loads; a ramp already running is left alone." />
     </Card>
     <Card>
       <Label>The day order{unilateral ? " and one-limb work" : ""}</Label>

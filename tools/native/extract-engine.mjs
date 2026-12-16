@@ -166,6 +166,8 @@ export const ROOTS = [
   "rmpDetect", "rmpShouldPrompt", "rmpBuild", "rmpStart", "rmpEnd", "rmpActive", "rmpWeek",
   "rmpTick", "rmpNoteSession", "rmpBreakDuringRamp", "rmpBaseline", "rmpTier", "rmpGlobalGap",
   "rmpEnabled", "rmpLede", "rmpPreview", "rmpPitch", "rmpCovers", "rmpPrimary",
+  // the name key the plan's baselines are stored under
+  "nrm",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
@@ -180,7 +182,9 @@ export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SC
   "SORE_WORDS", "SORE_BY_PEAK",
   // lane FG: the whole exercise library ({slot: [{name, gear, cue}]}, after the catalogue's load-time merges),
   // so the phone's plan builder searches the web's own list instead of rebuilding one (ui/plan/build/library.ts)
-  "EX_LIBRARY"];
+  "EX_LIBRARY",
+  // coming back from a break: the muscle groups the injury branch offers to leave out
+  "GROUPS"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",

@@ -82,6 +82,8 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
             <Text importantForAccessibility="no" accessibilityElementsHidden style={ETYPE.displayM}>{"."}</Text>
           </View>
         </Rise>}
+        {/* ramp-back (index.html rmpBadgeHTML): a session logged while a ramp ran is marked, nothing more */}
+        {s.rampBack ? <View testID="session-rampback" style={{ flexDirection: "row", marginTop: SP.sm }}><Chip>Ramp-Back</Chip></View> : null}
         {s.feel ? <Text testID="session-feel" style={[ETYPE.callout, { marginTop: SP.sm }]}>{FEEL_WORDS[s.feel - 1]}</Text> : null}
         {s.note ? <Text testID="session-note" style={[ETYPE.body, { fontStyle: "italic", marginTop: SP.sm, color: E.ink2 }]}>“{s.note}”</Text> : null}
       </View>

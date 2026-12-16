@@ -41,6 +41,7 @@ import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
 import { PlateLine, PlateSheet } from "../ui/workout/Plates";
 import { AddSheet } from "../ui/workout/AddSheet";
 import { TravelSheet } from "../ui/workout/TravelSheet";
+import { RampBand, RampEntryLine } from "../ui/rampback/RampBack";
 import { fmtNum, gymBits, gymById, setPref } from "../ui/settings/prefs";
 import { GymSheet } from "../ui/workout/GymSheet";
 import { LiftNav, LiftStrip, nextUnfinished, useSwipe, type GymUnit } from "../ui/workout/gym/Gym";
@@ -456,6 +457,8 @@ export default function Workout() {
     if (!g) return (
       <View key={ei} style={[st.block, allDone && { borderLeftColor: E.green }]}>
         {head(ei)}
+        {/* coming back from a break: what this session asks of this lift, and what it usually asks */}
+        <RampEntryLine state={app.state} now={new Date()} entry={e} testID={`ramp-line-${ei}`} />
         <Rows e={e} ei={ei} sis={e.sets.map((_, si) => si)} v={views[ei]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(e)} {...rowHandlers(ei)} />
         {tools(ei)}
       </View>);
@@ -477,6 +480,7 @@ export default function Workout() {
                   if (!en.sets[r]) return <Text key={li} style={[ETYPE.label, { marginBottom: SP.sm }]}>{g.letter}{k + 1} {en.name}: no set this round</Text>;
                   return <View key={li}>
                     <Text style={[ETYPE.bodyStrong, { marginBottom: SP.xs }]}>{g.letter}{k + 1} {en.name}</Text>
+                    {r === 0 ? <RampEntryLine state={app.state} now={new Date()} entry={en} testID={`ramp-line-${li}`} /> : null}
                     <Rows e={en} ei={li} sis={[r]} v={views[li]} unit={unit} rpeOn={rpeOn} liveSi={nextOf(en)} {...rowHandlers(li)} />
                   </View>;
                 })}
@@ -494,6 +498,8 @@ export default function Workout() {
       <ScrollView contentContainerStyle={{ paddingBottom: (rt ? DOCK_H : SP.huge) + insets.bottom }} keyboardShouldPersistTaps="handled">
         <WorkoutHero startedAt={a.startedAt} day={dayName(app.state as any, a.workoutId).toLowerCase()} done={doneCount} topInset={insets.top} />
         <LiftsLine entries={a.entries} />
+        {/* the plan that is running, with the way out, as on the web's workout screen */}
+        <RampBand state={app.state} now={new Date()} commit={(fn) => { void app.replaceState(fn); }} />
         <LiftStrip units={units} focus={cur} next={firstOpen} onPick={goTo} />
         <View testID="gym-focus" {...swipe}>
           <Rise key={cur} index={0}>{cards[cur]}</Rise>
