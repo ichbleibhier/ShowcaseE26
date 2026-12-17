@@ -163,7 +163,7 @@ export const ROOTS = [
      sheet says are here too (rmpLede, rmpPreview) because they are plain strings built from
      the same numbers, and two copies of a sentence about a plan is two chances to describe
      it differently. The screens themselves are the phone's own. */
-  "rmpDetect", "rmpShouldPrompt", "rmpBuild", "rmpStart", "rmpEnd", "rmpActive", "rmpWeek",
+  "rmpDetect", "rmpShouldPrompt", "rmpBuild", "rmpStart", "rmpEnd", "rmpActive", "rmpWeek", "rmpFirstSession",
   "rmpTick", "rmpNoteSession", "rmpBreakDuringRamp", "rmpBaseline", "rmpTier", "rmpGlobalGap",
   "rmpEnabled", "rmpLede", "rmpPreview", "rmpPitch", "rmpCovers", "rmpPrimary",
   // the name key the plan's baselines are stored under

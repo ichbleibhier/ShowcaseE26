@@ -10,7 +10,7 @@ import { readFileSync } from "fs";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { todayStr } from "@element26/core";
 import { RampBand, RampOfferSheet, WHY, WHY_PAPERS } from "../src/ui/rampback/RampBack";
-import { rampAccept, rampCovers, rampDecline, rampEntryLine, rampNow, rampOffer, rampPreview } from "../src/ui/rampback/model";
+import { rampAccept, rampCovers, rampFirstSession, rampDecline, rampEntryLine, rampNow, rampOffer, rampPreview } from "../src/ui/rampback/model";
 
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
 const NOW = new Date("2026-12-16T12:00:00");
@@ -187,5 +187,38 @@ describe("why ease back in", () => {
   it("control: a sentence the web does not have is not found", () => {
     const html = readFileSync(__dirname + "/../../index.html", "utf8").replace(/\s+/g, " ");
     expect(html).not.toContain("A break of one to three weeks costs a great deal of strength.");
+  });
+});
+
+/* THE CLOCK RUNS ON SESSIONS, NOT ON THE CALENDAR (engine rmpWeek / rmpFirstSession).
+   The phone stamps the first session run under a plan in AppState.begin; without that
+   stamp the engine holds the plan on week one for ever, so this is the half that has to
+   be proved here rather than in the web spec. */
+describe("the clock", () => {
+  const started = (gap: number) => {
+    const s = seeded(gap);
+    return rampAccept(s, NOW, "break", []).state as any;
+  };
+  test("a plan opens on week one and stays there until a session is run under it", () => {
+    const s = started(40);
+    expect(rampNow(s, NOW)!.week).toBe(1);
+    /* three weeks later, with nothing logged */
+    const later = new Date(NOW.getTime() + 21 * 864e5);
+    expect(s.ramp.firstSessionAt).toBeUndefined();
+    expect(rampNow(s, later)!.week).toBe(1);
+  });
+  test("the first session under it starts the clock", () => {
+    const s = started(40);
+    const stamped = rampFirstSession(s, NOW) as any;
+    expect(stamped).not.toBeNull();
+    expect(stamped.ramp.firstSessionAt).toBeGreaterThan(0);
+    const later = new Date(NOW.getTime() + 14 * 864e5);
+    expect(rampNow(stamped, later)!.week).toBe(3);
+  });
+  test("CONTROL: it is stamped once, and never without a plan", () => {
+    const s = started(40);
+    const first = rampFirstSession(s, NOW) as any;
+    expect(rampFirstSession(first, NOW)).toBeNull();
+    expect(rampFirstSession(seeded(40), NOW)).toBeNull();
   });
 });

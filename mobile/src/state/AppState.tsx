@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { normaliseCredential, repairPointer, todayStr, type AccountCredential, type State } from "@element26/core";
 import * as api from "../lib/api";
+import { rampFirstSession } from "../ui/rampback/model";
 import * as store from "../lib/storage";
 import { clearCredential, loadCredential, saveCredential } from "../lib/secure";
 import { SyncQueue, type SyncResult } from "../lib/sync";
@@ -177,7 +178,15 @@ export function AppProvider({ children, now = systemNow }: { children: ReactNode
     },
     enter() { if (cRef.current || mRef.current.localOnly) { setFirstRun("units"); setMode("ready"); } },
     async useOnThisPhone() { await setMeta({ ...mRef.current, localOnly: true }); setFirstRun("units"); setMode("ready"); },
-    async begin(workoutId) { await putActive(startWorkout(sRef.current, workoutId, now(), { sides: true })); },
+    async begin(workoutId) {
+      /* A RAMP-BACK'S WEEKS ARE COUNTED FROM THE FIRST SESSION RUN UNDER IT, not from the
+         day it was accepted (engine rmpWeek). This is where the phone's sessions begin,
+         so this is where that stamp goes; without it a plan would sit on week one for
+         ever here. It writes only the first time. */
+      const stamped = rampFirstSession(sRef.current, new Date());
+      if (stamped) await commit(stamped);
+      await putActive(startWorkout(sRef.current, workoutId, now(), { sides: true }));
+    },
     /* the tick stamps `at` and, when it ends a round, starts the rest (lib/workout.ts logSet) */
     async setSet(ei, si, patch) {
       const a = aRef.current;

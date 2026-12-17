@@ -157,3 +157,12 @@ export function rampNoBaseline(st: State, now: Date, entry: any): boolean {
 export function rampCovers(st: State, now: Date, name: string): boolean {
   return withEngine(st, now, (e) => safe(() => e.rmpActive() && e.rmpCovers(name), false)).result;
 }
+
+/* THE CLOCK STARTS AT THE FIRST SESSION RUN UNDER THE PLAN, not at the day it was
+   accepted (engine rmpWeek / rmpFirstSession). Called where a workout begins, on both
+   screens that begin one. Null means nothing to write, which is the usual answer. */
+export function rampFirstSession(st: State, now: Date): State | null {
+  const p: any = (st as any)?.ramp;
+  if (!p || p.status !== "active" || p.firstSessionAt) return null;
+  return withEngine(st, now, (e) => { e.rmpFirstSession(); }).state;
+}

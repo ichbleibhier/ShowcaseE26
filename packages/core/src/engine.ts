@@ -607,6 +607,7 @@ export interface Engine {
   rmpEnd(status: string): void;
   rmpActive(): boolean;
   rmpWeek(): number;
+  rmpFirstSession(): void;
   /* Finishes a plan whose time is up, or that has nothing left to ramp. Call it where the
      app ticks over; it writes only when something actually changed. */
   rmpTick(): void;

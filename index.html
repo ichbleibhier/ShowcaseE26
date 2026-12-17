@@ -39305,19 +39305,11 @@ function render(fastTab){
   try{ rmpTick(); }catch(e){}
   /* And Fe, who is shown, hidden or stood down by this one call and by nothing else. */
   try{ feTick(); }catch(e){}
-  /* E26_NO_RAMP_PROMPT, the same escape hatch E26_NO_LIVE3D is: a spec driving a screen
-     from a fixture that is weeks old would meet this sheet at every launch, and a prompt
-     is not what those specs are about. tests/specs/_e26.mjs sets it for the whole suite;
-     tests/specs/rampback.mjs turns it back off, because the sheet arriving by itself is
-     the one thing that spec exists to check. */
-  if(!OB && window.E26_NO_RAMP_PROMPT !== true && !$("#modalBg").classList.contains("show")){
-    setTimeout(()=>{
-      if($("#modalBg").classList.contains("show") || OB) return;
-      let d = null;
-      try{ d = rmpBreakDuringRamp() || rmpShouldPrompt(); }catch(e){ d = null; }
-      if(d) openRampBack(d);
-    }, 500);
-  }
+  /* The Ramp-Back sheet used to be asked for here, half a second after any render on any
+     screen. It is asked for in startWorkout() now instead. Opening the app to read your
+     History is not a declaration that you are about to train, and the honest moment to
+     ask how a long gap should change today's numbers is the moment you press Start, when
+     the answer has somewhere to go. */
 }
 
 /* =====================================================================
@@ -58369,6 +58361,18 @@ function startWorkout(wid){
     toast("Finish or discard the workout you're in first");
     return;
   }
+  /* THE RAMP-BACK QUESTION, asked here and nowhere else. Both answers come back to this
+     same call with the sheet closed, so the session that gets built is the one the answer
+     chose: accept and the lighter targets are already in S.ramp when activeEntriesFor()
+     reads them; decline and it is built exactly as it would have been. */
+  if(window.E26_NO_RAMP_PROMPT !== true){
+    let d = null;
+    try{ d = rmpBreakDuringRamp() || rmpShouldPrompt(); }catch(e){ d = null; }
+    if(d){ openRampBack(d, ()=> startWorkout(wid)); return; }
+  }
+  /* The clock on an accepted plan starts at the first session run under it, not at the
+     date it was accepted. */
+  try{ rmpFirstSession(); }catch(e){}
   /* Before the plan is copied into the session, not after: a set cut whose fortnight is
      up has to be back on the programme by the time this reads it, or the session runs a
      day short and the restore only shows up next week. */
@@ -68680,10 +68684,25 @@ function rmpActive(){
   return true;
 }
 /* Which week of the ramp you are in, one-based. */
+/* THE CLOCK RUNS ON TRAINING, NOT ON THE CALENDAR.
+
+   This used to count weeks from the moment you accepted the offer, which is a date, not
+   a session. Accept on a Tuesday you had opened the app to look at History, train the
+   following Wednesday, and your first session back was already on week two's heavier
+   targets; a two-week ramp could finish itself with nothing logged under it at all. The
+   plan is a plan about sessions, so it is measured in sessions: the clock starts at the
+   first workout STARTED under it (rmpFirstSession), and until then every week is week
+   one, however long the app sits unopened. */
 function rmpWeek(){
   const p = S.ramp;
-  if(!p || !p.startedAt) return 1;
-  return Math.floor((Date.now() - p.startedAt) / (7 * DAY_MS)) + 1;
+  if(!p || !p.firstSessionAt) return 1;
+  return Math.floor((Date.now() - p.firstSessionAt) / (7 * DAY_MS)) + 1;
+}
+/* Stamped by startWorkout(), once, on the first session the ramp is in force for. */
+function rmpFirstSession(){
+  const p = S.ramp;
+  if(!p || p.status !== "active" || p.firstSessionAt) return;
+  p.firstSessionAt = Date.now();
 }
 /* THE RAMP ENDS ITSELF. Called from the same places that already tick the app over —
    a render and the end of a session — because a plan that only finishes when you open
@@ -68691,6 +68710,15 @@ function rmpWeek(){
 function rmpTick(){
   const p = S.ramp;
   if(!p || p.status !== "active") return;
+  /* A PLAN THAT WAS RUNNING BEFORE THE CLOCK CHANGED. It has no first session recorded,
+     so it would otherwise be held at week one for ever. The first session logged after
+     it started is exactly what the stamp would have been, and where there is none the
+     plan has not been trained under yet, which is the honest answer. */
+  if(!p.firstSessionAt && p.startedAt){
+    const first = (S.sessions || []).map(x=> x.startedAt || 0)
+      .filter(t=> t >= p.startedAt).sort((a, b)=> a - b)[0];
+    if(first){ p.firstSessionAt = first; saveQuiet(); }
+  }
   if(rmpWeek() > (p.weeks || 1)){ rmpEnd("completed"); return; }
   if(p.rotation && !p.rotation.length){ rmpEnd("completed"); return; }
   /* And it ends early once every adjusted exercise has reached its baseline again. */
@@ -68871,6 +68899,15 @@ function rmpBreakDuringRamp(today){
   if(!p || p.status !== "active") return null;
   const gap = rmpGlobalGap(today);
   if(gap == null || rmpTier(gap) < 1) return null;
+  /* A PLAN YOU HAVE NOT TRAINED UNDER YET HAS NOT BEEN OVERTAKEN BY A BREAK: it IS the
+     break. The gap is measured from your last LOGGED session, so until one is logged
+     under the plan it still reads the very time away the plan was built for. Without
+     this the plan was superseded within half a second of being accepted and the sheet
+     came straight back, which is what happened on the live site; you could not accept a
+     Ramp-Back at all. It is only out of date if the time away has since grown into a
+     bigger tier, and then a fresh, more careful plan is exactly what you want. */
+  const trained = (S.sessions || []).some(x=> (x.startedAt || 0) >= p.startedAt);
+  if(!trained && rmpTier(gap) <= rmpTier(p.breakDays || gap)) return null;
   const keep = p.baselines;
   rmpEnd("superseded");
   const d = rmpDetect(today);
@@ -68954,10 +68991,13 @@ function openRampWhy(back){
    answer, not a dismissal: training normally changes nothing and is not asked again
    for this break. */
 var RAMP_ASK = null;
-function openRampBack(detect){
+/* `after` is what to do once the sheet closes, whichever button closed it: startWorkout()
+   passes a call back to itself, so answering the question starts the workout you asked
+   for. Called with nothing (the Settings "see it again" path), the sheet just closes. */
+function openRampBack(detect, after){
   const d = detect || rmpDetect();
   if(!d) return;
-  RAMP_ASK = {d, reason: null, excluded: []};
+  RAMP_ASK = {d, reason: null, excluded: [], after: (typeof after === "function" ? after : null)};
   rmpAskStep();
 }
 function rmpAskStep(){
@@ -69015,12 +69055,15 @@ function rmpAskStep(){
     <button class="btn ghost" id="rmpNo" style="margin-top:8px">Train normally</button>
     <button class="btn ghost small" id="rmpWhy2" style="margin-top:8px">Why?</button>`);
   const m = $("#modal");
+  const after = (RAMP_ASK && RAMP_ASK.after) || null;
   m.querySelector("#rmpGo").onclick = ()=>{
-    rmpStart(plan); hideModal(); render();
+    rmpStart(plan); hideModal();
     toast("Ramp-Back started", "good");
+    if(after) after(); else render();
   };
   m.querySelector("#rmpNo").onclick = ()=>{
-    S.rampShown = d.key; save(); hideModal(); render();
+    S.rampShown = d.key; save(); hideModal();
+    if(after) after(); else render();
   };
   m.querySelector("#rmpWhy2").onclick = ()=> openRampWhy(d);
 }
@@ -71034,6 +71077,7 @@ function shareViewHTML(r){
    page about the last big one. */
 const NEWS_FOR = "2026.12.17.3";
 const NEWS = [
+  {k:"The Ramp-Back question", s:["It used to arrive on its own, a moment after the app opened, on whatever screen you happened to be reading. It is asked when you press Start workout now, which is the only moment the answer has anywhere to go. Opening Element 26 to look at your History is not a declaration that you are about to train. Whichever way you answer, the workout you asked for starts straight after.","A plan's weeks are counted from the first session you actually do under it, not from the day you accepted it. Accept it and then train nine days later and your first session back is on week one, where it belongs. And accepting a plan no longer cancels it: the time away that produced the offer is no longer read, half a second later, as a fresh break that has overtaken it."]},
   {k:"Meet Fe", s:["Fe is the small glass figure who lives on the page. He drifts to a clear spot, looks over the edge of a card or the tab bar, and brightens when you save a set, a record or a milestone. He never covers a control, a value or a word you are reading: anything in front of him is cut out of him, so he is behind it rather than over it.","He says nothing and decides nothing. No load, no target, no rest and no part of your plan is his, and nothing about your training leaves this phone for him. He is quiet during a workout, he stands down for every sheet, and he follows Reduce Motion. Settings \u203a Fe turns him off, and off he is gone: every screen behaves exactly the same without him."]},
   {k:"The History header", s:["History opened on a big number and a lot of empty space. There is a liquid glass shape across it now, nearly the width of the band, with a chain hooked over the first digit, and the glass on this screen is shaded in steel: broad white reflections that roll across it as it turns, and no colour at all.","Under the count is the one thing the screen did not say anywhere: the day your log starts. The count is still the point of the screen, so nothing is drawn over the middle of it, or over that line."]},
   {k:"Coming back from a break", s:["After time away, Element 26 works out how long you were gone, overall and per muscle, and offers a Ramp-Back: lighter prefilled targets for your next sessions, stepping back up to the numbers you left on. It is an offer. Nothing changes unless you accept it, and your plan and everything you have logged are never touched.",

@@ -130,7 +130,7 @@ const t3 = await ev(()=>{
   const p0 = S.ramp;
   const weeks = [];
   for(let w = 1; w <= p0.weeks; w++){
-    S.ramp.startedAt = Date.now() - (w - 1) * 7 * 86400e3;
+    S.ramp.firstSessionAt = S.ramp.startedAt = Date.now() - (w - 1) * 7 * 86400e3;
     S.ramp.autoAt = w;                                 // hold autoregulation still here
     weeks.push(resolvedProgram(DAYS[0]).find(x=> x.chosen.name === "Back Squat").chosen.weight);
   }
@@ -206,7 +206,7 @@ const auto = await ev(()=>{
       startedAt: at, finishedAt: at + 3600e3, unit: "lb", entries: [
         {name:"Back Squat", sets:[{weight:"180", reps:"5", rpe, done:true},
                                   {weight:"180", reps:"5", rpe, done:true}]}]});
-    S.ramp.startedAt = Date.now() - 7 * 86400e3;
+    S.ramp.firstSessionAt = S.ramp.startedAt = Date.now() - 7 * 86400e3;
     out[kind] = resolvedProgram(DAYS[0]).find(x=> x.chosen.name === "Back Squat").chosen.weight;
   });
   return out;
@@ -218,7 +218,7 @@ const cap = await ev(()=>{
   window.__seed(70);
   rmpStart(rmpBuild(rmpDetect(), "break", []));
   S.ramp.progress[nrm("Back Squat")] = {bank: 20};     // far past the end of the ramp
-  S.ramp.startedAt = Date.now() - 7 * 86400e3;
+  S.ramp.firstSessionAt = S.ramp.startedAt = Date.now() - 7 * 86400e3;
   return resolvedProgram(DAYS[0]).find(x=> x.chosen.name === "Back Squat").chosen.weight;
 });
 ck("and it never goes above baseline", cap === 300, cap);
@@ -240,7 +240,7 @@ ck("and it is not read as evidence that your lifts fell", fin.notEvidence === "a
 const expiry = await ev(()=>{
   window.__seed(70);
   rmpStart(rmpBuild(rmpDetect(), "break", []));
-  S.ramp.startedAt = Date.now() - 9 * 7 * 86400e3;     // long past week 5
+  S.ramp.firstSessionAt = S.ramp.startedAt = Date.now() - 9 * 7 * 86400e3;     // long past week 5
   rmpTick();
   return {ramp: S.ramp, deload: typeof deloadActive === "function"};
 });
@@ -258,7 +258,13 @@ const again = await ev(()=>{
   window.__seed(20);
   rmpStart(rmpBuild(rmpDetect(), "break", []));
   const kept = JSON.parse(JSON.stringify(S.ramp.baselines));
-  /* Another three weeks go by with nothing logged. */
+  /* Another three weeks go by with nothing logged. The fixture used only to SAY this and
+     change nothing, and it passed anyway, because the live code superseded a plan on the
+     very break that had produced it (see 9c). It now does what it says: the gap grows
+     from twenty days to forty-one, a genuine new break a tier above the plan in force. */
+  const DAY = 86400e3;
+  S.sessions.forEach(x=>{ x.startedAt -= 21 * DAY; x.date = new Date(x.startedAt).toLocaleDateString("en-CA"); });
+  save();
   const d = rmpBreakDuringRamp();
   return {ended: !S.ramp, offered: !!d, keptBench: kept[nrm("Barbell Bench Press")].weight,
     back: d && d.keepBaselines ? d.keepBaselines[nrm("Barbell Bench Press")].weight : null};
@@ -308,19 +314,139 @@ const normal = await ev(()=>{
 });
 ck("ending it puts the usual targets straight back", normal.band === false && normal.squat === 300, normal);
 
-/* ---------- 9b. it arrives by itself ---------- */
-console.log("\n9b. arriving on its own");
+/* ---------- 9b. WHEN the offer arrives: at Start workout, never while you browse.
+
+   This section used to assert the opposite, that the sheet came up by itself on any
+   screen half a second after a render. The OWNER asked for the question to be moved:
+   "I didn't start a workout and what if I was just browsing the app and not working out
+   it wouldn't be accurate". So the old expectation is gone, not weakened, and these are
+   the rules that replaced it.
+     old: the offer comes up on its own after a break
+     new: browsing never raises the offer / Start workout does
+
+   Probing the old behaviour also turned up a live bug it was hiding, which 9c covers. */
+console.log("\n9b. asked before a workout, not while you browse");
 await ev(()=>{ window.__seed(20); S.active = null; S.rampShown = null; TAB = "today"; render(); });
 await p.waitForTimeout(1200);
-const self = await ev(()=> ({open: document.getElementById("modalBg").classList.contains("show"),
-  text: document.getElementById("modal").textContent}));
-ck("the offer comes up on its own after a break", self.open && /kept you away/i.test(self.text), self.text.slice(0, 80));
-await ev(()=> hideModal());
-const notAgain = await ev(async ()=>{
-  S.rampShown = rmpDetect().key; save(); render();
-  return new Promise(r=> setTimeout(()=> r(document.getElementById("modalBg").classList.contains("show")), 900));
+const browsing = await ev(()=> ({open: document.getElementById("modalBg").classList.contains("show"),
+  prompt: !!rmpShouldPrompt()}));
+ck("reading Today after a break raises nothing", browsing.open === false, browsing);
+ck("CONTROL: and it is not because there was nothing to offer", browsing.prompt === true, browsing);
+for(const tab of ["history", "body", "research"]){
+  const q = await ev(async t=>{ TAB = t; render();
+    return new Promise(r=> setTimeout(()=> r(document.getElementById("modalBg").classList.contains("show")), 700)); }, tab);
+  ck(`nor does opening ${tab}`, q === false);
+}
+const atStart = await ev(()=>{
+  window.__seed(20); S.active = null; S.rampShown = null; TAB = "today"; render();
+  startWorkout(DAYS[0]);
+  return {open: document.getElementById("modalBg").classList.contains("show"),
+    text: document.getElementById("modal").textContent, active: !!S.active};
 });
-ck("CONTROL: and not a second time for the same break", notAgain === false);
+ck("pressing Start raises the offer", atStart.open && /kept you away/i.test(atStart.text), atStart.text.slice(0, 80));
+ck("and the workout waits for the answer", atStart.active === false, atStart);
+/* Declining has to START THE WORKOUT, or the button did nothing. */
+const declined = await ev(()=>{
+  document.querySelector('[data-rmpreason="break"]').click();
+  document.querySelector("#rmpNo").click();
+  return {open: document.getElementById("modalBg").classList.contains("show"),
+    active: !!S.active, ramp: !!S.ramp, tab: TAB,
+    squat: resolvedProgram(DAYS[0]).find(x=> x.chosen.name === "Back Squat").chosen.weight};
+});
+ck("Train normally starts the workout you asked for", declined.active && declined.open === false, declined);
+ck("CONTROL: at the usual targets, with no plan", declined.ramp === false && declined.squat === 300, declined);
+const askedTwice = await ev(async ()=>{
+  S.active = null; save(); startWorkout(DAYS[0]);
+  return new Promise(r=> setTimeout(()=> r({open: document.getElementById("modalBg").classList.contains("show"),
+    active: !!S.active}), 700));
+});
+ck("CONTROL: and the same break is not asked about twice", askedTwice.open === false && askedTwice.active === true, askedTwice);
+/* Accepting has to start it too, on the lighter targets. */
+const accepted = await ev(()=>{
+  window.__seed(20); S.active = null; S.rampShown = null; TAB = "today"; render();
+  startWorkout(DAYS[0]);
+  document.querySelector('[data-rmpreason="break"]').click();
+  document.querySelector("#rmpGo").click();
+  return {open: document.getElementById("modalBg").classList.contains("show"), active: !!S.active,
+    ramp: !!(S.ramp && S.ramp.status === "active"),
+    squat: (S.active && S.active.entries.find(x=> x.name === "Back Squat") || {}).planWeight};
+});
+ck("Start Ramp-Back starts the workout as well", accepted.active && accepted.open === false, accepted);
+ck("and the session it builds is already on the lighter targets", accepted.ramp && accepted.squat === 240, accepted);
+
+/* ---------- 9c. THE PLAN SURVIVES THE SESSION IT WAS ACCEPTED FOR.
+
+   The bug this catches, which was live: rmpBreakDuringRamp() read the same unchanged gap
+   that produced the offer, decided a new break had overtaken the plan, ended it as
+   "superseded" and asked again. You could not accept a Ramp-Back at all. */
+console.log("\n9c. an accepted plan is not superseded by the break that made it");
+const survive = await ev(async ()=>{
+  window.__seed(20); S.active = null; S.rampShown = null; S.rampLog = []; TAB = "today"; render();
+  startWorkout(DAYS[0]);
+  document.querySelector('[data-rmpreason="break"]').click();
+  document.querySelector("#rmpGo").click();
+  const right = !!(S.ramp && S.ramp.status === "active");
+  render();
+  return new Promise(r=> setTimeout(()=> r({right, later: !!(S.ramp && S.ramp.status === "active"),
+    superseded: !!(S.rampLog || []).length,
+    modal: document.getElementById("modalBg").classList.contains("show")}), 1000));
+});
+ck("it is still running a second later", survive.right && survive.later, survive);
+ck("CONTROL: nothing was archived as superseded, and nothing re-asked",
+  survive.superseded === false && survive.modal === false, survive);
+/* ...but a break that has GROWN since should supersede it, or the guard is just "never". */
+const grown = await ev(()=>{
+  const d = rmpBreakDuringRamp();
+  return {tier: S.ramp ? S.ramp.tier : null, d: !!d};
+});
+ck("CONTROL: an unchanged break does not supersede", grown.d === false, grown);
+const outgrown = await ev(()=>{
+  /* The same accepted plan, but the gap is now a year rather than twenty days. */
+  const DAY = 86400e3;
+  S.sessions.forEach(x=>{ x.startedAt -= 400 * DAY; x.date = new Date(x.startedAt).toLocaleDateString("en-CA"); });
+  save();
+  const d = rmpBreakDuringRamp();
+  return {d: !!d, tier: d ? d.tier : null, ramp: !!S.ramp};
+});
+ck("a break that has outgrown the plan does supersede it", outgrown.d && outgrown.tier === 4, outgrown);
+
+/* ---------- 9d. THE CLOCK RUNS ON SESSIONS, NOT ON THE CALENDAR ---------- */
+console.log("\n9d. the clock");
+const clock = await ev(()=>{
+  window.__seed(70); S.active = null; S.rampShown = null;
+  rmpStart(rmpBuild(rmpDetect(), "break", []));
+  const accepted = rmpWeek();
+  /* Three weeks pass with the app open and nothing logged. */
+  S.ramp.startedAt = Date.now() - 21 * 86400e3;
+  rmpTick();
+  const idle = {week: rmpWeek(), alive: !!S.ramp,
+    squat: resolvedProgram(DAYS[0]).find(x=> x.chosen.name === "Back Squat").chosen.weight};
+  /* Now train under it, and wind that first session back three weeks. */
+  rmpFirstSession();
+  const stamped = !!S.ramp.firstSessionAt;
+  S.ramp.firstSessionAt = Date.now() - 21 * 86400e3;
+  return {accepted, idle, stamped, trained: rmpWeek()};
+});
+ck("a plan opens on week 1", clock.accepted === 1, clock);
+ck("three weeks of not training leaves it on week 1", clock.idle.week === 1 && clock.idle.alive, clock);
+ck("CONTROL: and it has not quietly run its targets up either", clock.idle.squat === 180, clock);
+ck("the first session under it starts the clock", clock.stamped, clock);
+ck("CONTROL: three weeks of training does move it on", clock.trained === 4, clock);
+/* A plan already running when this shipped has no stamp; rmpTick finds the real one. */
+const carried = await ev(()=>{
+  window.__seed(70); S.active = null;
+  rmpStart(rmpBuild(rmpDetect(), "break", []));
+  const at = Date.now() - 14 * 86400e3;
+  S.ramp.startedAt = at - 86400e3;
+  delete S.ramp.firstSessionAt;
+  S.sessions.push({id:"old1", workoutId: DAYS[0], date: new Date(at).toLocaleDateString("en-CA"),
+    startedAt: at, finishedAt: at + 3600e3, unit:"lb",
+    entries:[{name:"Back Squat", sets:[{weight:"180", reps:"5", rpe:"8", done:true}]}]});
+  save(); rmpTick();
+  return {stamp: S.ramp ? S.ramp.firstSessionAt === at : null, week: S.ramp ? rmpWeek() : null};
+});
+ck("a plan from before the change is carried onto the new clock", carried.stamp === true, carried);
+ck("CONTROL: on the week its own sessions say it is on", carried.week === 3, carried);
 
 /* ---------- 10. the history badge ---------- */
 console.log("\n10. history");
