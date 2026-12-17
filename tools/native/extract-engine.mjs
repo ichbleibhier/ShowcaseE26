@@ -222,6 +222,30 @@ export const ROOTS = [
   "slotSiblingsFor", "suggestRpeRamp", "rpeSugSkipped", "rpeSummary",
   // a problem report: what is wrong, and what the app can say about itself
   "reportBlocker", "reportDiag",
+  /* ================= PRIORITY BLOCKS (index.html openSpecPage) =================
+     A block of weeks spent pushing one or two muscles, with everything else held at a level
+     you choose. It is the largest thing in the web app that the phone did not have, and all
+     of its judgement is arithmetic: which muscles are allowed, whether a muscle has earned a
+     block, what two of them cost together, what a setting would do to the rest of the week,
+     and what the plan comes out as. Only the reading and the writing are here. Every spec*
+     function whose name ends in HTML is the web's own markup and stays there. */
+  // which muscles, and whether this one has earned a block
+  "specAllowedMuscles", "specEligibility", "specCooldownLeft", "specRpeCoverage",
+  // two at once: what they cost together, and what the body says before you start
+  "specPairCheck", "specCost", "specOverlaps", "specPreCheck", "specAvgRir",
+  // the level everything else trains at, and what each setting would do to the week
+  "specDefaultSetting", "specSettingPreview", "specKeepAllCheck", "specApplySetting",
+  "specBaselineWeekly", "specStartWeekly", "specOtherWeekly", "specStepFor", "specCeiling",
+  // the plan itself, and the days it needs
+  "specPlan", "specSessionsNeeded", "specSuggestDays", "specCanAddSession", "specBlockWeeks",
+  // a block that is running: what it is, how it is going, and ending it
+  "specActive", "specIsSpecialized", "specSummary", "specPause", "specResume", "specEnd",
+  "specStart", "specGoalChanged", "specActualVsTarget", "specDecisionLine" ,
+  /* The draft, so six steps and a phone ringing cost nothing. specDraftSave is NOT here: it
+     reads the web's own SPEC_UI, which is a module-level variable nothing outside index.html
+     can set, so extracted it would be a function that silently does nothing. The phone writes
+     the same S.specDraft shape itself; reading one back and clearing it are the engine's. */
+  "specDraftLoad", "specDraftClear",
   "nrm",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
@@ -244,6 +268,11 @@ export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SC
      their choices from, so the phone offers the same list in the same order. */
   "HURT_AREAS", "HURT_LEVELS", "HURT_AREA_BY", "HURT_LEVEL_BY",
   "BAR_CHOICES_LB", "BAR_CHOICES_KG", "SMITH_CHOICES_LB", "SMITH_CHOICES_KG",
+  /* PRIORITY BLOCKS: the settings, the step names, the systemic cost of each muscle and the
+     pairs that are not allowed, so the phone offers the same choices in the same order. */
+  "SPEC_SETTINGS", "SPEC_SETTING_LABEL", "SPEC_STEPS", "SPEC_SYSTEMIC_COST", "SPEC_NOT_ALLOWED",
+  "SPEC_BLOCK_WEEKS", "SPEC_BLOCK_WEEKS_MIN", "SPEC_BLOCK_WEEKS_MAX", "SPEC_COOLDOWN_WEEKS",
+  "SPEC_PER_SESSION_LIMIT", "SPEC_PAIR_KEEP_ALL_MAX", "SPEC_DRAFT_DAYS",
   "TECHNIQUES", "TM_DEFAULT", "MESO_RIR", "MAX_SETS_PER_EXERCISE_GEN",
   "RESEARCH_APPLY", 
   "GROUP_REGIONS", "REGIONS", "MKEYS", "MUSCLES",

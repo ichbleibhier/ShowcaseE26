@@ -827,6 +827,78 @@ export interface Engine {
 
   /* The words behind every underlined term. */
   GLOSSARY: Record<string, Any>;
+
+  /* =================== PRIORITY BLOCKS (index.html openSpecPage) ===================
+     A block of weeks spent pushing one or two muscles, with everything else held at a level
+     you choose. Every spec* name ending in HTML is the web's own markup and is not here: what
+     is here is the judgement, which is arithmetic, and the writes.
+
+     The flow, in the order a person meets it: which muscles are allowed, whether each has
+     earned a block, what a pair costs together, what the body says before starting, what each
+     setting would do to the rest of the week, the plan that comes out, and then the block
+     itself, running, pausable and endable. */
+  SPEC_SETTINGS: string[];
+  SPEC_SETTING_LABEL: Record<string, string>;
+  SPEC_STEPS: string[];
+  SPEC_SYSTEMIC_COST: Record<string, number>;
+  SPEC_NOT_ALLOWED: Record<string, Any>;
+  SPEC_BLOCK_WEEKS: number; SPEC_BLOCK_WEEKS_MIN: number; SPEC_BLOCK_WEEKS_MAX: number;
+  SPEC_COOLDOWN_WEEKS: number; SPEC_PER_SESSION_LIMIT: number;
+  SPEC_PAIR_KEEP_ALL_MAX: number; SPEC_DRAFT_DAYS: number;
+  /* Step 1: the muscles a block may be run on, and whether this one has earned one. `A` is a
+     body analysis (computeBodyAnalysisAt). `ok` false comes with `miss`, each entry saying why. */
+  specAllowedMuscles(): string[];
+  specEligibility(muscle: string, A: Any): { ok: boolean; miss: Any[]; cycles: number; rpe: Any };
+  specCooldownLeft(muscle: string): number;
+  specRpeCoverage(muscle: string, since: number): Any;
+  /* Two at once: what they cost together, and what the body says before you start. */
+  /* `why` is one sentence when the pair cannot be run at all; `warns` is a list when it can be run
+     but is worth saying something about. One muscle answers with `warn: null` and no `warns`, so a
+     caller reads both. `override` marks the one case the owner's prefs.specOverride can force. */
+  specPairCheck(muscles: string[]): { ok: boolean; cost?: number; warns?: Any[]; warn?: null; why?: string; blocked?: boolean; override?: boolean };
+  specCost(muscles: string[]): number;
+  specOverlaps(a: string, b: string): Any;
+  specPreCheck(muscles: string[], A: Any): Any[];
+  specAvgRir(muscle: string): number | null;
+  /* The level everything else trains at: what each setting would do to the week, and the one
+     the app would choose. `specApplySetting` changes a block that is already running. */
+  specDefaultSetting(n: number, goal: Any): string;
+  specSettingPreview(muscles: string[], goal: Any, A: Any): Any[];
+  specKeepAllCheck(muscles: string[], goal: Any, A: Any): { ok: boolean; why: string[] };
+  specApplySetting(to: string, why: string): Any;
+  specBaselineWeekly(muscle: string): number;
+  specStartWeekly(baseline: number, n: number, chain: Any, setting: string): number;
+  specOtherWeekly(baseline: number, setting: string, chain: Any, opts?: Any): number;
+  specStepFor(n: number, goal: Any, setting: string): number;
+  specCeiling(n: number, over: number, setting: string): number;
+  /* The plan itself, and the days it needs. `opts` takes {setting, weeks, goal}. */
+  specPlan(muscles: string[], A: Any, opts?: Any): Any;
+  specSessionsNeeded(weekly: number): number;
+  /* `st` is that muscle's entry in a running block's `per`, not null: it reads st.target. */
+  specSuggestDays(muscle: string, st: Any, A: Any): Any[];
+  specCanAddSession(muscle: string, st: Any): boolean;
+  specBlockWeeks(weeks?: number): number;
+  /* A block that is running, how it is going, and ending it. specActive is null when none is.
+     specEnd clears it, so specActive answers null straight after. */
+  specActive(): Any | null;
+  specIsSpecialized(muscle: string): boolean;
+  specSummary(block: Any): Any;
+  specStart(plan: Any): Any | null;
+  specPause(why: string): Any;
+  specResume(): Any;
+  specEnd(why: string): Any;
+  specGoalChanged(goal: Any): Any;
+  specActualVsTarget(muscle: string): Any;
+  specDecisionLine(muscle: string, history: Any): string;
+  /* The draft, so six steps and a phone ringing cost nothing. Load returns null when there is
+     none, and a restarted draft carries `restarted` with the reason: "expired" past a week, or
+     "moved" when a cycle closed underneath it and the numbers it was built on went stale.
+
+     There is no specDraftSave here on purpose. The web's reads SPEC_UI, a module-level variable
+     only index.html sets, so it would be a function that silently did nothing; the phone writes
+     the same S.specDraft shape itself. */
+  specDraftLoad(): Any | null;
+  specDraftClear(): void;
 }
 export interface ImportResult {
   program: Record<string, Any>;

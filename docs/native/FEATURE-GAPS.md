@@ -15,13 +15,12 @@ you can grep for.
 `openingSideFor`, `openPlan`: a dropdown, a modal picker, a time box, a side helper and a tab jump). That leaves **64
 portable screens**.
 
-**Ported: 57. Remaining: 7, of which 3 are blocked on an owner decision.**
+**Ported: 58. Remaining: 6, of which 3 are blocked on an owner decision.**
 
 ## Remaining, with what each one needs
 
 | Screen | index.html | Why it is not built |
 |---|---|---|
-| `openSpecPage` | 27862 | The priority-block setup flow. None of its roughly 90 `spec*` functions or `SPEC_*` tables are in `ENGINE_ROOTS`, so the whole flow needs an extraction pass first. The largest single gap left. |
 | `openCycleWrapped` | 78381 | The end-of-cycle review slides. The native cycle review exists (`ui/finish/**`); this is the web's separate wrapped view, and it is the one screen whose value is mostly presentation. |
 | `openReportSheet` | 31831 | The diagnostics report. Needs the web's report builders extracted. |
 | `openWhatsNew` | 73063 | The release notes. The phone has its own version row; this needs a decision about whether a native build carries the web's NEWS at all. |
@@ -30,6 +29,14 @@ portable screens**.
 | `openMoveNotice` | 73404 | **Blocked on owner decision 11**: the web's "this app moved address" notice has no phone equivalent until there is something to move to. |
 
 The privacy-policy link (owner decision 2) is also still open and is not an `open*` screen.
+
+## Ported since this file was written
+
+- **`openSpecPage`** (27862), the priority-block flow: 38 `spec*` functions and 12 `SPEC_*` tables added to `ENGINE_ROOTS`,
+  and the six steps built as a full-screen flow inside the Plan tab (`ui/spec/`). `specDraftSave` is deliberately NOT
+  extracted: it reads the web's own `SPEC_UI`, a module-level variable nothing outside index.html can set, so extracted it
+  would be a function that silently did nothing. The phone writes the same `S.specDraft` shape itself; reading a draft back
+  and clearing it are the engine's.
 
 ## Partly built, and what is missing from each
 

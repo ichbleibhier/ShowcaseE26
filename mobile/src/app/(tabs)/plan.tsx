@@ -20,6 +20,8 @@ import { PlanHistory } from "../../ui/plan/PlanHistory";
 import { BuildPlanSheet } from "../../ui/plan/build";
 import { QualityCard } from "../../ui/plan/Quality";
 import { TestWeeksCard } from "../../ui/plan/TestWeeks";
+import { SpecFlow } from "../../ui/spec/SpecFlow";
+import { running as specRunning } from "../../ui/spec/model";
 import { ImportPlanSheet } from "../../ui/plan/import";
 import { planDocFile } from "../../ui/plan/planDoc";
 import { shareFile } from "../../ui/data/files";
@@ -42,13 +44,16 @@ export default function Plan() {
   const today = state.program ? todaysWorkoutId(state as any) : undefined;
   const [building, setBuilding] = useState(false);
   const [importing, setImporting] = useState(false);
-  const [view, setView] = useState<{ k: "main" } | { k: "day"; wid: string; name: string } | { k: "split" } | { k: "history" }>({ k: "main" });
+  const [view, setView] = useState<{ k: "main" } | { k: "day"; wid: string; name: string } | { k: "split" } | { k: "history" } | { k: "spec" }>({ k: "main" });
+  /* a priority block that is already running, for the row's own words (index.html specActive) */
+  const spec = useMemo(() => { try { return specRunning(state, Date.now()); } catch { return null; } }, [state]);
   const home = () => setView({ k: "main" });
   /* the top row's "week 3 of 6" */
   const wk = useMemo(() => { try { return (engineFor(state as any) as any).planWeekNow() as { week?: number; of?: number }; } catch { return null; } }, [state]);
   if (view.k === "day") return <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top }}><DayEditor wid={view.wid} dayName={view.name} onBack={home} /></View>;
   if (view.k === "split") return <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top }}><SplitEditor onBack={home} /></View>;
   if (view.k === "history") return <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top }}><PlanHistory onBack={home} /></View>;
+  if (view.k === "spec") return <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top }}><SpecFlow onBack={home} /></View>;
   const finisher = state.program && Array.isArray((state.program as any).finisher) && (state.program as any).finisher.length;
   const meta = wk && wk.week ? `week ${wk.week}${wk.of ? ` of ${wk.of}` : ""}` : `${sp.days.length} days`;
   const todayDay = sp.days.find((d) => d.id === today);
@@ -99,6 +104,9 @@ export default function Plan() {
       <View style={{ marginTop: SP.xl, paddingHorizontal: ED.gutter, flexDirection: "row", flexWrap: "wrap", gap: SP.sm }}>
         <Button title="Change your schedule" kind="secondary" testID="plan-split" onPress={() => setView({ k: "split" })} />
         <Button title="What changed your plan" kind="quiet" testID="plan-history" onPress={() => setView({ k: "history" })} />
+        {/* A BLOCK OF WEEKS SPENT PUSHING ONE THING (index.html openSpecPage). A deliberate trip, so
+            it takes over the screen rather than opening as a sheet off a tap. */}
+        <Button title={spec ? `Priority block: ${spec.names.join(" and ")}` : "Push one muscle for a while"} kind="quiet" testID="plan-spec" onPress={() => setView({ k: "spec" })} />
         <Button title="Build a plan by hand" kind="quiet" testID="plan-build" onPress={() => setBuilding(true)} />
         <Button title="Import a plan" kind="quiet" testID="plan-import" onPress={() => setImporting(true)} />
         {/* lane FG: the web's "Save as .doc", through the share sheet (Files, Mail, AirDrop, Print) */}
