@@ -636,9 +636,14 @@ export interface Engine {
   hurtSettle(id: Any): void;
   hurtRemove(id: Any): void;
   clearEntryHurt(exerciseName: string): void;
-  /* The injury question, asked once per gap rather than every launch. */
-  injuryAskDue(): boolean;
-  markInjuryAnswer(answer?: Any): void;
+  /* The injury question, asked once per gap rather than every launch. It answers with the session
+     it is about and the words in its note that looked like an injury, or null when there is nothing
+     to ask. It was declared `boolean` here, which is a thing nothing in index.html ever returns. */
+  injuryAskDue(): { sess: Session; hit: Any } | null;
+  /* The SESSION and whether it is being marked, not one optional answer: it writes the flag onto
+     that session and onto the day. Declared here as markInjuryAnswer(answer?), which no caller
+     could have got right. */
+  markInjuryAnswer(session: Session, marked: boolean): void;
 
   /* THE BAR UNDER THE LOAD. barAddendFor is what a logged number has to have added to it
      to be a true load; the choices are the racks a person can say they have. */
@@ -650,10 +655,13 @@ export interface Engine {
   smithWeight(): number;
   rememberGymGear(patch: Any): void;
   /* A movement logged with the body's weight in it, and putting that right after. */
-  bwFixCandidates(): Any[];
+  /* The keys are the movements picked in the sheet (bwFixMoves names them), not a plan object: both
+     of these were declared as taking none and taking a plan, and take the same list of keys. */
+  bwFixCandidates(keys: string[]): Any[];
   bwFixMoves(): Any[];
-  bwFixWeightAt(atMs: number): number | null;
-  bwFixApply(plan: Any): Any;
+  /* A date string, "YYYY-MM-DD", not a timestamp: it looks for the weigh-in nearest that DAY. */
+  bwFixWeightAt(day: string): number | null;
+  bwFixApply(keys: string[]): Any;
   bwRemember(exerciseName: string, on: boolean): void;
   /* An extra set, and what kind it is (straight, drop, myo, lengthened partial...). */
   TECHNIQUES: Any;
@@ -702,8 +710,10 @@ export interface Engine {
 
   /* The training week as marks, and the week behind the streak number. */
   streakNow(): Any;
-  streakMarks(weekStartMs?: number): Any;
-  markStreakWeek(weekStartMs: number, value: Any): void;
+  /* The marks are kept against the week's own date-string key, not a timestamp, and streakMarks
+     takes nothing: it hands back the whole map. Both were declared with a weekStartMs. */
+  streakMarks(): Record<string, string>;
+  markStreakWeek(weekKey: string, kind: "ill" | "away" | "" | null): boolean;
 
   /* One session as a document. */
   workoutExport(session: Session): Any;
@@ -760,8 +770,11 @@ export interface Engine {
   /* A tape measurement in the other unit, and a bar mode changed after the fact. */
   tapeConvertPlan(to: string): Any;
   tapeConvertApply(plan: Any): Any;
-  barModeConvertPlan(exerciseName: string, mode: Any): Any;
-  barModeConvertApply(plan: Any): Any;
+  /* The plan is for the whole log, not for one movement: it takes the mode being switched TO and
+     nothing else. Applying it needs to know both ends, because what is added one way is taken off
+     the other. Declared here as (exerciseName, mode) and (plan), which is neither. */
+  barModeConvertPlan(to: string): Any;
+  barModeConvertApply(plan: Any, to: string, from: string): number;
 
   /* A load in the log the plan disagrees with. */
   logFixCandidates(): Any[];
@@ -775,7 +788,12 @@ export interface Engine {
   fixPlanLabel(fix: Any): string;
   fixProjection(fix: Any): Any;
   balanceProjection(fix: Any): Any;
-  applyOwnFix(fix: Any): Any;
+  /* THIS ONE CANNOT BE CALLED FROM OUTSIDE THE WEB, and the signature said otherwise. It takes the
+     INDEX of a weak point, and then reads the chosen route from a module-level `FIX` that only the
+     web's own sheet sets, so from anywhere else it finds nothing and does nothing. The function that
+     does the work is applyFixPlan(muscle, FIX), which is not extracted. Until it is, a caller outside
+     index.html uses applyFinding(idx), which writes the same plan for an under or balance finding. */
+  applyOwnFix(weakIndex: number): Any;
   musclesFor(exerciseName: string): string[];
   planEntriesForMuscle(muscle: string): Any[];
   planSessionSets(workoutId: string): Any;
@@ -792,7 +810,8 @@ export interface Engine {
 
   /* One limb or two. */
   sidesOf(entry: Any): Any;
-  setSidesFor(exerciseName: string, mode: Any): void;
+  /* The ENTRY, not its name: it writes cross / uni onto the object it is handed. */
+  setSidesFor(entry: Any, want: "" | "side" | "cross"): void;
   sidesLine(entry: Any): string;
 
   /* SWAPPING A MOVEMENT: the siblings it could become, and the ramp it keeps. */

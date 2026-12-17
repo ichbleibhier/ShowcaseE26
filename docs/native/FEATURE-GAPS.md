@@ -42,18 +42,24 @@ The privacy-policy link (owner decision 2) is also still open and is not an `ope
 - **The volume sheet's "add a different exercise"**: the row appears only when the sheet is given an `onAddExercise`
   handler, because it has to reach the day editor, which is on another screen.
 
-## Engine signatures known to be wrong
+## Engine signatures that were wrong (fixed 17 Dec)
 
-Found while porting, not fixed here because `packages/core/src/engine.ts` is the hand-written surface and these are a pass
-of their own:
+Eight declarations in `packages/core/src/engine.ts` described a function index.html does not have. Each was checked against
+its definition in index.html and corrected, with the old declaration named in a comment beside it:
 
-- `injuryAskDue()` is typed `boolean`; it returns `{sess, hit}` or null.
-- `markStreakWeek` / `streakMarks` are typed `weekStartMs: number`; they take the date-string week key.
-- `bwFixCandidates()` and `bwFixApply(plan)` take `(keys: string[])`.
+- `injuryAskDue()` was `boolean`; it returns `{sess, hit}` or null.
+- `markInjuryAnswer(answer?)` takes `(session, marked)`.
+- `markStreakWeek` / `streakMarks` were typed `weekStartMs: number`; the marks are kept against the week's date-string key,
+  and `streakMarks` takes nothing at all.
+- `bwFixCandidates()` and `bwFixApply(plan)` both take `(keys: string[])`.
 - `bwFixWeightAt(atMs)` takes a date string, `YYYY-MM-DD`.
 - `barModeConvertPlan(exerciseName, mode)` takes `(to)`; `barModeConvertApply(plan)` takes `(plan, to, from)`.
-- `setSidesFor(exerciseName, mode)` takes `(entryObject, want)`.
-- `applyOwnFix(fix)` takes an index and reads its plan from a module-level variable.
+- `setSidesFor(exerciseName, mode)` takes `(entry, want)`.
+- `applyOwnFix(fix)` takes a weak-point INDEX and reads its route from a module-level `FIX` only the web can set, so it
+  cannot be called from outside index.html at all. The corrected declaration says so.
+
+The generated engine was not touched: these are declarations only, and `tests/specs/engineparity.mjs` still passes with the
+golden fingerprints unchanged.
 
 ## Not reachable without a device
 

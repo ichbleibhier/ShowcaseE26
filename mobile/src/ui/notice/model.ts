@@ -11,9 +11,9 @@ type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /* ---- "Was this a normal session?" (index.html openInjuryAsk) ---- */
 export interface InjuryAsk { date: string; startedAt: number; dayId: string; say: string }
 /* The engine's own question: the newest of the last twelve sessions whose note reads as an injury and has not
-   been answered. The engine types it as a boolean; it returns {sess, hit} or null, as the web's does. */
+   been answered, or null when there is nothing to ask. */
 export function injuryAsk(st: State, now: Date): InjuryAsk | null {
-  const due: Any = withEngine(st, now, (e) => (e as Any).injuryAskDue()).result;
+  const due = withEngine(st, now, (e) => e.injuryAskDue()).result as Any;
   if (!due || !due.sess) return null;
   return { date: due.sess.date, startedAt: due.sess.startedAt, dayId: due.sess.workoutId, say: due.hit.say };
 }
@@ -22,7 +22,7 @@ export const injuryDayName = (st: State, now: Date, id: string): string => withE
 export function answerInjury(st: State, now: Date, ask: InjuryAsk, marked: boolean): State {
   return withEngine(st, now, (e) => {
     const s: Any = (e.getState() as Any).sessions.find((x: Any) => x && x.startedAt === ask.startedAt && x.date === ask.date);
-    if (s) (e as Any).markInjuryAnswer(s, marked);
+    if (s) e.markInjuryAnswer(s, marked);
   }).state;
 }
 export const INJURY_YES = "Marked. Nothing will be learned from that one";
@@ -106,7 +106,7 @@ export function weekSay(w: StreakWeek): string {
 }
 /* markStreakWeek(key, kind): "ill" and "away" are marks, anything else clears. The engine drops its cached streak. */
 export function markWeek(st: State, now: Date, key: string, kind: "ill" | "away" | null): State {
-  return withEngine(st, now, (e) => (e as Any).markStreakWeek(key, kind)).state;
+  return withEngine(st, now, (e) => e.markStreakWeek(key, kind)).state;
 }
 
 /* ---- "Want a nudge?" (index.html pushAskDue, openPushSheet) ---- */
