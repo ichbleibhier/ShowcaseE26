@@ -265,6 +265,32 @@ export const LOOKS: Record<string, {name: string; a: number[]; b: number[]; d: n
   ],
   "o": 1
  },
+ "steel": {
+  "name": "Steel, reflections and no colour",
+  "a": [
+   0.8,
+   3.8,
+   0,
+   0.02
+  ],
+  "b": [
+   0.35,
+   0.5,
+   1.9,
+   0.45
+  ],
+  "d": [
+   2.2,
+   0.5,
+   0.8,
+   0
+  ],
+  "k": [
+   0.62,
+   0.64,
+   0.68
+  ]
+ },
  "deepsplit": {
   "name": "Deep glass, colour on the rim",
   "a": [
@@ -351,9 +377,9 @@ export const POSE: Record<string, {tiltX?: number; tiltY?: number; tiltZ?: numbe
 export const SCENE_SHAPE: Record<string, string> = {"rest":"blob","history":"blob","body":"capsule","program":"links","research":"star","research-paper":"star","settings":"rbox","workout":"torus","move":"blob"};
 /* The accent shapes a screen draws beside its main one (index.html LIVE3D_EXTRA): 'at' is
    [x, y, size] in fractions of the hero band, the rest is the pose. */
-export const EXTRA: Record<string, {type: string; at: number[]; tiltX?: number; tiltY?: number; tiltZ?: number; idle?: number[]}[]> = {"history":[{"type":"torus","at":[0.3,0.28,0.26],"tiltX":0.55,"tiltY":0.4,"idle":[0.08,0.24,0]}]};
+export const EXTRA: Record<string, {type: string; at: number[]; tiltX?: number; tiltY?: number; tiltZ?: number; idle?: number[]}[]> = {"history":[{"type":"links","at":[0.27,0.3,0.3],"tiltX":0.6,"tiltY":0.45,"tiltZ":0.3,"idle":[0.06,0.3,0.04]}]};
 /* The screens that wear their own shading instead of the original X (index.html LIVE3D_LOOK). */
-export const SCENE_LOOK: Record<string, string> = {"history":"deepsplit"};
+export const SCENE_LOOK: Record<string, string> = {"history":"steel"};
 export const lookFor = (scene: string): string => SCENE_LOOK[scene] || "xmatch";
 /* Where a shape sits in the hero band, verbatim from index.html. */
 export const live3dSpot = function(hr, P){

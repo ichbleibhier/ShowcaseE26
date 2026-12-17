@@ -15,12 +15,14 @@ import { join } from "path";
    16 Dec, same screen, owner's follow-up ("i dont like the star its tacky and the shading
    isn't so clean"): the capsule went, the composition is a blob and one ring, and History
    now wears its own shade (deepsplit). Both hashes moved again for that; Today still does
-   not, which the same test still proves. */
+   not, which the same test still proves.
+   17 Dec: the ring became a chain and the shade became steel, so the generated file moved
+   once more. GlassCanvas did not: it already reads the look per screen. */
 const LOCKED: Record<string, string> = {
   "src/ui/glass/GlassCanvas.tsx": "39284fa6e291a2cbda1c6ef2ecf8e84143206b878974b69d2fa976ba62c95093",
   "src/ui/glass/GlassHero.tsx": "56fc4d0720d53b1019c9849ca449bf6c4ad50d795323b7dc3f246e240a6a0b93",
   "src/ui/glass/figure.ts": "c6e4e0ca2e65ef14b1316ee66ed822c63b533907f1b4ce7842b0ab538ef32a7f",
-  "src/ui/glass/glass.generated.ts": "38e5345c814fdd9e228645c3925af574e80c03c635853ca624f111c6801cf993",
+  "src/ui/glass/glass.generated.ts": "61f3e0c210dd5131df7c07d0f0e85052f05ebf68408d97097beb766f832da697",
   "src/ui/glass/motion.ts": "fceef3a706d48cfe1aa18dd15c08bd7d6ce22d0f91aad2feaa41d7ec8eb4c898",
   "src/ui/Hero.tsx": "34fd08ff895f386c7933cbe4b4c8225466e1b9633fb00e5ae66fb4acf758c6d5"
 };

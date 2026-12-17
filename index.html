@@ -8781,11 +8781,14 @@ body[class~="nav-flush"] [data-dg-screen="today"] .dg-hero{flex:1 1 auto;min-hei
    repeated the header's own "74 sessions". The number keeps its meaning for a screen
    reader; the eye gets it from the header. */
 [data-dg-screen="workout"] .dg-num-say,
-[data-dg-screen="history"] .dg-num-say,
 [data-dg-screen="body"] .dg-num-say,
 [data-dg-screen="move"] .dg-num-say{
   width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
 }
+/* History's line is visible again, because it no longer repeats the header: it is the day
+   the log starts, which is on this screen nowhere else. The glass is kept off it, and
+   tests/specs/live3d.mjs holds it there. */
+[data-dg-screen="history"] .dg-num-say{font-size:13px;letter-spacing:.02em}
 
 
 /* The package's surface, without the blur. */
@@ -10142,7 +10145,7 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.17.1";
+const APP_VERSION = "2026.12.17.2";
 /* The stage the app is at, shown after the version wherever a person reads it ("v2026.12.10 beta").
    It is a label only: saved files, reports and the service worker carry APP_VERSION alone. */
 const APP_STAGE = "beta";
@@ -38591,13 +38594,13 @@ function live3dSpot(hr, P){
    composition never sits still in one arrangement. */
 const LIVE3D_EXTRA = {
   history: [
-    {type: "torus", at: [.30, .28, .26], tiltX: .55, tiltY: .4, idle: [.08, .24, 0]}
+    {type: "links", at: [.27, .30, .30], tiltX: .6, tiltY: .45, tiltZ: .3, idle: [.06, .3, .04]}
   ]
 };
 /* THE SHADING, per screen. Every screen wears the original X's shading (D-020) except
    History, which the owner asked to be cleaner than the prism look it was tried in
    (16 Dec): see `deepsplit` in glass/glass3d.js for what moved and why. */
-const LIVE3D_LOOK = {history: "deepsplit"};
+const LIVE3D_LOOK = {history: "steel"};
 function live3dLookFor(scene){
   return LIVE3D_LOOK[scene] || (window.GLASS_CONFIG || {}).live3dLook || "xmatch";
 }
@@ -50633,7 +50636,19 @@ function viewHistory(){
     bake: n ? "" : "hero-history-empty", bakeWord: "day one.",
     live: true,
     heroWord: n ? String(n) : "",
-    heroSays: n === 1 ? "session logged" : "sessions logged"}, viewHistoryBody());
+    /* THE LINE UNDER THE COUNT. It used to read "sessions logged", which only said the
+       header's own "74 sessions" again, so it was hidden from the eye and left to screen
+       readers. It carries the one fact nothing else on this screen does: the day the log
+       starts. The figures below it (54 in 18 weeks, 1.8 a week, 280 records) are not
+       repeated here. */
+    heroSays: historyFirstSay(n)}, viewHistoryBody());
+}
+/* "first logged 12 Jul 2026", from the oldest session there is. Sessions are not kept in
+   date order, so the oldest is found rather than taken off the end. */
+function historyFirstSay(n){
+  if(!n) return "";
+  const first = S.sessions.map(x=> x && x.date).filter(Boolean).sort()[0];
+  return first ? "first logged " + fmtDateShort(first) : (n === 1 ? "session logged" : "sessions logged");
 }
 function showHistorySession(card){
   const slot = card.querySelector("[data-history-lifts]");
@@ -70753,9 +70768,9 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.17.1";
+const NEWS_FOR = "2026.12.17.2";
 const NEWS = [
-  {k:"The History header", s:["History opened on a big number and a lot of empty space. There is a liquid glass shape across it now, nearly the width of the band, with a small ring resting on the first digit, and the glass there is shaded darker than the rest of the app so the colour sits on the rim rather than across the middle of it. The count is still the point of the screen: nothing is drawn over the middle of it."]},
+  {k:"The History header", s:["History opened on a big number and a lot of empty space. There is a liquid glass shape across it now, nearly the width of the band, with a chain hooked over the first digit, and the glass on this screen is shaded in steel: broad white reflections that roll across it as it turns, and no colour at all.","Under the count is the one thing the screen did not say anywhere: the day your log starts. The count is still the point of the screen, so nothing is drawn over the middle of it, or over that line."]},
   {k:"Coming back from a break", s:["After time away, Element 26 works out how long you were gone, overall and per muscle, and offers a Ramp-Back: lighter prefilled targets for your next sessions, stepping back up to the numbers you left on. It is an offer. Nothing changes unless you accept it, and your plan and everything you have logged are never touched.",
     "How light and for how long depends on the break: a week or two is one easier rotation, a month or more is a few weeks of climbing back. Every target can be overridden, and End Ramp-Back puts your usual numbers back at once. You can switch the whole thing off under Settings \u203a How training is run."]},
   {k:"A new Body page", s:["Body opens on one answer: how recovered you are, as one number, and what that means for today. Below it are the muscles your next workout uses, your last seven days, your tiredness and your weight, and the full muscle map.",

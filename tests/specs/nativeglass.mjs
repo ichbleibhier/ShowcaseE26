@@ -56,9 +56,9 @@ try{
   const bgImg = CK.MakeImageFromEncoded(Buffer.from(bgPng.split(",")[1], "base64"));
   /* Every shape in the app's own shade, and History's two in the shade History wears
      (index.html LIVE3D_LOOK, 16 Dec). The second one matters because it runs the OTHER
-     half of the shader: xmatch takes the ported clear.py path (o:1), deepsplit takes the
+     half of the shader: xmatch takes the ported clear.py path (o:1), steel takes the
      knob path, and a port that got only one of them right would have passed before. */
-  const RUNS = [{look: "xmatch", types: TYPES}, {look: "deepsplit", types: ["blob", "torus"]}];
+  const RUNS = [{look: "xmatch", types: TYPES}, {look: "steel", types: ["blob", "links"]}];
   for(const run of RUNS){
   const look = LOOKS[run.look];
   if(!look) throw new Error("glass.generated.ts has no look " + run.look);

@@ -49,6 +49,10 @@ const state = page=> page.evaluate(()=>{
     wordBox: wr ? {l: wr.left - sr.left, t: wr.top - sr.top, r: wr.right - sr.left, b: wr.bottom - sr.top} : null,
     pe: cv ? getComputedStyle(cv).pointerEvents : null,
     look: LIVE3D.look,
+    say: (()=>{ const e = document.querySelector('#app .dg-num-say'); if(!e) return null;
+      const r = e.getBoundingClientRect(), st = getComputedStyle(e);
+      return {text: e.textContent, shown: st.visibility === 'visible' && r.width > 2 && r.height > 2,
+        l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top}; })(),
     heroBottom: (()=>{ const h = document.querySelector('#app .dg-hero, #app .dg-ghero:not(.dg-noart)'); return h ? h.getBoundingClientRect().bottom - sr.top : null; })(),
     canvasBottom: cv ? cv.getBoundingClientRect().bottom - sr.top : null};
 });
@@ -66,9 +70,11 @@ try{
      figure, and they are checked here for all three rather than just the first.
      Was: expect = {history: 'torus'}, shapes === 1. */
   /* 16 Dec, owner: the capsule went and the shading changed. Was: with: ['blob','torus','capsule']
-     and every screen on 'xmatch'. The capsule was not wrong, the owner asked for a quieter
-     composition and a cleaner shade. */
-  const expect = {history: {type: 'blob', with: ['blob', 'torus']}};
+     and every screen on 'xmatch'. 17 Dec, owner again ("the header feels empty and lifeless",
+     "replace the torus with something else"): the ring became a chain and the shade became
+     steel, which has no colour in it at all. Was: with: ['blob','torus'], look 'deepsplit'.
+     None of these were wrong; each described a header the owner then asked to change. */
+  const expect = {history: {type: 'blob', with: ['blob', 'links']}};
   for(const [tab, want] of Object.entries(expect)){
     const type = want.type;
     await page.evaluate(([t, a])=> __go(t, a), [tab, tab === 'workout']);
@@ -96,7 +102,17 @@ try{
     }
     /* THE SHADING IS THE SCREEN'S OWN. Every screen wears the original X (D-020); History
        wears `deepsplit`, which the owner asked for on 16 Dec. The two must not swap. */
-    const wantLook = tab === 'history' ? 'deepsplit' : 'xmatch';
+    /* THE LINE UNDER THE COUNT. On History it is read by the eye now, it says the day the
+       log starts, and no shape is allowed to sit on it. */
+    if(tab === 'history'){
+      ok(s.say && s.say.shown, `history: the line under the count is visible (${s.say ? JSON.stringify(s.say.text) : 'missing'})`);
+      ok(s.say && /^first logged /.test(s.say.text), `history: it says when the log starts (${s.say && s.say.text})`);
+      ok(s.say && !/sessions? logged/.test(s.say.text), 'history: and it does not repeat the header');
+      const over = s.all.filter(x=> Math.hypot(x.x - Math.max(s.say.l, Math.min(x.x, s.say.r)),
+                                               x.y - Math.max(s.say.t, Math.min(x.y, s.say.b))) < x.r * .9);
+      ok(over.length === 0, `history: no glass sits on that line (${over.map(x=> x.type).join(', ') || 'none does'})`);
+    }
+    const wantLook = tab === 'history' ? 'steel' : 'xmatch';
     ok(s.look === wantLook, `${tab}: the shading is ${wantLook} (got ${s.look || 'none'})`);
   }
   /* THE CONTROL for the shading check above: History is the only screen that asks for its

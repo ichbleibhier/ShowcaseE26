@@ -90,7 +90,7 @@ test("the shape sits where the web puts it: History's blob low and right, off th
 test("the one accent lands off the count and inside the band", () => {
   const hr = { left: 0, top: 0, width: 390, height: 440, bottom: 440 };
   const extra = EXTRA.history;
-  expect(extra.map((x) => x.type)).toEqual(["torus"]);
+  expect(extra.map((x) => x.type)).toEqual(["links"]);
   for (const a of extra) {
     const s = live3dSpot(hr, a.at);
     expect(s.size).toBeLessThan(live3dPlace("history", hr).size);   // an accent, not a rival
@@ -101,9 +101,10 @@ test("the one accent lands off the count and inside the band", () => {
 
 /* The shading is the screen's own (index.html LIVE3D_LOOK), and only History asks for one. */
 test("History wears its own shade and every other screen wears the original X", () => {
-  expect(lookFor("history")).toBe("deepsplit");
-  expect(LOOKS.deepsplit).toBeTruthy();
-  expect(LOOKS.deepsplit.a[2]).toBe(0);                 // no glazing bars: what made it look dirty
+  expect(lookFor("history")).toBe("steel");
+  expect(LOOKS.steel).toBeTruthy();
+  expect(LOOKS.steel.a[2]).toBe(0);                     // no glazing bars: what made it look dirty
+  expect(LOOKS.steel.a[3]).toBeLessThan(.05);           // and almost no colour split: steel has none
   for (const s of ["today", "rest", "body", "program", "research", "settings", "workout", "move"]) {
     expect(lookFor(s)).toBe("xmatch");
   }

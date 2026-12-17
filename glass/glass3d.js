@@ -234,6 +234,10 @@ const LOOKS = {
      red and yellow patch in the middle of the shape. Studio brightness down so the hot spot
      stops clipping, glazing bars off (they drew a window frame across the blob), and the
      split narrowed until only the rim carries colour. */
+  /* HISTORY (owner, 17 Dec: "give me different options for shading it... that whole header
+     feels empty and lifeless"). Steel has no colour at all: the life comes from broad white
+     reflections rolling across the shape as it turns, not from a rainbow fringe. */
+  steel:     {name:'Steel, reflections and no colour', a:[.8, 3.8, 0, .02], b:[.35, .5, 1.9, .45], d:[2.2, .5, .8, 0], k:[.62, .64, .68]},
   deepsplit: {name:'Deep glass, colour on the rim', a:[.55, 3.4, 0, .075], b:[.8, .08, 1.6, .45], d:[1.5, .4, 1.2, 0], k:[.44, .46, .52]},
   smoke:     {name:'Grey smoke (between 1 and 11)', a:[.7, 4, 1, .09], b:[.9, .1, 1.6, .4], d:[2, .5, 1.8, 0], k:[.4, .41, .45]},
   noir:      {name:'Noir, neon rim',          a:[.35, 2.2, 0, .12], b:[2.6, .05, 1.1, .2],  d:[1.2, .15, 1.8, 0],  k:[.3, .3, .36]}
