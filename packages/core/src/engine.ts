@@ -618,6 +618,196 @@ export interface Engine {
   rmpLede(detect: Any): string;
   rmpPitch(detect: Any): string;
   rmpPreview(plan: Any): string;
+
+  /* =================== THE RELEASE MIGRATION (17 Dec) ===================
+     The web sheets the phone had not yet grown, each one's arithmetic rather than its
+     markup. Typed loosely where the web's own shape is a plain record the screen walks;
+     the point of the surface is that the names exist and are spelled once. */
+
+  /* A NIGGLE. hurtFor reads the open one for a movement, hurtAdd logs or updates it,
+     hurtSettle ends it and keeps the record, hurtRemove deletes one written by mistake,
+     and clearEntryHurt takes the copy off the running session's entry. */
+  HURT_AREAS: Array<{ k: string; t: string }>;
+  HURT_LEVELS: Array<{ k: string; t: string; d: string }>;
+  HURT_AREA_BY: Record<string, { k: string; t: string }>;
+  HURT_LEVEL_BY: Record<string, { k: string; t: string; d: string }>;
+  hurtFor(exerciseName: string): Any;
+  hurtAdd(exerciseName: string, where: string, level: string, note?: string): Any;
+  hurtSettle(id: Any): void;
+  hurtRemove(id: Any): void;
+  clearEntryHurt(exerciseName: string): void;
+  /* The injury question, asked once per gap rather than every launch. */
+  injuryAskDue(): boolean;
+  markInjuryAnswer(answer?: Any): void;
+
+  /* THE BAR UNDER THE LOAD. barAddendFor is what a logged number has to have added to it
+     to be a true load; the choices are the racks a person can say they have. */
+  BAR_CHOICES_LB: Any[]; BAR_CHOICES_KG: Any[];
+  SMITH_CHOICES_LB: Any[]; SMITH_CHOICES_KG: Any[];
+  barAddendFor(exerciseName: string): number;
+  barDefault(exerciseName: string): number;
+  smithBarDefault(): number;
+  smithWeight(): number;
+  rememberGymGear(patch: Any): void;
+  /* A movement logged with the body's weight in it, and putting that right after. */
+  bwFixCandidates(): Any[];
+  bwFixMoves(): Any[];
+  bwFixWeightAt(atMs: number): number | null;
+  bwFixApply(plan: Any): Any;
+  bwRemember(exerciseName: string, on: boolean): void;
+  /* An extra set, and what kind it is (straight, drop, myo, lengthened partial...). */
+  TECHNIQUES: Any;
+  setKindOptions(entry: Any): Any[];
+  addSetOfKind(entryIndex: number, kind: string, session?: Any): Any;
+  lengthenedWhere(exerciseName: string): Any;
+
+  /* VOLUME: what a muscle is getting, whether that is too much, and the cut that fixes
+     it. volAck* is the "I know, leave it" acknowledgement and its expiry. */
+  MESO_RIR: Any; MAX_SETS_PER_EXERCISE_GEN: number;
+  volEntriesFor(muscle: string): Any[];
+  volOverSignal(muscle: string): Any;
+  volCutRanked(muscle: string): Any[];
+  volCutEffect(muscle: string, cuts: Any): Any;
+  volEffectSay(effect: Any): string;
+  volAckGet(muscle: string): Any;
+  volAckSet(muscle: string, value?: Any): void;
+  volAckClear(muscle: string): void;
+  volAckActive(muscle: string): boolean;
+  /* How good the plan is, as the Plan tab's card says it. */
+  planQuality(opts?: Any): Any;
+  planCheckOpts(): Any;
+  buildMinSets(muscle: string): number;
+  groupSym(group: string): Any;
+  inferExperience(): Any;
+  muscleFrac(exerciseName: string, muscle: string): number;
+
+  /* A TRAINING MAX, the wave it drives and the test week that resets it. */
+  TM_DEFAULT: Any;
+  tmFor(exerciseName: string): number | null;
+  setTmFor(exerciseName: string, value: Any): void;
+  tmStepFor(exerciseName: string): number;
+  tmWanted(exerciseName: string): boolean;
+  tmStore(): Record<string, Any>;
+  maxStore(): Record<string, Any>;
+  setMaxFor(exerciseName: string, value: Any): void;
+  est1RM(weight: number, reps: number): number;
+  programWeek(): number;
+  waveCycleOf(entry: Any): Any;
+  testWeeksNow(): Any;
+  saveTestWeek(value: Any): void;
+
+  /* RECORDS THAT CANNOT BE RIGHT, and the redaction a report goes out with. */
+  badRecordsReport(): Any;
+  rescueRedact(text: string): string;
+
+  /* The training week as marks, and the week behind the streak number. */
+  streakNow(): Any;
+  streakMarks(weekStartMs?: number): Any;
+  markStreakWeek(weekStartMs: number, value: Any): void;
+
+  /* One session as a document. */
+  workoutExport(session: Session): Any;
+  workoutExportText(session: Session): string;
+
+  /* A paper against this person's own training. (researchById is NOT here: it reads the
+     web's cache from localStorage, and the phone has its own.) */
+  RESEARCH_APPLY: Any;
+  researchApplicable(paper: Any): Any;
+  researchMyNumbers(paper: Any): Any;
+
+  /* LANDMARKS: the measured chain, its history, and the words for one. */
+  LM_WHY_WORD: Any;
+  adjustedLandmarks(atMs?: number): Any;
+  landmarkHistory(key: string): Any[];
+  landmarkWithoutManual(key: string): Any;
+  fmtLandmark(key: string, value: Any): string;
+  fmtLandmarkRange(key: string, lo: Any, hi: Any): string;
+
+  /* WHICH MUSCLES A MOVEMENT TRAINS, and a person's own correction to that. */
+  MKEYS: string[]; MUSCLES: Any; REGIONS: Any; GROUP_REGIONS: Any;
+  muscleSourceOf(exerciseName: string): Any;
+  exMuscleRec(exerciseName: string): Any;
+  exMuscleStore(): Record<string, Any>;
+  exmKey(exerciseName: string): string;
+  cleanMuscleMap(map: Any): Any;
+
+  /* A WEAK POINT: the finding, the plan that answers it, and leaving it alone. */
+  QUIET_DAYS: number; SEV_WORD: Any;
+  muscleMetric(muscle: string, analysis?: Any): Any;
+  findingPlan(finding: Any): Any;
+  planAnswersFinding(finding: Any): boolean;
+  planFixesFor(muscle: string): Any[];
+  planFixAnswers(fix: Any, finding: Any): boolean;
+  planFixLine(fix: Any): string;
+  planFixUntested(fix: Any): boolean;
+  applyFinding(finding: Any, choice?: Any): Any;
+  easeMap(): Record<string, Any>;
+  activeEases(): Any[];
+  quietKey(finding: Any): string;
+  quietMap(): Record<string, Any>;
+  isQuiet(finding: Any): boolean;
+  declineCase(finding: Any): Any;
+  declinedMap(): Record<string, Any>;
+
+  /* HOW LONG THEY TRAINED BEFORE THIS APP, and what that seeds. */
+  PRIOR_CHOICES: Any; DEFAULT_PRIOR_WEEKS: number;
+  trainingAgeWeeks(): number;
+  experienceWhy(): Any;
+  decideForMuscle(muscle: string): Any;
+  resnapVolHold(): void;
+  seedCalibrationFromHistory(): Any;
+
+  /* A tape measurement in the other unit, and a bar mode changed after the fact. */
+  tapeConvertPlan(to: string): Any;
+  tapeConvertApply(plan: Any): Any;
+  barModeConvertPlan(exerciseName: string, mode: Any): Any;
+  barModeConvertApply(plan: Any): Any;
+
+  /* A load in the log the plan disagrees with. */
+  logFixCandidates(): Any[];
+  logFixPlanCandidates(): Any[];
+  logFixApply(plan: Any): Any;
+
+  /* THE PLAN FIXES BODY OFFERS, and what each one would do before it is taken. */
+  SESSION_SETS_INFO: Any; SESSION_SETS_MAX: number;
+  fixCandidates(muscle: string): Any[];
+  fixGap(muscle: string): Any;
+  fixPlanLabel(fix: Any): string;
+  fixProjection(fix: Any): Any;
+  balanceProjection(fix: Any): Any;
+  applyOwnFix(fix: Any): Any;
+  musclesFor(exerciseName: string): string[];
+  planEntriesForMuscle(muscle: string): Any[];
+  planSessionSets(workoutId: string): Any;
+  suggestedDaysFor(muscle: string): Any;
+  spreadPlan(muscle: string): Any;
+  spreadWhy(muscle: string): string;
+  swapCollateral(fix: Any): Any;
+  widName(workoutId: string): string;
+  deloadDaysLeft(): number;
+  deloadHoldsVolume(): boolean;
+  queueAfterDeload(fix: Any): void;
+  setFixSlot(slot: Any, value: Any): void;
+  fracWordsFor(exerciseName: string): string;
+
+  /* One limb or two. */
+  sidesOf(entry: Any): Any;
+  setSidesFor(exerciseName: string, mode: Any): void;
+  sidesLine(entry: Any): string;
+
+  /* SWAPPING A MOVEMENT: the siblings it could become, and the ramp it keeps. */
+  slotSiblingsFor(exerciseName: string): Any[];
+  suggestRpeRamp(entry: Any): Any;
+  rpeSugSkipped(entry: Any): boolean;
+  rpeSummary(entry: Any): string;
+
+  /* A PROBLEM REPORT: what is wrong, and what the app can say about itself. */
+  REPORT_KINDS: Any; REPORT_WHY: Any; BACKUP_FIELDS: Any;
+  reportBlocker(): Any;
+  reportDiag(): Any;
+
+  /* The words behind every underlined term. */
+  GLOSSARY: Record<string, Any>;
 }
 export interface ImportResult {
   program: Record<string, Any>;

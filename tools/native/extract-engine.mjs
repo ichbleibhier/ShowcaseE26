@@ -166,7 +166,62 @@ export const ROOTS = [
   "rmpDetect", "rmpShouldPrompt", "rmpBuild", "rmpStart", "rmpEnd", "rmpActive", "rmpWeek",
   "rmpTick", "rmpNoteSession", "rmpBreakDuringRamp", "rmpBaseline", "rmpTier", "rmpGlobalGap",
   "rmpEnabled", "rmpLede", "rmpPreview", "rmpPitch", "rmpCovers", "rmpPrimary",
-  // the name key the plan's baselines are stored under
+  /* ================= THE RELEASE MIGRATION (17 Dec) =================
+     Everything the remaining web sheets compute, so the phone's versions of them are the
+     same arithmetic rather than a second opinion. Grouped by the screen that asks.
+
+     A niggle: logging one, updating it, settling it and removing it. */
+  "hurtFor", "hurtAdd", "hurtSettle", "hurtRemove", "clearEntryHurt",
+  // the injury question, asked once per gap
+  "injuryAskDue", "markInjuryAnswer",
+  // the bar under the load: what it weighs here, and the Smith machine's own carriage
+  "barAddendFor", "barDefault", "smithBarDefault", "smithWeight", "rememberGymGear",
+  // a movement logged with the body's weight in it, and putting that right afterwards
+  "bwFixApply", "bwFixCandidates", "bwFixMoves", "bwFixWeightAt", "bwRemember",
+  // an extra set, and what kind it is
+  "addSetOfKind", "setKindOptions", "lengthenedWhere",
+  // how much volume a muscle is getting, whether that is right, and the cut that fixes it
+  "volEntriesFor", "volAckActive", "volAckClear", "volAckGet", "volAckSet",
+  "volCutEffect", "volCutRanked", "volEffectSay", "volOverSignal",
+  "planQuality", "planCheckOpts", "buildMinSets", "groupSym", "inferExperience", "muscleFrac",
+  // a training max, the wave it drives and the test week that sets it
+  "tmFor", "setTmFor", "tmStepFor", "tmWanted", "tmStore", "maxStore", "setMaxFor",
+  "est1RM", "programWeek", "waveCycleOf", "saveTestWeek", "testWeeksNow",
+  // records that cannot be right, and the redaction the report goes out with
+  "badRecordsReport", "rescueRedact",
+  // the training week as marks, and the week behind the streak number
+  "streakMarks", "streakNow", "markStreakWeek",
+  // one session as a document
+  "workoutExport", "workoutExportText",
+  // a paper, what of it applies to this person, and their own numbers against it
+  "researchApplicable", "researchMyNumbers",
+  // landmarks: the measured chain, its history, and the words for one
+  "adjustedLandmarks", "landmarkHistory", "landmarkWithoutManual", "fmtLandmark", "fmtLandmarkRange",
+  // which muscles a movement trains, and a person's own correction to that
+  "cleanMuscleMap", "exMuscleRec", "exMuscleStore", "exmKey", "muscleSourceOf", 
+  // a weak point: the finding, the plan that answers it, and leaving it alone
+  "activeEases", "applyFinding", "easeMap", "findingPlan", "isQuiet", "muscleMetric",
+  "planAnswersFinding", "planFixAnswers", "planFixLine", "planFixUntested", "planFixesFor",
+  "quietKey", "quietMap", "declineCase", "declinedMap",
+  // the end of a cycle, said as slides
+  
+  // how long they have trained before this app, and what that seeds
+  "trainingAgeWeeks", "decideForMuscle", "experienceWhy", "resnapVolHold", "seedCalibrationFromHistory",
+  // a tape measurement in the other unit, and a bar mode changed after the fact
+  "tapeConvertApply", "tapeConvertPlan", "barModeConvertApply", "barModeConvertPlan",
+  // a load in the log that the plan disagrees with
+  "logFixApply", "logFixCandidates", "logFixPlanCandidates",
+  // the plan fixes Body offers, and what each one would do
+  "applyOwnFix", "fixCandidates", "fixGap", "fixPlanLabel", "fixProjection", "balanceProjection",
+  "musclesFor", "planEntriesForMuscle", "planSessionSets", "suggestedDaysFor", "spreadPlan",
+  "spreadWhy", "swapCollateral", "widName", "deloadDaysLeft", "deloadHoldsVolume",
+  "queueAfterDeload", "setFixSlot", "fracWordsFor",
+  // one limb or two
+  "setSidesFor", "sidesOf", "sidesLine",
+  // swapping a movement for another: the siblings it could become and the ramp it keeps
+  "slotSiblingsFor", "suggestRpeRamp", "rpeSugSkipped", "rpeSummary",
+  // a problem report: what is wrong, and what the app can say about itself
+  "reportBlocker", "reportDiag",
   "nrm",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
@@ -184,7 +239,17 @@ export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SC
   // so the phone's plan builder searches the web's own list instead of rebuilding one (ui/plan/build/library.ts)
   "EX_LIBRARY",
   // coming back from a break: the muscle groups the injury branch offers to leave out
-  "GROUPS"];
+  "GROUPS",
+  /* THE RELEASE MIGRATION (17 Dec): the tables the remaining sheets read their words and
+     their choices from, so the phone offers the same list in the same order. */
+  "HURT_AREAS", "HURT_LEVELS", "HURT_AREA_BY", "HURT_LEVEL_BY",
+  "BAR_CHOICES_LB", "BAR_CHOICES_KG", "SMITH_CHOICES_LB", "SMITH_CHOICES_KG",
+  "TECHNIQUES", "TM_DEFAULT", "MESO_RIR", "MAX_SETS_PER_EXERCISE_GEN",
+  "RESEARCH_APPLY", 
+  "GROUP_REGIONS", "REGIONS", "MKEYS", "MUSCLES",
+  "QUIET_DAYS", "SEV_WORD",
+  "SESSION_SETS_INFO", "SESSION_SETS_MAX", "PRIOR_CHOICES", "DEFAULT_PRIOR_WEEKS",
+  "LM_WHY_WORD", "REPORT_KINDS", "REPORT_WHY", "GLOSSARY", "BACKUP_FIELDS"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",
@@ -197,6 +262,11 @@ export const CUTS = {
   askConfirm: "the web's yes/no sheet (a load that looks wrong); with no host answer the plan is left alone",
   flushHeldCycleReview: "shows the held end-of-cycle review on the web; the phone shows its own",
   profileName: "the web's list of local profiles (PROF); the phone has one person, whose name the host hands in (lane FG, the plan document)",
+  /* THE RELEASE MIGRATION (17 Dec). Each of these redraws a piece of the web page after a
+     write the engine has already done. The arithmetic is the part the phone wants; the
+     redraw is the web's own, and the phone re-renders from its store. */
+  renderSessEditor: "redraws the web's session editor after a set is added or changed",
+  hideModal: "closes the web's sheet once a finding has been applied; the phone closes its own",
 };
 /* What a cut gives back when the host has no function for it, where undefined would break
    the copied code (askConfirm(...).then). */
