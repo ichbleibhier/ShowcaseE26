@@ -278,7 +278,12 @@ export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SC
   "GROUP_REGIONS", "REGIONS", "MKEYS", "MUSCLES",
   "QUIET_DAYS", "SEV_WORD",
   "SESSION_SETS_INFO", "SESSION_SETS_MAX", "PRIOR_CHOICES", "DEFAULT_PRIOR_WEEKS",
-  "LM_WHY_WORD", "REPORT_KINDS", "REPORT_WHY", "GLOSSARY", "BACKUP_FIELDS"];
+  "LM_WHY_WORD", "REPORT_KINDS", "REPORT_WHY", "GLOSSARY", "BACKUP_FIELDS",
+  /* WHAT CHANGED (index.html openWhatsNew): the release notes and the version they describe.
+     Extracted rather than retyped so the phone's "What changed" can never drift from the web's,
+     and so a NEWS entry written once is carried by both. NEWS_FOR is a const, so it travels; it
+     is the version the notes are ABOUT, which is not the phone's own build number. */
+  "NEWS", "NEWS_FOR"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",

@@ -828,6 +828,12 @@ export interface Engine {
   /* The words behind every underlined term. */
   GLOSSARY: Record<string, Any>;
 
+  /* WHAT CHANGED (index.html openWhatsNew). Each entry is {k: the heading, s: the paragraphs},
+     and a paragraph may carry <b> markup, so a reader has to run it through rich text rather
+     than print it. NEWS_FOR is the version the notes are ABOUT, not the build you are on. */
+  NEWS: { k: string; s: string[] }[];
+  NEWS_FOR: string;
+
   /* =================== PRIORITY BLOCKS (index.html openSpecPage) ===================
      A block of weeks spent pushing one or two muscles, with everything else held at a level
      you choose. Every spec* name ending in HTML is the web's own markup and is not here: what

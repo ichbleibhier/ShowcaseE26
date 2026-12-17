@@ -15,20 +15,37 @@ you can grep for.
 `openingSideFor`, `openPlan`: a dropdown, a modal picker, a time box, a side helper and a tab jump). That leaves **64
 portable screens**.
 
-**Ported: 60. Remaining: 4, of which 3 are blocked on an owner decision.**
+**Ported: 62. Remaining: 2, both blocked on an owner decision.**
 
 ## Remaining, with what each one needs
 
 | Screen | index.html | Why it is not built |
 |---|---|---|
-| `openCycleWrapped` | 78381 | The end-of-cycle review slides. The native cycle review exists (`ui/finish/**`); this is the web's separate wrapped view, and it is the one screen whose value is mostly presentation. |
-| `openWhatsNew` | 73063 | The release notes. The phone has its own version row; this needs a decision about whether a native build carries the web's NEWS at all. |
 | `openProfileEditor` / `openProfileManage` / `openProfilePicker` | 61503 and nearby | **Blocked on owner decision 9**: whether the phone has profiles at all. One person per phone is the current answer. |
 | `openMoveNotice` | 73404 | **Blocked on owner decision 11**: the web's "this app moved address" notice has no phone equivalent until there is something to move to. |
 
 The privacy-policy link (owner decision 2) is also still open and is not an `open*` screen.
 
 ## Ported since this file was written
+
+- **`openCycleWrapped`** (78381), the end-of-cycle review slides. **This file was wrong to list it as
+  missing.** It was already built when the line was written: `ui/finish/review.ts` carries
+  `wrappedSlides` and `simpleReview` (the web's `buildWrappedSlides` and `openCycleReviewSimple`),
+  `app/cycle-review.tsx` draws them, `app/_layout.tsx` routes to that screen when a review is held,
+  and `__tests__/a11y2.test.tsx` already covered the slides with VoiceOver on. Checked by reading the
+  screen, not by grepping for a name. The count above is corrected for it.
+
+- **`openWhatsNew`** (73063), the release notes. `NEWS` and `NEWS_FOR` are now extracted as
+  CONSTANTS, so the phone reads the web's own notes rather than carrying a retyped copy that would
+  drift (`ui/news/`). It opens from Settings > Help, where the version already is, and closing it
+  writes `seenNews` against `NEWS_FOR`, which is the same mark the web keeps, so notes read on one
+  surface are not shown again on the other. Two deliberate differences, both in the file's header:
+  the "Element 26 is moving" entry is dropped, because telling a reader who is holding the App Store
+  app to download their data before the website closes is at best confusing, and the web's closing
+  "Build me a plan" card is offered by the caller rather than reached for across the app. It is NOT
+  shown automatically at launch: the web reopens its page when `NEWS_FOR` changes, and doing the same
+  on a first native build would open release notes about the website over a new install. That one is
+  a launch decision and is left to the owner.
 
 - **`openSpecPage`** (27862), the priority-block flow: 38 `spec*` functions and 12 `SPEC_*` tables added to `ENGINE_ROOTS`,
   and the six steps built as a full-screen flow inside the Plan tab (`ui/spec/`). `specDraftSave` is deliberately NOT

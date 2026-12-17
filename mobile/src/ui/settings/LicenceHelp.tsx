@@ -11,6 +11,8 @@ import { MIT_MUSCLEMAP } from "./prefs";
 import { useApp } from "../../state/AppState";
 import { Tour } from "../tour/Tour";
 import { markTourDone } from "../tour/tour";
+import { WhatsNewSheet } from "../news/WhatsNew";
+import { newsFacts, newsSeen, markNewsSeen } from "../news/news";
 
 import { SP } from "../tokens";
 const link = (url: string) => () => { Linking.openURL(url).catch(() => {}); };
@@ -49,6 +51,10 @@ export function Licensing() {
 export function Help() {
   const { state, replaceState } = useApp();
   const [tour, setTour] = useState(false);
+  const [news, setNews] = useState(false);
+  /* the version the release notes are about, which is not the build number above it */
+  const notes = newsFacts();
+  const read = newsSeen(state);
   return (<>
     <Card>
       <Label>Element 26</Label>
@@ -61,6 +67,16 @@ export function Help() {
       <Text style={T.small}>A question, something broken, or an idea. It goes to the Element 26 team with the version you are on and any errors the app caught. Use "Report a problem" on the Settings page.</Text>
       <Text style={[T.small, { marginTop: SP.xs, fontWeight: "700" }]}>Never your workouts.</Text>
     </Card>
+    {/* the web's "What changed in v..." (openWhatsNew). The release notes live where the version
+        already is; closing them marks them seen, which is the same mark the web keeps. */}
+    {notes.sections.length ? (
+      <Card>
+        <Label>What changed</Label>
+        <Text style={T.small}>{read ? `You have read the notes for version ${notes.version}.` : `What is new in version ${notes.version}, in order.`}</Text>
+        <Chip testID="help-news" title={read ? "Read them again" : "What changed"} onPress={() => setNews(true)} />
+      </Card>
+    ) : null}
+    <WhatsNewSheet visible={news} onClose={() => { setNews(false); void replaceState((st) => markNewsSeen(st)); }} />
     {/* lane FG: the web's "Take the tour" / "Show the tour again" in Help */}
     <Card>
       <Label>The tour</Label>
