@@ -11,7 +11,7 @@ import { planFor } from "../../lib/workout";
 import { Hero } from "../../ui/Hero";
 import { GLASS_DAY } from "../../ui/heroes";
 import { CycleStrip } from "../../ui/today/CycleStrip";
-import { Button, Chip, Empty, GlassCard, Rise, Row } from "../../ui/kit";
+import { Button, Chip, Empty, GlassCard, Rise, Row, Toast } from "../../ui/kit";
 import { C, T } from "../../ui/theme";
 import { RestDay, TakeRest } from "../../ui/today/RestDay";
 import { EnergyCard, MorningSheet, SleepRunningSheet, SleepSheet, type Commit } from "../../ui/today/CheckIns";
@@ -31,6 +31,11 @@ import { DueRows } from "../../ui/today/DueRows";
 import { Notes } from "../../ui/today/Notes";
 import { Tour } from "../../ui/tour/Tour";
 import { markTourDone, tourSeen } from "../../ui/tour/tour";
+import { InjuryAskSheet, PriorAskSheet, PushSheet, StreakRow } from "../../ui/notice/Asks";
+import { injuryAsk, priorAskDue, pushAskDue, streakView, type InjuryAsk } from "../../ui/notice/model";
+import { readPushFlags, writePushFlags } from "../../ui/notice/flags";
+import { isOn } from "../../ui/reminders";
+import { permission } from "../../ui/reminders/notify";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 export default function Today() {
@@ -98,6 +103,41 @@ export default function Today() {
     const r = rampOffer(state, now);
     if (r.offer) { if (r.offer.fresh) void replaceState(() => r.state); setOffer(r.offer); }
   }, [hasPlan]);  // eslint-disable-line react-hooks/exhaustive-deps
+  /* lane TODAY: the three questions the web asks on the way in, below the hero and one per open, in the web's
+     order (index.html render: the injury question, then the training-age question; openingPrompts: the push offer).
+     400 ms after the screen is up and never over another sheet, as the web waits and checks for an open modal. */
+  const [ask, setAsk] = useState<"" | "injury" | "prior" | "push">("");
+  const [injury, setInjury] = useState<InjuryAsk | null>(null);
+  const [say, setSay] = useState("");
+  const asked = useRef(false);
+  const busy = useRef(false);
+  busy.current = sheet !== "" || tour || !!offer || !!active;
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  useEffect(() => {
+    if (!hasPlan || asked.current) return;
+    asked.current = true;
+    /* no cleanup on purpose: a dev double-run of this effect would clear the timer and the ref would then forbid a
+       second one, so the question would never be asked. A late setState on a left screen is harmless. */
+    setTimeout(async () => {
+      if (busy.current) return;
+      const st = stateRef.current, at = new Date();
+      const q = injuryAsk(st, at);
+      if (q) { setInjury(q); setAsk("injury"); return; }
+      if (priorAskDue(st)) { setAsk("prior"); return; }
+      const f = await readPushFlags();
+      if (f.never || f.asked === todayStr(at) || busy.current) return;
+      const perm = await permission();
+      if (pushAskDue({ hasPlan: true, on: await isOn(), never: f.never, asked: f.asked, blocked: perm === "denied" || perm === "unavailable" }, at)) {
+        await writePushFlags({ asked: todayStr(at) });
+        setAsk("push");
+      }
+    }, 400);
+  }, [hasPlan]);  // eslint-disable-line react-hooks/exhaustive-deps
+  /* a line of feedback the web shows as a toast */
+  const tell = (m: string) => { setSay(m); announce(m, { queue: true }); setTimeout(() => setSay(""), 3200); };
+  const askCommit: Commit = (fn, message) => { void replaceState(fn); if (message) tell(message); };
+  const streak = useMemo(() => (hasPlan ? streakView(state, now) : null), [state, hasPlan, tick]);  // eslint-disable-line react-hooks/exhaustive-deps
   const go = async () => { if (!active && wid) await begin(wid); router.push("/workout"); };
   /* the web asks energy as the session opens; on the phone it sits on the card, one tap, never in the way of Start */
   const askEnergy = hasPlan && !resting && !done && facts.energy;
@@ -107,6 +147,7 @@ export default function Today() {
   useAnnounceOnReturn(hasPlan ? status : "", joinLabel([status, name]));
   const word = wid ? name.toLowerCase() + "." : "today.";
   return (
+    <>
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
       <View style={{ paddingTop: insets.top }}>
         <Hero art={wid ? GLASS_DAY[wid] : null} word={word} height={wid && GLASS_DAY[wid] ? 520 : 220} />
@@ -170,12 +211,17 @@ export default function Today() {
       {hasPlan && view && !resting ? <TakeRest view={view} commit={commit} now={now} blocked={!!active || !!done} /> : null}
       {hasPlan ? <RampBand state={state} commit={commit} now={now} /> : null}
       {hasPlan ? <CycleStrip state={state} /> : null}
+      {hasPlan ? <StreakRow view={streak} commit={askCommit} now={now} /> : null}
       <SleepSheet open={sheet === "sleep"} onClose={() => setSheet("")} commit={commit} now={now} />
       <SleepRunningSheet open={sheet === "running"} onClose={() => setSheet("")} commit={commit} startedAt={pendAt || now.getTime()} now={now} />
       <RampOfferSheet state={state} offer={offer} commit={commit} now={now} onClose={() => setOffer(null)} />
       <Tour visible={tour} onDone={() => { setTour(false); void replaceState((st) => markTourDone(st)); }} />
       <MorningSheet key={String(pendAt)} open={sheet === "morning"} onClose={() => setSheet("")} commit={commit} pend={pendAt} now={now} />
-
+      {ask === "injury" ? <InjuryAskSheet ask={injury} state={state} commit={askCommit} now={now} onClose={() => setAsk("")} /> : null}
+      <PriorAskSheet open={ask === "prior"} state={state} commit={askCommit} now={now} onClose={() => setAsk("")} />
+      <PushSheet open={ask === "push"} state={state} replaceState={replaceState} now={now} onClose={() => setAsk("")} onSay={tell} />
     </ScrollView>
+    {say ? <Toast testID="today-toast" message={say} visible /> : null}
+    </>
   );
 }

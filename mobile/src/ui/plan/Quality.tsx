@@ -11,17 +11,18 @@ import { SectionLabel } from "../editorial";
 import { ED, SP, R } from "../tokens";
 import { useLargeText } from "../a11y";
 import { planCheck, r1, lm, type PlanCheck, type VolRow } from "./quality";
+import { VolSheetsHost } from "./VolSheets";
 import type { State } from "@element26/core";
 
 const inkOf = (s: string) => s === "under" ? SEM.bad.ink : s === "over" ? SEM.warn.ink : s === "kept" ? E.ink3 : SEM.good.ink;
 const reading = (x: VolRow) => `${r1(x.v)}${x.mev > 0 ? " of " + lm(x.mev) : ""}`;
 
-function VolBar({ x }: { x: VolRow }) {
+function VolBar({ x, onPress }: { x: VolRow; onPress: (g: string) => void }) {
   const ink = inkOf(x.state);
   const large = useLargeText();
   return (
-    <View testID={`vol-${x.g}`} style={[s.row, large && { flexDirection: "column", alignItems: "flex-start", gap: SP.xs }]}
-      accessible accessibilityRole="text"
+    <PressableScale testID={`vol-${x.g}`} scale={false} onPress={() => onPress(x.g)} style={[s.row, large && { flexDirection: "column", alignItems: "flex-start", gap: SP.xs }]}
+      accessibilityRole="button"
       accessibilityLabel={`${x.name}, ${r1(x.v)} sets a week of at least ${lm(x.mev)}${x.kept ? ", kept on purpose" : ""}`}>
       <Text style={s.sym}>{x.sym}</Text>
       <View style={s.mid}>
@@ -32,7 +33,7 @@ function VolBar({ x }: { x: VolRow }) {
         </View>
       </View>
       <Text style={[s.read, { color: ink }]}>{reading(x)}</Text>
-    </View>
+    </PressableScale>
   );
 }
 
@@ -51,6 +52,7 @@ function Fold({ title, testID, children }: { title: string; testID: string; chil
 
 export function QualityCard({ state, now }: { state: State; now: number }) {
   const q: PlanCheck = useMemo(() => planCheck(state, now), [state, now]);
+  const [open, setOpen] = useState<string | null>(null);
   if (q.error) return (
     <View testID="plan-quality-error" style={{ paddingHorizontal: ED.gutter, marginTop: ED.section }}>
       <SectionLabel style={{ marginHorizontal: 0, marginTop: 0 }}>A look at your plan</SectionLabel>
@@ -63,7 +65,7 @@ export function QualityCard({ state, now }: { state: State; now: number }) {
     <View testID="plan-quality">
       <SectionLabel right={q.under.length && q.under[0].state === "under" ? "under target this week" : undefined}>A look at your plan</SectionLabel>
       <View style={{ paddingHorizontal: ED.gutter }}>
-        {q.under.map((x) => <VolBar key={x.g} x={x} />)}
+        {q.under.map((x) => <VolBar key={x.g} x={x} onPress={setOpen} />)}
         {q.legend ? (
           <View style={s.leg}>
             {([["under", SEM.bad.ink], ["in range", SEM.good.ink], ["over", SEM.warn.ink]] as const).map(([t, c]) => (
@@ -73,7 +75,7 @@ export function QualityCard({ state, now }: { state: State; now: number }) {
         ) : null}
         {q.rest.length ? (
           <Fold testID="plan-quality-more" title={`the other ${q.rest.length} muscle${q.rest.length === 1 ? "" : "s"}`}>
-            {q.rest.map((x) => <VolBar key={x.g} x={x} />)}
+            {q.rest.map((x) => <VolBar key={x.g} x={x} onPress={setOpen} />)}
           </Fold>
         ) : null}
         {q.fails.map((f, i) => (
@@ -95,6 +97,7 @@ export function QualityCard({ state, now }: { state: State; now: number }) {
         <Text testID="plan-quality-say" style={[ETYPE.callout, { marginTop: SP.md, color: E.ink3 }]}>
           {q.lead}{q.rest.length ? "" : " Each bar is a week's sets; the mark on it is the least that muscle needs."}
         </Text>
+        <VolSheetsHost g={open} onClose={() => setOpen(null)} />
       </View>
     </View>
   );

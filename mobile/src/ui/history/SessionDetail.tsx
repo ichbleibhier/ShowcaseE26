@@ -19,6 +19,8 @@ import { GlassHead } from "../editorial/GlassHead";
 import { sessionHead } from "../editorial/heads";
 import { HairlineRow } from "../editorial";
 import { SessionEditor } from "./SessionEditor";
+import { workoutOut } from "../data/model";
+import { shareFile } from "../data/files";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -28,9 +30,12 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
   const { state } = useApp();
   const insets = useSafeAreaInsets();
   const [fixing, setFixing] = useState(false);
+  const [said, setSaid] = useState("");
   const unit = unitsOf(state);
   const s = (state.sessions || []).find((x) => x.id === id) as Any;
   const engine = useMemo(() => (s ? engineFor(state) : null), [state, s]);
+  /* what the export would hold, for the row under it (index.html openWorkoutExport's subtitle) */
+  const out = useMemo(() => { try { return id ? workoutOut(state, Date.now(), id) : null; } catch { return null; } }, [state, id]);
   const top = { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32 };
   if (!s || !engine) {
     return (
@@ -173,7 +178,18 @@ export function SessionDetail({ id, onBack }: { id?: string; onBack?: () => void
       ) : null}
       {/* lane FG: correct what was logged */}
       <View style={{ marginTop: ED.section - SP.md }}>
-        <HairlineRow testID="session-fix" label="Fix this session" sub="Weights, reps, date, or delete it" onPress={() => setFixing(true)} last />
+        <HairlineRow testID="session-fix" label="Fix this session" sub="Weights, reps, date, or delete it" onPress={() => setFixing(true)} />
+        {/* ONE WORKOUT, OUT (index.html openWorkoutExport). The backup is every workout; this is the
+            one on the screen, which is what goes to a coach or beside a spreadsheet. The web offers
+            Copy and Download; a phone has one share sheet that covers both, so there is one action. */}
+        <HairlineRow testID="session-export" label="Export this workout"
+          sub={out ? `${out.exercises} ${out.exercises === 1 ? "exercise" : "exercises"}, ${out.workingSets} working sets, as JSON` : "Every set with its load, reps, effort and rest"}
+          last onPress={async () => {
+            if (!out) { setSaid("That session is not here any more."); return; }
+            try { const r = await shareFile(out.file); setSaid(r === "shared" ? "" : "Sharing is not available on this device."); }
+            catch { setSaid("Couldn't write the file. Try again."); }
+          }} />
+        {said ? <Text testID="session-export-msg" accessibilityLiveRegion="polite" style={[ETYPE.callout, GUT, { marginTop: SP.sm }]}>{said}</Text> : null}
       </View>
       {id ? <SessionEditor id={id} visible={fixing} onClose={() => setFixing(false)} onDeleted={() => { setFixing(false); onBack?.(); }} /> : null}
     </ScrollView>

@@ -5,10 +5,14 @@
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 import { useApp } from "../../state/AppState";
+import type { State } from "@element26/core";
 import { Button, Card, Label } from "../kit";
 import { C, FONT, GLASS, T, TYPE } from "../theme";
 import { Chip, ChipRow, Item, Seg } from "./controls";
 import { useEdit } from "./useEdit";
+import { ConvertSheet } from "../workout/BarSheet";
+import { convertApply, convertFacts, CONVERT_LEFT_ALONE, type ConvertFacts } from "../workout/barkit";
+import { announce } from "../a11y";
 import {
   addGym, BAR_CHOICES, clearGymKit, DB_STEPS, fmtNum, forgetGym, gymBits, gymById, gymHasOwnKit, gymsOf, homeId, kgIn, newId, PLATE_PICK, PLATE_STEPS,
   platesOwned, prefsOf, renameGym, setGymNum, setPref, setUsualNum, STACK_STEPS, toggleGymPlate, toggleHome, toggleUsualPlate, type Gym,
@@ -37,6 +41,10 @@ export function Gyms() {
   const fmt = (n: number) => fmtNum(n) + " " + unit;
   const [sel, setSel] = useState<string | null>(null);
   const [adding, setAdding] = useState("");
+  /* THE OLD NUMBERS, AFTER THE CONVENTION CHANGES (index.html openBarModeConvert). Switching between
+     "bar and plates" and "plates only" does not change what was lifted, only the number written for
+     it, so everything already written is offered the same change. */
+  const [convert, setConvert] = useState<{ facts: ConvertFacts; state: State; to: string; from: string } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [rename, setRename] = useState("");
   /* the gym the kit section is about: the one picked, else home, else the first */
@@ -144,7 +152,14 @@ export function Gyms() {
       <Label>{gs.length ? "Your usual kit, what a gym falls back to" : "Your kit"}</Label>
       <Text style={T.small}>{gs.length ? "Used by any gym that has not named its own, and by anything asked with no gym at all." : "No gyms saved yet, so this is what every suggestion is worked out from. Add a gym and anything different about it overrides these."}</Text>
       <Item title="The number you write down for a barbell" say="Either way it is the whole load, never one side. Same for a Smith machine.">
-        <Seg label="Bar in the number" testID="barmode" value={p.barMode === "plates" ? "plates" : "total"} onPick={(v) => edit((z) => setPref(z, "barMode", v), v === "total" ? "Bar and plates" : "Plates only")}
+        <Seg label="Bar in the number" testID="barmode" value={p.barMode === "plates" ? "plates" : "total"} onPick={(v) => {
+            const from = p.barMode === "plates" ? "plates" : "total";
+            void edit((z) => {
+              const next = setPref(z, "barMode", v);
+              if (v !== from) { const f = convertFacts(next, app.active, Date.now(), v, from); if (f) setConvert({ facts: f, state: next, to: v, from }); }
+              return next;
+            }, v === "total" ? "Bar and plates" : "Plates only");
+          }}
           opts={[{ v: "total", t: "Bar + plates", d: "A " + (barW ?? (kg ? 20 : 45)) + " " + unit + " bar with a " + (kg ? 20 : 45) + " on each end is " + ((barW ?? (kg ? 20 : 45)) + (kg ? 40 : 90)) + "." },
             { v: "plates", t: "Plates only", d: "The same bar is " + (kg ? 40 : 90) + ", the plates with the bar left out." }]} />
       </Item>
@@ -172,6 +187,11 @@ export function Gyms() {
         <Typed testID="usual-smith" label="What the empty Smith carriage weighs" value={p.smithWeight} placeholder={(kg ? "10" : "25") + " if you leave it blank"} onCommit={(r) => edit((z) => setUsualNum(z, "smithWeight", r), "Smith carriage saved")} />
       </Item>
     </Card>
+    {convert ? <ConvertSheet facts={convert.facts}
+      onGo={() => { const c = convert; setConvert(null);
+        const r = convertApply(c.state, app.active, Date.now(), c.to, c.from);
+        void app.replaceState(() => r.state); announce(r.said, { queue: true }); }}
+      onLeave={() => { setConvert(null); announce(CONVERT_LEFT_ALONE, { queue: true }); }} /> : null}
   </>);
 }
 const s = StyleSheet.create({

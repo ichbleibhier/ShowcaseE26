@@ -46,6 +46,27 @@ export function csvFile(st: State, who: string | null | undefined, now: number):
   const e = engineOn(st, now);
   return { name: "element26-" + slugOf(who) + "-workout-log-" + e.todayStr() + ".csv", text: e.buildCSV(), mime: "text/csv", uti: "public.comma-separated-values-text" };
 }
+/* ONE WORKOUT, OUT (index.html openWorkoutExport / workoutExportText). The backup is every
+   workout; this is the one you are looking at, which is what somebody sends to a coach or keeps
+   beside a spreadsheet. The text is the engine's workoutExportText, so the file a phone writes and
+   the file the web writes are the same file.
+
+   The web offers Copy and Download. A phone has one share sheet that covers both and more (Files,
+   Mail, AirDrop, a message), so there is one action here rather than two, and no clipboard
+   dependency added for a thing the share sheet already does. */
+export interface WorkoutOut { file: OutFile; exercises: number; workingSets: number; lines: number }
+export function workoutOut(st: State, now: number, sessId: string): WorkoutOut | null {
+  const e = engineOn(st, now);
+  const s: Any = ((e.getState() as Any).sessions || []).find((x: Any) => x && x.id === sessId);
+  if (!s) return null;
+  const text = (e as Any).workoutExportText(s);
+  let workingSets = 0;
+  try { workingSets = Number((e as Any).workoutExport(s).workout.workingSets) || 0; } catch { workingSets = 0; }
+  const day = String(s.date || "").slice(0, 10) || e.todayStr();
+  return { file: { name: "element26-workout-" + day + ".json", text, mime: "application/json", uti: "public.json" },
+    exercises: Array.isArray(s.entries) ? s.entries.length : 0, workingSets, lines: text.split("\n").length };
+}
+
 /* What would be in the file, for the screen: how many workouts and how many rows. */
 export function exportSummary(st: State): { sessions: number; rest: number; skipped: number } {
   const s: Any = st || {};

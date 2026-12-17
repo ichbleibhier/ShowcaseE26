@@ -23,9 +23,9 @@ export function BodySheet({ open, onClose, title, children, testID }: { open: bo
   );
 }
 /* what a sheet shows while it closes: the last thing it was asked to show */
-function useHeld<T>(v: T | null): T | null { const r = useRef<T | null>(v); if (v) r.current = v; return v || r.current; }
+export function useHeld<T>(v: T | null): T | null { const r = useRef<T | null>(v); if (v) r.current = v; return v || r.current; }
 
-const Line = ({ k, v, color }: { k: string; v: string; color?: string }) => (
+export const Line = ({ k, v, color }: { k: string; v: string; color?: string }) => (
   <View accessible accessibilityLabel={joinLabel([k, v])} style={s.line}>
     <Text style={[ETYPE.body, { flex: 1 }]}>{k}</Text>
     <Text style={[ETYPE.body, { color: color || E.ink2, flexShrink: 1, textAlign: "right" }]}>{v}</Text>
@@ -33,7 +33,8 @@ const Line = ({ k, v, color }: { k: string; v: string; color?: string }) => (
 );
 
 /* MUSCLE DETAIL ---------------------------------------------------------------------- */
-export function MuscleSheet({ g: gNow, view, onClose }: { g: string | null; view: BodyView; onClose: () => void }) {
+export function MuscleSheet({ g: gNow, view, onClose, onRegion, onChain, onEditor }:
+  { g: string | null; view: BodyView; onClose: () => void; onRegion?: (key: string) => void; onChain?: (g: string) => void; onEditor?: (exName: string) => void }) {
   const g = useHeld(gNow);
   if (!g) return null;
   const { A, now } = view, e = view.e;
@@ -49,6 +50,7 @@ export function MuscleSheet({ g: gNow, view, onClose }: { g: string | null; view
   let conf: Any = null;
   try { conf = e.landmarkConfidence(g); } catch { conf = null; }
   const col = BAND_COLOR[bandKey(A, g)];
+  const heads: string[] = (e.GROUP_REGIONS && e.GROUP_REGIONS[g]) || [];
   const tile = (k: string, v: string, say: string, c?: string) => (
     <View accessible accessibilityLabel={joinLabel([k, v, say])} style={s.tile} key={k}>
       <Text style={ETYPE.label}>{k}</Text>
@@ -65,6 +67,7 @@ export function MuscleSheet({ g: gNow, view, onClose }: { g: string | null; view
       <Line k="Your range" v={`MEV ${L.mev}, MAV ${L.mav}, MRV ${L.mrv}`} />
       {conf ? <Line k="Where the range comes from" v={plain(conf.label)} /> : null}
       {conf ? <Text style={[ETYPE.callout, { marginBottom: SP.sm }]}>{plain(conf.note)}</Text> : null}
+      {conf && onChain ? <Button testID="muscle-chain" kind="quiet" title="How these numbers are worked out" onPress={() => onChain(g)} /> : null}
       <Line k="Trained" v={`${lastTrained(o, now)}, ${o.days || 0} ${(o.days || 0) === 1 ? "session" : "sessions"}`} />
       {queuedSets > 0 ? <Line k="Still scheduled" v={`${r1(queuedSets)} sets on ${dayList(days)}`} /> : null}
       <View style={s.tiles}>
@@ -76,8 +79,23 @@ export function MuscleSheet({ g: gNow, view, onClose }: { g: string | null; view
       {(inj.flags || []).map((f: Any, i: number) => <Text key={i} style={[ETYPE.callout, { marginBottom: SP.xs }]}>{plain(f.t)}</Text>)}
       <Label>What is feeding it</Label>
       {exs.length
-        ? exs.map((n) => <Line key={n} k={n} v={`${r1(o.exs[n])} sets`} />)
+        ? exs.map((n) => onEditor
+          /* a movement opens the editor for which muscles it trains (index.html openMuscleEditor) */
+          ? <PressableScale key={n} testID={`muscle-ex-${n}`} accessibilityRole="button" accessibilityHint="Change what it trains" scale={false}
+              accessibilityLabel={joinLabel([n, `${r1(o.exs[n])} sets`])} onPress={() => onEditor(n)} contentStyle={s.line}>
+              <Text style={[ETYPE.body, { flex: 1 }]}>{n}</Text>
+              <Text style={[ETYPE.body, { color: E.ink2 }]}>{`${r1(o.exs[n])} sets`}</Text>
+            </PressableScale>
+          : <Line key={n} k={n} v={`${r1(o.exs[n])} sets`} />)
         : <Text style={ETYPE.callout}>{`Nothing in ${plain(A.win.label)}.`}</Text>}
+      {onRegion && heads.length ? <Label>Its parts</Label> : null}
+      {onRegion ? heads.map((k) => (
+        <PressableScale key={k} testID={`region-${k}`} accessibilityRole="button" accessibilityHint="Opens this part of the muscle" scale={false}
+          accessibilityLabel={joinLabel([e.REGIONS[k].name, `${Math.round(((A.rwk.share || {})[k] || 0) * 100)}% of your ${gName(g).toLowerCase()}`])}
+          onPress={() => onRegion(k)} contentStyle={s.line}>
+          <Text style={[ETYPE.body, { flex: 1 }]}>{e.REGIONS[k].name}</Text>
+          <Text style={[ETYPE.body, { color: E.ink2 }]}>{`${Math.round(((A.rwk.share || {})[k] || 0) * 100)}%`}</Text>
+        </PressableScale>)) : null}
       {mine.length ? <Label>Flagged</Label> : null}
       {mine.map((w: Any, i: number) => (
         <View key={i} accessible accessibilityLabel={joinLabel([w.act, w.detail], ". ")} style={{ marginBottom: SP.sm }}>

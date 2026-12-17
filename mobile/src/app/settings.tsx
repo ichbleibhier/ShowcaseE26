@@ -30,6 +30,7 @@ import { ShareSheet } from "../ui/shares";
 import { RemindersSheet } from "../ui/reminders";
 import { DataSheet } from "../ui/data";
 import { HairlineRow } from "../ui/editorial";
+import { GlossaryList } from "../ui/glossary/Glossary";
 import { ACCENT, C, FONT, GLASS, T, TYPE } from "../ui/theme";
 import { announce, useFocusNow } from "../ui/a11y";
 
@@ -71,6 +72,7 @@ export default function Settings() {
   const [shareOpen, setShareOpen] = useState(false);
   const [remOpen, setRemOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
+  const [wordsOpen, setWordsOpen] = useState(false);
   const m = app.meta;
   const { ref: msgRef, focus: focusMsg } = useFocusNow();
   /* a result is said once, when it appears: "Synced." / a failure (focused) / a deletion error */
@@ -153,6 +155,10 @@ export default function Settings() {
       <RemindersSheet visible={remOpen} onClose={() => setRemOpen(false)} />
       <HairlineRow testID="open-data" label="Your data" sub="Save a backup file, export a CSV, or restore from a file." onPress={() => setDataOpen(true)} />
       <DataSheet visible={dataOpen} onClose={() => setDataOpen(false)} />
+      {/* THE WORDS, EXPLAINED (index.html GLOSSARY / openGlossary). The app says MEV, RPE, ACWR and
+          e1RM on half its screens; the web has always had the definition behind the word itself. */}
+      <HairlineRow testID="open-words" label="Words this app uses" sub="RPE, MEV, ACWR, e1RM and the rest, defined." onPress={() => setWordsOpen(true)} />
+      <GlossaryList visible={wordsOpen} onClose={() => setWordsOpen(false)} />
       <HairlineRow testID="open-share" label="Share with a coach" value={app.cred ? undefined : "needs an account"} sub="A read-only link to your plan and lifts, opened in a browser." onPress={() => setShareOpen(true)} last />
       <ShareSheet visible={shareOpen} onClose={() => setShareOpen(false)} />
       <Card>

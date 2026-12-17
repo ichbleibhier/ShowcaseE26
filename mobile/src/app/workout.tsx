@@ -42,6 +42,10 @@ import { PlateLine, PlateSheet } from "../ui/workout/Plates";
 import { AddSheet } from "../ui/workout/AddSheet";
 import { AddSetSheet } from "../ui/workout/AddSetSheet";
 import { addSetOfKind, addedSaid, setKinds } from "../ui/workout/addset";
+import { BarSheet } from "../ui/workout/BarSheet";
+import { IntroSheet } from "../ui/workout/SidesSheet";
+import { barChip, barFacts, introFacts, saveBar, setSides, sidesFacts, type BarKind } from "../ui/workout/barkit";
+import { MaxSheet } from "../ui/plan/MaxSheet";
 import { TravelSheet } from "../ui/workout/TravelSheet";
 /* The same sheet Body opens, because there is one way to say a thing hurts and one place
    the rule about it lives (index.html openHurt). */
@@ -323,14 +327,24 @@ function Rows({ e, ei, sis, v, unit, rpeOn, liveSi, label, plate, onPlate, onSet
 }
 /* what sits above an exercise's rows: its name (A1/A2 in a superset), the plan's target,
    a switch or a note, the Beat line, the warm-up */
-function Head({ e, ei, v, tag, f }: { e: ActiveEntry; ei: number; v?: CardView; tag?: string; f?: CardFacts }) {
+function Head({ e, ei, v, tag, f, bar, onBar }: { e: ActiveEntry; ei: number; v?: CardView; tag?: string; f?: CardFacts;
+  bar?: { kind: BarKind; weight: string; label: string } | null; onBar?: () => void }) {
   const from = e.frozen && (e.frozen.swapFrom as string | undefined);
   const target = [e.plan.reps && e.plan.reps + " reps", e.plan.rpe && "RPE " + e.plan.rpe].filter(Boolean).join(" · ");
   const pair = isPair(e);
   const total = e.sets.length, doneN = e.sets.filter((_, si) => setIsDone(e, si)).length;
   return <>
     <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={ETYPE.label}>{tag ?? String(ei + 1).padStart(2, "0")}</Text>
+    {/* THE BAR BEHIND THE NAME (index.html exNameHTML / openBarModal). Warm-up percentages come off
+        the bar, and a bar is not the same weight in every gym, so the name of a barbell or Smith
+        movement is the way to say what this one weighs. */}
     <Text style={[ETYPE.numS, { marginBottom: SP.xs }]} accessibilityRole="header" accessibilityLabel={joinLabel([tag, e.name])}>{e.name}</Text>
+    {bar && onBar ? (
+      <PressableScale testID={`bar-name-${ei}`} accessibilityRole="button" accessibilityLabel={bar.label} onPress={onBar} style={{ marginBottom: SP.xs }}>
+        <Text style={ETYPE.label} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {bar.kind === "smith" ? "Carriage" : "Bar"} {bar.weight}</Text>
+      </PressableScale>
+    ) : null}
     <Text style={[ETYPE.label, { marginBottom: SP.xs }]}>{[target, pair ? "each side" : ""].filter(Boolean).join(" · ")}</Text>
     {from ? <Text testID={`swapfrom-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Instead of {from} today</Text> : null}
     {e.unote ? <Text testID={`exnote-${ei}`} style={[ETYPE.label, { marginBottom: SP.xs }]}>Note: {e.unote}</Text> : null}
@@ -343,8 +357,8 @@ function Head({ e, ei, v, tag, f }: { e: ActiveEntry; ei: number; v?: CardView; 
   </>;
 }
 /* below the sets: the warm-up ramp, switch and note (still one tap away, but not between you and the set you log) */
-function Tools({ e, ei, v, hurt, onTickWarm, onSwap, onNote, onMove, onHurt, onAddSet }: { e: ActiveEntry; ei: number; v?: CardView; hurt?: boolean;
-  onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void; onHurt: () => void; onAddSet: () => void;
+function Tools({ e, ei, v, hurt, onTickWarm, onSwap, onNote, onMove, onHurt, onAddSet, onIntro, onMax }: { e: ActiveEntry; ei: number; v?: CardView; hurt?: boolean;
+  onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void; onHurt: () => void; onAddSet: () => void; onIntro: () => void; onMax?: () => void;
   onMove?: (dir: -1 | 1) => void }) {
   const noted = !!(e.unote || e.sets.some((s) => s.unote));
   /* LANE FW: the order is yours (index.html moveEntry); a lift that is done keeps its place */
@@ -366,6 +380,19 @@ function Tools({ e, ei, v, hurt, onTickWarm, onSwap, onNote, onMove, onHurt, onA
         accessibilityLabel={hurt ? `Update what hurts on ${e.name}` : `Say something hurt on ${e.name}`}
         onPress={onHurt} contentStyle={st.pill}>
         <Text style={ETYPE.callout}>{hurt ? "Update what hurts" : "Something hurt"}</Text>
+      </PressableScale>
+      {/* THE MAX THE PERCENTAGE COMES OFF (index.html openMaxSheet). A load written as a share of a
+          training max is unreadable until you can see, and change, the number it is a share of. */}
+      {onMax ? <PressableScale testID={`max-${ei}`} accessibilityRole="button" accessibilityLabel={`The max ${e.name} is worked out from`}
+        onPress={onMax} contentStyle={st.pill}>
+        <Text style={ETYPE.callout}>Training max</Text>
+      </PressableScale> : null}
+      {/* WHAT THIS MOVEMENT TRAINS, AND WHICH SIDE (index.html openExerciseIntro / openSidesPicker).
+          A movement the app cannot place counts towards nothing, and a one-limb movement logged as
+          two sides is a different set from one logged as a pair. Both are read and set here. */}
+      <PressableScale testID={`intro-${ei}`} accessibilityRole="button" accessibilityLabel={`What ${e.name} trains, and which side`}
+        onPress={onIntro} contentStyle={st.pill}>
+        <Text style={ETYPE.callout}>What this trains</Text>
       </PressableScale>
       {/* ONE MORE SET THAN THE PLAN ASKED FOR (index.html openAddSetMenu). The last one went well
           and there is another in there, or the load ran out and a drop set finishes the job. */}
@@ -415,6 +442,9 @@ export default function Workout() {
   /* null = closed; a movement name = open on it (index.html openHurt). */
   const [hurtFor, setHurtFor] = useState<string | null>(null);
   const [addSetFor, setAddSetFor] = useState<number | null>(null);
+  const [barFor, setBarFor] = useState<BarKind | null>(null);
+  const [introFor, setIntroFor] = useState<number | null>(null);
+  const [maxFor, setMaxFor] = useState<string | null>(null);
   const rt = a && a.restTimer;
   const restW = useMemo(() => {
     if (!a || !rt) return null;
@@ -469,7 +499,11 @@ export default function Workout() {
     onTickPair: async (si: number) => say(await app.tickPair(ei, si)),
     onSwapSides: async (si: number) => { await app.swapSides(ei, si); say(`Set ${si + 1}: left and right swapped`); },
   });
-  const head = (ei: number, tag?: string) => <Head e={a.entries[ei]} ei={ei} v={views[ei]} tag={tag} f={cardFacts[ei]} />;
+  const head = (ei: number, tag?: string) => {
+    const chip = barChip(app.state, a, Date.now(), a.entries[ei].name);
+    return <Head e={a.entries[ei]} ei={ei} v={views[ei]} tag={tag} f={cardFacts[ei]} bar={chip}
+      onBar={chip ? () => setBarFor(chip.kind) : undefined} />;
+  };
   const move = async (ei: number, dir: -1 | 1) => {
     let said: string | null = null, to: number | null = null;
     await app.changeActive((w) => { const r = moveLift(w, ei, dir); said = r.said; if (!r.ok || !r.map) return null; to = r.map[cur] ?? null; return r.active; });
@@ -478,7 +512,8 @@ export default function Workout() {
   const tools = (ei: number) => <Tools e={a.entries[ei]} ei={ei} v={views[ei]} onTickWarm={(wi) => app.tickWarm(ei, wi)}
     hurt={!!hurtOpen(a.entries[ei].name)}
     onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} onMove={(dir) => move(ei, dir)}
-    onHurt={() => setHurtFor(a.entries[ei].name)} onAddSet={() => setAddSetFor(ei)} />;
+    onHurt={() => setHurtFor(a.entries[ei].name)} onAddSet={() => setAddSetFor(ei)} onIntro={() => setIntroFor(ei)}
+    onMax={/^.*%/.test(String(a.entries[ei].plan.weight ?? "")) ? () => setMaxFor(a.entries[ei].name) : undefined} />;
   const order = sessionOrder(a);
   const lastOfSession = (ei: number, si: number) => { const o = order[order.length - 1]; return !!o && o.ei === ei && o.si === si; };
   const cards = a.entries.map((e, ei) => {
@@ -596,6 +631,17 @@ export default function Workout() {
           if (n >= 0) { setFocus(n); buzz.success(); }
           say(said);
         }} /> : null}
+      {maxFor ? <MaxSheet name={maxFor} visible onClose={() => setMaxFor(null)} /> : null}
+      {barFor ? <BarSheet facts={barFacts(app.state, a, Date.now(), barFor)} onClose={() => setBarFor(null)}
+        onSave={async (raw) => { const r = saveBar(app.state, a, Date.now(), barFor, raw); setBarFor(null);
+          await app.replaceState(() => r.state); buzz.tap(); say(r.said); }} /> : null}
+      {introFor != null && a.entries[introFor] ? <IntroSheet name={a.entries[introFor].name}
+        facts={introFacts(app.state, a.entries[introFor].name)}
+        sides={sidesFacts(app.state, a.entries[introFor] as Any)}
+        onPickSides={(m) => { const ei = introFor;
+          void app.changeActive((w) => ({ ...w, entries: w.entries.map((x, i) => (i === ei ? setSides(app.state, x as Any, m) : x)) }));
+          say(`${a.entries[ei].name}: ${m === "side" ? "one side at a time" : m === "cross" ? "left and right alternated" : "both sides together"}`); }}
+        onClose={() => setIntroFor(null)} /> : null}
       {addSetFor != null ? <AddSetSheet name={a.entries[addSetFor] ? a.entries[addSetFor].name : ""}
         kinds={setKinds(app.state, a, Date.now(), addSetFor)} onClose={() => setAddSetFor(null)}
         onPick={(k) => { const ei = addSetFor; const said = addedSaid(app.state, a, Date.now(), ei, k);

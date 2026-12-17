@@ -27,6 +27,9 @@ import { Mini } from "../plan/parts";
 import { backupFile, csvFile, exportSummary, previewOf, readBackup, restoreFrom, safetyOf, undoRestore, type Mode, type Preview } from "./model";
 import { pickBackup, PickError, shareFile } from "./files";
 import { loadSafety, saveSafety } from "./safety";
+import { BwFixSheet } from "../workout/BwFixSheet";
+import { bwFixDo, bwFixFacts, bwFixPreview } from "../workout/barkit";
+import { unitsOf } from "../../lib/workout";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Step = "home" | "preview" | "done";
@@ -57,6 +60,10 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
   const [said, setSaid] = useState("");
   const [undone, setUndone] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
+  /* COUNTING YOURSELF IN, AFTER THE FACT (index.html openBwFix). A dip or a pull-up logged as only
+     what was on the belt has read low ever since, and the fix is a correction to the log, which is
+     where corrections to the log belong. */
+  const [bwFix, setBwFix] = useState(false);
   const scroll = useRef<Any>(null);
   const head = useFocusOnChange(step);
   const say = (m: string) => { setMsg(m); if (m) announce(m, { queue: true }); };
@@ -180,7 +187,10 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
         <HairlineRow label={busy === "csv" ? "Making the CSV…" : "Export history as CSV"} sub="One row per exercise, one column per set, for a spreadsheet."
           onPress={() => out("csv")} testID="dt-csv" />
         <HairlineRow label={busy === "pick" ? "Reading the file…" : "Restore from a file"} sub="Pick a backup. You see what's in it before anything changes."
-          onPress={pick} testID="dt-restore" last />
+          onPress={pick} testID="dt-restore" />
+        {/* index.html openBwFix: the sets that are missing you, put right with your weight on the day */}
+        <HairlineRow label="Count yourself in" sub="Dips and pull-ups logged as only what was on the belt. Adds your weight on the day to those sets."
+          onPress={() => setBwFix(true)} testID="dt-bwfix" last />
         {undoRow}
       </>
     );
@@ -256,6 +266,13 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
           {body}
           {msg ? <Text style={[ETYPE.callout, { marginTop: SP.lg, marginHorizontal: ED.gutter, color: E.ink }]} accessibilityLiveRegion="polite" testID="dt-msg">{msg}</Text> : null}
         </ScrollView>
+        {bwFix ? <BwFixSheet facts={bwFixFacts(app.state, now())}
+          preview={(keys) => bwFixPreview(app.state, now(), keys)}
+          fmt={(n) => `${Math.round(n * 10) / 10} ${unitsOf(app.state)}`}
+          dateWord={(d) => dayText(d)}
+          onGo={(keys) => { const r = bwFixDo(app.state, now(), keys); setBwFix(false);
+            void app.replaceState(() => r.state); say(r.said); }}
+          onClose={() => setBwFix(false)} /> : null}
       </View>
     </Modal>
   );

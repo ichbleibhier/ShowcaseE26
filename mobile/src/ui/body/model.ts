@@ -19,7 +19,9 @@ export const gName = (g: string) => GROUP_NAME[g] || g;
 
 /* The engine's words are the web's, and some carry the long dash the native copy rules forbid. */
 export function plain(s: unknown): string {
-  return String(s == null ? "" : s).replace(/\s*—\s*/g, ", ").replace(/—/g, "-").replace(/×/g, "x");
+  /* an en dash between two numbers is a range ("10 to 14"); anywhere else it is a dash like the long one */
+  return String(s == null ? "" : s).replace(/\s*—\s*/g, ", ").replace(/—/g, "-").replace(/(\d)\s*–\s*(\d)/g, "$1 to $2")
+    .replace(/\s*–\s*/g, ", ").replace(/×/g, "x");
 }
 export const r1 = (n: number) => Math.round(n * 10) / 10;
 

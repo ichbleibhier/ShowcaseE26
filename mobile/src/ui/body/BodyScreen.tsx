@@ -6,24 +6,29 @@
    the web's map is a hand-drawn figure of paths, so the phone has the muscle list instead,
    one row per muscle with the same MEV / MAV / MRV bands. */
 import { useTabInset } from "../inset";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Svg, { Polyline } from "react-native-svg";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../state/AppState";
-import { Button, Chip, PressableScale, ProgressTrack, Rise } from "../kit";
+import { Button, Chip, PressableScale, ProgressTrack, Rise, Segmented, Toast } from "../kit";
 import { DisplayWord } from "../editorial";
 import { GlassHead } from "../editorial/GlassHead";
 import { eDelay } from "../anim";
 import { CardLabel as Label } from "../look2/parts";
 import { E, ETYPE } from "../theme";
-import { joinLabel, useLargeText } from "../a11y";
+import { announce, joinLabel, useLargeText } from "../a11y";
 import { HurtSheet, MuscleSheet, WeighSheet } from "./BodySheets";
+import { ChainSheet, DeclineSheet, EditorSheet, LogFixSheet, OwnFixSheet, RegionSheet, TapeSheet, WeakSheet } from "./BodySheets2";
+import {
+  applyLogFix, applyRecommended, applyWeak, convertTape, declineMuscle, endEase, quietWeak, saveMuscleMap, setTapeUnit, tapeHits,
+  weakPointView, type LogFixScope,
+} from "./fixes";
 import { BodyT3 } from "./BodyT3";
 import { BAND_LEGEND, ebandInk, ebandZone, toneOfColor, type Band } from "../scales";
 import {
-  HURT_AREA, HURT_LEVEL, MEAS_ALL, PAIRS, bandFor, bandKey, bodyTrend, buildBody, dayOf, deleteWeighIn,
+  HURT_AREA, HURT_LEVEL, MEAS_ALL, lenWord, PAIRS, bandFor, bandKey, bodyTrend, buildBody, dayOf, deleteWeighIn,
   deltaText, dayList, fmtLen, fmtW, gName, hurtDays, hurtOptions, logHurt, measPair, plain, r1, removeHurt,
   saveWeighIn, settleHurt, stateText, tracksWeight,
   type BodyView, type WeighInput,
@@ -93,6 +98,25 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
   const [door, setDoor] = useState(false);
   const [allWeak, setAllWeak] = useState(false);
   const [openWeak, setOpenWeak] = useState<number | null>(null);
+  /* the second layer of sheets: a head of a muscle, a weak point and its fixes, the landmark chain, the
+     tape unit switch, the log repair and the muscle editor. One is open at a time, as on the web. */
+  const [region, setRegion] = useState<string | null>(null);
+  const [weakIdx, setWeakIdx] = useState<number | null>(null);
+  const [decline, setDecline] = useState<{ g: string; idx: number } | null>(null);
+  const [ownIdx, setOwnIdx] = useState<number | null>(null);
+  const [chain, setChain] = useState<string | null>(null);
+  const [tape, setTape] = useState<{ to: "cm" | "in"; count: number } | null>(null);
+  const [logFix, setLogFix] = useState(false);
+  const [editor, setEditor] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (noteTimer.current) clearTimeout(noteTimer.current); }, []);
+  /* the web's toast: said on screen and to a screen reader, and gone after a few seconds */
+  const say = (msg: string) => {
+    setNote(msg); announce(msg);
+    if (noteTimer.current) clearTimeout(noteTimer.current);
+    noteTimer.current = setTimeout(() => setNote(""), 3500);
+  };
   const [allMuscles, setAllMuscles] = useState(false);
   const scroll = useRef<Any>(null);
   const at = useRef<Record<string, number>>({});
@@ -124,6 +148,14 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
     void replaceState(() => r.state);
   }
   function del(day: string) { setWeigh(null); void replaceState((s) => deleteWeighIn(s, day)); }
+  /* index.html data-tapeunit: the unit switches at once, and what is already written is offered the same switch */
+  function switchTape(to: "cm" | "in") {
+    if (to === lenWord(state)) return;
+    const next = setTapeUnit(state, to);
+    void replaceState(() => next);
+    const count = tapeHits(next, now, to);
+    if (count) setTape({ to, count }); else say(`Tape measurements in ${to === "cm" ? "centimetres" : "inches"}`);
+  }
 
   const { A, status, tiles, recTiles, know, facts } = view;
   const win = A.win, t = A.totals, cyc = A.cyc;
@@ -290,7 +322,8 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
                   <Chip tone={w.sev >= 3 ? "bad" : w.sev === 2 ? "warn" : "neutral"}>{w.sev >= 3 ? "worth doing soon" : w.sev === 2 ? "worth doing" : "minor"}</Chip>
                 </View>
                 <Text style={[ETYPE.body, { marginTop: SP.xs, color: E.ink2 }]}>{plain(w.act)}</Text>
-                {openWeak === i ? <View><Text style={[ETYPE.callout, { marginTop: SP.sm }]}>{plain(w.why)}</Text><Text style={[ETYPE.callout, { marginTop: SP.sm }]}>{plain(w.detail)}</Text></View> : null}
+                {openWeak === i ? <View><Text style={[ETYPE.callout, { marginTop: SP.sm }]}>{plain(w.why)}</Text><Text style={[ETYPE.callout, { marginTop: SP.sm }]}>{plain(w.detail)}</Text>
+                  <Button testID={`weak-case-${i}`} kind="secondary" title="See the case and what to do" onPress={() => setWeakIdx(i)} /></View> : null}
               </PressableScale>))}
           {weak.length > 3 ? <Disclose testID="weak-more" open={allWeak} onPress={() => setAllWeak(!allWeak)} closed={`Show ${weak.length - 3} more`} opened="Show fewer" /> : null}
         </View>
@@ -336,10 +369,59 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
         </View>
 
         {/* 7. THE BODY ITSELF */}
-        <View onLayout={mark("you")}><WeighBlock state={state} view={view} onAdd={() => setWeigh(dayOf(now))} onOpen={(d) => setWeigh(d)} /></View>
+        <View onLayout={mark("you")}><WeighBlock state={state} view={view} onAdd={() => setWeigh(dayOf(now))} onOpen={(d) => setWeigh(d)} onTapeUnit={switchTape} /></View>
+        <View style={sec}>
+          <Button testID="logfix-open" kind="quiet" title="Been logging one side of the bar?" onPress={() => setLogFix(true)} />
+        </View>
         </View>
       </ScrollView>
-      <MuscleSheet g={muscle} view={view} onClose={() => setMuscle(null)} />
+      <MuscleSheet g={muscle} view={view} onClose={() => setMuscle(null)}
+        onRegion={(k) => { setMuscle(null); setRegion(k); }} onChain={(g) => { setMuscle(null); setChain(g); }}
+        onEditor={(n) => { setMuscle(null); setEditor(n); }} />
+      <RegionSheet k={region} view={view} onClose={() => setRegion(null)} onBack={(g) => { setRegion(null); setMuscle(g); }} />
+      <ChainSheet g={chain} view={view} onClose={() => setChain(null)} />
+      <EditorSheet name={editor} view={view} onClose={() => setEditor(null)} onSave={(n, picked) => {
+        const next = saveMuscleMap(state, now, n, picked);
+        if (!next) return "Pick at least one main muscle";
+        setEditor(null); void replaceState(() => next); say("Counted from now on, and every session already logged");
+        return null;
+      }} />
+      {/* index.html openWeakPoint and the sheets it leads to. Each writer is the engine's, run on a copy of the state. */}
+      <WeakSheet idx={weakIdx} view={view} onClose={() => setWeakIdx(null)}
+        onOpenMuscle={(g) => { setWeakIdx(null); setMuscle(g); }}
+        onOwn={(i) => { setWeakIdx(null); setOwnIdx(i); }}
+        onDecline={(g, i) => { setWeakIdx(null); setDecline({ g, idx: i }); }}
+        onEnd={(g) => { setWeakIdx(null); void replaceState((st) => endEase(st, now, g)); say("Back to your normal plan"); }}
+        onQuiet={(i) => { setWeakIdx(null); void replaceState((st) => quietWeak(st, now, i)); say("Quiet until it matters"); }}
+        onApply={(i) => {
+          const v = weakPointView(view, i);
+          setWeakIdx(null); void replaceState((st) => applyWeak(st, now, i));
+          say(`${plain(v && v.plan ? v.plan.label : "Change")}: done`);
+        }} />
+      <DeclineSheet g={decline ? decline.g : null} view={view} onClose={() => setDecline(null)}
+        onKeep={() => { const i = decline ? decline.idx : null; setDecline(null); if (i != null) setOwnIdx(i); }}
+        onDrop={(g) => { setDecline(null); void replaceState((st) => declineMuscle(st, now, g)); say(`${gName(g)} won't be flagged again`); }} />
+      <OwnFixSheet idx={ownIdx} view={view} onClose={() => setOwnIdx(null)} onApply={(i) => {
+        const r = applyRecommended(state, now, i), w = (view.A.weak || [])[i];
+        const label = weakPointView(view, i)?.plan?.label;
+        setOwnIdx(null); void replaceState(() => r.state);
+        say(r.held ? `${gName(w ? w.muscle : "")} change held until the deload finishes` : `${plain(label || "Change")}: done`);
+      }} />
+      <TapeSheet to={tape ? tape.to : null} count={tape ? tape.count : 0}
+        onLeave={() => { const to = tape && tape.to; setTape(null); if (to) say(`Left as they were. New measurements use ${to === "cm" ? "centimetres" : "inches"}`); }}
+        onConvert={() => {
+          if (!tape) return;
+          const { to, count } = tape;
+          setTape(null); void replaceState((st) => convertTape(st, now, to).state);
+          say(`${count} measurement${count === 1 ? "" : "s"} rewritten in ${to === "cm" ? "centimetres" : "inches"}`);
+        }} />
+      <LogFixSheet open={logFix} state={state} now={now} onClose={() => setLogFix(false)} onApply={(scope: LogFixScope) => {
+        const r = applyLogFix(state, now, scope);
+        setLogFix(false); void replaceState(() => r.state);
+        say(r.n ? `${r.n} set${r.n === 1 ? "" : "s"} corrected` : "Nothing to change");
+      }} />
+      {/* mounted only while it is being said: the Body screen is flat editorial, and a hidden glass pill still carries its shadow */}
+      {note ? <Toast testID="body-toast" message={note} visible /> : null}
       <HurtSheet open={hurt !== null} exName={hurt || null} options={hurtOpts}
         current={hurt ? view.hurts.find((h: Any) => h.ex === hurt) || null : null}
         onLog={(ex, where, level, note) => { setHurt(null); replaceState((st) => logHurt(st, now, ex, where, level, note)); }}
@@ -352,7 +434,7 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
 }
 
 /* WEIGH-INS AND TAPE: the web's bodyLogHTML. */
-function WeighBlock({ state, view, onAdd, onOpen }: { state: Any; view: BodyView | null; onAdd: () => void; onOpen?: (day: string) => void }) {
+function WeighBlock({ state, view, onAdd, onOpen, onTapeUnit }: { state: Any; view: BodyView | null; onAdd: () => void; onOpen?: (day: string) => void; onTapeUnit?: (to: "cm" | "in") => void }) {
   if (!tracksWeight(state)) return null;
   const now = view ? view.now : Date.now();
   const unit = view ? view.unit : state.prefs?.units === "kg" ? "kg" : "lb";
@@ -393,6 +475,13 @@ function WeighBlock({ state, view, onAdd, onOpen }: { state: Any; view: BodyView
                 <Text style={[ETYPE.label, { minWidth: 84, textAlign: "right" }]}>{d}</Text>
               </View>);
           })}</View> : null}
+          {onTapeUnit ? (
+            <View testID="tape-unit" style={{ marginTop: SP.md }}>
+              <Text style={[ETYPE.label, { marginBottom: SP.xs }]}>Tape measured in</Text>
+              <Segmented value={lenWord(state)} items={[
+                { id: "in", label: "Inches", testID: "tape-unit-in", onPress: () => onTapeUnit("in") },
+                { id: "cm", label: "Centimetres", testID: "tape-unit-cm", onPress: () => onTapeUnit("cm") }]} />
+            </View>) : null}
           {gaps.map((o) => (
             <Text key={o.p} testID={`gap-${o.p}`} style={[ETYPE.callout, { marginTop: SP.sm }]}>
               {`Your ${o.p === "arm" ? "upper arms" : o.p + "s"} are ${fmtLen(o.x!.diff, state)} apart: ${fmtLen(o.x!.l, state)} left, ${fmtLen(o.x!.r, state)} right. Worth knowing rather than worth worrying about. Almost everybody is uneven, and what closes it is unilateral work on the smaller side, not more work overall.`}
