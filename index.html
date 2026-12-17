@@ -10174,7 +10174,7 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.17.2";
+const APP_VERSION = "2026.12.17.3";
 /* The stage the app is at, shown after the version wherever a person reads it ("v2026.12.10 beta").
    It is a label only: saved files, reports and the service worker carry APP_VERSION alone. */
 const APP_STAGE = "beta";
@@ -71032,8 +71032,9 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.17.2";
+const NEWS_FOR = "2026.12.17.3";
 const NEWS = [
+  {k:"Meet Fe", s:["Fe is the small glass figure who lives on the page. He drifts to a clear spot, looks over the edge of a card or the tab bar, and brightens when you save a set, a record or a milestone. He never covers a control, a value or a word you are reading: anything in front of him is cut out of him, so he is behind it rather than over it.","He says nothing and decides nothing. No load, no target, no rest and no part of your plan is his, and nothing about your training leaves this phone for him. He is quiet during a workout, he stands down for every sheet, and he follows Reduce Motion. Settings \u203a Fe turns him off, and off he is gone: every screen behaves exactly the same without him."]},
   {k:"The History header", s:["History opened on a big number and a lot of empty space. There is a liquid glass shape across it now, nearly the width of the band, with a chain hooked over the first digit, and the glass on this screen is shaded in steel: broad white reflections that roll across it as it turns, and no colour at all.","Under the count is the one thing the screen did not say anywhere: the day your log starts. The count is still the point of the screen, so nothing is drawn over the middle of it, or over that line."]},
   {k:"Coming back from a break", s:["After time away, Element 26 works out how long you were gone, overall and per muscle, and offers a Ramp-Back: lighter prefilled targets for your next sessions, stepping back up to the numbers you left on. It is an offer. Nothing changes unless you accept it, and your plan and everything you have logged are never touched.",
     "How light and for how long depends on the break: a week or two is one easier rotation, a month or more is a few weeks of climbing back. Every target can be overridden, and End Ramp-Back puts your usual numbers back at once. You can switch the whole thing off under Settings \u203a How training is run."]},

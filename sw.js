@@ -32,7 +32,7 @@
    count and had reached 53.6 while the app was on 60.6, so neither number could be read
    against the other. See the note on APP_VERSION in index.html for the scheme. The cache
    names below are compared with !== and swept by prefix, so nothing here parses it. */
-const VERSION = "2026.12.17.2";
+const VERSION = "2026.12.17.3";
 const SHELL = "e26-shell-v" + VERSION;
 const RUNTIME = "e26-runtime-v" + VERSION;
 /* THE GLASS VIDEOS GET A CACHE OF THEIR OWN, AND IT OUTLIVES A RELEASE.
@@ -93,6 +93,14 @@ const SHELL_URLS = [
   "./glass/scene.js",
   "./glass/glass3d.js",
   "./glass/intro.js",
+  /* FE. Two small scripts, 13 KB together, that index.html loads on every launch. The art
+     is NOT here and follows the rule the videos and heroes follow: it is 4 MB, it is
+     fetched by the player only when a figure is actually drawn, and staleWhileRevalidate
+     below keeps each portrait from the first time it is shown. The scripts have to be in
+     the shell because a launch with no signal that cannot read them throws at the script
+     tag rather than quietly going without a companion (tests/specs/offlinelaunch.mjs). */
+  "./fe/fe.js",
+  "./fe/movement.js",
   /* The splash's liquid: it plays on every launch, so it is part of the shell. */
   "./assets/fonts/InstrumentSans.ttf",
   /* Phase W3: the editorial display face (display words and figures). */
