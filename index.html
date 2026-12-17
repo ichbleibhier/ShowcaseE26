@@ -9040,6 +9040,39 @@ select, textarea{ font-size:max(16px, 1em) }
 #app.view-in .dg-extra > *:nth-child(n+6){animation-delay:calc(var(--ds-stagger) * 5)}
 @keyframes dsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
+
+/* ---- FE, THE COMPANION -------------------------------------------------------------
+
+   The dock, and why it is OUTSIDE #app. render() replaces #app.innerHTML on almost every
+   interaction, and Fe is a canvas with eleven 256px portraits decoded behind it; rebuilt
+   on every tick of a rest clock it would be the most expensive thing in the app. So it
+   mounts once, as a sibling of #app inside #stage, exactly as the glass layer does.
+
+   PINNED, SMALL, AND NEVER OVER A CONTROL. 56px, which is the middle of the package's
+   48-64 compact band, sitting in the gutter above the tab bar and inside the 600px
+   column on a desktop. The canvas paints its own #0a0a0a, which is --bg to the pixel, so
+   with no ring around it (surface(false), the dark-surface look the art was rendered for)
+   there is no visible frame and no plate: the figure simply stands on the page.
+
+   pointer-events are off on the dock and on only when Fe is actually up, so an invisible
+   56px square can never eat a tap meant for the card underneath it. The canvas itself is
+   aria-hidden (fe.js sets that); the button around it carries the label.                */
+#feDock{
+  position:fixed;z-index:30;pointer-events:none;
+  right:max(20px, calc(50% - 280px));
+  /* The bar is 62 tall and rides on --navGap + --navLift; 14 of air above it. */
+  bottom:calc(max(calc(var(--navGap, 0px) + var(--navLift, 22px) + 76px), var(--feLift, 0px)) + var(--feRise, 0px));
+  opacity:0;transform:translateY(6px);
+  transition:opacity .3s ease, transform .3s ease;
+}
+#feDock.fe-on{opacity:1;transform:none;pointer-events:auto}
+#feHello{
+  display:block;padding:0;border:0;background:none;line-height:0;border-radius:14px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#feHello:focus-visible{outline:2px solid var(--e26-ink-3);outline-offset:4px}
+#feHello canvas{border-radius:14px}
+@media (prefers-reduced-motion: reduce){ #feDock{transition:none} }
 </style>
 <style id="qp-hit-css">
 /* TAP TARGETS (lane QP). Only what the audit in tests/specs/a11ynames.mjs found short of
@@ -10022,6 +10055,13 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
      #app at z-index 1 between the two. -->
 <div id="stage">
   <div id="app"></div>
+  <!-- FE'S DOCK. Outside #app on purpose: render() replaces #app.innerHTML and Fe is a
+       canvas with eleven decoded portraits behind it. The canvas is created by fe.js and
+       is aria-hidden; the button around it is the "Say hello to Fe" control, and it is
+       empty and unreachable until feMount() puts him in it. -->
+  <div id="feDock" aria-hidden="false">
+    <button type="button" id="feHello" aria-label="Say hello to Fe"></button>
+  </div>
 </div>
 <!-- The glass layer's own code, in load order: config and layout are data the next three
      read, so they come first. All five are plain IIFEs that hang one global each
@@ -10034,6 +10074,9 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
 <script src="glass/scene.js"></script>
 <script src="glass/intro.js"></script>
 <script src="glass/glass3d.js"></script>
+<!-- Fe: the companion's player, shipped exactly as the package delivers it. Zero
+     dependencies, hangs one global (Fe) and runs no work until mount() is called. -->
+<script src="fe/fe.js"></script>
 <!-- The plan importer's file picker. Everything Gemini can read inline, plus .json so an
      Element 26 export restores through the same button. -->
 <input type="file" id="obFile" multiple accept="image/png,image/jpeg,image/webp,image/heic,image/heif,application/pdf,text/plain,text/csv,text/markdown,.json,.txt,.md,.csv,.tsv" style="display:none">
@@ -12572,7 +12615,12 @@ const PREF_DEFAULTS = {
   /* RETURN-FROM-BREAK SUGGESTIONS. On by default, because the sheet is an offer and the
      offer only appears after a gap long enough to be worth a sentence. Absent means on,
      so nobody's upgrade turns it off. */
-  returnFromBreak: true
+  returnFromBreak: true,
+  /* FE, THE COMPANION. On by default: he is the app's own face and he costs a screen
+     nothing to ignore. Absent means on, so nobody's upgrade turns him off. feMet is not
+     a preference but the one thing he has to remember: whether he has said hello. */
+  companion: true,
+  feMet: false
 };
 function trainPrefs(){
   if(typeof S === "undefined" || !S) return PREF_DEFAULTS;
@@ -20429,6 +20477,11 @@ function startRest(e, s){
   showRestUI(true);
   applyRestLocks();
   voiceSync();                 // nothing said during a rest is a set
+  /* Fe LAST, after the clock is running and the state is saved: nothing in a rest waits
+     for a figure in the corner. A context cue, so he settles into Moonlight and stays
+     there; if a set was saved in the same tap, the save's own gesture outranks this and
+     plays over it before he comes to rest. */
+  try{ feCue("restStart"); }catch(e){}
 }
 /* The clock going on or off changes which fields are open, and a full re-render mid-set
    would take the focus out of the box somebody is typing in. So the two attributes that
@@ -21100,6 +21153,11 @@ function showRestUI(min){
       ui.dataset.served = String(served);
       applyRestLocks();
       voiceSync();               // the rest is done, so it starts listening again
+      /* Fe surfaces when the rest is up. Read off the clock rather than off the alert,
+         because the alert can be switched off and the rest still ends. The ID is this
+         rest, so a widget reopened mid-rest cannot produce a second one. */
+      if(served) try{ const rt0 = S.active.restTimer;
+        feCue("restEnd", "rest/" + (rt0 ? rt0.start : 0)); }catch(e){}
     }
     if(VOICE_ON && voicePaused()) voiceHint();   // count the wait down on the strip
     const c = restClockNow();
@@ -38009,6 +38067,9 @@ function prefsSessionHTML(){
   h += sdSec("Coming back from a break");
   h += sdGroup(rmpSettingsHTML());
 
+  h += sdSec("Fe");
+  h += sdGroup(feSettingsHTML());
+
   /* The rare half, collapsed rather than removed: one-limb work only means something once
      the plan contains it, and which side goes first only once you have logged some. */
   let rare = sdGroup(
@@ -39256,6 +39317,8 @@ function render(fastTab){
      up, once per break, never over another sheet and never during onboarding. A plan
      that is already running ticks itself over here too, so it can finish on its own. */
   try{ rmpTick(); }catch(e){}
+  /* And Fe, who is shown, hidden or stood down by this one call and by nothing else. */
+  try{ feTick(); }catch(e){}
   /* E26_NO_RAMP_PROMPT, the same escape hatch E26_NO_LIVE3D is: a spec driving a screen
      from a fixture that is weeks old would meet this sheet at every launch, and a prompt
      is not what those specs are about. tests/specs/_e26.mjs sets it for the whole suite;
@@ -55585,6 +55648,12 @@ function bind(){
              the pair is finished. */
           startSideGap(ei, si, sd);
         }
+        /* AND FE, LAST OF ALL. The set is written down, the PR is decided and the clock
+           is running before he is told anything, which is the whole point: nothing here
+           waits for him, and if he is off or missing this line does nothing at all. One
+           call, both final flags together, keyed to this set so a correction cannot make
+           it two. An edit to a past session never reaches here. */
+        try{ feConfirmedSet(ei, si, sd, entry.name, st); }catch(e){}
       } else {
         // unchecking: cancel its running timer and clear its recorded rest
         const rt = S.active.restTimer;
@@ -56116,6 +56185,8 @@ function bind(){
   document.querySelectorAll("[data-prefrmp]").forEach(b=> b.onclick=()=> setPref("returnFromBreak", b.dataset.prefrmp === "on",
     b.dataset.prefrmp === "on" ? "Return-from-break suggestions on"
                               : "Return-from-break suggestions off"));
+  document.querySelectorAll("[data-preffe]").forEach(b=> b.onclick=()=> setPref("companion", b.dataset.preffe === "on",
+    b.dataset.preffe === "on" ? "Fe is here" : "Fe is off"));
   const rmpSbtn = document.getElementById("rmpStartBtn");
   if(rmpSbtn) rmpSbtn.onclick = ()=>{ const d = rmpDetect(); if(d) openRampBack(d); };
   const rmpMbtn = document.getElementById("rmpManageBtn");
@@ -69045,7 +69116,11 @@ function rmpSettingsHTML(){
       + "sessions and step them back up. Nothing changes unless you accept it, and your plan "
       + "and your log are never edited. Off, it stays quiet after a break and you set your "
       + "own loads; a ramp already running is left alone.",
-      on, "data-prefrmp", on ? "on" : "off")
+      /* WAS `on ? "on" : "off"`, WHICH IS BACKWARDS. The fifth argument is the value the
+         tap WRITES, not the current one (every other call in this file passes the
+         opposite of its third argument), so the switch wrote on over on and could not be
+         turned off at all. 17 Dec. */
+      on, "data-prefrmp", on ? "off" : "on")
     + sdItem("Start a Ramp-Back", running
         ? "One is running: " + rmpPreview(S.ramp)
         : d ? rmpLede(d) + " Element 26 would offer " + rmpPreview(rmpBuild(d, "unspecified", []) || {tier: 0})
@@ -69053,6 +69128,330 @@ function rmpSettingsHTML(){
       running
         ? `<button type="button" class="btn ghost small" id="rmpManageBtn">Manage it</button>`
         : `<button type="button" class="btn ghost small" id="rmpStartBtn"${d ? "" : " disabled"}>Start one</button>`);
+}
+
+/* =====================================================================
+   FE — THE COMPANION
+
+   Fe is the glass figure in the corner. He is a presence, not a feature: he has no
+   dialogue, he asks for nothing, he never claims a streak, and he has no authority over
+   a single training decision. Every screen works identically with him switched off,
+   which is the test this whole module is written against.
+
+   WHAT THIS CODE IS AND IS NOT. The player — the eleven finishes, the fifteen motion
+   sheets, the cross-fade that keeps both outlines registered, and the policy that
+   decides which of them you see — is fe/fe.js, shipped as delivered and not edited here.
+   This module is the WIRING: where he stands, when he is hidden, and which of the app's
+   own events become which cue. fe/fe.js is the source of truth for every timing and
+   every priority; nothing below re-implements one.
+
+   THE RULES HE IS HELD TO, all of them from the package's own contract:
+
+     * He never covers a control, a set value, a timer digit or the focus ring. He sits
+       in the gutter above the tab bar, 56px, and nothing in the app is positioned there.
+     * He is hidden outright for anything serious: an open sheet of any kind, onboarding,
+       a shared read-only page, and the whole time a text box has focus. feBlocked()
+       is one check, asked of the DOM rather than of a flag, so a sheet that opens by a
+       path nobody remembered still hides him.
+     * Nothing waits for him. Every cue is sent AFTER the save, the timer and the
+       navigation it belongs to, and no cue is ever awaited.
+     * Nothing about you reaches him. A cue is a word and an opaque event ID; no name,
+       no load, no rep count, no photograph, no measurement.
+     * He is never disappointed in you, because there is no cue for it: Disappointed and
+       Turntable are the studio's own review animations and are not shipped at all (see
+       fe/art, and Studio/Rendering.md, which blesses omitting exactly those two). A
+       skipped session, an abandoned one and a bad one all leave him on Spring water.
+     * No hint. The package allows Point only when the thing being pointed at is to Fe's
+       RIGHT, and Fe stands at the right edge of the column, so there is never anything
+       there to point at. Point ships with the art and is deliberately never cued.
+
+   WHAT HE IS TOLD, AND WHAT HE IS NOT. Imports, retries, edits to an old session,
+   hydration, redraws, duplicate notifications, unconfirmed writes and historical PRs all
+   pass him by: the only save that reaches him is a set ticked in a running session, once,
+   through confirmedSet, with both final flags together. A context cue is sent only when
+   the context actually CHANGED (FE_AT), so a hundred renders of the same screen are one
+   cue, and the quiet periods in fe/fe.js do the rest.                                  */
+const FE_CFG = {
+  art: "fe/art/",
+  size: 56,            // compact; the package's band is 48-64
+  settle: 450,         // ms after a render before the screen's own cue is sent
+  late: 1500           // and once more, for a screen that arrives in two parts
+};
+let FE = null;          // the mounted player, or null
+let FE_AT = "";         // the last context cue sent, so a redraw is not an event
+let FE_T = null, FE_T2 = null;   // the two settle timers
+let FE_UP = false;      // whether the dock is currently shown
+function feEnabled(){ return trainPrefs().companion !== false; }
+/* EVERY REASON TO BE SOMEWHERE ELSE, asked in one place. An overlay of any kind, the
+   wizard, a share link, or a caret in a box: all of them mean the screen is doing
+   something that a figure in the corner has no part in. */
+const FE_OVER = ["share-view", "onboarding", "ai-open", "pfl-open", "spec-open", "build-open", "news-open"];
+function feBlocked(){
+  try{
+    /* The body classes every overlay in the app already sets for its own sake: the
+       wizard, the importer, the preflight, the paper reader, the build sheet, the
+       What's New sheet, and a shared read-only page. Asked of the DOM rather than of a
+       flag, because the flag is the thing that goes stale (see sweepStuckLocks). */
+    if(FE_OVER.some(c=> document.body.classList.contains(c))) return true;
+    if(typeof OB !== "undefined" && OB) return true;
+    if(typeof ACCT_UI !== "undefined" && ACCT_UI) return true;
+    if(!hasAccount()) return true;
+    /* #modal and #modalBg are PERMANENT elements; `show` on the backdrop is what means a
+       sheet is actually up. Testing for #modal itself hid Fe on every screen in the app. */
+    const bg = document.getElementById("modalBg");
+    if(bg && bg.classList.contains("show")) return true;
+    if(document.getElementById("preflight")) return true;
+    const a = document.activeElement;
+    if(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable)) return true;
+  }catch(e){}
+  return false;
+}
+/* Mounted once, lazily, the first time there is a screen he is allowed to stand on. */
+function feMount(){
+  if(FE) return true;
+  if(typeof Fe === "undefined" || !Fe || typeof Fe.mount !== "function") return false;
+  const host = document.getElementById("feHello");
+  if(!host) return false;
+  try{
+    FE = Fe.mount(host, {base: FE_CFG.art, size: FE_CFG.size, light: false,
+      /* Missing or unreadable art is not an error anybody can act on, and a broken
+         square in the corner is worse than no square at all. He leaves. */
+      onError(){ try{ feOff(); }catch(e){} }});
+  }catch(e){ FE = null; return false; }
+  host.onclick = ()=>{ try{ if(FE && !feBlocked()) FE.send("tap"); }catch(e){} };
+  /* ARRIVING, AND THEN THE ONE HELLO. welcome outranks arrive in the policy, so sending
+     both in this order gives a returning user the quiet Idle and a brand new one the
+     Wave — without either of them needing to know about the other. Recorded in the
+     profile's preferences, so the Wave happens once in the life of the account. */
+  try{ FE.send("arrive", "arrive/" + Date.now()); }catch(e){}
+  try{
+    const p = trainPrefs();
+    if(!p.feMet){ p.feMet = true; save(); FE.send("welcome", "welcome"); }
+  }catch(e){}
+  return true;
+}
+function feOff(){
+  if(FE){ try{ FE.destroy(); }catch(e){} FE = null; }
+  FE_AT = ""; FE_UP = false;
+  const d = document.getElementById("feDock");
+  if(d) d.classList.remove("fe-on");
+}
+/* Shown or not, decided every render. visible() rather than a CSS class alone, because a
+   hidden player must also stop painting and stop counting: fe/fe.js holds every cue sent
+   while it is invisible, which is exactly what "Fe has no part in this" should mean. */
+/* HE IS NEVER OVER A VALUE, A WORD OR A CONTROL, AND THAT IS CHECKED RATHER THAN
+   ASSUMED.
+
+   A figure pinned to a corner of a scrolling page WILL eventually sit on top of
+   something — a load, a rep count, a rest clock, the end of a sentence. Reasoning about
+   where the content happens to be is how that promise gets broken by a screen nobody
+   thought of, so the page is asked instead: nine points across the dock, and if any of
+   them lands on a control or on a leaf element with text in it, he is not shown. Scroll
+   a line of text under him and he fades out; scroll it past and he comes back.
+
+   The dock's own pointer-events are switched off for the duration, so he cannot find
+   himself. Nine hit tests, run on a render and when a scroll settles, and never in a
+   loop. */
+function feClear(rise){
+  const d = document.getElementById("feDock");
+  if(!d) return false;
+  const b0 = d.getBoundingClientRect();
+  const r = {left: b0.left, right: b0.right, width: b0.width, height: b0.height,
+             top: b0.top - (rise || 0), bottom: b0.bottom - (rise || 0)};
+  if(!(r.width > 0 && r.height > 0)) return false;
+  if(r.bottom < 0 || r.top > innerHeight) return false;
+  const keep = d.style.pointerEvents;
+  d.style.pointerEvents = "none";
+  let clear = true;
+  const xs = [r.left + 3, (r.left + r.right) / 2, r.right - 3];
+  const ys = [r.top + 3, (r.top + r.bottom) / 2, r.bottom - 3];
+  outer: for(const x of xs) for(const y of ys){
+    const el = document.elementFromPoint(x, y);
+    if(!el) continue;
+    if(el === document.body || el === document.documentElement) continue;
+    if(el.id === "stage" || el.id === "app") continue;
+    if(/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|IMG|VIDEO)$/.test(el.tagName)){ clear = false; break outer; }
+    if(el.closest("nav, #restUI")){ clear = false; break outer; }
+    if(el.childElementCount === 0 && String(el.textContent || "").trim()){ clear = false; break outer; }
+  }
+  d.style.pointerEvents = keep;
+  return clear;
+}
+/* THE REST WIDGET IS A CONTROL, AND IT ARRIVES EXACTLY WHEN FE HAS SOMETHING TO SAY.
+   So he steps up over it rather than hiding behind it for the length of a rest. */
+function feLift(){
+  const d = document.getElementById("feDock");
+  if(!d) return;
+  let lift = 0;
+  try{
+    const ui = document.getElementById("restUI");
+    if(ui && ui.offsetParent !== null){
+      const r = ui.getBoundingClientRect();
+      if(r.height > 0) lift = Math.max(0, innerHeight - r.top) + 14;
+    }
+  }catch(e){}
+  d.style.setProperty("--feLift", lift ? lift + "px" : "0px");
+}
+function feShow(on){
+  const d = document.getElementById("feDock");
+  if(d) d.classList.toggle("fe-on", !!on);
+  if(FE && FE_UP !== !!on){ try{ FE.visible(!!on); }catch(e){} }
+  FE_UP = !!on;
+}
+/* WHICH SCREEN THIS IS, in Fe's vocabulary. These are the package's own context cues:
+   they set the finish he waits in and carry no gesture, so arriving on a screen is a
+   change of light rather than a performance. */
+function feSceneCue(){
+  try{
+    if(S.active && TAB === "workout"){
+      if(S.active.restTimer) return "restStart";
+      return feHardSetNow() ? "hardSet" : "prepare";
+    }
+    if(TAB === "today") return "home";
+    if(TAB === "history" || TAB === "research" || TAB === "read") return "insights";
+    if(TAB === "body") return "recovery";
+  }catch(e){}
+  return "guide";
+}
+/* IS THE SET IN FRONT OF YOU A HARD ONE. The next set still to be done, and whether it is
+   the heaviest working set its exercise asks for — the top set, which is the one people
+   stand over for a moment before they pick the bar up. Read off the prefilled plan
+   target, never off a result, so it is a question about what is coming rather than a
+   verdict on what happened. Anything unloaded, or any session where the heaviest set is
+   already behind you, is an ordinary one. */
+function feHardSetNow(){
+  if(!S.active) return false;
+  const list = S.active.entries || [];
+  let nx = null;
+  try{
+    nx = (sessionOrder(list) || []).find(x=>{
+      const en = list[x.ei], st = en && en.sets && en.sets[x.si];
+      return st && !st.done;
+    });
+  }catch(e){ return false; }
+  if(!nx) return false;
+  const en = list[nx.ei], st = en.sets[nx.si];
+  if(!st || (typeof isWorkingSet === "function" && !isWorkingSet(st))) return false;
+  const load = s2=> parseFloat(s2 && (s2.weight || s2.planWeight)) || 0;
+  const w = load(st);
+  if(!(w > 0)) return false;
+  let top = 0;
+  (en.sets || []).forEach(s2=>{ if(typeof isWorkingSet !== "function" || isWorkingSet(s2)) top = Math.max(top, load(s2)); });
+  return top > 0 && w >= top;
+}
+/* A MILESTONE HAS TO BE RARE TO BE ONE, and Celebrate is the loudest thing Fe does.
+
+   A record is any PR, and PRs are frequent on purpose — that is what progress looks
+   like. A milestone is the one every lifter actually remembers: the first time a
+   movement goes over a round hundred (fifty in kilos). It needs a record to begin with,
+   so a working-up set cannot earn one, and it is compared against the SAME baseline
+   detectPR judged the record against, so the two can never disagree about what was
+   beaten. Crossing 100, 200, 300 happens a handful of times in a training life. */
+function feMilestone(exName, st, ei, si){
+  try{
+    if(!st || !st.pr) return false;
+    const w = setLoad(st, barAddendFor(exName));
+    if(!(w > 0)) return false;
+    const step = inKg() ? 50 : 100;
+    const b = bestEverFor(exName, ei, si);
+    const was = (b && b.maxW > 0) ? b.maxW : 0;
+    return Math.floor(w / step) > Math.floor(was / step);
+  }catch(e){ return false; }
+}
+/* THE ONE SAVE HE HEARS. Called from the ✓ handler and from nowhere else: a set, ticked,
+   in the session that is running, after its rest has already started and its numbers are
+   already written down. The ID is this session's start, the exercise, the set and the
+   side — stable across re-renders and reconnects, opaque, and carrying nothing about
+   you — so ticking, untick, ticking again is still exactly one save to Fe. Both final
+   flags go together, once, and the policy picks the louder of the two. */
+function feConfirmedSet(ei, si, sd, exName, st){
+  if(!FE || !S.active) return;
+  try{
+    const id = String(S.active.startedAt || 0) + ":" + ei + ":" + si + (sd ? ":" + sd : "");
+    FE.confirmedSet({id, record: !!(st && st.pr), milestone: feMilestone(exName, st, ei, si)});
+  }catch(e){}
+}
+/* A plain cue, from the app's own events. Never throws into a caller: the caller is
+   always mid-save. */
+function feCue(event, id){
+  if(!FE || feBlocked()) return;
+  try{ FE.send(event, id); }catch(e){}
+}
+/* CALLED AFTER EVERY RENDER, and the only place the dock is created, shown or hidden.
+   The screen's own cue is sent on a short delay rather than immediately: a tab change is
+   usually followed by another render or two within a frame or two, and the light should
+   settle once rather than flicker through three finishes on the way. */
+function feTick(){
+  if(!feEnabled()){ feOff(); return; }
+  if(feBlocked()){ feShow(false); return; }
+  if(!feMount()) return;
+  /* NOTHING IS DECIDED FROM INSIDE THE RENDER THAT CAUSED IT. The screen is still
+     arriving - the cards animate in, the hero word reflows, the glass layer is measured -
+     so both questions, "is anything behind him" and "which screen is this", are asked
+     once the page has stopped moving. Asked any earlier, the first answer is wrong. */
+  clearTimeout(FE_T); clearTimeout(FE_T2);
+  FE_T = setTimeout(feSettle, FE_CFG.settle);
+  /* TWICE, BECAUSE SOME SCREENS ARRIVE IN TWO PARTS. A chart that measures itself, a
+     glass figure that waits for its art, a list that grows when the images land: the
+     page can still move after the arrival animation has finished, and a second look a
+     second later is cheaper than a figure standing on a number. */
+  FE_T2 = setTimeout(feSettle, FE_CFG.late);
+}
+function feSettle(){
+  if(!FE || !feEnabled()) return;
+  if(feBlocked()){ feShow(false); return; }
+  feLift();
+  /* AND WHERE THERE IS NO ROOM AT HIS USUAL HEIGHT, HE LOOKS FOR SOME.
+
+     The gutter above the tab bar is empty on Today and on Body and solid with set rows
+     on a workout. Rather than simply vanish for the whole of a session - which would
+     take the save, the record and the end of a rest with it - he steps up the right-hand
+     side until he finds a patch with nothing in it, and only gives up if there is none.
+     Five tries, in 60px steps: a clear strip between two cards is all he needs. */
+  const dock = document.getElementById("feDock");
+  /* Back to the floor FIRST: feClear() measures the dock where it currently is, so
+     scanning from a position he had already risen to would subtract the same offset
+     twice and test thin air. One forced reflow, once per settle. */
+  dock.style.setProperty("--feRise", "0px");
+  void dock.offsetHeight;
+  let rise = -1;
+  for(const r of [0, 60, 120, 180, 240, 300, 360, 420]) if(feClear(r)){ rise = r; break; }
+  if(rise > 0) dock.style.setProperty("--feRise", rise + "px");
+  feShow(rise >= 0);
+  const cue = feSceneCue();
+  if(cue === FE_AT) return;
+  FE_AT = cue;
+  try{ FE.send(cue); }catch(e){}
+}
+/* Coming back to the app. The policy's own quiet period decides whether this is worth a
+   blink at all; it is 20 seconds, so putting the phone down between sets and picking it
+   back up does not produce one every time. */
+/* A SCROLL MOVES THE PAGE UNDER HIM, SO THE ANSWER TO "is anything there" CHANGES.
+   Re-asked when the scroll settles, not during it: nine hit tests per frame of a flick
+   is the kind of thing that makes a list feel heavy, and a figure flickering in and out
+   mid-flick is worse than one that waits. */
+let FE_S = null;
+function feScrolled(){
+  if(!FE || !feEnabled()) return;
+  clearTimeout(FE_S);
+  if(FE_UP) feShow(false);
+  FE_S = setTimeout(feSettle, 220);
+}
+addEventListener("scroll", feScrolled, {passive: true, capture: true});
+function feResumed(){
+  if(!FE || !feEnabled()) return;
+  FE_AT = "";
+  feCue("pause", "pause/" + Math.floor(Date.now() / 20000));
+}
+function feSettingsHTML(){
+  const on = feEnabled();
+  return sdTog("Fe",
+      "The glass figure above the tab bar. He changes colour with what you are doing and "
+      + "waves when a session saves, and that is all he does: he never says anything, never "
+      + "asks for anything, and has no say in a single load, target or rest. Nothing about "
+      + "your training leaves this phone for him. Off, he is gone and every screen behaves "
+      + "exactly the same.",
+      on, "data-preffe", on ? "on" : "off");
 }
 
 function weeksSince(ms){ return (Date.now() - ms) / (7 * DAY_MS); }
@@ -82867,6 +83266,9 @@ document.addEventListener("visibilitychange", ()=>{
      coming back re-arms the one that is still ahead of us and quietly settles the one
      that is already behind. See scheduleRestAlert(). */
   try{ restAlertCatchUp(); scheduleRestAlert(); }catch(e){}
+  /* And Fe notices you are back. His own quiet period decides whether that is worth a
+     blink, so picking the phone up between sets does not produce one every time. */
+  try{ feResumed(); }catch(e){}
 });
 </script>
 </body>
