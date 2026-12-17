@@ -145,7 +145,96 @@ function WeighForm({ open, day, view, rec, last, has, state, onSave, onDelete, o
   );
 }
 
+/* SOMETHING HURT ---------------------------------------------------------------------
+   index.html openHurt. Pick the movement, where it is and how bad, and say it. When one is
+   already open on that movement the same sheet updates it, and offers the two ways out the
+   web offers: SETTLED, which is the honest end of a real niggle and keeps the record while
+   releasing the weight, and REMOVE, which is for one logged by mistake and takes the entry
+   with it. Both exist because they are different things.
+
+   The app is a training log and not a clinician, and the sheet says so, because a screen
+   that collects where it hurts and how bad owes the reader that sentence. */
+export function HurtSheet({ open, exName, options, current, onLog, onSettle, onRemove, onClose }:
+  { open: boolean; exName: string | null; options: Any; current: Any;
+    onLog: (exName: string, where: string, level: string, note: string) => void;
+    onSettle: (id: Any, exName: string) => void; onRemove: (id: Any, exName: string) => void; onClose: () => void }) {
+  const held = useHeld(open ? { exName, current } : null);
+  const [ex, setEx] = useState<string | null>(exName);
+  const [where, setWhere] = useState<string | null>((current && current.where) || null);
+  const [level, setLevel] = useState<string | null>((current && current.level) || null);
+  const [note, setNote] = useState<string>((current && current.note) || "");
+  const [confirm, setConfirm] = useState(false);
+  const cur = held && held.current;
+  const name = ex || (held && held.exName) || null;
+  const names: string[] = (options && options.names) || [];
+  const areas: Any[] = (options && options.areas) || [];
+  const levels: Any[] = (options && options.levels) || [];
+  return (
+    <BodySheet open={open} onClose={onClose} title="Something hurt" testID="hurt-sheet">
+      {name
+        ? <Text style={ETYPE.callout}>{`On ${name}. ${cur
+            ? "You already have this logged. Saying it again updates it."
+            : "Element 26 will hold the weight here until you say it has settled."}`}</Text>
+        : <Text style={ETYPE.callout}>Which movement was it?</Text>}
+      {!name || !exName ? <View style={s.wrap}>
+        {names.slice(0, 40).map((n) => (
+          <PressableScale key={n} testID={`hurt-ex-${n}`} accessibilityRole="button"
+            accessibilityState={{ selected: ex === n }} onPress={() => setEx(n)} scale={false}
+            contentStyle={[s.pick, ex === n && s.pickOn]}>
+            <Text style={[ETYPE.body, ex === n && { color: E.bg }]}>{n}</Text>
+          </PressableScale>))}
+      </View> : null}
+
+      <Label>Where</Label>
+      <View style={s.wrap}>
+        {areas.map((a) => (
+          <PressableScale key={a.k} testID={`hurt-where-${a.k}`} accessibilityRole="button"
+            accessibilityLabel={a.t} accessibilityState={{ selected: where === a.k }}
+            onPress={() => setWhere(a.k)} scale={false} contentStyle={[s.pick, where === a.k && s.pickOn]}>
+            <Text style={[ETYPE.body, where === a.k && { color: E.bg }]}>{a.t}</Text>
+          </PressableScale>))}
+      </View>
+
+      <Label>How bad</Label>
+      {levels.map((l) => (
+        <PressableScale key={l.k} testID={`hurt-level-${l.k}`} accessibilityRole="button"
+          accessibilityLabel={joinLabel([l.t, l.d])} accessibilityState={{ selected: level === l.k }}
+          onPress={() => setLevel(l.k)} scale={false} contentStyle={[s.level, level === l.k && s.levelOn]}>
+          <Text style={ETYPE.bodyStrong}>{l.t}</Text>
+          <Text style={ETYPE.callout}>{l.d}</Text>
+        </PressableScale>))}
+
+      <Field testID="hurt-note" label="Anything to add? Optional" defaultValue={note}
+        placeholder="e.g. only on the way down" onChangeText={setNote} style={{ marginTop: SP.md }} />
+
+      <Button testID="hurt-save" title={cur ? "Update it" : "Log it"} disabled={!name || !where || !level}
+        onPress={() => { if (name && where && level) onLog(name, where, level, note); }} />
+
+      {cur ? (confirm
+        ? <View>
+            <Text style={[ETYPE.callout, { marginVertical: SP.sm }]}>On {name}. The record goes with it.</Text>
+            <Button testID="hurt-remove-yes" kind="danger" title="Remove note" onPress={() => { setConfirm(false); onRemove(cur.id, name as string); }} />
+            <Button testID="hurt-remove-no" kind="quiet" title="Keep it" onPress={() => setConfirm(false)} />
+          </View>
+        : <View>
+            <Button testID="hurt-settled" kind="quiet" title="It has settled" onPress={() => onSettle(cur.id, name as string)} />
+            <Button testID="hurt-remove" kind="quiet" title="Remove this note" onPress={() => setConfirm(true)} />
+          </View>) : null}
+
+      <Text style={[ETYPE.label, { marginTop: SP.md, color: E.ink3 }]}>
+        {`${cur ? "Settled keeps the record and releases the weight. Remove deletes it, for one logged by mistake. " : ""}Element 26 is a training log, not a clinician. It can hold a weight down and remind you, but it cannot tell you what is wrong.`}
+      </Text>
+      <Button kind="quiet" title="Cancel" onPress={onClose} />
+    </BodySheet>
+  );
+}
+
 const s = StyleSheet.create({
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginTop: SP.sm, marginBottom: SP.md },
+  pick: { minHeight: 44, justifyContent: "center", paddingHorizontal: SP.md, borderRadius: R.inner, borderWidth: 1, borderColor: E.hair, borderCurve: "continuous" },
+  pickOn: { backgroundColor: E.ink, borderColor: E.ink },
+  level: { minHeight: 56, justifyContent: "center", paddingHorizontal: SP.md, paddingVertical: SP.sm, marginTop: SP.sm, borderRadius: R.inner, borderWidth: 1, borderColor: E.hair, borderCurve: "continuous" },
+  levelOn: { borderColor: E.ink, borderWidth: 2 },
   line: { flexDirection: "row", alignItems: "center", gap: SP.md, paddingVertical: SP.sm, borderBottomWidth: 1, borderBottomColor: E.hair },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: SP.sm, marginVertical: SP.md },
   tile: { flexGrow: 1, flexBasis: "46%", borderRadius: R.inner, borderWidth: 1, borderColor: E.hair, padding: SP.md, borderCurve: "continuous" },

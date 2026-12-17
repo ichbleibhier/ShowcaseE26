@@ -19,12 +19,13 @@ import { eDelay } from "../anim";
 import { CardLabel as Label } from "../look2/parts";
 import { E, ETYPE } from "../theme";
 import { joinLabel, useLargeText } from "../a11y";
-import { MuscleSheet, WeighSheet } from "./BodySheets";
+import { HurtSheet, MuscleSheet, WeighSheet } from "./BodySheets";
 import { BodyT3 } from "./BodyT3";
 import { BAND_LEGEND, ebandInk, ebandZone, toneOfColor, type Band } from "../scales";
 import {
   HURT_AREA, HURT_LEVEL, MEAS_ALL, PAIRS, bandFor, bandKey, bodyTrend, buildBody, dayOf, deleteWeighIn,
-  deltaText, dayList, fmtLen, fmtW, gName, hurtDays, measPair, plain, r1, saveWeighIn, stateText, tracksWeight,
+  deltaText, dayList, fmtLen, fmtW, gName, hurtDays, hurtOptions, logHurt, measPair, plain, r1, removeHurt,
+  saveWeighIn, settleHurt, stateText, tracksWeight,
   type BodyView, type WeighInput,
 } from "./model";
 
@@ -79,8 +80,14 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
   /* one instant per state: the analysis and its words are drawn from the same moment */
   const now = useMemo(() => nowMs(), [state, nowMs]); // eslint-disable-line react-hooks/exhaustive-deps
   const view = useMemo(() => buildBody(state, now), [state, now]);
+  /* The areas, the levels and the movements to choose from. Built once per state rather
+     than per render, because it walks the log for exercise names. */
+  const hurtOpts = useMemo(() => hurtOptions(state, now), [state, now]);
   const [muscle, setMuscle] = useState<string | null>(null);
   const [weigh, setWeigh] = useState<string | null>(null);
+  /* null = the sheet is closed. "" = open with no movement chosen yet. A name = open on
+     that movement, which is what tapping an existing niggle does. */
+  const [hurt, setHurt] = useState<string | null>(null);
   const [why, setWhy] = useState(false);
   const [allFacts, setAllFacts] = useState(false);
   const [door, setDoor] = useState(false);
@@ -301,22 +308,31 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
           </View>
         </View>
 
-        {/* 6. NIGGLES (read; logging one starts from an exercise, in the workout) */}
+        {/* 6. NIGGLES. Read AND written here (index.html openHurt, 17 Dec). The section used
+               to appear only when there was already something in it, with a note saying
+               logging one started from an exercise in the workout: there was no such control
+               there either, so on the phone a niggle could be read and never said. An open
+               niggle is what stops the app adding weight to a movement, so the section is
+               always drawn now and always carries the button. */}
         <View onLayout={mark("niggles")}>
-          {view.hurts.length || view.recentSettled ? <View style={sec}>
+          <View style={sec}>
             <Label>{`Niggles${view.hurts.length ? `, ${view.hurts.length}` : ""}`}</Label>
             {!view.hurts.length
-              ? <Text testID="niggles-none" style={ETYPE.callout}>{`Nothing open. ${view.recentSettled} settled in the last month.`}</Text>
+              ? <Text testID="niggles-none" style={ETYPE.callout}>{view.recentSettled
+                  ? `Nothing open. ${view.recentSettled} settled in the last month.`
+                  : "Nothing open. If something starts to bother you, say so here and the app will stop adding weight to it."}</Text>
               : view.hurts.map((h: Any) => (
-                <View key={h.id} testID={`niggle-${h.id}`} accessible
+                <PressableScale key={h.id} testID={`niggle-${h.id}`} accessibilityRole="button"
+                  accessibilityHint="Opens it to update, settle or remove it"
                   accessibilityLabel={joinLabel([HURT_AREA[h.where] || "Somewhere", (HURT_LEVEL[h.level] || "").toLowerCase(), h.ex, hurtDays(h, now), h.times > 1 && `said ${h.times} times`, h.note], ". ")}
-                  style={s.weak}>
+                  onPress={() => setHurt(h.ex)} scale={false} contentStyle={s.weak}>
                   <Text style={ETYPE.bodyStrong}>{`${HURT_AREA[h.where] || "Somewhere"}, ${(HURT_LEVEL[h.level] || "").toLowerCase()}`}</Text>
                   <Text style={ETYPE.callout}>{`${h.ex}, ${hurtDays(h, now)}${h.times > 1 ? `, said ${h.times} times` : ""}`}</Text>
-                  {h.note ? <Text style={ETYPE.callout}>{`“${h.note}”`}</Text> : null}
-                </View>))}
+                  {h.note ? <Text style={ETYPE.callout}>{`\u201c${h.note}\u201d`}</Text> : null}
+                </PressableScale>))}
+            <Button testID="niggle-add" kind="quiet" title="Something hurt" onPress={() => setHurt("")} />
             {view.hurts.length ? <Text style={[ETYPE.label, { marginTop: SP.sm }]}>While a niggle is open the app will not add weight to that movement, and it stops counting after four weeks with nothing said about it. Pain that is not settling is worth showing somebody. This app cannot see your joints.</Text> : null}
-          </View> : null}
+          </View>
         </View>
 
         {/* 7. THE BODY ITSELF */}
@@ -324,6 +340,12 @@ export default function BodyScreen({ nowMs = Date.now }: { nowMs?: () => number 
         </View>
       </ScrollView>
       <MuscleSheet g={muscle} view={view} onClose={() => setMuscle(null)} />
+      <HurtSheet open={hurt !== null} exName={hurt || null} options={hurtOpts}
+        current={hurt ? view.hurts.find((h: Any) => h.ex === hurt) || null : null}
+        onLog={(ex, where, level, note) => { setHurt(null); replaceState((st) => logHurt(st, now, ex, where, level, note)); }}
+        onSettle={(id, ex) => { setHurt(null); replaceState((st) => settleHurt(st, now, id, ex)); }}
+        onRemove={(id, ex) => { setHurt(null); replaceState((st) => removeHurt(st, now, id, ex)); }}
+        onClose={() => setHurt(null)} />
       <WeighSheet day={weigh} view={view} state={state} onSave={save} onDelete={del} onClose={() => setWeigh(null)} />
     </View>
   );

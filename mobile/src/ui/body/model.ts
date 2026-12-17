@@ -147,6 +147,67 @@ export function hurtDays(h: Any, now: number): string {
   return d < 1 ? "today" : d === 1 ? "since yesterday" : `for ${d} days`;
 }
 
+/* ---- LOGGING A NIGGLE (index.html openHurt, 17 Dec) --------------------------------
+
+   Reading a niggle was already here; saying one was not, on either screen, which meant the
+   phone had no way at all to tell the app that something hurt. That matters more than it
+   sounds: an open niggle is what stops the app adding weight to a movement, so without it
+   the plan keeps pushing a joint that is asking to be left alone.
+
+   Every rule belongs to the engine (hurtAdd decides whether this is a new entry or a
+   repeat, counts the times it has been said, and stamps it; hurtSettle keeps the record
+   and releases the weight; hurtRemove is for one written down by mistake). What is here is
+   the state in, the state out, and the list of movements to choose from. */
+export interface HurtChoice { k: string; t: string; d?: string }
+export interface HurtOptions { areas: HurtChoice[]; levels: HurtChoice[]; names: string[] }
+function engineOn(st: State, now: number): Engine {
+  const e = createEngine({}, { nowMs: () => now } as Any);
+  e.setClock(() => now);
+  e.setState(JSON.parse(JSON.stringify(st)));
+  return e;
+}
+export function hurtOptions(st: State, now: number): HurtOptions {
+  const e = engineOn(st, now);
+  /* THE MOVEMENTS THEY ACTUALLY DO, not a library. A niggle is attached to one exercise by
+     name, and offering the whole catalogue would be asking somebody to find their own
+     bench press in a list of four hundred. The running session's movements come first,
+     because that is where a niggle is normally noticed. */
+  const names: string[] = [];
+  const push = (n: unknown) => { const t = String(n || "").trim(); if (t && !names.includes(t)) names.push(t); };
+  const act: Any = (st as Any).active;
+  if (act && act.entries) act.entries.forEach((en: Any) => push(en && en.name));
+  try { e.allExerciseNames().forEach(push); } catch { /* a profile with no history yet */ }
+  return { areas: e.HURT_AREAS as HurtChoice[], levels: e.HURT_LEVELS as HurtChoice[], names };
+}
+/* Logged or updated. The running session's entry carries its own copy, because the grade
+   card and the history read the session rather than this log. */
+export function logHurt(st: State, now: number, exName: string, where: string, level: string, note: string): State {
+  const e = engineOn(st, now);
+  const rec: Any = e.hurtAdd(exName, where, level, String(note || "").trim());
+  const next: Any = e.getState();
+  const key = e.nrm(exName);
+  if (next.active && next.active.entries) {
+    next.active.entries.forEach((en: Any) => {
+      if (en && e.nrm(en.name) === key) en.hurt = { where, level, at: rec && rec.at };
+    });
+  }
+  return next as State;
+}
+/* It is over. The record stays and the weight is released. */
+export function settleHurt(st: State, now: number, id: Any, exName: string): State {
+  const e = engineOn(st, now);
+  e.hurtSettle(id);
+  e.clearEntryHurt(exName);
+  return e.getState() as State;
+}
+/* It should never have been written down. The record goes with it. */
+export function removeHurt(st: State, now: number, id: Any, exName: string): State {
+  const e = engineOn(st, now);
+  e.hurtRemove(id);
+  e.clearEntryHurt(exName);
+  return e.getState() as State;
+}
+
 /* ---- writing a weigh-in: what openBodyLog's Save and Delete do, state in, state out ---- */
 const num = (raw: string): number | null => {
   const s = String(raw || "").trim();
