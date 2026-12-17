@@ -40,6 +40,8 @@ import { prLabel } from "../ui/workout/prLabel";
 import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
 import { PlateLine, PlateSheet } from "../ui/workout/Plates";
 import { AddSheet } from "../ui/workout/AddSheet";
+import { AddSetSheet } from "../ui/workout/AddSetSheet";
+import { addSetOfKind, addedSaid, setKinds } from "../ui/workout/addset";
 import { TravelSheet } from "../ui/workout/TravelSheet";
 /* The same sheet Body opens, because there is one way to say a thing hurts and one place
    the rule about it lives (index.html openHurt). */
@@ -341,8 +343,8 @@ function Head({ e, ei, v, tag, f }: { e: ActiveEntry; ei: number; v?: CardView; 
   </>;
 }
 /* below the sets: the warm-up ramp, switch and note (still one tap away, but not between you and the set you log) */
-function Tools({ e, ei, v, hurt, onTickWarm, onSwap, onNote, onMove, onHurt }: { e: ActiveEntry; ei: number; v?: CardView; hurt?: boolean;
-  onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void; onHurt: () => void;
+function Tools({ e, ei, v, hurt, onTickWarm, onSwap, onNote, onMove, onHurt, onAddSet }: { e: ActiveEntry; ei: number; v?: CardView; hurt?: boolean;
+  onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void; onHurt: () => void; onAddSet: () => void;
   onMove?: (dir: -1 | 1) => void }) {
   const noted = !!(e.unote || e.sets.some((s) => s.unote));
   /* LANE FW: the order is yours (index.html moveEntry); a lift that is done keeps its place */
@@ -364,6 +366,12 @@ function Tools({ e, ei, v, hurt, onTickWarm, onSwap, onNote, onMove, onHurt }: {
         accessibilityLabel={hurt ? `Update what hurts on ${e.name}` : `Say something hurt on ${e.name}`}
         onPress={onHurt} contentStyle={st.pill}>
         <Text style={ETYPE.callout}>{hurt ? "Update what hurts" : "Something hurt"}</Text>
+      </PressableScale>
+      {/* ONE MORE SET THAN THE PLAN ASKED FOR (index.html openAddSetMenu). The last one went well
+          and there is another in there, or the load ran out and a drop set finishes the job. */}
+      <PressableScale testID={`addset-${ei}`} accessibilityRole="button" accessibilityLabel={`Add a set to ${e.name}`}
+        onPress={onAddSet} contentStyle={st.pill}>
+        <Text style={ETYPE.callout}>+ Add a set</Text>
       </PressableScale>
       {onMove && !doneEx ? <>
         <PressableScale testID={`mv-up-${ei}`} accessibilityRole="button" accessibilityLabel={`Do ${e.name} earlier`} onPress={() => onMove(-1)} contentStyle={st.pill}>
@@ -406,6 +414,7 @@ export default function Workout() {
   const [travel, setTravel] = useState(false);
   /* null = closed; a movement name = open on it (index.html openHurt). */
   const [hurtFor, setHurtFor] = useState<string | null>(null);
+  const [addSetFor, setAddSetFor] = useState<number | null>(null);
   const rt = a && a.restTimer;
   const restW = useMemo(() => {
     if (!a || !rt) return null;
@@ -469,7 +478,7 @@ export default function Workout() {
   const tools = (ei: number) => <Tools e={a.entries[ei]} ei={ei} v={views[ei]} onTickWarm={(wi) => app.tickWarm(ei, wi)}
     hurt={!!hurtOpen(a.entries[ei].name)}
     onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} onMove={(dir) => move(ei, dir)}
-    onHurt={() => setHurtFor(a.entries[ei].name)} />;
+    onHurt={() => setHurtFor(a.entries[ei].name)} onAddSet={() => setAddSetFor(ei)} />;
   const order = sessionOrder(a);
   const lastOfSession = (ei: number, si: number) => { const o = order[order.length - 1]; return !!o && o.ei === ei && o.si === si; };
   const cards = a.entries.map((e, ei) => {
@@ -587,6 +596,10 @@ export default function Workout() {
           if (n >= 0) { setFocus(n); buzz.success(); }
           say(said);
         }} /> : null}
+      {addSetFor != null ? <AddSetSheet name={a.entries[addSetFor] ? a.entries[addSetFor].name : ""}
+        kinds={setKinds(app.state, a, Date.now(), addSetFor)} onClose={() => setAddSetFor(null)}
+        onPick={(k) => { const ei = addSetFor; const said = addedSaid(app.state, a, Date.now(), ei, k);
+          void app.changeActive((w, s) => addSetOfKind(s, w, Date.now(), ei, k)); buzz.tap(); say(said); }} /> : null}
       <HurtSheet open={hurtFor !== null} exName={hurtFor} options={hurtOpts} current={hurtFor ? hurtOpen(hurtFor) : null}
         onLog={(ex, where, level, note) => { setHurtFor(null); buzz.tap();
           void app.replaceState((st) => logHurt(st, Date.now(), ex, where, level, note));
