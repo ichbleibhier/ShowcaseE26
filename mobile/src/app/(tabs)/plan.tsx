@@ -18,6 +18,7 @@ import { DayEditor } from "../../ui/plan/DayEditor";
 import { SplitEditor } from "../../ui/plan/SplitEditor";
 import { PlanHistory } from "../../ui/plan/PlanHistory";
 import { BuildPlanSheet } from "../../ui/plan/build";
+import { QualityCard } from "../../ui/plan/Quality";
 import { ImportPlanSheet } from "../../ui/plan/import";
 import { planDocFile } from "../../ui/plan/planDoc";
 import { shareFile } from "../../ui/data/files";
@@ -89,6 +90,7 @@ export default function Plan() {
         );
       })}
       {finisher ? <HairlineRow testID="plan-edit-finisher" label="Finisher" right={`${lifts(finisher)}`} onPress={() => setView({ k: "day", wid: "finisher", name: "Finisher" })} spoken="Finisher. Edit the finisher" /> : null}
+      <QualityCard state={state} now={Date.now()} />
       <View style={{ marginTop: SP.xl, paddingHorizontal: ED.gutter, flexDirection: "row", flexWrap: "wrap", gap: SP.sm }}>
         <Button title="Change your schedule" kind="secondary" testID="plan-split" onPress={() => setView({ k: "split" })} />
         <Button title="What changed your plan" kind="quiet" testID="plan-history" onPress={() => setView({ k: "history" })} />
