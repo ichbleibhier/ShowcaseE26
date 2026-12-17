@@ -41,6 +41,10 @@ import { SwapSheet, type SwapWhy } from "../ui/workout/SwapSheet";
 import { PlateLine, PlateSheet } from "../ui/workout/Plates";
 import { AddSheet } from "../ui/workout/AddSheet";
 import { TravelSheet } from "../ui/workout/TravelSheet";
+/* The same sheet Body opens, because there is one way to say a thing hurts and one place
+   the rule about it lives (index.html openHurt). */
+import { HurtSheet } from "../ui/body/BodySheets";
+import { hurtOptions, logHurt, openHurts, removeHurt, settleHurt } from "../ui/body/model";
 import { RampBand, RampEntryLine } from "../ui/rampback/RampBack";
 import { fmtNum, gymBits, gymById, setPref } from "../ui/settings/prefs";
 import { GymSheet } from "../ui/workout/GymSheet";
@@ -337,7 +341,8 @@ function Head({ e, ei, v, tag, f }: { e: ActiveEntry; ei: number; v?: CardView; 
   </>;
 }
 /* below the sets: the warm-up ramp, switch and note (still one tap away, but not between you and the set you log) */
-function Tools({ e, ei, v, onTickWarm, onSwap, onNote, onMove }: { e: ActiveEntry; ei: number; v?: CardView; onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void;
+function Tools({ e, ei, v, hurt, onTickWarm, onSwap, onNote, onMove, onHurt }: { e: ActiveEntry; ei: number; v?: CardView; hurt?: boolean;
+  onTickWarm: (wi: number) => void; onSwap: () => void; onNote: () => void; onHurt: () => void;
   onMove?: (dir: -1 | 1) => void }) {
   const noted = !!(e.unote || e.sets.some((s) => s.unote));
   /* LANE FW: the order is yours (index.html moveEntry); a lift that is done keeps its place */
@@ -351,6 +356,14 @@ function Tools({ e, ei, v, onTickWarm, onSwap, onNote, onMove }: { e: ActiveEntr
       <PressableScale testID={`note-${ei}`} accessibilityRole="button" accessibilityLabel={`${noted ? "Edit the note" : "Add a note"} about ${e.name}`}
         onPress={onNote} contentStyle={st.pill}>
         <Text style={ETYPE.callout}>{noted ? "Edit note" : "Add a note"}</Text>
+      </PressableScale>
+      {/* WHERE A NIGGLE IS ACTUALLY NOTICED (index.html openHurt). Body has the same sheet,
+          but mid-set is where somebody finds out, and an open niggle is what stops the app
+          adding weight to this movement. */}
+      <PressableScale testID={`hurt-${ei}`} accessibilityRole="button"
+        accessibilityLabel={hurt ? `Update what hurts on ${e.name}` : `Say something hurt on ${e.name}`}
+        onPress={onHurt} contentStyle={st.pill}>
+        <Text style={ETYPE.callout}>{hurt ? "Update what hurts" : "Something hurt"}</Text>
       </PressableScale>
       {onMove && !doneEx ? <>
         <PressableScale testID={`mv-up-${ei}`} accessibilityRole="button" accessibilityLabel={`Do ${e.name} earlier`} onPress={() => onMove(-1)} contentStyle={st.pill}>
@@ -369,6 +382,11 @@ export default function Workout() {
   buzz.setHaptics((app.state as any).prefs); /* Settings > Buzz (prefs.haptics) */
   const insets = useSafeAreaInsets();
   const a = app.active;
+  /* The choices the sheet offers and the niggles already open, one read per state rather
+     than one per card. */
+  const hurtOpts = useMemo(() => hurtOptions(app.state, Date.now()), [app.state]);
+  const hurtsNow = useMemo(() => openHurts(app.state, Date.now()), [app.state]);
+  const hurtOpen = (name: string) => hurtsNow.find((h: Any) => h && String(h.ex || "") === name) || null;
   const [coach] = useState(() => new Coach());
   const unitNow = unitsOf(app.state);
   const views = useMemo(() => {
@@ -386,6 +404,8 @@ export default function Workout() {
   const [plateFor, setPlateFor] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [travel, setTravel] = useState(false);
+  /* null = closed; a movement name = open on it (index.html openHurt). */
+  const [hurtFor, setHurtFor] = useState<string | null>(null);
   const rt = a && a.restTimer;
   const restW = useMemo(() => {
     if (!a || !rt) return null;
@@ -447,7 +467,9 @@ export default function Workout() {
     if (to != null) { setFocus(to); buzz.tap(); say(`${a.entries[ei].name} moved ${dir < 0 ? "earlier" : "later"}`); } else if (said) say(said);
   };
   const tools = (ei: number) => <Tools e={a.entries[ei]} ei={ei} v={views[ei]} onTickWarm={(wi) => app.tickWarm(ei, wi)}
-    onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} onMove={(dir) => move(ei, dir)} />;
+    hurt={!!hurtOpen(a.entries[ei].name)}
+    onSwap={() => setSwapFor(ei)} onNote={() => setNoteFor({ ei, si: null })} onMove={(dir) => move(ei, dir)}
+    onHurt={() => setHurtFor(a.entries[ei].name)} />;
   const order = sessionOrder(a);
   const lastOfSession = (ei: number, si: number) => { const o = order[order.length - 1]; return !!o && o.ei === ei && o.si === si; };
   const cards = a.entries.map((e, ei) => {
@@ -565,6 +587,15 @@ export default function Workout() {
           if (n >= 0) { setFocus(n); buzz.success(); }
           say(said);
         }} /> : null}
+      <HurtSheet open={hurtFor !== null} exName={hurtFor} options={hurtOpts} current={hurtFor ? hurtOpen(hurtFor) : null}
+        onLog={(ex, where, level, note) => { setHurtFor(null); buzz.tap();
+          void app.replaceState((st) => logHurt(st, Date.now(), ex, where, level, note));
+          say(`Logged on ${ex}. No weight will be added here until it has settled`); }}
+        onSettle={(id, ex) => { setHurtFor(null);
+          void app.replaceState((st) => settleHurt(st, Date.now(), id, ex));
+          say(`${ex} is clear again`); }}
+        onRemove={(id, ex) => { setHurtFor(null); void app.replaceState((st) => removeHurt(st, Date.now(), id, ex)); }}
+        onClose={() => setHurtFor(null)} />
       {travel ? <TravelSheet start={travelStart(app.state, a)} kit={travelKit()} preview={(g) => travelPreview(app.state, a, g, unit)} onClose={() => setTravel(false)}
         onApply={async (g) => {
           let n = 0;

@@ -146,3 +146,4 @@ test("the sheet will not save until it has both answers", async () => {
   await press("hurt-save");
   await waitFor(() => expect(hurts().length).toBe(before + 1));
 });
+

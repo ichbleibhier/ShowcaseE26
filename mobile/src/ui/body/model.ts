@@ -179,6 +179,11 @@ export function hurtOptions(st: State, now: number): HurtOptions {
   try { e.allExerciseNames().forEach(push); } catch { /* a profile with no history yet */ }
   return { areas: e.HURT_AREAS as HurtChoice[], levels: e.HURT_LEVELS as HurtChoice[], names };
 }
+/* The niggles that are open right now, for a screen that is not Body and does not build a
+   whole BodyView to ask one question. */
+export function openHurts(st: State, now: number): Any[] {
+  try { return engineOn(st, now).activeHurts(); } catch { return []; }
+}
 /* Logged or updated. The running session's entry carries its own copy, because the grade
    card and the history read the session rather than this log. */
 export function logHurt(st: State, now: number, exName: string, where: string, level: string, note: string): State {
