@@ -5,6 +5,7 @@ import { readFileSync } from "fs";
 import { AccessibilityInfo } from "react-native";
 import { renderRouter, screen, fireEvent, waitFor, act } from "expo-router/testing-library";
 import { finishWorkout, settle, startWorkout } from "../src/lib/workout";
+import { noRamp } from "../test-helpers/noRamp";
 
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
 const kv = (require("expo-sqlite/kv-store") as any).__mem as Map<string, string>;
@@ -20,7 +21,7 @@ const clockAt = (iso: string) => jest.useFakeTimers({ now: Date.parse(iso), doNo
 
 async function open(state: any) {
   kv.clear();
-  kv.set("e26.state", JSON.stringify(state));
+  kv.set("e26.state", JSON.stringify(noRamp(state)));
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   return renderRouter("./src/app");
 }

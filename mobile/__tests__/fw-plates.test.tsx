@@ -5,6 +5,7 @@
 import { readFileSync } from "fs";
 import { AccessibilityInfo } from "react-native";
 import { renderRouter, screen, fireEvent, waitFor, act } from "expo-router/testing-library";
+import { noRamp } from "../test-helpers/noRamp";
 
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
 const kv = (require("expo-sqlite/kv-store") as any).__mem as Map<string, string>;
@@ -16,7 +17,7 @@ beforeEach(() => { kv.clear(); keychain.clear(); jest.spyOn(AccessibilityInfo, "
 afterEach(() => { jest.restoreAllMocks(); });
 
 async function startWorkout(state: any) {
-  kv.set("e26.state", JSON.stringify(state));
+  kv.set("e26.state", JSON.stringify(noRamp(state)));
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));

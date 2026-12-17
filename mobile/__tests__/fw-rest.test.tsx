@@ -4,6 +4,7 @@
 import { readFileSync } from "fs";
 import { AccessibilityInfo } from "react-native";
 import { renderRouter, screen, fireEvent, waitFor, act, within } from "expo-router/testing-library";
+import { noRamp } from "../test-helpers/noRamp";
 
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
 const kv = (require("expo-sqlite/kv-store") as any).__mem as Map<string, string>;
@@ -15,7 +16,7 @@ async function restAfterSet(reduce: boolean) {
   kv.clear(); keychain.clear();
   jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockImplementation(async () => reduce);
   const st = JSON.parse(JSON.stringify(FX)); st.gyms = st.gyms.slice(0, 1);    // one gym: no start check
-  kv.set("e26.state", JSON.stringify(st));
+  kv.set("e26.state", JSON.stringify(noRamp(st)));
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));

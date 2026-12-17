@@ -8,6 +8,8 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { currentSplit, todaysWorkoutId } from "@element26/core";
 import { useApp } from "../../state/AppState";
+import { RampOfferSheet } from "../../ui/rampback/RampBack";
+import { useRampGate } from "../../ui/rampback/useRampGate";
 import { planFor, unitsOf } from "../../lib/workout";
 import { Button, Rise } from "../../ui/kit";
 import { E, ETYPE } from "../../ui/theme";
@@ -31,7 +33,7 @@ const splitWord = (name?: string) => { const n = (name || "").trim(); if (!n) re
 const lifts = (n: number) => `${n} ${n === 1 ? "lift" : "lifts"}`;
 export default function Plan() {
   const tabInset = useTabInset();
-  const { state, active, begin, meta: who } = useApp();
+  const { state, active, begin, replaceState, meta: who } = useApp();
   const [doc, setDoc] = useState("");
   const insets = useSafeAreaInsets();
   const large = useLargeText();
@@ -42,6 +44,9 @@ export default function Plan() {
   const [importing, setImporting] = useState(false);
   const [view, setView] = useState<{ k: "main" } | { k: "day"; wid: string; name: string } | { k: "split" } | { k: "history" }>({ k: "main" });
   const home = () => setView({ k: "main" });
+  /* Start from here asks the same question Today asks, for the same reason. */
+  const rampNow = useMemo(() => new Date(), []);
+  const ramp = useRampGate(state, rampNow, replaceState, async () => { if (today) await begin(today); });
   /* the top row's "week 3 of 6" */
   const wk = useMemo(() => { try { return (engineFor(state as any) as any).planWeekNow() as { week?: number; of?: number }; } catch { return null; } }, [state]);
   if (view.k === "day") return <View style={{ flex: 1, backgroundColor: E.bg, paddingTop: insets.top }}><DayEditor wid={view.wid} dayName={view.name} onBack={home} /></View>;
@@ -52,7 +57,10 @@ export default function Plan() {
   const todayDay = sp.days.find((d) => d.id === today);
   const todayList = todayDay ? planFor(state, todayDay.id) : [];
   const todaySets = todayList.reduce((a, e) => a + (Number(e.sets) || 0), 0);
-  const go = async () => { if (!active && today) await begin(today); router.push("/workout"); };
+  const go = async () => {
+    if (!active && !await ramp.start()) return;      // the sheet is up; it starts the workout
+    router.push("/workout");
+  };
   return (
     <ScrollView style={{ flex: 1, backgroundColor: E.bg }} contentContainerStyle={{ paddingBottom: tabInset }}>
       <View style={{ paddingTop: insets.top + SP.sm }}>
@@ -104,6 +112,9 @@ export default function Plan() {
         {doc ? <Text testID="plan-doc-msg" accessibilityLiveRegion="polite" style={[ETYPE.callout, { marginTop: SP.xs }]}>{doc}</Text> : null}
       </View>
       <BuildPlanSheet visible={building} onClose={() => setBuilding(false)} />
+      <RampOfferSheet state={state} offer={ramp.offer} now={rampNow}
+        commit={(fn, message) => { void replaceState(fn); if (message) announce(message, { queue: true }); }}
+        onClose={() => { ramp.close(); router.push("/workout"); }} />
       <ImportPlanSheet visible={importing} onClose={() => setImporting(false)} onAdopted={(name: string) => announce("Plan added: " + name, { queue: true })} />
     </ScrollView>
   );

@@ -8,6 +8,7 @@ import { renderRouter, screen, fireEvent, waitFor, act } from "expo-router/testi
 import { render } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { RestControls } from "../src/ui/workout/RestControls";
+import { noRamp } from "../test-helpers/noRamp";
 
 jest.mock("expo-notifications", () => ({
   getPermissionsAsync: jest.fn(async () => ({ granted: true })),
@@ -27,7 +28,7 @@ beforeEach(() => { kv.clear(); keychain.clear(); jest.spyOn(AccessibilityInfo, "
 afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
 
 async function startWorkout(state: any) {
-  kv.set("e26.state", JSON.stringify(state));
+  kv.set("e26.state", JSON.stringify(noRamp(state)));
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));

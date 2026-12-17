@@ -5,6 +5,7 @@ import { readFileSync } from "fs";
 import { Alert } from "react-native";
 import { renderRouter, screen, fireEvent, waitFor, act } from "expo-router/testing-library";
 import { dayName, repairPointer, todaysWorkoutId } from "@element26/core";
+import { noRamp } from "../test-helpers/noRamp";
 
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
 const kv = (require("expo-sqlite/kv-store") as any).__mem as Map<string, string>;
@@ -32,7 +33,7 @@ beforeEach(() => {
 const expectedToday = () => { const s = JSON.parse(JSON.stringify(FX)); repairPointer(s); return dayName(s, todaysWorkoutId(s)!); };
 
 test("first run offers sign-in; an existing account's plan and history come down", async () => {
-  remote = { savedAt: 99, data: FX };
+  remote = { savedAt: 99, data: noRamp(FX) };
   await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("go-signin"));
   await fireEvent.press(screen.getByTestId("go-signin"));
@@ -63,9 +64,9 @@ test("a wrong key is refused with the Worker's answer, and nothing is stored", a
 });
 
 test("log a workout offline on the phone: it is saved at once, shows in History, and syncs when back online", async () => {
-  kv.set("e26.state", JSON.stringify(FX));
+  kv.set("e26.state", JSON.stringify(noRamp(FX)));
   keychain.set("e26.account.id", CRED.id); keychain.set("e26.account.key", CRED.key);
-  remote = { savedAt: 1, data: FX };
+  remote = { savedAt: 1, data: noRamp(FX) };
   const NetInfo = require("@react-native-community/netinfo");
   NetInfo.__set({ isConnected: false });
   const r = await renderRouter("./src/app");
@@ -95,9 +96,9 @@ test("log a workout offline on the phone: it is saved at once, shows in History,
 });
 
 test("delete account: DELETE goes to the Worker with the credential, this phone is wiped, and the app is back at the start", async () => {
-  kv.set("e26.state", JSON.stringify(FX));
+  kv.set("e26.state", JSON.stringify(noRamp(FX)));
   keychain.set("e26.account.id", CRED.id); keychain.set("e26.account.key", CRED.key);
-  remote = { savedAt: 1, data: FX };
+  remote = { savedAt: 1, data: noRamp(FX) };
   const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => {
     const b = (buttons || []).find((x) => x.style === "destructive"); b && b.onPress && b.onPress();
   });
@@ -117,9 +118,9 @@ test("delete account: DELETE goes to the Worker with the credential, this phone 
 });
 
 test("the workout cards carry the web's advice: the Beat line, a warm-up to tick off, a PR badge and the rest window", async () => {
-  kv.set("e26.state", JSON.stringify(FX));
+  kv.set("e26.state", JSON.stringify(noRamp(FX)));
   keychain.set("e26.account.id", CRED.id); keychain.set("e26.account.key", CRED.key);
-  remote = { savedAt: 1, data: FX };
+  remote = { savedAt: 1, data: noRamp(FX) };
   const r = await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));
   await act(async () => { await fireEvent.press(screen.getByTestId("start")); });

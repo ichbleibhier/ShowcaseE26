@@ -4,6 +4,7 @@
 import { readFileSync } from "fs";
 import { renderRouter, screen, fireEvent, waitFor, act } from "expo-router/testing-library";
 import { settle } from "../src/lib/workout";
+import { noRamp } from "../test-helpers/noRamp";
 
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
 const kv = (require("expo-sqlite/kv-store") as any).__mem as Map<string, string>;
@@ -50,7 +51,7 @@ test("progression on ask: nothing is written into the plan; on auto: the raise i
 
 test("Finish saves the graded session and shows its grade card; Done closes it", async () => {
   kv.clear();
-  kv.set("e26.state", JSON.stringify(FX));
+  kv.set("e26.state", JSON.stringify(noRamp(FX)));
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));

@@ -4,6 +4,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { readFileSync } from "fs";
 import { nextUnfinished } from "../src/ui/workout/gym/Gym";
+import { noRamp } from "../test-helpers/noRamp";
 
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
 const kv = (require("expo-sqlite/kv-store") as any).__mem as Map<string, string>;
@@ -14,7 +15,7 @@ afterEach(() => { jest.restoreAllMocks(); });
 const press = async (id: string) => { await act(async () => { await fireEvent.press(screen.getByTestId(id)); }); };
 const type = async (id: string, v: string) => { await act(async () => { await fireEvent.changeText(screen.getByTestId(id), v); }); };
 async function start() {
-  kv.set("e26.state", JSON.stringify(FX)); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
+  kv.set("e26.state", JSON.stringify(noRamp(FX))); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));
   await press("start");
@@ -83,7 +84,7 @@ test("a left swipe shows the next lift, a right swipe the one before", async () 
 
 test("when a superset is the lift that finishes, focus moves on to the next unfinished lift", async () => {
   const st = JSON.parse(JSON.stringify(FX)); st.program.pushA[5].perSide = true;
-  kv.set("e26.state", JSON.stringify(st)); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
+  kv.set("e26.state", JSON.stringify(noRamp(st))); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));
   await press("start");

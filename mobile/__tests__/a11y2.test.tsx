@@ -14,6 +14,7 @@ import { celeContent } from "../src/ui/finish/celebration";
 import { slideLabel } from "../src/app/cycle-review";
 import { finishWorkout, settle, startWorkout as startW } from "../src/lib/workout";
 import { RestBar, SET_GAP, SET_INDEX_W, SET_TICK } from "../src/app/workout";
+import { noRamp } from "../test-helpers/noRamp";
 
 const RN = require("react-native");
 const FX = JSON.parse(readFileSync(__dirname + "/../../tests/fixtures/state-2026-11-17.json", "utf8"));
@@ -28,7 +29,7 @@ const screenOf = (width: number, fontScale: number) => jest.spyOn(RN, "useWindow
 const CARD_INNER = 320 - 2 * 16 - 2 * 16;   // screen minus the card's side margins (16) and padding (16): 256 pt
 
 async function startWorkout(state: any = FX) {
-  kv.set("e26.state", JSON.stringify(state));
+  kv.set("e26.state", JSON.stringify(noRamp(state)));
   kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
   const r = await renderRouter("./src/app");
   await waitFor(() => screen.getByTestId("start"));
@@ -164,7 +165,7 @@ describe("the grade card", () => {
 describe("Settings", () => {
   const CRED = { id: "E26-AB2C-XY9Z", key: "0123456789abcdef0123456789abcdef" };
   async function open() {
-    kv.set("e26.state", JSON.stringify(FX));
+    kv.set("e26.state", JSON.stringify(noRamp(FX)));
     keychain.set("e26.account.id", CRED.id); keychain.set("e26.account.key", CRED.key);
     global.fetch = jest.fn(async (url: any, init: any = {}) => {
       const ok = (j: any) => ({ ok: true, status: 200, json: async () => j });
@@ -233,7 +234,7 @@ describe("Report a problem", () => {
 describe("units switch (L6) keeps its radio roles", () => {
   it("is a labelled radio group; each option is a radio with selected and checked", async () => {
     screenOf(390, 1);
-    kv.set("e26.state", JSON.stringify(FX)); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
+    kv.set("e26.state", JSON.stringify(noRamp(FX))); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
     await renderRouter("./src/app");
     await waitFor(() => screen.getByTestId("start"));
     await act(async () => { await fireEvent.press(screen.getByTestId("open-settings")); });
@@ -304,7 +305,7 @@ describe("cycle review slides with VoiceOver on", () => {
     const a = startW(st, "pullB", t);
     a.entries.forEach((e: any) => e.sets.forEach((x: any, i: number) => { x.reps = "8"; x.done = true; x.at = t + i * 60000; }));
     const closed = settle(st, finishWorkout(a, t + 3600000, "lb", () => 0.5)).state;
-    kv.set("e26.state", JSON.stringify(closed)); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
+    kv.set("e26.state", JSON.stringify(noRamp(closed))); kv.set("e26.native.meta", JSON.stringify({ localOnly: true }));
     const r = await renderRouter("./src/app");
     await waitFor(() => screen.getByTestId("start"));
     await act(async () => { router.push("/cycle-review" as any); });

@@ -5,6 +5,7 @@
 import { readFileSync } from "fs";
 import { Alert } from "react-native";
 import { renderRouter, screen, fireEvent, waitFor, act } from "expo-router/testing-library";
+import { noRamp } from "../test-helpers/noRamp";
 
 /* The rules are an ES module shared with the web specs; loaded as text so Jest needs no
    ESM support for one file. */
@@ -40,7 +41,7 @@ const clean = (name: string) => {
 
 beforeEach(() => {
   kv.clear(); keychain.clear();
-  global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ savedAt: 1, data: FX }) })) as any;
+  global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ savedAt: 1, data: noRamp(FX) }) })) as any;
 });
 
 test("the rules themselves still catch a dash, a stock word and a staged contrast", () => {
@@ -64,7 +65,7 @@ test("signed out: welcome, sign in and create account", async () => {
 });
 
 test("signed in: every tab, the workout, and the delete-account warning", async () => {
-  kv.set("e26.state", JSON.stringify(FX));
+  kv.set("e26.state", JSON.stringify(noRamp(FX)));
   keychain.set("e26.account.id", "E26-AB2C-XY9Z"); keychain.set("e26.account.key", "0".repeat(32));
   const alerts: string[] = [];
   const spy = jest.spyOn(Alert, "alert").mockImplementation((t, m, b) => { alerts.push([t, m, ...(b || []).map((x) => x.text)].join("\n")); });
