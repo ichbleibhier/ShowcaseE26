@@ -63,3 +63,15 @@ test("the notes file documents the manifest and lists no unresolved audit as don
   expect(notes).toContain("ios.privacyManifests");
   expect(notes).toContain("[OWNER TO FILL");
 });
+
+/* THE EXPORT-COMPLIANCE ANSWER (docs/native/APP-STORE-GUIDE.md B6). Without this key, App Store
+   Connect asks about encryption on every single upload and holds the build until it is answered.
+   false is the right answer here and not a shortcut: the app's only cryptography is HTTPS to its
+   own worker and the platform's own keychain, which is exempt. If the app ever ships its own
+   cryptography, this key is wrong and this test should be the thing that makes somebody say so. */
+test("the export-compliance answer is in the manifest, so uploads are not held", () => {
+  const ios = JSON.parse(readFileSync(join(__dirname, "..", "app.json"), "utf8")).expo.ios;
+  expect(ios.infoPlist.ITSAppUsesNonExemptEncryption).toBe(false);
+  // CONTROL: a key that is absent reads as undefined, not as false, which is what the upload asks about
+  expect(ios.infoPlist.SomeKeyNobodySet).toBeUndefined();
+});

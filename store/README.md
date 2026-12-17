@@ -30,3 +30,36 @@ Drafts for the iPhone app on `claude/native-mobile`, reviewed against source on 
 The account record and data blob have no TTL in `proxy/accountworker.js`.
 
 **Refreshed 9 December 2026 (lane QP).** The phone now has a plan builder and plan import, the Research tab, coach share links and local reminders (see the policy's feature paragraph). The earlier drafts said these were web-only; the policy, terms, listing, privacy answers and manifest notes now match the code. Still the owner's: every placeholder above, the final App Store Connect answers (plan import to Google Gemini is the one to look at twice), and a check of the release build. Nothing has been submitted.
+
+## Refreshed 17 December 2026 (the release migration)
+
+The web-to-native migration is finished: 62 of the 64 portable screens are built, and the two that
+are not are blocked on owner decisions 9 and 11, not on work (`docs/native/FEATURE-GAPS.md`). What
+that means for these documents:
+
+**Nothing in them needs rewriting for it.** The screens added in the migration (the priority-block
+flow, the plan check, the glossary, the release notes, the support export, the set-aside-records
+report, the bar and sides sheets, the body fixes) all read and write data the policy already
+describes, and not one of them added a dependency. `mobile/package.json` holds the same packages it
+held on 9 December, so the SDK inventory behind placeholder 11 and the required-reason API audit
+behind 13 are unchanged, and `mobile/__tests__/privacy.test.ts` still passes against the answers.
+
+Two things the release notes are worth a second look for: the phone now carries the web's own `NEWS`,
+read off the engine, and one entry of it ("Element 26 is moving") is dropped on the phone because it
+tells a reader on the website to download their data before the site closes. If the App Store listing
+or the review notes ever quote the release notes, quote the phone's, not the web's.
+
+**Placeholder 15** (confirm the release build excludes dev-client code) can be answered from the
+source, though not yet from a build: nothing under `mobile/src` imports `expo-dev-client`, the
+`production` profile in `eas.json` does not set `developmentClient`, and the dev launcher's native
+code is compiled for Debug configurations only. It is in `dependencies` rather than
+`devDependencies`; moving it would be tidier but changes how EAS resolves the development profile,
+and no build has been run here to check that, so it was left alone deliberately.
+
+**Done since the last refresh:** `ITSAppUsesNonExemptEncryption: false` is now in
+`ios.infoPlist` (`mobile/app.json`), which is the export-compliance question App Store Connect
+otherwise asks on every upload and holds the build for. It is the correct answer rather than a
+shortcut: the only cryptography in the app is HTTPS to its own worker and the platform keychain.
+`mobile/__tests__/privacy.test.ts` asserts it, so a later edit that drops it fails a test.
+
+Still nothing has been bought, built or submitted.

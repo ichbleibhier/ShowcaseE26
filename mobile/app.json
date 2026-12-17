@@ -13,7 +13,8 @@
       "bundleIdentifier": "io.github.ichbleibhier.element26",
       "buildNumber": "1",
       "infoPlist": {
-        "CADisableMinimumFrameDurationOnPhone": true
+        "CADisableMinimumFrameDurationOnPhone": true,
+        "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
