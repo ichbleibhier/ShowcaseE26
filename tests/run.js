@@ -40,6 +40,12 @@ const REQUIRED = ['nativesession', 'firstrunadopt', 'bodysummary', 'unitconvert'
      measured at once, and so is exactly the kind a later change removes without
      noticing. */
   "a11yfloor",
+  /* Fe. Listed because every way he goes wrong is invisible in the source and obvious on
+     a phone: a plate behind him, a tap he swallows, or a peek that paints him over a card
+     instead of behind it. It is also the only spec in the suite that must be served over
+     HTTP, because a canvas that has drawn a file:// image is tainted and the player never
+     finishes mounting, so a file:// run of it would quietly test nothing. */
+  "fe",
   /* The identity. It exists in four places that nothing links together — the symbol,
      the favicon's data URI, the icon PNGs and the splash's clip silhouette — so the
      way it breaks is one of them being updated and the rest quietly not. The icon

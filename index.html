@@ -9048,30 +9048,15 @@ select, textarea{ font-size:max(16px, 1em) }
    on every tick of a rest clock it would be the most expensive thing in the app. So it
    mounts once, as a sibling of #app inside #stage, exactly as the glass layer does.
 
-   PINNED, SMALL, AND NEVER OVER A CONTROL. 56px, which is the middle of the package's
-   48-64 compact band, sitting in the gutter above the tab bar and inside the 600px
-   column on a desktop. The canvas paints its own #0a0a0a, which is --bg to the pixel, so
-   with no ring around it (surface(false), the dark-surface look the art was rendered for)
-   there is no visible frame and no plate: the figure simply stands on the page.
-
-   pointer-events are off on the dock and on only when Fe is actually up, so an invisible
-   56px square can never eat a tap meant for the card underneath it. The canvas itself is
-   aria-hidden (fe.js sets that); the button around it carries the label.                */
-#feDock{
-  position:fixed;z-index:30;pointer-events:none;
-  right:max(20px, calc(50% - 280px));
-  /* The bar is 62 tall and rides on --navGap + --navLift; 14 of air above it. */
-  bottom:calc(max(calc(var(--navGap, 0px) + var(--navLift, 22px) + 76px), var(--feLift, 0px)) + var(--feRise, 0px));
-  opacity:0;transform:translateY(6px);
-  transition:opacity .3s ease, transform .3s ease;
-}
-#feDock.fe-on{opacity:1;transform:none;pointer-events:auto}
-#feHello{
-  display:block;padding:0;border:0;background:none;line-height:0;border-radius:14px;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
-}
-#feHello:focus-visible{outline:2px solid var(--e26-ink-3);outline-offset:4px}
-#feHello canvas{border-radius:14px}
+   The motion controller clips the canvas against visible foreground surfaces. */
+#feDock{position:fixed;top:0;left:0;z-index:30;pointer-events:none;
+  opacity:0;transition:opacity .2s ease;visibility:hidden}
+#feDock.fe-on{opacity:1}
+#feHello{display:block;width:100%;height:100%;border:none;padding:0;background:transparent;
+  touch-action:manipulation;pointer-events:none;cursor:pointer}
+#feHello:disabled{opacity:1;filter:none;pointer-events:none}
+#feHello:focus-visible{outline:2px solid var(--e26-ink-3);outline-offset:2px}
+#feHello canvas{display:block;width:100%;height:100%;pointer-events:none}
 @media (prefers-reduced-motion: reduce){ #feDock{transition:none} }
 </style>
 <style id="qp-hit-css">
@@ -10077,6 +10062,7 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
 <!-- Fe: the companion's player, shipped exactly as the package delivers it. Zero
      dependencies, hangs one global (Fe) and runs no work until mount() is called. -->
 <script src="fe/fe.js"></script>
+<script src="fe/movement.js"></script>
 <!-- The plan importer's file picker. Everything Gemini can read inline, plus .json so an
      Element 26 export restores through the same button. -->
 <input type="file" id="obFile" multiple accept="image/png,image/jpeg,image/webp,image/heic,image/heif,application/pdf,text/plain,text/csv,text/markdown,.json,.txt,.md,.csv,.tsv" style="display:none">
@@ -69133,47 +69119,11 @@ function rmpSettingsHTML(){
 /* =====================================================================
    FE — THE COMPANION
 
-   Fe is the glass figure in the corner. He is a presence, not a feature: he has no
-   dialogue, he asks for nothing, he never claims a streak, and he has no authority over
-   a single training decision. Every screen works identically with him switched off,
-   which is the test this whole module is written against.
-
-   WHAT THIS CODE IS AND IS NOT. The player — the eleven finishes, the fifteen motion
-   sheets, the cross-fade that keeps both outlines registered, and the policy that
-   decides which of them you see — is fe/fe.js, shipped as delivered and not edited here.
-   This module is the WIRING: where he stands, when he is hidden, and which of the app's
-   own events become which cue. fe/fe.js is the source of truth for every timing and
-   every priority; nothing below re-implements one.
-
-   THE RULES HE IS HELD TO, all of them from the package's own contract:
-
-     * He never covers a control, a set value, a timer digit or the focus ring. He sits
-       in the gutter above the tab bar, 56px, and nothing in the app is positioned there.
-     * He is hidden outright for anything serious: an open sheet of any kind, onboarding,
-       a shared read-only page, and the whole time a text box has focus. feBlocked()
-       is one check, asked of the DOM rather than of a flag, so a sheet that opens by a
-       path nobody remembered still hides him.
-     * Nothing waits for him. Every cue is sent AFTER the save, the timer and the
-       navigation it belongs to, and no cue is ever awaited.
-     * Nothing about you reaches him. A cue is a word and an opaque event ID; no name,
-       no load, no rep count, no photograph, no measurement.
-     * He is never disappointed in you, because there is no cue for it: Disappointed and
-       Turntable are the studio's own review animations and are not shipped at all (see
-       fe/art, and Studio/Rendering.md, which blesses omitting exactly those two). A
-       skipped session, an abandoned one and a bad one all leave him on Spring water.
-     * No hint. The package allows Point only when the thing being pointed at is to Fe's
-       RIGHT, and Fe stands at the right edge of the column, so there is never anything
-       there to point at. Point ships with the art and is deliberately never cued.
-
-   WHAT HE IS TOLD, AND WHAT HE IS NOT. Imports, retries, edits to an old session,
-   hydration, redraws, duplicate notifications, unconfirmed writes and historical PRs all
-   pass him by: the only save that reaches him is a set ticked in a running session, once,
-   through confirmedSet, with both final flags together. A context cue is sent only when
-   the context actually CHANGED (FE_AT), so a hundred renders of the same screen are one
-   cue, and the quiet periods in fe/fe.js do the rest.                                  */
+   One persistent player outside the app render tree. Each committed set has one
+   reaction. Quiet motion yields to form entry, overlays and workout events. */
 const FE_CFG = {
   art: "fe/art/",
-  size: 56,            // compact; the package's band is 48-64
+  size: 64,
   settle: 450,         // ms after a render before the screen's own cue is sent
   late: 1500           // and once more, for a screen that arrives in two parts
 };
@@ -69213,7 +69163,7 @@ function feMount(){
   const host = document.getElementById("feHello");
   if(!host) return false;
   try{
-    FE = Fe.mount(host, {base: FE_CFG.art, size: FE_CFG.size, light: false,
+    FE = Fe.companion(host, {blocked:feBlocked, base: FE_CFG.art, size: FE_CFG.size, light: false,
       /* Missing or unreadable art is not an error anybody can act on, and a broken
          square in the corner is worse than no square at all. He leaves. */
       onError(){ try{ feOff(); }catch(e){} }});
@@ -69235,62 +69185,6 @@ function feOff(){
   FE_AT = ""; FE_UP = false;
   const d = document.getElementById("feDock");
   if(d) d.classList.remove("fe-on");
-}
-/* Shown or not, decided every render. visible() rather than a CSS class alone, because a
-   hidden player must also stop painting and stop counting: fe/fe.js holds every cue sent
-   while it is invisible, which is exactly what "Fe has no part in this" should mean. */
-/* HE IS NEVER OVER A VALUE, A WORD OR A CONTROL, AND THAT IS CHECKED RATHER THAN
-   ASSUMED.
-
-   A figure pinned to a corner of a scrolling page WILL eventually sit on top of
-   something — a load, a rep count, a rest clock, the end of a sentence. Reasoning about
-   where the content happens to be is how that promise gets broken by a screen nobody
-   thought of, so the page is asked instead: nine points across the dock, and if any of
-   them lands on a control or on a leaf element with text in it, he is not shown. Scroll
-   a line of text under him and he fades out; scroll it past and he comes back.
-
-   The dock's own pointer-events are switched off for the duration, so he cannot find
-   himself. Nine hit tests, run on a render and when a scroll settles, and never in a
-   loop. */
-function feClear(rise){
-  const d = document.getElementById("feDock");
-  if(!d) return false;
-  const b0 = d.getBoundingClientRect();
-  const r = {left: b0.left, right: b0.right, width: b0.width, height: b0.height,
-             top: b0.top - (rise || 0), bottom: b0.bottom - (rise || 0)};
-  if(!(r.width > 0 && r.height > 0)) return false;
-  if(r.bottom < 0 || r.top > innerHeight) return false;
-  const keep = d.style.pointerEvents;
-  d.style.pointerEvents = "none";
-  let clear = true;
-  const xs = [r.left + 3, (r.left + r.right) / 2, r.right - 3];
-  const ys = [r.top + 3, (r.top + r.bottom) / 2, r.bottom - 3];
-  outer: for(const x of xs) for(const y of ys){
-    const el = document.elementFromPoint(x, y);
-    if(!el) continue;
-    if(el === document.body || el === document.documentElement) continue;
-    if(el.id === "stage" || el.id === "app") continue;
-    if(/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|IMG|VIDEO)$/.test(el.tagName)){ clear = false; break outer; }
-    if(el.closest("nav, #restUI")){ clear = false; break outer; }
-    if(el.childElementCount === 0 && String(el.textContent || "").trim()){ clear = false; break outer; }
-  }
-  d.style.pointerEvents = keep;
-  return clear;
-}
-/* THE REST WIDGET IS A CONTROL, AND IT ARRIVES EXACTLY WHEN FE HAS SOMETHING TO SAY.
-   So he steps up over it rather than hiding behind it for the length of a rest. */
-function feLift(){
-  const d = document.getElementById("feDock");
-  if(!d) return;
-  let lift = 0;
-  try{
-    const ui = document.getElementById("restUI");
-    if(ui && ui.offsetParent !== null){
-      const r = ui.getBoundingClientRect();
-      if(r.height > 0) lift = Math.max(0, innerHeight - r.top) + 14;
-    }
-  }catch(e){}
-  d.style.setProperty("--feLift", lift ? lift + "px" : "0px");
 }
 function feShow(on){
   const d = document.getElementById("feDock");
@@ -69384,7 +69278,12 @@ function feCue(event, id){
 function feTick(){
   if(!feEnabled()){ feOff(); return; }
   if(feBlocked()){ feShow(false); return; }
+  if(document.body.classList.contains("intro-on")){
+    clearTimeout(FE_T);FE_T=setTimeout(feTick,300);return;
+  }
   if(!feMount()) return;
+  feShow(true);
+  FE.screen(!!S.active && TAB === "workout");
   /* NOTHING IS DECIDED FROM INSIDE THE RENDER THAT CAUSED IT. The screen is still
      arriving - the cards animate in, the hero word reflows, the glass layer is measured -
      so both questions, "is anything behind him" and "which screen is this", are asked
@@ -69400,44 +69299,13 @@ function feTick(){
 function feSettle(){
   if(!FE || !feEnabled()) return;
   if(feBlocked()){ feShow(false); return; }
-  feLift();
-  /* AND WHERE THERE IS NO ROOM AT HIS USUAL HEIGHT, HE LOOKS FOR SOME.
-
-     The gutter above the tab bar is empty on Today and on Body and solid with set rows
-     on a workout. Rather than simply vanish for the whole of a session - which would
-     take the save, the record and the end of a rest with it - he steps up the right-hand
-     side until he finds a patch with nothing in it, and only gives up if there is none.
-     Five tries, in 60px steps: a clear strip between two cards is all he needs. */
-  const dock = document.getElementById("feDock");
-  /* Back to the floor FIRST: feClear() measures the dock where it currently is, so
-     scanning from a position he had already risen to would subtract the same offset
-     twice and test thin air. One forced reflow, once per settle. */
-  dock.style.setProperty("--feRise", "0px");
-  void dock.offsetHeight;
-  let rise = -1;
-  for(const r of [0, 60, 120, 180, 240, 300, 360, 420]) if(feClear(r)){ rise = r; break; }
-  if(rise > 0) dock.style.setProperty("--feRise", rise + "px");
-  feShow(rise >= 0);
+  feShow(true);
+  FE.screen(!!S.active && TAB === "workout");
   const cue = feSceneCue();
   if(cue === FE_AT) return;
   FE_AT = cue;
   try{ FE.send(cue); }catch(e){}
 }
-/* Coming back to the app. The policy's own quiet period decides whether this is worth a
-   blink at all; it is 20 seconds, so putting the phone down between sets and picking it
-   back up does not produce one every time. */
-/* A SCROLL MOVES THE PAGE UNDER HIM, SO THE ANSWER TO "is anything there" CHANGES.
-   Re-asked when the scroll settles, not during it: nine hit tests per frame of a flick
-   is the kind of thing that makes a list feel heavy, and a figure flickering in and out
-   mid-flick is worse than one that waits. */
-let FE_S = null;
-function feScrolled(){
-  if(!FE || !feEnabled()) return;
-  clearTimeout(FE_S);
-  if(FE_UP) feShow(false);
-  FE_S = setTimeout(feSettle, 220);
-}
-addEventListener("scroll", feScrolled, {passive: true, capture: true});
 function feResumed(){
   if(!FE || !feEnabled()) return;
   FE_AT = "";
@@ -69446,11 +69314,8 @@ function feResumed(){
 function feSettingsHTML(){
   const on = feEnabled();
   return sdTog("Fe",
-      "The glass figure above the tab bar. He changes colour with what you are doing and "
-      + "waves when a session saves, and that is all he does: he never says anything, never "
-      + "asks for anything, and has no say in a single load, target or rest. Nothing about "
-      + "your training leaves this phone for him. Off, he is gone and every screen behaves "
-      + "exactly the same.",
+      "Fe floats between cards and reacts when you save a set. He stays quiet during "
+      + "lifts and respects reduced motion. Turning him off leaves your training unchanged.",
       on, "data-preffe", on ? "on" : "off");
 }
 

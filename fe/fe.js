@@ -22,7 +22,7 @@ const cues={
   milestone:[12,'Celebrate',1750,3700,5]
 }
 const frames={Idle:48,Blink:24,Look:36,Wave:48,Point:42,Celebrate:54,
-  Disappointed:42,Determined:42,Rest:48,Turntable:96,Proud:36,Playful:36,Refresh:36,Focus:36,Recover:36}
+  Disappointed:42,Determined:42,Rest:48,Turntable:96,Proud:36,Playful:36,Refresh:36,Focus:36,Recover:36,Curious:48,Drowse:48,Paddle:48,DriftLeft:48,DriftRight:48,Peek:48}
 function policy(rehearsal=false){
  let base=2,active=null,locked=null
  const seen=new Set(),last=new Map()
@@ -39,9 +39,9 @@ function policy(rehearsal=false){
   }
   if(event==='restEnd')base=2
   if(!hold){
-    if(active&&active.priority<2)active=null
+    if(active&&active.priority<2&&base!==mood)active=null
     const same=base===mood;base=mood
-    if(locked||active||same&&event!=="home")return
+    if(locked||active||same)return
     return {...context(),ms,clip}
   }
   if(locked||active&&active.priority>=priority)return
@@ -54,24 +54,24 @@ function policy(rehearsal=false){
  }
  function override(n){if(n!==null&&(!Number.isInteger(n)||!Object.hasOwn(moods,n)))throw Error('Unknown glass')
    active=null;locked=n;return context()}
- return {send,expire,override,reset,context}
+ return {send,expire,override,reset,context,calm:()=>!active&&!locked&&base===2}
 }
 function mount(host,options={}){
  const base=options.base||'./art/', size=256, p=policy(options.rehearsal), mq=matchMedia('(prefers-reduced-motion: reduce)')
- const cv=document.createElement('canvas'), c=cv.getContext('2d',{alpha:false,willReadFrequently:true})
+ const cv=document.createElement('canvas'), c=cv.getContext('2d',{alpha:true,willReadFrequently:true})
  cv.width=cv.height=size;cv.setAttribute('aria-hidden','true')
- cv.style.cssText='display:block;pointer-events:none;background:#0a0a0a'
+ cv.style.cssText='display:block;pointer-events:none;background:transparent'
  host.appendChild(cv)
  function resize(px){cv.style.width=cv.style.height=Math.max(1,px)+'px'}
  function surface(light){cv.style.borderRadius=light?'50%':'0';cv.style.boxShadow=light?'0 0 0 2px #15151b':'none'}
  resize(options.size||96);surface(options.light)
  const still={},images=new Map(),buf=c.createImageData(size,size)
- let playing=false,off=false,hidden=false,dead=false,seq=0,raf,timer,current=2,pending=null
+ let busyUntil=0,playing=false,off=false,hidden=false,dead=false,seq=0,raf,timer,current=2,pending=null
  const quiet=()=>mq.matches||options.reduced||off||hidden||document.hidden
  const now=()=>performance.now()
  function load(file){return new Promise((ok,no)=>{const img=new Image()
    img.onload=()=>ok(img);img.onerror=()=>no(Error('Cannot load '+file));img.src=base+file+'.webp'})}
- function paint(img){c.drawImage(img,0,0,size,size)}
+ function paint(img){c.clearRect(0,0,size,size);c.drawImage(img,0,0,size,size);options.frame?.()}
  const ready=Promise.all(Object.keys(moods).map(async n=>{
    const img=await load(n);if(dead)return
    const tmp=document.createElement('canvas');tmp.width=tmp.height=size
@@ -93,7 +93,8 @@ function mount(host,options={}){
    const token=seq,from=current;current=state.mood
    if(playing && still[from])paint(still[from].img)
    playing=false
-   options.onChange?.(current,state.clip)
+   busyUntil=now()+(current===from?0:state.ms)+(state.clip?frames[state.clip]*1000/24:0)+180
+   options.onState?.(state);options.onChange?.(current,state.clip)
    const motion=!quiet()&&state.clip?sheet(state.clip):null
    ready.then(()=>{
     if(dead||seq!==token)return
@@ -109,7 +110,7 @@ function mount(host,options={}){
         const f=Math.floor((now()-begin)*24/1000)
         if(f>=frames[state.clip]){playing=false;return paint(target.img)}
         playing=true
-        if(f!==last){c.drawImage(atlas,(f%8)*size,Math.floor(f/8)*size,size,size,0,0,size,size);last=f}
+        if(f!==last){c.clearRect(0,0,size,size);c.drawImage(atlas,(f%8)*size,Math.floor(f/8)*size,size,size,0,0,size,size);last=f;options.frame?.()}
         raf=requestAnimationFrame(play)
        }
        play()
@@ -123,9 +124,9 @@ function mount(host,options={}){
       let a=Math.min(1,Math.max(0,1.36*t-wave[k]));a=a*a*(3-2*a)
       const gain=1+pulse*heart[k],i=k*4
       for(let j=i;j<i+3;j++)out[j]=(src[j]+a*(dst[j]-src[j]))*gain
-      out[i+3]=255
+      out[i+3]=src[i+3]+a*(dst[i+3]-src[i+3])
      }
-     c.putImageData(buf,0,0);raf=requestAnimationFrame(transition)
+     c.putImageData(buf,0,0);options.frame?.();raf=requestAnimationFrame(transition)
     }
     if(!ms||quiet())paint(target.img)
     if(quiet())return
@@ -144,7 +145,12 @@ function mount(host,options={}){
    if(id==null||id==='')throw Error('Use a stable committed set ID')
    return send(milestone?'milestone':record?'record':'saved','set/'+id)
  }
- return {ready,send,confirmedSet,resize,surface,override:n=>run(p.override(n)),reset:()=>run(p.reset()),
+ function idle(clip){
+   if(!['Idle','Blink','Curious','Drowse','Paddle','DriftLeft','DriftRight','Peek'].includes(clip))return false
+   if(quiet()||dead||!p.calm()||playing||now()<busyUntil)return false
+   return run({...p.context(),ambient:true,clip})
+ }
+ return {ready,send,confirmedSet,idle,resize,surface,override:n=>run(p.override(n)),reset:()=>run(p.reset()),
   enable(v){off=!v;cv.hidden=off;cv.style.display=off?'none':'block';run(p.reset())},
   visible(v){hidden=!v;sync()},
   destroy(){dead=true;cancel();images.clear();cv.remove();document.removeEventListener('visibilitychange',visibility);mq.removeEventListener('change',preference)}}
