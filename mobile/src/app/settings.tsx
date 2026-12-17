@@ -190,7 +190,7 @@ export default function Settings() {
         <Text style={[T.small, { marginTop: SP.sm }]} testID="units-line" accessibilityLabel={"Units. " + ul.heading + " " + ul.says}>{ul.heading} {ul.says}</Text>
         <UnitSwitch />
       </Card>
-      <ReportProblem onSend={report} />
+      <ReportProblem onSend={report} state={app.state} signedIn={!!app.cred} version={String(Constants.expoConfig?.version || "")} />
       <Card>
         <Label>Leave</Label>
         <Button kind="quiet" title={app.cred ? "Sign out of this phone" : "Erase this phone's data"} onPress={confirmSignOut} />

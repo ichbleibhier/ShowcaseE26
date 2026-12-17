@@ -15,16 +15,14 @@ you can grep for.
 `openingSideFor`, `openPlan`: a dropdown, a modal picker, a time box, a side helper and a tab jump). That leaves **64
 portable screens**.
 
-**Ported: 58. Remaining: 6, of which 3 are blocked on an owner decision.**
+**Ported: 60. Remaining: 4, of which 3 are blocked on an owner decision.**
 
 ## Remaining, with what each one needs
 
 | Screen | index.html | Why it is not built |
 |---|---|---|
 | `openCycleWrapped` | 78381 | The end-of-cycle review slides. The native cycle review exists (`ui/finish/**`); this is the web's separate wrapped view, and it is the one screen whose value is mostly presentation. |
-| `openReportSheet` | 31831 | The diagnostics report. Needs the web's report builders extracted. |
 | `openWhatsNew` | 73063 | The release notes. The phone has its own version row; this needs a decision about whether a native build carries the web's NEWS at all. |
-| `badRecordsReport` | 41140 | The bad-records report. Needs its builder extracted. |
 | `openProfileEditor` / `openProfileManage` / `openProfilePicker` | 61503 and nearby | **Blocked on owner decision 9**: whether the phone has profiles at all. One person per phone is the current answer. |
 | `openMoveNotice` | 73404 | **Blocked on owner decision 11**: the web's "this app moved address" notice has no phone equivalent until there is something to move to. |
 
@@ -37,6 +35,17 @@ The privacy-policy link (owner decision 2) is also still open and is not an `ope
   extracted: it reads the web's own `SPEC_UI`, a module-level variable nothing outside index.html can set, so extracted it
   would be a function that silently did nothing. The phone writes the same `S.specDraft` shape itself; reading a draft back
   and clearing it are the engine's.
+
+- **`openReportSheet`** (31831): the phone's report sheet existed with its three kinds typed out by
+  hand. It now reads `REPORT_KINDS`, sends the service's own name for a kind ("help" goes out as
+  "other", which the phone was getting wrong), reads what goes with a report from `reportDiag` instead
+  of describing it, and says why a report cannot go before anything is written (`reportBlocker` plus
+  `REPORT_WHY`), which it never did. One thing the engine cannot answer: `reportBlocker` reads the
+  web's own `ACCT`, and the phone keeps its credential in the keychain, so the app passes `signedIn`
+  and that one blocker clears.
+- **`badRecordsReport`** (41140): a row in Your data, shown only when something is set aside, that
+  shares the small file. `badRecordsText` and `haveBadRecords` are a `JSON.stringify` and a length in
+  the web, so they are written natively rather than extracted.
 
 ## Partly built, and what is missing from each
 

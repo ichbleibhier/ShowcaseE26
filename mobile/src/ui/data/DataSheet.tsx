@@ -24,7 +24,7 @@ import { announce, joinLabel, useFocusOnChange } from "../a11y";
 import { Segmented } from "../kit";
 import { DisplayWord, DoneCheck, HairlineRow, PrimaryButton, SecondaryButton, SectionLabel, StatTriplet } from "../editorial";
 import { Mini } from "../plan/parts";
-import { backupFile, csvFile, exportSummary, previewOf, readBackup, restoreFrom, safetyOf, undoRestore, type Mode, type Preview } from "./model";
+import { backupFile, badRecords, csvFile, exportSummary, previewOf, readBackup, restoreFrom, safetyOf, undoRestore, type Mode, type Preview } from "./model";
 import { pickBackup, PickError, shareFile } from "./files";
 import { loadSafety, saveSafety } from "./safety";
 import { BwFixSheet } from "../workout/BwFixSheet";
@@ -73,6 +73,9 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
   const reset = () => { setStep("home"); setMsg(""); setFile(null); setMode("merge"); setSaid(""); setUndone(false); };
   const close = () => { if (busy) return; onClose(); reset(); };
   const sum = exportSummary(app.state);
+  /* THE RECORDS THAT COULD NOT BE READ (index.html badRecordsReport). The row appears only when
+     there is something set aside, because a row for nothing is a worry for nothing. */
+  const bad = badRecords(app.state, app.active, now());
 
   /* nothing acts on the state before the app has loaded it (Settings only opens once it has) */
   const notReady = app.mode !== "ready";
@@ -190,7 +193,13 @@ export function DataSheet({ visible, onClose, now = Date.now }: DataSheetProps) 
           onPress={pick} testID="dt-restore" />
         {/* index.html openBwFix: the sets that are missing you, put right with your weight on the day */}
         <HairlineRow label="Count yourself in" sub="Dips and pull-ups logged as only what was on the belt. Adds your weight on the day to those sets."
-          onPress={() => setBwFix(true)} testID="dt-bwfix" last />
+          onPress={() => setBwFix(true)} testID="dt-bwfix" last={!bad} />
+        {bad ? <HairlineRow testID="dt-setaside" label="Send the records that could not be read"
+          sub={`${plural(bad.sessions, "workout")} with something set aside. Just those records, so you can send it without reading it first.`}
+          last onPress={async () => {
+            try { const r = await shareFile(bad.file); if (r !== "shared") say("Sharing is not available on this device."); }
+            catch { say("Couldn't write the file. Try again."); }
+          }} /> : null}
         {undoRow}
       </>
     );

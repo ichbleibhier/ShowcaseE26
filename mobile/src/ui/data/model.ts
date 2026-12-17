@@ -67,6 +67,32 @@ export function workoutOut(st: State, now: number, sessId: string): WorkoutOut |
     exercises: Array.isArray(s.entries) ? s.entries.length : 0, workingSets, lines: text.split("\n").length };
 }
 
+/* THE RECORDS THAT COULD NOT BE READ (index.html badRecordsReport / exportBadRecords).
+   When a set or an exercise arrives in a shape the app cannot read, it is set aside rather than
+   dropped, and this is the file that hands those aside records over so somebody can look at them.
+   It is deliberately the smallest file in the app: the broken records, what the repair passes did,
+   and the names of the movements that WERE readable in the same session, because that is most of
+   the context for reading a broken one. No account id or key, no programme, no body log, no
+   sessions that were fine, and the session's own note is left out on purpose, so the one thing the
+   file promises is that you can send it without having to read it first.
+
+   The report is the engine's. `badRecordsText` and `haveBadRecords` are a JSON.stringify and a
+   length in the web, so they are written here rather than extracted; the live session is kept
+   beside the training state on the phone, so it is put back in as S.active for the engine. */
+export interface BadRecords { file: OutFile; sessions: number; repairs: number }
+export function badRecords(st: State, act: Any, now: number): BadRecords | null {
+  try {
+    const e = createEngine({}, { nowMs: () => now });
+    e.setState(clone({ ...((st || {}) as Any), active: act }) as State);
+    const r: Any = (e as Any).badRecordsReport();
+    const sessions = Array.isArray(r && r.sessions) ? r.sessions.length : 0;
+    if (!sessions) return null;
+    const text = JSON.stringify(r, null, 1);
+    return { file: { name: "element26-setaside-" + e.todayStr() + ".json", text, mime: "application/json", uti: "public.json" },
+      sessions, repairs: Array.isArray(r.repairs) ? r.repairs.length : 0 };
+  } catch { return null; }
+}
+
 /* What would be in the file, for the screen: how many workouts and how many rows. */
 export function exportSummary(st: State): { sessions: number; rest: number; skipped: number } {
   const s: Any = st || {};
