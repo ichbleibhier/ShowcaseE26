@@ -7,7 +7,7 @@ REM  Double-click this file. Guide: docs\native\IPHONE-PREVIEW.md
 REM  Nothing here costs money. Cloud builds (Advanced menu) ask you to type YES.
 REM ============================================================================
 cd /d "%~dp0"
-set "ZIPURL=https://github.com/ichbleibhier/ShowcaseE26/archive/refs/heads/claude/native-mobile.zip"
+set "ZIPURL=https://github.com/ichbleibhier/ShowcaseE26/archive/refs/heads/main.zip"
 
 REM ---- Node.js: offer to install it automatically ------------------------------
 where node >nul 2>nul
@@ -125,12 +125,17 @@ exit /b 0
 :update
 echo.
 echo  Downloading the newest version from GitHub...
+REM  -Force on Expand-Archive: without it a half-written folder from an earlier run makes
+REM  it stop and then fail again while tidying up, which is what "cannot find .gitignore"
+REM  was. The catch prints what actually went wrong instead of blaming the internet.
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$ErrorActionPreference='Stop'; $z=Join-Path $env:TEMP 'e26-native.zip'; $d=Join-Path $env:TEMP 'e26-native';" ^
+  "try{" ^
   "Invoke-WebRequest -UseBasicParsing '%ZIPURL%' -OutFile $z; if(Test-Path $d){Remove-Item $d -Recurse -Force};" ^
-  "Expand-Archive $z $d; $src=(Get-ChildItem $d -Directory)[0].FullName;" ^
+  "Expand-Archive $z $d -Force; $src=(Get-ChildItem $d -Directory)[0].FullName;" ^
   "Copy-Item (Join-Path $src 'START_HERE.bat') (Join-Path $env:TEMP 'e26-START_HERE.bat') -Force;" ^
-  "robocopy $src '%CD%' /E /XD node_modules .expo .expo-export /XF START_HERE.bat /NFL /NDL /NJH /NJS /NP | Out-Null; exit 0"
+  "robocopy $src '%CD%' /E /XD node_modules .expo .expo-export /XF START_HERE.bat /NFL /NDL /NJH /NJS /NP | Out-Null; exit 0" ^
+  "}catch{ Write-Host ''; Write-Host ('  What went wrong: ' + $_.Exception.Message); exit 1 }"
 if errorlevel 1 goto updatefail
 echo  Updated. Installing anything new...
 call :install
@@ -139,7 +144,8 @@ echo  Done. This window will now close - double-click START_HERE.bat to open it 
 pause
 copy /y "%TEMP%\e26-START_HERE.bat" "%~f0" >nul & exit /b 0
 :updatefail
-echo  The download did not work. Check the internet connection and try again.
+echo  The update did not finish. The line above says why. If it mentions a path that is
+echo  too long, move this folder nearer the top of the drive (C:\Element26) and try again.
 pause
 goto menu
 

@@ -229,6 +229,12 @@ const LOOKS = {
   ice:       {name:'Ice blue',                a:[1.1, 3, 1, .09],   b:[.9, .07, 1.3, .85],  d:[1.8, .4, 1.1, 0],   k:[.62, .82, 1]},
   /* xmatch IS the original X: o:1 switches to the ported clear.py shading (owner, 6 Dec: "the shading is off, the original X should be the shading for all shapes"). The other numbers are kept for the looks lab's sliders. */
   xmatch:    {name:'The original X',   a:[.45, 4.6, 1, .1],  b:[1.0, .12, 1.9, .12], d:[2.6, .65, 2.6, 0],  k:[.14, .14, .17], o:1},
+  /* HISTORY'S GLASS (owner, 16 Dec: liked the prism split, "the shading isn't so clean").
+     Prism clipped its highlight, and the dispersion then split that blown-out white into a
+     red and yellow patch in the middle of the shape. Studio brightness down so the hot spot
+     stops clipping, glazing bars off (they drew a window frame across the blob), and the
+     split narrowed until only the rim carries colour. */
+  deepsplit: {name:'Deep glass, colour on the rim', a:[.55, 3.4, 0, .075], b:[.8, .08, 1.6, .45], d:[1.5, .4, 1.2, 0], k:[.44, .46, .52]},
   smoke:     {name:'Grey smoke (between 1 and 11)', a:[.7, 4, 1, .09], b:[.9, .1, 1.6, .4], d:[2, .5, 1.8, 0], k:[.4, .41, .45]},
   noir:      {name:'Noir, neon rim',          a:[.35, 2.2, 0, .12], b:[2.6, .05, 1.1, .2],  d:[1.2, .15, 1.8, 0],  k:[.3, .3, .36]}
 };

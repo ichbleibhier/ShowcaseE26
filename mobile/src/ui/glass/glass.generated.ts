@@ -265,6 +265,32 @@ export const LOOKS: Record<string, {name: string; a: number[]; b: number[]; d: n
   ],
   "o": 1
  },
+ "deepsplit": {
+  "name": "Deep glass, colour on the rim",
+  "a": [
+   0.55,
+   3.4,
+   0,
+   0.075
+  ],
+  "b": [
+   0.8,
+   0.08,
+   1.6,
+   0.45
+  ],
+  "d": [
+   1.5,
+   0.4,
+   1.2,
+   0
+  ],
+  "k": [
+   0.44,
+   0.46,
+   0.52
+  ]
+ },
  "smoke": {
   "name": "Grey smoke (between 1 and 11)",
   "a": [
@@ -325,7 +351,10 @@ export const POSE: Record<string, {tiltX?: number; tiltY?: number; tiltZ?: numbe
 export const SCENE_SHAPE: Record<string, string> = {"rest":"blob","history":"blob","body":"capsule","program":"links","research":"star","research-paper":"star","settings":"rbox","workout":"torus","move":"blob"};
 /* The accent shapes a screen draws beside its main one (index.html LIVE3D_EXTRA): 'at' is
    [x, y, size] in fractions of the hero band, the rest is the pose. */
-export const EXTRA: Record<string, {type: string; at: number[]; tiltX?: number; tiltY?: number; tiltZ?: number; idle?: number[]}[]> = {"history":[{"type":"torus","at":[0.74,0.25,0.2],"tiltX":0.62,"tiltY":-0.5,"idle":[0.1,0.26,0]},{"type":"capsule","at":[0.2,0.87,0.24],"tiltX":0.34,"tiltY":0.52,"tiltZ":0.2,"idle":[0,0.22,0.07]}]};
+export const EXTRA: Record<string, {type: string; at: number[]; tiltX?: number; tiltY?: number; tiltZ?: number; idle?: number[]}[]> = {"history":[{"type":"torus","at":[0.3,0.28,0.26],"tiltX":0.55,"tiltY":0.4,"idle":[0.08,0.24,0]}]};
+/* The screens that wear their own shading instead of the original X (index.html LIVE3D_LOOK). */
+export const SCENE_LOOK: Record<string, string> = {"history":"deepsplit"};
+export const lookFor = (scene: string): string => SCENE_LOOK[scene] || "xmatch";
 /* Where a shape sits in the hero band, verbatim from index.html. */
 export const live3dSpot = function(hr, P){
   const size = Math.min(hr.width * P[2], hr.height * 1.02, 470);
@@ -337,7 +366,7 @@ export const live3dPlace = function(scene, hr){
      Research and Workout the figure is the point of the screen, so the glass sits low and
      right, crossing only the corner of the last digit. A word can be crossed; that is
      what the glass is for. */
-  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.88, .72, 1.0], research: [.8, .76, .62],
+  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.84, .70, .95], research: [.8, .76, .62],
     "research-paper": [.8, .76, .62], body: [.72, .62, .78], program: [.76, .55, .74], settings: [.76, .52, .66],
     workout: [.86, .9, .42], move: [.72, .66, .7]}[scene] || [.7, .5, .8];
   return live3dSpot(hr, P);

@@ -1,6 +1,6 @@
 /* The live glass's motion (src/ui/glass/motion.ts), the web's glass3d.js loop ported. */
 import * as M from "../src/ui/glass/motion";
-import { EXTRA, POSE, TYPES, live3dPlace, live3dSpot } from "../src/ui/glass/glass.generated";
+import { EXTRA, LOOKS, POSE, TYPES, live3dPlace, live3dSpot, lookFor } from "../src/ui/glass/glass.generated";
 
 const torus = () => M.makeShape(TYPES.indexOf("torus"), 100, 100, 200, POSE.torus);
 const angle = (a: M.Quat, b: M.Quat) => 2 * Math.acos(Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3])));
@@ -73,28 +73,39 @@ test("the governor: a phone that keeps up is left alone; one that cannot steps d
   const p = M.newGovernor(); for (let i = 0; i < 600; i++) M.govern(p, 8.3, 1000 / 60); expect(p.level).toBe(0);
 });
 
-/* The owner asked for a bigger shape on History ("the history tab header is very bland and
-   empty add a bigger liquid shape to it"), so the web's history placement moved from
-   [.84, .86, .5] to [.88, .72, 1.0] and the lone torus became a blob with two accents.
-   Old expectation, kept here for the record: x = 390 * .84 and size = 195 (half the width).
-   It was not wrong, it described the smaller single shape this screen no longer has. */
+/* The owner asked for a bigger shape on History ("very bland and empty add a bigger liquid
+   shape to it"), and then for a quieter version of it ("i like d but i dont like the star").
+   So the web's history placement moved [.84, .86, .5] -> [.88, .72, 1.0] -> [.84, .70, .95],
+   and the lone torus became a blob with one ring above it. Old expectations, for the record:
+   x = 390 * .84 with size 195 (half the width), then x = 390 * .88 with the full width.
+   Neither was wrong; each described a composition this screen no longer has. */
 test("the shape sits where the web puts it: History's blob low and right, off the figure", () => {
   const p = live3dPlace("history", { left: 0, top: 0, width: 390, height: 220, bottom: 220 });
-  expect(p.x).toBeCloseTo(390 * .88);
-  expect(p.size).toBeCloseTo(Math.min(390, 220 * 1.02));   // the full width, capped by the band
-  expect(p.size).toBeGreaterThan(195);                     // bigger than it was: the control
+  expect(p.x).toBeCloseTo(390 * .84);
+  expect(p.size).toBeCloseTo(Math.min(390 * .95, 220 * 1.02));   // nearly the width, capped by the band
+  expect(p.size).toBeGreaterThan(195);                           // bigger than it was: the control
   expect(p.y).toBeLessThanOrEqual(220 - p.size * .3 + 1e-9);
 });
 
-test("the accents land off the count and inside the band", () => {
+test("the one accent lands off the count and inside the band", () => {
   const hr = { left: 0, top: 0, width: 390, height: 440, bottom: 440 };
   const extra = EXTRA.history;
-  expect(extra.map((x) => x.type)).toEqual(["torus", "capsule"]);
+  expect(extra.map((x) => x.type)).toEqual(["torus"]);
   for (const a of extra) {
     const s = live3dSpot(hr, a.at);
-    expect(s.size).toBeLessThan(live3dPlace("history", hr).size);   // accents, not rivals
+    expect(s.size).toBeLessThan(live3dPlace("history", hr).size);   // an accent, not a rival
     expect(s.y - s.size / 2).toBeGreaterThan(70);                   // clear of the title row
     expect(s.y + s.size / 2).toBeLessThanOrEqual(440);
+  }
+});
+
+/* The shading is the screen's own (index.html LIVE3D_LOOK), and only History asks for one. */
+test("History wears its own shade and every other screen wears the original X", () => {
+  expect(lookFor("history")).toBe("deepsplit");
+  expect(LOOKS.deepsplit).toBeTruthy();
+  expect(LOOKS.deepsplit.a[2]).toBe(0);                 // no glazing bars: what made it look dirty
+  for (const s of ["today", "rest", "body", "program", "research", "settings", "workout", "move"]) {
+    expect(lookFor(s)).toBe("xmatch");
   }
 });
 
@@ -108,5 +119,5 @@ test("Today's hero is untouched by History's composition", () => {
   expect(p.size).toBeCloseTo(Math.min(390 * .82, 340 * 1.02));
   expect(p.y).toBeCloseTo(Math.min(340 * .42, 340 - p.size * .3));
   expect(EXTRA.today).toBeUndefined();
-  expect(EXTRA.history).toHaveLength(2);   // the control: the map is not simply empty
+  expect(EXTRA.history).toHaveLength(1);   // the control: the map is not simply empty
 });

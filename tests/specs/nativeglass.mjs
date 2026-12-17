@@ -54,12 +54,19 @@ try{
     return c.toDataURL("image/png");
   }, [W, H]);
   const bgImg = CK.MakeImageFromEncoded(Buffer.from(bgPng.split(",")[1], "base64"));
-  const look = LOOKS.xmatch;
-  for(const type of TYPES){
+  /* Every shape in the app's own shade, and History's two in the shade History wears
+     (index.html LIVE3D_LOOK, 16 Dec). The second one matters because it runs the OTHER
+     half of the shader: xmatch takes the ported clear.py path (o:1), deepsplit takes the
+     knob path, and a port that got only one of them right would have passed before. */
+  const RUNS = [{look: "xmatch", types: TYPES}, {look: "deepsplit", types: ["blob", "torus"]}];
+  for(const run of RUNS){
+  const look = LOOKS[run.look];
+  if(!look) throw new Error("glass.generated.ts has no look " + run.look);
+  for(const type of run.types){
     const pose = POSE[type] || {};
     const place = {x: W * .5, y: H * .5, size: W * .78};
     /* web: the real glass3d.js, opaque, the word drawn as its background */
-    const webPng = await page.evaluate(async ([type, pose, place, bgPng])=>{
+    const webPng = await page.evaluate(async ([type, pose, place, bgPng, lookName])=>{
       const img = new Image(); img.src = bgPng; await img.decode();
       /* ONE FRAME AT TIME ZERO. The shader's clock (uT) feeds the rainbow rim and the blob's
          breathing, so both sides must draw at the same instant: the web's clock is frozen and
@@ -68,12 +75,12 @@ try{
       const raf = window.__raf || (window.__raf = requestAnimationFrame.bind(window));
       window.requestAnimationFrame = ()=> 0;
       const cv = document.getElementById("c"); const fresh = cv.cloneNode(); cv.replaceWith(fresh);
-      const g = Glass3D.create(fresh, {transparent: false, look: "xmatch", ground: "#0A0A0A", bg: (ctx, w, h)=> ctx.drawImage(img, 0, 0, w, h),
+      const g = Glass3D.create(fresh, {transparent: false, look: lookName, ground: "#0A0A0A", bg: (ctx, w, h)=> ctx.drawImage(img, 0, 0, w, h),
         shapes: [{type, ...place, ...pose}]});
       await new Promise(r=> raf(()=> raf(r)));
       const r = fresh.getBoundingClientRect();
       window.__g = g; return {x: r.x, y: r.y};
-    }, [type, pose, place, bgPng]);
+    }, [type, pose, place, bgPng, run.look]);
     const shotBuf = await page.screenshot({clip: {x: webPng.x, y: webPng.y, width: W, height: H}});
     const webImg = CK.MakeImageFromEncoded(shotBuf);
     /* phone: the SkSL in Skia, uniforms from motion.ts */
@@ -115,18 +122,20 @@ try{
       for(let k = 0; k < 3; k++){ const d = Math.abs(c[i + k] - b[i + k]); sum2 += d; m = Math.max(m, d); }
       if(m > 40) far2++;
     }
-    results.push({type, mae: sum / (n * 3), far: far / n, webImg, skImg, mae2: sum2 / (n * 3), far2: far2 / n});
+    results.push({type: run.look === "xmatch" ? type : type + " (" + run.look + ")",
+      mae: sum / (n * 3), far: far / n, webImg, skImg, mae2: sum2 / (n * 3), far2: far2 / n});
+  }
   }
 }finally{ await browser.close(); }
 
 console.log("\n2 - SAME GLASS ON THE WEB (WebGL) AND THE PHONE'S ENGINE (Skia), EVERY SHAPE");
 for(const r of results){
-  ck(`${r.type.padEnd(8)} mean difference ${r.mae.toFixed(2)}/255, pixels off by more than 40: ${(r.far * 100).toFixed(2)}%`,
+  ck(`${r.type.padEnd(20)} mean difference ${r.mae.toFixed(2)}/255, pixels off by more than 40: ${(r.far * 100).toFixed(2)}%`,
      r.mae < 3 && r.far < .01, "too far apart");
 }
 console.log("\n3 - THE PHONE'S LAYERS (transparent glass over the word) GIVE THE SAME PICTURE");
 for(const r of results){
-  ck(`${r.type.padEnd(8)} mean difference ${r.mae2.toFixed(2)}/255, pixels off by more than 40: ${(r.far2 * 100).toFixed(2)}%`,
+  ck(`${r.type.padEnd(20)} mean difference ${r.mae2.toFixed(2)}/255, pixels off by more than 40: ${(r.far2 * 100).toFixed(2)}%`,
      r.mae2 < 3 && r.far2 < .01, "the layered glass differs from the whole");
 }
 /* the sheet: web on the left, Skia on the right, one row per shape */

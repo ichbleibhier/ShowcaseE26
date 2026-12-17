@@ -10142,7 +10142,7 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.16.1";
+const APP_VERSION = "2026.12.17.1";
 /* The stage the app is at, shown after the version wherever a person reads it ("v2026.12.10 beta").
    It is a label only: saved files, reports and the service worker carry APP_VERSION alone. */
 const APP_STAGE = "beta";
@@ -38520,7 +38520,7 @@ function glassSceneFor(){
    working. With no WebGL, or GLASS_CONFIG.live3d === false, none of this runs and the
    pre-rendered layer (GlassScene) draws the heroes exactly as before.
    ===================================================================== */
-const LIVE3D = {on: null, cv: null, g: null, key: "", sig: "", word: null, mo: null};
+const LIVE3D = {on: null, cv: null, g: null, key: "", sig: "", word: null, mo: null, look: ""};
 function live3dPrerendered(key){
   const scene = String(key || "").replace(/#.*/, "").split(":")[0];
   const list = (window.GLASS_CONFIG || {}).prerendered || ["today", "rest"];
@@ -38566,7 +38566,7 @@ function live3dPlace(scene, hr){
      Research and Workout the figure is the point of the screen, so the glass sits low and
      right, crossing only the corner of the last digit. A word can be crossed; that is
      what the glass is for. */
-  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.88, .72, 1.0], research: [.8, .76, .62],
+  const P = {today: [.74, .42, .82], rest: [.72, .44, .8], history: [.84, .70, .95], research: [.8, .76, .62],
     "research-paper": [.8, .76, .62], body: [.72, .62, .78], program: [.76, .55, .74], settings: [.76, .52, .66],
     workout: [.86, .9, .42], move: [.72, .66, .7]}[scene] || [.7, .5, .8];
   return live3dSpot(hr, P);
@@ -38581,20 +38581,26 @@ function live3dSpot(hr, P){
 /* THE ACCENTS. A screen may ask for up to two more shapes beside its main one (the shader
    draws three), placed in the band's own fractions like everything else.
 
-   History is the screen that has them, and the owner asked for them: one shape low in the
-   corner left 440px of band with a number in it and nothing else, which read as empty. So
-   the liquid blob is the mass now, nearly the width of the band, and the ring that used
-   to be the whole hero became the small one above it, with a capsule under it off to the
-   right. None of the three is over the middle of the figure; that rule has not moved.
+   History is the screen that has them, and the owner asked for them: 440px of band with a
+   number in it and nothing else, which read as empty. So the liquid blob is the mass now,
+   nearly the width of the band, and the ring that used to be the whole hero became the
+   small one above it, resting on the first digit. Neither is over the middle of the
+   figure; that rule has not moved.
 
    `idle` is [x, y, z] turns per second, so the three drift at different speeds and the
    composition never sits still in one arrangement. */
 const LIVE3D_EXTRA = {
   history: [
-    {type: "torus",   at: [.74, .25, .20], tiltX: .62, tiltY: -.5, idle: [.1, .26, 0]},
-    {type: "capsule", at: [.20, .87, .24], tiltX: .34, tiltY: .52, tiltZ: .2, idle: [0, .22, .07]}
+    {type: "torus", at: [.30, .28, .26], tiltX: .55, tiltY: .4, idle: [.08, .24, 0]}
   ]
 };
+/* THE SHADING, per screen. Every screen wears the original X's shading (D-020) except
+   History, which the owner asked to be cleaner than the prism look it was tried in
+   (16 Dec): see `deepsplit` in glass/glass3d.js for what moved and why. */
+const LIVE3D_LOOK = {history: "deepsplit"};
+function live3dLookFor(scene){
+  return LIVE3D_LOOK[scene] || (window.GLASS_CONFIG || {}).live3dLook || "xmatch";
+}
 /* Every shape the screen draws, the main one first — which is the one a drag turns and the
    one the specs read. */
 function live3dComposition(scene, hr){
@@ -38680,7 +38686,7 @@ function live3dSync(stage, key){
   if(!LIVE3D.g){
     try{
       /* look: the original X's shading (owner, D-020: "I meant the original shade"); GLASS_CONFIG.live3dLook */
-      LIVE3D.g = Glass3D.create(cv, {transparent: true, pointerTarget: stage, look: (window.GLASS_CONFIG || {}).live3dLook || "xmatch",
+      LIVE3D.g = Glass3D.create(cv, {transparent: true, pointerTarget: stage, look: live3dLookFor(scene),
         ground: getComputedStyle(stage).backgroundColor || "#0A0A0A",
         bg: ctx=> live3dDrawWord(ctx), shapes: [],
         /* The splash and the intro are animations over the whole screen: the glass waits
@@ -38694,6 +38700,8 @@ function live3dSync(stage, key){
       return;
     }
   }
+  const look = live3dLookFor(scene);
+  if(look !== LIVE3D.look){ LIVE3D.look = look; LIVE3D.g.setLook(look); }
   const want = live3dComposition(scene, hr);
   const live = LIVE3D.g.shapes;
   const same = live.length === want.length
@@ -70745,8 +70753,9 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.16.1";
+const NEWS_FOR = "2026.12.17.1";
 const NEWS = [
+  {k:"The History header", s:["History opened on a big number and a lot of empty space. There is a liquid glass shape across it now, nearly the width of the band, with a small ring resting on the first digit, and the glass there is shaded darker than the rest of the app so the colour sits on the rim rather than across the middle of it. The count is still the point of the screen: nothing is drawn over the middle of it."]},
   {k:"Coming back from a break", s:["After time away, Element 26 works out how long you were gone, overall and per muscle, and offers a Ramp-Back: lighter prefilled targets for your next sessions, stepping back up to the numbers you left on. It is an offer. Nothing changes unless you accept it, and your plan and everything you have logged are never touched.",
     "How light and for how long depends on the break: a week or two is one easier rotation, a month or more is a few weeks of climbing back. Every target can be overridden, and End Ramp-Back puts your usual numbers back at once. You can switch the whole thing off under Settings \u203a How training is run."]},
   {k:"A new Body page", s:["Body opens on one answer: how recovered you are, as one number, and what that means for today. Below it are the muscles your next workout uses, your last seven days, your tiredness and your weight, and the full muscle map.",

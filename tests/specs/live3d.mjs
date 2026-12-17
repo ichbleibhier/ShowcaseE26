@@ -48,6 +48,7 @@ const state = page=> page.evaluate(()=>{
     word: w ? w.textContent : null, wordVisible: w ? getComputedStyle(w).visibility === 'visible' && wr.width > 0 : false,
     wordBox: wr ? {l: wr.left - sr.left, t: wr.top - sr.top, r: wr.right - sr.left, b: wr.bottom - sr.top} : null,
     pe: cv ? getComputedStyle(cv).pointerEvents : null,
+    look: LIVE3D.look,
     heroBottom: (()=>{ const h = document.querySelector('#app .dg-hero, #app .dg-ghero:not(.dg-noart)'); return h ? h.getBoundingClientRect().bottom - sr.top : null; })(),
     canvasBottom: cv ? cv.getBoundingClientRect().bottom - sr.top : null};
 });
@@ -64,7 +65,10 @@ try{
      below did not move — every shape stays inside the band and off the middle of the
      figure, and they are checked here for all three rather than just the first.
      Was: expect = {history: 'torus'}, shapes === 1. */
-  const expect = {history: {type: 'blob', with: ['blob', 'torus', 'capsule']}};
+  /* 16 Dec, owner: the capsule went and the shading changed. Was: with: ['blob','torus','capsule']
+     and every screen on 'xmatch'. The capsule was not wrong, the owner asked for a quieter
+     composition and a cleaner shade. */
+  const expect = {history: {type: 'blob', with: ['blob', 'torus']}};
   for(const [tab, want] of Object.entries(expect)){
     const type = want.type;
     await page.evaluate(([t, a])=> __go(t, a), [tab, tab === 'workout']);
@@ -90,7 +94,18 @@ try{
       const near = s.all.map(x=> Math.hypot(x.x - cx, x.y - cy) - x.r).sort((a, b)=> a - b)[0];
       ok(near > 0, `${tab}: no shape is over the middle of the figure (closest clears it by ${Math.round(near)})`);
     }
+    /* THE SHADING IS THE SCREEN'S OWN. Every screen wears the original X (D-020); History
+       wears `deepsplit`, which the owner asked for on 16 Dec. The two must not swap. */
+    const wantLook = tab === 'history' ? 'deepsplit' : 'xmatch';
+    ok(s.look === wantLook, `${tab}: the shading is ${wantLook} (got ${s.look || 'none'})`);
   }
+  /* THE CONTROL for the shading check above: History is the only screen that asks for its
+     own shade, and every other screen still wears the original X. (The end-to-end half of
+     this is the move notice further down, which mounts the live glass on another screen.) */
+  const others = await page.evaluate(()=> ['today', 'rest', 'body', 'program', 'research', 'settings', 'workout', 'move']
+    .map(k=> k + ':' + live3dLookFor(k)));
+  ok(String(others) === 'today:xmatch,rest:xmatch,body:xmatch,program:xmatch,research:xmatch,settings:xmatch,workout:xmatch,move:xmatch',
+    `every other screen still wears the original X (${others.join(' ')})`);
   for(const tab of ['sync', 'workout']){
     await page.evaluate(([t, a])=> __go(t, a), [tab, tab === 'workout']);
     await page.waitForTimeout(400);
@@ -139,6 +154,8 @@ try{
   const ms = await state(page);
   ok(ms.key === 'move' && ms.type === 'blob' && ms.word === 'moving.' && ms.wordVisible, `move notice: live blob over "moving." (${ms.key} ${ms.type} "${ms.word}")`);
   ok(ms.shape.y + ms.shape.r * .8 <= ms.heroBottom + 24, 'move notice: the glass stays in the hero band');
+  /* and leaving History really does put the original X back on the canvas */
+  ok(ms.look === 'xmatch', `move notice: the shading went back to the original X (got ${ms.look || 'none'})`);
   await page.evaluate(()=>{ try{ closeMoveNotice(); }catch(e){} });
   /* Taps on the Start button still start the workout. */
   const before = await page.evaluate(()=> !!S.active || !!PF);

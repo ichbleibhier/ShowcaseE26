@@ -29,15 +29,16 @@ import { Canvas, Fill, Group, ImageShader, Paragraph, Shader, Skia, useFonts, Fo
 import { runOnJS, useFrameCallback, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useFocusEffect } from "expo-router";
-import { EXTRA, LOOKS, POSE, SCENE_SHAPE, SKSL, TYPES, live3dPlace, live3dSpot } from "./glass.generated";
+import { EXTRA, LOOKS, POSE, SCENE_SHAPE, SKSL, TYPES, live3dPlace, live3dSpot, lookFor } from "./glass.generated";
 import * as M from "./motion";
 import type { Figure } from "./figure";
 import { C } from "../theme";
 
 const EFFECT = (() => { try { return Skia.RuntimeEffect.Make(SKSL); } catch { return null; } })();
 export const glassAvailable = !!EFFECT;
-/* D-020: the live shapes wear the look built to match the original X */
-const LOOK = LOOKS.xmatch;
+/* D-020: the live shapes wear the look built to match the original X, except where a
+   screen asks for its own (index.html LIVE3D_LOOK; History, 16 Dec). */
+const lookOf = (scene: string) => LOOKS[lookFor(scene)] || LOOKS.xmatch;
 export const BELOW = 24; // the web lets the glass hang 24 px under the band; here that room is part of the hero
 
 export interface GlassProps { scene: string; figure: Figure; label: string; width: number; height: number }
@@ -95,7 +96,8 @@ export function GlassCanvas({ scene, figure: f, label, width: w, height: h }: Gl
   const [level, setLevel] = useState(0);
   const s = M.SCALES[Math.min(3, level)];
   const R = s * pd;                         // render pixels per point at this level
-  const uniforms = useSharedValue(M.uniformsFor([], LOOK, w, H, R, 0, true));
+  const LOOK = useMemo(() => lookOf(scene), [scene]);
+  const uniforms = useSharedValue(M.uniformsFor([], lookOf(scene), w, H, R, 0, true));
   const tick = useSharedValue(0);
   const drawn = useSharedValue(false);
   /* the shader's own clock (rim shimmer, the blob's breathing). Kept here, not taken from the
@@ -120,8 +122,8 @@ export function GlassCanvas({ scene, figure: f, label, width: w, height: h }: Gl
     drawn.value = true;
   }, false);
   useFocusEffect(useCallback(() => { frame.setActive(true); return () => frame.setActive(false); }, [frame]));
-  /* a change of size or level must redraw even when still */
-  useEffect(() => { drawn.value = false; }, [w, h, level, reduce, drawn]);
+  /* a change of size, level or shading must redraw even when still */
+  useEffect(() => { drawn.value = false; }, [w, h, level, reduce, drawn, LOOK]);
 
   /* Only a touch that lands on the glass is the glass's; anything else (a scroll) passes. */
   const pan = Gesture.Pan().manualActivation(true)
