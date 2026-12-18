@@ -10174,7 +10174,7 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
    That is what makes changing the scheme safe: no code has to understand both. Anything
    that ever DOES need to order them must compare the four numbers, not the strings, or
    build 10 of a day will sort below build 2. */
-const APP_VERSION = "2026.12.17.3";
+const APP_VERSION = "2026.12.18.1";
 /* The stage the app is at, shown after the version wherever a person reads it ("v2026.12.10 beta").
    It is a label only: saved files, reports and the service worker carry APP_VERSION alone. */
 const APP_STAGE = "beta";
@@ -38054,7 +38054,7 @@ function prefsSessionHTML(){
   h += sdGroup(rmpSettingsHTML());
 
   h += sdSec("Fe");
-  h += sdGroup(feSettingsHTML());
+  if(feShipped()) h += sdGroup(feSettingsHTML());
 
   /* The rare half, collapsed rather than removed: one-limb work only means something once
      the plan contains it, and which side goes first only once you have logged some. */
@@ -69174,7 +69174,18 @@ let FE = null;          // the mounted player, or null
 let FE_AT = "";         // the last context cue sent, so a redraw is not an event
 let FE_T = null, FE_T2 = null;   // the two settle timers
 let FE_UP = false;      // whether the dock is currently shown
-function feEnabled(){ return trainPrefs().companion !== false; }
+/* FE IS HELD BACK FROM USERS. The owner, 17 December: "Also get rid of Fe for users at
+   the moment still need to fix some things". Nothing about him is deleted: the player,
+   his motion, his art and tests/specs/fe.mjs are all still here and still run, and this
+   one switch is the whole of what decides whether anybody meets him. Setting it to true
+   is the whole of the release that brings him back.
+
+   window.E26_FE is the escape hatch tests/specs/fe.mjs uses, the same shape as
+   E26_NO_RAMP_PROMPT: the spec turns the player on so it can keep proving it works,
+   while the app as shipped has no Fe in it at all. */
+const FE_SHIPPED = false;
+function feShipped(){ try{ return FE_SHIPPED || window.E26_FE === true; }catch(e){ return FE_SHIPPED; } }
+function feEnabled(){ return feShipped() && trainPrefs().companion !== false; }
 /* EVERY REASON TO BE SOMEWHERE ELSE, asked in one place. An overlay of any kind, the
    wizard, a share link, or a caret in a box: all of them mean the screen is doing
    something that a figure in the corner has no part in. */
@@ -69227,7 +69238,13 @@ function feOff(){
   if(FE){ try{ FE.destroy(); }catch(e){} FE = null; }
   FE_AT = ""; FE_UP = false;
   const d = document.getElementById("feDock");
-  if(d) d.classList.remove("fe-on");
+  if(!d) return;
+  /* HELD BACK MEANS GONE, not merely invisible: the dock is markup, so while FE_SHIPPED
+     is false it is taken out of the page rather than left as an empty transparent div
+     for a screen reader to walk into. Switched off by somebody who DOES have him, it
+     only loses its class, because feMount() needs it back the moment they switch him on. */
+  if(!feShipped()){ d.remove(); return; }
+  d.classList.remove("fe-on");
 }
 function feShow(on){
   const d = document.getElementById("feDock");
@@ -71075,10 +71092,10 @@ function shareViewHTML(r){
    NEWS_FOR is the version this page describes. Bumping APP_VERSION does not re-show it;
    only changing this does, which is deliberate — a bug fix release should not reopen a
    page about the last big one. */
-const NEWS_FOR = "2026.12.17.3";
+const NEWS_FOR = "2026.12.18.1";
 const NEWS = [
+  {k:"Fe is back in the workshop", s:["The last build introduced Fe, the small glass figure who drifts around the page. He has been taken out again while a few things about him are put right. If you met him, that is where he went; if you did not, nothing on any screen has changed.","Everything else in that build stays: the Ramp-Back question now being asked at Start, and the History header."]},
   {k:"The Ramp-Back question", s:["It used to arrive on its own, a moment after the app opened, on whatever screen you happened to be reading. It is asked when you press Start workout now, which is the only moment the answer has anywhere to go. Opening Element 26 to look at your History is not a declaration that you are about to train. Whichever way you answer, the workout you asked for starts straight after.","A plan's weeks are counted from the first session you actually do under it, not from the day you accepted it. Accept it and then train nine days later and your first session back is on week one, where it belongs. And accepting a plan no longer cancels it: the time away that produced the offer is no longer read, half a second later, as a fresh break that has overtaken it."]},
-  {k:"Meet Fe", s:["Fe is the small glass figure who lives on the page. He drifts to a clear spot, looks over the edge of a card or the tab bar, and brightens when you save a set, a record or a milestone. He never covers a control, a value or a word you are reading: anything in front of him is cut out of him, so he is behind it rather than over it.","He says nothing and decides nothing. No load, no target, no rest and no part of your plan is his, and nothing about your training leaves this phone for him. He is quiet during a workout, he stands down for every sheet, and he follows Reduce Motion. Settings \u203a Fe turns him off, and off he is gone: every screen behaves exactly the same without him."]},
   {k:"The History header", s:["History opened on a big number and a lot of empty space. There is a liquid glass shape across it now, nearly the width of the band, with a chain hooked over the first digit, and the glass on this screen is shaded in steel: broad white reflections that roll across it as it turns, and no colour at all.","Under the count is the one thing the screen did not say anywhere: the day your log starts. The count is still the point of the screen, so nothing is drawn over the middle of it, or over that line."]},
   {k:"Coming back from a break", s:["After time away, Element 26 works out how long you were gone, overall and per muscle, and offers a Ramp-Back: lighter prefilled targets for your next sessions, stepping back up to the numbers you left on. It is an offer. Nothing changes unless you accept it, and your plan and everything you have logged are never touched.",
     "How light and for how long depends on the break: a week or two is one easier rotation, a month or more is a few weeks of climbing back. Every target can be overridden, and End Ramp-Back puts your usual numbers back at once. You can switch the whole thing off under Settings \u203a How training is run."]},

@@ -56,7 +56,11 @@ const p = await b.newPage({viewport:{width:393,height:852}, deviceScaleFactor:2,
 p.on('dialog', d=> d.accept());
 const pageErr = [];
 p.on('pageerror', e=> pageErr.push(e.message));
-await p.addInitScript(()=>{ localStorage.clear();
+/* FE IS HELD BACK FROM USERS (index.html FE_SHIPPED), so this spec turns the player on
+   for itself: everything below is about whether he works, and "he is not shipped" is a
+   one-line answer that would hide every one of these checks. That he is absent for
+   everybody else is checked at the end of this file, with the flag taken away. */
+await p.addInitScript(()=>{ localStorage.clear(); window.E26_FE = true;
   localStorage.setItem('e26.account', JSON.stringify({id:'E26-X',key:'k'.repeat(32),name:'Fer',createdAt:1,cloud:false,ns:''}));
   localStorage.setItem('e26.ns0','E26-X'); });
 await p.goto(BASE, {waitUntil:'domcontentloaded'});
@@ -259,6 +263,42 @@ await p.evaluate(()=>{ render(); render(); });
 await p.waitForTimeout(800);
 const many = await p.evaluate(()=> document.querySelectorAll('#feHello canvas').length);
 ck("three renders leave exactly one figure", many === 1, "canvases " + many);
+
+/* 8 — AND NOBODY ELSE MEETS HIM. Everything above ran with window.E26_FE set; a fresh
+   page without it is the app exactly as it ships, and Fe must be nowhere in it. The
+   checks above are this one's control: a build where the player were broken rather than
+   held back would fail them and pass this. */
+const shipped = await (async ()=>{
+  const q = await b.newPage({viewport:{width:393,height:852}});
+  const errs = []; q.on('pageerror', e=> errs.push(e.message));
+  await q.addInitScript(()=>{ localStorage.clear();
+    localStorage.setItem('e26.account', JSON.stringify({id:'E26-X',key:'k'.repeat(32),name:'Fer',createdAt:1,cloud:false,ns:''}));
+    localStorage.setItem('e26.ns0','E26-X'); });
+  await q.goto(BASE, {waitUntil:'domcontentloaded'});
+  await q.waitForFunction(()=> typeof S!=='undefined' && !!S, null, {timeout:20000});
+  await q.evaluate(()=>{
+    const sp = document.getElementById('splash'); if(sp) sp.remove();
+    try{ OB = null; }catch(e){} hideModal();
+    S.priorAsked = true; S.priorTrainingWeeks = 208; S.tourDone = true; S.introSeen = true;
+    S.setup = {name:"Fer", goal:"muscle", level:"intermediate", gear:"full", at: Date.now()};
+    S.splitId = DEFAULT_SPLIT; applySplit(); S.seenNews = NEWS_FOR; save();
+    TAB = "today"; render();
+  });
+  await q.waitForTimeout(1200);
+  const out = await q.evaluate(()=>{
+    TAB = "settings"; render();
+    return {canvas: document.querySelectorAll('#feHello canvas').length,
+      dock: !!document.getElementById('feDock'),
+      row: !!document.querySelector('[data-preffe]'),
+      enabled: feEnabled(), word: /\bFe\b/.test(document.getElementById('app').textContent)};
+  });
+  await q.close();
+  return {out, errs};
+})();
+ck("as shipped, there is no Fe on the page", shipped.out.canvas === 0 && shipped.out.dock === false, JSON.stringify(shipped.out));
+ck("and no switch for him in Settings", shipped.out.row === false && shipped.out.word === false, JSON.stringify(shipped.out));
+ck("CONTROL: and feEnabled() says so rather than the art merely failing to load", shipped.out.enabled === false, JSON.stringify(shipped.out));
+ck("CONTROL: and the app itself is fine without him", shipped.errs.length === 0, shipped.errs.slice(0,2).join(' | ') || 'none');
 
 ck("nothing threw along the way", pageErr.length === 0, pageErr.slice(0,2).join(' | ') || 'none');
 await b.close(); srv.close();
