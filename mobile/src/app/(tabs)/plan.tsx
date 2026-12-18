@@ -101,6 +101,7 @@ export default function Plan() {
         <Button title="Change your schedule" kind="secondary" testID="plan-split" onPress={() => setView({ k: "split" })} />
         <Button title="What changed your plan" kind="quiet" testID="plan-history" onPress={() => setView({ k: "history" })} />
         <Button title="Build a plan by hand" kind="quiet" testID="plan-build" onPress={() => setBuilding(true)} />
+        <Button title="Priority block" kind="quiet" testID="plan-spec" onPress={() => router.push("/priority")} />
         <Button title="Import a plan" kind="quiet" testID="plan-import" onPress={() => setImporting(true)} />
         {/* lane FG: the web's "Save as .doc", through the share sheet (Files, Mail, AirDrop, Print) */}
         <Button title="Share the plan as a document" kind="quiet" testID="plan-doc" onPress={async () => {

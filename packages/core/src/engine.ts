@@ -619,6 +619,67 @@ export interface Engine {
   rmpLede(detect: Any): string;
   rmpPitch(detect: Any): string;
   rmpPreview(plan: Any): string;
+  /* Check your records (owner, 18 Dec 2026). recordIssues lists what looks wrong, judged
+     against your own log; recordFix answers one ("suggest" | "remove" | "keep") and
+     returns what to say, or null if the record moved; recordUndo puts the last change back. */
+  recordIssues(): RecordIssue[];
+  recordFix(key: string, choice: "suggest" | "remove" | "keep"): string | null;
+  recordUndo(): string | null;
+  /* Voice, the second version: one phrase read as a command or a set. ctx.unit is the
+     app's unit, ctx.bar the bar weight, ctx.barbell whether "plates" means anything. */
+  parseVoiceCommand(text: string, ctx?: VoiceCtx): VoiceRead;
+  voiceBest(alternatives: string[], ctx?: VoiceCtx): VoiceRead | null;
+  voiceScore(read: VoiceRead): number;
+  /* what kind of kit a movement is ("barbell", "dumbbell", "cable", "machine", "smith", ...) */
+  equipmentOf(exerciseName: string): string;
+  /* The privacy policy, with the contact line filled in. */
+  privacyPolicyText(): Array<{ h: string; p: string[] }>;
+  privacyContact(): string;
+  PRIVACY_POLICY: { updated: string; lead: string; sections: Array<{ h: string; p: string[] }> };
+  /* What's New: the release it describes and its sections (p lines may hold <b>). */
+  NEWS: Array<{ k: string; s: string[] }>;
+  NEWS_FOR: string;
+  /* The priority block (specialization). specPlan writes nothing; specStart commits. */
+  specAllowedMuscles(): string[];
+  specEligibility(m: string, A: Any): { ok: boolean; miss: Array<{ k: string; say: string; [k: string]: Any }> };
+  specPairCheck(list: string[]): { blocked?: boolean; why?: string; warns?: string[] } | null;
+  specPreCheck(list: string[], A: Any): Array<{ k: string; say: string }>;
+  specSettingPreview(ms: string[], goal: string, A: Any): Array<{ setting: string; from: number; to: number; pct: number; ok: boolean; why: string[]; step: number; ceiling: number }>;
+  specDefaultSetting(n: number, goal: string): string;
+  specNutritionGoal(): string;
+  specPlan(list: string[], A: Any, opts?: { goal?: string; setting?: string; weeks?: number }): Any;
+  specStart(plan: Any): Any;
+  specActive(): Any;
+  specEnd(why: string): Any;
+  specSetting(b: Any): string;
+  specActualVsTarget(m: string): { actual: number; over?: boolean; under?: boolean } | null;
+  specCycleLen(): number;
+  specBaselineWeekly(m: string): number;
+  specKindWord(k: string): string;
+  specSettingLine(b: Any): string;
+  specOtherStatus(m: string, b: Any): { k: string; say: string };
+  specApplySetting(to: string, why: string): Any;
+  specCooldownLeft(m: string): number;
+  SPEC_SETTING_LABEL: Record<string, string>;
+  SPEC_NOT_ALLOWED: Record<string, string>;
+  SPEC_PER_SESSION_LIMIT: number;
+  SPEC_COOLDOWN_WEEKS: number;
+  SPEC_BLOCK_WEEKS: number;
+  SPEC_SETTINGS: string[];
+  SPEC_NOTE_ABOVE: number;
+}
+export interface RecordIssue {
+  key: string; kind: "weight" | "reps" | "rpe" | "noreps" | "future" | "dupe";
+  sk: string; date: string; name: string; ei: number; si: number; side: string | null;
+  field: string | null; value: Any; suggest: Any; where: string; say: string;
+}
+export interface VoiceCtx { unit?: "lb" | "kg"; bar?: number; barbell?: boolean }
+export interface VoiceRead {
+  cmd: null | "undo" | "skip" | "stop" | "fix";
+  set: null | { weight: number | null; reps: number | null; rpe: number | null; tick: boolean; same: boolean; bw: boolean; heard: string };
+  plates: null | { perSide: number; bar: number; total: number };
+  converted: null | { from: number; fromUnit: "kg" | "lb" };
+  failure: boolean; plus: number | null; heard: string;
 }
 export interface ImportResult {
   program: Record<string, Any>;

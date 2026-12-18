@@ -41,7 +41,7 @@ fine only after `git grep <path>` shows nothing in code names it. Never delete f
 **The product (loaded or deployed; paths are fixed)**
 | Where | What |
 |---|---|
-| `index.html`, `sw.js`, `manifest.webmanifest`, `icon*.png` | The web app: ONE file of 80k+ lines, its service worker (stale-while-revalidate), install manifest, icons. GitHub Pages serves them from `main`. |
+| `index.html`, `sw.js`, `manifest.webmanifest`, `icon*.png`, `privacy.html` | The web app: ONE file of 80k+ lines, its service worker (stale-while-revalidate), install manifest, icons. GitHub Pages serves them from `main`. `privacy.html` is GENERATED from index.html `PRIVACY_POLICY` by `tools/privacy/build-privacy.mjs`: change the words in index.html and rerun it. |
 | `glass/`, `assets/`, `sound/`, `fe/` | What the web app loads: glass system, art, sounds, Fe (built, switched off: `FE_SHIPPED`). |
 | `mobile/` | iPhone app: Expo + React Native + Expo Router, TypeScript. Routes `mobile/src/app/`, logic `mobile/src/lib/`, UI `mobile/src/ui/`, state `mobile/src/state/`. Read `mobile/AGENTS.md` first. |
 | `packages/core/` | Shared rules. `src/engine.generated.js` is GENERATED from `index.html` by `tools/native/extract-engine.mjs` (its `ROOTS` and `CONSTANTS`). Never hand-edit it. |
@@ -80,6 +80,15 @@ holds most of the logic.
 
 Web tabs: Today, Plan, History, Body, Research (+ Settings, workout/gym mode, finished, records).
 Phone screens are listed in `CONTEXT.md`.
+
+## Features shared by both apps (owner #35, 18 Dec 2026)
+
+One rule, two screens, through the engine: the privacy policy (`PRIVACY_POLICY`; contact line `PRIVACY_CONTACT` is the
+owner's to fill), What's New (`NEWS`, editorial on both), Check your records (`recordIssues` / `recordFix` /
+`recordUndo`), voice logging (`parseVoiceCommand` / `voiceBest`; the phone's mic mixes with music, needs a real build,
+not Expo Go) and the priority block (`spec*`; phone route `mobile/src/app/priority.tsx`, never name a route file
+`spec.tsx`: jest runs it as a test). Multiple profiles are dropped. Tests: `tests/specs/owner18.mjs`,
+`mobile/__tests__/owner18.test.tsx`.
 
 ## How shared logic changes
 

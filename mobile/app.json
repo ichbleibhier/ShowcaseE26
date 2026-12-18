@@ -137,7 +137,14 @@
           "backgroundColor": "#0A0A0A"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Element 26 listens when you tap Voice in a workout, so you can say a set instead of typing it. Your music keeps playing.",
+          "speechRecognitionPermission": "Element 26 turns what you say into the set's weight, reps and effort. Only the words are used; no audio is kept."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

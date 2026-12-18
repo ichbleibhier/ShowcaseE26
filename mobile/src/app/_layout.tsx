@@ -49,6 +49,7 @@ function Gate() {
         {/* Settings: opened from the gear on Today, as on the web; not a tab (owner, 7 Dec) */}
         <Stack.Screen name="settings" options={{ fullScreenGestureEnabled: true }} />
         <Stack.Screen name="cycle-review" options={{ presentation: "fullScreenModal" }} />
+        <Stack.Screen name="priority" options={{ presentation: "fullScreenModal" }} />
       </Stack.Protected>
     </Stack>
   );

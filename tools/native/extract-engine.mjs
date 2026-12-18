@@ -168,6 +168,17 @@ export const ROOTS = [
   "rmpEnabled", "rmpLede", "rmpPreview", "rmpPitch", "rmpCovers", "rmpPrimary",
   // the name key the plan's baselines are stored under
   "nrm",
+  // owner, 18 Dec 2026: check your records (find typos and impossible numbers, fix, undo)
+  "recordIssues", "recordFix", "recordUndo",
+  // owner, 18 Dec 2026: voice logging, the second version (commands, plates, units, belt)
+  "parseVoiceCommand", "voiceBest", "voiceScore", "equipmentOf",
+  // owner, 18 Dec 2026: the privacy policy, one text for the web, the phone and privacy.html
+  "privacyPolicyText", "privacyContact",
+  // owner, 18 Dec 2026: the priority block (specialization) on the phone: setup, plan, start, end
+  "specAllowedMuscles", "specEligibility", "specPairCheck", "specPreCheck", "specSettingPreview",
+  "specDefaultSetting", "specNutritionGoal", "specPlan", "specStart", "specActive", "specEnd",
+  "specSetting", "specActualVsTarget", "specCycleLen", "specBaselineWeekly", "specKindWord",
+  "specSettingLine", "specOtherStatus", "specApplySetting", "specCooldownLeft", "gName",
 ];
 /* Top-level CONSTANTS the host reads as values (ROOTS are functions). Only `const`
    declarations: a `let` would be handed over as it was at creation and go stale. Lane PI:
@@ -184,7 +195,10 @@ export const CONSTANTS = ["AI_PROXY", "AI_MODEL", "AI_CHECK_SCHEMA", "AI_PLAN_SC
   // so the phone's plan builder searches the web's own list instead of rebuilding one (ui/plan/build/library.ts)
   "EX_LIBRARY",
   // coming back from a break: the muscle groups the injury branch offers to leave out
-  "GROUPS"];
+  "GROUPS",
+  // owner, 18 Dec 2026: What's New on the phone, the privacy policy, the priority block's words
+  "NEWS", "NEWS_FOR", "PRIVACY_POLICY", "SPEC_SETTING_LABEL", "SPEC_NOT_ALLOWED", "SPEC_PER_SESSION_LIMIT",
+  "SPEC_COOLDOWN_WEEKS", "SPEC_BLOCK_WEEKS", "SPEC_SETTINGS", "SPEC_NOTE_ABOVE"];
 /* Side effects reached while computing. Name → why it is cut. */
 export const CUTS = {
   load: "reads localStorage; the host supplies the state through setState()",

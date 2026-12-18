@@ -24,6 +24,9 @@ import { schedSettings } from "../ui/today/sched";
 import { RestTimer } from "../ui/settings/RestTimer";
 import { Gyms } from "../ui/settings/Gyms";
 import { Help, Licensing } from "../ui/settings/LicenceHelp";
+import { Privacy } from "../ui/settings/Privacy";
+import { WhatsNew } from "../ui/settings/WhatsNew";
+import { RecordCheck } from "../ui/records/RecordCheck";
 import { prefsOf } from "../ui/settings/prefs";
 import { Tile, type SetIcon } from "../ui/settings/Tiles";
 import { ShareSheet } from "../ui/shares";
@@ -39,7 +42,7 @@ const ago = (t: number) => { const d = Date.now() - t; return d < 60e3 ? "just n
 
 /* The pages behind Settings, in the web's order and words (index.html setGroups). Shown in this
    screen with a way back, so no route is added. */
-type Page = "training" | "week" | "rest" | "gyms" | "licence" | "help";
+type Page = "training" | "week" | "rest" | "gyms" | "licence" | "help" | "records" | "news" | "privacy";
 const PAGES: { k: Page; title: string; sub: string; icon: SetIcon }[] = [
   { k: "training", title: "Training preferences", sub: "Your goal, progression, warm-ups and how sets are rated.", icon: "repeat" },
   /* lane AS */
@@ -50,6 +53,13 @@ const PAGES: { k: Page; title: string; sub: string; icon: SetIcon }[] = [
   { k: "help", title: "Help", sub: "Contact support and the version.", icon: "life" },
 ];
 
+/* Owner, 18 Dec 2026: three more pages, reached from rows rather than tiles (the tile grid is
+   the web's setGroups order): the records check, What's New and the privacy policy. */
+const EXTRA: { k: Page; title: string; sub: string }[] = [
+  { k: "records", title: "Check your records", sub: "Typos, impossible numbers and workouts saved twice, found and fixed." },
+  { k: "news", title: "What changed", sub: "What is new in Element 26, newest first." },
+  { k: "privacy", title: "Privacy policy", sub: "What Element 26 keeps, where, who else sees any of it, and how to delete it." },
+];
 /* what each tile says it is set to NOW, in the web's words (index.html setGroups, "val") */
 const clockMin = (sec: number) => Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
 function tileValue(k: Page, st: any, unit: string, version: string): string {
@@ -114,7 +124,7 @@ export default function Settings() {
              : "Everything on this phone is erased. It is not backed up anywhere.",
     [{ text: "Cancel", style: "cancel" }, { text: app.cred ? "Sign out" : "Erase", style: "destructive", onPress: () => app.signOut() }]);
 
-  const open = page ? PAGES.find((x) => x.k === page)! : null;
+  const open = page ? [...PAGES, ...EXTRA].find((x) => x.k === page)! : null;
   if (open) return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: SP.huge }} testID={"page-" + open.k}>
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: GUTTER + SP.xs, paddingBottom: SP.md }}>
@@ -126,7 +136,8 @@ export default function Settings() {
         <Text style={[TYPE.callout, { marginTop: SP.xs }]}>{open.sub}</Text>
       </View>
       {open.k === "training" ? <TrainingPrefs /> : open.k === "week" ? <WeekPrefs /> : open.k === "rest" ? <RestTimer /> : open.k === "gyms" ? <Gyms />
-        : open.k === "licence" ? <Licensing /> : <Help />}
+        : open.k === "licence" ? <Licensing /> : open.k === "records" ? <RecordCheck /> : open.k === "news" ? <WhatsNew />
+        : open.k === "privacy" ? <Privacy /> : <Help />}
     </ScrollView>
   );
 
@@ -153,8 +164,9 @@ export default function Settings() {
       <RemindersSheet visible={remOpen} onClose={() => setRemOpen(false)} />
       <HairlineRow testID="open-data" label="Your data" sub="Save a backup file, export a CSV, or restore from a file." onPress={() => setDataOpen(true)} />
       <DataSheet visible={dataOpen} onClose={() => setDataOpen(false)} />
-      <HairlineRow testID="open-share" label="Share with a coach" value={app.cred ? undefined : "needs an account"} sub="A read-only link to your plan and lifts, opened in a browser." onPress={() => setShareOpen(true)} last />
+      <HairlineRow testID="open-share" label="Share with a coach" value={app.cred ? undefined : "needs an account"} sub="A read-only link to your plan and lifts, opened in a browser." onPress={() => setShareOpen(true)} />
       <ShareSheet visible={shareOpen} onClose={() => setShareOpen(false)} />
+      {EXTRA.map((x, i) => <HairlineRow key={x.k} testID={"open-" + x.k} label={x.title} sub={x.sub} onPress={() => setPage(x.k)} last={i === EXTRA.length - 1} />)}
       <Card>
         <Label>Account</Label>
         {app.cred ? (<>

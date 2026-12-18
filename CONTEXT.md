@@ -40,25 +40,25 @@ For what happened recently, run `git log --oneline -20`: commit messages here ar
 
 ## Size of things
 
-- index.html: 83,203 lines (the whole web app in one file)
-- Web test specs: 397 in tests/specs/ (100 listed in REQUIRED in tests/run.js)
-- Phone test files: 90 in mobile/__tests__/
+- index.html: 83,809 lines (the whole web app in one file)
+- Web test specs: 398 in tests/specs/ (100 listed in REQUIRED in tests/run.js)
+- Phone test files: 91 in mobile/__tests__/
 - Shared engine test files: 6 in packages/core/test/
-- Engine functions the phone takes from the web app: 281 (ROOTS in tools/native/extract-engine.mjs)
+- Engine functions the phone takes from the web app: 311 (ROOTS in tools/native/extract-engine.mjs)
 - Cloudflare Workers: accountworker.js, gemini-worker.js, research-worker.js
 
 ## Phone screens (mobile/src/app)
 
 - Tabs: body, history, index, plan, research
-- Other screens: cycle-review, finished, onboarding, records, session, settings, welcome, workout
+- Other screens: cycle-review, finished, onboarding, priority, records, session, settings, welcome, workout
 
 ## Owner decisions
 
-Latest number: **#34** in docs/native/OWNER-DECISIONS.md. The last entries, shortened:
+Latest number: **#35** in docs/native/OWNER-DECISIONS.md. The last entries, shortened:
 
-- #33 (owner, 10 Dec 2026, ~02:50 UTC): asked "May I give the app a new version number? ... Changing it means updating three tests that check that exact number. I recommend yes." ANSWER: "yes you can give anew cversuion number also change teh anming scheme like alpha or soemthing t shwo its almsot done". Lead: web APP_VERSION / sw VERSION / NEWS_FOR 2026.12.09.1 -> 2026.12.10.1, plus a stage labe...
 - #34 (owner, 18 Dec 2026): "I also want specifically Claude to be able to actually text and call me when they need to ask me something for the app or a user is having an issue all stuff like that and I need to do this freely, also he needs to have a cool voice and a cool name". Asked three questions. ANSWERS: channel "Telegram, free" (texts and voice notes both ways; no ringing calls, which woul...
 - #34 follow-up 1 (owner, 18 Dec 2026): after setting Cobalt up and pairing it, asked whether to connect the real Claude to it (a paid API). ANSWER: "Nevermind forget everything about the messaging and calling and everything about Cobalt too complicated". Then asked "take him out, or leave the code switched off?". ANSWER: "Take him out". Removed: proxy/cobalt-worker.js, wrangler.cobalt.toml, tool...
+- #35 (owner, 18 Dec 2026): "okay make the privacy policy maek the loggings ets by vocie and make it more advanced beacsue its was pretty primtive before and it hsoudl be able to hear you even with music playing from the phone, do the plan builder, do teh fixinga nd finding bad records, were are not doing multipel profiels anymore, and add the whjats new but maek it in the new theme. Also anythin...
 
 ## Every doc, with its title
 

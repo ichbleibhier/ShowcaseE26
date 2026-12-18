@@ -1,5 +1,8 @@
 # ELEMENT 26 privacy policy — draft
 
+> The reader-facing policy, shown in both apps and published as `privacy.html`, is index.html `PRIVACY_POLICY` (owner #35, 18 Dec 2026). This file is the developer draft with the source of each fact. Since 18 Dec the apps also have voice logging: speech becomes text through Apple (on the phone where possible) or the browser's own service; Element 26 receives only the words and keeps no audio.
+
+
 Effective date: [OWNER TO FILL: policy effective date]
 Publisher and data controller: [OWNER TO FILL: publisher legal name and data-controller identity]
 Address: [OWNER TO FILL: publisher postal address and jurisdiction]

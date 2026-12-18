@@ -6692,6 +6692,53 @@ body.move-open nav{display:none}
   background:var(--card2);color:var(--text);font:inherit;font-size:var(--fs-5);resize:vertical}
 .mv-foot{font-size:var(--fs-3);color:var(--faint);text-align:center;margin:14px 0 120px}
 @media (prefers-reduced-motion:reduce){ .news-sec{animation:none} }
+/* WHAT CHANGED, IN THE EDITORIAL FINISH (owner, 18 Dec 2026: "add the whats new but make it
+   in the new theme"). Flat #0a0a0a page, cream ink, hairline rows instead of boxes, the
+   heading in the heavy lowercase display face ending in a full stop, the release number
+   big and tabular. Green is kept for done and new best, so nothing here is green. The
+   heading's text stays "What changed" (spec news.mjs reads it); the case and the full
+   stop are the type's. */
+#newsFull.ed-news{background:#0a0a0a}
+.ed-news .spec-top{border:0}
+.ed-news .spec-steps{font:600 12px/1.3 var(--e26-font, 'Instrument Sans', system-ui);color:#8c877e;letter-spacing:0;text-transform:none}
+.ed-news .news-ver{font:800 64px/58px var(--ed-disp, 'Inter Display', system-ui);letter-spacing:-.065em;
+  color:#ebe6dc;font-variant-numeric:tabular-nums;margin:18px 0 0}
+.ed-news .news-ver small{display:block;font:500 13px/1.4 'Instrument Sans',system-ui;letter-spacing:0;color:#8c877e;margin-top:8px}
+.ed-news h2.spec-h{font:800 46px/44px var(--ed-disp, 'Inter Display', system-ui);letter-spacing:-.065em;
+  text-transform:lowercase;color:#ebe6dc;margin:26px 0 10px}
+.ed-news h2.spec-h::after{content:"."}
+.ed-news .spec-sub{font:400 16px/1.55 'Instrument Sans',system-ui;color:#bdb7ac;margin:0 0 18px}
+.ed-news .news-safe{border:0;border-top:1px solid #262421;border-bottom:1px solid #262421;border-radius:0;
+  background:none;padding:14px 0;margin:0 0 8px;color:#bdb7ac;font:400 15px/1.55 'Instrument Sans',system-ui}
+.ed-news .news-safe b{color:#ebe6dc;font-weight:600}
+.ed-news .news-sec{border-top:0;border-bottom:1px solid #262421;padding:18px 0 10px;display:grid;
+  grid-template-columns:44px 1fr;column-gap:8px}
+.ed-news .news-sec > *{grid-column:2}
+.ed-news .news-n{grid-column:1;grid-row:1 / span 9;font:800 26px/26px var(--ed-disp, 'Inter Display', system-ui);
+  letter-spacing:-.05em;color:#8c877e;font-variant-numeric:tabular-nums;margin:0}
+.ed-news .news-h{font:700 19px/1.25 'Instrument Sans',system-ui;letter-spacing:-.01em;color:#ebe6dc;margin:0 0 8px}
+.ed-news .news-p{font:400 15px/1.6 'Instrument Sans',system-ui;color:#bdb7ac;margin:0 0 10px}
+.ed-news .news-p b{color:#ebe6dc}
+.ed-news .news-cta{border:0;border-bottom:1px solid #262421;border-radius:0;background:none;padding:16px 0;margin:6px 0 0}
+.ed-news .news-cta-t{font:700 17px/1.3 'Instrument Sans',system-ui;color:#ebe6dc}
+.ed-news .news-link{appearance:none;background:none;border:0;padding:10px 0 0;color:#ebe6dc;
+  font:600 15px/1.3 'Instrument Sans',system-ui;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ed-news .spec-foot{border:0;background:#0a0a0a}
+.ed-news .spec-foot .btn{background:#ebe6dc;color:#0a0a0a;border:0;border-radius:999px;font-weight:700}
+.ed-news .news-again{color:#8c877e}
+/* Check your records: one hairline row per finding. */
+.rc-row{border-top:1px solid #262421;padding:14px 0 10px}
+.rc-k{font:600 12px/1.3 'Instrument Sans',system-ui;color:#8c877e;margin:0 0 3px}
+.rc-w{font:700 16px/1.3 'Instrument Sans',system-ui;color:#ebe6dc;margin:0 0 4px}
+.rc-s{font:400 15px/1.5 'Instrument Sans',system-ui;color:#bdb7ac;margin:0 0 10px}
+.rc-b{display:flex;flex-wrap:wrap;gap:8px}
+/* The privacy policy: reading, set as editorial hairline sections. */
+.pp-lead{font:400 16px/1.55 'Instrument Sans',system-ui;color:#ebe6dc;margin:0 0 6px}
+.pp-date{font:500 13px/1.4 'Instrument Sans',system-ui;color:#8c877e;margin:0 0 6px}
+.pp-sec{border-top:1px solid #262421;padding:14px 0 4px}
+.pp-h{font:700 17px/1.3 'Instrument Sans',system-ui;color:#ebe6dc;margin:0 0 6px}
+.pp-p{font:400 15px/1.58 'Instrument Sans',system-ui;color:#bdb7ac;margin:0 0 9px}
+.pp-web{color:#8c877e;word-break:break-all}
 /* The builder's preview: the plan as a document, before it is one. */
 .bld-sum{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font-size:var(--fs-4)}
 .bld-sum span{color:var(--dim);font-size:var(--fs-3)}
@@ -10143,7 +10190,7 @@ body:has(#app .ed3[data-dg-screen="body"]) #stage > .glass-layer .glass[data-sti
 <!-- WHAT CHANGED, for somebody who was already using the app. A page rather than a sheet
      because it is a lot, and because a sheet with eighteen things in it is a sheet nobody
      scrolls to the bottom of. Shown once, stamped, and reachable again from Settings. -->
-<div class="ai-full spec-full" id="newsFull" hidden><div class="ai-full-in" id="newsFullIn"></div></div>
+<div class="ai-full spec-full ed-news" id="newsFull" hidden><div class="ai-full-in" id="newsFullIn"></div></div>
 <div class="modal-bg" id="modalBg"><div class="modal ed3" id="modal"></div></div>
 <div id="toasts" class="ed3" aria-live="polite" aria-atomic="false"></div>
 <script>
@@ -41256,6 +41303,257 @@ function haveBadRecords(){
   try{ return badRecordsReport().sessions.length > 0; }catch(e){ return false; }
 }
 
+/* =====================================================================
+   CHECK YOUR RECORDS (owner, 18 Dec 2026: "do the fixing and finding bad records").
+
+   The set-aside report above covers records the app could not READ. This covers records
+   it reads perfectly well and that are almost certainly wrong: a typo that put 1350 on a
+   bench press nobody has ever done over 140, reps of 88 for a lift always done for 8, an
+   effort of 85, a workout saved twice, a session dated next month. Each one quietly
+   poisons a record, a grade or a load suggestion, and none of them is visible unless you
+   go looking.
+
+   IT ONLY EVER ASKS. Every finding offers what it thinks was meant (when there is one
+   clear answer), taking the set out, or "it's right", which is remembered so the same
+   set is never raised again. Nothing is changed without a tap, and every change can be
+   undone from the same page. Judged against YOUR OWN log for that exercise and never
+   against a table, so a strong lifter is not flagged for being strong: a weight is only
+   raised when it sits more than two and a half times off what you normally lift on that
+   exercise, with at least three other sessions to say what normal is.
+
+   Shared with the phone through the engine (ROOTS: recordIssues, recordFix, recordUndo). */
+const RC_MIN_OTHER = 3;          // sessions of the same exercise needed to say what normal is
+const RC_FAR = 2.5;              // this many times off your usual weight is a question
+const RC_LOG_MAX = 20;           // undo steps kept
+function rcSessionKey(s, i){ return (s && (s.id || ((s.date || "") + "@" + (s.startedAt || i)))) || String(i); }
+function rcNum(v){ const n = parseFloat(v); return isFinite(n) ? n : null; }
+function rcMedian(a){ if(!a.length) return null; const b = a.slice().sort((x, y)=> x - y);
+  const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
+/* What a typo most likely was: the candidate that lands nearest your usual figure, and
+   only if it lands comfortably inside your normal range. One clear answer or none. */
+function rcGuess(v, usual, cands, step){
+  let best = null;
+  cands.forEach(c=>{
+    if(!(c > 0) || !isFinite(c)) return;
+    const r = c / usual;
+    if(r < 0.6 || r > 1.5) return;
+    if(!best || Math.abs(c - usual) < Math.abs(best - usual)) best = c;
+  });
+  if(best == null) return null;
+  return Math.round(best / step) * step;
+}
+function rcDigitsDrop(v){
+  /* 2255 -> 225, 1355 -> 135: a key held a moment too long. */
+  const t = String(Math.round(v));
+  return t.length >= 3 ? [parseFloat(t.slice(0, -1))] : [];
+}
+function rcWalk(fn){
+  (S.sessions || []).forEach((s, i)=>{
+    if(!s || !Array.isArray(s.entries)) return;
+    s.entries.forEach((en, ei)=>{
+      if(!en || !en.name || !Array.isArray(en.sets)) return;
+      /* Through the side adapter, so a set logged one side at a time is checked side by
+         side, and `ref` is the row a fix writes to. */
+      sideSets(en).forEach(x=> fn(s, i, en, ei, x.ref, x.si, x.side));
+    });
+  });
+}
+function recordIssues(){
+  const ok = (S.recordOk && typeof S.recordOk === "object") ? S.recordOk : {};
+  const out = [];
+  const add = x=>{ if(!ok[x.key]) out.push(x); };
+  const today = todayStr();
+  /* what normal is, per exercise: the heaviest working set of each session, and every rep
+     count, so one wrong set is measured against all the others */
+  const top = {}, reps = {};
+  rcWalk((s, i, en, ei, st)=>{
+    const k = nrm(en.name), w = rcNum(st.weight), r = rcNum(st.reps);
+    if(w > 0){ top[k] = top[k] || {}; const sk = rcSessionKey(s, i);
+      top[k][sk] = Math.max(top[k][sk] || 0, w); }
+    if(r > 0) (reps[k] = reps[k] || []).push(r);
+  });
+  const unit = unitWord();
+  rcWalk((s, i, en, ei, st, si, sd)=>{
+    const k = nrm(en.name), sk = rcSessionKey(s, i);
+    const base = {sk, date: s.date || "", name: en.name, ei, si, side: sd};
+    const where = (s.date ? fmtDateShort(s.date) + ", " : "") + en.name + ", set " + (si + 1) + (sd ? " (" + sd + ")" : "");
+    const w = rcNum(st.weight), r = rcNum(st.reps), e = rcNum(st.rpe);
+    // ---- a weight far from anything you lift on this exercise ----
+    if(w > 0 && top[k]){
+      const others = Object.keys(top[k]).filter(x=> x !== sk).map(x=> top[k][x]);
+      const usual = others.length >= RC_MIN_OTHER ? rcMedian(others) : null;
+      if(usual > 0 && (w / usual >= RC_FAR || w / usual <= 1 / RC_FAR)){
+        const step = unit === "kg" ? 0.5 : 0.5;
+        const guess = rcGuess(w, usual, [w / 10, w * 10, w / 2.20462, w * 2.20462].concat(rcDigitsDrop(w)), step);
+        add(Object.assign({}, base, {key: ["weight", sk, ei, si, sd || "", w].join("|"), kind: "weight",
+          field: "weight", value: w, suggest: guess, where,
+          say: w + " " + unit + " is " + (w > usual ? "far above" : "far below") + " the " + r1(usual) + " "
+             + unit + " you usually lift on this."
+             + (guess != null ? " " + guess + " looks like what was meant." : "")}));
+      }
+    }
+    // ---- a rep count nobody does on this lift ----
+    if(r > 0 && reps[k] && reps[k].length >= RC_MIN_OTHER + 1){
+      const usualR = rcMedian(reps[k]);
+      if(r >= 40 && usualR <= 20 && r / usualR >= 4){
+        const t = String(Math.round(r));
+        const cands = [r / 10];
+        if(/^(\d)\1+$/.test(t)) cands.push(parseFloat(t[0]));
+        if(t.length >= 2) cands.push(parseFloat(t.slice(0, -1)));
+        const guess = rcGuess(r, usualR, cands, 1);
+        add(Object.assign({}, base, {key: ["reps", sk, ei, si, sd || "", r].join("|"), kind: "reps",
+          field: "reps", value: r, suggest: guess, where,
+          say: r + " reps, on a lift you usually do for about " + Math.round(usualR) + "."
+             + (guess != null ? " " + guess + " looks like what was meant." : "")}));
+      }
+    }
+    // ---- an effort outside 1 to 10 ----
+    if(e != null && st.rpe !== "" && (e > 10 || e < 1)){
+      const guess = (e > 10 && e / 10 >= 5 && e / 10 <= 10) ? Math.round(e / 10 * 2) / 2 : null;
+      add(Object.assign({}, base, {key: ["rpe", sk, ei, si, sd || "", e].join("|"), kind: "rpe",
+        field: "rpe", value: e, suggest: guess, where,
+        say: "An effort of " + e + ". Effort runs from 1 to 10." + (guess != null ? " " + guess + " looks like what was meant." : "")}));
+    }
+    // ---- ticked with a weight and no reps ----
+    if(st.done && w > 0 && !(r > 0)){
+      add(Object.assign({}, base, {key: ["noreps", sk, ei, si, sd || ""].join("|"), kind: "noreps",
+        field: "reps", value: null, suggest: null, where,
+        say: "Ticked at " + w + " " + unit + " with no reps, so it counts for nothing. Add the reps in History, or take it out."}));
+    }
+  });
+  // ---- whole sessions: dated in the future, or saved twice ----
+  const seen = {};
+  (S.sessions || []).forEach((s, i)=>{
+    if(!s) return;
+    const sk = rcSessionKey(s, i);
+    if(s.date && s.date > today){
+      const real = s.startedAt && dayStr(s.startedAt) <= today ? dayStr(s.startedAt) : null;
+      add({key: ["future", sk, s.date].join("|"), kind: "future", sk, date: s.date, name: "", ei: -1, si: -1, side: null,
+        field: "date", value: s.date, suggest: real,
+        where: fmtDateShort(s.date),
+        say: "A workout dated " + fmtDateShort(s.date) + ", which has not happened yet."
+           + (real ? " It was started on " + fmtDateShort(real) + "." : "")});
+    }
+    const sig = (s.date || "") + "|" + (s.workoutId || "") + "|" + JSON.stringify((s.entries || []).map(en=>
+      en && [en.name, sideSets(en).map(x=> [x.si, x.side, x.weight, x.reps, x.rpe])]));
+    if(seen[sig] != null && (s.entries || []).length){
+      add({key: ["dupe", sk].join("|"), kind: "dupe", sk, date: s.date || "", name: "", ei: -1, si: -1, side: null,
+        field: null, value: null, suggest: null,
+        where: (s.date ? fmtDateShort(s.date) : "A workout"),
+        say: "The same workout, set for set, is in your history twice. The copy counts every set a second time."});
+    } else seen[sig] = i;
+  });
+  return out;
+}
+function rcSessionAt(sk){
+  const list = S.sessions || [];
+  for(let i = 0; i < list.length; i++) if(rcSessionKey(list[i], i) === sk) return i;
+  return -1;
+}
+/* Apply one answer. choice: "suggest" (write the value it thinks was meant), "remove"
+   (take the set, or the duplicate workout, out), "keep" (it is right: never ask again).
+   Returns what to say, or null if the record has moved since the list was drawn. */
+function recordFix(key, choice){
+  const it = recordIssues().find(x=> x.key === key);
+  if(!it) return null;
+  if(choice === "keep"){
+    S.recordOk = Object.assign({}, S.recordOk || {}, {[key]: Date.now()});
+    save(); queueSync();
+    return "Kept as it is. It will not be raised again.";
+  }
+  const at = rcSessionAt(it.sk);
+  if(at < 0) return null;
+  const sess = S.sessions[at];
+  const log = Array.isArray(S.recordFixLog) ? S.recordFixLog : [];
+  log.push({at: Date.now(), key, kind: it.kind, choice, where: it.where, index: at,
+            id: sess.id || null, before: JSON.parse(JSON.stringify(sess))});
+  S.recordFixLog = log.slice(-RC_LOG_MAX);
+  let said = "";
+  if(it.kind === "dupe" && choice === "remove"){
+    S.sessions.splice(at, 1);
+    if(sess.id){ S.deleted = Array.isArray(S.deleted) ? S.deleted : []; if(!S.deleted.includes(sess.id)) S.deleted.push(sess.id); }
+    said = "The second copy is gone.";
+  } else if(it.kind === "future" && choice === "suggest" && it.suggest){
+    sess.date = it.suggest;
+    said = "Moved to " + fmtDateShort(it.suggest) + ".";
+  } else {
+    const en = sess.entries && sess.entries[it.ei];
+    const hit = en ? sideSets(en).find(x=> x.si === it.si && x.side === it.side) : null;
+    const row = hit && hit.ref;
+    if(!row){ S.recordFixLog.pop(); return null; }
+    if(choice === "suggest" && it.suggest != null){
+      row[it.field] = String(it.suggest);
+      said = it.where + ": " + it.value + " is now " + it.suggest + ".";
+    } else if(choice === "remove"){
+      if(it.kind === "rpe"){ row.rpe = ""; said = "The effort is cleared on " + it.where + "."; }
+      else { en.sets.splice(it.si, 1); said = it.where + " is taken out."; }
+    } else { S.recordFixLog.pop(); return null; }
+  }
+  try{ recomputeCycle(false); }catch(e){}
+  try{ rebuildStalls(); }catch(e){}
+  save(); queueSync();
+  return said;
+}
+/* The last change, put back exactly as it was. */
+function recordUndo(){
+  const log = Array.isArray(S.recordFixLog) ? S.recordFixLog : [];
+  const last = log.pop();
+  if(!last) return null;
+  S.recordFixLog = log;
+  const list = S.sessions || (S.sessions = []);
+  if(last.kind === "dupe" && last.choice === "remove"){
+    list.splice(Math.min(last.index, list.length), 0, last.before);
+    if(last.id && Array.isArray(S.deleted)) S.deleted = S.deleted.filter(x=> x !== last.id);
+  } else {
+    let i = last.id ? list.findIndex(s=> s && s.id === last.id) : -1;
+    if(i < 0) i = last.index < list.length ? last.index : -1;
+    if(i < 0) return null;
+    list[i] = last.before;
+  }
+  try{ recomputeCycle(false); }catch(e){}
+  try{ rebuildStalls(); }catch(e){}
+  save(); queueSync();
+  return "Put back: " + last.where + ".";
+}
+const RC_KIND_WORD = {weight: "Weight", reps: "Reps", rpe: "Effort", noreps: "No reps", future: "Date", dupe: "Saved twice"};
+function recordCheckHTML(){
+  const list = recordIssues();
+  const undo = (S.recordFixLog || []).length;
+  const bad = haveBadRecords();
+  let h = sdHero("Worth a look", String(list.length),
+    list.length ? null : "all fine",
+    "Typos that sit far from what you usually lift, impossible reps or effort, and workouts saved twice. "
+    + "Nothing changes until you choose.");
+  if(list.length){
+    h += `<div class="rc-list">` + list.map(x=> `<div class="rc-row" data-rckey="${esc(x.key)}">
+      <div class="rc-k">${esc(RC_KIND_WORD[x.kind] || "")}</div>
+      <div class="rc-w">${esc(x.where)}</div>
+      <div class="rc-s">${esc(x.say)}</div>
+      <div class="rc-b">
+        ${x.suggest != null ? `<button type="button" class="btn ghost small" data-rcfix="suggest">Make it ${esc(String(x.suggest))}</button>` : ""}
+        ${x.kind === "future" ? "" : `<button type="button" class="btn ghost small" data-rcfix="remove">${
+          x.kind === "dupe" ? "Remove the copy" : x.kind === "rpe" ? "Clear the effort" : "Take the set out"}</button>`}
+        <button type="button" class="btn ghost small" data-rcfix="keep">It's right</button>
+      </div></div>`).join("") + `</div>`;
+  }
+  if(undo) h += `<div class="btn-row" style="margin-top:12px"><button type="button" class="btn ghost small" id="rcUndo" style="flex:1">Undo the last change</button></div>`;
+  if(bad) h += `<div class="rc-row"><div class="rc-k">Set aside</div><div class="rc-s">Some records could not be read when the app loaded and were set aside rather than lost. Save them as a file to send to support.</div>
+    <div class="rc-b"><button type="button" class="btn ghost small" id="rcBadOut">Save the set-aside records</button></div></div>`;
+  return h;
+}
+function recordCheckWire(){
+  document.querySelectorAll("#app [data-rcfix]").forEach(b=> b.onclick = ()=>{
+    const row = b.closest("[data-rckey]");
+    const said = recordFix(row.dataset.rckey, b.dataset.rcfix);
+    toast(said || "That record has changed since this list was drawn", said ? "good" : "warn");
+    render();
+  });
+  const u = $("#rcUndo");
+  if(u) u.onclick = ()=>{ const said = recordUndo(); toast(said || "Nothing to undo"); render(); };
+  const o = $("#rcBadOut");
+  if(o) o.onclick = ()=>{ exportBadRecords(); };
+}
+
 function dataIssueCardHTML(){
   const list = (S.dataIssues || []).filter(x=> x && !x.seen);
   if(!list.length) return "";
@@ -48005,6 +48303,10 @@ function foldNumberRun(vals){
   }
   let cur = 0, used = 0;
   for(const v of vals){
+    /* A NUMBER THAT ARRIVED AS DIGITS IS ALREADY WHOLE. Most engines write "135", not
+       "one thirty five", and 135 is neither a ten nor under twenty, so it fell through
+       every rule below and the run folded to 0: a spoken 135 became an empty weight. */
+    if(used === 0 && (v > 100 || (v > 20 && v % 10 !== 0) || !Number.isInteger(v))){ cur = v; used = 1; break; }
     if(v === 100){ cur = (cur || 1) * 100; used++; continue; }
     if(v >= 20 && v % 10 === 0){
       if(cur === 0 || cur % 100 === 0){ cur += v; used++; continue; }
@@ -48129,14 +48431,146 @@ function parseSetPhrase(text){
   if(out.bw) out.weight = null;
   return out;
 }
+/* =====================================================================
+   VOICE, THE SECOND VERSION (owner, 18 Dec 2026: "make it more advanced because it was
+   pretty primitive before").
+
+   parseSetPhrase() above reads ONE set. This reads what people actually say between sets,
+   which is more than sets:
+
+   * COMMANDS. "undo" / "scratch that" takes back the last set it logged; "skip" / "next
+     set" moves on without logging; "stop listening" turns it off; "no, nine reps" or
+     "actually one thirty five" corrects the set it just logged instead of logging a new
+     one.
+   * PLATES. "two plates", "a plate and a ten", "two plates and a quarter", "three plates a
+     side": per side, onto the bar you set in Settings (45 lb or 20 kg plates). Only on a
+     barbell, because "a plate" on a machine means nothing.
+   * THE OTHER UNIT. "a hundred kilos" while the app is in pounds is converted, and the
+     confirmation says so, rather than writing 100 into a pounds box.
+   * FAILURE. "to failure", "failed on the last one", "all out" are an effort of 10.
+   * THE BELT. "bodyweight plus twenty", "plus twenty five", "with twenty on the belt":
+     the added load, which the caller turns into the total the box asks for.
+
+   It is the same on the phone: the engine carries parseVoiceCommand and voiceBest, so
+   both apps hear a phrase the same way. ctx: {unit: "lb"|"kg", bar: number,
+   barbell: bool}. */
+const VOICE_PLATE = {lb: 45, kg: 20};
+function voicePlateWords(text){
+  return String(text || "").toLowerCase()
+    .replace(/\b(forty[- ]fives?|45s)\b/g, " 45s ")
+    .replace(/\b(thirty[- ]fives?|35s)\b/g, " 35s ")
+    .replace(/\b(twenty[- ]fives?|quarters?|25s)\b/g, " 25s ")
+    .replace(/\b(two (?:and a half|point five)s?|2\.5s)\b/g, " 2.5s ")
+    .replace(/\b(one (?:and a quarter|point two five)s?|1\.25s)\b/g, " 1.25s ")
+    .replace(/\btwenties\b/g, " 20s ").replace(/\btens\b/g, " 10s ").replace(/\bfives\b/g, " 5s ")
+    .replace(/\bfifteens\b/g, " 15s ");
+}
+function parseVoiceCommand(text, ctx){
+  const c = ctx || {};
+  const unit = c.unit === "kg" ? "kg" : "lb";
+  const raw = String(text || "").trim();
+  const low = raw.toLowerCase();
+  const out = {cmd: null, set: null, plates: null, converted: null, failure: false, plus: null, heard: raw};
+  if(/\b(undo|scratch that|take that back|delete that|that was wrong|remove that)\b/.test(low)){ out.cmd = "undo"; return out; }
+  if(/\b(stop listening|voice off|turn off voice|stop voice)\b/.test(low)){ out.cmd = "stop"; return out; }
+  if(/^\s*(skip|next set|skip (?:it|this|this set|the set|that set))\b/.test(low) && !/\d|\b(for|reps?)\b/.test(low)){ out.cmd = "skip"; return out; }
+  let body = low;
+  const fix = body.match(/^\s*(no|nope|actually|correction|sorry|i meant|make that|make it|change that to|change it to)\b[\s,]*/);
+  if(fix){ out.cmd = "fix"; body = body.slice(fix[0].length); }
+  /* plates first, out of the phrase, so "two plates for eight" is a weight and reps */
+  if(c.barbell){
+    const pw = voicePlateWords(body);
+    const digits = voiceToDigits(pw);
+    /* read word by word after "plates": an optional count ("a", "2"), a plate ("10",
+       "10s"), again, until the phrase moves on to the reps ("for", "x", "reps", "at") */
+    const m = digits.match(/\b(\d+(?:\.\d+)?|a)\s*plates?\b(?:\s*(?:a|each|per|on each)\s*side)?/);
+    if(m){
+      const n = m[1] === "a" ? 1 : parseFloat(m[1]);
+      let side = n * VOICE_PLATE[unit];
+      const rest = digits.slice(m.index + m[0].length).trim().split(/\s+/).filter(Boolean);
+      const stop = w=> /^(for|x|times|by|reps?|rpe|at|to|done|tick|bodyweight)$/.test(w);
+      let used = 0, k = 0;
+      while(k < rest.length && !stop(rest[k])){
+        let cnt = 1, j = k;
+        if(rest[j] === "a"){ j++; }
+        else if(/^\d+$/.test(rest[j]) && rest[j + 1] && /^\d+(\.\d+)?s$/.test(rest[j + 1])){ cnt = parseFloat(rest[j]); j++; }
+        const tok = rest[j];
+        if(!tok || !/^\d+(\.\d+)?s?$/.test(tok)) break;
+        if(rest[j + 1] && /^(reps?|rpe)$/.test(rest[j + 1])) break;   // "two plates 5 reps"
+        const w = parseFloat(tok);
+        if(!(w > 0) || w > VOICE_PLATE[unit]) break;
+        side += cnt * w;
+        k = j + 1; used = k;
+      }
+      const bar = parseFloat(c.bar) > 0 ? parseFloat(c.bar) : VOICE_PLATE[unit];
+      out.plates = {perSide: side, bar, total: Math.round((bar + 2 * side) * 100) / 100};
+      body = digits.slice(0, m.index) + " " + rest.slice(used).join(" ");
+    }
+  }
+  const p = parseSetPhrase(body);
+  if(out.plates){ p.weight = out.plates.total; p.bw = false; }
+  /* "actually one thirty five": a correction with one bare number. Over 30 it is a weight,
+     because nobody corrects a set to 135 reps; under it, the reps. */
+  if(out.cmd === "fix" && p.weight == null && p.reps != null && p.reps > 30 && !/\breps?\b/.test(voiceToDigits(body))){
+    p.weight = p.reps; p.reps = null;
+  }
+  /* the other unit, said out loud */
+  const d = voiceToDigits(body);
+  const kgSaid = /\d\s*(kilos?|kilograms?|kgs?|kg)\b/.test(d), lbSaid = /\d\s*(pounds?|lbs?|lb)\b/.test(d);
+  if(p.weight != null && !out.plates){
+    if(unit === "lb" && kgSaid && !lbSaid){ out.converted = {from: p.weight, fromUnit: "kg"}; p.weight = Math.round(p.weight * 2.20462 * 2) / 2; }
+    else if(unit === "kg" && lbSaid && !kgSaid){ out.converted = {from: p.weight, fromUnit: "lb"}; p.weight = Math.round(p.weight / 2.20462 * 4) / 4; }
+  }
+  /* the belt: the added load, after "plus" or "with ... on" */
+  const plus = d.match(/\b(?:plus|with|add(?:ed)?)\s+(\d+(?:\.\d+)?)\s*(?:pounds?|lbs?|lb|kilos?|kgs?|kg)?\b(?:\s*(?:on the belt|on|belt|added))?/);
+  if(plus && (p.bw || /\b(belt|plus)\b/.test(d))){
+    out.plus = parseFloat(plus[1]);
+    if(p.weight === out.plus) p.weight = null;
+    if(p.reps === out.plus) p.reps = null;
+    p.bw = false;
+    /* what was left of the phrase, read again without the belt figure */
+    const again = parseSetPhrase(d.replace(plus[0], " "));
+    if(p.reps == null) p.reps = again.reps;
+    if(p.rpe == null) p.rpe = again.rpe;
+  }
+  if(/\b(to failure|failed|failure|couldn'?t finish|could not finish|all out|max effort|nothing left)\b/.test(low)){
+    out.failure = true;
+    if(p.rpe == null) p.rpe = 10;
+  }
+  out.set = p;
+  return out;
+}
+/* THE ENGINE OFFERS SEVERAL GUESSES; TAKE THE ONE THAT MAKES A SET. With music in the
+   room the first guess is often "one twenty for a" and the second is "one twenty for
+   eight". Each is read, and the one that says the most a set can say wins; ties go to
+   the engine's own order, which is its confidence. */
+function voiceScore(r){
+  if(!r) return -1;
+  if(r.cmd && r.cmd !== "fix") return 9;
+  const p = r.set || {};
+  return (p.reps != null ? 3 : 0) + ((p.weight != null || p.bw || r.plates || r.plus != null) ? 2 : 0)
+       + (p.rpe != null ? 1 : 0) + (p.same ? 2 : 0) + (p.tick ? 1 : 0) + (r.cmd === "fix" ? 1 : 0);
+}
+function voiceBest(alts, ctx){
+  let best = null, bestScore = -1;
+  (alts || []).forEach(t=>{
+    if(!t || !String(t).trim()) return;
+    const r = parseVoiceCommand(t, ctx);
+    const sc = voiceScore(r);
+    if(sc > bestScore){ best = r; bestScore = sc; }
+  });
+  return best;
+}
 /* THE SET THE VOICE MEANS: the first one not yet logged, in the order the session runs. */
+let VOICE_SKIP = {};                       // "ei:si" the voice was told to skip
+let VOICE_LAST = null;                     // the set it logged last, for "undo" and "no, ..."
 function nextOpenSet(){
   const a = S.active;
   if(!a) return null;
   const order = sessionOrder(a.entries);
   for(const o of order){
     const st = (a.entries[o.ei].sets || [])[o.si];
-    if(st && !st.done) return o;
+    if(st && !st.done && !VOICE_SKIP[o.ei + ":" + o.si]) return o;
   }
   return null;
 }
@@ -48213,6 +48647,7 @@ function voiceEngineStop(){
 function voiceStop(){
   VOICE_ON = false;
   VOICE_TRIES = 0;
+  VOICE_SKIP = {}; VOICE_LAST = null;
   voiceEngineStop();
   document.body.classList.remove("voice-live", "voice-rest");
   const b = $("#voiceBtn");
@@ -48305,8 +48740,60 @@ function voiceHint(){
     ? "Tap to talk: " + setOf() + ", music keeps playing"
     : "Tap here to listen for " + setOf();
 }
-function voiceApply(said){
-  const p = parseSetPhrase(said);
+function voiceCtxFor(en){
+  let barbell = false, bar = 0;
+  try{ const eq = equipmentOf(en.name); barbell = eq === "barbell" || eq === "smith"; }catch(e){}
+  try{ bar = parseFloat(barWeightFor(en.name)) || 0; }catch(e){}
+  return {unit: unitWord() === "kg" ? "kg" : "lb", bar, barbell};
+}
+function voiceApply(said, alts){
+  const at0 = nextOpenSet();
+  const en0 = at0 && S.active && S.active.entries[at0.ei];
+  const ctx = en0 ? voiceCtxFor(en0) : {unit: unitWord() === "kg" ? "kg" : "lb"};
+  const r = (alts && alts.length > 1 ? voiceBest(alts, ctx) : null) || parseVoiceCommand(said, ctx);
+  /* ---- the commands, before anything about a set ---- */
+  if(r.cmd === "stop"){ voiceStop(); toast("Voice off"); return; }
+  if(r.cmd === "skip"){
+    if(!at0){ toast("Nothing left to log in this session"); return; }
+    VOICE_SKIP[at0.ei + ":" + at0.si] = 1;
+    toast("Skipped set " + (at0.si + 1) + " of " + esc(en0.name));
+    voiceHint();
+    return;
+  }
+  if(r.cmd === "undo"){
+    const L = VOICE_LAST;
+    const st = L && S.active && S.active.entries[L.ei] && S.active.entries[L.ei].sets[L.si];
+    if(!st){ toast("Nothing said to undo yet"); return; }
+    const chk = document.querySelector(`.set .chk[data-e="${L.ei}"][data-s="${L.si}"]`);
+    if(st.done && chk) chk.click();
+    ["weight", "reps", "rpe"].forEach(f=>{ st[f] = L.before[f] == null ? "" : L.before[f]; });
+    st.done = false;
+    VOICE_LAST = null;
+    save(); render();
+    toast("Taken back: set " + (L.si + 1) + " of " + esc(S.active.entries[L.ei].name));
+    return;
+  }
+  if(r.cmd === "fix"){
+    const L = VOICE_LAST;
+    const en = L && S.active && S.active.entries[L.ei];
+    const st = en && en.sets[L.si];
+    if(!st){ toast("Nothing logged yet to correct", "warn"); return; }
+    const p = r.set || {};
+    const w = r.plus != null && entryBwOn(en) > 0 ? Math.round((entryBwOn(en) + r.plus) * 10) / 10 : p.weight;
+    if(w != null) st.weight = String(w);
+    if(p.bw){ st.weight = ""; st.noWeight = true; }
+    if(p.reps != null) st.reps = String(p.reps);
+    if(p.rpe != null) st.rpe = String(p.rpe);
+    if(w == null && p.reps == null && p.rpe == null && !p.bw){ toast("Heard “" + esc(r.heard) + "”, but not what to change", "warn"); return; }
+    save(); render();
+    toast("Corrected: " + esc(en.name) + " set " + (L.si + 1) + ", "
+      + (st.weight ? fmtLoad(parseFloat(st.weight)) + " × " : "") + (st.reps || "") + (st.rpe ? " @ RPE " + st.rpe : ""), "good");
+    return;
+  }
+  return voiceApplySet(said, r);
+}
+function voiceApplySet(said, r){
+  const p = r.set;
   /* EVERY REASON TO REFUSE IS CHECKED BEFORE ANYTHING IS WRITTEN. Filling the boxes and
      then declining to tick leaves numbers in a row nobody said out loud, which is worse
      than doing nothing: the next tap banks them. */
@@ -48324,7 +48811,7 @@ function voiceApply(said){
      plate called across the room, your own "twelve" — is not a set. While the microphone
      is latched on, a phrase has to be SHAPED like a set: a weight and reps, an explicit
      "reps", or one of the words that mean something on their own. */
-  if(VOICE_ON && p.reps != null && p.weight == null && !p.same && !p.tick && !p.bw
+  if(VOICE_ON && p.reps != null && p.weight == null && !p.same && !p.tick && !p.bw && r.plus == null
      && !/\breps?\b/i.test(said)){
     toast("Heard “" + p.heard + "”. Say the weight too, or “bodyweight”", "warn");
     return;
@@ -48354,6 +48841,11 @@ function voiceApply(said){
      purpose, so the tick stops asking for one and nothing multiplies a zero into your
      volume. Saying a number later overwrites both. */
   const st = en.sets[at.si];
+  VOICE_LAST = {ei: at.ei, si: at.si, before: {weight: st && st.weight, reps: st && st.reps, rpe: st && st.rpe}};
+  if(r.plus != null){
+    const bw = entryBwOn(en);
+    p.weight = bw > 0 ? Math.round((bw + r.plus) * 10) / 10 : r.plus;
+  }
   if(p.bw){
     put("weight", "");
     if(st) st.noWeight = true;
@@ -48389,7 +48881,10 @@ function voiceApply(said){
   /* The real tick, not a shortcut past it: same handler, same rest gate, same PR check.
      If a rest is still running it refuses exactly as a thumb would, and says why. */
   row.click();
-  toast(esc(en.name) + ": " + (p.bw ? "bodyweight × " : p.weight != null ? fmtLoad(p.weight) + " × " : "")
+  toast(esc(en.name) + ": " + (p.bw ? "bodyweight × " : p.weight != null ? fmtLoad(p.weight)
+        + (r.plates ? " (bar and " + r1(r.plates.perSide) + " a side)" : "")
+        + (r.converted ? " (" + r.converted.from + " " + r.converted.fromUnit + ")" : "")
+        + (r.plus != null ? " (you plus " + r.plus + ")" : "") + " × " : "")
         + (p.reps != null ? p.reps : "")
         + (rpeSaid != null ? " @ RPE " + rpeSaid + (rpeSaid !== p.rpe ? " (nearest to " + p.rpe + ")" : "") : ""),
         "good");
@@ -48409,6 +48904,8 @@ function openVoiceHelp(then){
     <div class="vh-note">Say numbers how you normally would: “one twenty” is 120.</div>
     <div class="vh-note">Or spell it out: <b>“ten pounds, five reps, five RPE”</b>.</div>
     <div class="vh-note">Nothing on the bar? Say <b>“bodyweight”</b> and the weight stays empty.</div>
+    <div class="vh-note">Plates work too: <b>“two plates and a ten for five”</b>. With a belt: <b>“plus twenty for eight”</b>.</div>
+    <div class="vh-note">Got it wrong? Say <b>“undo”</b>, or <b>“no, nine reps”</b> to correct it. <b>“Skip”</b> moves on.</div>
     <div class="vh-note">It listens between sets and goes quiet while you rest.</div>
     <div class="vh-note">Playing music? The mic pauses it while it's open. Tap
       <b>tap to talk</b> on the strip and it only opens for the second you're speaking.</div>
@@ -48422,7 +48919,7 @@ function voiceEngineStart(){
   const rec = new SR();
   rec.lang = navigator.language || "en-US";
   rec.interimResults = true;
-  rec.maxAlternatives = 1;
+  rec.maxAlternatives = 4;     // several guesses; voiceBest() takes the one that makes a set
   rec.continuous = true;
   VOICE_REC = rec;
   let said = "";
@@ -48443,7 +48940,10 @@ function voiceEngineStart(){
       clearTimeout(rec._settle);
       const phrase = said.trim();
       said = "";
-      if(phrase) voiceApply(phrase);
+      /* the engine's other guesses for the last sentence, each with what came before it */
+      const head = phrase.slice(0, Math.max(0, phrase.length - String(last[0].transcript).trim().length)).trim();
+      const alts = Array.from({length: last.length}, (_, i)=> (head + " " + last[i].transcript).trim());
+      if(phrase) voiceApply(phrase, alts);
       if(voiceMode() === "talk" && phrase){ voiceEngineStop(); voiceHoldTimer(false); }
       setTimeout(voiceHint, 1500);        // then back to saying what it is waiting for
       return;
@@ -52724,6 +53224,9 @@ function setGroups(){
     {k:"data", icon:"disc", title:"Your data", sub:"Export a backup, bring one in, or erase what's on this device.",
      val: S.sessions.length + (S.sessions.length === 1 ? " session" : " sessions"),
      body: settingsDataHTML},
+    {k:"check", icon:"doc", title:"Check your records", sub:"Typos, impossible numbers and workouts saved twice, found and fixed.",
+     val: (()=>{ try{ const n = recordIssues().length; return n ? n + " to look at" : "all fine"; }catch(e){ return ""; } })(),
+     body: recordCheckHTML},
     {k:"help", icon:"life", title:"Help and support", sub:"Contact support, the tour, and what changed.",
      val: verShow(),
      body: settingsHelpHTML},
@@ -52731,6 +53234,9 @@ function setGroups(){
        credit used to be six words under the body diagram; the MIT licence it is granted
        under requires its copyright and permission notice be carried with the work, which
        six words under a diagram do not do. */
+    {k:"privacy", icon:"doc", title:"Privacy policy", sub:"What Element 26 keeps, where it is kept, who else sees any of it, and how to delete it.",
+     val: "updated " + PRIVACY_POLICY.updated.replace(/ \d{4}$/, ""),
+     body: privacyPolicyHTML},
     {k:"legal", icon:"book", title:"Licensing", sub:"The work Element 26 uses, who made it, and under what terms.",
      val: "open source",
      body: settingsLicensingHTML}
@@ -52763,7 +53269,7 @@ function setGroupRowHTML(g){
 const SET_SECTIONS = [
   {t:"Training",   keys:["sess", "screen", "rest", "plan", "week", "targets", "gym"]},
   {t:"Day to day", keys:["day", "remind", "where"]},
-  {t:"You and the app", keys:["acct", "share", "data", "help", "legal"]}
+  {t:"You and the app", keys:["acct", "share", "data", "check", "help", "privacy", "legal"]}
 ];
 /* ADVANCED (redesign decision 5): pages for somebody fixing or tuning the app rather than
    training with it. Nothing is removed; they sit in a group that starts closed. Repairs
@@ -55148,6 +55654,7 @@ function bind(){
      nothing had ever bound it. */
   if(SET_PAGE === "patch"){ try{ patchWire(); }catch(e){} }
   if(SET_PAGE === "storage"){ try{ storageWire(); }catch(e){} }
+  if(SET_PAGE === "check"){ try{ recordCheckWire(); }catch(e){} }
   /* Out of Settings entirely, back to the screen its icon lives on. */
   const setT = $("#setToToday");
   if(setT) setT.onclick = ()=> goTab("today");
@@ -73410,37 +73917,136 @@ function closeWhatsNew(){
   render();
 }
 function whatsNewHTML(){
+  /* The release number is the big tabular figure; the date it was made is read out of it
+     (YYYY.MM.DD.N), so there is no second date to keep in step. */
+  const m = /^(\d{4})\.(\d{2})\.(\d{2})/.exec(NEWS_FOR);
+  const made = m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(undefined,
+    {day: "numeric", month: "long", year: "numeric"}) : "";
   return `<div class="spec-top">
       <button class="spec-x" data-newsclose aria-label="Close">${ICON.close}</button>
       <div class="spec-steps">Version ${esc(NEWS_FOR)}</div>
     </div>
+    <div class="news-ver num">${m ? +m[3] : ""}<small>${made ? "This release, " + esc(made) + ". " : ""}${NEWS.length} changes listed, newest first.</small></div>
     <h2 class="spec-h">What changed</h2>
-    <p class="spec-sub">Six releases at once: Element 26 will write you a plan, it runs a
-      periodised one week by week, and it fits your sessions into the time you actually
-      have. Here is all of it.</p>
+    <p class="spec-sub">The newest is first. Each one says what you will notice and where.</p>
     <div class="news-safe">
       <b>Nothing you logged has changed.</b> Every workout, every weight and every note is
       exactly where it was, and your programme has not been rewritten. The only thing
       that changes a plan is you asking for one.
     </div>
     ${NEWS.map((x, i)=> `<section class="news-sec" style="--i:${i}">
-      <div class="news-n">${i + 1}</div>
+      <div class="news-n" aria-hidden="true">${i + 1}</div>
       <h3 class="news-h">${esc(x.k)}</h3>
       ${x.s.map(line=> `<p class="news-p">${line}</p>`).join("")}
     </section>`).join("")}
     <div class="news-cta">
-      <div class="news-cta-t">Want to see the new builder?</div>
-      <p class="news-p">It asks seven questions and shows you the plan before anything is
-        saved. Your current programme stays exactly as it is unless you choose the new one.</p>
-      <div class="btn-row" style="margin-top:12px">
-        <button class="btn" data-newsbuild style="flex:1">Build me a plan</button>
-        <button class="btn ghost" data-newsclose style="flex:1">Not now</button>
-      </div>
+      <div class="news-cta-t">Want a new plan?</div>
+      <p class="news-p">The builder asks seven questions and shows you the plan before anything is
+        saved. Your current programme stays as it is unless you choose the new one.</p>
+      <button type="button" class="news-link" data-newsbuild>Build me a plan</button>
+      <button type="button" class="news-link" data-newsclose style="margin-left:18px">Not now</button>
     </div>
     <div class="spec-foot">
       <span class="news-again">You can read this again in Settings → Help.</span>
       <button class="btn" data-newsclose>Got it</button>
     </div>`;
+}
+
+/* =====================================================================
+   THE PRIVACY POLICY, WRITTEN ONCE (owner, 18 Dec 2026: "make the privacy policy").
+
+   One text for three places: Settings -> Help and support -> Privacy policy here, the same
+   page on the phone (the engine carries PRIVACY_POLICY), and privacy.html, the public page
+   the App Store asks for, which tools/privacy/build-privacy.mjs writes from this constant.
+   Change the words here and run that tool; spec privacy.mjs fails while privacy.html is
+   stale.
+
+   Every claim is something the code does today. The facts behind each one are listed in
+   store/privacy-policy.md (the developer draft, with file names). PRIVACY_CONTACT is the
+   one thing only the owner can give: until it is filled, the policy points at Contact
+   support, which reaches the same people. */
+const PRIVACY_CONTACT = "";
+const PRIVACY_POLICY = {
+  updated: "18 December 2026",
+  lead: "Element 26 is a training log. It keeps what you lift so it can plan what you lift next. "
+      + "This page says what it keeps, where, who else ever sees any of it, and how to delete it.",
+  sections: [
+    {h: "The short version", p: [
+      "Without an account, everything stays on your device. Nothing is backed up and nothing is sent anywhere.",
+      "With an account, your training is copied to our server so it survives a lost phone and appears on your other devices.",
+      "There are no ads, no tracking and no analytics. Nothing about you is sold or shared for marketing.",
+      "You can delete your account, and everything on our server with it, inside the app at any time."]},
+    {h: "What is kept on your device", p: [
+      "Your plan and exercises; every workout with its dates, times, sets, weights, reps, effort ratings and notes; "
+      + "and anything else you choose to enter: bodyweight and measurements, sleep and energy check-ins, soreness and "
+      + "injuries, gyms and their equipment, research you saved, and your settings.",
+      "The app also keeps a short list of recent error messages, with personal details masked, so a problem report "
+      + "can say what went wrong. They leave the device only if you send a report."]},
+    {h: "If you make an account", p: [
+      "There is no email address and no password. An account is an ID and a recovery key, made on your device. "
+      + "Our server stores your display name, when the account was made, a one-way fingerprint of the key (never the key "
+      + "itself) and one copy of your training data.",
+      "When you sign in, your training data is sent to our server and fetched from it to keep your devices the same. "
+      + "On iPhone the ID and key are kept in the iOS Keychain.",
+      "To slow down people guessing keys, the server counts sign-in attempts by network address. Those counts "
+      + "disappear after two hours."]},
+    {h: "Things you choose to send", p: [
+      "Problem reports (Settings, then Contact support or Report a problem): what you typed, the kind of report, the "
+      + "app version, your device's system, a few settings (units, number of sessions, plan name, how weights go up) and "
+      + "up to five masked error messages. Sent with your account ID so we can answer. No workouts, weights or notes.",
+      "Coach share links: a read-only snapshot you choose, kept on our server until the link expires or you turn it off. "
+      + "Body, sleep, injury and note details are left out unless you switch them on.",
+      "Plan import: the file or text you pick is sent through our server to Google's Gemini service, which reads it "
+      + "into a plan. Nothing else goes with it and no account is needed.",
+      "Research: the app downloads the public list of papers. Nothing about you is sent, and what you save or read "
+      + "stays on your device."]},
+    {h: "Voice logging", p: [
+      "When you turn it on, your speech is turned into text by your device's own speech recognition: Apple's on iPhone, "
+      + "on the phone itself where the phone can do it; in a browser, the browser's own service (Google's in Chrome, "
+      + "Apple's in Safari). Element 26 only ever receives the words, uses them to fill in the set, and keeps no audio."]},
+    {h: "Reminders and location", p: [
+      "On iPhone, reminders and the rest alarm are scheduled on the phone itself. Nothing is sent anywhere.",
+      "In a browser, reminders use the browser's push service. The address that service gives us is stored with your "
+      + "account, along with the times you picked, so the reminder can be sent. Turning reminders off removes it.",
+      "If you turn on gym detection in the web app, your location is read on the device to recognise which of your gyms "
+      + "you are in. It is not sent to us or anyone else."]},
+    {h: "Who else is involved", p: [
+      "Cloudflare runs our server and stores account data. Google's Gemini reads files you import, and research papers. "
+      + "Apple, or your browser's maker, does speech recognition when you use voice logging. Each handles the data only "
+      + "to do that job, under its own privacy terms. No one else receives anything."]},
+    {h: "How long it is kept", p: [
+      "On your device: until you delete it, sign out, or remove the app.",
+      "On our server: for as long as your account exists. Deleting the account removes your training data, your account "
+      + "record, your share links, reminder records and your problem reports.",
+      "Cloudflare may keep short technical logs, such as network addresses, under its own policy."]},
+    {h: "Deleting everything", p: [
+      "Settings, then Delete account, removes your account and all of its data from our server and erases the copy on "
+      + "the device. There is no undo.",
+      "Without an account, Settings, then Erase, removes everything from the device.",
+      "Signing out erases the device's copy and leaves your account on the server, so you can sign in again later."]},
+    {h: "Changes and questions", p: [
+      "If this policy changes, the new version appears here with a new date, and anything that changes what is sent "
+      + "is also listed in What's New.",
+      "Questions about your data: CONTACT."]}
+  ]
+};
+/* The contact line, filled from PRIVACY_CONTACT when the owner has given one. */
+function privacyContact(){
+  return PRIVACY_CONTACT ? PRIVACY_CONTACT
+    : "use Contact support in Settings, which reaches the people who run Element 26";
+}
+function privacyPolicyText(){
+  return PRIVACY_POLICY.sections.map(sec=> ({h: sec.h,
+    p: sec.p.map(x=> x.replace("CONTACT", privacyContact()))}));
+}
+function privacyPolicyHTML(){
+  return `<div class="pp">
+    <p class="pp-lead">${esc(PRIVACY_POLICY.lead)}</p>
+    <div class="pp-date">Last updated ${esc(PRIVACY_POLICY.updated)}</div>
+    ${privacyPolicyText().map(sec=> `<section class="pp-sec"><h3 class="pp-h">${esc(sec.h)}</h3>
+      ${sec.p.map(x=> `<p class="pp-p">${esc(x)}</p>`).join("")}</section>`).join("")}
+    <p class="pp-p pp-web">Also at <span class="num">${esc(E26_SITE)}privacy.html</span></p>
+  </div>`;
 }
 
 /* =====================================================================

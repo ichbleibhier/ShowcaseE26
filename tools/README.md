@@ -6,6 +6,7 @@ Scripts for building, generating and checking. None of them is loaded by the app
 |---|---|
 | `native/` | **Generates the shared engine** (`extract-engine.mjs`, `--check` in the gate), splits and glass for the phone; phone/web preview screenshots. |
 | `context/` | Rebuilds `CONTEXT.md` (run by the pre-commit hook). |
+| `privacy/` | Writes `privacy.html` (the public privacy policy the App Store asks for) from index.html `PRIVACY_POLICY`; `--check` is run by spec `owner18`. |
 | `build/` | The publish step: a compacted copy of the web app in `dist/` (`docs/PUBLISHING.md`). |
 | `copy/` | Every on-screen string as an editable file; `tells.mjs` checks copy for AI-sounding writing. |
 | `glass/` | Makes the glass art in `assets/` (Python). |

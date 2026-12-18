@@ -45,6 +45,8 @@ import { RampBand, RampEntryLine } from "../ui/rampback/RampBack";
 import { fmtNum, gymBits, gymById, setPref } from "../ui/settings/prefs";
 import { GymSheet } from "../ui/workout/GymSheet";
 import { LiftNav, LiftStrip, nextUnfinished, useSwipe, type GymUnit } from "../ui/workout/gym/Gym";
+import { VoiceStrip } from "../ui/workout/Voice";
+import { prefsOf } from "../ui/settings/prefs";
 
 import { GAP, GUTTER, HIT, R, SP } from "../ui/tokens";
 /* the compact rest dock's height, so the set you log next is never under it */
@@ -386,6 +388,7 @@ export default function Workout() {
   const [plateFor, setPlateFor] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [travel, setTravel] = useState(false);
+  const [vskip, setVskip] = useState<Record<string, true>>({});   // sets the voice was told to skip
   const rt = a && a.restTimer;
   const restW = useMemo(() => {
     if (!a || !rt) return null;
@@ -505,6 +508,19 @@ export default function Workout() {
           <Rise key={cur} index={0}>{cards[cur]}</Rise>
         </View>
         <LiftNav pos={pos} count={units.length} prevName={units[pos - 1]?.name} nextName={units[pos + 1]?.name} onPrev={() => step(-1)} onNext={() => step(1)} />
+        {/* owner, 18 Dec 2026: log the next set by voice, music keeps playing (ui/workout/voice.ts) */}
+        <VoiceStrip target={(() => {
+          const o = order.find((x) => !setIsDone(a.entries[x.ei], x.si) && !vskip[x.ei + ":" + x.si]);
+          if (!o) return null;
+          const en: any = a.entries[o.ei];
+          const st: any = en.sets[o.si] || {};
+          return { ei: o.ei, si: o.si, name: en.name, bwOn: Number(en.bwOn || (en.frozen && en.frozen.bwOn) || 0) || 0, paired: !!st.sides };
+        })()} resting={!!a.restTimer} unit={unit === "kg" ? "kg" : "lb"} bar={Number(prefsOf(app.state).barWeight) || 0}
+          beforeOf={(ei, si) => { const st: any = a.entries[ei].sets[si] || {}; return { weight: st.weight ?? "", reps: st.reps ?? "", rpe: st.rpe ?? "" }; }}
+          onSet={async (ei, si, patch) => { await app.setSet(ei, si, patch as any); setFocus(ei); }}
+          onFix={(ei, si, patch) => app.setSet(ei, si, patch as any)}
+          onUndo={(ei, si, before) => app.setSet(ei, si, { ...(before as any), done: false })}
+          onSkip={(ei, si) => setVskip((v) => ({ ...v, [ei + ":" + si]: true }))} />
         {/* LANE FW: change today's session: one more movement, or the room you are in */}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SP.sm, paddingHorizontal: ED.gutter, marginTop: SP.lg }}>
           <PressableScale testID="add-ex" accessibilityRole="button" accessibilityLabel="Add an exercise to this workout" onPress={() => setAdding(true)} contentStyle={st.pill}>
