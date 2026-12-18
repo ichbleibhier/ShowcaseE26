@@ -20,6 +20,7 @@ const moods={
 }
 // mood, gesture, ingress, hold (zero for context), priority
 const cues={
+  dance:[2,"Dance",1000,3000,1],
   home:[2,null,2100,0,0],prepare:[3,'Focus',1300,0,0],
   restStart:[4,'Rest',1800,0,0],hardSet:[6,'Determined',1350,0,0],
   recovery:[7,'Recover',2200,0,0],guide:[9,null,1600,0,0],
@@ -30,7 +31,7 @@ const cues={
   restEnd:[10,'Refresh',1450,2300,3],record:[5,'Proud',1600,3100,4],
   milestone:[12,'Celebrate',1750,3700,5]
 }
-const frames={Idle:48,Blink:24,Look:36,Wave:48,Point:42,Celebrate:54,
+const frames={Dance:64,Idle:48,Blink:24,Look:36,Wave:48,Point:42,Celebrate:54,
   Disappointed:42,Determined:42,Rest:48,Turntable:96,Proud:36,Playful:36,Refresh:36,Focus:36,Recover:36,Curious:48,Drowse:48,Paddle:48,DriftLeft:48,DriftRight:48,Peek:48}
 function policy(rehearsal=false){
  let base=2,active=null,locked=null
@@ -48,7 +49,7 @@ function policy(rehearsal=false){
   }
   if(event==='restEnd')base=2
   if(!hold){
-    if(active&&active.priority<2&&base!==mood)active=null
+    if(active&&active.priority<2&&active.clip!=="Dance"&&base!==mood)active=null
     const same=base===mood;base=mood
     if(locked||active||same)return
     return {...context(),ms,clip}
@@ -63,7 +64,7 @@ function policy(rehearsal=false){
  }
  function override(n){if(n!==null&&(!Number.isInteger(n)||!Object.hasOwn(moods,n)))throw Error('Unknown glass')
    active=null;locked=n;return context()}
- return {send,expire,override,reset,context,calm:()=>!active&&!locked&&base===2}
+ return {send,expire,override,reset,context,calm:()=>!active&&!locked&&base===2,betweenSets:()=>!active&&!locked&&(base===3||base===4)}
 }
 function mount(host,options={}){
  const base=options.base||'./art/', size=256, p=policy(options.rehearsal), mq=matchMedia('(prefers-reduced-motion: reduce)')
@@ -123,7 +124,16 @@ function mount(host,options={}){
         const f=Math.floor((now()-begin)*24/1000)
         if(f>=frames[state.clip]){playing=false;return paint(target.img)}
         playing=true
-        if(f!==last){c.clearRect(0,0,size,size);c.drawImage(atlas,(f%8)*size,Math.floor(f/8)*size,size,size,0,0,size,size);last=f;options.frame?.()}
+        if(f!==last){
+          c.clearRect(0,0,size,size)
+          // The quiet clips use clear glass. Ease out of the current finish at the endpoints.
+          const mix=state.ambient&&current!==2?Math.min(1,f/5,(frames[state.clip]-1-f)/5):1
+          if(mix<1){c.globalAlpha=1-mix;c.drawImage(target.img,0,0);c.globalCompositeOperation='lighter'}
+          c.globalAlpha=mix
+          c.drawImage(atlas,(f%8)*size,Math.floor(f/8)*size,size,size,0,0,size,size)
+          c.globalAlpha=1;c.globalCompositeOperation='source-over'
+          last=f;options.frame?.(state.clip,f)
+        }
         raf=requestAnimationFrame(play)
        }
        play()
@@ -175,7 +185,7 @@ function mount(host,options={}){
  }
  function idle(clip){
    if(!['Idle','Blink','Curious','Drowse','Paddle','DriftLeft','DriftRight','Peek'].includes(clip))return false
-   if(quiet()||dead||!p.calm()||playing||now()<busyUntil)return false
+   if(quiet()||dead||(!p.calm()&&!p.betweenSets())||playing||now()<busyUntil)return false
    return run({...p.context(),ambient:true,clip})
  }
  return {ready,send,confirmedSet,idle,resize,surface,override:n=>run(p.override(n)),reset:()=>run(p.reset()),

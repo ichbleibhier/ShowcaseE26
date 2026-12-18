@@ -92,6 +92,21 @@ const boot = async (tab)=>{
   await p.waitForTimeout(2200);
 };
 await boot('today');
+ck("no companion before a workout", await p.evaluate(()=>!FE && !document.querySelector('#feHello canvas')));
+let dances=0;
+p.on('request', req=>{ if(req.url().endsWith('/Dance.webp')) dances++; });
+await p.evaluate(()=>startWorkout(currentSplit().days[0].id));
+await p.waitForTimeout(350);
+ck("no dance during workout setup", dances===0 && await p.evaluate(()=>!FE));
+await p.evaluate(()=>pfFinish());
+await p.waitForTimeout(4700);
+ck("one entrance after setup",dances===1,dances);
+await p.evaluate(()=>goTab('today'));
+ck("leaving the workout removes Fe",await p.evaluate(()=>!FE && !document.querySelector('#feHello canvas')));
+await p.evaluate(()=>goTab('workout'));
+await p.waitForTimeout(1800);
+ck("returning skips the entrance",dances===1 && await p.evaluate(()=>!!FE),dances);
+
 
 /* 1 — HE ARRIVES, AND HE IS NOT A SQUARE.
 
@@ -141,7 +156,7 @@ ck("the dock itself never takes a pointer", arrived.pe === "none", arrived.pe);
    Asked of the document rather than of the CSS: whatever is under the middle of the main
    button is the button, with Fe up and standing wherever he has chosen to stand. */
 const taps = await p.evaluate(()=>{
-  const btn = [...document.querySelectorAll('#app button')].find(b=> /start workout/i.test(b.textContent||''));
+  const btn = [...document.querySelectorAll('#app button')].find(b=> /finish/i.test(b.textContent||''));
   if(!btn) return {btn:false};
   const r = btn.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
@@ -178,7 +193,7 @@ const sample = ()=> p.evaluate(()=>{
   const cv = document.querySelector('#feHello canvas');
   const r = dock.getBoundingClientRect();
   /* whatever visible surface his cell runs into: the tab bar, or a card on the page */
-  const over = [...document.querySelectorAll('nav,#restUI,.card,.ed-card,.panel,[data-fe-card],[data-fe-foreground]')]
+  const over = [...document.querySelectorAll('nav,#restUI,.wl-list,.ws-head,.since-note,.card,.ed-card,.panel,[data-fe-card],[data-fe-foreground]')]
     .map(el=> el.getBoundingClientRect())
     .filter(b=> b.width > 40 && b.height > 20 && b.right > r.left + 6 && b.left < r.right - 6
                 && b.bottom > r.top + 6 && b.top < r.bottom - 6)
@@ -195,6 +210,8 @@ const sample = ()=> p.evaluate(()=>{
   }
   return {...out, inside, insideN, above, aboveN};
 });
+// Use a quiet interval between sets to test the manual travel controls.
+await p.evaluate(()=>FE.screen(false));
 const parked = await sample();
 const went = await p.evaluate(()=>{ try{ return FE.wander(true); }catch(e){ return 'ERR ' + e.message; } });
 /* SAMPLED WHILE HE IS THERE RATHER THAN AT A FIXED MOMENT. The glide takes up to 2.7s,
@@ -254,7 +271,7 @@ await p.waitForTimeout(300);
 const quiet = await p.evaluate(()=>{ try{ return FE.wander(true); }catch(e){ return 'ERR ' + e.message; } });
 await p.emulateMedia({reducedMotion: 'no-preference'});
 await p.waitForTimeout(600);
-const loud = await p.evaluate(()=>{ try{ return FE.wander(false); }catch(e){ return 'ERR ' + e.message; } });
+const loud = await p.evaluate(()=>{ try{ FE.screen(false); return FE.wander(false); }catch(e){ return 'ERR ' + e.message; } });
 ck("reduced motion refuses the wander outright", quiet === false, String(quiet));
 ck("CONTROL: and without it the same call is accepted", loud === true, String(loud));
 

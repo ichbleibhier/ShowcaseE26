@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 require('../fe/fe.js')
 const {moods,cues,frames,policy}=globalThis.Fe
 assert.deepEqual(Object.keys(moods),Array.from({length:11},(_,i)=>String(i+2)))
-assert.equal(Object.keys(frames).length,21)
+assert.equal(Object.keys(frames).length,22)
 for(const [name,[n,clip,ms]] of Object.entries(cues)){
  const p=policy()
  assert(moods[n]&&(!clip||frames[clip]))
@@ -71,3 +71,9 @@ assert.equal(open('',new Map()),false)
 assert.equal(open('?fe=off',tab),false)
 assert.equal(open('',tab),false)
 console.log('Idle and preview checks OK')
+
+const entrance=policy()
+assert.equal(entrance.send('dance','fresh',0).clip,'Dance')
+assert.equal(entrance.send('prepare',null,450),undefined)
+assert.equal(entrance.send('dance','fresh',1500),undefined)
+assert.equal(entrance.send('saved','set1',1700).clip,'Playful')

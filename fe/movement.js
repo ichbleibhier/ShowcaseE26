@@ -40,6 +40,8 @@ Fe.companion=function(host,opts){
  const safe=p=>!regions.some(b=>intersects(p,b))
  const cardAt=p=>cards.filter(b=>intersects(p,b))
  function collect(){
+   plate=app.querySelector('img.ed-plate')
+   plateRect=plate?.getBoundingClientRect()
    const W=document.documentElement.clientWidth,H=innerHeight
    const L=Math.max(5,(W-600)/2+5),R=W-L,T=14,B=H-12
    room={L,R,T,B};regions=[];cards=[];spots=[]
@@ -59,6 +61,12 @@ Fe.companion=function(host,opts){
      if(n.nodeType===3)return n.data.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT
      if(n.matches('script,style,template,[hidden]'))return NodeFilter.FILTER_REJECT
      if(n.matches('.ed-plate,[aria-hidden=true].hero-media'))return NodeFilter.FILTER_REJECT
+     // Only the header of an expanded lift card is a foreground surface.
+     // Its body may be taller than the entire viewport.
+     if(n.matches('.card.ex,.wl-list,.ws-head,.since-note')){
+       const b=n.getBoundingClientRect()
+       if(b.height>48)add({left:b.left,top:b.top,width:b.width,height:56},0,true)
+     }
      if(n.matches(controls)){
        const b=n.getBoundingClientRect()
        if(b.height>0&&b.width>0&&getComputedStyle(n).visibility!=='hidden')add(b,4)
@@ -95,14 +103,20 @@ Fe.companion=function(host,opts){
    }
    spots.sort((a,b)=>a.rank-b.rank)
    const s=Math.min(60,max)
-   for(const b of cards)for(const ratio of [.18,.79,.5]){
-    const p={x:b.x+b.w*ratio,y:b.y-s*.16,s}
-    if(p.x-s/2>b.x&&p.x+s/2<b.x+b.w&&cardAt(p).length===1)put(p.x,p.y,s,true)
+   // Only the exposed area must be clear. The lower third is under the card.
+   for(const b of cards)for(const ratio of [.18,.79,.5,.35,.65]){
+     for(const size of [s,48,40]){
+       const p={x:b.x+b.w*ratio,y:b.y-size*.16,s:size,peek:true}
+       const cap={...p,y:b.y-size*.33-2.1,s:size*.66-4}
+       if(inside(p)&&p.x-size/2>b.x&&p.x+size/2<b.x+b.w&&cardAt(p).length===1&&safe(cap)){
+          spots.push(p);break
+       }
+     }
    }
-   // A partial silhouette can surface over the navigation rim even on a cardless Today page.
+   // The navigation rim is another foreground edge.
    const nav=document.querySelector('nav')?.getBoundingClientRect()
    if(nav&&nav.width>120&&nav.top<H){
-     for(const ratio of [.19,.78]){
+     for(const ratio of [.19,.78,.35,.5,.65]){
        const p={x:nav.left+nav.width*ratio,y:nav.top-.23*s,s,peek:true}
        const cap={...p,y:p.y-s*.2,s:s*.60}
        if(safe(cap)&&!cardAt(cap).length&&p.y>s/2&&p.y+s/2<H)spots.push(p)
@@ -114,6 +128,70 @@ Fe.companion=function(host,opts){
 
    if(!point)point=parking
  }
+ // The entrance uses the largest clear space available, then shrinks to the normal cell.
+ let clip=null,frame=0,plate=null,plateRect=null
+ let tx=0,ty=0,gx=0,gy=0,lean=0,gazeRAF=0,relax,last=0
+ function attend(e){
+   if(mq.matches||!show||dead||!point||scrolling||document.hidden||opts.blocked?.())return
+   if(e.type==='pointermove'&&e.pointerType!=='mouse')return
+   const dx=e.clientX-point.x,dy=e.clientY-point.y,d=Math.max(95,Math.hypot(dx,dy))
+   tx=dx/d;ty=dy/d
+   clearTimeout(relax)
+   relax=setTimeout(()=>{tx=ty=0;look()},1650)
+   look()
+ }
+ function look(){
+   if(gazeRAF||dead)return
+   last=time()
+   function step(t){
+     gazeRAF=0
+     if(mq.matches||!show||dead||document.hidden){gx=gy=lean=0;return}
+     const dt=Math.max(1,Math.min(60,t-last));last=t
+     gx+=(tx-gx)*(1-Math.exp(-dt/85));gy+=(ty-gy)*(1-Math.exp(-dt/85))
+     lean+=(gx-lean)*(1-Math.exp(-dt/185))
+     if(Math.max(Math.abs(tx-gx),Math.abs(ty-gy),Math.abs(tx-lean))>.007)gazeRAF=requestAnimationFrame(step)
+     else{gx=lean=tx;gy=ty}
+     paint()
+   }
+   gazeRAF=requestAnimationFrame(step)
+ }
+ // Move the eye field within the glass. Keep the outside of the patch registered.
+ // During authored gestures the Blender rig owns both eyes.
+ const patch=ctx.createImageData(128,84)
+ function eyes(src){
+   const data=src.getContext('2d').getImageData(78,49,128,84).data
+   for(let j=0;j<84;j++)for(let i=0;i<128;i++){
+     const r=((i-64)/63)**2+((j-42)/41)**2
+     const u=Math.min(1,Math.max(0,(1-r)*1.55)),w=u*u*(3-2*u)
+     const x=i-10*gx*w,y=j-7*gy*w,a=x|0,b=y|0,h=x-a,v=y-b
+     for(let c=0;c<4;c++){
+       const k=4*(128*b+a)+c
+       patch.data[4*(128*j+i)+c]=w?
+        (1-v)*((1-h)*data[k]+h*data[k+4])+v*((1-h)*data[k+512]+h*data[k+516]):data[k]
+     }
+   }
+   faceCtx.clearRect(0,0,256,256)
+   faceCtx.drawImage(src,0,0)
+   faceCtx.putImageData(patch,78,49)
+   return face
+ }
+ const face=document.createElement('canvas');face.width=face.height=256
+ const faceCtx=face.getContext('2d')
+ // Sample only the decorative local plate. No screen capture, text or workout data.
+ function reflect(x,y,s){
+   const b=plateRect
+   if(!b||!plate.complete||!plate.naturalWidth||x+s<b.left||x>b.right||y+s<b.top||y>b.bottom)return
+   ctx.save();ctx.globalCompositeOperation='source-atop'
+   const sx=plate.naturalWidth/b.width,sy=plate.naturalHeight/b.height
+   for(let i=0;i<256;i+=4){
+     const u=(i-128)/128
+     ctx.globalAlpha=.035+.24*u*u
+     ctx.drawImage(plate,(x+s*(.5+.3*u+.36*u**3))*sx,(y+s*(.09+.15*u*u))*sy,
+       s*sx*(.3+1.08*u*u)/32,s*sy*.79,i,0,4,256)
+   }
+   ctx.restore()
+ }
+ function renderFrame(name,n){clip=name;frame=n;paint()}
  function paint(){
    if(nest&&nest.isConnected&&show&&!dead&&!opts.blocked?.()&&source.firstChild){
      const c=nest.getContext('2d');c.clearRect(0,0,256,256);c.drawImage(source.firstChild,0,0)
@@ -122,13 +200,34 @@ Fe.companion=function(host,opts){
    if(!point||!show||dead||scrolling||document.body.classList.contains("intro-on")||!source.firstChild||opts.blocked?.()){
      dock.style.visibility='hidden';host.disabled=true;return
    }
-   const s=point.s,x=point.x-s/2,y=point.y-s/2+drift
+   const dance=clip==='Dance'&&!mq.matches
+   let size=point.s
+   if(dance){
+     for(const s of [112,96,80]){
+       const slot={...point,s}
+       if(inside(slot)&&safe(slot)&&!cardAt(slot).length){size=s;break}
+     }
+   }
+   const release=dance?Math.min(1,(63-frame)/10):0
+   const s=point.s+(size-point.s)*release*release*(3-2*release)
+   const x=point.x-s/2,y=point.y-s/2+drift
    dock.style.visibility='visible'
    dock.style.transform='translate3d('+x+'px,'+y+'px,0)'
    dock.style.width=dock.style.height=s+'px'
    ctx.clearRect(0,0,256,256);ctx.save()
-   ctx.translate(128,128);ctx.rotate(bank);ctx.drawImage(source.firstChild,-128,-128)
+   const watching=!clip&&!mq.matches&&(gx||gy||lean)
+   const src=watching?eyes(source.firstChild):source.firstChild
+   ctx.translate(128,128)
+   if(dance){
+     const glide=Math.max(0,1-frame/10)**3
+     ctx.translate(64*glide-10*Math.sin(frame*Math.PI/16)*release,-58*glide)
+     ctx.scale(1-.65*glide,1-.65*glide)
+     ctx.rotate(-.36*glide)
+   }
+   if(watching)ctx.translate(lean*6,gy*5)
+   ctx.rotate(bank+(watching?lean*.115:0));ctx.drawImage(src,-128,-128)
    ctx.restore()
+   reflect(x,y,s)
    const p={x:point.x,y:point.y+drift,s}
    let clear=true
    ctx.save();ctx.scale(256/s,256/s);ctx.translate(-x,-y)
@@ -180,7 +279,7 @@ Fe.companion=function(host,opts){
    const {dx,d,at}=course
    previous=a
    const duration=urgent?Math.min(880,290+d*1.12):Math.max(1840,Math.min(2750,1420+d*2.15))
-   if(!urgent&&mood===2)player.idle(dx>0?'DriftRight':'DriftLeft')
+   if(!urgent&&[2,3,4].includes(mood))player.idle(dx>0?'DriftRight':'DriftLeft')
    const run=flight={start:time(),to}
    function tick(t){
     if(flight!==run||dead)return
@@ -267,7 +366,7 @@ Fe.companion=function(host,opts){
     const target=choose(wantPeek)||choose(!wantPeek)
     if(target&&target.path.cost<40){lastAction=time();go(target.p,false,target.path);return}
    }
-   if(mood===2){
+   if([2,3,4].includes(mood)){
     const names=['Blink','Curious','Idle','Paddle','Drowse','Blink'].filter(n=>n!==lastIdle)
     const n=names[Math.floor(Math.random()*names.length)]
     if(player.idle(n))lastIdle=n
@@ -275,11 +374,22 @@ Fe.companion=function(host,opts){
  }
  function onState(s){
    mood=s.mood
+   clip=null
    if(s.ambient)return
    const priority=s.priority||0
    until=time()+s.ms+((Fe.frames[s.clip]||0)/24)*1000+700
    if(!dead&&show){
     collect()
+    if(s.clip==='Dance'&&!mq.matches){
+      stop()
+      for(const size of [112,96,80,max]){
+        const stage=spots.find(p=>{
+          const slot={...p,s:size}
+          return !p.peek&&inside(slot)&&safe(slot)&&!cardAt(slot).length
+        })
+        if(stage){point=stage;break}
+      }
+    }
     if(parking&&(priority>=2||!point||point.peek||!safe(point)||cardAt(point).length)){
       if(!point||point.peek||!safe(point)||cardAt(point).length||flight)go(parking,true)
     }
@@ -287,7 +397,7 @@ Fe.companion=function(host,opts){
    }
    schedule()
  }
- const player=Fe.mount(source,{...opts,frame:paint,onState})
+ const player=Fe.mount(source,{...opts,frame:renderFrame,onState})
  function queue(){if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;refresh()})}
  function scroll(){
    if(dead||!show)return
@@ -300,7 +410,7 @@ Fe.companion=function(host,opts){
    if(app.contains(event.target)&&(!event.animationName||event.elapsedTime<2))queue()
  }
  function focus(){clearTimeout(recheck);recheck=setTimeout(changed,10)}
- const events=[[app,'animationend',transition],[app,'transitionend',transition],[window,'resize',queue],[window,'scroll',scroll],[document,'focusin',focus],[document,'focusout',focus],[document,'visibilitychange',changed],[mq,'change',changed],[document,'pointerdown',schedule]]
+ const events=[[document,'pointerdown',attend],[document,'pointermove',attend],[app,'animationend',transition],[app,'transitionend',transition],[window,'resize',queue],[window,'scroll',scroll],[document,'focusin',focus],[document,'focusout',focus],[document,'visibilitychange',changed],[mq,'change',changed],[document,'pointerdown',schedule]]
  for(const [el,n,f] of events)el.addEventListener(n,f,true)
  const ro=new ResizeObserver(queue);ro.observe(app)
  const observer=new MutationObserver(queue)
@@ -328,7 +438,7 @@ Fe.companion=function(host,opts){
     if(working&&(flight||point?.peek))go(parking,true)
     queue()},
   visible(v){if(v===show)return;show=v;if(!v)release();stop();player.visible(v);changed()},
-  destroy(){dead=true;release();stop();clearTimeout(breathTimer);cancelAnimationFrame(breathFrame);clearTimeout(timer);clearTimeout(settle);clearTimeout(recheck);cancelAnimationFrame(redraw)
+  destroy(){dead=true;clearTimeout(relax);cancelAnimationFrame(gazeRAF);release();stop();clearTimeout(breathTimer);cancelAnimationFrame(breathFrame);clearTimeout(timer);clearTimeout(settle);clearTimeout(recheck);cancelAnimationFrame(redraw)
     for(const [el,n,f] of events)el.removeEventListener(n,f,true)
     observer.disconnect();clockRoot.disconnect();clockObserver.disconnect();ro.disconnect();player.destroy();cv.remove();host.disabled=true}
  }

@@ -40549,7 +40549,7 @@ function pfClose(go){
   const el = document.getElementById("preflight");
   if(el){
     el.classList.add("out");
-    setTimeout(()=> el.remove(), 260);
+    setTimeout(()=>{ el.remove(); try{ feTick(); }catch(e){} }, 260);
   }
   document.body.classList.remove("pfl-open");
   const pf = PF;
@@ -58399,6 +58399,8 @@ function startWorkout(wid){
   S.active.planSnap = planSnapOf(slots);
   S.active.planSig  = JSON.stringify(S.active.planSnap);
   save();
+  // A new start is the only source of an entrance. Never persist it on the session.
+  try{ if(feEnabled()) FE_START = S.active.id; }catch(e){}
   goTab("workout");                 // the session has its own tab; open it
   /* And then the door: energy, time and which room, asked once, on one screen, before
      the first set — rather than as a sheet, a toast and two buttons parked at the top of
@@ -69170,6 +69172,7 @@ const FE_CFG = {
   settle: 450,         // ms after a render before the screen's own cue is sent
   late: 1500           // and once more, for a screen that arrives in two parts
 };
+let FE_START = null;
 let FE = null;          // the mounted player, or null
 let FE_AT = "";         // the last context cue sent, so a redraw is not an event
 let FE_T = null, FE_T2 = null;   // the two settle timers
@@ -69223,18 +69226,10 @@ function feMount(){
       onError(){ try{ feOff(); }catch(e){} }});
   }catch(e){ FE = null; return false; }
   host.onclick = ()=>{ try{ if(FE && !feBlocked()) FE.send("tap"); }catch(e){} };
-  /* ARRIVING, AND THEN THE ONE HELLO. welcome outranks arrive in the policy, so sending
-     both in this order gives a returning user the quiet Idle and a brand new one the
-     Wave — without either of them needing to know about the other. Recorded in the
-     profile's preferences, so the Wave happens once in the life of the account. */
-  try{ FE.send("arrive", "arrive/" + Date.now()); }catch(e){}
-  try{
-    const p = trainPrefs();
-    if(!p.feMet){ p.feMet = true; save(); FE.send("welcome", "welcome"); }
-  }catch(e){}
   return true;
 }
 function feOff(){
+  clearTimeout(FE_T); clearTimeout(FE_T2); FE_START = null;
   if(FE){ try{ FE.destroy(); }catch(e){} FE = null; }
   FE_AT = ""; FE_UP = false;
   const d = document.getElementById("feDock");
@@ -69256,16 +69251,8 @@ function feShow(on){
    they set the finish he waits in and carry no gesture, so arriving on a screen is a
    change of light rather than a performance. */
 function feSceneCue(){
-  try{
-    if(S.active && TAB === "workout"){
-      if(S.active.restTimer) return "restStart";
-      return feHardSetNow() ? "hardSet" : "prepare";
-    }
-    if(TAB === "today") return "home";
-    if(TAB === "history" || TAB === "research" || TAB === "read") return "insights";
-    if(TAB === "body") return "recovery";
-  }catch(e){}
-  return "guide";
+  if(S.active?.restTimer) return "restStart";
+  return feHardSetNow() ? "hardSet" : "prepare";
 }
 /* IS THE SET IN FRONT OF YOU A HARD ONE. The next set still to be done, and whether it is
    the heaviest working set its exercise asks for — the top set, which is the one people
@@ -69335,15 +69322,32 @@ function feCue(event, id){
    The screen's own cue is sent on a short delay rather than immediately: a tab change is
    usually followed by another render or two within a frame or two, and the light should
    settle once rather than flicker through three finishes on the way. */
+function feTraining(){ return feEnabled() && !!S.active && TAB === "workout"; }
 function feTick(){
-  if(!feEnabled()){ feOff(); return; }
+  if(!feTraining()){ feOff(); return; }
   if(feBlocked()){ feShow(false); return; }
   if(document.getElementById("splash") || document.body.classList.contains("intro-on")){
     clearTimeout(FE_T);FE_T=setTimeout(feTick,300);return;
   }
+  // startWorkout renders synchronously before building preflight in the same task.
+  if(FE_START && !FE){
+    clearTimeout(FE_T);
+    FE_T = setTimeout(feEnter, 80);
+    return;
+  }
+  feEnter();
+}
+function feEnter(){
+  if(!feTraining() || feBlocked() || document.hidden) return;
   if(!feMount()) return;
   feShow(true);
-  FE.screen(!!S.active && TAB === "workout");
+  FE.screen(feHardSetNow() && !S.active.restTimer);
+  if(FE_START){
+    const id = FE_START;
+    FE_START = null;
+    if(id === S.active.id && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      FE.send("dance", "start/" + id);
+  }
   /* NOTHING IS DECIDED FROM INSIDE THE RENDER THAT CAUSED IT. The screen is still
      arriving - the cards animate in, the hero word reflows, the glass layer is measured -
      so both questions, "is anything behind him" and "which screen is this", are asked
@@ -69357,16 +69361,18 @@ function feTick(){
   FE_T2 = setTimeout(feSettle, FE_CFG.late);
 }
 function feSettle(){
-  if(!FE || !feEnabled()) return;
+  if(!feTraining()){ feOff(); return; }
+  if(!FE) return;
   if(feBlocked()){ feShow(false); return; }
   feShow(true);
-  FE.screen(!!S.active && TAB === "workout");
+  FE.screen(feHardSetNow() && !S.active.restTimer);
   const cue = feSceneCue();
   if(cue === FE_AT) return;
   FE_AT = cue;
   try{ FE.send(cue); }catch(e){}
 }
 function feResumed(){
+  if(!FE && feTraining()){ feTick(); return; }
   if(!FE || !feEnabled()) return;
   FE_AT = "";
   feCue("pause", "pause/" + Math.floor(Date.now() / 20000));
@@ -69374,7 +69380,7 @@ function feResumed(){
 function feSettingsHTML(){
   const on = feEnabled();
   return sdTog("Fe",
-      "Fe floats between cards and reacts when you save a set. He stays quiet during "
+      "Fe joins active workouts with a little dance and reacts to saved sets. He stays quiet during "
       + "lifts and respects reduced motion. Turning him off leaves your training unchanged.",
       on, "data-preffe", on ? "on" : "off");
 }
@@ -78833,6 +78839,8 @@ function hideModal(){
   const d = MODAL_DISMISS;
   MODAL_DISMISS = null;
   if(d) d();                // a pending askConfirm resolves false
+  // The optional gym prompt can outlast preflight without triggering another render.
+  try{ if(FE_START || FE) feTick(); }catch(e){}
 }
 /* Pinch zoom used to be cancelled here on iOS Safari (gesturestart/change/end). It is
    allowed now: see the note on touch-action in the stylesheet. */
