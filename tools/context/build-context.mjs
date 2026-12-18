@@ -129,8 +129,6 @@ out.push(`- Web app links point at: ${grab(html, /^const E26_SITE = "([^"]+)"/m)
 out.push(`- Phone links point at: ${grab(config, /export const SITE_URL = "([^"]+)"/)} (mobile/src/lib/config.ts \`SITE_URL\`)`);
 const next = grab(config, /export const SITE_URL_NEXT = "([^"]+)"/, "");
 if (next) out.push(`- Planned own domain: ${next} (\`SITE_URL_NEXT\`, not switched on)`);
-const cobaltUrl = read("tools/cobalt/url.txt").trim();
-out.push(`- Cobalt, the owner's Telegram messenger: ${cobaltUrl ? "connected at " + cobaltUrl : "not set up yet (docs/cobalt/SETUP.md)"}`);
 out.push("");
 out.push("## Latest What's New entries (newest first)");
 out.push("");

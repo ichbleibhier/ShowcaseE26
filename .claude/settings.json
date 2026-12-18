@@ -6,10 +6,6 @@
           {
             "type": "command",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && git config core.hooksPath .githooks && node tools/context/build-context.mjs --quiet; exit 0"
-          },
-          {
-            "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && if [ -s tools/cobalt/url.txt ] || [ -n \"$COBALT_URL\" ]; then timeout 20 node tools/cobalt/cobalt.mjs unread --quiet; fi; exit 0"
           }
         ]
       }

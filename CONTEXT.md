@@ -29,7 +29,6 @@ For what happened recently, run `git log --oneline -20`: commit messages here ar
 - Web app links point at: https://ichbleibhier.github.io/ShowcaseE26/ (index.html `E26_SITE`)
 - Phone links point at: https://ichbleibhier.github.io/ShowcaseE26/ (mobile/src/lib/config.ts `SITE_URL`)
 - Planned own domain: https://getelement26.com/ (`SITE_URL_NEXT`, not switched on)
-- Cobalt, the owner's Telegram messenger: not set up yet (docs/cobalt/SETUP.md)
 
 ## Latest What's New entries (newest first)
 
@@ -42,11 +41,11 @@ For what happened recently, run `git log --oneline -20`: commit messages here ar
 ## Size of things
 
 - index.html: 83,203 lines (the whole web app in one file)
-- Web test specs: 398 in tests/specs/ (100 listed in REQUIRED in tests/run.js)
+- Web test specs: 397 in tests/specs/ (100 listed in REQUIRED in tests/run.js)
 - Phone test files: 90 in mobile/__tests__/
 - Shared engine test files: 6 in packages/core/test/
 - Engine functions the phone takes from the web app: 281 (ROOTS in tools/native/extract-engine.mjs)
-- Cloudflare Workers: accountworker.js, cobalt-worker.js, gemini-worker.js, research-worker.js
+- Cloudflare Workers: accountworker.js, gemini-worker.js, research-worker.js
 
 ## Phone screens (mobile/src/app)
 
@@ -57,9 +56,9 @@ For what happened recently, run `git log --oneline -20`: commit messages here ar
 
 Latest number: **#34** in docs/native/OWNER-DECISIONS.md. The last entries, shortened:
 
-- #28 follow-up 19 (owner, 10 Dec 2026, ~01:10 UTC): asked "Can I update that test so the map is allowed lower on the page?". ANSWER: "Yes update". tests/specs/bodymap.mjs:87 old: ck("and it is right below the cards", r.fig < 1100, String(r.fig)) -> new: ck("and the full map is on the page, below the T3 summary", r.fig > 0 && r.fig < r.total, r.fig + " of " + r.total).
 - #33 (owner, 10 Dec 2026, ~02:50 UTC): asked "May I give the app a new version number? ... Changing it means updating three tests that check that exact number. I recommend yes." ANSWER: "yes you can give anew cversuion number also change teh anming scheme like alpha or soemthing t shwo its almsot done". Lead: web APP_VERSION / sw VERSION / NEWS_FOR 2026.12.09.1 -> 2026.12.10.1, plus a stage labe...
 - #34 (owner, 18 Dec 2026): "I also want specifically Claude to be able to actually text and call me when they need to ask me something for the app or a user is having an issue all stuff like that and I need to do this freely, also he needs to have a cool voice and a cool name". Asked three questions. ANSWERS: channel "Telegram, free" (texts and voice notes both ways; no ringing calls, which woul...
+- #34 follow-up 1 (owner, 18 Dec 2026): after setting Cobalt up and pairing it, asked whether to connect the real Claude to it (a paid API). ANSWER: "Nevermind forget everything about the messaging and calling and everything about Cobalt too complicated". Then asked "take him out, or leave the code switched off?". ANSWER: "Take him out". Removed: proxy/cobalt-worker.js, wrangler.cobalt.toml, tool...
 
 ## Every doc, with its title
 
@@ -99,7 +98,6 @@ Grouped by kind. Lane notes (handoff/lanes/) and screenshot folders are left out
 
 - `docs/PUBLISHING.md`: Publishing a compact copy (review R07)
 - `docs/UNIT-CONVERSION.md`: Converting pounds ↔ kilos properly (review R05, owner chose B)
-- `docs/cobalt/SETUP.md`: Setting up Cobalt
 - `docs/fe/CAPABILITY.md`: Interactive sculpting: capability test
 - `docs/fe/GEOMETRY-PASS-2.md`: Fe — second geometry pass: sculpted from one mass
 - `docs/fe/GEOMETRY-PASS-3.md`: Fe — geometry pass 3

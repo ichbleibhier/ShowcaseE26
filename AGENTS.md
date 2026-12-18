@@ -45,7 +45,7 @@ fine only after `git grep <path>` shows nothing in code names it. Never delete f
 | `glass/`, `assets/`, `sound/`, `fe/` | What the web app loads: glass system, art, sounds, Fe (built, switched off: `FE_SHIPPED`). |
 | `mobile/` | iPhone app: Expo + React Native + Expo Router, TypeScript. Routes `mobile/src/app/`, logic `mobile/src/lib/`, UI `mobile/src/ui/`, state `mobile/src/state/`. Read `mobile/AGENTS.md` first. |
 | `packages/core/` | Shared rules. `src/engine.generated.js` is GENERATED from `index.html` by `tools/native/extract-engine.mjs` (its `ROOTS` and `CONSTANTS`). Never hand-edit it. |
-| `proxy/` + `wrangler*.toml` | Cloudflare Workers: `accountworker.js` (accounts, sync, coach shares, reports, reminders), `gemini-worker.js` (AI plan reader; Cloudflare builds it from `wrangler.toml` on `main`), `research-worker.js`, `cobalt-worker.js` (the owner's Telegram messenger). |
+| `proxy/` + `wrangler*.toml` | Cloudflare Workers: `accountworker.js` (accounts, sync, coach shares, reports, reminders), `gemini-worker.js` (AI plan reader; Cloudflare builds it from `wrangler.toml` on `main`), `research-worker.js`. |
 
 **Checks and tools**
 | Where | What |
@@ -113,36 +113,6 @@ can fail under load: rerun them alone before calling them broken. Details: `test
 - Release procedure, branches and rollback: `handoff/NEW-LEAD-PROMPT.md` section 2. Check the branch
   state with `git ls-remote --heads origin` first; the handoff docs are dated and branch tips move.
 - Store and TestFlight: `docs/native/APP-STORE-GUIDE.md`.
-
-## Reaching the owner: Cobalt
-
-Cobalt is the owner's messenger: a Telegram bot that texts them, adds a voice note in a deep, calm
-voice, and takes their reply back, typed or spoken (owner decision #34; free). Setup:
-`docs/cobalt/SETUP.md`. Server: `proxy/cobalt-worker.js`. Test: `tests/specs/cobalt.mjs`.
-
-```
-node tools/cobalt/cobalt.mjs ask "Can the new History page go live today?" --wait 30
-node tools/cobalt/cobalt.mjs say "Release 2026.12.19.1 is live. Nothing needs you."
-node tools/cobalt/cobalt.mjs unread         # owner messages not read yet; marks them read
-node tools/cobalt/cobalt.mjs inbox          # everything the owner wrote in the last 72 hours
-node tools/cobalt/cobalt.mjs answer <id>
-```
-
-- Message the owner when you are blocked on a decision that is theirs (a release, anything paid,
-  a test assertion change, a design pick), when something is broken for users, or when work they
-  are waiting for is done. Not for things you can decide, and not for progress chatter.
-- One question per message, in plain short sentences, with your recommendation. Add `--urgent`
-  only when users are affected right now.
-- The owner can text Cobalt at any time, not only to answer a question. **At the start of every
-  session run `unread`** and act on what it shows (Claude sessions get this automatically from
-  `.claude/settings.json`). `unread` shows each message once across all sessions, so if you are one
-  of several sessions, use `inbox` to see what others were shown. Owner messages count as owner
-  decisions: record them in `docs/native/OWNER-DECISIONS.md` in their words. Nothing wakes a session
-  when a message arrives: it is read at the next session start, or by `ask --wait`.
-- Never send secrets, user data or user report text through Cobalt.
-- Not set up yet if `tools/cobalt/url.txt` is missing (`CONTEXT.md` says which). Then ask in the
-  conversation instead. In a Claude cloud session the key arrives through the environment's saved
-  network secret; never ask for it in chat.
 
 ## Binding rules from the owner (never break these)
 

@@ -19,7 +19,6 @@ only after `git grep` shows nothing in code points at it.
 | `native/A11Y-AUDIT.md` | Phone accessibility audit. |
 | `native/DOMAIN-MOVE.md` | The planned move to getelement26.com. |
 | `native/REDESIGN.md` | The phone redesign rules; section 0 locks the Today hero. |
-| `cobalt/SETUP.md` | Setting up Cobalt, the owner's Telegram messenger. |
 | `PUBLISHING.md` | Building a compact copy of the web app (`tools/build`). |
 
 ## Formats and specifications

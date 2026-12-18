@@ -6,7 +6,6 @@ Scripts for building, generating and checking. None of them is loaded by the app
 |---|---|
 | `native/` | **Generates the shared engine** (`extract-engine.mjs`, `--check` in the gate), splits and glass for the phone; phone/web preview screenshots. |
 | `context/` | Rebuilds `CONTEXT.md` (run by the pre-commit hook). |
-| `cobalt/` | Texts the owner through Cobalt (Telegram). See `AGENTS.md`. |
 | `build/` | The publish step: a compacted copy of the web app in `dist/` (`docs/PUBLISHING.md`). |
 | `copy/` | Every on-screen string as an editable file; `tells.mjs` checks copy for AI-sounding writing. |
 | `glass/` | Makes the glass art in `assets/` (Python). |
