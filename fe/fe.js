@@ -1,6 +1,15 @@
 // Element 26 • Fe / zero dependencies. Durations in milliseconds.
 (function(root){
 'use strict'
+// One-tab opt-in for design review while the release switch is off.
+if (typeof window !== 'undefined' && typeof location !== 'undefined') {
+ const choice=new URLSearchParams(location.search).get('fe')
+ try{
+  if(choice==='preview')sessionStorage.setItem('e26.fe.preview','1')
+  if(choice==='off')sessionStorage.removeItem('e26.fe.preview')
+  if(sessionStorage.getItem('e26.fe.preview')==='1')window.E26_FE=true
+ }catch{if(choice==='preview')window.E26_FE=true}
+}
 const moods={
   2:['Spring water','Calm',1], 3:['Crystal','Focused',1.08],
   4:['Moonlight','Resting',.92], 5:['Champagne','Proud',1.24],
@@ -91,7 +100,8 @@ function mount(host,options={}){
    if(!state||dead)return false
    cancel();pending=state
    const token=seq,from=current;current=state.mood
-   if(playing && still[from])paint(still[from].img)
+   const interrupted=playing&&!!still[from]&&!quiet()
+   const recovery=interrupted?c.getImageData(0,0,size,size):null
    playing=false
    busyUntil=now()+(current===from?0:state.ms)+(state.clip?frames[state.clip]*1000/24:0)+180
    options.onState?.(state);options.onChange?.(current,state.clip)
@@ -99,6 +109,9 @@ function mount(host,options={}){
    ready.then(()=>{
     if(dead||seq!==token)return
     const target=still[current], start=now(),ms=from===current?0:state.ms
+    if(!still[from])return
+    // A greeting can be requested before the first portrait finishes decoding.
+    if(!c.getImageData(128,128,1,1).data[3]&&ms)paint(still[from].img)
     const src=c.getImageData(0,0,size,size).data,dst=target.pixels,out=buf.data
     function finish(){
      if(seq!==token)return
@@ -127,6 +140,21 @@ function mount(host,options={}){
       out[i+3]=src[i+3]+a*(dst[i+3]-src[i+3])
      }
      c.putImageData(buf,0,0);options.frame?.();raf=requestAnimationFrame(transition)
+    }
+    if(recovery&&!quiet()){
+     // Let a moving fin settle before the new material reaches the rim.
+     const layer=document.createElement('canvas')
+     layer.width=layer.height=size
+     layer.getContext('2d').putImageData(recovery,0,0)
+     const end=now()+120
+     function settle(){
+      const alpha=Math.max(0,Math.min(1,(end-now())/120))
+      paint(still[from].img)
+      c.globalAlpha=alpha;c.drawImage(layer,0,0);c.globalAlpha=1;options.frame?.()
+      if(alpha>0){raf=requestAnimationFrame(settle);return}
+      if(ms){src.set(still[from].pixels);transition()}else finish()
+     }
+     return settle()
     }
     if(!ms||quiet())paint(target.img)
     if(quiet())return

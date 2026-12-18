@@ -69338,7 +69338,7 @@ function feCue(event, id){
 function feTick(){
   if(!feEnabled()){ feOff(); return; }
   if(feBlocked()){ feShow(false); return; }
-  if(document.body.classList.contains("intro-on")){
+  if(document.getElementById("splash") || document.body.classList.contains("intro-on")){
     clearTimeout(FE_T);FE_T=setTimeout(feTick,300);return;
   }
   if(!feMount()) return;

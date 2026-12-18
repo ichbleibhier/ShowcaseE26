@@ -27,8 +27,14 @@ Fe.companion=function(host,opts){
    }
  }
  let regions=[],cards=[],spots=[],point,flight,raf=0,timer,redraw=0,settle,peekTimer
- let lastAction=0,lastIdle='',mood=2,show=true,dead=false,working=false,until=0,scrolling=false
- let drift=0,ambientCount=0,parking=null,recheck
+ let lastAction=time(),lastIdle='',mood=2,show=true,dead=false,working=false,until=0,scrolling=false
+ let drift=0,bank=0,ambientCount=0,parking=null,recheck
+ let room=null,previous=null,breathTimer=0,breathFrame=0
+ const resting=()=>!dead&&show&&!working&&!scrolling&&!document.hidden&&!mq.matches&&!opts.blocked?.()&&!host.matches(':focus-visible')
+ const center=p=>({x:p.x,y:p.y,s:p.s})
+ function inside(p){
+   return p.x-p.s/2>=room.L&&p.x+p.s/2<=room.R&&p.y-p.s/2>=room.T&&p.y+p.s/2<=room.B
+ }
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
  const intersects=(p,b)=>p.x+p.s/2>b.x&&p.y+p.s/2>b.y&&p.x-p.s/2<b.x+b.w&&p.y-p.s/2<b.y+b.h
  const safe=p=>!regions.some(b=>intersects(p,b))
@@ -36,7 +42,7 @@ Fe.companion=function(host,opts){
  function collect(){
    const W=document.documentElement.clientWidth,H=innerHeight
    const L=Math.max(5,(W-600)/2+5),R=W-L,T=14,B=H-12
-   regions=[];cards=[];spots=[]
+   room={L,R,T,B};regions=[];cards=[];spots=[]
    function add(rect,pad=3,card=false,rad=0){
     const {left:x,top:y,width:w,height:h}=rect
     if(!w||!h||x+w<L||x>R||y+h<0||y>H)return
@@ -71,12 +77,14 @@ Fe.companion=function(host,opts){
    }
    // Also support designated visual occluders outside the scrolling feed.
    for(const el of document.querySelectorAll('[data-fe-foreground]'))add(el.getBoundingClientRect(),0,true,+el.dataset.feForeground||0)
-   const yTarget=Math.max(90,Math.min(H*.62,H-165))
+   const yTarget=Math.max(90,Math.min(H*(working ? .54 : .60),H-165))
    function put(x,y,s,peek=false){
      const p={x,y,s,peek}
      if(x<L+s/2||x>R-s/2||y<T+s/2||y>B-s/2||!safe(p))return
      if(!peek&&cardAt(p).length)return
-     p.rank=Math.abs(y-yTarget)+Math.abs(x-(R-50))*.31+(max-s)*6
+     // Prefer a clear margin in the same area as the user’s work.
+     const near=regions.some(b=>intersects({...p,s:s+18},b))?30:0
+     p.rank=Math.abs(y-yTarget)*.55+Math.abs(x-(L+(R-L)*.68))*.26+(max-s)*5+near
      spots.push(p)
    }
    for(const s of [max,52,44]){
@@ -104,7 +112,7 @@ Fe.companion=function(host,opts){
    // If the entire viewport is controls, leave them accessible.
    parking=home||null;needed=!home;restSlot()
 
-   if(!point||point.x>R||point.y>B)point=parking
+   if(!point)point=parking
  }
  function paint(){
    if(nest&&nest.isConnected&&show&&!dead&&!opts.blocked?.()&&source.firstChild){
@@ -118,7 +126,9 @@ Fe.companion=function(host,opts){
    dock.style.visibility='visible'
    dock.style.transform='translate3d('+x+'px,'+y+'px,0)'
    dock.style.width=dock.style.height=s+'px'
-   ctx.clearRect(0,0,256,256);ctx.drawImage(source.firstChild,0,0)
+   ctx.clearRect(0,0,256,256);ctx.save()
+   ctx.translate(128,128);ctx.rotate(bank);ctx.drawImage(source.firstChild,-128,-128)
+   ctx.restore()
    const p={x:point.x,y:point.y+drift,s}
    let clear=true
    ctx.save();ctx.scale(256/s,256/s);ctx.translate(-x,-y)
@@ -135,48 +145,115 @@ Fe.companion=function(host,opts){
    host.style.pointerEvents=interactive?'auto':'none'
  }
  function stop(){
-   cancelAnimationFrame(raf);clearTimeout(peekTimer);flight=null;drift=0
+   cancelAnimationFrame(raf);clearTimeout(peekTimer);flight=null;bank=0
  }
- function go(to,urgent=false){
+ // Use the actual on-screen route, including the bend, to score obstruction.
+ // Round cards can hide Fe briefly. A route through a field of controls is costly.
+ function route(a,b,urgent){
+   const dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy))
+   const radius=Math.min(86,d*.32)
+   let best
+   for(const bend of [-radius,radius,-radius*.5,radius*.5,0]){
+    const at=k=>{
+      const offset=Math.sin(Math.PI*k)*bend
+      return {x:a.x+dx*k-offset*dy/d,y:a.y+dy*k+offset*dx/d,s:a.s+(b.s-a.s)*k}
+    }
+    let cost=bend===0&&!urgent?1:0
+    for(let j=1;j<14;j++){
+      const p=at(j/14)
+      if(!inside(p))cost+=100
+      else if(!safe(p))cost+=4
+      else if(cards.some(c=>intersects(p,c)))cost+=.65
+    }
+    if(!best||cost<best.cost)best={at,cost,dx,dy,d}
+   }
+   return best
+ }
+ function go(to,urgent=false,path=null){
    if(!to)return
-   const a=point
+   const a=point&&center(point)
    stop()
-   if(!a||mq.matches||distance(a,to)<9||scrolling){point=to;paint();return}
-   const d=distance(a,to),dx=to.x-a.x,dy=to.y-a.y
-   const duration=urgent?Math.min(850,310+1.1*d):Math.min(2700,1560+1.3*d)
-   const arc=Math.min(d*.14,43,a.y-a.s/2,to.y-to.s/2)
+   if(!a||mq.matches||distance(a,to)<9||scrolling||!inside(a)){
+    point=to;paint();return
+   }
+   const course=path||route(a,to,urgent)
+   const {dx,d,at}=course
+   previous=a
+   const duration=urgent?Math.min(880,290+d*1.12):Math.max(1840,Math.min(2750,1420+d*2.15))
    if(!urgent&&mood===2)player.idle(dx>0?'DriftRight':'DriftLeft')
-   flight={start:time(),to}
+   const run=flight={start:time(),to}
    function tick(t){
-    const u=Math.max(0,Math.min(1,(t-flight.start)/duration))
-    // Soft launch, a long glide, and a short damped settling ripple.
+    if(flight!==run||dead)return
+    const u=Math.max(0,Math.min(1,(t-run.start)/duration))
+    // A small intake, a smooth glide and a slower release as the heart catches up.
     const k=u*u*u*(10-15*u+6*u*u)
-    const w=Math.sin(Math.PI*u),recoil= Math.sin(4*Math.PI*u)*w*w
-    const s=a.s+(to.s-a.s)*k
-    point={x:a.x+dx*k,y:a.y+dy*k-arc*w*w+recoil*2.2,s}
+    const w=Math.sin(Math.PI*u)
+    point=at(k)
+    bank=(dx/d)*w*w*(.062+.044*Math.sin(2*Math.PI*u))
     if(u<1)raf=requestAnimationFrame(tick)
     else{
-     point=to;flight=null
-     if(to.peek)peekTimer=setTimeout(()=>{if(!flight&&point===to){
-        player.idle('Peek')
-        peekTimer=setTimeout(()=>{if(point===to&&!flight)go(parking)},3600)
-      }},700)
+     point=to;flight=null;bank=0
+     if(to.peek)peekTimer=setTimeout(()=>{
+       if(!resting()||flight||point!==to)return
+       player.idle('Peek')
+       peekTimer=setTimeout(()=>{
+         if(point!==to||flight||!resting())return
+         collect()
+         go(previous&&inside(previous)&&safe(previous)&&!cardAt(previous).length?previous:parking)
+       },2600)
+     },Math.max(320,2220-duration))
     }
     paint()
    }
    raf=requestAnimationFrame(tick)
  }
+ function choose(peek){
+   if(!point)return null
+   const limit=Math.min(560,Math.hypot(room.R-room.L,room.B-room.T)*.78)
+   const pool=spots.filter(p=>p.peek===peek&&distance(point,p)>75&&distance(point,p)<limit)
+   let best
+   // Evaluate a bounded sample instead of pathfinding on every animation frame.
+   for(let i=0;i<Math.min(18,pool.length);i++){
+     const p=pool[Math.floor((i+Math.random())*pool.length/Math.min(18,pool.length))]
+     const path=route(point,p,false)
+     const cost=path.cost+Math.abs(path.d-223)*.018+(previous&&distance(previous,p)<60?4:0)+rng(0,2)
+     if(!best||cost<best.cost)best={p,path,cost}
+   }
+   return best
+ }
+ function breathe(){
+   clearTimeout(breathTimer);cancelAnimationFrame(breathFrame)
+   drift=0
+   if(dead||!show||mq.matches||document.hidden||working)return
+   breathTimer=setTimeout(()=>{
+    if(!resting()||flight||!point||time()<until||point.peek||nest){breathe();return}
+    const started=time(),span=rng(3400,4900),rise=rng(2.2,4.4)
+    let last=-Infinity
+    function lift(t){
+      if(!resting()||flight||time()<until){drift=0;paint();breathe();return}
+      const u=Math.min(1,(t-started)/span)
+      if(t-last>=32||u>=1){
+        last=t
+        const delta=-rise*Math.sin(Math.PI*u)**2*(1+.15*Math.sin(2*Math.PI*u))
+        drift=safe({...point,y:point.y+delta})?delta:0
+        paint()
+      }
+      if(u<1)breathFrame=requestAnimationFrame(lift);else breathe()
+    }
+    breathFrame=requestAnimationFrame(lift)
+   },rng(1200,3200))
+ }
  function refresh(){
    if(dead||!show)return
    collect()
    const target=flight?.to||point
-   if(!scrolling&&parking&&(!target||(!target.peek&&!safe(target))||target.x>innerWidth-target.s/2||target.y>innerHeight-target.s/2||(!target.peek&&cardAt(target).length)))go(parking,true)
+   if(!scrolling&&parking&&(!target||(!target.peek&&!safe(target))||!inside(target)||(target.peek&&!spots.some(p=>p.peek&&distance(p,target)<6))||(!target.peek&&cardAt(target).length)))go(parking,true)
    paint()
  }
  function schedule(){
    clearTimeout(timer)
    if(dead||!show||mq.matches||document.hidden||working)return
-   timer=setTimeout(ambient,rng(11000,22000))
+   timer=setTimeout(ambient,rng(7500,14500))
  }
  function ambient(){
    schedule()
@@ -184,25 +261,17 @@ Fe.companion=function(host,opts){
    refresh()
    if(!point||flight||!parking)return
    ambientCount++
-   if(point.peek||time()-lastAction>32000&&ambientCount%3===0){
-    let pool=spots.filter(p=>p.s>=52&&distance(point,p)>80&&distance(point,p)<420&&(!point.peek||!p.peek))
-    const peeks=pool.filter(p=>p.peek)
-    if(peeks.length&&Math.random()<.65)pool=peeks
-    if(pool.length){lastAction=time();go(pool[Math.floor(Math.random()*pool.length)]);return}
+   if(point.peek){go(parking);return}
+   if(time()-lastAction>21500&&ambientCount%2===0){
+    const wantPeek=Math.random()<.47
+    const target=choose(wantPeek)||choose(!wantPeek)
+    if(target&&target.path.cost<40){lastAction=time();go(target.p,false,target.path);return}
    }
    if(mood===2){
     const names=['Blink','Curious','Idle','Paddle','Drowse','Blink'].filter(n=>n!==lastIdle)
     const n=names[Math.floor(Math.random()*names.length)]
     if(player.idle(n))lastIdle=n
    }
-   // One small buoyant breath, followed by real stillness.
-   const start=time()
-   function float(t){
-    const u=Math.min(1,(t-start)/3000)
-    drift=-3.4*Math.sin(Math.PI*u)**2
-    paint();if(u<1)raf=requestAnimationFrame(float)
-   }
-   cancelAnimationFrame(raf);raf=requestAnimationFrame(float)
  }
  function onState(s){
    mood=s.mood
@@ -226,7 +295,7 @@ Fe.companion=function(host,opts){
    clearTimeout(settle)
    settle=setTimeout(()=>{scrolling=false;refresh();schedule()},135)
  }
- function changed(){stop();refresh();schedule()}
+ function changed(){stop();refresh();schedule();breathe()}
  function transition(event){
    if(app.contains(event.target)&&(!event.animationName||event.elapsedTime<2))queue()
  }
@@ -246,18 +315,20 @@ Fe.companion=function(host,opts){
  watchClock()
  const clockRoot=new MutationObserver(watchClock);clockRoot.observe(document.body,{childList:true})
  const modal=document.getElementById('modalBg');if(modal)observer.observe(modal,{attributes:true,attributeFilter:['class']})
- refresh();schedule()
+ refresh();schedule();breathe()
  return {...player,refresh,
   wander(peek=false){
     if(dead||working||!show||mq.matches||document.hidden||opts.blocked?.())return false
     refresh()
-    const list=spots.filter(p=>p.peek===peek)
-    if(!list.length||!point)return false
-    go(list.sort((a,b)=>distance(point,b)-distance(point,a))[0])
+    const target=choose(peek)
+    if(!target)return false
+    go(target.p,false,target.path)
     schedule();return true
-  },screen(active){const changed=working!==!!active;working=!!active;if(changed)schedule();if(working&&(flight?.to.peek||point?.peek))go(parking,true);refresh()},
+  },screen(active){const changed=working!==!!active;working=!!active;if(changed){schedule();breathe()}
+    if(working&&(flight||point?.peek))go(parking,true)
+    queue()},
   visible(v){if(v===show)return;show=v;if(!v)release();stop();player.visible(v);changed()},
-  destroy(){dead=true;release();stop();clearTimeout(timer);clearTimeout(settle);clearTimeout(recheck);cancelAnimationFrame(redraw)
+  destroy(){dead=true;release();stop();clearTimeout(breathTimer);cancelAnimationFrame(breathFrame);clearTimeout(timer);clearTimeout(settle);clearTimeout(recheck);cancelAnimationFrame(redraw)
     for(const [el,n,f] of events)el.removeEventListener(n,f,true)
     observer.disconnect();clockRoot.disconnect();clockObserver.disconnect();ro.disconnect();player.destroy();cv.remove();host.disabled=true}
  }
