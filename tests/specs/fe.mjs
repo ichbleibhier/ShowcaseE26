@@ -193,7 +193,7 @@ const sample = ()=> p.evaluate(()=>{
   const cv = document.querySelector('#feHello canvas');
   const r = dock.getBoundingClientRect();
   /* whatever visible surface his cell runs into: the tab bar, or a card on the page */
-  const over = [...document.querySelectorAll('nav,#restUI,.wl-list,.ws-head,.since-note,.card,.ed-card,.panel,[data-fe-card],[data-fe-foreground]')]
+  const over = [...document.querySelectorAll('nav,#restUI,.since-note,.card,.ed-card,.panel,[data-fe-card],[data-fe-foreground]')]
     .map(el=> el.getBoundingClientRect())
     .filter(b=> b.width > 40 && b.height > 20 && b.right > r.left + 6 && b.left < r.right - 6
                 && b.bottom > r.top + 6 && b.top < r.bottom - 6)
@@ -214,16 +214,16 @@ const sample = ()=> p.evaluate(()=>{
 await p.evaluate(()=>FE.screen(false));
 const parked = await sample();
 const went = await p.evaluate(()=>{ try{ return FE.wander(true); }catch(e){ return 'ERR ' + e.message; } });
-/* SAMPLED WHILE HE IS THERE RATHER THAN AT A FIXED MOMENT. The glide takes up to 2.7s,
-   and a cue expiring while he is over the surface calls him back to his clear spot, so a
-   single measurement at a chosen second is a coin toss. The first frame in which the
-   cell genuinely straddles a surface edge is the one this check is about. */
-let peek = null, moved = 0;
+// A crossing may briefly hide both eyes. Check the settled peek, when the
+// cell holds its position over the same edge on consecutive samples.
+let peek = null, moved = 0, prior = null;
 for(let i = 0; i < 26 && !peek; i++){
   await p.waitForTimeout(140);
   const s = await sample();
   if(Math.abs(s.y - parked.y) > 20 || Math.abs(s.x - parked.x) > 20) moved++;
-  if(s.over && s.cut > 24 && s.cut < 232 && s.insideN > 600) peek = s;
+  if(s.over && s.cut > 100 && s.cut < 232 && s.insideN > 600 &&
+     prior?.x===s.x && prior?.y===s.y) peek = s;
+  prior=s;
 }
 ck("he accepts a peek on a screen that has a surface to peek over", went === true, String(went));
 ck("he leaves his parked spot to get there", moved > 0, "frames away from parked " + moved);
@@ -265,9 +265,59 @@ ck("switched off, he is gone: no player, no canvas, no dock",
    off.fe === false && off.cv === false && off.on === false, JSON.stringify(off));
 ck("CONTROL: switched back on, he returns", on.fe === true && on.cv === true, JSON.stringify(on));
 
+// Send a touch coordinate without activating the underlying workout control.
+const position=()=>p.evaluate(()=>{
+  const b=document.getElementById('feDock').getBoundingClientRect()
+  return {x:b.left+b.width/2,y:b.top+b.height/2}
+})
+const notice=target=>p.evaluate(({x,y})=>{
+  document.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',clientX:x,clientY:y}))
+},target)
+const here=await position()
+const far={x:here.x>196?36:357,y:here.y>210?64:330}
+const gap=q=>Math.hypot(q.x-far.x,q.y-far.y)
+await notice(far)
+await p.waitForTimeout(120)
+ck("Fe looks before moving",Math.abs(gap(await position())-gap(here))<6)
+await p.waitForTimeout(3300)
+const near=await position()
+ck("a distant tap draws Fe closer without covering it",gap(near)<gap(here)-24&&gap(near)>50,JSON.stringify({here,near,far}))
+
 /* 6 — REDUCED MOTION. No wandering at all; the figure stays where it is. */
 await p.emulateMedia({reducedMotion: 'reduce'});
 await p.waitForTimeout(300);
+const still=await position()
+await notice(here)
+await p.waitForTimeout(850)
+const now=await position()
+ck("reduced motion also suppresses touch flight",Math.hypot(still.x-now.x,still.y-now.y)<2)
+// Keep the pose and backdrop fixed. Move a bright label outside the sprite
+// and verify that its reflected light moves without altering the silhouette.
+const optics=await p.evaluate(()=>{
+  const cv=document.querySelector('#feHello canvas')
+  const b=cv.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2
+  const lamp=document.createElement('span')
+  lamp.textContent='████'
+  lamp.style.cssText='position:fixed;font:28px monospace;color:white;pointer-events:none;z-index:1'
+  document.getElementById('app').append(lamp)
+  const sample=(px,py)=>{
+    lamp.style.left=px+'px';lamp.style.top=py+'px'
+    FE.refresh()
+    return cv.getContext('2d').getImageData(0,0,256,256).data
+  }
+  const a=sample(x-125,y-20),b2=sample(x-40,y-111)
+  lamp.remove();FE.refresh()
+  let shifts=0,transmits=0,edges=0
+  for(let i=0;i<a.length;i+=4){
+    if(Math.abs(a[i]-b2[i])>4)shifts++
+    if(a[i+3]>160&&a[i+3]<240)transmits++
+    if(a[i+3]!==b2[i+3])edges++
+  }
+  return {shifts,transmits,edges}
+})
+ck("surrounding light moves across translucent glass with a fixed outline",
+   optics.shifts>30&&optics.transmits>1000&&!optics.edges,JSON.stringify(optics))
+
 const quiet = await p.evaluate(()=>{ try{ return FE.wander(true); }catch(e){ return 'ERR ' + e.message; } });
 await p.emulateMedia({reducedMotion: 'no-preference'});
 await p.waitForTimeout(600);
