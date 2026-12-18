@@ -153,6 +153,15 @@ let qid;
   const later = await call("GET", "/inbox?since=" + (Date.now() + 1000));
   ck("and nothing newer than now", later.data.messages.length === 0);
 
+  const first = await call("GET", "/inbox?unread=1&mark=1");
+  ck("unread gives both replies the first time", first.data.messages.length === 2);
+  ck("and nothing the second time", (await call("GET", "/inbox?unread=1&mark=1")).data.messages.length === 0);
+  await tgSays({message_id: 12, chat: {id: 555}, text: "Also, the timer sound is too loud"});
+  const fresh = await call("GET", "/inbox?unread=1&mark=1");
+  ck("a message that answers nothing still reaches Claude", fresh.data.messages.length === 1 && fresh.data.messages[0].text === "Also, the timer sound is too loud" && !fresh.data.messages[0].replyTo);
+  ck("and Cobalt tells the owner Claude will read it", sent.some((s)=> /Claude will read this/.test(s.body.text || "")));
+  ck("the full inbox still has all three", (await call("GET", "/inbox?since=0")).data.messages.length === 3);
+
   sent.length = 0;
   const say = await call("POST", "/say", {body: {text: "The release is live.", voice: false}});
   ck("/say sends news without a reply hint or a voice note", say.status === 200 && !/Reply to/.test(sent[0].body.text) && !sent.some((s)=> s.method === "sendVoice"));

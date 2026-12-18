@@ -4,6 +4,7 @@
      node tools/cobalt/cobalt.mjs ask "Should X go live today?" [--wait 30] [--urgent] [--no-voice]
      node tools/cobalt/cobalt.mjs say "The release is live." [--urgent] [--no-voice]
      node tools/cobalt/cobalt.mjs inbox [--hours 72]
+     node tools/cobalt/cobalt.mjs unread [--quiet]      new since the last unread, then marked read
      node tools/cobalt/cobalt.mjs answer <id>
 
    Where it sends: COBALT_URL, else the address in tools/cobalt/url.txt.
@@ -69,6 +70,13 @@ if (cmd === "ask" || cmd === "say") {
   const { messages } = await call("GET", "/inbox?since=" + since);
   if (!messages.length) console.log("No messages from the owner in that time.");
   messages.forEach((m) => console.log(show(m)));
+} else if (cmd === "unread") {
+  /* Each message once: shows what came in since the last `unread`, then marks it read.
+     The session-start hook runs this, so a new session opens with the owner's messages. */
+  const { messages } = await call("GET", "/inbox?unread=1&mark=1");
+  if (!messages.length) { if (!flag("quiet")) console.log("No new messages from the owner."); process.exit(0); }
+  console.log(`NEW MESSAGES FROM THE OWNER, sent through Cobalt (${messages.length}). Read them and act on them; record decisions in docs/native/OWNER-DECISIONS.md:`);
+  messages.forEach((m) => console.log("- " + show(m)));
 } else if (cmd === "answer") {
   if (!words) die("Usage: cobalt.mjs answer <id>");
   const q = await call("GET", "/ask/" + words);
@@ -76,5 +84,5 @@ if (cmd === "ask" || cmd === "say") {
   if (!q.answers.length) console.log("No answer yet.");
   q.answers.forEach((a) => console.log("ANSWER: " + show(a)));
 } else {
-  die("Commands: ask, say, inbox, answer. See the top of tools/cobalt/cobalt.mjs.");
+  die("Commands: ask, say, inbox, unread, answer. See the top of tools/cobalt/cobalt.mjs.");
 }

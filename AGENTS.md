@@ -87,7 +87,8 @@ voice, and takes their reply back, typed or spoken (owner decision #34; free). S
 ```
 node tools/cobalt/cobalt.mjs ask "Can the new History page go live today?" --wait 30
 node tools/cobalt/cobalt.mjs say "Release 2026.12.19.1 is live. Nothing needs you."
-node tools/cobalt/cobalt.mjs inbox          # what the owner wrote in the last 72 hours
+node tools/cobalt/cobalt.mjs unread         # owner messages not read yet; marks them read
+node tools/cobalt/cobalt.mjs inbox          # everything the owner wrote in the last 72 hours
 node tools/cobalt/cobalt.mjs answer <id>
 ```
 
@@ -96,8 +97,12 @@ node tools/cobalt/cobalt.mjs answer <id>
   are waiting for is done. Not for things you can decide, and not for progress chatter.
 - One question per message, in plain short sentences, with your recommendation. Add `--urgent`
   only when users are affected right now.
-- At the start of a session, run `inbox` and act on anything new. Owner answers count as owner
-  decisions: record them in `docs/native/OWNER-DECISIONS.md` in their words.
+- The owner can text Cobalt at any time, not only to answer a question. **At the start of every
+  session run `unread`** and act on what it shows (Claude sessions get this automatically from
+  `.claude/settings.json`). `unread` shows each message once across all sessions, so if you are one
+  of several sessions, use `inbox` to see what others were shown. Owner messages count as owner
+  decisions: record them in `docs/native/OWNER-DECISIONS.md` in their words. Nothing wakes a session
+  when a message arrives: it is read at the next session start, or by `ask --wait`.
 - Never send secrets, user data or user report text through Cobalt.
 - Not set up yet if `tools/cobalt/url.txt` is missing (`CONTEXT.md` says which). Then ask in the
   conversation instead. In a Claude cloud session the key arrives through the environment's saved

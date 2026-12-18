@@ -25,6 +25,7 @@
      POST /say         {text, voice?, urgent?, from?}   News that does not.
      POST /alert       {kind, tab, app}                 From the account Worker: a report.
      GET  /inbox?since=<ms>                             The owner's messages since then.
+     GET  /inbox?unread=1&mark=1                        Those not yet read, then marked read.
      GET  /ask/<id>                                     One question and its answers.
    Every route but / and /telegram needs  Authorization: Bearer <COBALT_KEY>.
 
@@ -226,7 +227,8 @@ async function onUpdate(env, update) {
     }
   }
   /* Say what was heard, so a voice note that was misheard can be corrected straight away. */
-  const ack = spoken ? `Got it. I heard: "${entry.text}"` : "Got it.";
+  const heard = spoken ? ` I heard: "${entry.text}"` : "";
+  const ack = replyTo ? `Got it, I'll pass that on.${heard}` : `Got it. Claude will read this the next time it works on the app.${heard}`;
   await tg(env, "sendMessage", { chat_id: chat, text: ack, reply_to_message_id: m.message_id });
 }
 
@@ -311,7 +313,10 @@ export default {
       }
 
       if (path === "/inbox" && request.method === "GET") {
-        const since = Number(url.searchParams.get("since")) || 0;
+        /* ?unread=1 starts where the last ?mark=1 left off, so every session sees each of the
+           owner's messages once without having to remember anything itself. */
+        const unread = url.searchParams.get("unread") === "1";
+        const since = unread ? Number(await env.COBALT.get("readUntil")) || 0 : Number(url.searchParams.get("since")) || 0;
         const out = [];
         let cursor;
         do {
@@ -326,6 +331,9 @@ export default {
         for (const k of out.slice(-100)) {
           const v = await env.COBALT.get(k);
           if (v) messages.push(JSON.parse(v));
+        }
+        if (url.searchParams.get("mark") === "1" && messages.length) {
+          await env.COBALT.put("readUntil", String(messages[messages.length - 1].at));
         }
         return json({ messages });
       }
