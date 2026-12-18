@@ -45,15 +45,15 @@ Fe.companion=function(host,opts){
    const W=document.documentElement.clientWidth,H=innerHeight
    const L=5,R=W-L,T=14,B=H-12
    room={L,R,T,B};regions=[];touch=[];cards=[];spots=[]
-   function add(rect,pad=3,card=false,rad=0,hint=false,color=null){
+   function add(rect,pad=3,card=false,rad=0,hint=false,color=null,front=false){
     const {left:x,top:y,width:w,height:h}=rect
     if(!w||!h||x+w<L||x>R||y+h<0||y>H)return
-    ;(card?cards:regions).push({x:x-pad,y:y-pad,w:w+2*pad,h:h+2*pad,r:rad,hint,color})
+    ;(card?cards:regions).push({x:x-pad,y:y-pad,w:w+2*pad,h:h+2*pad,r:rad,hint,color,front})
    }
    const controls='button,a[href],input,select,textarea,[role=button],[contenteditable=true],summary,video,canvas,img,svg,[data-fe-protect]'
    for(const el of document.querySelectorAll('nav,#restUI,#toast,.toast,[role=dialog]')){
       const b=el.getBoundingClientRect()
-      if(b.width&&b.height&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).opacity!=='0')add(b,5)
+      if(b.width&&b.height&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).opacity!=='0')add(b,3,false,parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,false,null,true)
    }
    const range=document.createRange()
    const tree=document.createTreeWalker(app,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
@@ -142,7 +142,7 @@ Fe.companion=function(host,opts){
  }
  // The entrance uses the largest clear space available, then shrinks to the normal cell.
  let clip=null,frame=0,plate=null,plateRect=null
- let tx=0,ty=0,gx=0,gy=0,lean=0,gazeRAF=0,relax,last=0
+ let tx=0,ty=0,gx=0,gy=0,lean=0,nod=0,gazeRAF=0,relax,last=0
  // Eyes lead. Commit to a flight only after a tap or a settled cursor.
  // Keep only the most recent viewport coordinate, never field contents.
  let interest=null,followTimer,nextTrip=0,performing=0
@@ -187,12 +187,13 @@ Fe.companion=function(host,opts){
    last=time()
    function step(t){
      gazeRAF=0
-     if(mq.matches||!show||dead||document.hidden){gx=gy=lean=0;return}
+     if(mq.matches||!show||dead||document.hidden){gx=gy=lean=nod=0;return}
      const dt=Math.max(1,Math.min(60,t-last));last=t
      gx+=(tx-gx)*(1-Math.exp(-dt/85));gy+=(ty-gy)*(1-Math.exp(-dt/85))
+     nod+=(gy-nod)*(1-Math.exp(-dt/165))
      lean+=(gx-lean)*(1-Math.exp(-dt/185))
-     if(Math.max(Math.abs(tx-gx),Math.abs(ty-gy),Math.abs(tx-lean))>.007)gazeRAF=requestAnimationFrame(step)
-     else{gx=lean=tx;gy=ty}
+     if(Math.max(Math.abs(tx-gx),Math.abs(ty-gy),Math.abs(tx-lean),Math.abs(ty-nod))>.007)gazeRAF=requestAnimationFrame(step)
+     else{gx=lean=tx;gy=nod=ty}
      if(!flight)paint()
    }
    gazeRAF=requestAnimationFrame(step)
@@ -295,6 +296,48 @@ Fe.companion=function(host,opts){
    }
    ctx.putImageData(pixels,0,0)
  }
+ // Orbit.webp is a grid of Cycles views of the rig rotated about its own
+ // centre. Each row advances pitch 7 degrees, each column advances yaw 6.
+ // Keep the authored poses when a cue is playing or the atlas is offline.
+ const orbit=new Image()
+ let orbitReady=false,orbitStart=0
+ function loadOrbit(){
+   if(mq.matches||orbit.src||dead)return
+   orbit.onload=()=>{
+     if(dead)return
+     orbitReady=true;orbitStart=time();look()
+   }
+   orbit.src=(opts.base||'./art/')+'Orbit.webp'
+ }
+ const turn=document.createElement('canvas')
+ turn.width=turn.height=256
+ const tc=turn.getContext('2d')
+ function orient(src){
+   if(!orbitReady||mq.matches||clip||performing>time())return src
+   const travel=flight?.steer||0
+   const vx=lean*(1-travel)+Math.cos(flight?.axis||0)*travel
+   const vy=nod*(1-travel)+Math.sin(flight?.axis||0)*travel
+   const weight=Math.min(1,Math.hypot(vx,vy))
+   if(weight<.008)return src
+   // The neutral portrait already looks 26 degrees to camera right.
+   const yaw=46*vx-24*weight
+   const pitch=32*vy
+   const col=12+yaw/6,row=5+pitch/7
+   const a=Math.floor(col),b=Math.floor(row),u=col-a,v=row-b
+   const amount=Math.min(1,weight*4,(time()-orbitStart)/240)
+   tc.clearRect(0,0,256,256)
+   tc.globalCompositeOperation='lighter'
+   if(amount<1){tc.globalAlpha=1-amount;tc.drawImage(src,0,0)}
+   for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+     const share=amount*(i?u:1-u)*(j?v:1-v)
+     if(share<.001)continue
+     tc.globalAlpha=share
+     tc.drawImage(orbit,(a+i)*160,(b+j)*160,160,160,0,0,256,256)
+   }
+   tc.globalAlpha=1
+   tc.globalCompositeOperation='source-over'
+   return turn
+ }
  function renderFrame(name,n){clip=name;frame=n;if(!flight)paint()}
  function paint(){
    if(nest&&nest.isConnected&&show&&!dead&&!opts.blocked?.()&&source.firstChild){
@@ -320,7 +363,7 @@ Fe.companion=function(host,opts){
    dock.style.width=dock.style.height=s+'px'
    ctx.clearRect(0,0,256,256);ctx.save()
    const watching=!clip&&!mq.matches&&(gx||gy||lean)
-   const src=watching?eyes(source.firstChild):source.firstChild
+   const src=orbitReady?orient(source.firstChild):watching?eyes(source.firstChild):source.firstChild
    ctx.translate(128,128)
    if(dance){
      const glide=Math.max(0,1-frame/10)**3
@@ -334,25 +377,48 @@ Fe.companion=function(host,opts){
      ctx.scale(flight.strain,1/flight.strain)
      ctx.rotate(-flight.axis)
    }
-   if(watching)ctx.translate(lean*6,gy*5)
+   if(watching)ctx.translate(lean*4,gy*3)
    else if(flight&&interest)ctx.rotate(lean*.07)
-   ctx.rotate(bank+(watching?lean*.115:0));ctx.drawImage(src,-128,-128)
+   ctx.rotate(bank+(watching?lean*.064:0));ctx.drawImage(src,-128,-128)
    ctx.restore()
    reflect(x,y,s)
    const p={x:point.x,y:point.y+drift,s}
    let clear=true
    ctx.save();ctx.scale(256/s,256/s);ctx.translate(-x,-y)
    ctx.globalCompositeOperation='destination-out'
+   // Pass above flat labels. Only physical foreground surfaces hide the
+   // silhouette. Never cut rectangular holes in the glass for text or icons.
+   const passing=!!flight||scrolling
+   let overlap=0
    for(const list of [regions,cards])for(const b of list){
      if(!intersects(p,b))continue
      clear=false
-     // Keep the glass visible over the explanatory copy. Values, cards
-     // and controls retain full occlusion, even during a fast pass.
-     ctx.globalAlpha=flight&&b.hint ? .55 : 1
+     if(passing&&list===regions&&!b.front){
+       const dx=Math.max(0,b.x-p.x,p.x-b.x-b.w)
+       const dy=Math.max(0,b.y-p.y,p.y-b.y-b.h)
+       const near=Math.max(0,1-Math.hypot(dx,dy)/(s*.48))
+       overlap=Math.max(overlap,near*(b.hint ? .35 : .57))
+       continue
+     }
      if(b.r&&ctx.roundRect){ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,b.r);ctx.fill()}
      else ctx.fillRect(b.x,b.y,b.w,b.h)
    }
    ctx.restore()
+   // The same depth signal drives perspective, cast shadow and light spill.
+   const depth=flight?.depth||0
+   cv.style.opacity=String(1-overlap)
+   const lifted=Math.max(0,depth)
+   const cast=3+lifted*11,blur=2+lifted*6
+   cv.style.filter=clear||passing&&!point.peek?
+     'drop-shadow(0 '+cast+'px '+blur+'px rgba(0,0,0,'+(.49-.23*lifted)+')) drop-shadow(0 1px 3px rgba(165,198,244,.13))':'none'
+   // Light pools close to the glass and dissipates when Fe comes forward.
+   // Keep the reflection within the available slot, clear of type and cards.
+   const heat=[5,8,10,12].includes(mood)?1.45:1
+   const falloff=(1-lifted)**3
+   const spot=54+lean*9
+   dock.style.background=clear&&!dance&&!clip&&!point.peek?
+     'radial-gradient(ellipse 21% 5% at '+spot+'% 89%,rgba(255,172,92,'+(.18*heat*falloff)+'),transparent),'+
+     'radial-gradient(ellipse 42% 8% at 50% 89%,rgba(151,183,244,'+(.15*falloff)+'),transparent)':'none'
    const interactive=clear&&!touch.some(b=>intersects(p,b))&&!flight&&!scrolling&&mood===2
    host.disabled=!interactive
    host.style.pointerEvents=interactive?'auto':'none'
@@ -365,12 +431,16 @@ Fe.companion=function(host,opts){
  function route(a,b,urgent){
    const dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy))
    const radius=Math.min(166,d*.39)
+   const lift=urgent?0:Math.min(1,d/215)
    let best
    for(const bend of [-radius,radius,-radius*.5,radius*.5,0]){
     const at=k=>{
       const arc=Math.sin(Math.PI*k)
       const offset=arc*(bend+Math.sin(2*Math.PI*k)*radius*.12)
-      return {x:a.x+dx*k-offset*dy/d,y:a.y+dy*k+offset*dx/d,s:(a.s+(b.s-a.s)*k)*(1+arc*.12)}
+      // Vary camera distance along the arc and recede as the landing approaches.
+      const depth=lift*arc*(.68+.52*Math.cos(Math.PI*k))
+      const size=(a.s+(b.s-a.s)*k)/(1-depth*.375)
+      return {x:a.x+dx*k-offset*dy/d,y:a.y+dy*k+offset*dx/d,s:size,depth}
     }
     let cost=bend===0&&!urgent?1:0
     for(let j=1;j<14;j++){
@@ -394,10 +464,10 @@ Fe.companion=function(host,opts){
    const {dx,d,at}=course
    previous=a
    const duration=urgent?Math.min(880,290+d*1.12):Math.min(3200,930+Math.sqrt(d)*54)
-   if(!urgent&&[2,3,4].includes(mood)){
+   if(!orbitReady&&!urgent&&[2,3,4].includes(mood)){
      player.idle(Math.abs(dx)<d*.25?'Paddle':dx>0?'DriftRight':'DriftLeft')
    }
-   const run=flight={start:time(),to,axis:0,strain:1}
+   const run=flight={start:time(),to,axis:0,strain:1,steer:0,depth:0}
    function tick(t){
     if(flight!==run||dead)return
     const u=Math.max(0,Math.min(1,(t-run.start)/duration))
@@ -408,8 +478,10 @@ Fe.companion=function(host,opts){
     const next=at(Math.min(1,k+.002)),prev=at(Math.max(0,k-.002))
     run.axis=Math.atan2(next.y-prev.y,next.x-prev.x)
     const speed=w*w*Math.min(1,d/220)
-    run.strain=1+.096*speed-.052*Math.sin(3*Math.PI*u)*w
-    bank=Math.cos(run.axis)*(.20*speed+.085*Math.sin(2*Math.PI*u)*w)
+    run.depth=point.depth||0
+    run.steer=urgent?0:Math.sin(Math.PI*Math.min(1,u*1.1))**2
+    run.strain=1+.061*speed-.043*Math.sin(3*Math.PI*u)*w
+    bank=Math.cos(run.axis)*(.145*speed+.085*Math.sin(2*Math.PI*u)*w)
     if(interest)aim()
     if(u<1)raf=requestAnimationFrame(tick)
     else{
@@ -540,7 +612,7 @@ Fe.companion=function(host,opts){
    clearTimeout(settle)
    settle=setTimeout(()=>{scrolling=false;refresh();schedule()},135)
  }
- function changed(){forget();gx=gy=lean=0;stop();refresh();schedule();breathe()}
+ function changed(){loadOrbit();forget();gx=gy=lean=nod=0;stop();refresh();schedule();breathe()}
  function transition(event){
    if(app.contains(event.target)&&(!event.animationName||event.elapsedTime<2))queue()
  }
@@ -563,7 +635,7 @@ Fe.companion=function(host,opts){
  watchClock()
  const clockRoot=new MutationObserver(watchClock);clockRoot.observe(document.body,{childList:true})
  const modal=document.getElementById('modalBg');if(modal)observer.observe(modal,{attributes:true,attributeFilter:['class']})
- refresh();schedule();breathe()
+ loadOrbit();refresh();schedule();breathe()
  return {...player,refresh,
   wander(peek=false){
     if(dead||working||!show||mq.matches||document.hidden||opts.blocked?.())return false
@@ -576,7 +648,7 @@ Fe.companion=function(host,opts){
     if(changed&&working&&(flight||point?.peek))go(parking,true)
     queue()},
   visible(v){if(v===show)return;show=v;if(!v)release();stop();player.visible(v);changed()},
-  destroy(){dead=true;forget();cancelAnimationFrame(gazeRAF);release();stop();clearTimeout(breathTimer);cancelAnimationFrame(breathFrame);clearTimeout(timer);clearTimeout(settle);clearTimeout(recheck);cancelAnimationFrame(redraw)
+  destroy(){dead=true;dock.style.background='';orbit.onload=null;forget();cancelAnimationFrame(gazeRAF);release();stop();clearTimeout(breathTimer);cancelAnimationFrame(breathFrame);clearTimeout(timer);clearTimeout(settle);clearTimeout(recheck);cancelAnimationFrame(redraw)
     for(const [el,n,f] of events)el.removeEventListener(n,f,true)
     observer.disconnect();clockRoot.disconnect();clockObserver.disconnect();ro.disconnect();player.destroy();cv.remove();host.disabled=true}
  }

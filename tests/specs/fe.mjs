@@ -274,12 +274,41 @@ const notice=target=>p.evaluate(({x,y})=>{
   document.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',clientX:x,clientY:y}))
 },target)
 const here=await position()
+// Aim within reaching distance so the body turns without changing position.
+// The glass heart and the eyes must rotate together in the rendered view.
+await p.evaluate(()=>FE.override(2))
+const aimAt=async (dx,dy)=>{
+  await notice({x:here.x+dx,y:here.y+dy})
+  await p.waitForTimeout(940)
+  return p.evaluate(()=>{
+    const cv=document.querySelector('#feHello canvas')
+    const data=cv.getContext('2d').getImageData(0,0,256,256).data
+    let x=0,y=0,n=0
+    for(let i=0;i<data.length;i+=4){
+      if(data[i]>105&&data[i]-data[i+2]>44&&data[i+3]>128){
+        x+=(i/4)%256;y+=Math.floor(i/1024);n++
+      }
+    }
+    return [Math.round(x/n),Math.round(y/n)]
+  })
+}
+const leftward=await aimAt(-85,0),rightward=await aimAt(85,0)
+const upwards=await aimAt(0,-85),downwards=await aimAt(0,85)
+ck("the warm features turn in yaw",rightward[0]-leftward[0]>21,JSON.stringify({leftward,rightward}))
+ck("the warm features turn in pitch",downwards[1]-upwards[1]>10,JSON.stringify({upwards,downwards}))
+await p.evaluate(()=>FE.override(null))
+
 const far={x:here.x>196?36:357,y:here.y>210?64:330}
 const gap=q=>Math.hypot(q.x-far.x,q.y-far.y)
 await notice(far)
 await p.waitForTimeout(120)
 ck("Fe looks before moving",Math.abs(gap(await position())-gap(here))<6)
-await p.waitForTimeout(3300)
+const flightWidths=[]
+for(let i=0;i<17;i++){
+  await p.waitForTimeout(190)
+  flightWidths.push(await p.evaluate(()=>document.getElementById('feDock').getBoundingClientRect().width))
+}
+ck("flight has perspective depth",Math.max(...flightWidths)>Math.max(flightWidths[0],flightWidths.at(-1))*1.1,JSON.stringify(flightWidths.map(Math.round)))
 const near=await position()
 ck("a distant tap draws Fe closer without covering it",gap(near)<gap(here)-24&&gap(near)>50,JSON.stringify({here,near,far}))
 
