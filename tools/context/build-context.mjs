@@ -85,11 +85,12 @@ function walk(dir, out = []) {
   return out;
 }
 const SKIP_ROOT = new Set(["AGENTS.md", "CLAUDE.md", "CONTEXT.md"]);
-const docs = ["docs", "handoff", "store", "tests", "proxy", "mobile", "ad-kit", "tools", "design"]
+const docs = ["docs", "handoff", "store", "tests", "proxy", "mobile", "packages", "ad-kit", "tools", "design", "review", "assets", "glass", "fe", "sound"]
   .flatMap((d) => walk(d))
   .filter((p) => !SKIP_ROOT.has(p));
 const heading = (p) => {
-  const h = read(p).split("\n").find((l) => /^#\s/.test(l));
+  let fenced = false;
+  const h = read(p).split("\n").find((l) => { if (/^\s*```/.test(l)) fenced = !fenced; return !fenced && /^#\s/.test(l); });
   return h ? h.replace(/^#\s+/, "").trim().slice(0, 110) : "";
 };
 
@@ -157,9 +158,20 @@ for (const e of latestEntries) out.push(`- ${e}`);
 out.push("");
 out.push("## Every doc, with its title");
 out.push("");
-out.push("Lane notes (handoff/lanes/) and screenshot folders are left out of this list.");
-out.push("");
-for (const p of docs) out.push(`- \`${p}\`${heading(p) ? `: ${heading(p)}` : ""}`);
+out.push("Grouped by kind. Lane notes (handoff/lanes/) and screenshot folders are left out.");
+const isGuide = (p) => path.basename(p) === "README.md";
+const isHistory = (p) => p.startsWith("docs/history/") || p.startsWith("handoff/");
+const groups = [
+  ["Folder guides (README.md in each folder)", docs.filter(isGuide)],
+  ["Current docs", docs.filter((p) => !isGuide(p) && !isHistory(p))],
+  ["History: finished and dated, never the current state", docs.filter((p) => !isGuide(p) && isHistory(p))],
+];
+for (const [title, items] of groups) {
+  out.push("");
+  out.push(`### ${title}`);
+  out.push("");
+  for (const p of items) out.push(`- \`${p}\`${heading(p) ? `: ${heading(p)}` : ""}`);
+}
 out.push("");
 
 const text = out.join("\n");

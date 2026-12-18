@@ -475,7 +475,7 @@ STATE RIGHT NOW
   backfill (`/research/restyle`) is the OWNER's step (needs their ADMIN_TOKEN; steps at the bottom of
   docs/native/RESEARCH-COPY.md). Never ask for the token in chat.
 * MERGED 7 Dec ~02:15 UTC (sessions archived): L13b previews R21, L8 design pass (tokens in
-  mobile/src/ui/tokens.ts; docs/native/DESIGN-PASS.md; no design-critique skill was available, it
+  mobile/src/ui/tokens.ts; docs/history/native/DESIGN-PASS.md; no design-critique skill was available, it
   used artifact-design as a checklist), CE web escaped strings R23 (792 index.html lines, words only,
   lead checked the word diff; copystatic now reads escapes and nested strings). Lead added engine root
   `defaultProgram` (onboarding flow.ts uses it; onboardparity passes). Staging = baf3ad8.
@@ -1207,7 +1207,7 @@ Done and pushed:
 * **Three design directions** (isolated prototypes) `design/directions/` — `a.html` Gallery,
   `b.html` Liquid, `c.html` Coach, `ac.html` the chosen A+C combo; `data.js` generated from a
   real fixture by `extract.mjs` (timezone America/Chicago); screenshots in `shots/`.
-  Write-up: `docs/REDESIGN-DIRECTIONS.md` (read it — §6 and §7 are the decisions).
+  Write-up: `docs/history/REDESIGN-DIRECTIONS.md` (read it — §6 and §7 are the decisions).
 * **Owner decisions:** D-014 direction A+C; D-015 build it but **keep the 5 tabs**, make shapes
   "amazing and satisfying", **keep the rainbow (prism) highlight rim around buttons etc.**;
   D-016 **live 3D glass shapes everywhere**.
@@ -1285,7 +1285,7 @@ exactly what went live and that the redesign is still only on the review branch.
    existing numbers' meaning). Prototype copy "Changing this converts everything you've logged"
    is not real yet.
 6. Measure live glass on a real phone (or ask owner to); tune `adapt`/pixel ratio if slow.
-7. Keep `docs/REDESIGN-DIRECTIONS.md` and this `handoff/HANDOFF.md` updated as you go.
+7. Keep `docs/history/REDESIGN-DIRECTIONS.md` and this `handoff/HANDOFF.md` updated as you go.
 
 ## 5. Handy commands
 ```

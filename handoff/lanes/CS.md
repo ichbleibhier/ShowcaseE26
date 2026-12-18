@@ -28,7 +28,7 @@ Nothing in state/lib/packages/proxy was touched.
 None. No existing assertion edited.
 
 ## Decisions and gaps for the lead
-1. **Link base URL.** The phone has no `location`, so `SHARE_PAGE` in client.ts is `https://ichbleibhier.github.io/ShowcaseE26/` (+ `#share=<token>`, what the web viewer reads). That is my best reading of the repo (docs/HANDOFF-dark-glass.md says hosted at ichbleibhier.github.io; index.html says the app lives under /ShowcaseE26/). **Confirm the live address**; it is one constant.
+1. **Link base URL.** The phone has no `location`, so `SHARE_PAGE` in client.ts is `https://ichbleibhier.github.io/ShowcaseE26/` (+ `#share=<token>`, what the web viewer reads). That is my best reading of the repo (docs/history/HANDOFF-dark-glass.md says hosted at ichbleibhier.github.io; index.html says the app lives under /ShowcaseE26/). **Confirm the live address**; it is one constant.
 2. **Copy.** No clipboard package is installed (expo-clipboard is not in mobile/package.json; I could not add packages). So "Copy" is the system share sheet's own Copy, and the link text is selectable (press and hold). If you want a one-tap Copy button, add `expo-clipboard` and call it in `send`.
 3. The list of live links is fetched when the sheet opens and held in the sheet (the web keeps it in `S.shareSeen`; not persisted here, since state is read-only for me). It is reloaded after every create and revoke.
 4. Label: the Worker accepts a label; the web sends "" and so does this.

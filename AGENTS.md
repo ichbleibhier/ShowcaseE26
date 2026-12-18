@@ -29,18 +29,54 @@ timer, plate maths, belt weights for bodyweight lifts), logs sets, tracks record
 weekly volume, adapts the schedule when workouts are missed, offers a Ramp-Back after a break, and
 shows training research. It is in **beta**, close to its first store release.
 
-There are two apps that share one set of rules:
+There are two apps that share one set of rules: the web app and the iPhone app.
 
-| Part | Where | Notes |
-|---|---|---|
-| Web app (PWA) | `index.html` + `sw.js` | The whole web app is ONE file (80k+ lines). Service worker is stale-while-revalidate. |
-| iPhone app | `mobile/` | Expo + React Native + Expo Router, TypeScript. Routes in `mobile/src/app/`, logic in `mobile/src/lib/`, UI kit in `mobile/src/ui/`. Read `mobile/AGENTS.md` before touching it. |
-| Shared engine | `packages/core/` | `src/engine.generated.js` is GENERATED from `index.html` by `tools/native/extract-engine.mjs` (its `ROOTS` and `CONSTANTS` lists). Never hand-edit it. Parity tests keep web and phone giving the same answers. |
-| Servers | `proxy/` | Cloudflare Workers: `accountworker.js` (accounts, sync, coach shares), `gemini-worker.js` (AI plan reader), `research-worker.js`, `cobalt-worker.js` (Telegram messenger to the owner). |
-| Art and motion | `glass/`, `assets/`, `fe/`, `sound/` | Refractive glass shapes per screen; `fe/` is Fe, a glass companion figure (built but switched off: `FE_SHIPPED`). |
-| Store copy | `store/` | App Store listing, privacy, terms. Has `[OWNER TO FILL]` placeholders. |
-| Tests | `tests/`, `mobile/__tests__/`, `packages/core/test/` | See "Checks" below. |
-| Docs | `docs/`, `handoff/` | `CONTEXT.md` lists every doc with its title. |
+## Repo map: where everything is
+
+Every top-level folder but `sound/` (its test expects only the sound files) has a `README.md`: what it
+is, whether the live app loads it, where to start.
+**Paths of anything the app, a test or a tool loads are fixed: never move them.** Moving a doc is
+fine only after `git grep <path>` shows nothing in code names it. Never delete files.
+
+**The product (loaded or deployed; paths are fixed)**
+| Where | What |
+|---|---|
+| `index.html`, `sw.js`, `manifest.webmanifest`, `icon*.png` | The web app: ONE file of 80k+ lines, its service worker (stale-while-revalidate), install manifest, icons. GitHub Pages serves them from `main`. |
+| `glass/`, `assets/`, `sound/`, `fe/` | What the web app loads: glass system, art, sounds, Fe (built, switched off: `FE_SHIPPED`). |
+| `mobile/` | iPhone app: Expo + React Native + Expo Router, TypeScript. Routes `mobile/src/app/`, logic `mobile/src/lib/`, UI `mobile/src/ui/`, state `mobile/src/state/`. Read `mobile/AGENTS.md` first. |
+| `packages/core/` | Shared rules. `src/engine.generated.js` is GENERATED from `index.html` by `tools/native/extract-engine.mjs` (its `ROOTS` and `CONSTANTS`). Never hand-edit it. |
+| `proxy/` + `wrangler*.toml` | Cloudflare Workers: `accountworker.js` (accounts, sync, coach shares, reports, reminders), `gemini-worker.js` (AI plan reader; Cloudflare builds it from `wrangler.toml` on `main`), `research-worker.js`, `cobalt-worker.js` (the owner's Telegram messenger). |
+
+**Checks and tools**
+| Where | What |
+|---|---|
+| `tests/` | Web suite: `tests/specs/*.mjs` drive the real `index.html` in Chromium (`node tests/run.js`); `fixtures/`, `sim/` (simulations and screenshot runs), `tools/`. |
+| `mobile/__tests__/` | Phone tests (jest). |
+| `packages/core/test/` | Engine parity tests. |
+| `tools/` | Generators and helpers; `tools/README.md` lists each. |
+| `.githooks/`, `.claude/`, `.github/workflows/` | Keep `CONTEXT.md` current; Claude session start; read-only CI check. |
+
+**Written material**
+| Where | What |
+|---|---|
+| `AGENTS.md`, `CONTEXT.md` | This brief, and the generated facts. |
+| `docs/` | Current docs, formats, science, design work; `docs/README.md` is the index. |
+| `docs/native/OWNER-DECISIONS.md` | Every owner decision, in their words. |
+| `store/` | App Store listing, privacy policy, terms (has `[OWNER TO FILL]` placeholders). |
+| `docs/history/`, `handoff/` | Finished, dated material: old audits and handoffs, and the 7-10 Dec lead/lane logs. Explains why; never the current state. |
+| `design/`, `review/`, `ad-kit/` | Early design explorations, the local review center, the ad kit generator. Not part of the app. |
+
+**Where to look for...**
+- A rule or calculation (plans, progression, volume, schedule, units): `index.html`, then `ROOTS` in
+  `tools/native/extract-engine.mjs` to see whether the phone uses it.
+- A phone screen: `mobile/src/app/` (routes) and `mobile/src/ui/<area>/`.
+- What the owner decided and why: `docs/native/OWNER-DECISIONS.md`, then `git log`.
+- What is left to do: `docs/open-work.md`, `docs/native/FEATURE-GAPS.md`.
+
+**Searching:** `.ignore` keeps generated copies (`engine.generated.js`, `*.generated.ts`), lockfiles
+and big data dumps out of ripgrep-based searches, so a search lands on the source. Search them
+explicitly by path, or with `rg -uu`, when you need them. Searching `index.html` is normal: it
+holds most of the logic.
 
 Web tabs: Today, Plan, History, Body, Research (+ Settings, workout/gym mode, finished, records).
 Phone screens are listed in `CONTEXT.md`.
@@ -110,8 +146,9 @@ node tools/cobalt/cobalt.mjs answer <id>
 
 ## Binding rules from the owner (never break these)
 
-- Never deploy, release, push to `main` or the live web branch (`claude/element26-pdf-importer-timl9t`),
-  or start anything paid (Apple membership, EAS builds, paid APIs, purchases) without the owner's
+- Never deploy, release, push to `main` (every push to `main` publishes the live website through
+  GitHub Pages, seen 18 Dec 2026; older handoff docs name `claude/element26-pdf-importer-timl9t` as
+  the live branch), or start anything paid (Apple membership, EAS builds, paid APIs, purchases) without the owner's
   explicit yes in this conversation.
 - Never modify real user data; no destructive data changes; never expose secrets; never ask for the
   `ADMIN_TOKEN` in chat; never silently change what a metric means.
@@ -142,5 +179,5 @@ is the only workout view. Reference: `docs/native/redesign/editorial/`.
 - Server security: `docs/native/SERVER-SECURITY.md`; workers: `proxy/README.md`
 - Data formats: `docs/workout-export-format.md`, `docs/patch-format.md`, `docs/plan-patches-spec.md`
 - Training science behind volume and progression: `docs/volume-science.md`, `docs/volume-model-summary.md`
-- Lead/lane history (multi-session work, dated): `handoff/` (start with `handoff/NEW-LEAD-PROMPT.md`)
+- History (dated, finished): `docs/history/`; the 7-10 Dec lead/lane logs: `handoff/` (start with `handoff/README.md`)
 - Running the phone app on Windows for the owner: `START_HERE.bat`, `docs/native/IPHONE-PREVIEW.md`

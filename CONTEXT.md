@@ -63,18 +63,43 @@ Latest number: **#34** in docs/native/OWNER-DECISIONS.md. The last entries, shor
 
 ## Every doc, with its title
 
-Lane notes (handoff/lanes/) and screenshot folders are left out of this list.
+Grouped by kind. Lane notes (handoff/lanes/) and screenshot folders are left out.
 
-- `docs/AUDIT-2026-12-01.md`: Element 26 — mobile design audit, 1 December 2026
-- `docs/AUDIT-2026-12-06.md`: Element 26 — product audit and refinement pass, 6 December 2026
-- `docs/HANDOFF-2026-11-24.md`: Element 26 — handoff, 24 Nov 2026
-- `docs/HANDOFF-2026-11-25.md`: Element 26 handoff · 25 November 2026
-- `docs/HANDOFF-dark-glass.md`: Element 26 — finishing the dark glass redesign
+### Folder guides (README.md in each folder)
+
+- `docs/README.md`: docs/: the written explanations, indexed
+- `docs/history/README.md`: docs/history/: finished, dated documents
+- `docs/native/README.md`: docs/native/: iPhone app and shared work
+- `docs/native/body-redo/A/README.md`: A. One answer first
+- `docs/native/body-redo/B/README.md`: B. Body map
+- `docs/native/body-redo/C/README.md`: C. Swipeable cards
+- `docs/native/body-redo/premium/t/README.md`: Round T: minimal and editorial (T1, T2, T3)
+- `docs/native/body-redo/shapes/README.md`: Body ring: 12 new glass shapes (G01-G12)
+- `docs/native/today-fix/README.md`: Today fix (web): tab bar slots and flat day pills
+- `handoff/README.md`: handoff/: the 7-10 Dec lead and lane logs (history)
+- `store/README.md`: ELEMENT 26 store documents
+- `tests/README.md`: Tests
+- `proxy/README.md`: proxy/: the Cloudflare Workers (plan reader first)
+- `mobile/README.md`: Element 26 — native app
+- `packages/README.md`: packages/: the shared rules (@element26/core)
+- `ad-kit/README.md`: Element 26 ad kit
+- `ad-kit/fixture/README.md`: The fixture
+- `ad-kit/logo/README.md`: The mark
+- `tools/README.md`: tools/: generators, checks and helpers
+- `tools/copy/README.md`: The app's own words, as an editable file
+- `tools/glass/README.md`: Changing the glass art
+- `tools/moved-site/README.md`: The "Element 26 has moved" page
+- `design/README.md`: design/: early design explorations (not in the app)
+- `review/README.md`: review/: the local Review Center (not in the app)
+- `assets/README.md`: assets/: art the web app loads
+- `glass/README.md`: glass/: the web app's glass system
+- `fe/README.md`: fe/: Fe, the glass companion (switched off)
+
+### Current docs
+
 - `docs/PUBLISHING.md`: Publishing a compact copy (review R07)
-- `docs/REDESIGN-DIRECTIONS.md`: Element 26 — Redesign directions (6 Dec 2026)
 - `docs/UNIT-CONVERSION.md`: Converting pounds ↔ kilos properly (review R05, owner chose B)
 - `docs/cobalt/SETUP.md`: Setting up Cobalt
-- `docs/element26-fix-spec.md`: About this document
 - `docs/fe/CAPABILITY.md`: Interactive sculpting: capability test
 - `docs/fe/GEOMETRY-PASS-2.md`: Fe — second geometry pass: sculpted from one mass
 - `docs/fe/GEOMETRY-PASS-3.md`: Fe — geometry pass 3
@@ -84,23 +109,15 @@ Lane notes (handoff/lanes/) and screenshot folders are left out of this list.
 - `docs/native/ADAPTIVE-SCHEDULING-BRIEF.md`: Adaptive training and scheduling: the owner's brief (8 Dec 2026, verbatim summary)
 - `docs/native/APP-STORE-GUIDE.md`: Put Element 26 on the App Store, from a Windows PC
 - `docs/native/ASSESSMENT.md`: Element 26 native app: assessment, architecture, costs and plan
-- `docs/native/DESIGN-PASS.md`: Design pass (lane L8)
 - `docs/native/DEVICE-CHECKS.md`: Element 26: checks on your iPhone
 - `docs/native/DOMAIN-MOVE.md`: Moving Element 26 to getelement26.com
 - `docs/native/ENGINE-API.md`: Next generated engine API: extraction specification
 - `docs/native/FEATURE-GAPS.md`: Web → native feature gaps (re-audit FG, 8 Dec 2026; FG build results 9 Dec)
 - `docs/native/IPHONE-PREVIEW.md`: Try Element 26 on your iPhone, free
-- `docs/native/LOOK-V1.md`: Look, lane V1: what matches the web and what still differs
-- `docs/native/LOOK-V2.md`: LOOK-V2: History, Body, Plan, Research, Records, Onboarding against the web
 - `docs/native/OWNER-DECISIONS.md`: Decisions for the owner: native iPhone app
 - `docs/native/REDESIGN.md`: The phone redesign (owner, 7 Dec 2026)
 - `docs/native/RESEARCH-COPY.md`: Research summaries in the house voice (lane CW, branch `claude/research-copy`)
 - `docs/native/SERVER-SECURITY.md`: Account service: security audit and the web + native design
-- `docs/native/body-redo/A/README.md`: A. One answer first
-- `docs/native/body-redo/B/README.md`: B. Body map
-- `docs/native/body-redo/C/README.md`: C. Swipeable cards
-- `docs/native/body-redo/premium/t/README.md`: Round T: minimal and editorial (T1, T2, T3)
-- `docs/native/body-redo/shapes/README.md`: Body ring: 12 new glass shapes (G01-G12)
 - `docs/native/redesign/DEVICE-CRITIQUE.md`: Lead's critique of the owner's iPhone screenshots (7 Dec 2026, 12:46 local, build from native-mobile 61207a6)
 - `docs/native/redesign/DIRECTION.md`: Design direction: dark glass, liquid forms (Phase A)
 - `docs/native/redesign/MOTION-AUDIT.md`: Motion audit (Phase C, lane RC)
@@ -110,18 +127,41 @@ Lane notes (handoff/lanes/) and screenshot folders are left out of this list.
 - `docs/native/scheduling/RECONCILE.md`: Existing users whose weeks were left open (lane AS, owner decision 22b)
 - `docs/native/scheduling/REPORT.md`: Adaptive scheduling: final review (lane AS)
 - `docs/native/scheduling/RESEARCH.md`: The evidence behind the scheduling rules (lane AS, phase 2)
-- `docs/native/today-fix/README.md`: Today fix (web): tab bar slots and flat day pills
 - `docs/open-work.md`: Open work
 - `docs/patch-format.md`: The Element 26 patch format
-- `docs/plan-builder-verification.md`: Plan Builder — verification record
 - `docs/plan-patches-spec.md`: Plan patches — the queued spec
 - `docs/research-lab.md`: Research Lab
-- `docs/shipped-since-the-audit.md`: Everything shipped since the 2026-11-15 audit
 - `docs/versioning.md`: The version
 - `docs/volume-climb-summary.md`: What a high-volume lifter will notice — now switched on
 - `docs/volume-model-summary.md`: What changed about your volume numbers, in plain English
 - `docs/volume-science.md`: Element 26 — the weekly volume model
 - `docs/workout-export-format.md`: The workout export format
+- `store/account-deletion.md`: Delete an ELEMENT 26 account
+- `store/app-privacy-answers.md`: Apple App Privacy answers — draft for current iPhone app
+- `store/app-store-listing.md`: App Store Connect listing draft: Element 26 for iPhone
+- `store/privacy-manifest-notes.md`: iOS privacy manifest notes
+- `store/privacy-policy.md`: ELEMENT 26 privacy policy — draft
+- `store/terms.md`: ELEMENT 26 terms of use — draft
+- `mobile/AGENTS.md`
+- `ad-kit/plain-english.md`: One line per screen
+- `design/phase2/AUDIT.md`: ELEMENT 26 — PHASE 2 DESIGN AUDIT
+- `design/settings-inventory.md`: Settings detail screens — inventory
+- `design/settings-reconcile.md`: Reconcile — do the fifteen chosen screens feel like one app?
+
+### History: finished and dated, never the current state
+
+- `docs/history/AUDIT-2026-12-01.md`: Element 26 — mobile design audit, 1 December 2026
+- `docs/history/AUDIT-2026-12-06.md`: Element 26 — product audit and refinement pass, 6 December 2026
+- `docs/history/HANDOFF-2026-11-24.md`: Element 26 — handoff, 24 Nov 2026
+- `docs/history/HANDOFF-2026-11-25.md`: Element 26 handoff · 25 November 2026
+- `docs/history/HANDOFF-dark-glass.md`: Element 26 — finishing the dark glass redesign
+- `docs/history/REDESIGN-DIRECTIONS.md`: Element 26 — Redesign directions (6 Dec 2026)
+- `docs/history/element26-fix-spec.md`: About this document
+- `docs/history/native/DESIGN-PASS.md`: Design pass (lane L8)
+- `docs/history/native/LOOK-V1.md`: Look, lane V1: what matches the web and what still differs
+- `docs/history/native/LOOK-V2.md`: LOOK-V2: History, Body, Plan, Research, Records, Onboarding against the web
+- `docs/history/plan-builder-verification.md`: Plan Builder — verification record
+- `docs/history/shipped-since-the-audit.md`: Everything shipped since the 2026-11-15 audit
 - `handoff/HANDOFF.md`: Element 26 — handover prompt (for Codex or any other AI developer)
 - `handoff/MASTER-HANDOVER.md`: ELEMENT 26: MASTER HANDOVER PROMPT (8 Dec 2026, ~18:35 UTC)
 - `handoff/NEW-LEAD-PROMPT.md`: ELEMENT 26: handover prompt for the new lead
@@ -129,24 +169,3 @@ Lane notes (handoff/lanes/) and screenshot folders are left out of this list.
 - `handoff/TAKEOVER-CLAUDE.md`: Takeover prompt for a CLAUDE lead (paste everything below as the first message)
 - `handoff/TAKEOVER-CODEX.md`: Takeover prompt for CODEX as co-lead (paste everything below as the first message)
 - `handoff/TAKEOVER-COMMON.md`: ELEMENT 26: shared state for whoever leads (updated 8 Dec 2026, ~19:10 UTC)
-- `store/README.md`: ELEMENT 26 store documents
-- `store/account-deletion.md`: Delete an ELEMENT 26 account
-- `store/app-privacy-answers.md`: Apple App Privacy answers — draft for current iPhone app
-- `store/app-store-listing.md`: App Store Connect listing draft: Element 26 for iPhone
-- `store/privacy-manifest-notes.md`: iOS privacy manifest notes
-- `store/privacy-policy.md`: ELEMENT 26 privacy policy — draft
-- `store/terms.md`: ELEMENT 26 terms of use — draft
-- `tests/README.md`: Tests
-- `proxy/README.md`: paste the new key when prompted
-- `mobile/AGENTS.md`
-- `mobile/README.md`: Element 26 — native app
-- `ad-kit/README.md`: Element 26 ad kit
-- `ad-kit/fixture/README.md`: The fixture
-- `ad-kit/logo/README.md`: The mark
-- `ad-kit/plain-english.md`: One line per screen
-- `tools/copy/README.md`: The app's own words, as an editable file
-- `tools/glass/README.md`: Changing the glass art
-- `tools/moved-site/README.md`: The "Element 26 has moved" page
-- `design/phase2/AUDIT.md`: ELEMENT 26 — PHASE 2 DESIGN AUDIT
-- `design/settings-inventory.md`: Settings detail screens — inventory
-- `design/settings-reconcile.md`: Reconcile — do the fifteen chosen screens feel like one app?

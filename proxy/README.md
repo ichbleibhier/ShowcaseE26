@@ -1,4 +1,4 @@
- Plan-reader proxy
+# proxy/: the Cloudflare Workers (plan reader first)
 
 (Also in this folder: `cobalt-worker.js`, the owner's Telegram messenger. Its setup is in
 `docs/cobalt/SETUP.md`, not here.)

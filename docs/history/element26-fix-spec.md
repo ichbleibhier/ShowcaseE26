@@ -15,9 +15,9 @@ It predates everything that was decided in working through it, so it does **not*
 - **Items 10–13**: the session's gym, slot-keyed stall counters, the write/clear
   asymmetry sweep, and the `logstill` flake.
 
-Those additions are recorded in **[docs/open-work.md](open-work.md)**, which carries each
+Those additions are recorded in **[docs/open-work.md](../open-work.md)**, which carries each
 item, what was found, and what was deliberately not done, and summarised in
-**[docs/shipped-since-the-audit.md](shipped-since-the-audit.md)**, which lists the 41
+**[docs/history/shipped-since-the-audit.md](shipped-since-the-audit.md)**, which lists the 41
 releases from 2026.11.15.3 to 2026.11.17.20 and the evidence each rests on.
 
 Where this document and those two disagree, those two are what shipped.

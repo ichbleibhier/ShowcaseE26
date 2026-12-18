@@ -1,0 +1,6 @@
+# How GitHub shows these files. Display only: no line-ending or content changes.
+packages/core/src/engine.generated.js linguist-generated=true
+*.generated.ts linguist-generated=true
+CONTEXT.md linguist-generated=true
+docs/history/** linguist-documentation=true
+handoff/** linguist-documentation=true

@@ -1,0 +1,18 @@
+# Search hygiene for AI agents and developers. ripgrep, and search tools built on it (Claude's
+# Grep among them), read this file; git does not, so nothing here is untracked or hidden from
+# the repo. These are generated copies, lockfiles and big data dumps: a search for a function
+# should land on its source, not on a copy of it. Open them by path, or search with `rg -uu`.
+
+# Generated from index.html (edit index.html, then regenerate)
+packages/core/src/engine.generated.js
+*.generated.ts
+
+# Lockfiles
+package-lock.json
+
+# Large data dumps
+ad-kit/fixture/lifter.json
+tools/copy/copy-index.json
+tools/copy/element26-copy.txt
+tools/copy/element26-copy-paragraphs.txt
+review/copy-*.html
