@@ -133,7 +133,9 @@ let qid;
   const voice = sent.find((s)=> s.method === "sendVoice");
   ck("and a voice note follows, as a reply to it", voice && voice.body.reply_to_message_id === String(nextMsg - 2));
   const tts = ai.calls.find((c)=> c.model.includes("aura"));
-  ck("spoken in the deep, calm voice (zeus)", tts && tts.input.speaker === "zeus", JSON.stringify(tts && tts.input));
+  ck("spoken in the deep, calm voice (zeus, by default)", tts && tts.input.speaker === "zeus", JSON.stringify(tts && tts.input));
+  ck("on the newer, more natural model (Aura 2)", tts && tts.model === "@cf/deepgram/aura-2-en", tts && tts.model);
+  ck("reading the question without the 'from Claude' tag", tts && !/from Claude/.test(tts.input.text), tts && tts.input.text);
   ck("the voice reads the question, not the reply hint", tts && !/Reply to this message/.test(tts.input.text));
 
   const askedMsg = text ? nextMsg - 2 : 0;
@@ -168,10 +170,32 @@ let qid;
   ck("an empty message is refused", (await call("POST", "/ask", {body: {text: "  "}})).status === 400);
 }
 
+console.log("\n3b. PICKING A VOICE");
+{
+  sent.length = 0; ai.calls.length = 0;
+  await tgSays({message_id: 20, chat: {id: 555}, text: "/voices"});
+  const notes = sent.filter((s)=> s.method === "sendVoice");
+  ck("/voices sends a sample per voice, captioned with its name", notes.length === 8 && notes.every((n)=> typeof n.body.caption === "string" && n.body.caption.length > 0), notes.map((n)=> n.body.caption).join(","));
+  ck("each in its own voice", new Set(ai.calls.map((c)=> c.input.speaker)).size === 8);
+  sent.length = 0; ai.calls.length = 0;
+  await tgSays({message_id: 21, chat: {id: 555}, text: "/voice Apollo"});
+  ck("/voice apollo picks it", (await env.COBALT.get("voice")) === "apollo");
+  ck("and answers in the new voice", ai.calls.some((c)=> c.input.speaker === "apollo") && sent.some((s)=> s.method === "sendVoice"));
+  ai.calls.length = 0;
+  await call("POST", "/say", {body: {text: "Testing the new voice."}});
+  ck("every message after that uses it", ai.calls.length && ai.calls.every((c)=> c.input.speaker === "apollo"));
+  sent.length = 0;
+  await tgSays({message_id: 22, chat: {id: 555}, text: "/voice gandalf"});
+  ck("an unknown name changes nothing and lists the choices", (await env.COBALT.get("voice")) === "apollo" && sent.some((s)=> /zeus, orion/.test(s.body.text || "")));
+  await tgSays({message_id: 23, chat: {id: 999}, text: "/voice zeus"});
+  ck("a stranger cannot change it", (await env.COBALT.get("voice")) === "apollo");
+  await env.COBALT.delete("voice:" + new Date().toISOString().slice(0, 10));
+}
+
 console.log("\n4. LIMITS");
 {
   const day = "voice:" + new Date().toISOString().slice(0, 10);
-  await env.COBALT.put(day, "3990");
+  await env.COBALT.put(day, "2990");
   sent.length = 0;
   await call("POST", "/say", {body: {text: "Long news. ".repeat(10)}});
   ck("when the day's voice budget is spent, the text still goes", sent.some((s)=> s.method === "sendMessage"));

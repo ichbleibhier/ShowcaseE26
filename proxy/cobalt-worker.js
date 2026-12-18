@@ -35,16 +35,20 @@
      secret TELEGRAM_TOKEN   from @BotFather
      secret COBALT_KEY       a long random password; what callers present
      var    OWNER_CHAT_ID    optional; otherwise the first chat to send /start claims it
-     var    COBALT_VOICE     optional Aura speaker, default "zeus" */
+     var    COBALT_VOICE     optional Aura speaker, default "zeus"; the owner's /voice pick wins */
 
 const NAME = "Cobalt";
-const TTS_MODEL = "@cf/deepgram/aura-1";
+/* Aura 2 sounds far more like a person than Aura 1 (owner, 18 Dec: the first voice "doesn't
+   sound realistic"); Aura 1 is kept as the fallback if Aura 2 refuses a request. */
+const TTS_MODELS = ["@cf/deepgram/aura-2-en", "@cf/deepgram/aura-1"];
+/* Deep male Aura 2 voices the owner can audition with /voices and pick with /voice <name>. */
+const VOICES = ["zeus", "orion", "apollo", "atlas", "hyperion", "draco", "arcas", "orpheus"];
 const STT_MODEL = "@cf/openai/whisper-large-v3-turbo";
 const DEFAULT_VOICE = "zeus";
 
 const MAX_TEXT = 3500;              // Telegram's own cap is 4096
 const MAX_SPOKEN = 600;             // a voice note is a summary, not a reading of the text
-const VOICE_CHARS_PER_DAY = 4000;   // about 5,500 of the 10,000 free daily neurons
+const VOICE_CHARS_PER_DAY = 3000;   // Aura 2: about 8,200 of the 10,000 free daily neurons
 const MESSAGES_PER_HOUR = 30;       // a runaway loop must not be able to flood the owner
 const ALERTS_PER_HOUR = 6;          // report alerts; the rest are counted, not sent
 const INBOX_DAYS = 30;
@@ -115,27 +119,54 @@ async function ownerChat(env) {
 
 /* Speech for a text, as {bytes, type, name}, or null if there is no budget or it failed.
    Ogg/Opus first, which Telegram shows as a proper voice note; MP3 if that is refused. */
-async function speak(env, text) {
+async function currentVoice(env) {
+  return (await env.COBALT.get("voice")) || env.COBALT_VOICE || DEFAULT_VOICE;
+}
+
+/* What the voice reads: the message as a person would say it, without the bits that are for
+   reading (the "from Claude" tag, links, code marks). */
+function forSpeaking(text) {
+  return text
+    .replace(/\n*\(from [^)]*\)\s*$/, "")
+    .replace(/https?:\/\/\S+/g, "the link")
+    .replace(/[`*_#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function speak(env, text, speaker) {
   if (!env.AI) return null;
-  const spoken = text.length > MAX_SPOKEN ? text.slice(0, MAX_SPOKEN).replace(/\s+\S*$/, "") + "..." : text;
+  const clean = forSpeaking(text);
+  const spoken = clean.length > MAX_SPOKEN ? clean.slice(0, MAX_SPOKEN).replace(/\s+\S*$/, "") + "..." : clean;
   const used = Number(await env.COBALT.get(dayKey("voice"))) || 0;
   if (used + spoken.length > VOICE_CHARS_PER_DAY) return null;
 
-  const speaker = env.COBALT_VOICE || DEFAULT_VOICE;
-  const attempts = [
+  speaker = speaker || (await currentVoice(env));
+  const formats = [
     { opts: { encoding: "opus", container: "ogg" }, type: "audio/ogg", name: "cobalt.ogg" },
     { opts: {}, type: "audio/mpeg", name: "cobalt.mp3" },
   ];
-  for (const a of attempts) {
-    try {
-      const out = await env.AI.run(TTS_MODEL, { text: spoken, speaker, ...a.opts }, { returnRawResponse: true });
-      const bytes = await (out instanceof Response ? out : new Response(out)).arrayBuffer();
-      if (bytes.byteLength < 200) continue;
-      await env.COBALT.put(dayKey("voice"), String(used + spoken.length), { expirationTtl: 172800 });
-      return { bytes, type: a.type, name: a.name };
-    } catch (e) { /* try the next format */ }
+  for (const model of TTS_MODELS) {
+    for (const f of formats) {
+      try {
+        const out = await env.AI.run(model, { text: spoken, speaker, ...f.opts }, { returnRawResponse: true });
+        const bytes = await (out instanceof Response ? out : new Response(out)).arrayBuffer();
+        if (bytes.byteLength < 200) continue;
+        await env.COBALT.put(dayKey("voice"), String(used + spoken.length), { expirationTtl: 172800 });
+        return { bytes, type: f.type, name: f.name };
+      } catch (e) { /* try the next format, then the next model */ }
+    }
   }
   return null;
+}
+
+async function sendVoiceNote(env, chat, audio, replyTo, caption) {
+  const form = new FormData();
+  form.append("chat_id", String(chat));
+  if (replyTo) form.append("reply_to_message_id", String(replyTo));
+  if (caption) form.append("caption", caption);
+  form.append("voice", new Blob([audio.bytes], { type: audio.type }), audio.name);
+  return tg(env, "sendVoice", form);
 }
 
 async function hear(env, fileId) {
@@ -164,11 +195,7 @@ async function send(env, { text, voice = true, urgent = false, replyHint = false
   if (voice) {
     const audio = await speak(env, text);
     if (audio) {
-      const form = new FormData();
-      form.append("chat_id", String(chat));
-      form.append("reply_to_message_id", String(msg.message_id));
-      form.append("voice", new Blob([audio.bytes], { type: audio.type }), audio.name);
-      try { await tg(env, "sendVoice", form); } catch (e) { /* the text already arrived */ }
+      try { await sendVoiceNote(env, chat, audio, msg.message_id); } catch (e) { /* the text already arrived */ }
     }
   }
   return msg.message_id;
@@ -196,7 +223,35 @@ async function onUpdate(env, update) {
   if (chat !== owner) return; // a private bot: everybody else is ignored, silently
 
   if (/^\/start\b/.test(text) || /^\/help\b/.test(text)) {
-    await tg(env, "sendMessage", { chat_id: chat, text: `${NAME} here. Reply to any of my questions to answer it, or just write to me and whoever works on the app next will read it.` });
+    await tg(env, "sendMessage", { chat_id: chat, text: `${NAME} here. Reply to any of my questions to answer it, or just write to me and whoever works on the app next will read it. /voices plays the voices I can use; /voice <name> picks one.` });
+    return;
+  }
+
+  /* /voices: one short sample per voice, each captioned with its name, so the owner picks by ear. */
+  if (/^\/voices\b/.test(text)) {
+    await tg(env, "sendMessage", { chat_id: chat, text: `Here are ${VOICES.length} voices. Reply /voice and the name of the one you like, for example /voice ${VOICES[1]}.` });
+    for (const v of VOICES) {
+      const audio = await speak(env, `Hey, it's ${NAME}. This is what I'd sound like as ${v}.`, v);
+      if (!audio) {
+        await tg(env, "sendMessage", { chat_id: chat, text: "That's today's voice allowance used up. The rest tomorrow: send /voices again." });
+        break;
+      }
+      await sendVoiceNote(env, chat, audio, null, v);
+    }
+    return;
+  }
+
+  const pick = text.match(/^\/voice\s+([a-z]+)/i);
+  if (pick || /^\/voice\b/.test(text)) {
+    const v = pick && pick[1].toLowerCase();
+    if (!v || !VOICES.includes(v)) {
+      await tg(env, "sendMessage", { chat_id: chat, text: `I'm ${await currentVoice(env)} right now. Send /voices to hear the others, then /voice and a name: ${VOICES.join(", ")}.` });
+      return;
+    }
+    await env.COBALT.put("voice", v);
+    const audio = await speak(env, `Done. This is my voice from now on.`, v);
+    if (audio) await sendVoiceNote(env, chat, audio, m.message_id, `Voice: ${v}`);
+    else await tg(env, "sendMessage", { chat_id: chat, text: `Done: I'm ${v} from now on.` });
     return;
   }
 
