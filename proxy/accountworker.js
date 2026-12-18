@@ -458,7 +458,7 @@ async function auth(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
     if (!ALLOWED_ORIGINS.length) return json({ error: "not configured" }, 500, origin);
@@ -894,6 +894,18 @@ export default {
       /* The account is in the metadata as well, so deleting the account can find its
          reports from a key listing without reading every report. */
       await env.E26_ACCOUNTS.put(key, JSON.stringify(rec), { metadata: { at, kind: rec.kind, acct: who.id } });
+      /* Tell the owner through Cobalt (proxy/cobalt-worker.js), if it is connected: the
+         kind, the screen and the app version only. The text, the account and the
+         diagnostics stay here, as the privacy policy says. Nothing happens without the
+         COBALT_SERVICE binding, and a failure there never fails the report. */
+      if (env.COBALT_SERVICE && typeof env.COBALT_SERVICE.fetch === "function") {
+        const ping = env.COBALT_SERVICE.fetch(new Request("https://cobalt/alert", {
+          method: "POST",
+          headers: { "content-type": "application/json", Authorization: "Bearer " + (env.COBALT_KEY || "") },
+          body: JSON.stringify({ kind: rec.kind, tab: rec.tab, app: rec.app }),
+        })).catch(() => {});
+        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(ping);
+      }
       return json({ ok: true, id: key }, 201, origin);
     }
 

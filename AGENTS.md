@@ -36,7 +36,7 @@ There are two apps that share one set of rules:
 | Web app (PWA) | `index.html` + `sw.js` | The whole web app is ONE file (80k+ lines). Service worker is stale-while-revalidate. |
 | iPhone app | `mobile/` | Expo + React Native + Expo Router, TypeScript. Routes in `mobile/src/app/`, logic in `mobile/src/lib/`, UI kit in `mobile/src/ui/`. Read `mobile/AGENTS.md` before touching it. |
 | Shared engine | `packages/core/` | `src/engine.generated.js` is GENERATED from `index.html` by `tools/native/extract-engine.mjs` (its `ROOTS` and `CONSTANTS` lists). Never hand-edit it. Parity tests keep web and phone giving the same answers. |
-| Servers | `proxy/` | Cloudflare Workers: `accountworker.js` (accounts, sync, coach shares), `gemini-worker.js` (AI plan reader), `research-worker.js`. |
+| Servers | `proxy/` | Cloudflare Workers: `accountworker.js` (accounts, sync, coach shares), `gemini-worker.js` (AI plan reader), `research-worker.js`, `cobalt-worker.js` (Telegram messenger to the owner). |
 | Art and motion | `glass/`, `assets/`, `fe/`, `sound/` | Refractive glass shapes per screen; `fe/` is Fe, a glass companion figure (built but switched off: `FE_SHIPPED`). |
 | Store copy | `store/` | App Store listing, privacy, terms. Has `[OWNER TO FILL]` placeholders. |
 | Tests | `tests/`, `mobile/__tests__/`, `packages/core/test/` | See "Checks" below. |
@@ -77,6 +77,31 @@ can fail under load: rerun them alone before calling them broken. Details: `test
 - Release procedure, branches and rollback: `handoff/NEW-LEAD-PROMPT.md` section 2. Check the branch
   state with `git ls-remote --heads origin` first; the handoff docs are dated and branch tips move.
 - Store and TestFlight: `docs/native/APP-STORE-GUIDE.md`.
+
+## Reaching the owner: Cobalt
+
+Cobalt is the owner's messenger: a Telegram bot that texts them, adds a voice note in a deep, calm
+voice, and takes their reply back, typed or spoken (owner decision #34; free). Setup:
+`docs/cobalt/SETUP.md`. Server: `proxy/cobalt-worker.js`. Test: `tests/specs/cobalt.mjs`.
+
+```
+node tools/cobalt/cobalt.mjs ask "Can the new History page go live today?" --wait 30
+node tools/cobalt/cobalt.mjs say "Release 2026.12.19.1 is live. Nothing needs you."
+node tools/cobalt/cobalt.mjs inbox          # what the owner wrote in the last 72 hours
+node tools/cobalt/cobalt.mjs answer <id>
+```
+
+- Message the owner when you are blocked on a decision that is theirs (a release, anything paid,
+  a test assertion change, a design pick), when something is broken for users, or when work they
+  are waiting for is done. Not for things you can decide, and not for progress chatter.
+- One question per message, in plain short sentences, with your recommendation. Add `--urgent`
+  only when users are affected right now.
+- At the start of a session, run `inbox` and act on anything new. Owner answers count as owner
+  decisions: record them in `docs/native/OWNER-DECISIONS.md` in their words.
+- Never send secrets, user data or user report text through Cobalt.
+- Not set up yet if `tools/cobalt/url.txt` is missing (`CONTEXT.md` says which). Then ask in the
+  conversation instead. In a Claude cloud session the key arrives through the environment's saved
+  network secret; never ask for it in chat.
 
 ## Binding rules from the owner (never break these)
 

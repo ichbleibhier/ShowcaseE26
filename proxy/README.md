@@ -1,5 +1,8 @@
  Plan-reader proxy
 
+(Also in this folder: `cobalt-worker.js`, the owner's Telegram messenger. Its setup is in
+`docs/cobalt/SETUP.md`, not here.)
+
 Element 26 is one static HTML file. Anything inside it is public the moment it is
 served — including a Gemini API key, which is why Google emails you about it.
 
